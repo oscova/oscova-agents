@@ -35,6 +35,9 @@ public interface IModelProvider
     /// </summary>
     bool SupportsEmbedding { get; }
 
+    /// <summary>Gets optional checkboxes for this provider's chat configuration.</summary>
+    IReadOnlyList<ModelProviderBooleanOption> BooleanOptions => [];
+
     /// <summary>
     /// Creates a chat client for the supplied configuration.
     /// </summary>
