@@ -1708,4 +1708,10 @@ NODE_ENV=production</value></data>
   <data name="Settings.ModelProviders.TestRuntime" xml:space="preserve"><value>已观察到的后端：{0}。设备：{1}。卸载层数：{2}。</value></data>
   <data name="Settings.ModelProviders.TestPlacementUnknown" xml:space="preserve"><value>无法验证硬件分配。</value></data>
   <data name="Settings.ModelProviders.TestModelUnavailable" xml:space="preserve"><value>选择可用的 GGUF 模型文件，保存提供程序，然后重新测试。</value></data>
+  <data name="Settings.ModelProviders.GoogleSearch" xml:space="preserve">
+    <value>启用 Google 搜索</value>
+  </data>
+  <data name="Settings.ModelProviders.GoogleSearchHelp" xml:space="preserve">
+    <value>允许 Gemini 在回答时使用 Google 搜索。Google 搜索可能会产生费用。</value>
+  </data>
 </root>

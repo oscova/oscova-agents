@@ -10,6 +10,8 @@
 @using Oscova.Agents.Core.Hardware
 @implements IDisposable
 @inject PluginSettingsCatalog PluginPanels
+@inject ModelProviderOwnership ProviderOwners
+@inject PluginPresentationService PluginPresentation
 @inject IModelProviderCatalog Providers
 @inject HostHardwareProbe HardwareProbe
 @inject ILogger<ModelProviderEditorDialog> Logger
@@ -364,6 +366,19 @@
                             {
                                 <p class="text-xs">@Loc[SettingsTextKeys.ModelProvidersMemoryFootprint, ByteSize.Format(footprint)]</p>
                             }
+                        }
+
+                        @foreach (var option in Providers.Find(_config.Type)?.BooleanOptions ?? [])
+                        {
+                            var helpId = $"provider-option-{option.Key}-help";
+                            <div class="form-control">
+                                <label class="label cursor-pointer justify-start gap-3">
+                                    <input type="checkbox" class="checkbox" checked="@option.IsEnabled(_config)" aria-describedby="@helpId"
+                                           @onchange="args => SetBooleanOptionAsync(option, args.Value is true)" />
+                                    <span class="label-text">@OptionText(option.LabelKey)</span>
+                                </label>
+                                <p id="@helpId" class="text-xs opacity-70">@OptionText(option.HelpKey)</p>
+                            </div>
                         }
 
                         @foreach (var panel in PluginPanels.Entries.Where(entry => entry.Panel.SlotId == PluginSettingsSlots.ModelProvider && entry.Panel.AssociationId == _config.Type))
@@ -737,6 +752,19 @@
     private IReadOnlyDictionary<string, string> _providerErrors = new Dictionary<string, string>();
 
     private PluginModelProviderSettingsContext GetModelProviderSettings() => new(_config, _providerErrors, ProviderOptionsChangedAsync);
+
+    private string OptionText(string key) => ProviderOwners.Find(_config.Type) is { } plugin
+        ? PluginPresentation.Text(plugin, key, key) : Loc[key].Value;
+
+    private Task SetBooleanOptionAsync(ModelProviderBooleanOption option, bool enabled)
+    {
+        var options = new Dictionary<string, string>(_config.Options ?? new Dictionary<string, string>(), StringComparer.Ordinal);
+        if (enabled) { options[option.Key] = ModelProviderBooleanOption.EnabledValue; }
+        else { options.Remove(option.Key); }
+
+        _config.Options = options;
+        return ProviderOptionsChangedAsync();
+    }
 
     private Task ProviderOptionsChangedAsync()
     {

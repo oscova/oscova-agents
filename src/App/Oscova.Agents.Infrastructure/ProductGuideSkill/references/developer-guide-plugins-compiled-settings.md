@@ -58,6 +58,8 @@ Retain a `RegisterOperation` registration for long device operations to receive 
 
 ## Edit a model provider
 
+A provider can expose optional checkboxes through `IModelProvider.BooleanOptions`. Return a `ModelProviderBooleanOption` with the option key and the label and help keys in the plugin's registered resources. The editor writes `ModelProviderBooleanOption.EnabledValue` for a checked option and removes the key when cleared. Call `IsEnabled(config)` when configuring the provider request. Providers with custom validation should accept their declared Boolean keys alongside their other options.
+
 Register a `ModelProvider` panel with the owned provider's `Type` and `PluginSettingsAccess.CurrentUser`. Only the successfully admitted runtime contribution can supply that provider's panel. Shared consumers cannot edit the owner's options.
 
 Call `PluginSettingsContext.GetModelProviderSettings()` for the current `PluginModelProviderSettingsContext`. Edit `Draft.Options`, then await `ChangedAsync()` to refresh validation and estimates. Read `FieldErrors` for current validation messages. Keep options in this draft, with no separate storage write. Save persists them with the owner's encrypted provider record. Cancel discards changes, Duplicate clones them, and a provider-type change clears them.

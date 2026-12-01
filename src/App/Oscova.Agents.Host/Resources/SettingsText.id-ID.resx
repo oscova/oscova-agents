@@ -1708,4 +1708,10 @@ NODE_ENV=production</value></data>
   <data name="Settings.ModelProviders.TestRuntime" xml:space="preserve"><value>Backend teramati: {0}. Perangkat: {1}. Lapisan yang dialihkan: {2}.</value></data>
   <data name="Settings.ModelProviders.TestPlacementUnknown" xml:space="preserve"><value>Penempatan pada perangkat keras tidak dapat diverifikasi.</value></data>
   <data name="Settings.ModelProviders.TestModelUnavailable" xml:space="preserve"><value>Pilih file model GGUF yang tersedia, simpan penyedia, lalu uji lagi.</value></data>
+  <data name="Settings.ModelProviders.GoogleSearch" xml:space="preserve">
+    <value>Aktifkan Google Penelusuran</value>
+  </data>
+  <data name="Settings.ModelProviders.GoogleSearchHelp" xml:space="preserve">
+    <value>Izinkan Gemini menelusuri Google saat menjawab. Biaya Google Penelusuran mungkin berlaku.</value>
+  </data>
 </root>

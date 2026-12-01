@@ -18,6 +18,7 @@ Connect a chat model and choose the defaults used for its later runs.
 ## Choose defaults
 
 - Set image and thinking capabilities to match the model.
+- For Google Gemini, select **Enable Google Search** to let Gemini search when answering. Google Search charges may apply.
 - For DeepSeek, **Supports thinking outputs** enables thinking with tool calls. Clear it to request answers without thinking. Flash supports images, while Pro is text-only.
 - **Context Window Size** accepts zero for unknown capacity.
 - Memory fit uses the requested placement and available metadata. CPU excludes GPU memory, full CUDA needs one identifiable GPU, and manual layers leave per-device fit unknown. Ollama and Foundry manage placement themselves.

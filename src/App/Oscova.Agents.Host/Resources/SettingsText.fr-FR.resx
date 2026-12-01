@@ -1708,4 +1708,10 @@ NODE_ENV=production</value></data>
   <data name="Settings.ModelProviders.TestRuntime" xml:space="preserve"><value>Moteur observé : {0}. Appareil : {1}. Couches déportées : {2}.</value></data>
   <data name="Settings.ModelProviders.TestPlacementUnknown" xml:space="preserve"><value>La répartition sur le matériel n’a pas pu être vérifiée.</value></data>
   <data name="Settings.ModelProviders.TestModelUnavailable" xml:space="preserve"><value>Sélectionnez un fichier de modèle GGUF disponible, enregistrez le fournisseur et relancez le test.</value></data>
+  <data name="Settings.ModelProviders.GoogleSearch" xml:space="preserve">
+    <value>Activer la recherche Google</value>
+  </data>
+  <data name="Settings.ModelProviders.GoogleSearchHelp" xml:space="preserve">
+    <value>Autorisez Gemini à effectuer des recherches sur Google pour répondre. Des frais de recherche Google peuvent s’appliquer.</value>
+  </data>
 </root>

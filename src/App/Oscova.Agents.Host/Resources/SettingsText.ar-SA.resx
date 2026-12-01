@@ -1708,4 +1708,10 @@ NODE_ENV=production</value></data>
   <data name="Settings.ModelProviders.TestRuntime" xml:space="preserve"><value>الواجهة الخلفية المرصودة: {0}. الجهاز: {1}. الطبقات المنقولة: {2}.</value></data>
   <data name="Settings.ModelProviders.TestPlacementUnknown" xml:space="preserve"><value>تعذر التحقق من توزيع التنفيذ على العتاد.</value></data>
   <data name="Settings.ModelProviders.TestModelUnavailable" xml:space="preserve"><value>اختر ملف نموذج GGUF متاحًا، واحفظ المزوّد، ثم اختبر مرة أخرى.</value></data>
+  <data name="Settings.ModelProviders.GoogleSearch" xml:space="preserve">
+    <value>تفعيل بحث Google</value>
+  </data>
+  <data name="Settings.ModelProviders.GoogleSearchHelp" xml:space="preserve">
+    <value>اسمح لـ Gemini بالبحث في Google عند الإجابة. قد تُطبَّق رسوم بحث Google.</value>
+  </data>
 </root>

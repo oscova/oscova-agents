@@ -1708,4 +1708,10 @@ NODE_ENV=production</value></data>
   <data name="Settings.ModelProviders.TestRuntime" xml:space="preserve"><value>Observed backend: {0}. Device: {1}. Offloaded layers: {2}.</value></data>
   <data name="Settings.ModelProviders.TestPlacementUnknown" xml:space="preserve"><value>Hardware placement could not be verified.</value></data>
   <data name="Settings.ModelProviders.TestModelUnavailable" xml:space="preserve"><value>Select an available GGUF model file, save the provider, and test again.</value></data>
+  <data name="Settings.ModelProviders.GoogleSearch" xml:space="preserve">
+    <value>Enable Google Search</value>
+  </data>
+  <data name="Settings.ModelProviders.GoogleSearchHelp" xml:space="preserve">
+    <value>Allow Gemini to search Google when answering. Google Search charges may apply.</value>
+  </data>
 </root>

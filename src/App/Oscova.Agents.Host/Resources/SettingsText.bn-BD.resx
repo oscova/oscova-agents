@@ -1708,4 +1708,10 @@ NODE_ENV=production</value></data>
   <data name="Settings.ModelProviders.TestRuntime" xml:space="preserve"><value>পর্যবেক্ষিত ব্যাকএন্ড: {0}। ডিভাইস: {1}। অফলোড করা স্তর: {2}।</value></data>
   <data name="Settings.ModelProviders.TestPlacementUnknown" xml:space="preserve"><value>হার্ডওয়্যারে কাজের বণ্টন যাচাই করা যায়নি।</value></data>
   <data name="Settings.ModelProviders.TestModelUnavailable" xml:space="preserve"><value>একটি উপলব্ধ GGUF মডেল ফাইল বেছে নিন, প্রোভাইডারটি সংরক্ষণ করুন এবং আবার পরীক্ষা করুন।</value></data>
+  <data name="Settings.ModelProviders.GoogleSearch" xml:space="preserve">
+    <value>Google সার্চ চালু করুন</value>
+  </data>
+  <data name="Settings.ModelProviders.GoogleSearchHelp" xml:space="preserve">
+    <value>উত্তর দেওয়ার সময় Gemini-কে Google-এ সার্চ করতে দিন। Google সার্চের জন্য চার্জ প্রযোজ্য হতে পারে।</value>
+  </data>
 </root>

@@ -1708,4 +1708,10 @@ NODE_ENV=production</value></data>
   <data name="Settings.ModelProviders.TestRuntime" xml:space="preserve"><value>देखा गया बैकएंड: {0}। डिवाइस: {1}। ऑफलोड की गई लेयर: {2}।</value></data>
   <data name="Settings.ModelProviders.TestPlacementUnknown" xml:space="preserve"><value>हार्डवेयर पर निष्पादन का स्थान सत्यापित नहीं हो सका।</value></data>
   <data name="Settings.ModelProviders.TestModelUnavailable" xml:space="preserve"><value>उपलब्ध GGUF मॉडल फ़ाइल चुनें, प्रदाता सहेजें और फिर से परीक्षण करें।</value></data>
+  <data name="Settings.ModelProviders.GoogleSearch" xml:space="preserve">
+    <value>Google Search चालू करें</value>
+  </data>
+  <data name="Settings.ModelProviders.GoogleSearchHelp" xml:space="preserve">
+    <value>जवाब देते समय Gemini को Google पर खोज करने दें। Google Search के शुल्क लागू हो सकते हैं।</value>
+  </data>
 </root>

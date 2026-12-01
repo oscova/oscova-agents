@@ -30,7 +30,7 @@ Requirements:
 
 - Windows installation is x64 only.
 - macOS needs version 15 or newer and a native Intel x64 or Apple Silicon terminal.
-- Automatic SDK setup on Linux supports Ubuntu 24.04 x64. On another glibc x64 distribution, install the .NET 10 SDK with Microsoft's Linux instructions first.
+- Automatic SDK setup on Linux supports Ubuntu 24.04 and 26.04 x64. On another glibc x64 distribution, install the .NET 10 SDK with Microsoft's Linux instructions first.
 - ARM Linux and musl Linux are unsupported.
 
 What the installer does:

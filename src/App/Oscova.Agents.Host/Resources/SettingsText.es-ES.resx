@@ -1708,4 +1708,10 @@ NODE_ENV=production</value></data>
   <data name="Settings.ModelProviders.TestRuntime" xml:space="preserve"><value>Backend observado: {0}. Dispositivo: {1}. Capas descargadas: {2}.</value></data>
   <data name="Settings.ModelProviders.TestPlacementUnknown" xml:space="preserve"><value>No se pudo verificar la ubicación de ejecución en el hardware.</value></data>
   <data name="Settings.ModelProviders.TestModelUnavailable" xml:space="preserve"><value>Selecciona un archivo de modelo GGUF disponible, guarda el proveedor y vuelve a probar.</value></data>
+  <data name="Settings.ModelProviders.GoogleSearch" xml:space="preserve">
+    <value>Activar la Búsqueda de Google</value>
+  </data>
+  <data name="Settings.ModelProviders.GoogleSearchHelp" xml:space="preserve">
+    <value>Permite que Gemini busque en Google al responder. Pueden aplicarse cargos por la Búsqueda de Google.</value>
+  </data>
 </root>

@@ -25,6 +25,13 @@ public sealed class GoogleModelProvider(ILogger<GoogleModelProvider> logger) : I
 
     public bool SupportsEmbedding => false;
 
+    /// <summary>Declares the optional Gemini request tool for live Google Search.</summary>
+    public static ModelProviderBooleanOption GoogleSearchOption { get; } = new("googleSearch",
+        "Settings.ModelProviders.GoogleSearch", "Settings.ModelProviders.GoogleSearchHelp");
+
+    /// <inheritdoc />
+    public IReadOnlyList<ModelProviderBooleanOption> BooleanOptions { get; } = [GoogleSearchOption];
+
     public ValueTask<IChatClient> CreateClientAsync(
         ModelProviderConfig config,
         string? apiKey = null,
@@ -40,6 +47,32 @@ public sealed class GoogleModelProvider(ILogger<GoogleModelProvider> logger) : I
         var configured = client.AsIChatClient(model).AsBuilder()
             .ConfigureOptions(options =>
             {
+                if (GoogleSearchOption.IsEnabled(config) && options.Tools is { } tools &&
+                    options.ToolMode is null or AutoChatToolMode)
+                {
+                    // Null tools denotes a tool-free caller. A forced function must keep its original constraint.
+                    if (!tools.Any(tool => tool is HostedWebSearchTool))
+                    {
+                        options.Tools = [.. tools, new HostedWebSearchTool()];
+                    }
+
+                    if (tools.Any(tool => tool is AIFunctionDeclaration))
+                    {
+                        // The adapter overwrites native ToolConfig for explicit Auto; Gemini requires VALIDATED for mixed tools.
+                        options.ToolMode = null;
+                        var previousFactory = options.RawRepresentationFactory;
+                        options.RawRepresentationFactory = chatClient =>
+                        {
+                            var native = previousFactory?.Invoke(chatClient) as GenerateContentConfig ?? new();
+                            native.ToolConfig ??= new();
+                            native.ToolConfig.IncludeServerSideToolInvocations = true;
+                            native.ToolConfig.FunctionCallingConfig ??= new();
+                            native.ToolConfig.FunctionCallingConfig.Mode = FunctionCallingConfigMode.Validated;
+                            return native;
+                        };
+                    }
+                }
+
                 // The SDK maps effort and thought output to its native thinking configuration.
                 options.Reasoning ??= config.ChatOptions.Clone().Reasoning;
 

@@ -5,6 +5,9 @@ namespace Oscova.Agents.Host.Localization;
 /// </summary>
 public static class SettingsTextKeys
 {
+    public const string ModelProvidersGoogleSearch = "Settings.ModelProviders.GoogleSearch";
+    public const string ModelProvidersGoogleSearchHelp = "Settings.ModelProviders.GoogleSearchHelp";
+
     public const string ModelProvidersTestInferencePassed = "Settings.ModelProviders.TestInferencePassed";
     public const string ModelProvidersTestInferenceFailed = "Settings.ModelProviders.TestInferenceFailed";
     public const string ModelProvidersTestModelUnavailable = "Settings.ModelProviders.TestModelUnavailable";

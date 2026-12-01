@@ -22,6 +22,24 @@ public static class ModelProviderValidation
             }
         }
 
+        if (provider?.BooleanOptions is { Count: > 0 } declarations && config.Options is { Count: > 0 } options)
+        {
+            foreach (var option in declarations)
+            {
+                if (options.ContainsKey(option.Key) && !option.IsEnabled(config))
+                {
+                    return new Dictionary<string, string> { [option.Key] = $"Set '{option.Key}' to 'true' or remove it to disable it." };
+                }
+            }
+
+            if (provider is not IModelProviderConfiguration)
+            {
+                var unknown = options.Keys.Except(declarations.Select(option => option.Key), StringComparer.Ordinal).FirstOrDefault();
+                return unknown is null ? new Dictionary<string, string>() :
+                    new Dictionary<string, string> { [unknown] = $"Remove the unrecognized option '{unknown}'." };
+            }
+        }
+
         if (provider is IModelProviderConfiguration configuration) { return configuration.ValidateConfiguration(config); }
 
         if (provider is null && previous is not null && config.Type == previous.Type)

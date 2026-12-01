@@ -121,9 +121,15 @@ public sealed class ModelProvidersController(
         foreach (var config in ownedProviders)
         {
             var previous = settings.OwnedProviders.FirstOrDefault(item => item.Id == config.Id);
-            if (previous is not null && previous.Type != config.Type) { config.Options = null; }
+            var provider = modelProviderCatalog.Find(config.Type);
+            if (previous is not null && previous.Type != config.Type)
+            {
+                // The editor can submit newly selected destination checkboxes in the same save.
+                var keys = provider?.BooleanOptions.Select(option => option.Key).ToHashSet(StringComparer.Ordinal);
+                config.Options = config.Options?.Where(pair => keys?.Contains(pair.Key) == true).ToDictionary(StringComparer.Ordinal);
+            }
 
-            foreach (var error in ModelProviderValidation.Validate(config, modelProviderCatalog.Find(config.Type), previous))
+            foreach (var error in ModelProviderValidation.Validate(config, provider, previous))
             {
                 ModelState.AddModelError($"ModelProviders[{config.Id}].{error.Key}", error.Value);
             }

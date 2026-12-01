@@ -98,6 +98,15 @@ Then start Hermes. To try it with only the avatar tools, run `hermes -t mcp-avat
 
 Add an HTTP (Streamable HTTP) MCP server with the endpoint `http://127.0.0.1:11319/mcp` in your agent's MCP settings. The agent must run on the same PC as the Avatar MCP server.
 
+## Add the avatar skill (optional)
+
+The Oscova avatar skill tells your agent how to use the avatar: speak only when asked, keep your words as given or say a short summary, and change the avatar's emotion only when a message carries clear feeling.
+
+- OpenClaw: `openclaw skills install @oscova/oscova-avatar`
+- Hermes Agent: `hermes skills install oscova/oscova-agents/skills/oscova-avatar`
+
+Start a new agent session afterwards.
+
 ## 6. Try it
 
 Ask your agent, for example:

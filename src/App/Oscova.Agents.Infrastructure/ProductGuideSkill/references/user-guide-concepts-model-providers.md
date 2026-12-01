@@ -51,6 +51,10 @@ For LLamaSharp, **Test** loads the saved model and performs one short inference 
 
 On the **Chat Options** tab, tune request defaults such as temperature and sampling limits. Leave provider defaults unless you know the model needs a different style.
 
+### Google Search
+
+To let Gemini search for current information, open your Google chat provider, select **Enable Google Search** under **Model Configuration**, and save. Gemini decides when to search using the provider's Google credential. Google Search charges may apply. Clear the checkbox and save to turn it off for that entry.
+
 ### Download a model
 
 Keep the progress dialog open until completion. Ollama percentages describe the current layer, and preparation stages can have no percentage. **Cancel** or the header close button cancels the attempt. After completion, **OK** refreshes the model list and keeps the typed ID. Downloading does not save the provider configuration.

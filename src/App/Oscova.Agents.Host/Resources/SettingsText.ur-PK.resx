@@ -1708,4 +1708,10 @@ NODE_ENV=production</value></data>
   <data name="Settings.ModelProviders.TestRuntime" xml:space="preserve"><value>مشاہدہ شدہ بیک اینڈ: {0}۔ آلہ: {1}۔ منتقل کردہ تہیں: {2}۔</value></data>
   <data name="Settings.ModelProviders.TestPlacementUnknown" xml:space="preserve"><value>ہارڈویئر پر عمل کی تقسیم کی تصدیق نہیں ہو سکی۔</value></data>
   <data name="Settings.ModelProviders.TestModelUnavailable" xml:space="preserve"><value>دستیاب GGUF ماڈل فائل منتخب کریں، فراہم کنندہ محفوظ کریں اور دوبارہ جانچیں۔</value></data>
+  <data name="Settings.ModelProviders.GoogleSearch" xml:space="preserve">
+    <value>Google تلاش فعال کریں</value>
+  </data>
+  <data name="Settings.ModelProviders.GoogleSearchHelp" xml:space="preserve">
+    <value>جواب دیتے وقت Gemini کو Google پر تلاش کرنے دیں۔ Google تلاش کے چارجز لاگو ہو سکتے ہیں۔</value>
+  </data>
 </root>
