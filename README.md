@@ -63,7 +63,7 @@ Agents run as durable services. They keep working on scheduled tasks while you s
 
 ## Install Oscova on Windows, macOS or Linux
 
-Oscova runs on Windows, macOS and Linux and needs the .NET 10 SDK. The installer offers to install .NET 10 when it is needed. Automatic .NET setup on Linux currently supports Ubuntu 24.04.
+Oscova runs on Windows, macOS and Linux and needs the .NET 10 SDK. The installer offers to install .NET 10 when it is needed. Automatic .NET setup on Linux currently supports Ubuntu 24.04 and 26.04.
 
 **Windows (PowerShell)**
 
