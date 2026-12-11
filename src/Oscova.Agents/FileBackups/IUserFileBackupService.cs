@@ -17,6 +17,9 @@ public interface IUserFileBackupService
         string relativePath,
         CancellationToken ct = default);
 
+    /// <summary>Archives the exact committed contents and reports a recoverable post-save capture failure.</summary>
+    Task<bool> CaptureCommittedAsync(string userId, string relativePath, string content, CancellationToken ct = default);
+
     /// <summary>
     /// Lists captured versions for the original relative file path.
     /// </summary>

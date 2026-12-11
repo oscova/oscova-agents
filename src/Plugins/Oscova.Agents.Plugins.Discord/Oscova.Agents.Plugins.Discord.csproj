@@ -37,4 +37,7 @@
     <Compile Include="../Shared/ChannelSettings/*.cs" Link="Settings/%(Filename)%(Extension)" />
     <Content Include="../Shared/ChannelSettings/*.razor" Link="Settings/%(Filename)%(Extension)" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Update="Meziantou.Analyzer" Version="3.0.344" />
+  </ItemGroup>
 </Project>

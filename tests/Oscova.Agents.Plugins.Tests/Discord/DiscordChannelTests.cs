@@ -44,20 +44,9 @@ public sealed class DiscordChannelTests
             SetField(typeof(SocketEntity<ulong>), self, "<Id>k__BackingField", senderId);
             typeof(BaseSocketClient).GetProperty(nameof(BaseSocketClient.CurrentUser), BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)!.SetValue(client, self);
         }
-        // SDK event models have internal constructors. Populate only the protocol data consumed by the adapter.
-        var author = (SocketUnknownUser)RuntimeHelpers.GetUninitializedObject(typeof(SocketUnknownUser));
-        SetField(typeof(SocketEntity<ulong>), author, "<Id>k__BackingField", senderId);
-        SetField(typeof(SocketUnknownUser), author, "<Username>k__BackingField", "sender");
-        SetField(typeof(SocketUnknownUser), author, "<IsBot>k__BackingField", isBot);
         var channel = (SocketDMChannel)RuntimeHelpers.GetUninitializedObject(typeof(SocketDMChannel));
         SetField(typeof(SocketEntity<ulong>), channel, "<Id>k__BackingField", 789UL);
-        var message = (SocketUserMessage)RuntimeHelpers.GetUninitializedObject(typeof(SocketUserMessage));
-        SetField(typeof(SocketMessage), message, "<Author>k__BackingField", author);
-        SetField(typeof(SocketMessage), message, "<Channel>k__BackingField", channel);
-        SetField(typeof(SocketMessage), message, "<Content>k__BackingField", "hello");
-        SetField(typeof(SocketUserMessage), message, "_attachments", ImmutableArray<Attachment>.Empty);
-        var callback = typeof(DiscordChannelConnection).GetMethod("OnMessageReceivedAsync", BindingFlags.Instance | BindingFlags.NonPublic)!;
-        await (Task)callback.Invoke(connection, [message])!;
+        await ReceiveAsync(connection, senderId, isBot, channel);
         Assert.Equal(accepted, received is not null);
         if (accepted)
         {
@@ -150,18 +139,65 @@ public sealed class DiscordChannelTests
         Assert.Empty(mentions.RoleIds ?? []);
     }
 
-    /// <summary>Records the allowed mentions passed to each sent message.</summary>
+    /// <summary>An incoming message's file reply uploads the original name and bytes to its source channel with mentions disabled.</summary>
+    [Fact]
+    public async Task FileReply_UploadsToSourceChannelWithoutMentions()
+    {
+        ChannelMessage? received = null;
+        var context = PluginTestContext.Create(new MissingCredentials(), Path.GetTempPath(), Path.GetTempPath());
+        await using var connection = new DiscordChannelConnection(context, PluginTestContext.Channel((message, _) => { received = message; return Task.CompletedTask; }, _ => Task.CompletedTask), new DiscordSettings { AuthorizedUserId = "123" });
+        var channel = DispatchProxy.Create<ISocketMessageChannel, MentionRecordingChannel>();
+        await ReceiveAsync(connection, 123UL, false, channel);
+
+        await received!.SendFileAsync!("report.xlsx", new MemoryStream([1, 2, 3]), CancellationToken.None);
+
+        var recorder = (MentionRecordingChannel)(object)channel;
+        var file = Assert.Single(recorder.Files);
+        Assert.Equal("report.xlsx", file.Name);
+        Assert.Equal([1, 2, 3], file.Bytes);
+        Assert.Same(AllowedMentions.None, Assert.Single(recorder.Sent));
+    }
+
+    /// <summary>Records the allowed mentions passed to each sent message and the name and bytes of each uploaded file.</summary>
     public class MentionRecordingChannel : DispatchProxy
     {
         public IList<AllowedMentions?> Sent { get; } = [];
+        public IList<(string Name, byte[] Bytes)> Files { get; } = [];
 
         protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
         {
-            if (targetMethod?.Name != nameof(IMessageChannel.SendMessageAsync)) { throw new NotSupportedException(targetMethod?.Name); }
-            var index = Array.FindIndex(targetMethod.GetParameters(), parameter => parameter.Name == "allowedMentions");
-            Sent.Add((AllowedMentions?)args![index]);
+            if (targetMethod?.Name == "get_Id") { return 789UL; }
+
+            if (targetMethod?.Name is not (nameof(IMessageChannel.SendMessageAsync) or nameof(IMessageChannel.SendFileAsync))) { throw new NotSupportedException(targetMethod?.Name); }
+
+            var parameters = targetMethod.GetParameters();
+            Sent.Add((AllowedMentions?)args![Array.FindIndex(parameters, parameter => parameter.Name == "allowedMentions")]);
+
+            if (targetMethod.Name == nameof(IMessageChannel.SendFileAsync))
+            {
+                using var bytes = new MemoryStream();
+                ((Stream)args[Array.FindIndex(parameters, parameter => parameter.Name == "stream")]!).CopyTo(bytes);
+                Files.Add(((string)args[Array.FindIndex(parameters, parameter => parameter.Name == "filename")]!, bytes.ToArray()));
+            }
+
             return Task.FromResult<IUserMessage>(null!);
         }
+    }
+
+    // SDK event models have internal constructors. Populate only the protocol data consumed by the adapter.
+    private static async Task ReceiveAsync(DiscordChannelConnection connection, ulong senderId, bool isBot, ISocketMessageChannel channel)
+    {
+        var author = (SocketUnknownUser)RuntimeHelpers.GetUninitializedObject(typeof(SocketUnknownUser));
+        SetField(typeof(SocketEntity<ulong>), author, "<Id>k__BackingField", senderId);
+        SetField(typeof(SocketUnknownUser), author, "<Username>k__BackingField", "sender");
+        SetField(typeof(SocketUnknownUser), author, "<IsBot>k__BackingField", isBot);
+        var message = (SocketUserMessage)RuntimeHelpers.GetUninitializedObject(typeof(SocketUserMessage));
+        SetField(typeof(SocketMessage), message, "<Author>k__BackingField", author);
+        SetField(typeof(SocketMessage), message, "<Channel>k__BackingField", channel);
+        SetField(typeof(SocketMessage), message, "<Content>k__BackingField", "hello");
+        SetField(typeof(SocketUserMessage), message, "_attachments", ImmutableArray<Attachment>.Empty);
+        var callback = typeof(DiscordChannelConnection).GetMethod("OnMessageReceivedAsync", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        await (Task)callback.Invoke(connection, [message])!;
     }
 
     private static void SetField(Type type, object instance, string name, object value) =>

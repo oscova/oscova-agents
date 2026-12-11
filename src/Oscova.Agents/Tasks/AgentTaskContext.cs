@@ -32,7 +32,7 @@ public class AgentTaskContext
     public JsonElement? SessionElement { get; set; }
 
     /// <summary>
-    /// Gets or sets a callback that snapshots the session with supplied handoff text, or persists it when text is null.
+    /// Gets or sets a callback that snapshots the session with the calling tool's pending call completed by the supplied result, or persists it when the result is null.
     /// </summary>
     [JsonIgnore]
     public Func<string?, CancellationToken, ValueTask<JsonElement?>>? SerializeLiveSessionAsync { get; set; }

@@ -165,4 +165,7 @@
   <data name="Settings.Credentials.MissingStatus" xml:space="preserve">
     <value>غائب قدر</value>
   </data>
+  <data name="Settings.Speech.Installing" xml:space="preserve">
+    <value>انسٹال کیا جا رہا ہے...</value>
+  </data>
 </root>

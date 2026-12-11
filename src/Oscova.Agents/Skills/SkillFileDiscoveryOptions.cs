@@ -14,6 +14,10 @@ public static class SkillFileDiscoveryOptions
     public static IReadOnlyList<string> ResourceExtensions { get; } =
         Array.AsReadOnly<string>([".md", ".json", ".yaml", ".yml", ".csv", ".xml", ".txt"]);
 
+    /// <summary>Gets the file extensions supported by the file-skill script runner.</summary>
+    public static IReadOnlyList<string> ScriptExtensions { get; } =
+        Array.AsReadOnly<string>([".py", ".js", ".sh", ".ps1", ".cs", ".csx"]);
+
     /// <summary>Gets the top-level directories used for executable scripts.</summary>
     public static IReadOnlyList<string> ScriptDirectories { get; } = Array.AsReadOnly<string>(["scripts"]);
 
@@ -25,7 +29,7 @@ public static class SkillFileDiscoveryOptions
     {
         return new AgentFileSkillsSourceOptions
         {
-            AllowedScriptExtensions = scriptsEnabled ? null : [],
+            AllowedScriptExtensions = scriptsEnabled ? ScriptExtensions : [],
             AllowedResourceExtensions = ResourceExtensions,
             SearchDepth = 2,
             ScriptFilter = context => PathHelper.IsDirectChildOfAnyDirectory(context.RelativeFilePath, ScriptDirectories),

@@ -58,16 +58,25 @@ public sealed class DiscordChannelConnection : IChannelConnection
     /// <inheritdoc />
     public async Task SendNotificationAsync(string text, CancellationToken cancellationToken)
     {
-        using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetime.Token);
+        var channel = await OpenRecipientChannelAsync(cancellationToken).ConfigureAwait(false);
+        await ReplyAsync(channel, text, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
+    public async Task SendFileAsync(string fileName, Stream content, CancellationToken cancellationToken)
+    {
+        var channel = await OpenRecipientChannelAsync(cancellationToken).ConfigureAwait(false);
+        await UploadAsync(channel, fileName, content, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<IMessageChannel> OpenRecipientChannelAsync(CancellationToken ct)
+    {
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, _lifetime.Token);
         var options = new RequestOptions { CancelToken = linked.Token };
         IUser? user = _client.GetUser(_authorizedUserId);
         user ??= await _client.Rest.GetUserAsync(_authorizedUserId, options).ConfigureAwait(false);
         if (user is null) { throw new InvalidOperationException("The Discord recipient could not be reached."); }
-        var channel = await user.CreateDMChannelAsync(options).ConfigureAwait(false);
-        foreach (var chunk in TextChannelReplyChunker.Split(text, MessageLimit))
-        {
-            await channel.SendMessageAsync(chunk, options: options, allowedMentions: AllowedMentions.None).ConfigureAwait(false);
-        }
+        return await user.CreateDMChannelAsync(options).ConfigureAwait(false);
     }
 
     private Task OnMessageReceivedAsync(SocketMessage message)
@@ -85,7 +94,8 @@ public sealed class DiscordChannelConnection : IChannelConnection
             message.Author.Id.ToString(CultureInfo.InvariantCulture), message.Author.Username,
             message.Channel.Id.ToString(CultureInfo.InvariantCulture), null, attachments,
             (text, ct) => ReplyAsync(message.Channel, text, ct),
-            () => message.Channel.EnterTypingState(), message.Author.IsBot);
+            () => message.Channel.EnterTypingState(), message.Author.IsBot,
+            (name, content, ct) => UploadAsync(message.Channel, name, content, ct));
         // The host returns after admission so the SDK can receive the pending turn's replies.
         return _connection.Sink.ReceiveAsync(inbound, _lifetime.Token);
     }
@@ -98,6 +108,23 @@ public sealed class DiscordChannelConnection : IChannelConnection
             // Replies are inert text: mention markup from the agent never notifies users, roles or the server.
             await channel.SendMessageAsync(chunk, options: new RequestOptions { CancelToken = linked.Token },
                 allowedMentions: AllowedMentions.None).ConfigureAwait(false);
+        }
+    }
+
+    private async Task UploadAsync(IMessageChannel channel, string fileName, Stream content, CancellationToken ct)
+    {
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, _lifetime.Token);
+
+        try
+        {
+            await channel.SendFileAsync(content, fileName, options: new RequestOptions { CancelToken = linked.Token },
+                allowedMentions: AllowedMentions.None).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (linked.IsCancellationRequested) { throw; }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Discord file upload failed.");
+            throw new IOException("Discord file could not be sent. Check the bot's Attach Files permission in a server channel, that the user accepts direct messages from the bot, and the file size.", ex);
         }
     }
 

@@ -135,7 +135,7 @@ public sealed class GoogleWorkspaceTests
         Assert.Equal("Gmail, Calendar, YouTube", provider.Services);
         Assert.Equal(7, provider.Scopes.Count);
         Assert.Equal("offline", provider.AuthorizationParameters["access_type"]);
-        Assert.Equal("consent", provider.AuthorizationParameters["prompt"]);
+        Assert.Equal("consent select_account", provider.AuthorizationParameters["prompt"]);
         Assert.Same(provider.AppCredential, Assert.Single(plugin.Credentials));
         Assert.Equal(CredentialScope.System, provider.AppCredential.Scope);
         Assert.Equal(new[] { "clientId", "clientSecret" }, provider.AppCredential.Fields.Select(field => field.Name));

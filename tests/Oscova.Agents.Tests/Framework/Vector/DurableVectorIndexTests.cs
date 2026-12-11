@@ -195,6 +195,21 @@ public sealed class DurableVectorIndexTests : IDisposable
         Assert.Single(await index.BrowseAsync(Space, null, "thread"));
     }
 
+    /// <summary>A manifest written under the earlier collection purpose opens again after migration with its sources.</summary>
+    [Fact]
+    public async Task MigrateManifestPurposeAsync_EarlierPurposeManifest_KeepsSources()
+    {
+        using DurableVectorIndex index = CreateIndex();
+        await index.AppendAsync(Space, "thread", "agent", "0:1:hash", 0, 1, [CreateChunk("kept", new float[] { 1, 0, 0 })]);
+        var json = _protector.Unprotect("vector-test", EncryptedFileContent.ProtectionPurpose, await File.ReadAllTextAsync(ManifestPath))!;
+        await File.WriteAllTextAsync(ManifestPath, _protector.Protect("vector-test", "vector-manifest:durable:v1", json));
+
+        await index.MigrateManifestPurposeAsync(CancellationToken.None);
+
+        Assert.Equal("kept", Assert.Single(await index.BrowseAsync(Space, null, "thread")).Content);
+        Assert.Equal(json, _protector.Unprotect("vector-test", EncryptedFileContent.ProtectionPurpose, await File.ReadAllTextAsync(ManifestPath)));
+    }
+
     [Fact]
     public async Task AppendAsync_PendingPublicationIsHidden_AndRetryRecovers()
     {
@@ -202,7 +217,7 @@ public sealed class DurableVectorIndexTests : IDisposable
         DurableVectorChunk chunk = CreateChunk("recover", new float[] { 1, 0, 0 });
         await index.AppendAsync(Space, "thread", "agent", "0:1:hash", 0, 1, [chunk]);
 
-        var store = new DurableVectorIndexManifestStore(ManifestPath, NullLogger.Instance, _protector, "vector-test", "vector-manifest:durable:v1");
+        var store = new DurableVectorIndexManifestStore(ManifestPath, NullLogger.Instance, _protector, "vector-test", EncryptedFileContent.ProtectionPurpose);
         DurableVectorIndexManifest manifest = (await store.LoadAsync()).Manifest;
         manifest.Sources["thread"].State = DurableVectorSourceState.Pending;
         manifest.Sources["thread"].CommittedPosition = 0;
@@ -281,7 +296,7 @@ public sealed class DurableVectorIndexTests : IDisposable
             "generation",
             [CreateChunk("valid", new float[] { 0.9f, 0.1f, 0 })]);
 
-        var store = new DurableVectorIndexManifestStore(ManifestPath, NullLogger.Instance, _protector, "vector-test", "vector-manifest:durable:v1");
+        var store = new DurableVectorIndexManifestStore(ManifestPath, NullLogger.Instance, _protector, "vector-test", EncryptedFileContent.ProtectionPurpose);
         DurableVectorIndexManifest manifest = (await store.LoadAsync()).Manifest;
         foreach (DurableVectorSourceEntry source in manifest.Sources.Values)
         {
@@ -311,7 +326,7 @@ public sealed class DurableVectorIndexTests : IDisposable
 
         Assert.Empty(await index.BrowseAsync(new DurableVectorSpace("other", 3), null, null));
 
-        await File.WriteAllTextAsync(ManifestPath, _protector.Protect("vector-test", "vector-manifest:durable:v1", "{ malformed"));
+        await File.WriteAllTextAsync(ManifestPath, _protector.Protect("vector-test", EncryptedFileContent.ProtectionPurpose, "{ malformed"));
         Assert.Empty(await index.BrowseAsync(Space, null, null));
     }
 

@@ -1,5 +1,9 @@
-#if OPENAI_PLUGIN
+#if LIVE_VOICE_PLUGIN
+namespace Oscova.Agents.Plugins.LiveVoice.Settings;
+#elif OPENAI_PLUGIN
 namespace Oscova.Agents.Plugins.OpenAI.Settings;
+#elif DEEPSEEK_PLUGIN
+namespace Oscova.Agents.Plugins.DeepSeek.Settings;
 #elif ELEVENLABS_PLUGIN
 namespace Oscova.Agents.Plugins.ElevenLabs.Settings;
 #elif LOCAL_RECOGNITION_PLUGIN
@@ -11,6 +15,9 @@ namespace Oscova.Agents.Plugins.LocalSpeechSynthesis.Settings;
 /// <summary>Identifies the embedded speech settings text used by the owning plugin.</summary>
 public static class PluginTextKeys
 {
+#if DEEPSEEK_PLUGIN
+    public const string RecognitionLimits = "Settings.Speech.RecognitionLimits";
+#endif
     public const string SpeechCredentialLabel = "Settings.Speech.CredentialLabel";
     public const string SpeechCredentialPlaceholder = "Settings.Speech.CredentialPlaceholder";
     public const string SpeechCredentialHelp = "Settings.Speech.CredentialHelp";
@@ -24,6 +31,7 @@ public static class PluginTextKeys
     public const string CancelDownloadButton = "Settings.Speech.CancelDownloadButton";
     public const string DownloadModelButton = "Settings.Speech.DownloadModelButton";
     public const string ModelReadyLabel = "Settings.Speech.ModelReadyLabel";
+    public const string Installing = "Settings.Speech.Installing";
     public const string ModelMissingLabel = "Settings.Speech.ModelMissingLabel";
     public const string SkillsInstallStageDownloading = "Settings.Skills.InstallStageDownloading";
     public const string DownloadingLabel = "Settings.Speech.DownloadingLabel";

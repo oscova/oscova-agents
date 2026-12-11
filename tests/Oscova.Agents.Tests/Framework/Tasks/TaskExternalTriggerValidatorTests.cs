@@ -72,14 +72,27 @@ public sealed class TaskExternalTriggerValidatorTests
     }
 
     [Fact]
-    public void Render_ReplacesOnlyParameterPlaceholders()
+    public void Render_ReplacesParameterPlaceholders_AndRendersUnknownValuesEmpty()
     {
         using var document = JsonDocument.Parse("{\"name\":\"build\",\"count\":3}");
         var parameters = document.RootElement.EnumerateObject().ToDictionary(property => property.Name, property => property.Value.Clone());
 
         var rendered = TaskInstructionRenderer.Render("Run {{parameters.name}} {{parameters.count}} {{agent.id}}", parameters);
 
-        Assert.Equal("Run build 3 {{agent.id}}", rendered);
+        Assert.Equal("Run build 3 ", rendered);
+    }
+
+    /// <summary>Saved tool keys resolve to current names, including registered names with a hyphen.</summary>
+    [Fact]
+    public void Render_ResolvesToolNamesAlongsideTriggerValues()
+    {
+        const string instruction = """Use {{ tools.knowledge__save }} and {{ tools["my-calendar__list"] }} for {{ parameters["event-title"] }} on {{ current_date }}.""";
+        var tools = new Dictionary<string, string> { ["knowledge__save"] = "knowledge__store", ["my-calendar__list"] = "my-calendar__list" };
+        var parameters = new Dictionary<string, JsonElement> { ["event-title"] = JsonSerializer.SerializeToElement("Planning") };
+
+        var rendered = TaskInstructionRenderer.Render(instruction, parameters, tools: tools);
+
+        Assert.Matches(@"^Use knowledge__store and my-calendar__list for Planning on \d{4}-\d{2}-\d{2}\.$", rendered);
     }
 
     [Fact]
@@ -92,10 +105,10 @@ public sealed class TaskExternalTriggerValidatorTests
         };
 
         var rendered = TaskInstructionRenderer.Render(
-            "Use {{parameters.payload}} {{parameters.items}} {{agent.id}}",
+            "Use {{parameters.payload}} {{parameters.items}}",
             parameters);
 
-        Assert.Equal("Use {\"id\":1} [1,2] {{agent.id}}", rendered);
+        Assert.Equal("Use {\"id\":1} [1,2]", rendered);
     }
 
     [Fact]
@@ -111,7 +124,20 @@ public sealed class TaskExternalTriggerValidatorTests
             "Use {{parameters.first}}, {{parameters.second}}, and {{parameters.unknown}}.",
             parameters);
 
-        Assert.Equal("Use {{parameters.second}}, expanded, and {{parameters.unknown}}.", rendered);
+        Assert.Equal("Use {{parameters.second}}, expanded, and .", rendered);
+    }
+
+    [Fact]
+    public void Render_WhenValueCallsTemplateFunction_KeepsItLiteral()
+    {
+        var parameters = new Dictionary<string, JsonElement>
+        {
+            ["note"] = JsonSerializer.SerializeToElement("{{ read_file \"secret.txt\" }}")
+        };
+
+        var rendered = TaskInstructionRenderer.Render("Note: {{ parameters.note }}", parameters);
+
+        Assert.Equal("Note: {{ read_file \"secret.txt\" }}", rendered);
     }
 
     private static AgentTaskDefinition CreateTask()

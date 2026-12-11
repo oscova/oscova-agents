@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
@@ -21,33 +22,57 @@ namespace Oscova.Agents.Memory;
 /// <summary>Shares encrypted concept persistence, discovery and derived indexes across caller-owned knowledge bundles.</summary>
 public sealed class EncryptedKnowledgeStore
 {
+    /// <summary>Appended when a deletion updated its live indexes but could not preserve their history.</summary>
+    public const string IndexHistoryWarning = "\nIndex history could not be updated.";
+
     private const string FileSuffix = ".md" + EncryptedFileContent.FileExtension;
     private static readonly ConcurrentDictionary<string, SemaphoreSlim> MutationGates = new(StringComparer.Ordinal);
-    private static readonly Regex MarkdownLinks = new(@"\[[^\]]*\]\((?:<(?<target>[^>]+)>|(?<target>[^)\s]+))(?:\s+""[^""]*"")?\)",
+    // An escaped closing bracket belongs to the label so generated links retain their document target.
+    private static readonly Regex MarkdownLinks = new(@"\[(?:\\\]|[^\]])*\]\((?:<(?<target>[^>]+)>|(?<target>[^)\s]+))(?:\s+""[^""]*"")?\)",
         RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
     private readonly string _userId;
     private readonly string _userRoot;
     private readonly string _root;
+    private readonly string _keyOwner;
+    private readonly string _purpose;
     private readonly long _maxTextSizeBytes;
     private readonly IUserFileBackupService _fileBackups;
     private readonly IContentProtector _protector;
     private readonly YamlConverter _yaml = new();
 
-    /// <summary>Binds a bundle to its user's existing encrypted files and backup policy.</summary>
-    public EncryptedKnowledgeStore(string userId, string userRoot, string relativeRoot, long maxTextSizeBytes,
-        IUserFileBackupService fileBackups, IContentProtector protector)
+    /// <summary>Binds a bundle folder to its encryption key, keeping file history for documents inside the user's directory.</summary>
+    /// <param name="userId">The user whose writes are serialized and whose file history keeps earlier versions.</param>
+    /// <param name="userRoot">The user's directory.</param>
+    /// <param name="root">The bundle folder: a path relative to <paramref name="userRoot"/>, or an already authorized absolute path.</param>
+    /// <param name="maxTextSizeBytes">The largest document or index in UTF-8 bytes.</param>
+    /// <param name="fileBackups">Keeps the version before each change.</param>
+    /// <param name="protector">Encrypts and decrypts documents.</param>
+    /// <param name="keyOwner">The vault key owner for this folder. Defaults to <paramref name="userId"/>.</param>
+    /// <param name="purpose">The protection purpose for this folder.</param>
+    public EncryptedKnowledgeStore(string userId, string userRoot, string root, long maxTextSizeBytes,
+        IUserFileBackupService fileBackups, IContentProtector protector, string? keyOwner = null,
+        string purpose = EncryptedFileContent.ProtectionPurpose)
     {
         _userId = userId;
         _userRoot = Path.GetFullPath(userRoot);
-        if (!PathHelper.TryResolveContainedPath(_userRoot, PathHelper.ToPlatformRelativePath(relativeRoot), out var root))
+        if (!Path.IsPathFullyQualified(root) &&
+            !PathHelper.TryResolveContainedPath(_userRoot, PathHelper.ToPlatformRelativePath(root), out root))
         {
             throw new UnauthorizedAccessException("Knowledge root is outside the user's directory or contains a linked path.");
         }
-        _root = root;
+        _root = Path.GetFullPath(root);
         _maxTextSizeBytes = maxTextSizeBytes;
         _fileBackups = fileBackups;
         _protector = protector;
+        _keyOwner = keyOwner ?? userId;
+        _purpose = purpose;
     }
+
+    /// <summary>Reports a committed change at its host path after the documents and indexes have been written.</summary>
+    public Action<string>? Changed { private get; init; }
+
+    /// <summary>Reports only a successful full concept read, excluding indexes and reserved logs.</summary>
+    public Action<string>? ConceptRead { private get; init; }
 
     /// <summary>Returns the canonical ID for a new or existing contained concept.</summary>
     public string ResolveConceptId(string conceptId)
@@ -84,41 +109,38 @@ public sealed class EncryptedKnowledgeStore
             result += "\n\nLinked documents:\n" + string.Join("\n", links.Select(link =>
                 $"- {LinkPath(link)}" + (File.Exists(ResolveFile(link)) ? string.Empty : " (not saved)")));
         }
+        ConceptRead?.Invoke(ResolveFile(id));
         return result;
     }
 
-    /// <summary>Reports whether a saved concept has body text, since a formatted read also carries its metadata.</summary>
-    internal async Task<bool> HasBodyAsync(string conceptId, CancellationToken ct = default)
+    /// <summary>Finds documents whose frontmatter matches <paramref name="where"/>, best query match first, otherwise in ID order.</summary>
+    public async Task<IReadOnlyList<(string Id, IReadOnlyDictionary<string, object?> Frontmatter)>> FindAsync(
+        string? query, IReadOnlyDictionary<string, object?>? where = null, CancellationToken ct = default)
     {
-        var id = ResolveConceptId(conceptId);
-        var text = await ReadTextAsync(id, ct).ConfigureAwait(false);
-        return text is not null && !string.IsNullOrWhiteSpace(ParseConcept(id, text).Body);
-    }
-
-    /// <summary>Searches saved metadata and bodies without embedding calls or a separate index database.</summary>
-    public async Task<string> FindAsync(string query, string? excludedDirectory = null, CancellationToken ct = default)
-    {
-        if (string.IsNullOrWhiteSpace(query) || LexicalSearchStrategy.FindTokenMatches(query, query).Count == 0)
+        if (!string.IsNullOrWhiteSpace(query) && LexicalSearchStrategy.FindTokenMatches(query, query).Count == 0)
         {
             throw new AgentMemoryValidationException("query must contain a word with at least two letters or digits.");
         }
+        var filter = where is { Count: > 0 } ? ToMetadata(where, "where") : null;
         var concepts = new List<Concept>();
-        foreach (var id in EnumerateConceptIds())
+        foreach (var id in EnumerateConceptIds().Order(StringComparer.Ordinal))
         {
-            if (IsExcluded(id, excludedDirectory)) { continue; }
             ct.ThrowIfCancellationRequested();
-            concepts.Add(ParseConcept(id, (await ReadTextAsync(id, ct).ConfigureAwait(false))!));
+            var concept = ParseConcept(id, (await ReadTextAsync(id, ct).ConfigureAwait(false))!);
+            if (filter is null || filter.All(field => concept.Metadata.TryGetValue(field.Key, out var value) && MatchesValue(value, field.Value)))
+            {
+                concepts.Add(concept);
+            }
         }
+        if (string.IsNullOrWhiteSpace(query)) { return concepts.Select(concept => (concept.Id, (IReadOnlyDictionary<string, object?>)concept.Metadata)).ToArray(); }
+
         var documents = concepts.Select(concept => new LexicalSearchDocument(concept.Id,
             DisplayTitle(concept), $"{MetadataText(concept, "description")}\n{concept.Body}",
             concept.Metadata.TryGetValue("tags", out var tags) && tags is IEnumerable<object> values
                 ? values.Select(value => Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty).ToArray() : [])).ToArray();
-        var matches = LexicalSearchStrategy.Search(query, documents, documents.Length);
-        const string scope = "Scope: saved concept titles, descriptions, tags and bodies (lexical).";
-        if (matches.Count == 0) { return $"No matching concepts.\n{scope}"; }
         var byId = concepts.ToDictionary(concept => concept.Id, StringComparer.Ordinal);
-        return scope + "\n" + string.Join("\n", matches.Select(id =>
-            $"conceptId: {id} | document: {LinkPath(id)} | {DisplayTitle(byId[id])}: {MetadataText(byId[id], "description")}"));
+        return LexicalSearchStrategy.Search(query, documents, documents.Length)
+            .Select(id => (id, (IReadOnlyDictionary<string, object?>)byId[id].Metadata)).ToArray();
     }
 
     /// <summary>Creates or updates one concept while preserving metadata not supplied by the writer.</summary>
@@ -129,7 +151,7 @@ public sealed class EncryptedKnowledgeStore
         var existing = await ReadTextAsync(id, CancellationToken.None).ConfigureAwait(false);
         var fields = existing is null ? new Dictionary<string, object?>() : ParseConcept(id, existing).Metadata;
         ApplyMetadata(fields, frontmatter);
-        return await CommitConceptAsync(id, fields, content, existing is not null).ConfigureAwait(false);
+        return await CommitConceptAsync(id, fields, content, existing).ConfigureAwait(false);
     }, ct);
 
     /// <summary>Reads one saved concept's parsed metadata and body, or null when it is absent.</summary>
@@ -143,21 +165,19 @@ public sealed class EncryptedKnowledgeStore
         return (concept.Metadata, concept.Body);
     }
 
-    /// <summary>Changes an existing concept's metadata under the store gate, keeping its body and never creating it.</summary>
-    /// <param name="conceptId">Existing concept ID.</param>
-    /// <param name="mutate">Edits the metadata in place and returns null to save, or a message to return without saving.</param>
-    /// <param name="ct">Cancels the wait for the store gate.</param>
-    public Task<string> UpdateAsync(string conceptId, Func<IDictionary<string, object?>, string?> mutate,
+    /// <summary>Changes the given frontmatter fields of an existing concept, keeping its body and never creating it.</summary>
+    public Task<string> UpdateAsync(string conceptId, IReadOnlyDictionary<string, object?> frontmatter,
         CancellationToken ct = default) => MutateAsync(async () =>
     {
         var id = ResolveConceptId(conceptId);
-        var existing = await ReadTextAsync(id, CancellationToken.None).ConfigureAwait(false);
-        if (existing is null) { return $"Concept not found: {id}."; }
+        var existing = await ReadTextAsync(id, CancellationToken.None).ConfigureAwait(false)
+            ?? throw new AgentMemoryValidationException($"{id} does not exist, so nothing was saved. Supply content to create it.");
         var concept = ParseConcept(id, existing);
-        return mutate(concept.Metadata) ?? await CommitConceptAsync(id, concept.Metadata, concept.Body, existed: true).ConfigureAwait(false);
+        ApplyMetadata(concept.Metadata, frontmatter);
+        return await CommitConceptAsync(id, concept.Metadata, concept.Body, existing).ConfigureAwait(false);
     }, ct);
 
-    /// <summary>Appends body text while retaining an existing concept's metadata and complete body.</summary>
+    /// <summary>Appends body text to a concept, applying the given frontmatter and keeping its complete body.</summary>
     public Task<string> AppendAsync(string conceptId, IReadOnlyDictionary<string, object?> frontmatter, string content,
         CancellationToken ct = default) => MutateAsync(async () =>
     {
@@ -165,8 +185,11 @@ public sealed class EncryptedKnowledgeStore
         var existing = await ReadTextAsync(id, CancellationToken.None).ConfigureAwait(false);
         var concept = existing is null ? null : ParseConcept(id, existing);
         var fields = concept?.Metadata ?? new Dictionary<string, object?>();
-        if (concept is null) { ApplyMetadata(fields, frontmatter); }
-        return await CommitConceptAsync(id, fields, (concept?.Body ?? string.Empty) + content, existing is not null).ConfigureAwait(false);
+        ApplyMetadata(fields, frontmatter);
+        // Appended text starts on its own line.
+        var body = concept?.Body ?? string.Empty;
+        if (body.Length > 0 && !body.EndsWith('\n') && !content.StartsWith('\n')) { body += "\n"; }
+        return await CommitConceptAsync(id, fields, body + content, existing).ConfigureAwait(false);
     }, ct);
 
     /// <summary>Deletes one concept, maintains its indexes and reports surviving links without cascading deletion.</summary>
@@ -180,11 +203,11 @@ public sealed class EncryptedKnowledgeStore
             var concept = ParseConcept(otherId, (await ReadTextAsync(otherId, CancellationToken.None).ConfigureAwait(false))!);
             if (GetLinks(concept).Any(link => PathHelper.ArePathsEqual(ResolveFile(link), ResolveFile(id)))) { references.Add(otherId); }
         }
-        await CaptureAsync(id).ConfigureAwait(false);
         File.Delete(ResolveFile(id));
-        await RebuildIndexesCoreAsync(id, new Dictionary<string, string>()).ConfigureAwait(false);
+        var archived = await RebuildIndexesCoreAsync(id, new Dictionary<string, string>(), reconcile: true).ConfigureAwait(false);
+        Changed?.Invoke(ResolveFile(id));
         return $"Deleted concept: {id}.\n" + (references.Count == 0
-            ? "No remaining inbound links." : "Remaining inbound links: " + string.Join(", ", references));
+            ? "No remaining inbound links." : "Remaining inbound links: " + string.Join(", ", references)) + (archived ? "" : IndexHistoryWarning);
     }, ct);
 
     /// <summary>Deletes every concept outside an excluded directory and rebuilds the entry index once.</summary>
@@ -215,7 +238,6 @@ public sealed class EncryptedKnowledgeStore
         var removed = ids.Where(id => ParentDirectory(id).Length > 0 || !IsReserved(id)).ToArray();
         foreach (var id in removed)
         {
-            await CaptureAsync(id).ConfigureAwait(false);
             File.Delete(ResolveFile(id));
         }
 
@@ -224,8 +246,9 @@ public sealed class EncryptedKnowledgeStore
             var path = ResolveDirectory(directory);
             if (Directory.Exists(path) && !Directory.EnumerateFileSystemEntries(path).Any()) { Directory.Delete(path); }
         }
-        await RebuildIndexesCoreAsync("index", new Dictionary<string, string>()).ConfigureAwait(false);
-        return $"Deleted {ids.Count(id => !IsReserved(id))} concepts.";
+        var archived = await RebuildIndexesCoreAsync("index", new Dictionary<string, string>(), reconcile: true).ConfigureAwait(false);
+        Changed?.Invoke(_root);
+        return $"Deleted {ids.Count(id => !IsReserved(id))} concepts." + (archived ? "" : IndexHistoryWarning);
     }, ct);
 
     /// <summary>Validates a complete user-edited concept before committing its encrypted file and indexes.</summary>
@@ -237,7 +260,7 @@ public sealed class EncryptedKnowledgeStore
             throw new AgentMemoryValidationException("Derived index and log files cannot be edited. Edit a concept document instead.");
         }
         var concept = ParseConcept(id, content);
-        return await CommitConceptAsync(id, concept.Metadata, concept.Body, File.Exists(ResolveFile(id))).ConfigureAwait(false);
+        return await CommitConceptAsync(id, concept.Metadata, concept.Body, await ReadTextAsync(id, CancellationToken.None).ConfigureAwait(false)).ConfigureAwait(false);
     }, ct);
 
     /// <summary>Reconciles derived indexes after an authorized edit through another existing file surface.</summary>
@@ -252,13 +275,57 @@ public sealed class EncryptedKnowledgeStore
         return "Indexes reconciled.";
     }, ct);
 
+    /// <summary>Reads the concepts reachable through the bundle's saved directory indexes.</summary>
+    public async IAsyncEnumerable<(string Path, string Title, string Description, string Entry, string Body)> ReadIndexEntriesAsync(
+        [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct = default)
+    {
+        var indexes = new Stack<string>();
+        indexes.Push("index");
+        var visited = new HashSet<string>(StringComparer.Ordinal);
+
+        while (indexes.TryPop(out var indexId))
+        {
+            if (!visited.Add(indexId)) { continue; }
+            var index = await ReadTextAsync(indexId, ct).ConfigureAwait(false);
+            if (index is null) { continue; }
+
+            foreach (var line in index.Split('\n', StringSplitOptions.TrimEntries))
+            {
+                if (!line.StartsWith("- [", StringComparison.Ordinal)) { continue; }
+                var link = MarkdownLinks.Match(line);
+                if (!link.Success || !link.Groups["target"].Value.StartsWith('/')) { continue; }
+
+                var id = ResolveReference(link.Groups["target"].Value);
+                if (Path.GetFileName(id) == "index") { indexes.Push(id); continue; }
+                if (IsReserved(id) || !visited.Add(id)) { continue; }
+
+                if (await ReadTextAsync(id, ct).ConfigureAwait(false) is { } text)
+                {
+                    var concept = ParseConcept(id, text);
+                    yield return (ResolveFile(id), DisplayTitle(concept), MetadataText(concept, "description"), line, concept.Body);
+                }
+            }
+        }
+    }
+
     /// <summary>Lists actual concept IDs under an authorized directory.</summary>
     public IReadOnlyList<string> ListConceptIds(string directory) =>
         EnumerateConceptIds().Where(id => PathHelper.IsPathWithinDirectory(ResolveFile(id), ResolveDirectory(directory))).ToArray();
 
-    private async Task<string> CommitConceptAsync(string id, Dictionary<string, object?> fields, string body, bool existed)
+    private async Task<string> CommitConceptAsync(string id, Dictionary<string, object?> fields, string body, string? existing)
     {
         RequireType(fields);
+        var result = $"{(existing is null ? "Created" : "Updated")} conceptId: {id}\ndocument: {LinkPath(id)}";
+
+        // Keep generated.at and ciphertext stable when the caller did not change the concept.
+        if (existing is not null)
+        {
+            var prior = ParseConcept(id, existing);
+            prior.Metadata.Remove("generated");
+            fields.Remove("generated");
+            if (body == prior.Body && _yaml.Serialize(fields) == _yaml.Serialize(prior.Metadata)) { return result; }
+        }
+
         var assembly = typeof(EncryptedKnowledgeStore).Assembly.GetName();
         fields["generated"] = new Dictionary<string, object?>
         {
@@ -267,8 +334,20 @@ public sealed class EncryptedKnowledgeStore
         };
         var text = MarkdownFrontmatter.Combine(_yaml.Serialize(fields), body);
         ValidateSize(text, "content");
-        await RebuildIndexesCoreAsync(id, new Dictionary<string, string> { [id] = text }).ConfigureAwait(false);
-        return $"{(existed ? "Updated" : "Created")} conceptId: {id}\ndocument: {LinkPath(id)}";
+        var archived = await RebuildIndexesCoreAsync(id, new Dictionary<string, string> { [id] = text }).ConfigureAwait(false);
+        Changed?.Invoke(ResolveFile(id));
+        return archived ? result : result + "\nSaved, but file history could not be updated.";
+    }
+
+    private static bool MatchesValue(object? value, object? expected)
+    {
+        // Compare collection contents so a filter selects only documents with the requested values.
+        if (value is ICollection || expected is ICollection)
+        {
+            return JsonElement.DeepEquals(JsonSerializer.SerializeToElement(value), JsonSerializer.SerializeToElement(expected));
+        }
+
+        return string.Equals(Convert.ToString(value, CultureInfo.InvariantCulture), Convert.ToString(expected, CultureInfo.InvariantCulture), StringComparison.Ordinal);
     }
 
     private void ApplyMetadata(Dictionary<string, object?> fields, IReadOnlyDictionary<string, object?> supplied)
@@ -277,18 +356,20 @@ public sealed class EncryptedKnowledgeStore
         {
             throw new AgentMemoryValidationException("frontmatter.generated and frontmatter.verified cannot be supplied by the agent.");
         }
-        // JSON values from function arguments become ordinary YAML scalars and collections at the format boundary.
-        try
-        {
-            foreach (var field in _yaml.DeserializeMapping(JsonSerializer.Serialize(supplied))) { fields[field.Key] = field.Value; }
-        }
+        foreach (var field in ToMetadata(supplied, "frontmatter")) { fields[field.Key] = field.Value; }
+    }
+
+    // JSON values from function arguments become the YAML scalars and collections saved documents hold.
+    private IReadOnlyDictionary<string, object?> ToMetadata(IReadOnlyDictionary<string, object?> supplied, string field)
+    {
+        try { return _yaml.DeserializeMapping(JsonSerializer.Serialize(supplied)); }
         catch (Exception ex) when (ex is YamlException or InvalidDataException or JsonException)
         {
-            throw new AgentMemoryValidationException("frontmatter must be a metadata object with serializable values.");
+            throw new AgentMemoryValidationException($"{field} must be a metadata object with serializable values.");
         }
     }
 
-    private async Task RebuildIndexesCoreAsync(string changedId, Dictionary<string, string> pending)
+    private async Task<bool> RebuildIndexesCoreAsync(string changedId, Dictionary<string, string> pending, bool reconcile = false)
     {
         var directory = ParentDirectory(changedId);
         while (true)
@@ -300,11 +381,23 @@ public sealed class EncryptedKnowledgeStore
         }
         // Check every resulting file before any admitted save changes its concept or index.
         foreach (var file in pending) { ValidateSize(file.Value, file.Key + ".md"); }
+        var tracked = new List<(string Path, string Content, Func<Task> Write)>();
         foreach (var file in pending)
         {
-            await CaptureAsync(file.Key).ConfigureAwait(false);
-            await EncryptedFileContent.WriteAllTextAsync(_userId, ResolveFile(file.Key), file.Value, _protector).ConfigureAwait(false);
+            if (await ReadTextAsync(file.Key, CancellationToken.None).ConfigureAwait(false) == file.Value) { continue; }
+
+            var path = ResolveFile(file.Key);
+            var stored = _protector.Protect(_keyOwner, _purpose, file.Value);
+            Task Commit() => FileUtil.WriteAllTextAtomicAsync(path, stored);
+            if (PathHelper.IsPathWithinDirectory(path, _userRoot))
+            {
+                var relative = PathHelper.ToSlashSeparatedRelativePath(Path.GetRelativePath(_userRoot, path));
+                tracked.Add((relative, stored, Commit));
+            }
+            else { await Commit().ConfigureAwait(false); }
         }
+
+        return tracked.Count == 0 || await VersionedFileWrite.SaveBatchAsync(_fileBackups, _userId, tracked, CancellationToken.None, reconcile).ConfigureAwait(false);
     }
 
     private async Task<string> BuildIndexAsync(string directory, IReadOnlyDictionary<string, string> pending, CancellationToken ct)
@@ -397,7 +490,7 @@ public sealed class EncryptedKnowledgeStore
             RequireType(fields);
             return new Concept(id, fields, body);
         }
-        catch (Exception ex) when (ex is InvalidDataException or YamlException)
+        catch (Exception ex) when (ex is InvalidDataException or YamlException or AgentMemoryValidationException)
         {
             // Parser exceptions can contain document text, so expose only the affected field and reference.
             throw new AgentMemoryValidationException($"frontmatter in {id}.md must be a YAML mapping with a nonempty string type.");
@@ -437,7 +530,7 @@ public sealed class EncryptedKnowledgeStore
 
     private async Task<string?> ReadTextAsync(string id, CancellationToken ct)
     {
-        var text = await EncryptedFileContent.ReadAllTextAsync(_userId, ResolveFile(id), _protector, ct).ConfigureAwait(false);
+        var text = await EncryptedFileContent.ReadAllTextAsync(_keyOwner, ResolveFile(id), _protector, ct, _purpose).ConfigureAwait(false);
         if (text is not null) { ValidateSize(text, id + ".md"); }
         return text;
     }
@@ -459,8 +552,7 @@ public sealed class EncryptedKnowledgeStore
 
     private string ResolveDirectory(string relative)
     {
-        if (!PathHelper.TryResolveContainedPath(_root, PathHelper.ToPlatformRelativePath(relative), out var path) ||
-            !PathHelper.TryResolveContainedPath(_userRoot, Path.GetRelativePath(_userRoot, path), out _))
+        if (!PathHelper.TryResolveContainedPath(_root, PathHelper.ToPlatformRelativePath(relative), out var path))
         {
             throw new UnauthorizedAccessException("Knowledge path escapes the authorized bundle or contains a linked path.");
         }
@@ -468,8 +560,6 @@ public sealed class EncryptedKnowledgeStore
     }
 
     private string FileId(string path) => Path.GetRelativePath(_root, path).Replace('\\', '/')[..^FileSuffix.Length];
-    private Task CaptureAsync(string id) => _fileBackups.CaptureBeforeMutationAsync(
-        _userId, Path.GetRelativePath(_userRoot, ResolveFile(id)).Replace('\\', '/'), CancellationToken.None);
     private static bool IsReserved(string id) =>
         Path.GetFileName(id).Equals("index", StringComparison.OrdinalIgnoreCase) ||
         Path.GetFileName(id).Equals("log", StringComparison.OrdinalIgnoreCase);

@@ -21,10 +21,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AI.Foundry.Local" Version="[2.1.0]" />
+    <PackageReference Include="Microsoft.AI.Foundry.Local" Version="[2.5.0]" />
     <!-- The Host already supplies these contract-facing assemblies; duplicate ALC copies break type identity. -->
-    <PackageReference Include="OpenAI" Version="2.14.0" IncludeAssets="compile" PrivateAssets="all" />
-    <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="10.11.0" IncludeAssets="compile" PrivateAssets="all" />
+    <PackageReference Include="OpenAI" Version="2.15.0" IncludeAssets="compile" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="11.0.1" IncludeAssets="compile" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>

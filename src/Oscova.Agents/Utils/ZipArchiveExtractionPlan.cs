@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Oscova.Agents.Utils;
 
@@ -62,6 +64,26 @@ public static class ZipArchiveExtractionPlan
         }
 
         return extractionItems;
+    }
+
+    /// <summary>Writes planned items under their root, creating each folder a file needs.</summary>
+    public static async Task ExtractAsync(IReadOnlyList<ZipArchiveExtractionItem> items, CancellationToken cancellationToken)
+    {
+        foreach (var item in items)
+        {
+            Directory.CreateDirectory(item.IsDirectory ? item.DestinationPath : Path.GetDirectoryName(item.DestinationPath)!);
+            if (item.IsDirectory) { continue; }
+
+            Stream source = item.Entry.Open();
+            await using (source.ConfigureAwait(false))
+            {
+                FileStream destination = new(item.DestinationPath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+                await using (destination.ConfigureAwait(false))
+                {
+                    await source.CopyToAsync(destination, cancellationToken).ConfigureAwait(false);
+                }
+            }
+        }
     }
 
     private static string FormatByteSize(long bytes)

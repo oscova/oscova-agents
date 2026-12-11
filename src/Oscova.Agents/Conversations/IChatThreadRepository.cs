@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading;
@@ -15,7 +16,18 @@ public interface IChatThreadRepository
     /// <summary>Returns the user's persisted chat-thread summaries. Incognito threads are excluded.</summary>
     Task<IReadOnlyList<ChatThread>> GetThreadsAsync(string userId, CancellationToken ct = default);
     /// <summary>Returns owned persisted conversations with display messages, excluding model session state.</summary>
-    Task<IReadOnlyList<ChatThread>> GetThreadsWithMessagesAsync(string userId, CancellationToken ct = default);
+    Task<IReadOnlyList<ChatThread>> GetThreadsWithMessagesAsync(string userId, CancellationToken ct = default, IReadOnlySet<string>? threadIds = null);
+
+    /// <summary>Checks archive membership without reading conversation content.</summary>
+    Task<bool> IsArchivedAsync(string userId, string threadId, CancellationToken ct = default);
+
+    /// <summary>Sets archive membership for an existing saved conversation without changing activity time.</summary>
+    Task<bool> TrySetArchivedAsync(string userId, string threadId, bool archived, CancellationToken ct = default);
+
+    /// <summary>Archives still-inactive chats in one write if the caller's policy still permits the commit.</summary>
+    Task<IReadOnlyList<string>> ArchiveInactiveAsync(string userId, IReadOnlySet<string> threadIds, DateTimeOffset cutoff, DateTimeOffset now,
+        Func<bool> canCommit, CancellationToken ct = default);
+
     /// <summary>Returns an owned thread, optionally paging complete display exchanges without trimming its model session.</summary>
     /// <param name="userId">The owning user.</param>
     /// <param name="threadId">The conversation identity.</param>

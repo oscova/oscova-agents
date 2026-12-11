@@ -496,7 +496,7 @@ public sealed class AgentTaskRepositoryTests : IDisposable
     }
 
     [Fact]
-    public async Task GetLatestSessionAsync_SkipsOnlySessionlessSkippedRunsAndReadsOnlyOwnedSession()
+    public async Task GetLatestSessionAsync_SkipsOnlySessionlessSkippedOrFailedRunsAndReadsOnlyOwnedSession()
     {
         var protector = new PassThroughContentProtector();
         var (repository, _) = CreateRepository(contentProtector: protector);
@@ -521,11 +521,11 @@ public sealed class AgentTaskRepositoryTests : IDisposable
         Assert.Equal(AgentTaskStatus.Skipped, (await repository.GetLatestRunAsync(task.UserId, task.Id))?.Status);
         Assert.Null(await repository.GetLatestSessionAsync("another-user", task.Id));
         Assert.DoesNotContain(protector.UnprotectCalls, call => call.UserId == "another-user");
+        var callsBeforeRead = protector.UnprotectCalls.Count;
         var session = await repository.GetLatestSessionAsync(task.UserId, task.Id);
         Assert.Equal("earlier-session", session?.GetProperty("value").GetString());
-        var opened = Assert.Single(protector.UnprotectCalls, call => call.Purpose.EndsWith("\0session", StringComparison.Ordinal));
+        var opened = Assert.Single(protector.UnprotectCalls.Skip(callsBeforeRead), call => call.Purpose == EncryptedFileContent.ProtectionPurpose);
         Assert.Equal(task.UserId, opened.UserId);
-        Assert.Equal($"task\0{task.Id}\0{completed.Id}\0session", opened.Purpose);
 
         var skippedWithSession = CreateRun("skipped-with-session", task, "", "", "newer-session");
         skippedWithSession.Status = AgentTaskStatus.Skipped;
@@ -536,14 +536,61 @@ public sealed class AgentTaskRepositoryTests : IDisposable
 
         await repository.SaveRunAsync(new AgentTaskRun
         {
-            Id = "sessionless-execution",
+            Id = "sessionless-failure",
             TaskId = task.Id,
             UserId = task.UserId,
             Status = AgentTaskStatus.Failed,
             StartedAt = startedAt.AddMinutes(4)
         });
+        session = await repository.GetLatestSessionAsync(task.UserId, task.Id);
+        Assert.Equal("newer-session", session?.GetProperty("value").GetString());
+
+        await repository.SaveRunAsync(new AgentTaskRun
+        {
+            Id = "sessionless-execution",
+            TaskId = task.Id,
+            UserId = task.UserId,
+            Status = AgentTaskStatus.Completed,
+            StartedAt = startedAt.AddMinutes(5)
+        });
+        callsBeforeRead = protector.UnprotectCalls.Count;
         Assert.Null(await repository.GetLatestSessionAsync(task.UserId, task.Id));
-        Assert.Equal(2, protector.UnprotectCalls.Count(call => call.Purpose.EndsWith("\0session", StringComparison.Ordinal)));
+        Assert.DoesNotContain(protector.UnprotectCalls.Skip(callsBeforeRead), call => call.Purpose == EncryptedFileContent.ProtectionPurpose);
+    }
+
+    /// <summary>Keep last runs never prunes the session a persistent task resumes from after sessionless failures; isolated tasks keep only the configured count.</summary>
+    [Theory]
+    [InlineData(TaskSessionMode.Persistent)]
+    [InlineData(TaskSessionMode.Isolated)]
+    public async Task SaveRunAsync_WhenSessionlessFailuresFollow_KeepsOnlyThePersistentResumeSession(TaskSessionMode sessionMode)
+    {
+        // Arrange
+        var (repository, catalog) = CreateRepository();
+        var task = CreateTask("Resume sweep");
+        task.KeepLastRuns = 1;
+        task.SessionMode = sessionMode;
+        await repository.SaveTaskAsync(task);
+        var runsDirectory = Path.Combine(catalog.TryGetTaskDirectory(task.Id)!, "runs");
+        var start = DateTimeOffset.UtcNow.AddHours(-3);
+        await repository.SaveRunAsync(CreateFinishedRun(task, "completed", start));
+
+        // Act
+        for (var hour = 1; hour <= 2; hour++)
+        {
+            await repository.SaveRunAsync(new AgentTaskRun
+            {
+                Id = $"failed-{hour}",
+                TaskId = task.Id,
+                UserId = task.UserId,
+                Status = AgentTaskStatus.Failed,
+                StartedAt = start.AddHours(hour)
+            });
+        }
+
+        // Assert
+        var persistent = sessionMode == TaskSessionMode.Persistent;
+        Assert.Equal(persistent, File.Exists(Path.Combine(runsDirectory, "completed.session.json.enc")));
+        Assert.Equal(persistent ? ["failed-2", "completed"] : ["failed-2"], (await repository.GetRunsAsync(_userId, task.Id)).Select(run => run.Id));
     }
 
     [Fact]

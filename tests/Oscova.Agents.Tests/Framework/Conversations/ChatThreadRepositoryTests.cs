@@ -8,6 +8,72 @@ namespace Oscova.Agents.Tests.Framework.Conversations;
 
 public sealed class ChatThreadRepositoryTests : IDisposable
 {
+    /// <summary>Archiving updates only index metadata and protects it from a stale writer.</summary>
+    [Fact]
+    public async Task Archive_RoundTripPreservesSessionProjectAndActivity()
+    {
+        const string owner = "owner";
+        var thread = new ChatThread
+        {
+            Title = "Field notes", AgentId = "assistant", ProjectId = "field",
+            DisplayMessages = [new() { Text = "violet lighthouse" }],
+            SessionElement = JsonSerializer.SerializeToElement(new { marker = "preserved" })
+        };
+        await _repository.CreateThreadAsync(owner, thread);
+
+        var saved = (await _repository.GetThreadAsync(owner, thread.Id))!;
+        var transcript = await File.ReadAllBytesAsync(GetTranscriptPath(owner, thread.Id));
+        var session = await File.ReadAllBytesAsync(GetSessionPath(owner, thread.Id));
+        Assert.False(await _repository.TrySetArchivedAsync("other", thread.Id, true));
+        Assert.True(await _repository.TrySetArchivedAsync(owner, thread.Id.ToUpperInvariant(), true));
+        var archived = (await _repository.GetThreadAsync(owner, thread.Id))!;
+        Assert.NotNull(archived.ArchivedAt);
+        Assert.False(archived.IsCurrent);
+
+        await _repository.SaveThreadAsync(owner, saved);
+        await _repository.MarkCurrentAsync(owner, "assistant", thread.Id);
+        Assert.True(await _repository.TrySetArchivedAsync(owner, thread.Id, true));
+        var reopened = new ChatThreadRepository(() => _usersRoot, new FileSessionIndexCoordinator(),
+            new SecretRedactionService(), new PassThroughContentProtector(), NullLogger<ChatThreadRepository>.Instance);
+        var repeated = (await reopened.GetThreadAsync(owner, thread.Id))!;
+        Assert.Equal(archived.ArchivedAt, repeated.ArchivedAt);
+        Assert.False(repeated.IsCurrent);
+
+        Assert.True(await _repository.TrySetArchivedAsync(owner, thread.Id, false));
+        var restored = (await _repository.GetThreadAsync(owner, thread.Id))!;
+        Assert.Null(restored.ArchivedAt);
+        Assert.False(restored.IsCurrent);
+        Assert.False(archived.AutoArchived);
+        Assert.NotNull(restored.LastRestoredAt);
+        Assert.True(await _repository.TrySetArchivedAsync(owner, thread.Id, false));
+        Assert.Equal(restored.LastRestoredAt, (await reopened.GetThreadAsync(owner, thread.Id))!.LastRestoredAt);
+
+        var ids = new HashSet<string> { thread.Id };
+        var cutoff = restored.LastRestoredAt.Value;
+        Assert.Empty(await _repository.ArchiveInactiveAsync(owner, ids, cutoff.AddTicks(-1), cutoff, () => true));
+        Assert.Equal([thread.Id], await _repository.ArchiveInactiveAsync(owner, ids, cutoff, cutoff.AddDays(1), () => true));
+        Assert.True(await _repository.TrySetArchivedAsync(owner, thread.Id, true));
+        var automatic = (await reopened.GetThreadAsync(owner, thread.Id))!;
+        Assert.True(automatic.AutoArchived);
+        Assert.Equal(cutoff.AddDays(1), automatic.ArchivedAt);
+
+        Assert.True(await _repository.TrySetArchivedAsync(owner, thread.Id, false));
+        Assert.True(await _repository.TrySetArchivedAsync(owner, thread.Id, true));
+        Assert.False((await reopened.GetThreadAsync(owner, thread.Id))!.AutoArchived);
+        Assert.Empty(await _repository.ArchiveInactiveAsync(owner, ids, DateTimeOffset.MaxValue, cutoff, () => true));
+        Assert.False((await reopened.GetThreadAsync(owner, thread.Id))!.AutoArchived);
+
+        // A foreground rename after selection also invalidates the previous cutoff.
+        await _repository.TrySetArchivedAsync(owner, thread.Id, false);
+        var beforeRename = (await reopened.GetThreadAsync(owner, thread.Id))!.LastRestoredAt!.Value;
+        Assert.True(await _repository.TryRenameThreadAsync(owner, thread.Id, "Revised field notes"));
+        Assert.Empty(await _repository.ArchiveInactiveAsync(owner, ids, beforeRename, beforeRename.AddDays(1), () => true));
+        Assert.Equal(saved.UpdatedAt, restored.UpdatedAt);
+        Assert.Equal("field", restored.ProjectId);
+        Assert.Equal(transcript, await File.ReadAllBytesAsync(GetTranscriptPath(owner, thread.Id)));
+        Assert.Equal(session, await File.ReadAllBytesAsync(GetSessionPath(owner, thread.Id)));
+    }
+
     [SkippableFact]
     public async Task GetThreadAsync_WhilePublicationHoldsDeleteAccess_ReadsCompleteSession()
     {
@@ -43,7 +109,7 @@ public sealed class ChatThreadRepositoryTests : IDisposable
         await _repository.CreateThreadAsync("user-1", thread);
         var path = nativeArchive ? GetSessionPath("user-1", thread.Id) : GetTranscriptPath("user-1", thread.Id);
         var protector = new PassThroughContentProtector();
-        var purpose = $"chat\0{thread.Id}\0{(nativeArchive ? "session" : "transcript")}";
+        var purpose = nativeArchive ? EncryptedFileContent.ProtectionPurpose : $"chat\0{thread.Id}\0transcript";
         var lines = await File.ReadAllLinesAsync(path);
         var fields = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(protector.Unprotect("user-1", purpose, lines[0])!)!;
         fields["v"] = JsonSerializer.SerializeToElement(99);

@@ -1,0 +1,102 @@
+@using System.Globalization
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.Extensions.Localization
+@using Microsoft.Extensions.Logging
+@using Oscova.Agents.Plugins
+@inject IStringLocalizer<PluginText> Loc
+
+<OfficialChannelSettingsPanel TSettings="EmailChannelSettings" Context="@Context.Settings" ChannelId="@Context.ChannelId" Text="@Text"
+    Load="@EmailChannelSettings.LoadAsync" Capture="@Capture" Initialize="@(settings => _sender = settings.AuthorizedSender)"
+    Validate="@((settings, complete) => settings.Validate(complete))" Persist="@((settings, context, ct) => settings.SaveAsync(context, ct))">
+    <CredentialsContent>
+        <div class="flex flex-wrap items-start justify-between gap-3 rounded-box border border-base-300 bg-base-200/40 p-4">
+            <div class="min-w-0 space-y-1">
+                @if (_status is { IsConfigured: false })
+                {
+                    <div class="flex flex-wrap items-center gap-2 text-sm opacity-70">
+                        <span class="badge badge-ghost badge-xs"></span>
+                        <span>@Text(PluginTextKeys.SettingsEmailNotConfigured)</span>
+                    </div>
+                }
+                else if (_status is { IsConnected: true })
+                {
+                    <div class="flex flex-wrap items-center gap-2 text-sm">
+                        <span class="badge badge-success badge-xs"></span>
+                        <span class="min-w-0 wrap-anywhere">@string.Format(CultureInfo.CurrentCulture, Text(PluginTextKeys.SettingsEmailConnectedAs),
+                            _status.Email ?? Text(PluginTextKeys.SettingsEmailAuthenticatedAccount))</span>
+                    </div>
+                }
+                else if (_status is not null)
+                {
+                    <div class="flex flex-wrap items-center gap-2 text-sm opacity-70">
+                        <span class="badge badge-ghost badge-xs"></span>
+                        <span>@Text(PluginTextKeys.SettingsEmailNotConnected)</span>
+                    </div>
+                }
+                <p class="text-xs opacity-70">@Text(PluginTextKeys.SettingsEmailMailboxHint)</p>
+            </div>
+            @if (_status is { IsConnected: true })
+            {
+                <button type="button" data-action="disconnect" class="btn btn-outline btn-error btn-sm" @onclick="DisconnectAsync" disabled="@_disconnecting">
+                    @if (_disconnecting) { <span class="loading loading-spinner loading-sm"></span> }
+                    <span class="iconify lucide--x-circle size-4" aria-hidden="true"></span>
+                    @Text(PluginTextKeys.SettingsEmailDisconnectButton)
+                </button>
+            }
+            else if (_status is not null)
+            {
+                <button type="button" data-action="connect" class="btn btn-primary btn-sm" @onclick="SignIn" disabled="@(!_status.IsConfigured)">
+                    <span class="iconify lucide--link size-4" aria-hidden="true"></span>
+                    @Text(PluginTextKeys.SettingsEmailConnectButton)
+                </button>
+            }
+        </div>
+    </CredentialsContent>
+    <ChildContent>
+        <div class="form-control w-full">
+            <label class="label" for="email-authorizedsender"><span class="label-text">@Text(PluginTextKeys.SettingsEmailSenderLabel) <span class="text-error">*</span></span></label>
+            <label class="input w-full"><input id="email-authorizedsender" class="grow focus:outline-0" type="email" @bind="_sender" placeholder="@Text(PluginTextKeys.SettingsEmailSenderPlaceholder)" aria-describedby="email-authorizedsender-help" /></label>
+            <p id="email-authorizedsender-help" class="text-xs opacity-70">@Text(PluginTextKeys.SettingsEmailSenderHint)</p>
+        </div>
+    </ChildContent>
+</OfficialChannelSettingsPanel>
+
+@code {
+    [Parameter, EditorRequired] public EmailChannelSettingsContext Context { get; set; } = default!;
+    private IPluginAccountControl? _account;
+    private PluginAccountStatus? _status;
+    private string _sender = string.Empty;
+    private bool _disconnecting;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var resolve = Context.Settings.ResolveAccountAsync ?? throw new InvalidOperationException("The host does not supply account controls.");
+        _account = await resolve(Context.ProviderId, EmailChannel.Account, CancellationToken.None);
+        _status = await _account.GetStatusAsync();
+    }
+
+    private void SignIn() => _account!.SignIn();
+
+    private async Task DisconnectAsync()
+    {
+        _disconnecting = true;
+        try
+        {
+            await _account!.SignOutAsync();
+            _status = _status! with { IsConnected = false, Email = null };
+            Context.Settings.Ui.Notify(string.Format(CultureInfo.CurrentCulture, Text(PluginTextKeys.SettingsEmailDisconnectedToast), Context.Title),
+                PluginNotificationKind.Success);
+        }
+        catch (Exception ex)
+        {
+            Context.Settings.Plugin.LoggerFactory.CreateLogger("EmailChannelSettings").LogError(ex, "Disconnect failed for channel {ChannelId}.", Context.ChannelId);
+            Context.Settings.Ui.Notify(ex.Message, PluginNotificationKind.Error);
+        }
+        finally { _disconnecting = false; }
+    }
+
+    private string Text(string key) => Loc[key].Value;
+    private EmailChannelSettings Capture(bool startup, string? agentId) => new()
+    { StartAtStartup = startup, AgentId = agentId, AuthorizedSender = _sender.Trim() };
+}

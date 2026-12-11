@@ -27,16 +27,38 @@ internal sealed class MxcBackgroundJob : IExecutionBackgroundJob
         Completion = CompleteAsync();
     }
 
-    public async Task StartAsync(string command, CancellationToken ct)
+    public async Task StartAsync(string command, ExecutionCommandInput? input, CancellationToken ct)
     {
         var script = OperatingSystem.IsWindows()
-            ? ". ([ScriptBlock]::Create([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('" +
-              Convert.ToBase64String(Encoding.UTF8.GetBytes(command)) + "')))); if ($?) { exit $LASTEXITCODE } else { exit 1 }\n"
-            : command + "\nexit $?\n";
+            ? FrameWindowsInput(input) + ". ([ScriptBlock]::Create(" + Decode(input?.StandardInput is null ? command : "$__oscovaInput | " + command) +
+              ")); if ($?) { exit $LASTEXITCODE } else { exit 1 }\n"
+            : FramePosixInput(command, input) + "\nexit $?\n";
         await _input.WriteAsync(Encoding.UTF8.GetBytes(script), ct).ConfigureAwait(false);
         await _input.FlushAsync(ct).ConfigureAwait(false);
         _input.Dispose();
     }
+
+    // The shell reads its script from stdin, so caller input and environment are framed inside the script.
+    private static string FramePosixInput(string command, ExecutionCommandInput? input)
+    {
+        var exports = string.Concat((input?.Environment ?? new Dictionary<string, string>())
+            .Select(entry => $"export {entry.Key}='{entry.Value.Replace("'", "'\\''", StringComparison.Ordinal)}'\n"));
+        if (input?.StandardInput is not { } stdin) { return exports + command; }
+
+        var tag = "OSCOVA_STDIN_" + Guid.NewGuid().ToString("N");
+        return $"{exports}{{ {command}\n}} <<'{tag}'\n{stdin}\n{tag}";
+    }
+
+    // shortcut: Windows input reaches only the command's first pipeline element, which covers single-command hooks.
+    private static string FrameWindowsInput(ExecutionCommandInput? input)
+    {
+        var exports = string.Concat((input?.Environment ?? new Dictionary<string, string>())
+            .Select(entry => $"$env:{entry.Key} = {Decode(entry.Value)}\n"));
+        return input?.StandardInput is { } stdin ? exports + "$__oscovaInput = " + Decode(stdin) + "\n" : exports;
+    }
+
+    private static string Decode(string value) =>
+        "[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('" + Convert.ToBase64String(Encoding.UTF8.GetBytes(value)) + "'))";
 
     private static Task DrainAsync(Stream? stream, BoundedOutputBuffer buffer) => Task.Run(async () =>
     {

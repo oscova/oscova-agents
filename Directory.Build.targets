@@ -8,10 +8,10 @@
                         '$(MSBuildProjectName)' == 'Oscova.Agents.App'">
     <PackageReference Remove="SQLitePCLRaw.lib.e_sqlite3" />
     <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="3.53.3" ExcludeAssets="all" />
-    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.3" ExcludeAssets="all" />
-    <PackageReference Include="SQLitePCLRaw.config.e_sqlite3" Version="3.0.3" ExcludeAssets="all" />
-    <PackageReference Include="SQLitePCLRaw.provider.e_sqlite3" Version="3.0.3" ExcludeAssets="all" />
-    <PackageReference Include="SourceGear.sqlite3" Version="3.50.4.5" ExcludeAssets="all" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" ExcludeAssets="all" />
+    <PackageReference Include="SQLitePCLRaw.config.e_sqlite3" Version="3.0.5" ExcludeAssets="all" />
+    <PackageReference Include="SQLitePCLRaw.provider.e_sqlite3" Version="3.0.5" ExcludeAssets="all" />
+    <PackageReference Include="SourceGear.sqlite3" Version="3.55.0" ExcludeAssets="all" />
   </ItemGroup>
 
   <!-- The author-owned JSON declaration replaces the SDK's private compile dependency in publication metadata. -->

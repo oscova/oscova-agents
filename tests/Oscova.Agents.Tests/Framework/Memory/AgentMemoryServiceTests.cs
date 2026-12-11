@@ -55,7 +55,7 @@ public sealed class AgentMemoryServiceTests : IDisposable
         Assert.DoesNotContain("Panel styling", await File.ReadAllTextAsync(GetUserPath("memory/design/index.md.enc")));
         File.Delete(GetUserPath("memory/design/index.md.enc"));
         Assert.Contains("Panel styling", await store.ReadAsync("design/index.md"));
-        Assert.Contains("conceptId: design/glass", await store.FindAsync("glass"));
+        Assert.Contains(await store.FindAsync("glass"), document => document.Id == "design/glass");
         await store.SaveAsync("design/panel config", Metadata("Panel config"), "space-reference-body");
         Assert.Contains("/design/panel%20config.md", await store.ReadAsync("design/index.md"));
         Assert.Contains("space-reference-body", await store.ReadAsync("/design/panel%20config.md"));
@@ -71,10 +71,8 @@ public sealed class AgentMemoryServiceTests : IDisposable
                 $"---\ntype: Fact\ntitle: Record {i}\ndescription: shared matching phrase\n---\n" +
                 (i == 1999 ? "bodyonlyneedle" : "ordinary body"));
         }
-        Assert.Contains("conceptId: group-19/concept-1999", await store.FindAsync("bodyonlyneedle"));
-        Assert.Equal(2000, (await store.FindAsync("matching phrase")).Split("conceptId:", StringSplitOptions.None).Length - 1);
-        await store.SaveAsync("daily/2026-08-02", new Dictionary<string, object?> { ["type"] = "Daily Memory" }, "bodyonlyneedle");
-        Assert.DoesNotContain("daily/2026", await store.FindAsync("bodyonlyneedle", "daily"));
+        Assert.Contains(await store.FindAsync("bodyonlyneedle"), document => document.Id == "group-19/concept-1999");
+        Assert.Equal(2000, (await store.FindAsync("matching phrase")).Count);
         await Assert.ThrowsAsync<AgentMemoryValidationException>(() => store.FindAsync("?"));
     }
 
@@ -133,22 +131,26 @@ public sealed class AgentMemoryServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task Delete_BacksUpTargetAndReportsLinksWithoutDeletingDetails()
+    [Trait("Feature", "FilesExplorer")]
+    public async Task Delete_KeepsSavedVersionsAndReportsLinksWithoutDeletingDetails()
     {
         var backups = CreateBackupService();
         var store = CreateService(backups).GetStore(_userId);
         await store.SaveAsync("summary", Metadata(), "[Linked detail](details/config.md)");
         await store.SaveAsync("details/config", Metadata(), "retained");
         await store.SaveAsync("reference", Metadata(), "[Summary](summary.md)");
+        var before = await backups.ListBackupsAsync(_userId, "memory/summary.md.enc");
+        Assert.NotEmpty(before);
         Assert.Contains("reference", await store.DeleteAsync("summary"));
         Assert.False(File.Exists(GetUserPath("memory/summary.md.enc")));
         Assert.Contains("retained", await store.ReadAsync("details/config"));
         Assert.Contains("[Summary](summary.md)", await store.ReadAsync("reference"));
         Assert.DoesNotContain("/summary.md", await store.ReadAsync());
-        Assert.Single(await backups.ListBackupsAsync(_userId, "memory/summary.md.enc"));
+        Assert.Equal(before, await backups.ListBackupsAsync(_userId, "memory/summary.md.enc"));
     }
 
     [Fact]
+    [Trait("Feature", "FilesExplorer")]
     public async Task ConcurrentSaves_FromSeparateStoresRetainBothIndexEntries()
     {
         var backups = new CoordinatedBackupService();
@@ -196,8 +198,9 @@ public sealed class AgentMemoryServiceTests : IDisposable
         }
         finally { if (Directory.Exists(memoryPath)) { Directory.Delete(memoryPath); } }
     }
-    /// <summary>Proves a scoped delete keeps daily memory and foreign files, captures each deleted file, and overwrites its one sibling snapshot.</summary>
+    /// <summary>Proves a scoped delete keeps daily memory and foreign files, preserves existing file history, and overwrites its one sibling snapshot.</summary>
     [Fact]
+    [Trait("Feature", "FilesExplorer")]
     public async Task DeleteAll_ReplacesSnapshotAndKeepsDailyAndForeignFiles()
     {
         var backups = new RecordingBackupService();
@@ -210,8 +213,8 @@ public sealed class AgentMemoryServiceTests : IDisposable
 
         backups.Paths.Clear();
         Assert.Equal("Deleted 2 concepts.", await store.DeleteAllAsync(AgentMemoryService.DailyDirectoryName, snapshot: true).WaitAsync(TimeSpan.FromSeconds(30)));
-        Assert.Single(backups.Paths, path => path == "memory/first.md.enc");
-        Assert.Single(backups.Paths, path => path == "memory/topic/second.md.enc");
+        Assert.DoesNotContain("memory/first.md.enc", backups.Paths);
+        Assert.DoesNotContain("memory/topic/second.md.enc", backups.Paths);
 
         await store.SaveAsync("third", Metadata("Third"), "three");
         Assert.Equal("Deleted 1 concepts.", await store.DeleteAllAsync(AgentMemoryService.DailyDirectoryName, snapshot: true).WaitAsync(TimeSpan.FromSeconds(30)));
@@ -278,6 +281,9 @@ public sealed class AgentMemoryServiceTests : IDisposable
             return Task.FromResult(new UserFileBackupCaptureResult(UserFileBackupCaptureStatus.SkippedMissing, null));
         }
 
+        public Task<bool> CaptureCommittedAsync(string userId, string relativePath, string content, CancellationToken ct = default) =>
+            Task.FromResult(true);
+
         public Task<IReadOnlyList<UserFileBackupEntry>> ListBackupsAsync(string userId, string relativePath, CancellationToken ct = default) =>
             Task.FromResult<IReadOnlyList<UserFileBackupEntry>>([]);
 
@@ -311,6 +317,9 @@ public sealed class AgentMemoryServiceTests : IDisposable
 
             return new UserFileBackupCaptureResult(UserFileBackupCaptureStatus.SkippedMissing, null);
         }
+
+        public Task<bool> CaptureCommittedAsync(string userId, string relativePath, string content, CancellationToken ct = default) =>
+            Task.FromResult(true);
 
         public Task<IReadOnlyList<UserFileBackupEntry>> ListBackupsAsync(
             string userId,

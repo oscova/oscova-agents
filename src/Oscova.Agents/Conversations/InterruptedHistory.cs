@@ -10,17 +10,18 @@ namespace Oscova.Agents.Conversations;
 /// <summary>Rebuilds a session history after a stopped or failed run.</summary>
 public static class InterruptedHistory
 {
-    // ApprovalResponseBindingChatClient.StateBagKey, which Agent Framework keeps internal.
+    // Agent Framework keeps separate internal queues for gated calls and the automatic calls in the same batch.
     private const string PendingApprovalsStateKey = "_pendingApprovalRequests";
+    private const string AutoApprovedCallsStateKey = "_autoApprovedFunctionCalls";
 
     /// <summary>Replaces the session history after a stopped or failed run.</summary>
     [SuppressMessage("Design", "MA0016", Justification = "SetInMemoryChatHistory takes a List<ChatMessage>.")]
     public static void Restore(AgentSession session, List<ChatMessage> history)
     {
         session.SetInMemoryChatHistory(history);
-        // The rebuilt history drops approval requests and approved calls that never finished. Agent Framework
-        // still records them as pending and would replay them as rejected on the next run.
+        // Neither queue can replay calls that the interrupted history dropped.
         session.StateBag.TryRemoveValue(PendingApprovalsStateKey);
+        session.StateBag.TryRemoveValue(AutoApprovedCallsStateKey);
     }
 
     /// <summary>Retains emitted native content while removing unfinished tool exchanges.</summary>

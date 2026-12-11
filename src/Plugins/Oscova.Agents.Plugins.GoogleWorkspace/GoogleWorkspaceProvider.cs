@@ -31,16 +31,16 @@ internal static class GoogleWorkspaceProvider
         Scopes =
         [
             "openid", "email", "profile",
-            "https://www.googleapis.com/auth/gmail.readonly",
+            "https://www.googleapis.com/auth/gmail.modify",
             "https://www.googleapis.com/auth/gmail.send",
             "https://www.googleapis.com/auth/calendar.readonly",
             "https://www.googleapis.com/auth/youtube.readonly"
         ],
-        // Consent with offline access preserves Google's refresh token on reconnect.
+        // Consent with offline access preserves Google's refresh token on reconnect, and the chooser lets each account pick its own mailbox.
         AuthorizationParameters = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["access_type"] = "offline",
-            ["prompt"] = "consent"
+            ["prompt"] = "consent select_account"
         },
         ReadConnectedEmail = json => json.TryGetProperty("email", out var email) ? email.GetString() : null
     };

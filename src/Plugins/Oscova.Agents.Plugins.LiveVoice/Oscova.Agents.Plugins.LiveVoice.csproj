@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <DefineConstants>$(DefineConstants);LIVE_VOICE_PLUGIN</DefineConstants>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <EmbeddedResourceUseDependentUponConvention>false</EmbeddedResourceUseDependentUponConvention>
+    <IsPackable>true</IsPackable>
+    <Version>$(LiveVoicePluginVersion)</Version>
+    <PackageType>OscovaPlugin</PackageType>
+    <Description>Local wake detection and interruptible voice conversations for Oscova Agents.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageTags>oscova;oscova-agents;plugin;speech;live-voice</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/oscova/oscova-agents</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Content Include="../Shared/SpeechSettings/OfficialSpeechModelDownloadCard.razor" Link="Settings/OfficialSpeechModelDownloadCard.razor" />
+    <Compile Include="../Shared/Speech/PcmWaveWriter.cs" Link="Speech/PcmWaveWriter.cs" />
+    <Compile Include="../Shared/SpeechSettings/PluginTextKeys.cs" Link="Settings/PluginTextKeys.cs" />
+    <EmbeddedResource Include="Help/**/*.md" />
+    <EmbeddedResource Include="Icons/*.svg" />
+    <None Update="Icons/LICENSE.txt" Pack="true" PackagePath="licenses/Bootstrap-Icons.txt" />
+    <PackageReference Include="Vosk" Version="[0.3.38]" />
+    <PackageReference Include="SoundFlow.Extensions.WebRtc.Apm" Version="[1.4.2]" />
+    <Content Remove="oscova-plugin.json" />
+    <None Include="oscova-plugin.json" Pack="true" PackagePath="\" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+</Project>

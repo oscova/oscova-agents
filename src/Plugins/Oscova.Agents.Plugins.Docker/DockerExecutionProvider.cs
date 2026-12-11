@@ -54,7 +54,14 @@ public sealed class DockerExecutionProvider : IExecutionEnvironmentProvider, ICo
         else { await _builder.EnsureImageAsync(ct).ConfigureAwait(false); }
         var args = BuildSessionArguments(request.SkillsDirectory, request.Directories, _logger);
         var primary = PathHelper.ResolveWorkingDirectoryAgentPath(request.Directories);
-        var executor = new DockerShellExecutor(new DockerShellExecutorOptions
+
+        // The shell SDK requires a fully qualified Docker executable.
+        var executableName = OperatingSystem.IsWindows() ? "docker.exe" : "docker";
+        var dockerPath = (Environment.GetEnvironmentVariable("PATH") ?? string.Empty).Split(Path.PathSeparator)
+            .Select(entry => entry.Trim().Trim('"')).Where(Path.IsPathFullyQualified)
+            .Select(directory => Path.Combine(directory, executableName)).FirstOrDefault(File.Exists)
+            ?? throw new DockerReadinessException(DockerReadinessFailure.NotFound);
+        var executor = new DockerShellExecutor(dockerPath, new DockerShellExecutorOptions
         {
             Image = SandboxImageBuilder.ImageTag, Mode = ShellMode.Persistent, HostWorkdir = request.WorkingDirectory,
             MountReadonly = false, ContainerWorkdir = primary ?? "not available",
@@ -115,9 +122,9 @@ public sealed class DockerExecutionProvider : IExecutionEnvironmentProvider, ICo
             return PathHelper.ResolveToAgentPath(full, request.Directories);
         }
         public async Task<bool> RecoverForegroundAsync(CancellationToken ct)
-        { await KillDockerForegroundShellProcessTreeAsync(executor.DockerBinary, executor.ContainerName).ConfigureAwait(false); return true; }
-        public Task<IExecutionBackgroundJob> StartBackgroundAsync(string command, BoundedOutputBuffer buffer, CancellationToken ct)
-            => new DockerBackgroundJobs(logger).StartAsync(command, executor, request.Environment, buffer, ct);
+        { await KillDockerForegroundShellProcessTreeAsync(executor.DockerBinaryPath, executor.ContainerName).ConfigureAwait(false); return true; }
+        public Task<IExecutionBackgroundJob> StartBackgroundAsync(string command, BoundedOutputBuffer buffer, ExecutionCommandInput? input, CancellationToken ct)
+            => new DockerBackgroundJobs(logger).StartAsync(command, executor, request.Environment, buffer, input, ct);
         public ValueTask DisposeAsync() => executor.DisposeAsync();
     }
     private static async Task KillDockerForegroundShellProcessTreeAsync(string dockerBinary, string containerName)

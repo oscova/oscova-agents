@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Settings.Section.Gmail.Label"><value>Gmail</value></data>
+  <data name="Settings.Section.Gmail.Description"><value>একটি Gmail মেইলবক্সের মাধ্যমে একজন অনুমোদিত প্রেরকের ইমেইলের উত্তর দিন।</value></data>
+  <data name="Settings.Email.NotConnected"><value>সংযুক্ত নয়।</value></data>
+  <data name="Settings.Email.ConnectedAs"><value>{0} হিসেবে সংযুক্ত।</value></data>
+  <data name="Settings.Email.ConnectButton"><value>সংযোগ করুন</value></data>
+  <data name="Settings.Email.DisconnectButton"><value>সংযোগ বিচ্ছিন্ন করুন</value></data>
+  <data name="Settings.Email.NotConfigured"><value>এখনও সেট আপ করা হয়নি। একজন অ্যাডমিনিস্ট্রেটর প্রশাসন &gt; প্রোভাইডার পরিচালনা থেকে এর OAuth অ্যাপ যোগ করেন।</value></data>
+  <data name="Settings.Email.AuthenticatedAccount"><value>একটি প্রমাণীকৃত অ্যাকাউন্ট</value></data>
+  <data name="Settings.Email.DisconnectedToast"><value>{0} সংযোগ বিচ্ছিন্ন হয়েছে।</value></data>
+  <data name="Settings.Email.SenderPlaceholder"><value>ইমেইল ঠিকানা লিখুন</value></data>
+  <data name="Settings.Email.MailboxHint"><value>এই চ্যানেল যে মেইলবক্স পড়ে এবং যেখান থেকে উত্তর দেয়, যা আপনার ব্যক্তিগত অ্যাকাউন্ট থেকে আলাদা।</value></data>
+  <data name="Settings.Email.SenderLabel"><value>অনুমোদিত প্রেরক</value></data>
+  <data name="Settings.Email.SenderHint"><value>শুধু এই ঠিকানার প্রমাণিত ইমেইল একটি টার্ন শুরু করে, এবং উত্তর শুধু এই ঠিকানাতেই যায়।</value></data>
+  <data name="Validation.AuthorizedSender"><value>অনুমোদিত প্রেরক একটি মাত্র ইমেইল ঠিকানা হতে হবে।</value></data>
+  <data name="Settings.Channels.EnableAtStartupLabel" xml:space="preserve"><value>চালু হলে সংযোগ করুন</value></data>
+  <data name="Settings.Channels.EnableAtStartupHint"><value>সক্ষম করা হলে, অ্যাপ্লিকেশন শুরুতে চ্যানেল মেইলবক্স পরীক্ষা করা শুরু করবে</value></data>
+  <data name="Settings.Section.Agent.Label"><value>মূল এজেন্ট</value></data>
+  <data name="Settings.Channels.AgentHint"><value>এই চ্যানেলে উত্তর দেবে এমন এজেন্ট বেছে নিন।</value></data>
+  <data name="Settings.Channels.SaveSettingsButton"><value>সেটিংস সংরক্ষণ করুন</value></data>
+  <data name="Settings.Channels.StatusTitle"><value>চ্যানেল স্থিতি</value></data>
+  <data name="Settings.Channels.SaveBeforeStartHint" xml:space="preserve"><value>চ্যানেল চালু করার আগে পরিবর্তনগুলি সংরক্ষণ করুন।</value></data>
+  <data name="Settings.Channels.StopBotButton"><value>চ্যানেল বন্ধ করুন</value></data>
+  <data name="Settings.Channels.StartBotButton"><value>চ্যানেল শুরু করুন</value></data>
+  <data name="Settings.Shared.SaveSettingsToast"><value>সেটিংস সফলভাবে সংরক্ষিত হয়েছে।</value></data>
+  <data name="Common.Connected">
+		<value>সংযুক্ত</value>
+
+	</data>
+  <data name="Common.Disconnected">
+		<value>বিচ্ছিন্ন</value>
+
+	</data>
+  <data name="Common.Loading">
+		<value>লোড হচ্ছে...</value>
+
+	</data>
+  <data name="Dialog.LogLevelError"><value>Error</value></data>
+</root>

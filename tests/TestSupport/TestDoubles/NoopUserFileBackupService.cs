@@ -11,6 +11,9 @@ public sealed class NoopUserFileBackupService : IUserFileBackupService
         CancellationToken ct = default) =>
         Task.FromResult(new UserFileBackupCaptureResult(UserFileBackupCaptureStatus.SkippedMissing, null));
 
+    public Task<bool> CaptureCommittedAsync(string userId, string relativePath, string content, CancellationToken ct = default) =>
+        Task.FromResult(true);
+
     public Task<IReadOnlyList<UserFileBackupEntry>> ListBackupsAsync(
         string userId,
         string relativePath,

@@ -107,21 +107,34 @@ public sealed class AgentPluginBuilder
         => AddTaskCore(new(key, definitionFactory));
 
     /// <summary>Registers task defaults and a deterministic handler created for each run.</summary>
+    /// <param name="key">The contribution key.</param>
+    /// <param name="definitionFactory">Creates the task defaults for the current user.</param>
+    /// <param name="usesTaskInstruction">True when the handler uses the selected task instruction. False makes the instruction read-only to task tools.</param>
+    /// <param name="deterministicHandlerFactory">Creates the handler for each run.</param>
     public AgentPluginBuilder AddTask(string key, Func<AgentPluginContext, AgentTaskDefinition> definitionFactory,
-        Func<AgentPluginContext, IDeterministicTaskHandler> deterministicHandlerFactory)
-        => AddTaskCore(new(key, definitionFactory, DeterministicHandlerFactory: deterministicHandlerFactory));
+        Func<AgentPluginContext, IDeterministicTaskHandler> deterministicHandlerFactory, bool usesTaskInstruction)
+        => AddTaskCore(new(key, definitionFactory, DeterministicHandlerFactory: deterministicHandlerFactory, UsesTaskInstruction: usesTaskInstruction));
 
     /// <summary>Registers deterministic task defaults with the configured provider entries required before execution.</summary>
+    /// <param name="key">The contribution key.</param>
+    /// <param name="definitionFactory">Creates the task defaults for the current user.</param>
+    /// <param name="usesTaskInstruction">True when the handler uses the selected task instruction. False makes the instruction read-only to task tools.</param>
+    /// <param name="deterministicHandlerFactory">Creates the handler for each run.</param>
+    /// <param name="requiredProviders">Resolves the providers required before execution.</param>
     public AgentPluginBuilder AddTask(string key, Func<AgentPluginContext, AgentTaskDefinition> definitionFactory,
         Func<AgentPluginContext, IDeterministicTaskHandler> deterministicHandlerFactory,
-        Func<AgentPluginContext, AgentTaskDefinition, IReadOnlyList<Guid>> requiredProviders)
+        Func<AgentPluginContext, AgentTaskDefinition, IReadOnlyList<Guid>> requiredProviders, bool usesTaskInstruction)
         => AddTaskCore(new(key, definitionFactory, DeterministicHandlerFactory: deterministicHandlerFactory,
-            RequiredProviders: requiredProviders));
+            RequiredProviders: requiredProviders, UsesTaskInstruction: usesTaskInstruction));
 
     /// <summary>Registers task defaults and an agent preparation handler created for each run.</summary>
+    /// <param name="key">The contribution key.</param>
+    /// <param name="definitionFactory">Creates the task defaults for the current user.</param>
+    /// <param name="usesTaskInstruction">True when the handler uses the selected task instruction. False makes the instruction read-only to task tools.</param>
+    /// <param name="agentHandlerFactory">Creates the handler for each run.</param>
     public AgentPluginBuilder AddTask(string key, Func<AgentPluginContext, AgentTaskDefinition> definitionFactory,
-        Func<AgentPluginContext, IAgentTaskHandler> agentHandlerFactory)
-        => AddTaskCore(new(key, definitionFactory, AgentHandlerFactory: agentHandlerFactory));
+        Func<AgentPluginContext, IAgentTaskHandler> agentHandlerFactory, bool usesTaskInstruction)
+        => AddTaskCore(new(key, definitionFactory, AgentHandlerFactory: agentHandlerFactory, UsesTaskInstruction: usesTaskInstruction));
 
     private AgentPluginBuilder AddTaskCore(AgentTaskContribution contribution)
         => Register("Task", contribution.Key, () =>
@@ -236,6 +249,7 @@ public sealed class AgentPluginBuilder
     private readonly List<AgentToolsetContribution> _toolsets = [];
     private readonly List<AgentProviderContribution<IModelProvider>> _modelProviders = [];
     private readonly List<AgentProviderContribution<ISpeechRecognitionProvider>> _speechRecognitionProviders = [];
+    private readonly List<AgentProviderContribution<ILiveVoiceProvider>> _liveVoiceProviders = [];
     private readonly List<AgentProviderContribution<ISpeechSynthesisProvider>> _speechSynthesisProviders = [];
 
     /// <summary>
@@ -280,6 +294,18 @@ public sealed class AgentPluginBuilder
         {
             ArgumentNullException.ThrowIfNull(factory);
             _speechRecognitionProviders.Add(new AgentProviderContribution<ISpeechRecognitionProvider>(typeof(TProvider), context => factory(context)));
+        });
+
+    /// <summary>Gets the live voice processors supplied by this plugin.</summary>
+    public IReadOnlyList<AgentProviderContribution<ILiveVoiceProvider>> LiveVoiceProviders => _liveVoiceProviders;
+
+    /// <summary>Registers a live voice processor bound to the current user's plugin context.</summary>
+    public AgentPluginBuilder AddLiveVoiceProvider<TProvider>(Func<AgentPluginContext, TProvider> factory)
+        where TProvider : class, ILiveVoiceProvider
+        => Register("Provider", typeof(TProvider).FullName, () =>
+        {
+            ArgumentNullException.ThrowIfNull(factory);
+            _liveVoiceProviders.Add(new(typeof(TProvider), context => factory(context)));
         });
 
     /// <summary>Registers a speech synthesis provider factory contributed by this plugin.</summary>

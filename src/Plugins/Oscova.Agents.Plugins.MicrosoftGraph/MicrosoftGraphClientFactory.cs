@@ -6,22 +6,23 @@ namespace Oscova.Agents.Plugins.MicrosoftGraph;
 /// <summary>Creates Graph clients that resolve a current Microsoft token for each request.</summary>
 internal static class MicrosoftGraphClientFactory
 {
-    internal static async Task<GraphServiceClient?> CreateAsync(AgentPluginContext context, HttpClient transport, CancellationToken ct = default)
+    internal static async Task<GraphServiceClient?> CreateAsync(AgentPluginContext context, HttpClient transport,
+        string? account = null, CancellationToken ct = default)
     {
         // Probe first so disconnected accounts fail before the SDK builds a request.
-        var token = await context.ResolveAccessTokenAsync(MicrosoftGraphProvider.Id, ct).ConfigureAwait(false);
+        var token = await context.ResolveAccessTokenAsync(MicrosoftGraphProvider.Id, account, ct).ConfigureAwait(false);
         if (string.IsNullOrWhiteSpace(token))
         {
             return null;
         }
 
-        var authProvider = new BaseBearerTokenAuthenticationProvider(new MicrosoftGraphAccessTokenProvider(context));
+        var authProvider = new BaseBearerTokenAuthenticationProvider(new MicrosoftGraphAccessTokenProvider(context, account));
         // The SDK leaves supplied transports owned by the operation that created them.
         return new GraphServiceClient(transport, authProvider);
     }
 
     /// <summary>Supplies current bearer tokens for Graph requests through the scoped host callback.</summary>
-    private sealed class MicrosoftGraphAccessTokenProvider(AgentPluginContext context) : IAccessTokenProvider
+    private sealed class MicrosoftGraphAccessTokenProvider(AgentPluginContext context, string? account) : IAccessTokenProvider
     {
         public AllowedHostsValidator AllowedHostsValidator { get; } = new(["graph.microsoft.com"]);
 
@@ -29,7 +30,7 @@ internal static class MicrosoftGraphClientFactory
             Uri uri, Dictionary<string, object>? additionalAuthenticationContext = null,
             CancellationToken cancellationToken = default)
         {
-            return await context.ResolveAccessTokenAsync(MicrosoftGraphProvider.Id, cancellationToken).ConfigureAwait(false)
+            return await context.ResolveAccessTokenAsync(MicrosoftGraphProvider.Id, account, cancellationToken).ConfigureAwait(false)
                 ?? string.Empty;
         }
     }

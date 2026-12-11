@@ -28,7 +28,6 @@ public sealed class MemoryContextProvider(
     /// <summary>
     /// Default prompt template that explains persistent memory and inserts the assembled memory block.
     /// </summary>
-    // Must stay identical to the seeded prompts/memory-system.md; SeedContentProviderTests pins the pair.
     public const string DefaultMemoryPrompt = """
         You have persistent user memory. Your entry index and recent daily logs are below.
 

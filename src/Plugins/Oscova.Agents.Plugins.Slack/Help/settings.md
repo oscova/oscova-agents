@@ -7,7 +7,7 @@ Answer direct Slack messages from one authorized member in one workspace. The Sl
 ## Configure access
 
 - Create a Slack app with Socket Mode, App Home messages, and the `message.im` bot event.
-- Register `/new` under Slack's **Slash Commands**, add the `commands` bot scope, and reinstall the app.
+- Register `/new` under Slack's **Slash Commands**, add the `commands` and `files:write` bot scopes, and reinstall the app.
 - Save its **Bot User OAuth Token** and **App-Level Token** in the plugin-declared **Slack Bot** credential.
 - Open Slack in a browser and copy only the `T`-prefixed workspace ID after `/client/`, stopping at the next slash.
 - In your Slack profile, choose **More > Copy member ID**. Enter it as the **Authorized Slack member ID**.
@@ -28,6 +28,7 @@ Answer direct Slack messages from one authorized member in one workspace. The Sl
 - Slack remains connected to its external servers even for local-only agents. Local-only runs skip file downloads.
 - Group and shared-channel messages are ignored.
 - Chat and task notifications arrive as a direct message to the authorized member while the bot runs.
+- An agent with `notification__send_file` sends files to your DM, in your thread when you wrote in one, or as a DM when named from web chat or a task. Sending needs `files:write` and a reinstall.
 - Disabling or removing the plugin removes this panel after restart and keeps its saved configuration.
 
 ## Related

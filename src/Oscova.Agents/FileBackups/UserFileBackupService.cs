@@ -13,7 +13,7 @@ using Oscova.Agents.Utils;
 namespace Oscova.Agents.FileBackups;
 
 /// <summary>Stores bounded restore points beneath caller-selected user roots.</summary>
-public sealed class UserFileBackupService : IUserFileBackupService
+public sealed partial class UserFileBackupService : IUserFileBackupService
 {
     private const string BackupExtension = ".bak";
     private const string HistoryDirectory = "file-history";
@@ -89,6 +89,34 @@ public sealed class UserFileBackupService : IUserFileBackupService
         }
 
         var currentContent = await File.ReadAllTextAsync(target.FullPath, ct).ConfigureAwait(false);
+        return await CaptureContentsAsync(userId, target, currentContent, ct).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
+    public async Task<bool> CaptureCommittedAsync(string userId, string relativePath, string content, CancellationToken ct = default)
+    {
+        try
+        {
+            var target = ResolveUserFilePath(userId, relativePath);
+            if (IsHistoryPath(target.RelativePath) || !_isSupportedFile(target.RelativePath) ||
+                Encoding.UTF8.GetByteCount(content) > _maxFileSizeBytes)
+            {
+                throw new InvalidOperationException("This file is outside the configured history limits.");
+            }
+
+            await CaptureContentsAsync(userId, target, content, ct).ConfigureAwait(false);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            _logger.LogWarning(ex, "Saved {RelativePath} for {UserId}, but its file history could not be updated.", relativePath, userId);
+            return false;
+        }
+    }
+
+    private async Task<UserFileBackupCaptureResult> CaptureContentsAsync(string userId, ResolvedUserFilePath target,
+        string currentContent, CancellationToken ct)
+    {
         var latest = (await ListBackupsAsync(userId, target.RelativePath, ct).ConfigureAwait(false)).FirstOrDefault();
         if (latest is not null)
         {
@@ -109,7 +137,7 @@ public sealed class UserFileBackupService : IUserFileBackupService
             }
         }
 
-        var entry = await WriteBackupFileAsync(userId, target.RelativePath, currentContent, ct).ConfigureAwait(false);
+        var entry = await WriteBackupFileAsync(userId, target.RelativePath, currentContent, latest?.Id, ct).ConfigureAwait(false);
         if (entry is null)
         {
             return new(UserFileBackupCaptureStatus.SkippedDuplicate, null);
@@ -210,12 +238,10 @@ public sealed class UserFileBackupService : IUserFileBackupService
         string backupId,
         CancellationToken ct = default)
     {
-        var backup = await ReadBackupAsync(userId, relativePath, backupId, ct).ConfigureAwait(false);
+        var (entry, archived) = await RestoreToAsync(userId, relativePath, backupId, relativePath, replace: true, ct).ConfigureAwait(false);
+        if (!archived) { throw new IOException("File restored, but its history could not be updated."); }
 
-        await CaptureBeforeMutationAsync(userId, backup.Entry.RelativePath, ct).ConfigureAwait(false);
-        await WriteRestoredContentAsync(userId, backup.Entry.RelativePath, backup.Content).ConfigureAwait(false);
-
-        return backup.Entry;
+        return entry;
     }
 
     private async Task WriteRestoredContentAsync(string userId, string relativePath, string content)
@@ -233,6 +259,7 @@ public sealed class UserFileBackupService : IUserFileBackupService
         string userId,
         string relativePath,
         string content,
+        string? latestId,
         CancellationToken ct)
     {
         var target = ResolveUserFilePath(userId, relativePath);
@@ -241,7 +268,14 @@ public sealed class UserFileBackupService : IUserFileBackupService
         EnsureHistoryDirectorySafe(target.UserRoot, historyDirectory);
         Directory.CreateDirectory(historyDirectory);
 
-        for (var suffix = 0; suffix <= 999; suffix++)
+        // A return to older contents in this millisecond is a new version after the latest slot.
+        var firstSlot = latestId == timestamp ? 1 : 0;
+        if (latestId?.StartsWith(timestamp + "-", StringComparison.Ordinal) == true)
+        {
+            firstSlot = int.Parse(latestId[(timestamp.Length + 1)..], CultureInfo.InvariantCulture) + 1;
+        }
+
+        for (var suffix = firstSlot; suffix <= 999; suffix++)
         {
             var backupId = suffix == 0
                 ? timestamp

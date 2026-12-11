@@ -186,6 +186,19 @@ public sealed class SkillImportServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task ImportAsync_EquivalentUnicodeName_PreservesOriginalSkill()
+    {
+        var name = "café-recap";
+        var original = name.Normalize(NormalizationForm.FormD);
+        using var first = CreateUtf8Stream($"---\nname: {original}\ndescription: Original\n---\nFirst");
+        await _service.ImportAsync(UserId, "SKILL.md", first);
+
+        using var second = CreateUtf8Stream($"---\nname: {name}\ndescription: Replacement\n---\nSecond");
+        await Assert.ThrowsAsync<SkillImportConflictException>(() => _service.ImportAsync(UserId, "SKILL.md", second));
+        Assert.Contains("First", await File.ReadAllTextAsync(Path.Combine(_skillsRootPath, original, "SKILL.md")), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task ImportAsync_WhenSkillAlreadyExists_ThrowsConflictException()
     {
         string skillRoot = Path.Combine(_skillsRootPath, "duplicate-skill");

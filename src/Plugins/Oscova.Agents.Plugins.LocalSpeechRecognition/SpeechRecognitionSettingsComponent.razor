@@ -2,7 +2,7 @@
 
 @if (Context.GetSpeechSettings!().ModelDownload is { } download)
 {
-    <OfficialSpeechModelDownloadCard Context="@Context" Text="@(key => Loc[key].Value)" Title="@(download.Title ?? Loc[PluginTextKeys.SpeechRecognitionSectionTitle].Value)" />
+    <OfficialSpeechModelDownloadCard Download="@download" Context="@Context" Text="@(key => Loc[key].Value)" Title="@Loc[PluginTextKeys.SpeechRecognitionSectionTitle]" />
 }
 
 @code {

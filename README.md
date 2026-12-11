@@ -53,7 +53,7 @@ Agents run as durable services. They keep working on scheduled tasks while you s
 | Area | What you get |
 |---|---|
 | Models | Ollama, LLamaSharp (GGUF), Microsoft Foundry Local, and opt-in cloud providers |
-| Voice | Offline Whisper recognition and Kokoro synthesis, plus optional ElevenLabs and OpenAI speech |
+| Voice | Offline Whisper recognition and Kokoro synthesis, plus optional DeepSeek, ElevenLabs and OpenAI speech |
 | Avatar | Oscova Avatar Engine: a separate Windows app that renders realistic Unreal Engine avatars on your PC, with lip sync and subtitles. Browser streaming needs extra setup |
 | Channels | Discord, Telegram and Slack private chats |
 | Workspace | Gmail, Google Calendar and YouTube. Outlook mail and Microsoft To Do |
@@ -107,9 +107,10 @@ Every release passes thousands of automated tests, run internally, including end
 | [Discord](src/Plugins/Oscova.Agents.Plugins.Discord/README.md), [Telegram](src/Plugins/Oscova.Agents.Plugins.Telegram/README.md), [Slack](src/Plugins/Oscova.Agents.Plugins.Slack/README.md) | Chat channel transports |
 | [Docker](src/Plugins/Oscova.Agents.Plugins.Docker/README.md) | Docker execution for shell commands |
 | [Microsoft MXC](src/Plugins/Oscova.Agents.Plugins.Mxc/README.md) | Native operating-system containment for shell commands |
-| [ElevenLabs](src/Plugins/Oscova.Agents.Plugins.ElevenLabs/README.md), [OpenAI](src/Plugins/Oscova.Agents.Plugins.OpenAI/README.md) | Cloud speech recognition and synthesis |
+| [DeepSeek](src/Plugins/Oscova.Agents.Plugins.DeepSeek/README.md), [ElevenLabs](src/Plugins/Oscova.Agents.Plugins.ElevenLabs/README.md), [OpenAI](src/Plugins/Oscova.Agents.Plugins.OpenAI/README.md) | Cloud speech recognition and synthesis |
 | [Foundry Local](src/Plugins/Oscova.Agents.Plugins.FoundryLocal/README.md) | Microsoft Foundry Local model discovery and inference |
 | [LLamaSharp](src/Plugins/Oscova.Agents.Plugins.LlamaSharp/README.md) | Local GGUF inference |
+| [Live Voice](src/Plugins/Oscova.Agents.Plugins.LiveVoice/README.md) | Wake phrases and interruptible voice conversations |
 | [Local Speech Recognition](src/Plugins/Oscova.Agents.Plugins.LocalSpeechRecognition/README.md) | Offline Whisper recognition |
 | [Local Speech Synthesis](src/Plugins/Oscova.Agents.Plugins.LocalSpeechSynthesis/README.md) | Offline Kokoro synthesis |
 | [Google Workspace](src/Plugins/Oscova.Agents.Plugins.GoogleWorkspace/README.md) | Gmail, Google Calendar and YouTube tools |

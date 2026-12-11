@@ -19,7 +19,7 @@
   </PropertyGroup>
   <ItemGroup><FrameworkReference Include="Microsoft.AspNetCore.App" /></ItemGroup>
   <ItemGroup>
-    <PackageReference Include="SlackNet" Version="0.19.0" />
+    <PackageReference Include="SlackNet" Version="0.20.1" />
   </ItemGroup>
   <ItemGroup>
     <None Include="oscova-plugin.json" Pack="true" PackagePath="\">
@@ -36,5 +36,8 @@
   <ItemGroup>
     <Compile Include="../Shared/ChannelSettings/*.cs" Link="Settings/%(Filename)%(Extension)" />
     <Content Include="../Shared/ChannelSettings/*.razor" Link="Settings/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Update="Meziantou.Analyzer" Version="3.0.344" />
   </ItemGroup>
 </Project>

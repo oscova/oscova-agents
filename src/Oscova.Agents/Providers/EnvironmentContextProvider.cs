@@ -1,4 +1,5 @@
 using Microsoft.Agents.AI;
+using Oscova.Agents.Toolsets;
 using Oscova.Agents.Templating;
 using Oscova.Agents.Utils;
 using Oscova.Agents.Workspace;
@@ -58,7 +59,7 @@ public sealed class EnvironmentContextProvider : AIContextProvider
         host_shell: {{ host_shell }}
         host_path_separator: {{ host_path_separator }}
 
-        Use Host Context only when host_shell__exec is available; otherwise use Runtime Context.
+        Use Host Context only when {{ tools.host_shell__exec }} is available; otherwise use Runtime Context.
         Host commands start in the matching host workspace. Use relative paths because Runtime Context paths may exist only inside the sandbox.
 
         ## Workspace Access
@@ -75,7 +76,7 @@ public sealed class EnvironmentContextProvider : AIContextProvider
 
         ## Shell Paths
 
-        Pass a listed folder as `workdir` to shell__exec or shell__start.
+        Pass a listed folder as `workdir` to {{ tools.shell__exec }} or {{ tools.shell__start }}.
         Inside commands, use relative paths.
         {{ if uses_host_paths }}
         Listed aliases are file-tool addresses, not native operating-system paths.
@@ -114,6 +115,17 @@ public sealed class EnvironmentContextProvider : AIContextProvider
     /// </summary>
     public string SystemPrompt { get; set; } = DefaultEnvironmentPrompt;
 
+    /// <summary>Stable template keys for the environment’s built-in shell tools.</summary>
+    public static IReadOnlyDictionary<string, string> ShellToolNames { get; } = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["host_shell__exec"] = HostShellToolset.QualifiedToolName,
+        ["shell__exec"] = ToolNaming.BuildToolsetQualifiedName<ShellToolset>(nameof(ShellToolset.ExecCommandAsync)),
+        ["shell__start"] = ToolNaming.BuildToolsetQualifiedName<ShellToolset>(nameof(ShellToolset.StartCommandAsync))
+    };
+
+    /// <summary>Names that the host makes available to this prompt.</summary>
+    public IReadOnlyDictionary<string, string> ToolVariables { get; set; } = ShellToolNames;
+
     /// <summary>Restricts shell root variables to folders owned by the executing device.</summary>
     public IReadOnlyList<AllowedDirectory>? ShellDirectories { get; set; }
 
@@ -127,6 +139,9 @@ public sealed class EnvironmentContextProvider : AIContextProvider
 
     /// <summary>Channel ids the notify tool accepts, published as notification_channels.</summary>
     public IReadOnlyList<string> NotificationChannels { get; set; } = [];
+
+    /// <summary>Supplies the template functions' clock and encrypted-file reader. File reads resolve in this provider's folders.</summary>
+    public PromptTemplateContext? TemplateContext { get; set; }
 
     /// <summary>
     /// Creates an environment provider with no configured workspace directories.
@@ -191,6 +206,7 @@ public sealed class EnvironmentContextProvider : AIContextProvider
 
         var instructions = PromptTemplateRenderer.Render(prompt, new
         {
+            tools = ToolVariables,
             os = runtimeEnvironment.Os,
             architecture = runtimeEnvironment.Architecture,
             shell = runtimeEnvironment.Shell,
@@ -211,7 +227,7 @@ public sealed class EnvironmentContextProvider : AIContextProvider
             uses_host_paths = runtimeEnvironment.UsesHostPaths,
             notification_channels = string.Join(", ", NotificationChannels),
             has_notification_channels = NotificationChannels.Count > 0
-        });
+        }, (TemplateContext ?? new PromptTemplateContext(TimeProvider.System)) with { AllowedDirectories = () => workspaceDirectories });
 
         return ValueTask.FromResult(new AIContext { Instructions = instructions });
     }

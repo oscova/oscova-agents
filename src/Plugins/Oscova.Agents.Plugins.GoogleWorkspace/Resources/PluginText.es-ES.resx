@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Settings.Section.Gmail.Label"><value>Gmail</value></data>
+  <data name="Settings.Section.Gmail.Description"><value>Responde al correo de un remitente autorizado a través de un buzón de Gmail.</value></data>
+  <data name="Settings.Email.NotConnected"><value>No conectado.</value></data>
+  <data name="Settings.Email.ConnectedAs"><value>Conectado como {0}.</value></data>
+  <data name="Settings.Email.ConnectButton"><value>Conectar</value></data>
+  <data name="Settings.Email.DisconnectButton"><value>Desconectar</value></data>
+  <data name="Settings.Email.NotConfigured"><value>Aún no está configurado. Un administrador añade su aplicación OAuth en Administración &gt; Administrar proveedores.</value></data>
+  <data name="Settings.Email.AuthenticatedAccount"><value>una cuenta autenticada</value></data>
+  <data name="Settings.Email.DisconnectedToast"><value>{0} desconectado.</value></data>
+  <data name="Settings.Email.SenderPlaceholder"><value>Introduce la dirección de correo</value></data>
+  <data name="Settings.Email.MailboxHint"><value>El buzón que este canal lee y desde el que responde, separado de tu cuenta personal.</value></data>
+  <data name="Settings.Email.SenderLabel"><value>Remitente autorizado</value></data>
+  <data name="Settings.Email.SenderHint"><value>Solo el correo autenticado de esta dirección inicia un turno, y las respuestas van solo a ella.</value></data>
+  <data name="Validation.AuthorizedSender"><value>El remitente autorizado debe ser una sola dirección de correo.</value></data>
+  <data name="Settings.Channels.EnableAtStartupLabel" xml:space="preserve"><value>Conectar al iniciar</value></data>
+  <data name="Settings.Channels.EnableAtStartupHint"><value>Cuando está activado, el canal empieza a revisar el buzón al iniciar la aplicación</value></data>
+  <data name="Settings.Section.Agent.Label"><value>Agente principal</value></data>
+  <data name="Settings.Channels.AgentHint"><value>Elige el agente que responde en este canal.</value></data>
+  <data name="Settings.Channels.SaveSettingsButton"><value>Guardar configuración</value></data>
+  <data name="Settings.Channels.StatusTitle"><value>Estado del canal</value></data>
+  <data name="Settings.Channels.SaveBeforeStartHint" xml:space="preserve"><value>Guarda los cambios antes de iniciar el canal.</value></data>
+  <data name="Settings.Channels.StopBotButton"><value>Detener canal</value></data>
+  <data name="Settings.Channels.StartBotButton"><value>Iniciar canal</value></data>
+  <data name="Settings.Shared.SaveSettingsToast"><value>Configuración guardada correctamente.</value></data>
+  <data name="Common.Connected">
+		<value>Conectado</value>
+	</data>
+  <data name="Common.Disconnected">
+		<value>Desconectado</value>
+	</data>
+  <data name="Common.Loading">
+		<value>Cargando...</value>
+	</data>
+  <data name="Dialog.LogLevelError"><value>Error</value></data>
+</root>

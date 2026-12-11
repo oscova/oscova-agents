@@ -16,7 +16,7 @@ internal sealed class DockerBackgroundJobs(ILogger logger)
     private static string CreateJobId() => "shell-" + Guid.NewGuid().ToString("N")[..12];
     private static string QuotePosix(string value) => "'" + value.Replace("'", "'\"'\"'", StringComparison.Ordinal) + "'";
     public async Task<IExecutionBackgroundJob> StartAsync(string command, DockerShellExecutor executor,
-        IReadOnlyDictionary<string, string?> environment, BoundedOutputBuffer buffer, CancellationToken cancellationToken)
+        IReadOnlyDictionary<string, string?> environment, BoundedOutputBuffer buffer, ExecutionCommandInput? input, CancellationToken cancellationToken)
     {
         string containerName = executor.ContainerName
             ?? throw new InvalidOperationException("Docker shell execution target did not provide a container name.");
@@ -38,15 +38,19 @@ internal sealed class DockerBackgroundJobs(ILogger logger)
             $"if [ -f \"$STATUS_FILE\" ]; then cat \"$STATUS_FILE\" > {exitPath}; rm -f \"$STATUS_FILE\"; else printf '%s' \"1\" > {exitPath}; fi";
         var startInfo = new ProcessStartInfo
         {
-            FileName = executor.DockerBinary ?? "docker",
+            FileName = executor.DockerBinaryPath,
+            RedirectStandardInput = input?.StandardInput is not null,
+            StandardInputEncoding = input?.StandardInput is null ? null : new UTF8Encoding(false),
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false,
             CreateNoWindow = true
         };
         startInfo.ArgumentList.Add("exec");
-        foreach (var entry in environment.Where(entry => entry.Value is not null))
-        { startInfo.ArgumentList.Add("-e"); startInfo.ArgumentList.Add(entry.Key + "=" + entry.Value); }
+        if (input?.StandardInput is not null) { startInfo.ArgumentList.Add("-i"); }
+        var variables = environment.Where(entry => entry.Value is not null).Select(entry => entry.Key + "=" + entry.Value)
+            .Concat(input?.Environment?.Select(entry => entry.Key + "=" + entry.Value) ?? []);
+        foreach (var variable in variables) { startInfo.ArgumentList.Add("-e"); startInfo.ArgumentList.Add(variable); }
         startInfo.ArgumentList.Add(containerName);
         startInfo.ArgumentList.Add("setsid");
         startInfo.ArgumentList.Add("bash");
@@ -54,7 +58,7 @@ internal sealed class DockerBackgroundJobs(ILogger logger)
         startInfo.ArgumentList.Add(wrapper);
 
         var process = new Process { StartInfo = startInfo, EnableRaisingEvents = true };
-        var job = new BackgroundJob(jobId, process, containerName, executor.DockerBinary ?? "docker")
+        var job = new BackgroundJob(jobId, process, containerName, executor.DockerBinaryPath)
         {
             DockerOutputPath = outputPath,
             DockerExitPath = exitPath
@@ -64,6 +68,12 @@ internal sealed class DockerBackgroundJobs(ILogger logger)
         job.Process.ErrorDataReceived += (_, args) => { if (args.Data is not null) { job.AppendLine(args.Data); } };
         job.Process.Exited += (_, _) => _ = CompleteDockerJobAsync(job);
         StartProcess(job);
+        if (input?.StandardInput is { } standardInput)
+        {
+            // The inner command inherits the exec session's stdin, so closing it delivers end of input.
+            await job.Process.StandardInput.WriteAsync(standardInput.AsMemory(), cancellationToken).ConfigureAwait(false);
+            job.Process.StandardInput.Close();
+        }
 
         using var waitCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         waitCts.CancelAfter(DockerPgidWait);

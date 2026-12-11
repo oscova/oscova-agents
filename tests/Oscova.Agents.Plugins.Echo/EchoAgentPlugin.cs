@@ -31,7 +31,7 @@ public sealed class EchoAgentPlugin : IAgentPlugin
             },
             deterministicHandlerFactory: context => new EchoTaskHandler(
                 context.UserDataDirectory ?? throw new InvalidOperationException("Echo task storage requires a user context."),
-                context.Services.Encryption))
+                context.Services.Encryption), usesTaskInstruction: false)
             .AddToolset(_ => new EchoToolset())
             .AddToolset(context => new EchoProjectToolset(context.GetAllowedDirectories), supportsNodeExecution: true)
             .AddModelProvider(_ => new EchoModelProvider())

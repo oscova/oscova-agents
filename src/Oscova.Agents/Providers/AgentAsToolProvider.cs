@@ -22,6 +22,9 @@ namespace Oscova.Agents.Providers;
 /// </summary>
 public class AgentAsToolProvider : AIContextProvider
 {
+    /// <summary>Describes conversation selection on delegated agent tools.</summary>
+    protected const string ConversationParameterDescription = "Omit for the default delegated conversation.\nReuse a name to continue its history.\nUse a new name for an independent conversation with the same agent.";
+
     /// <summary>Starts a same-agent subagent.</summary>
     public const string StartToolName = "start_subagent";
 
@@ -40,6 +43,7 @@ public class AgentAsToolProvider : AIContextProvider
     /// <summary>The agent-as-tool function property holding the called agent's id, so records never need its name.</summary>
     public const string AgentIdProperty = "oscova.agentId";
 
+    private const string StartReceiptPrefix = "Started subagent '";
     private const int MaxNameLength = 40;
     private const int MaxMessageLength = 1000;
 
@@ -160,7 +164,7 @@ public class AgentAsToolProvider : AIContextProvider
         [Description("Invoke an agent to retrieve some information.")]
         async Task<string> InvokeAgentAsync(
             [Description("Input query to invoke the agent.")] string query,
-            [Description("Optional name for a separate line of work with this agent. Reuse the same name to continue that conversation, or pick a new name to start a separate one.")] string? conversation = null,
+            [Description(ConversationParameterDescription)] string? conversation = null,
             CancellationToken cancellationToken = default)
         {
             RequireParent();
@@ -171,7 +175,7 @@ public class AgentAsToolProvider : AIContextProvider
                 var stateless = await RunAgentAsync(agent,
                     [new ChatMessage(ChatRole.User, query)], session, runOptions, null, cancellationToken)
                     .ConfigureAwait(false);
-                return stateless.Text;
+                return GetConsultationResult(stateless);
             }
 
             var name = string.IsNullOrWhiteSpace(conversation) ? null : conversation.Trim();
@@ -200,7 +204,7 @@ public class AgentAsToolProvider : AIContextProvider
             // Storing after the run keeps a failed or cancelled call from replacing the last good snapshot.
             await StoreAsync(parentSession, agent, childSession, entry?.Handle ?? NewHandle(name ?? agent.Name ?? agent.Id),
                 name, DelegatedWorkerStatus.Completed, cancellationToken).ConfigureAwait(false);
-            return response.Text;
+            return GetConsultationResult(response);
         }
 
         return AIFunctionFactory.Create(InvokeAgentAsync, new AIFunctionFactoryOptions
@@ -471,6 +475,7 @@ public class AgentAsToolProvider : AIContextProvider
             try
             {
                 IEnumerable<ChatMessage> next = [input];
+                var earlierSources = new List<WebSearchToolResultContent>();
                 while (true)
                 {
                     var response = await RunAgentAsync(agent, next, childSession, runOptions, OnUpdate, ct).ConfigureAwait(false);
@@ -479,9 +484,21 @@ public class AgentAsToolProvider : AIContextProvider
                     {
                         await StoreAsync(parentSession, agent, childSession, handle, name, DelegatedWorkerStatus.Completed, ct)
                             .ConfigureAwait(false);
-                        return response.Text;
+                        IEnumerable<ChatMessage> answerMessages = response.Messages;
+                        if (!delivered.IsEmpty && childSession.TryGetInMemoryChatHistory(out var transcript))
+                        {
+                            // Injected inputs separate model turns in history even when streamed replies share a message ID.
+                            var steerIndex = transcript.LastIndexOf(delivered.Last());
+                            if (steerIndex >= 0)
+                            {
+                                answerMessages = transcript.Skip(steerIndex + 1);
+                            }
+                        }
+
+                        return GetConsultationResult(response, answerMessages, earlierSources, target is null ? null : handle);
                     }
 
+                    earlierSources.AddRange(response.Messages.SelectMany(message => message.Contents).OfType<WebSearchToolResultContent>());
                     next = [];
                 }
             }
@@ -508,11 +525,80 @@ public class AgentAsToolProvider : AIContextProvider
         var started = work.Start(parentSession, handle, agent.Id, name, [.. history, input], DeliverAsync, ExecuteAsync);
         // Start drops the finished invocation, so a result the parent never received travels with this receipt.
         var undelivered = previous?.TryTakeResult();
-        return $"Started subagent '{started.Handle}'" + (name is null ? "." : $" named '{name}'.") +
+        return $"{StartReceiptPrefix}{started.Handle}'" + (name is null ? "." : $" named '{name}'.") +
             "\nIts result is delivered to you before you finish." +
             $"\nTo wait for it, call {WaitToolset.QualifiedToolName} with this handle." +
             (undelivered is null ? string.Empty
                 : $"\nPrevious result, {DelegatedWorkState.Describe(undelivered.Status)}:\n{undelivered.Result}");
+    }
+
+    /// <summary>Reads the worker handle from the first line of a successful launch receipt.</summary>
+    public static string? GetStartedHandle(string? receipt)
+    {
+        if (receipt?.StartsWith(StartReceiptPrefix, StringComparison.Ordinal) != true) { return null; }
+
+        var end = receipt.IndexOf('\'', StartReceiptPrefix.Length);
+        return end > StartReceiptPrefix.Length ? receipt[StartReceiptPrefix.Length..end] : null;
+    }
+
+    /// <summary>Returns the child's answer and provider-supplied search sources to the caller.</summary>
+    protected static string GetConsultationResult(AgentResponse response) =>
+        GetConsultationResult(response, response.Messages, [], null);
+
+    private static string GetConsultationResult(AgentResponse response, IEnumerable<ChatMessage> answerMessages,
+        IEnumerable<WebSearchToolResultContent> earlierSources, string? handle)
+    {
+        // A local tool call can start with a spoken preamble. Its result starts a new model turn.
+        var finalText = new List<string>();
+        foreach (var message in answerMessages)
+        {
+            if (message.Role == ChatRole.Tool)
+            {
+                finalText.Clear();
+            }
+            else if (message.Role == ChatRole.Assistant && message.Text is { Length: > 0 } text)
+            {
+                finalText.Add(text);
+            }
+        }
+
+        var answer = string.Join(Environment.NewLine, finalText);
+        if (string.IsNullOrWhiteSpace(answer))
+        {
+            answer = "No text answer was returned.";
+        }
+
+        // Hosted search returns its source records alongside the text. Only the tool result reaches the parent.
+        var sources = new Dictionary<string, string?>(StringComparer.Ordinal);
+        var finalSources = response.Messages.SelectMany(message => message.Contents).OfType<WebSearchToolResultContent>();
+        foreach (var result in earlierSources.Concat(finalSources))
+        {
+            foreach (var source in (result.Outputs ?? []).OfType<UriContent>())
+            {
+                if (source.Uri is { IsAbsoluteUri: true, Scheme: "https" or "http" } uri)
+                {
+                    if (!sources.TryGetValue(uri.AbsoluteUri, out var title) || title is null)
+                    {
+                        // Gemini can return a redirection URL with the publisher only in the title.
+                        source.AdditionalProperties?.TryGetValue("title", out title);
+                        sources[uri.AbsoluteUri] = string.IsNullOrWhiteSpace(title) ? null : title;
+                    }
+                }
+            }
+        }
+
+        if (sources.Count > 0)
+        {
+            var links = sources.Select(source => source.Value is null ? source.Key : $"{source.Value} - {source.Key}");
+            answer += $"\n\nSearch sources:\n{string.Join("\n", links)}";
+        }
+
+        if (handle is not null)
+        {
+            answer += $"\n\nTo follow up or verify this answer in the same conversation, use {ContinueToolName} with handle '{handle}'.\nFor an independent answer, call this agent with a new conversation name.";
+        }
+
+        return answer;
     }
 
     private async Task StoreAsync(

@@ -51,6 +51,12 @@ public sealed class AgentTaskSchedulerService(
     private bool _isStopping;
     private int _disposed;
 
+    /// <summary>Counts accepted tasks through their final persistence and cleanup.</summary>
+    public int ActiveExecutionCount
+    {
+        get { lock (_executionLifetimeGate) { return _ownedExecutions.Count; } }
+    }
+
     /// <inheritdoc />
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {

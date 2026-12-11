@@ -31,11 +31,13 @@ internal static class MicrosoftGraphProvider
         Scopes =
         [
             "openid", "email", "profile", "offline_access",
-            "https://graph.microsoft.com/Mail.Read",
+            "https://graph.microsoft.com/Mail.ReadWrite",
             "https://graph.microsoft.com/Mail.Send",
             "https://graph.microsoft.com/Tasks.ReadWrite",
             "https://graph.microsoft.com/User.Read"
         ],
+        // The chooser stops a browser signed in to one account from silently connecting it to another.
+        AuthorizationParameters = new Dictionary<string, string>(StringComparer.Ordinal) { ["prompt"] = "select_account" },
         ReadConnectedEmail = json =>
         {
             var mail = json.TryGetProperty("mail", out var value) ? value.GetString() : null;

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Settings.Section.Outlook.Label"><value>Outlook</value></data>
+  <data name="Settings.Section.Outlook.Description"><value>الرد على البريد من مرسل مصرّح له واحد عبر صندوق بريد Outlook.</value></data>
+  <data name="Settings.Email.NotConnected"><value>غير متصل.</value></data>
+  <data name="Settings.Email.ConnectedAs"><value>متصل بصفتك {0}.</value></data>
+  <data name="Settings.Email.ConnectButton"><value>اتصال</value></data>
+  <data name="Settings.Email.DisconnectButton"><value>قطع الاتصال</value></data>
+  <data name="Settings.Email.NotConfigured"><value>لم يتم الإعداد بعد. يضيف المسؤول تطبيق OAuth الخاص به من الإدارة &gt; إدارة الموفرين.</value></data>
+  <data name="Settings.Email.AuthenticatedAccount"><value>حساب مصادق عليه</value></data>
+  <data name="Settings.Email.DisconnectedToast"><value>تم قطع اتصال {0}.</value></data>
+  <data name="Settings.Email.SenderPlaceholder"><value>أدخل عنوان البريد الإلكتروني</value></data>
+  <data name="Settings.Email.MailboxHint"><value>صندوق البريد الذي تقرأ منه هذه القناة وترد منه، وهو منفصل عن حسابك الشخصي.</value></data>
+  <data name="Settings.Email.SenderLabel"><value>المرسل المصرّح له</value></data>
+  <data name="Settings.Email.SenderHint"><value>البريد الموثّق من هذا العنوان فقط يبدأ دورًا، والردود تُرسل إليه وحده.</value></data>
+  <data name="Validation.AuthorizedSender"><value>يجب أن يكون المرسل المصرّح له عنوان بريد إلكتروني واحدًا.</value></data>
+  <data name="Settings.Channels.EnableAtStartupLabel" xml:space="preserve"><value>الاتصال عند بدء التشغيل</value></data>
+  <data name="Settings.Channels.EnableAtStartupHint"><value>عند التمكين، تبدأ القناة بفحص صندوق البريد عند بدء تشغيل التطبيق</value></data>
+  <data name="Settings.Section.Agent.Label"><value>الوكيل الرئيسي</value></data>
+  <data name="Settings.Channels.AgentHint"><value>اختر الوكيل الذي يرد في هذه القناة.</value></data>
+  <data name="Settings.Channels.SaveSettingsButton"><value>حفظ الإعدادات</value></data>
+  <data name="Settings.Channels.StatusTitle"><value>حالة القناة</value></data>
+  <data name="Settings.Channels.SaveBeforeStartHint" xml:space="preserve"><value>احفظ التغييرات قبل بدء القناة.</value></data>
+  <data name="Settings.Channels.StopBotButton"><value>إيقاف القناة</value></data>
+  <data name="Settings.Channels.StartBotButton"><value>تشغيل القناة</value></data>
+  <data name="Settings.Shared.SaveSettingsToast"><value>تم حفظ الإعدادات بنجاح.</value></data>
+  <data name="Common.Connected">
+		<value>متصل</value>
+
+	</data>
+  <data name="Common.Disconnected">
+		<value>غير متصل</value>
+
+	</data>
+  <data name="Common.Loading">
+		<value>جارٍ التحميل...</value>
+
+	</data>
+  <data name="Dialog.LogLevelError"><value>Error</value></data>
+</root>

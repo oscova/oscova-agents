@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace Oscova.Agents.Hooks;
 
 /// <summary>
@@ -29,6 +31,11 @@ public sealed class HookDispatchResult
     /// True when <see cref="Decision" /> allows execution to continue.
     /// </summary>
     public bool IsAllowed => Decision == HookDecision.Allow;
+
+    /// <summary>
+    /// Approved context returned by handlers, in execution order, for the session to carry into model requests.
+    /// </summary>
+    public IReadOnlyList<HookContextEntry> Context { get; init; } = [];
 
     /// <summary>
     /// Creates an allow result.

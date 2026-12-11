@@ -18,6 +18,36 @@ public sealed class EncryptedFileContentTests
         Assert.Equal(2, protector.UnprotectCalls.Count);
     }
 
+    /// <summary>Re-encryption moves an earlier-purpose file to the standard purpose, leaves other files alone and stops on a locked vault.</summary>
+    [Fact]
+    public async Task ReprotectAsync_MovesEarlierPurposeOnlyAndRefusesLockedVault()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "oscova-encrypted-file-tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        var earlier = Path.Combine(directory, "earlier.json.enc");
+        var foreign = Path.Combine(directory, "foreign.json.enc");
+        var protector = new PassThroughContentProtector();
+        await File.WriteAllTextAsync(earlier, protector.Protect("owner", "earlier", "kept content"));
+        await File.WriteAllTextAsync(foreign, protector.Protect("owner", "unrelated", "other content"));
+        var foreignBytes = await File.ReadAllBytesAsync(foreign);
+        try
+        {
+            await EncryptedFileContent.ReprotectAsync("owner", earlier, "earlier", protector);
+            await EncryptedFileContent.ReprotectAsync("owner", foreign, "earlier", protector);
+            await EncryptedFileContent.ReprotectAsync("owner", Path.Combine(directory, "missing.json.enc"), "earlier", protector);
+
+            Assert.Equal("kept content", protector.Unprotect("owner", EncryptedFileContent.ProtectionPurpose, await File.ReadAllTextAsync(earlier)));
+            Assert.Equal(foreignBytes, await File.ReadAllBytesAsync(foreign));
+
+            protector.Available = false;
+            await Assert.ThrowsAsync<InvalidOperationException>(() => EncryptedFileContent.ReprotectAsync("owner", foreign, "earlier", protector));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
