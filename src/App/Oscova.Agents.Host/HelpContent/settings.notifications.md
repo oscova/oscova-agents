@@ -1,37 +1,23 @@
 # Notifications
 
-Control bell and inbox entries, review notifications, and choose which sound cues play.
-
-Use the **Notification delivery** group for messages and the **Sound effects** group for volume and individual cues.
-
-> **In plain terms:** notifications are app messages that tell you something finished, failed, or needs attention.
+**Notification delivery** covers work that finished, failed or needs attention. **Sound effects** controls volume and individual cues.
 
 ## Delivery and inbox
 
-- **Mute all** pauses live bell alerts. New notifications remain in the app inbox.
-- Task failures and skipped runs always appear in the app inbox, except Vector Indexing runs skipped for a missing embedding provider, which stay in the task's run history. Each task's **Notify on completion** toggle controls its additional success notice.
-- Toggle **Show log warnings** to surface warning messages.
-- Admins can toggle **Show system errors**.
-- Normal-priority notifications show their title in a toast. Low-priority notifications appear in the inbox without a toast.
-- A task skipped for a missing chat model provider uses low priority. Its entry still says **Needs attention**.
-- Close the toast at any time without removing its bell entry.
-- Untouched toasts disappear after four seconds.
-- Open the bell to filter entries, mark all read, clear them, or open notification settings.
-- **View all** opens the larger inbox.
-
-> **Note:** delivery controls are disabled while notifications are muted.
+- **Mute all** pauses live bell alerts and disables delivery controls. New messages still reach the inbox.
+- Failed and skipped tasks always reach the inbox except Vector Indexing skipped for a missing embedding provider, which stays in run history. Each task's **Notify on completion** controls its success notice.
+- Enable **Show log warnings** for warnings. Admins can also enable **Show system errors**.
+- Normal-priority toasts show the title. Low-priority messages reach only the inbox. A missing chat provider produces a low-priority **Needs attention** entry for a skipped task.
+- Toasts disappear after four seconds or when you close them. The bell entry remains.
+- Open the bell to filter, mark all read, clear entries or open settings. **View all** opens the larger inbox.
 
 ## Sounds and recovery
 
-- Toggle **Play UI sounds** to turn short audio cues on or off.
-- Set **Volume** for every cue at once.
-- Turn individual **Sound cues** on or off.
-- If a save or inbox load fails, reload and retry after the connection recovers.
-
-> **Note:** silent cues may also mean browser or operating-system audio is muted.
+- Turn **Play UI sounds** on or off. **Volume** applies to every cue. Use **Sound cues** for individual switches.
+- Check browser and operating-system audio if cues are silent. If saving or loading the inbox fails, reload and retry when the connection recovers.
 
 ## Related
 
 - [General](settings.general.md) - set language, time zone, profile display, and cleanup options.
-- [Notification inbox](dialog.notification-inbox.md) - help for this dialog.
-- [Notification details](dialog.notification-details.md) - help for this dialog.
+- [Notification inbox](dialog.notification-inbox.md)
+- [Notification details](dialog.notification-details.md)

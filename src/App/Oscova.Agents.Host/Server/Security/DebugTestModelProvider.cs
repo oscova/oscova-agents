@@ -93,6 +93,12 @@ internal sealed class DebugTestModelProvider : IModelProvider
         public async Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default)
         {
             var snapshot = messages.ToArray();
+            // Fail again when a continuation replays this diagnostic turn.
+            if (snapshot.Any(message => message.Role == ChatRole.User && message.Text == "test provider failure"))
+            {
+                throw new InvalidOperationException("Requested test provider failure.");
+            }
+
             var last = snapshot.LastOrDefault();
             ChatMessage response;
             var isParent = options?.Tools?.Any(tool => tool.Name == AgentAsToolProvider.StartToolName) == true;
@@ -119,16 +125,18 @@ internal sealed class DebugTestModelProvider : IModelProvider
             }
             else if (last?.Role == ChatRole.User && last.Text.Trim() == "test memory save")
             {
-                response = Call(ToolNaming.BuildToolsetQualifiedName<MemoryToolset>(nameof(MemoryToolset.SaveMemoryAsync)), new()
+                response = Call(ToolNaming.BuildToolsetQualifiedName<KnowledgeToolset>(nameof(KnowledgeToolset.SaveAsync)), new()
                 {
-                    ["conceptId"] = "harness-preference",
+                    ["folder"] = "/workspace/knowledge/memory",
+                    ["document"] = "harness-preference",
                     ["frontmatter"] = new Dictionary<string, object?> { ["type"] = "preference", ["title"] = "Harness preference", ["description"] = "Appointment preference" },
                     ["content"] = "The user prefers morning appointments."
                 });
             }
             else if (last?.Role == ChatRole.User && last.Text.Trim() == "test memory read")
             {
-                response = Call(ToolNaming.BuildToolsetQualifiedName<MemoryToolset>(nameof(MemoryToolset.ReadMemoryAsync)), new() { ["document"] = "harness-preference" });
+                response = Call(ToolNaming.BuildToolsetQualifiedName<KnowledgeToolset>(nameof(KnowledgeToolset.ReadAsync)),
+                    new() { ["folder"] = "/workspace/knowledge/memory", ["document"] = "harness-preference" });
             }
             else if (last?.Role == ChatRole.User && last.Text.Trim() == "test approval")
             {
@@ -189,16 +197,15 @@ internal sealed class DebugTestModelProvider : IModelProvider
             else if (last?.Role == ChatRole.User && last.Text.Trim() is "test delegation" or "test delegation approval" or "test delegation approvals")
             {
                 var tool = options?.Tools?.OfType<AIFunction>().Single(function =>
-                    function.JsonSchema.GetProperty("properties").TryGetProperty("destination", out _) &&
-                    function.JsonSchema.GetProperty("properties").TryGetProperty("includeChatHistory", out _))
+                    function.AdditionalProperties.ContainsKey(AgentAsToolProvider.AgentIdProperty))
                     ?? throw new InvalidOperationException("The delegation diagnostic requires one assigned agent tool.");
                 response = new(ChatRole.Assistant, [new FunctionCallContent(Guid.NewGuid().ToString("N"), tool.Name,
-                    new Dictionary<string, object?> { ["query"] = last.Text.Trim() switch
+                    new Dictionary<string, object?> { ["conversation"] = "Verify reply", ["query"] = last.Text.Trim() switch
                     {
                         "test delegation approval" => "test approval",
                         "test delegation approvals" => "test approvals",
                         _ => "ping"
-                    }, ["destination"] = "delegated" })]);
+                    } })]);
             }
             else if (last?.Contents.OfType<FunctionResultContent>().SingleOrDefault() is { } result)
             {
@@ -258,6 +265,20 @@ internal sealed class DebugTestModelProvider : IModelProvider
             [EnumeratorCancellation] CancellationToken cancellationToken = default)
         {
             var response = await GetResponseAsync(messages, options, cancellationToken).ConfigureAwait(false);
+            const string pacedReply = "echo: test stream lines\n";
+            if (response.Text.StartsWith(pacedReply, StringComparison.Ordinal))
+            {
+                // Let browser journeys supply Markdown and observe successive real renders.
+                using var lines = new StringReader(response.Text[pacedReply.Length..]);
+                while (lines.ReadLine() is { } line)
+                {
+                    yield return new ChatResponseUpdate(ChatRole.Assistant, line + "\n");
+                    await Task.Delay(150, cancellationToken).ConfigureAwait(false);
+                }
+
+                yield break;
+            }
+
             foreach (var update in response.ToChatResponseUpdates()) { yield return update; }
         }
 

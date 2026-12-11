@@ -26,7 +26,7 @@ public sealed record ProjectFilePreview(ProjectReadState State, string Text = ""
 public sealed record SaveProjectFileRequest(string Text, string ExpectedRevision);
 
 /// <summary>Reports a confirmed save or the current revision requiring explicit conflict recovery.</summary>
-public sealed record ProjectFileSaveResult(string Revision, bool Conflict = false);
+public sealed record ProjectFileSaveResult(string Revision, bool Conflict = false, bool HistoryIncomplete = false);
 
 /// <summary>Identifies one staged, unstaged, or untracked repository comparison.</summary>
 public sealed record ProjectChange(string Path, string? OldPath, string Status, string Group);

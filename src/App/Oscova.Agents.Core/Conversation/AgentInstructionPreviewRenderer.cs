@@ -1,6 +1,5 @@
 using Oscova.Agents.Core.ApiContracts.Agents;
 using Oscova.Agents.Llm;
-using Oscova.Agents.Memory;
 using Oscova.Agents.Providers;
 
 using System.Runtime.CompilerServices;
@@ -87,10 +86,8 @@ public static class AgentInstructionPreviewRenderer
         AgentPersonalContextProvider => "instructions",
         ToolSearchProvider => "discovery",
         AgentToolProvider => "tools",
-        PrivateNotesContextProvider => "notes",
         AgentAsToolProvider => "agents",
-        AgentSkillsProvider => "skills",
-        MemoryContextProvider => "memory",
+        AssignedSkillsProvider => "skills",
         LibraryContextProvider => "library",
         TodoProvider or OmitEmptyTodoListProvider => "todo",
         VisionToolProvider => "vision",

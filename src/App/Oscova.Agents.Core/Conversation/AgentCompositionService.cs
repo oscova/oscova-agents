@@ -1,16 +1,18 @@
+using Oscova.Agents.Core.AgentPlugins;
 using Oscova.Agents.Core.ApiContracts.Agents;
 
-using Oscova.Agents.Secrets;
 using Microsoft.Agents.AI;
 using Microsoft.Agents.AI.Tools.Shell;
 using Microsoft.Extensions.AI;
-using Microsoft.Extensions.Logging;
 using System.Runtime.InteropServices;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Oscova.Agents.Collections;
 using Oscova.Agents.Browsing;
 using Oscova.Agents.Core.Auth;
 using Oscova.Agents.Core.Harness;
+using Oscova.Agents.Core.Hooks;
+using Oscova.Agents.Hooks;
 using Oscova.Agents.Core.Interfaces;
 using Oscova.Agents.Core.Projects;
 using Oscova.Agents.Core.Settings;
@@ -20,10 +22,9 @@ using Oscova.Agents.Tasks;
 using Oscova.Agents.Toolsets;
 using Oscova.Agents.Definitions;
 using Oscova.Agents.Llm;
-using Oscova.Agents.Memory;
-using Oscova.Agents.FileBackups;
 using Oscova.Agents.Providers;
 using Oscova.Agents.Runtime;
+using Oscova.Agents.Templating;
 using Oscova.Agents.Utils;
 using Oscova.Agents.Workspace;
 using OscovaSummarizingChatReducer = Oscova.Agents.Reducers.SummarizingChatReducer;
@@ -35,10 +36,9 @@ namespace Oscova.Agents.Core.Conversation;
 /// <summary>
 /// Adapts host-owned user context, skills, and memory services into the framework agent orchestrator.
 /// </summary>
-public class AgentCompositionService(
+public partial class AgentCompositionService(
     IUserDirectoryService userDirectoryService,
     IUserInstructionVariablesProvider userInstructionVariablesProvider,
-    IAgentMemoryService agentMemoryService,
     ExecutionSettings executionSettings,
     PrivacySettings privacySettings,
     ISharedAgentPersonalContextRepository sharedAgentContextRepository,
@@ -48,23 +48,35 @@ public class AgentCompositionService(
     IAgentDefinitionRepository agentDefinitions,
     ProjectAccessService projectAccess,
     ToolApprovalRunLoop approvalLoop,
-    IContentProtector contentProtector,
-    IUserFileBackupService fileBackups,
     ProjectToolRouter projectTools,
     NodeProjectExecutor nodeProjects,
     IUserPermissionService permissions,
-    AgentFileSkillScriptRunner? skillScriptRunner = null,
-    IReadOnlyList<AITool>? memoryTools = null,
-    IReadOnlyList<AITool>? libraryTools = null)
+    RunSkillScript? skillScriptRunner = null,
+    AgentToolCollection? memoryTools = null,
+    IReadOnlyList<AITool>? libraryTools = null,
+    IAgentPluginService? agentPlugins = null,
+    IAgentRuntimeHookService? runtimeHooks = null)
 {
-    /// <summary>Returns the managed memory tool identities available to task scope validation.</summary>
+    /// <summary>Returns the past-chat search tool identities available to task scope validation.</summary>
     public IReadOnlyList<string> MemoryToolNames => memoryTools?.Select(tool => tool.Name).ToArray() ?? [];
 
-    /// <summary>Gets or sets the memory tools that change saved memory, withheld from incognito runs.</summary>
-    public IReadOnlySet<string> MemoryWriteToolNames { get; set; } = new HashSet<string>();
+    /// <summary>Gets or sets the user's clock and encrypted-file reader for template functions in prompts and task instructions.</summary>
+    public PromptTemplateContext TemplateContext { get; set; } = new(TimeProvider.System);
 
     private const string AgentPrivateLabel = UserFileNames.AgentPrivateDirectory;
     private const string SharedFolderLabel = "shared";
+
+    /// <summary>Resolves the skills available to this agent and project for both composition and the chat menu.</summary>
+    public async Task<IReadOnlyList<DiscoveredSkill>> ResolveSkillsAsync(string userId, AgentDefinition definition, string? projectId, CancellationToken ct)
+    {
+        var packageSkills = agentPlugins is null ? [] :
+            await agentPlugins.ResolveSkillsAsync(userId, definition.Id, projectId, ct).ConfigureAwait(false);
+        if (definition.AllowedSkillNames.Count == 0) { return packageSkills; }
+
+        var assigned = definition.AllowedSkillNames.ToHashSet(SkillDiscoverer.NameComparer);
+        var personal = new SkillDiscoverer().Discover(userDirectoryService.GetSkillsDirectoryPath(userId));
+        return [.. personal.Where(skill => assigned.Contains(skill.Name)), .. packageSkills];
+    }
 
     public AgentToolCollection Tools => agentOrchestrator.Tools;
 
@@ -92,6 +104,9 @@ public class AgentCompositionService(
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
     }
 
+    /// <summary>Resolves current registered tool names when composing an instruction.</summary>
+    public Func<IReadOnlyDictionary<string, string>> ToolVariables { get; set; } = () => EnvironmentContextProvider.ShellToolNames;
+
     /// <summary>Gets or sets the browser binding shared with this user's workspace.</summary>
     public BrowserWorkspaceService? BrowserWorkspace { get; set; }
 
@@ -115,8 +130,8 @@ public class AgentCompositionService(
 
     public AIAgentCollection AIAgents => agentOrchestrator.AIAgents;
 
-    /// <summary>Allows the host to attach account policy to the framework's existing skill source.</summary>
-    public Func<AgentSkillsSource, AgentSkillsSource>? DecorateSkills { get; set; }
+    /// <summary>Captures the current publication version for an assigned, operator-managed skill.</summary>
+    public CaptureSkillUse? CaptureManagedSkillUse { get; set; }
     public IExecutionEnvironmentCatalog? ExecutionEnvironments { get; set; }
     public IReadOnlyList<string> NotificationChannels { get; set; } = [];
     private string? ExecutionProviderId => runContextAccessor.Current is { } run ? run.ExecutionProviderId : executionSettings.ProviderId;
@@ -217,6 +232,14 @@ public class AgentCompositionService(
 
         var requiredTools = requiredAgents.SelectMany(agent => agent.AllowedToolNames.Concat(agent.PinnedToolNames))
             .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+
+        // Refresh plugin MCP servers before this run's connections resolve, since they join the account's servers.
+        // The hub connects a plugin's server only for runs of the agent and project it is installed for.
+        var pluginServerIds = agentPlugins is null || string.IsNullOrEmpty(userId) ? [] : await agentPlugins.ResolveMcpServersAsync(
+            userId, agentDefinition.Id, runContextAccessor.Current?.ProjectId,
+            runContextAccessor.Current?.ConfigurationScope?.Token ?? CancellationToken.None).ConfigureAwait(false);
+        if (runContextAccessor.Current is { } pluginRun) { pluginRun.PluginMcpServerIds = pluginServerIds; }
+
         var runtimeTools = ResolveRuntimeToolsAsync is null ? null :
             await ResolveRuntimeToolsAsync(agentOrchestrator.Tools, runContextAccessor.Current,
                 runContextAccessor.Current?.ConfigurationScope?.Token ?? CancellationToken.None,
@@ -237,7 +260,8 @@ public class AgentCompositionService(
                     extraProviders,
                     cancellationToken,
                     activeRunDirectories,
-                    compatibleAgentDefinitions, runtimeTools, createSelfWorker).ConfigureAwait(false),
+                    compatibleAgentDefinitions, runtimeTools, createSelfWorker,
+                    taskScopeApplied: taskRunSurface?.IsScopeApplied == true).ConfigureAwait(false),
             ResolveDirectories,
             configureBuilder,
             configureOptions,
@@ -250,7 +274,11 @@ public class AgentCompositionService(
                     cancellationToken)
                 .ConfigureAwait(false),
             runtimeTools is null ? configureAgentBuilder : (definition, builder) => configureAgentBuilder?.Invoke(definition, builder) ?? builder,
-            builder => builder.UseToolFailureReporting(recoveryInstructions),
+            builder =>
+            {
+                var reported = builder.UseToolFailureReporting(recoveryInstructions);
+                return agentPlugins is null ? reported : reported.UseAIContextProviders(new PluginContextProvider(agentPlugins, userId));
+            },
             definition => modelProviderResolver?.Invoke(definition)?.ChatOptions);
 
         if (agentDefinition.IsSubagentDelegationEnabled)
@@ -271,7 +299,8 @@ public class AgentCompositionService(
                         extraProviders?.OfType<VisionToolProvider>().ToList(),
                         cancellationToken,
                         activeRunDirectories,
-                        compatibleAgentDefinitions, runtimeTools, worker: true).ConfigureAwait(false),
+                        compatibleAgentDefinitions, runtimeTools, worker: true,
+                        taskScopeApplied: taskRunSurface?.IsScopeApplied == true).ConfigureAwait(false),
                 ConfigureBuilder = null,
                 ConfigureOptions = null,
                 BypassRequestedAgentCache = true
@@ -402,10 +431,14 @@ public class AgentCompositionService(
             AgentToolCollection? runtimeTools = null,
             Func<CancellationToken, Task<ChatClientAgent>>? createSelfWorker = null,
             bool worker = false,
-            Func<DelegatedWorkState?>? resolveWork = null)
+            Func<DelegatedWorkState?>? resolveWork = null,
+            bool taskScopeApplied = false)
         {
             resolveWork ??= () => runContextAccessor.Current?.DelegatedWork;
             var isActiveAgent = string.Equals(definition.Id, activeAgentId, StringComparison.Ordinal);
+            // Only the owner can tick the agent's tools, and a task scope replaces that selection for its agent.
+            var listDisabledTools = !(taskScopeApplied && isActiveAgent) && (definition.IsMain ||
+                (!string.IsNullOrEmpty(userId) && string.Equals(definition.OwnerUserId, userId, StringComparison.Ordinal)));
             var hasWebApprovalRoute = runContextAccessor.Current?.ExecutionKind == RunExecutionKind.WebChat &&
                 buildDefinitions is not null;
             // A non-web worker has no approval route, so it keeps the restrictions of a delegated agent.
@@ -433,8 +466,9 @@ public class AgentCompositionService(
             var providers = new List<AIContextProvider>
             {
                 await CreateEnvironmentProviderAsync(userId, workspaceResolver).ConfigureAwait(false),
-                BuildToolExposureProvider(definition, toolResolver, airGapped, toolSearchInstructions, suppressApprovalTools, runtimeTools, shellGranted, worker, delegates),
-                CreateInstructionProvider(userId, definition)
+                BuildToolExposureProvider(definition, toolResolver, airGapped, toolSearchInstructions, suppressApprovalTools, runtimeTools, shellGranted, worker, delegates, listDisabledTools,
+                    isActiveAgent ? runContextAccessor.Current?.PluginMcpServerIds : null),
+                CreateInstructionProvider(userId, definition, workspaceResolver)
             };
 
             if (!airGapped && BrowserWorkspace is { IsAvailable: true } browser &&
@@ -443,11 +477,6 @@ public class AgentCompositionService(
                 providers.Add(new BrowserContextProvider(browser,
                     await ReadPromptInstructionAsync(userId, PromptFileNames.BrowserUsePrompt).ConfigureAwait(false)
                         ?? throw new InvalidOperationException("The browser instruction contribution is unavailable."), runContextAccessor));
-            }
-
-            if (isActiveAgent && !definition.IsShared)
-            {
-                providers.Add(new PrivateNotesContextProvider(userId, userDirectoryService, contentProtector, definition, fileBackups));
             }
 
             if (delegates)
@@ -464,61 +493,26 @@ public class AgentCompositionService(
                     { Instructions = instructions });
             }
 
-            if (isActiveAgent && definition.AllowedSkillNames.Count > 0 && !string.IsNullOrEmpty(userId))
+            var skills = isActiveAgent && !string.IsNullOrEmpty(userId)
+                ? await ResolveSkillsAsync(userId, definition, runContextAccessor.Current?.ProjectId, cancellationToken).ConfigureAwait(false) : [];
+            if (skills.Count > 0 && !string.IsNullOrEmpty(userId))
             {
                 string skillsPath = userDirectoryService.GetSkillsDirectoryPath(userId);
-                var allowedSkillNames = new HashSet<string>(definition.AllowedSkillNames, StringComparer.OrdinalIgnoreCase);
-                // Skill scripts need an approval, so an agent without an approval route gets none.
-                var fileSkillOptions = SkillFileDiscoveryOptions.Create(
-                    ExecutionProviderId != null && !suppressApprovalTools);
-
-                var skillProviderBuilder = new AgentSkillsProviderBuilder()
-                    .UseSource(logs =>
-                    {
-                        AgentSkillsSource source = CreateFileSkillsSource(skillsPath, fileSkillOptions, logs);
-                        return DecorateSkills?.Invoke(source) ?? source;
-                    })
-                    .UseOptions(options =>
-                    {
-                        options.DisableLoadSkillApproval = true;
-                        options.DisableReadSkillResourceApproval = true;
-                        // The framework always offers the script tool. Without an approval route it finds no scripts,
-                        // so it only reports a missing script and needs no approval.
-                        options.DisableRunSkillScriptApproval = suppressApprovalTools;
-                    })
-                    // Agent settings persist the explicit skill names assigned to this agent.
-                    .UseFilter((skill, _) => allowedSkillNames.Contains(skill.Frontmatter.Name));
-
-                var skillsPrompt = await ReadPromptInstructionAsync(userId, PromptFileNames.SkillsPrompt).ConfigureAwait(false);
-                if (skillsPrompt is not null)
-                {
-                    skillProviderBuilder.UsePromptTemplate(skillsPrompt);
-                }
-
-                providers.Add(skillProviderBuilder.Build());
+                var prompt = await ReadPromptInstructionAsync(userId, PromptFileNames.SkillsPrompt).ConfigureAwait(false);
+                providers.Add(await AssignedSkillsProvider.CreateAsync(skillsPath, skills, prompt,
+                    ExecutionProviderId is not null && !suppressApprovalTools, suppressApprovalTools,
+                    skillScriptRunner, CaptureManagedSkillUse, cancellationToken).ConfigureAwait(false));
             }
 
-            if (isActiveAgent && definition.IsMemoryEnabled && !string.IsNullOrEmpty(userId))
+            if (isActiveAgent && definition.IsMemoryEnabled && !string.IsNullOrEmpty(userId) && memoryTools is not null)
             {
-                var selectedMemoryTools = memoryTools?
-                    .Where(tool => definition.AllowedToolNames.Contains(tool.Name, StringComparer.OrdinalIgnoreCase))
-                    .ToList();
-                // Explicit task selections narrow the managed memory tools.
-                var availableMemoryTools = selectedMemoryTools is { Count: > 0 } ? selectedMemoryTools : memoryTools;
-                if (runContextAccessor.Current?.IsIncognito == true)
-                {
-                    // Incognito chats may recall memory but never change it.
-                    availableMemoryTools = availableMemoryTools?.Where(tool => !MemoryWriteToolNames.Contains(tool.Name)).ToList();
-                }
-
-                var memoryProvider = new MemoryContextProvider(agentMemoryService, userId, memoryTools: availableMemoryTools);
-                if (userDirectoryService.FileExists(userId, PromptFileNames.MemorySystemPrompt))
-                {
-                    memoryProvider.SystemPrompt = await ReadPromptInstructionAsync(userId, PromptFileNames.MemorySystemPrompt)
-                        .ConfigureAwait(false) ?? MemoryContextProvider.DefaultMemoryPrompt;
-                }
-
-                providers.Add(memoryProvider);
+                // The memory switch hands out past-chat search only. Saved knowledge is an ordinary folder.
+                // Explicit task selections narrow the search tools.
+                var selectedMemoryToolNames = memoryTools.Select(tool => tool.Name)
+                    .Where(name => definition.AllowedToolNames.Contains(name, StringComparer.OrdinalIgnoreCase)).ToList();
+                providers.Add(new AgentToolProvider(
+                    selectedMemoryToolNames.Count > 0 ? selectedMemoryToolNames : memoryTools.Select(tool => tool.Name),
+                    memoryTools, definition.ToolPolicies, airGapped, suppressApprovalTools));
             }
 
             if (isActiveAgent && !string.IsNullOrEmpty(userId))
@@ -570,59 +564,32 @@ public class AgentCompositionService(
             return providers;
         }
 
-    /// <summary>Returns the framework's not-found error for a skill script that cannot run, or null to ask the user.</summary>
+    /// <summary>Returns the skill tool's not-found error for a skill script that cannot run, or null to ask the user.</summary>
     public async Task<string?> FindMissingSkillScriptAsync(string userId, string skillName, string scriptName,
         CancellationToken cancellationToken)
     {
-        var source = CreateFileSkillsSource(userDirectoryService.GetSkillsDirectoryPath(userId),
-            SkillFileDiscoveryOptions.Create(ExecutionProviderId != null), logs: null);
-        var skills = await source.GetSkillsAsync(SkillLookupContext, cancellationToken).ConfigureAwait(false);
-        // Matches the framework's exact name lookup and error text in its run_skill_script tool.
-        var skill = skills.FirstOrDefault(candidate => candidate.Frontmatter.Name == skillName);
-        // The running agent's skill filter hides unassigned skills, so the framework reports those as not found too.
+        var root = userDirectoryService.GetSkillsDirectoryPath(userId);
         var agentId = runContextAccessor.Current?.CurrentAgentId;
         var agent = agentId is null ? null : await agentDefinitions.GetAgentAsync(userId, agentId, cancellationToken).ConfigureAwait(false);
-        if (skill is null || agent?.AllowedSkillNames.Contains(skillName, StringComparer.OrdinalIgnoreCase) == false)
+        // A qualified plugin:skill comes from the run's installed plugins. Other names must be assigned standalone skills.
+        var skill = skillName.Contains(':')
+            ? agentPlugins is null || agentId is null ? null : (await agentPlugins.ResolveSkillsAsync(userId, agentId,
+                runContextAccessor.Current?.ProjectId, cancellationToken).ConfigureAwait(false)).FirstOrDefault(s => s.Name == skillName)
+            : new SkillDiscoverer().Discover(root).FirstOrDefault(s => s.Name == skillName &&
+                agent?.AllowedSkillNames.Contains(skillName, SkillDiscoverer.NameComparer) != false);
+        if (skill is null)
         {
             return $"Error: Skill '{skillName}' not found.";
         }
 
-        return await skill.GetScriptAsync(scriptName, cancellationToken).ConfigureAwait(false) is null
-            ? $"Error: Script '{scriptName}' not found in skill '{skillName}'."
-            : null;
-    }
-
-    // The file source reads only its directory, so lookups outside a run use an agent that never runs.
-    private static readonly AgentSkillsSourceContext SkillLookupContext = new(new ChatClientAgent(new UnusedChatClient()), null);
-
-    /// <summary>Satisfies the skill source's agent requirement for lookups that never call a model.</summary>
-    private sealed class UnusedChatClient : IChatClient
-    {
-        public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null,
-            CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(IEnumerable<ChatMessage> messages,
-            ChatOptions? options = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public object? GetService(Type serviceType, object? serviceKey = null) => null;
-        public void Dispose() { }
-    }
-
-    private AgentFileSkillsSource CreateFileSkillsSource(string skillsPath, AgentFileSkillsSourceOptions options, ILoggerFactory? logs)
-        => new(skillsPath, skillScriptRunner ?? DisabledSkillScriptRunner, options, logs);
-
-    private static Task<object?> DisabledSkillScriptRunner(
-        AgentFileSkill skill,
-        AgentFileSkillScript script,
-        JsonElement? arguments,
-        IServiceProvider? serviceProvider,
-        CancellationToken cancellationToken)
-    {
-        throw new InvalidOperationException("Skill script execution requires a configured script runner.");
+        return ExecutionProviderId is not null && AssignedSkillsProvider.Files(root, skill, scripts: true).Any(file => file.Name == scriptName)
+            ? null : $"Error: Script '{scriptName}' not found in skill '{skillName}'.";
     }
 
     /// <summary>Creates the configured conversation reducer for one user and resolved model.</summary>
     public async Task<OscovaSummarizingChatReducer> CreateChatReducerAsync(
         string userId,
-        AgentDefinition _,
+        AgentDefinition definition,
         IChatClient chatClient,
         ModelProviderConfig? modelProviderConfig,
         CancellationToken cancellationToken)
@@ -634,6 +601,8 @@ public class AgentCompositionService(
         var reducer = new OscovaSummarizingChatReducer(chatClient, budget);
         // Reducers outlive runs on cached agents, so the signal is read from the active run at call time.
         reducer.OnHistorySummarized += () => runContextAccessor.Current?.HistorySummarizedSignal?.MarkSummarized();
+        reducer.OnBeforeCompaction = ct => DispatchCompactionHooksAsync(userId, definition.Id, null, HookEventKind.PreCompact, "auto", null, ct);
+        reducer.OnAfterCompaction = ct => DispatchCompactionHooksAsync(userId, definition.Id, null, HookEventKind.PostCompact, "auto", AIAgent.CurrentRunContext?.Session, ct);
         if (string.IsNullOrWhiteSpace(userId) ||
             !userDirectoryService.FileExists(userId, PromptFileNames.CompactionPrompt))
         {
@@ -647,6 +616,43 @@ public class AgentCompositionService(
         return reducer;
     }
 
+    /// <summary>Runs PreCompact before a reduction, or PostCompact then SessionStart <c>compact</c>, whose context replaces the stored plugin context.</summary>
+    public async Task DispatchCompactionHooksAsync(string userId, string agentId, string? chatThreadId, HookEventKind hookEvent, string trigger, AgentSession? session, CancellationToken ct)
+    {
+        if (runtimeHooks is null || runContextAccessor.Current is not { } run) { return; }
+
+        var context = new LifecycleHookContext
+        {
+            Event = hookEvent,
+            UserId = userId,
+            AgentId = agentId,
+            ChatThreadId = chatThreadId ?? run.ExecutionId,
+            Source = trigger
+        };
+        var dispatched = await runtimeHooks.DispatchLifecycleAsync(context, ct).ConfigureAwait(false);
+        if (hookEvent != HookEventKind.PostCompact || session is null) { return; }
+
+        var started = await runtimeHooks.DispatchLifecycleAsync(context with { Event = HookEventKind.SessionStart, Source = "compact" }, ct).ConfigureAwait(false);
+        PluginContextState.Replace(session, [.. dispatched.Context, .. started.Context]);
+    }
+
+    /// <summary>Runs SubagentStart once per child session, before its first model call, and stores the context in that session.</summary>
+    public async Task StartPluginChildAsync(string userId, string parentAgentId, AgentDefinition child, AgentSession session, CancellationToken ct)
+    {
+        if (runtimeHooks is null || PluginContextState.Exists(session) || runContextAccessor.Current is not { } run) { return; }
+
+        var started = await runtimeHooks.DispatchLifecycleAsync(new LifecycleHookContext
+        {
+            Event = HookEventKind.SubagentStart,
+            UserId = userId,
+            AgentId = parentAgentId,
+            ChatThreadId = run.ExecutionId,
+            ChildAgentId = child.Id,
+            ChildAgentName = child.Name
+        }, ct).ConfigureAwait(false);
+        PluginContextState.Append(session, started.Context);
+    }
+
     private AIContextProvider BuildToolExposureProvider(
         AgentDefinition definition,
         AgentToolResolver resolver,
@@ -656,27 +662,37 @@ public class AgentCompositionService(
         AgentToolCollection? runtimeTools = null,
         bool shellGranted = true,
         bool worker = false,
-        bool delegates = false)
+        bool delegates = false,
+        bool listDisabledTools = false,
+        IReadOnlyList<string>? pluginServerIds = null)
     {
-        // Filter before policy resolution so a child Auto Approve override cannot restore Host Shell.
-        IEnumerable<string> allowedToolNames = suppressApprovalRequiredTools
-            ? definition.AllowedToolNames.Where(name => !string.Equals(
-                name,
-                HostShellToolset.QualifiedToolName,
-                StringComparison.OrdinalIgnoreCase))
-            : definition.AllowedToolNames;
-
-        if (worker || runContextAccessor.Current?.QuestionAgentId != definition.Id)
+        IEnumerable<string> ExcludeUnavailable(IEnumerable<string> names)
         {
-            allowedToolNames = allowedToolNames.Where(name => !string.Equals(
-                name, UserQuestions.QualifiedToolName, StringComparison.OrdinalIgnoreCase));
+            // Filter before policy resolution so a child Auto Approve override cannot restore Host Shell.
+            // Unattended tasks never get host commands, matching the task tool catalog.
+            if (suppressApprovalRequiredTools || runContextAccessor.Current?.ExecutionKind == RunExecutionKind.TaskRun)
+            {
+                names = names.Where(name => !string.Equals(name, HostShellToolset.QualifiedToolName, StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (worker || runContextAccessor.Current?.QuestionAgentId != definition.Id)
+            {
+                names = names.Where(name => !string.Equals(name, UserQuestions.QualifiedToolName, StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (airGapped || BrowserWorkspace?.IsAvailable != true || runContextAccessor.Current?.ExecutionKind != RunExecutionKind.WebChat)
+            { names = names.Except(BrowserToolNames, StringComparer.OrdinalIgnoreCase); }
+
+            if (!shellGranted)
+            { names = names.Except(ShellToolNames, StringComparer.OrdinalIgnoreCase); }
+
+            return names;
         }
 
-        if (airGapped || BrowserWorkspace?.IsAvailable != true || runContextAccessor.Current?.ExecutionKind != RunExecutionKind.WebChat)
-        { allowedToolNames = allowedToolNames.Except(BrowserToolNames, StringComparer.OrdinalIgnoreCase); }
-
-        if (!shellGranted)
-        { allowedToolNames = allowedToolNames.Except(ShellToolNames, StringComparer.OrdinalIgnoreCase); }
+        var tools = runtimeTools ?? agentOrchestrator.Tools;
+        // An agent's plugin MCP servers supply tools without being ticked in its saved tool selection.
+        var pluginToolNames = tools.Where(tool => pluginServerIds?.Contains(tools.GetExternalToolMetadata(tool.Name)?.ServerId) == true).Select(tool => tool.Name);
+        var allowedToolNames = ExcludeUnavailable(definition.AllowedToolNames.Concat(pluginToolNames));
 
         // Delegation instructions promise the wait tool, so it stays selected and visible with them.
         IEnumerable<string> pinnedToolNames = definition.PinnedToolNames;
@@ -688,19 +704,29 @@ public class AgentCompositionService(
 
         if (definition.IsToolSearchEnabled)
         {
+            // Only unchecked tools that this run could expose once checked, so the hint names a fix that works.
+            var disabledToolNames = listDisabledTools
+                ? ExcludeUnavailable(tools.Select(tool => tool.Name)
+                        .Except(definition.AllowedToolNames, StringComparer.OrdinalIgnoreCase)
+                        .Except(allowedToolNames, StringComparer.OrdinalIgnoreCase))
+                    .Where(name => resolver.Resolve(name) is AIFunction)
+                    .ToList()
+                : [];
+
             return new ToolSearchProvider(
                 allowedToolNames,
                 pinnedToolNames,
-                runtimeTools ?? agentOrchestrator.Tools,
+                tools,
                 resolver,
                 new LexicalToolSearchStrategy(),
-                toolSearchInstructions);
+                toolSearchInstructions,
+                disabledToolNames);
         }
 
         // Tool exposure stays separate from workspace enforcement; the path policy runs in middleware.
         return new AgentToolProvider(
             allowedToolNames,
-            runtimeTools ?? agentOrchestrator.Tools,
+            tools,
             definition.ToolPolicies,
             airGapped,
             suppressApprovalRequiredTools);
@@ -711,14 +737,25 @@ public class AgentCompositionService(
     {
         if (string.IsNullOrWhiteSpace(userId)) { return null; }
 
-        return await userDirectoryService.ReadPromptInstructionAsync(userId, promptPath,
+        var instruction = await userDirectoryService.ReadPromptInstructionAsync(userId, promptPath,
             InstructionDefaults.GetValueOrDefault(promptPath), ct).ConfigureAwait(false);
+
+        if (instruction is null || !ToolReference().IsMatch(instruction)) { return instruction; }
+
+        // Resolve picker tokens before individual providers insert history, skills or other content.
+        var names = ToolVariables();
+        return ToolReference().Replace(instruction, match => names.GetValueOrDefault(Regex.Unescape(match.Groups["key"].Value), string.Empty));
     }
+
+    [GeneratedRegex("""\{\{\s*tools(?:\.(?<key>\w+)|\["(?<key>(?:[\w-]|\\u[0-9a-fA-F]{4})+)"\])\s*\}\}""")]
+    private static partial Regex ToolReference();
 
     private async Task<AIContextProvider> CreateEnvironmentProviderAsync(
         string userId, Func<IReadOnlyList<AllowedDirectory>> workspaceResolver)
     {
         var provider = EnvironmentContextProvider.FromWorkspaceResolver(workspaceResolver);
+        provider.TemplateContext = TemplateContext;
+        provider.ToolVariables = ToolVariables();
         RuntimeEnvironmentInfo hostEnvironment = await CreateHostRuntimeEnvironmentInfoAsync(workspaceResolver).ConfigureAwait(false);
         provider.HostEnvironment = hostEnvironment;
         provider.NotificationChannels = NotificationChannels;
@@ -755,7 +792,8 @@ public class AgentCompositionService(
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), Path.GetTempPath(), UsesHostPaths: true);
     }
 
-    private AgentPersonalContextProvider CreateInstructionProvider(string userId, AgentDefinition agentDefinition)
+    private AgentPersonalContextProvider CreateInstructionProvider(string userId, AgentDefinition agentDefinition,
+        Func<IReadOnlyList<AllowedDirectory>> workspaceResolver)
     {
         return new AgentPersonalContextProvider(
             agentDefinition.InstructionSource is null ? agentDefinition.SystemInstruction
@@ -775,8 +813,8 @@ public class AgentCompositionService(
                 var now = TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, variables.TimeZone);
                 return new
                 {
+                    tools = ToolVariables(),
                     agent_name = agentDefinition.Name,
-                    current_date = now.ToString("yyyy-MM-dd"),
                     current_time = now.ToString("HH:mm"),
                     user_name = variables.UserName,
                     user_nickname = variables.UserNickname,
@@ -785,7 +823,10 @@ public class AgentCompositionService(
                     user_timezone = variables.TimeZone.Id,
                     user_context = userContext
                 };
-            });
+            })
+        {
+            TemplateContext = TemplateContext with { AllowedDirectories = workspaceResolver }
+        };
     }
 
     public IReadOnlyList<AllowedDirectory> ResolveAllowedDirectories(

@@ -114,6 +114,8 @@
 	<data name="Settings.Section.Avatar.Description"><value>تخصيص المظهر المرئي للصورة الرمزية للمساعد.</value></data>
 	<data name="Settings.Section.Speech.Label"><value>الصوت</value></data>
 	<data name="Settings.Section.Speech.Description"><value>تكوين خيارات تحويل النص إلى كلام والتعرف على الصوت.</value></data>
+	<data name="Settings.Section.ImageGeneration.Label"><value>إنشاء الصور</value></data>
+	<data name="Settings.Section.ImageGeneration.Description"><value>اختر المزوّد ومفتاح API والنموذج الذي يستخدمه الوكلاء لإنشاء الصور.</value></data>
 	<data name="Settings.Section.Providers.Label"><value>مزودو النماذج</value></data>
 	<data name="Settings.Section.Providers.Description"><value>إدارة اتصالات مزودي النماذج ومفاتيح API.</value></data>
 	<data name="Settings.Section.Agent.Label"><value>الوكيل الرئيسي</value></data>
@@ -127,7 +129,7 @@
 	<data name="Settings.Section.Tools.Label"><value>الأدوات</value></data>
 	<data name="Settings.Section.Tools.Description"><value>تمكين أو تعطيل الأدوات المتاحة لمساعد الذكاء الاصطناعي.</value></data>
 	<data name="Settings.Section.Plugins.Label"><value>المكونات الإضافية</value></data>
-	<data name="Settings.Section.Plugins.Description"><value>إدارة الملحقات المثبتة المسموح بتشغيلها بعد إعادة التشغيل.</value></data>
+	<data name="Settings.Section.Plugins.Description"><value>إدارة إضافات الوكيل، وإضافات الخادم للمسؤولين.</value></data>
 	<data name="Settings.Section.Mcp.Label"><value>خوادم MCP</value></data>
 	<data name="Settings.Section.Mcp.Description"><value>ربط خوادم الأدوات الخارجية التي تستخدم بروتوكول سياق النموذج (Model Context Protocol).</value></data>
 	<data name="Settings.Section.Network.Label"><value>الشبكة</value></data>
@@ -201,21 +203,15 @@
 	<data name="Settings.Files.AllowedExtensionsHint"><value>المسموح به: {0}</value></data>
 	<data name="Settings.Files.BackupHistoryButton"><value>السجل</value></data>
 	<data name="Settings.Files.BackupHistoryTitle"><value>السجل: {0}</value></data>
-	<data name="Settings.Files.BackupCurrentVersionLabel"><value>الحالي</value></data>
 	<data name="Settings.Files.BackupNoVersions"><value>لا توجد نقاط استعادة متاحة لهذا الملف حتى الآن.</value></data>
 	<data name="Settings.Files.BackupRestoreButton"><value>استعادة</value></data>
 	<data name="Settings.Files.BackupRestoreConfirmTitle"><value>استعادة الإصدار</value></data>
-	<data name="Settings.Files.BackupRestoreConfirmMessage"><value>هل تريد استعادة هذا الإصدار؟ سيتم أخذ نسخة احتياطية من الملف الحالي أولاً.</value></data>
 	<data name="Settings.Files.BackupRestoreSuccessToast"><value>تمت استعادة الإصدار.</value></data>
 	<data name="Settings.Files.BackupVersionSize"><value>{0}</value></data>
 	<data name="Settings.Files.BackupLoadError"><value>تعذر تحميل سجل النسخ الاحتياطي.</value></data>
-	<data name="Settings.Files.BackupRestoreError"><value>تعذرت استعادة هذا الإصدار.</value></data>
 	<data name="Settings.Files.FolderCreatedToast"><value>تم إنشاء المجلد '{0}'.</value></data>
 	<data name="Settings.Files.FileCreatedToast"><value>تم إنشاء الملف '{0}'.</value></data>
 	<data name="Settings.Files.DeleteConfirmTitle"><value>تأكيد الحذف</value></data>
-	<data name="Settings.Files.DeleteConfirmMessage"><value>هل أنت متأكد من رغبتك في حذف "{0}"؟{1}</value></data>
-	<data name="Settings.Files.DeleteDirectoryWarning"><value> سيؤدي هذا إلى حذف جميع المحتويات.</value></data>
-	<data name="Settings.Files.DeletedToast"><value>تم حذف '{0}'.</value></data>
 	<data name="Settings.Files.FileTooLargeToast"><value>'{0}' يتجاوز حد {1}.</value></data>
 	<data name="Settings.Files.UploadFailedToast"><value>فشل رفع '{0}': {1}</value></data>
 	<data name="Settings.Files.UploadCompleteToast"><value>اكتمل الرفع.</value></data>
@@ -258,7 +254,7 @@
 	<data name="Settings.Files.TaskRunsFolderTitle"><value>سجل تشغيل المهمة</value></data>
 	<data name="Settings.Files.TaskRunsFolderDescription"><value>يخزن فهارس التشغيل المدارة، والنصوص، ومخرجات الجلسة لهذه المهمة.</value></data>
 	<data name="Settings.Files.MemoryFolderTitle"><value>ذاكرة المستخدم</value></data>
-	<data name="Settings.Files.MemoryFolderDescription"><value>يخزن بيانات الذاكرة طويلة المدى، والذاكرة حسب الموضوع، والذاكرة اليومية، وذاكرة المحادثات.</value></data>
+	<data name="Settings.Files.MemoryFolderDescription"><value>يخزن بيانات الذاكرة طويلة المدى، والذاكرة حسب الموضوع، والذاكرة اليومية.</value></data>
 	<data name="Settings.Files.DailyMemoryFolderTitle"><value>الذاكرة اليومية</value></data>
 	<data name="Settings.Files.DailyMemoryFolderDescription"><value>يخزن سجلات الذاكرة بتنسيق Markdown المؤرخة والمستخدمة بواسطة إجراءات الذاكرة الروتينية.</value></data>
 	<data name="Settings.Files.ChatFolderTitle"><value>المحادثات المحفوظة</value></data>
@@ -758,7 +754,7 @@
 	<data name="Settings.Agents.EnableCompactionLabel"><value>تمكين الضغط</value></data>
 	<data name="Settings.Agents.EnableCompactionDescription"><value>تلخيص سجل المحادثة تلقائياً عند الوصول إلى حد نافذة السياق.</value></data>
 	<data name="Settings.Agents.EnableMemoryLabel"><value>تمكين الذاكرة</value></data>
-	<data name="Settings.Agents.EnableMemoryDescription"><value>تحميل الذكريات المحفوظة في السياق والسماح للوكيل بحفظ الذاكرة واسترجاعها عبر الجلسات.</value></data>
+	<data name="Settings.Agents.EnableMemoryDescription"><value>فهرسة دردشات هذا الوكيل ليتمكن من البحث في المحادثات السابقة وقراءتها.</value></data>
 	<data name="Settings.Agents.EnableTodoLabel"><value>تمكين قائمة المهام</value></data>
 	<data name="Settings.Agents.EnableTodoDescription"><value>اسمح لهذا الوكيل بتتبع العمل متعدد الخطوات في قائمة مهام الجلسة. الأفضل للمهام المعقدة وطويلة الأمد.</value></data>
 	<data name="Settings.Agents.SubagentDelegationLabel"><value>استخدام الوكلاء الفرعيين</value></data>
@@ -820,9 +816,6 @@
 	<data name="Settings.Prompts.StoredAsLabel"><value>مخزن كـ</value></data>
 	<data name="Settings.Prompts.OpenInFileEditorLink"><value>فتح في محرر الملفات</value></data>
 	<data name="Settings.Prompts.CompactionPlaceholder"><value>أدخل تعليمات لتلخيص سجل المحادثة...</value></data>
-	<data name="Settings.Prompts.MemorySystemPromptLabel"><value>مطالبة نظام الذاكرة</value></data>
-	<data name="Settings.Prompts.MemorySystemDescription"><value>يحدد كيفية تقديم الذكريات المحفوظة إلى الوكيل كسياق.</value></data>
-	<data name="Settings.Prompts.MemorySystemPlaceholder"><value>أدخل مطالبة النظام لمزود سياق الذاكرة...</value></data>
 	<data name="Settings.Prompts.EnvironmentPromptLabel"><value>مطالبة البيئة</value></data>
 	<data name="Settings.Prompts.EnvironmentPromptDescription"><value>ينشئ سياق بيئة التشغيل المضاف إلى تعليمات الوكيل.</value></data>
 	<data name="Settings.Prompts.EnvironmentPromptPlaceholder"><value>أدخل قالب المطالبة لسياق بيئة وقت التشغيل...</value></data>
@@ -851,7 +844,20 @@
 	<data name="Settings.Skills.InstalledSkillsTitle"><value>المهارات المثبتة</value></data>
 	<data name="Settings.Skills.InstalledSkillsDescription"><value>إدارة حزم المهارات المتاحة للتعيين لوكلائك.</value></data>
 	<data name="Settings.Skills.ImportSkillButton"><value>استيراد مهارة</value></data>
-	<data name="Settings.Skills.NoSkillsInstalledMessage"><value>لم يتم تثبيت أي مهارات بعد. استورد ملف SKILL&#x2066;.md&#x2069; أو حزمة &#x2066;.zip&#x2069; مضغوطة لإتاحتها لوكلائك.</value></data>
+	<data name="Settings.Skills.CreateTitle"><value>إنشاء مهارة</value></data>
+	<data name="Settings.Skills.CreateNameHint"><value>استخدم من 1 إلى 64 حرفًا صغيرًا أو رقمًا. افصل الكلمات بشرطة واحدة.</value></data>
+	<data name="Settings.Skills.CreateDescriptionHint"><value>صف ما تفعله المهارة ومتى تُستخدم.</value></data>
+	<data name="Settings.Skills.CreateDescriptionError"><value>أدخل وصفًا يتراوح طوله بين 1 و1024 حرفًا.</value></data>
+	<data name="Settings.Skills.CreateInstructions"><value>التعليمات</value></data>
+	<data name="Settings.Skills.CreateProperties"><value>خصائص إضافية (YAML)</value></data>
+	<data name="Settings.Skills.CreateYamlHint"><value>استخدم license أو compatibility أو allowed-tools أو metadata. أضف الخصائص المخصصة ضمن metadata.</value></data>
+	<data name="Settings.Skills.CreateMappingError"><value>أدخل تعيين YAML واحدًا بمفاتيح فريدة.</value></data>
+	<data name="Settings.Skills.CreateTextError"><value>أدخل نصًا لكل من license وallowed-tools.</value></data>
+	<data name="Settings.Skills.CreateCompatibilityError"><value>أدخل من 1 إلى 500 حرف في compatibility.</value></data>
+	<data name="Settings.Skills.CreateMetadataError"><value>استخدم مفاتيح وقيمًا نصية ضمن metadata. المفاتيح التي تبدأ بـ oscova- محجوزة.</value></data>
+	<data name="Settings.Skills.CreateConflict"><value>توجد مهارة بهذا الاسم. اختر اسمًا آخر.</value></data>
+	<data name="Settings.Skills.CreatedToast"><value>تم إنشاء المهارة «{0}». أسندها إلى وكيل من محرر الوكلاء.</value></data>
+	<data name="Settings.Skills.NoSkillsInstalledMessage"><value>أنشئ مهارة أو استوردها لإتاحتها لوكلائك.</value></data>
 	<data name="Settings.Skills.InstalledBadge"><value>مثبتة</value></data>
 	<data name="Settings.Skills.DeleteButton"><value>إلغاء تثبيت المهارة</value></data>
 	<data name="Settings.Skills.DeleteConfirmTitle"><value>إلغاء تثبيت المهارة</value></data>
@@ -878,6 +884,8 @@
 	<data name="Settings.Tools.AvailableToolsTitle"><value>الأدوات المتاحة</value></data>
 	<data name="Settings.Tools.AvailableToolsDescription"><value>هذه هي الأدوات المتاحة لوكلائك، بما في ذلك مجموعات الأدوات المضمنة وأدوات خادم MCP.</value></data>
 	<data name="Settings.Tools.NoToolsAvailableMessage"><value>لا توجد أدوات متاحة. قم بتكوين خوادم MCP في الإعدادات -> خوادم MCP لإضافة أدوات خارجية.</value></data>
+	<data name="Settings.Prompts.InsertVariable"><value>إدراج متغير</value></data>
+	<data name="Settings.Prompts.VariablesLabel"><value>المتغيرات</value></data>
 	<data name="Settings.Tools.SearchPlaceholder"><value>البحث في الأدوات</value></data>
 	<data name="Settings.Tools.SearchLabel"><value>البحث في الأدوات</value></data>
 	<data name="Settings.Tools.SelectedCountLabel"><value>تم تحديد {0} من أصل {1}</value></data>
@@ -1246,6 +1254,10 @@ NODE_ENV=production</value></data>
 	<data name="Settings.Speech.ModelLabel"><value>النموذج</value></data>
 	<data name="Settings.Speech.SaveProviderButton"><value>حفظ إعدادات الكلام</value></data>
 	<data name="Settings.Speech.SettingsSavedToast"><value>تم حفظ إعدادات الكلام.</value></data>
+	<data name="Settings.ImageGeneration.ProviderDescription"><value>اختر المزوّد الذي يستخدمه الوكلاء لإنشاء الصور. يحتاج الوكلاء أيضًا إلى تفعيل أداة الصورة.</value></data>
+	<data name="Settings.ImageGeneration.OffOption"><value>إيقاف</value></data>
+	<data name="Settings.ImageGeneration.SaveButton"><value>حفظ إعدادات إنشاء الصور</value></data>
+	<data name="Settings.ImageGeneration.SavedToast"><value>تم حفظ إعدادات إنشاء الصور.</value></data>
 	<data name="Settings.Credentials.ConfiguredStatus"><value>تم التكوين</value></data>
 	<data name="Settings.Credentials.MissingStatus"><value>قيمة مفقودة</value></data>
 	<data name="Settings.Section.Privacy.Label"><value>الخصوصية</value></data>
@@ -1463,9 +1475,6 @@ NODE_ENV=production</value></data>
   </data>
   <data name="Settings.Agents.ContextUsage.Runtime" xml:space="preserve">
     <value>بيئة التشغيل ومساحة العمل</value>
-  </data>
-  <data name="Settings.Agents.ContextUsage.Memory" xml:space="preserve">
-    <value>الذاكرة</value>
   </data>
   <data name="Settings.Agents.ContextUsage.Todo" xml:space="preserve">
     <value>قائمة المهام</value>
@@ -1708,10 +1717,142 @@ NODE_ENV=production</value></data>
   <data name="Settings.ModelProviders.TestRuntime" xml:space="preserve"><value>الواجهة الخلفية المرصودة: {0}. الجهاز: {1}. الطبقات المنقولة: {2}.</value></data>
   <data name="Settings.ModelProviders.TestPlacementUnknown" xml:space="preserve"><value>تعذر التحقق من توزيع التنفيذ على العتاد.</value></data>
   <data name="Settings.ModelProviders.TestModelUnavailable" xml:space="preserve"><value>اختر ملف نموذج GGUF متاحًا، واحفظ المزوّد، ثم اختبر مرة أخرى.</value></data>
+  <data name="Settings.ModelProviders.WebSearch" xml:space="preserve">
+    <value>تمكين البحث في الويب</value>
+  </data>
+  <data name="Settings.ModelProviders.WebSearchHelp" xml:space="preserve">
+    <value>اسمح لهذا النموذج بالبحث في الويب عند الإجابة. قد تُطبق رسوم على البحث في الويب.</value>
+  </data>
   <data name="Settings.ModelProviders.GoogleSearch" xml:space="preserve">
     <value>تفعيل بحث Google</value>
   </data>
   <data name="Settings.ModelProviders.GoogleSearchHelp" xml:space="preserve">
     <value>اسمح لـ Gemini بالبحث في Google عند الإجابة. قد تُطبَّق رسوم بحث Google.</value>
   </data>
+  <data name="Settings.General.AutoArchiveLabel" xml:space="preserve"><value>أرشفة المحادثات غير النشطة تلقائيًا بعد (أيام)</value></data>
+  <data name="Settings.General.AutoArchiveHelp" xml:space="preserve"><value>أدخل 0 لإيقاف الأرشفة التلقائية. يشمل الفحص التالي المحادثات الحالية التي انقضت عليها هذه المدة دون نشاط.</value></data>
+  <data name="Settings.General.AutoArchiveInvalid" xml:space="preserve"><value>أدخل عددًا صحيحًا من الأيام يساوي 0 أو أكثر.</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortMax" xml:space="preserve">
+    <value>الحد الأقصى</value>
+  </data>
+  <data name="Settings.ModelProviders.DeepSeekWebSearchHelp" xml:space="preserve">
+    <value>اسمح لـ DeepSeek بالبحث في الويب. يتطلب Flash تفعيل التفكير للبحث مع أدوات الوكيل. قد تطبق رسوم بحث.</value>
+  </data>
+	<data name="Settings.AgentPlugins.Title"><value>إضافات الوكيل</value></data>
+	<data name="Settings.AgentPlugins.Description"><value>مهارات وخطافات لوكيل واحد. تُطبَّق التغييرات في دور الوكيل التالي.</value></data>
+	<data name="Settings.AgentPlugins.Empty"><value>لا توجد إضافات وكيل مثبتة.</value></data>
+	<data name="Settings.AgentPlugins.EnableLabel"><value>تفعيل {0}</value></data>
+	<data name="Settings.AgentPlugins.ReviewCount"><value>مراجعة الخطافات ({0})</value></data>
+	<data name="Settings.AgentPlugins.Update"><value>تحديث</value></data>
+	<data name="Settings.AgentPlugins.UpdateLabel"><value>تحديث {0}</value></data>
+	<data name="Settings.AgentPlugins.CurrentToast"><value>محدّث بالفعل.</value></data>
+	<data name="Settings.AgentPlugins.UpdatedToast"><value>تم التحديث إلى {0}. الخطافات المعدّلة بانتظار المراجعة.</value></data>
+	<data name="Settings.AgentPlugins.UninstallConfirm"><value>إلغاء تثبيت {0}؟ تتوقف مهاراته وخطافاته في الدور التالي. تبقى بيانات الإضافة.</value></data>
+	<data name="Settings.AgentPlugins.ReviewTitle"><value>مراجعة الخطافات</value></data>
+	<data name="Settings.AgentPlugins.ReviewSubtitle"><value>تشغّل الخطافات المعتمدة هذه الأوامر عند وقوع حدثها. اعتمد فقط الشيفرة التي تثق بها.</value></data>
+	<data name="Settings.AgentPlugins.HookChanged"><value>معدّل</value></data>
+	<data name="Settings.AgentPlugins.HookNew"><value>جديد</value></data>
+	<data name="Settings.AgentPlugins.HookReceivesPrompt"><value>يتلقى الرسالة التي ترسلها</value></data>
+	<data name="Settings.AgentPlugins.HookShowDetails"><value>إظهار الأمر</value></data>
+	<data name="Settings.AgentPlugins.ManageLink"><value>إدارة الإضافات</value></data>
+	<data name="Settings.AgentPlugins.NotNow"><value>ليس الآن</value></data>
+	<data name="Settings.AgentPlugins.AllowSelected"><value>السماح بالمحدد</value></data>
+	<data name="Settings.AgentPlugins.AllowAll"><value>السماح بالكل</value></data>
+	<data name="Settings.AgentPlugins.HookSource"><value>المصدر</value></data>
+	<data name="Settings.AgentPlugins.HookEvent"><value>الحدث</value></data>
+	<data name="Settings.AgentPlugins.HookMatcher"><value>المطابِق</value></data>
+	<data name="Settings.AgentPlugins.HookTimeout"><value>المهلة</value></data>
+	<data name="Settings.AgentPlugins.HookTimeoutValue"><value>{0} ثانية</value></data>
+	<data name="Settings.AgentPlugins.HookScope"><value>النطاق</value></data>
+	<data name="Settings.AgentPlugins.HookDevice"><value>يعمل على</value></data>
+	<data name="Settings.AgentPlugins.HookDataAccess"><value>الوصول إلى البيانات</value></data>
+	<data name="Settings.AgentPlugins.HookDataAccessValue"><value>يقرأ ويكتب في مجلد بيانات الإضافة الخاص به ومجلد المشروع.</value></data>
+	<data name="Settings.AgentPlugins.Publisher"><value>الناشر</value></data>
+	<data name="Settings.AgentPlugins.Website"><value>الموقع الإلكتروني</value></data>
+	<data name="Settings.AgentPlugins.Marketplace"><value>السوق</value></data>
+	<data name="Settings.AgentPlugins.Profile"><value>التنسيق</value></data>
+	<data name="Settings.AgentPlugins.UninstallCommand"><value>أمر إلغاء التثبيت</value></data>
+	<data name="Settings.AgentPlugins.Unsupported"><value>غير مدعوم</value></data>
+	<data name="Settings.AgentPlugins.Revoke"><value>إلغاء الاعتماد</value></data>
+	<data name="Settings.AgentPlugins.RevokeConfirm"><value>إلغاء اعتماد خطافات {0} ({1})؟ تتوقف عمليات الخطافات الجارية الآن، وتنتظر الخطافات المراجعة من جديد.</value></data>
+	<data name="Settings.AgentPlugins.StateApproved"><value>معتمد</value></data>
+	<data name="Settings.AgentPlugins.StateDisabled"><value>متوقف</value></data>
+	<data name="Settings.AgentPlugins.StatePending"><value>بانتظار المراجعة</value></data>
+	<data name="Settings.AgentPlugins.StatusText"><value>يعرض "{0}" أثناء تشغيله</value></data>
+	<data name="Settings.Skills.FromPlugin"><value>من {0}</value></data>
+  <data name="Settings.Memory.Label" xml:space="preserve">
+    <value>الذاكرة</value>
+  </data>
+  <data name="Settings.Memory.Recall" xml:space="preserve">
+    <value>استرجاع المعرفة تلقائيًا</value>
+  </data>
+  <data name="Settings.Memory.RecallHelp" xml:space="preserve">
+    <value>يتلقى مزوّد التضمين مقاطع المعرفة والرسائل للعثور على معلومات ذات صلة بالمحادثات الخاصة.</value>
+  </data>
+  <data name="Settings.Memory.Minimum" xml:space="preserve">
+    <value>الحد الأدنى للتشابه</value>
+  </data>
+  <data name="Settings.Memory.Try" xml:space="preserve">
+    <value>جرّب رسالة</value>
+  </data>
+  <data name="Settings.Memory.Preview" xml:space="preserve">
+    <value>معاينة</value>
+  </data>
+  <data name="Settings.Memory.Included" xml:space="preserve">
+    <value>مُضمّن</value>
+  </data>
+  <data name="Settings.Memory.Omitted" xml:space="preserve">
+    <value>أقل من الحد الأدنى للتشابه</value>
+  </data>
+  <data name="Settings.Section.Memory.Description" xml:space="preserve">
+    <value>استخدم مقاطع ذات صلة من ملفات المعرفة في المحادثات الخاصة.</value>
+  </data>
+  <data name="Settings.Memory.Locked" xml:space="preserve"><value>افتح خزنتك لاستخدام استرجاع المعرفة.</value></data>
+  <data name="Settings.Memory.NoProvider" xml:space="preserve"><value>اختر مزوّد تضمين من إعدادات مزوّدي النماذج.</value></data>
+  <data name="Settings.Memory.LocalOnly" xml:space="preserve"><value>اختر مزوّد تضمين محلياً للوصول المحلي فقط.</value></data>
+  <data name="Settings.Memory.Budget" xml:space="preserve"><value>تم بلوغ ميزانية التضمين. راجع الميزانية في إعدادات مزوّدي النماذج.</value></data>
+  <data name="Settings.Memory.Connection" xml:space="preserve"><value>تحقق من اتصال مزوّد التضمين وبيانات اعتماده في إعدادات مزوّدي النماذج.</value></data>
+  <data name="Settings.Avatar.CachedFiles" xml:space="preserve"><value>ملفات الكلام المخزنة مؤقتًا</value></data>
+  <data name="Settings.Avatar.ConnectForCount" xml:space="preserve"><value>اتصل بمحرك الأفاتار لمعرفة عدد الملفات.</value></data>
+  <data name="Settings.Avatar.CountUnavailable" xml:space="preserve"><value>عدد الملفات غير متاح.</value></data>
+  <data name="Settings.Avatar.OneFile" xml:space="preserve"><value>ملف واحد على هذا المحرك</value></data>
+  <data name="Settings.Avatar.FileCount" xml:space="preserve"><value>عدد الملفات على هذا المحرك: {0}</value></data>
+  <data name="Settings.Avatar.ClearFiles" xml:space="preserve"><value>مسح الملفات…</value></data>
+  <data name="Settings.Avatar.ClearFilesTitle" xml:space="preserve"><value>هل تريد مسح ملفات الكلام المخزنة مؤقتًا؟</value></data>
+  <data name="Settings.Avatar.ClearFilesWarning" xml:space="preserve"><value>سيؤدي هذا إلى مسح ملفات الكلام المنزّلة لجميع عملاء هذا المحرك. قد يتم تخطي الكلام في قائمة الانتظار. انتظر حتى ينتهي التشغيل إذا كنت ترغب في سماعه.</value></data>
+  <data name="Settings.Avatar.FilesCleared" xml:space="preserve"><value>عدد الملفات المحذوفة: {0}. عدد الملفات التي تعذّر حذفها: {1}.</value></data>
+  <data name="Settings.Avatar.ScanIncomplete" xml:space="preserve"><value>تعذّر على المحرك إكمال فحص الملفات.</value></data>
+  <data name="Settings.Avatar.ClearUnknown" xml:space="preserve"><value>نتيجة المسح غير معروفة. حدّث عدد الملفات قبل إعادة المحاولة.</value></data>
+  <data name="Settings.Avatar.CacheTargetChanged" xml:space="preserve"><value>تغيّر الاتصال. أعد تحميل إعدادات الأفاتار.</value></data>
+  <data name="Settings.Files.ActionsFor" xml:space="preserve"><value>إجراءات {0}</value></data>
+  <data name="Settings.Files.ClearHistory" xml:space="preserve"><value>مسح سجل الملفات بالكامل…</value></data>
+  <data name="Settings.Files.ClearWarning" xml:space="preserve"><value>هل تريد مسح الإصدارات المحفوظة في جميع مجلداتك الشخصية نهائيًا؟ ستبقى ملفاتك الحالية محفوظة.</value></data>
+  <data name="Settings.Files.Copied" xml:space="preserve"><value>اكتمل النسخ.</value></data>
+  <data name="Settings.Files.CopyHere" xml:space="preserve"><value>نسخ هنا</value></data>
+  <data name="Settings.Files.CopyTo" xml:space="preserve"><value>نسخ إلى…</value></data>
+  <data name="Settings.Files.CurrentFile" xml:space="preserve"><value>الملف الحالي</value></data>
+  <data name="Settings.Files.Deleted" xml:space="preserve"><value>اكتمل الحذف.</value></data>
+  <data name="Settings.Files.DeleteItems" xml:space="preserve"><value>هل تريد حذف {0}؟ ستُحذف المجلدات المحددة ومحتوياتها.</value></data>
+  <data name="Settings.Files.DestinationOccupied" xml:space="preserve"><value>الوجهة مشغولة. راجعها أو اختر اسمًا آخر.</value></data>
+  <data name="Settings.Files.History" xml:space="preserve"><value>سجل الملفات</value></data>
+  <data name="Settings.Files.HistoryCleared" xml:space="preserve"><value>مُسح سجل الملفات.</value></data>
+  <data name="Settings.Files.Latest" xml:space="preserve"><value>أحدث إصدار متاح</value></data>
+  <data name="Settings.Files.MatchesCurrent" xml:space="preserve"><value>يطابق الملف الحالي</value></data>
+  <data name="Settings.Files.Missing" xml:space="preserve"><value>الملفات المفقودة</value></data>
+  <data name="Settings.Files.MissingAtPath" xml:space="preserve"><value>الملف مفقود في هذا المسار</value></data>
+  <data name="Settings.Files.Moved" xml:space="preserve"><value>اكتمل النقل.</value></data>
+  <data name="Settings.Files.MoveHere" xml:space="preserve"><value>نقل هنا</value></data>
+  <data name="Settings.Files.MoveTo" xml:space="preserve"><value>نقل إلى…</value></data>
+  <data name="Settings.Files.NoHistoryHere" xml:space="preserve"><value>لا توجد ملفات مطابقة هنا.</value></data>
+  <data name="Settings.Files.RecreateFolder" xml:space="preserve"><value>ستُنشأ المجلدات المفقودة من جديد.</value></data>
+  <data name="Settings.Files.Rename" xml:space="preserve"><value>إعادة تسمية</value></data>
+  <data name="Settings.Files.Renamed" xml:space="preserve"><value>تغيّر الاسم.</value></data>
+  <data name="Settings.Files.ReplaceExisting" xml:space="preserve"><value>استبدال الملف الموجود</value></data>
+  <data name="Settings.Files.ReplaceFiles" xml:space="preserve"><value>استبدال الملفات الموجودة</value></data>
+  <data name="Settings.Files.RestoreAs" xml:space="preserve"><value>استعادة باسم…</value></data>
+  <data name="Settings.Files.RestoreVersionAt" xml:space="preserve"><value>هل تريد استعادة إصدار {0} إلى {1}؟</value></data>
+  <data name="Settings.Files.SavedVersions" xml:space="preserve"><value>الإصدارات المحفوظة</value></data>
+  <data name="Settings.Files.Selected" xml:space="preserve"><value>عدد العناصر المحددة: {0}</value></data>
+  <data name="Settings.Files.SelectItem" xml:space="preserve"><value>تحديد {0}</value></data>
+  <data name="Settings.Files.WithHistory" xml:space="preserve"><value>كل الملفات التي لها سجل</value></data>
 </root>

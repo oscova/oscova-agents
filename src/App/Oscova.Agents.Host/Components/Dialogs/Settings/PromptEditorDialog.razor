@@ -42,10 +42,9 @@
                     HighlightVariables="true"
                     Class="min-h-0 min-w-0" />
 
-        @if (_variables.Count > 0 && !UsingDefault)
+        @if (!UsingDefault && (_variables.Count > 0 || _toolVariables.Count > 0))
         {
-            <PromptVariablePicker Variables="@_variables"
-                                  InsertRequested="HandleVariableInsertRequestedAsync" />
+            <PromptVariablePicker Variables="@_variables" Tools="@_toolVariables" InsertRequested="HandleVariableInsertRequestedAsync" />
         }
 
         @if (!string.IsNullOrWhiteSpace(_saveError))
@@ -91,6 +90,7 @@
         set { if (!UsingDefault) { _content = value; } }
     }
     private IReadOnlyList<PromptVariableOption> _variables = [];
+    private IReadOnlyList<PromptVariableOption> _toolVariables = [];
     private Func<SavePromptRequest, Task>? _saveContentAsync;
     private CodeEditor? _editor;
     private bool _isSaving;
@@ -104,6 +104,7 @@
         _defaultContent = DialogInstance.Get<string?>("DefaultContent", null);
         _mode = DialogInstance.Get<string?>("InstructionMode", null);
         _variables = DialogInstance.Get<IReadOnlyList<PromptVariableOption>>("Variables", []);
+        _toolVariables = DialogInstance.Get<IReadOnlyList<PromptVariableOption>>("ToolVariables") ?? PromptVariableOption.FromTools([]);
         _saveContentAsync = DialogInstance.Get<Func<SavePromptRequest, Task>?>("SaveContentAsync", null);
     }
 

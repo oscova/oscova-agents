@@ -1,15 +1,12 @@
 # Task runs
 
-Review the saved execution history for one task.
+Compare a task's saved runs by **Status**, **Started**, **Completed** and **Summary**. An empty list means the task has no recorded runs.
 
-- Compare each run's **Status**, **Started**, **Completed**, and **Summary**.
-- **Inspect session**, when available, opens its recorded messages.
-- An empty list means no runs have been recorded.
-- The trash button deletes a finished run and its transcript after you confirm. The newest finished run and a running one have no trash button, because the newest finished run sets the next scheduled time.
-- **Keep last runs** in the task editor deletes older runs automatically.
-
-> **Note:** Inspecting a session does not rerun the task.
+- **Inspect session** opens a run's recorded messages when available. You can read them without rerunning the task.
+- The trash button deletes a finished run and its transcript after you confirm.
+- The running entry has no trash button. Neither does the newest finished run, which determines the next scheduled time.
+- Set **Keep last runs** in the task editor to delete older runs automatically.
 
 ## Related
 
-- [Agent Tasks](agent-tasks.md) - return to the parent screen's help.
+- [Agent Tasks](agent-tasks.md)

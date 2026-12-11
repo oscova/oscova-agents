@@ -50,7 +50,21 @@ public sealed class ChatThreadRepository(
 
 
     private static string TranscriptPurpose(string threadId) => $"chat\0{threadId}\0transcript";
-    private static string SessionPurpose(string threadId) => $"chat\0{threadId}\0session";
+
+    /// <summary>Re-encrypts session files written under the per-thread purpose of earlier versions.</summary>
+    internal Task MigrateSessionPurposeAsync(string userId, CancellationToken ct) =>
+        indexCoordinator.RunForUserAsync(userId, async cancellationToken =>
+        {
+            var chatDirectory = GetChatDirectory(userId);
+            if (!Directory.Exists(chatDirectory)) { return; }
+
+            foreach (var path in Directory.EnumerateFiles(chatDirectory, "*" + SessionFileSuffix))
+            {
+                var threadId = Path.GetFileName(path)[..^SessionFileSuffix.Length];
+                await EncryptedFileContent.ReprotectAsync(userId, path, $"chat\0{threadId}\0session", contentProtector, cancellationToken)
+                    .ConfigureAwait(false);
+            }
+        }, ct);
 
     /// <inheritdoc />
     public Task<IReadOnlyList<ChatThread>> GetThreadsAsync(string userId, CancellationToken ct = default)
@@ -64,13 +78,15 @@ public sealed class ChatThreadRepository(
     }
 
     /// <inheritdoc />
-    public Task<IReadOnlyList<ChatThread>> GetThreadsWithMessagesAsync(string userId, CancellationToken ct = default)
+    public Task<IReadOnlyList<ChatThread>> GetThreadsWithMessagesAsync(string userId, CancellationToken ct = default, IReadOnlySet<string>? threadIds = null)
     {
         ct.ThrowIfCancellationRequested();
         var threads = new List<ChatThread>();
         // Open the owned index once instead of reopening it for each transcript.
         foreach (var row in ReadIndex(userId).OrderByDescending(row => row.UpdatedAt))
         {
+            if (threadIds?.Contains(row.SessionId) == false) { continue; }
+
             ct.ThrowIfCancellationRequested();
             var thread = MapSummary(row, userId);
             thread.DisplayMessages = ReadTranscript(userId, row.SessionId).Messages;
@@ -191,6 +207,7 @@ public sealed class ChatThreadRepository(
             SetCheckpoints(thread, thread.SessionCheckpoints ?? savedIncognito?.SessionCheckpoints ??
                 new Dictionary<string, JsonElement>(StringComparer.Ordinal));
             thread.IsCurrent = false;
+            thread.ArchivedAt = null;
             thread.UpdatedAt = DateTimeOffset.UtcNow;
             if (create)
             {
@@ -209,7 +226,7 @@ public sealed class ChatThreadRepository(
         await indexCoordinator.RunForUserAsync(userId, async cancellationToken =>
         {
             var existing = TryReadIndexEntry(userId, thread.Id);
-            if (existing is null && !create)
+            if (existing?.ArchivedAt is not null || (existing is null && !create))
             {
                 // Authoritative deletion must win over a run that finishes later.
                 return;
@@ -225,6 +242,83 @@ public sealed class ChatThreadRepository(
             UpsertIndexRow(rows, thread, existing, setCurrent, userId);
             await WriteIndexAsync(userId, rows, cancellationToken).ConfigureAwait(false);
         }, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>Checks archive membership without reading conversation content.</summary>
+    public Task<bool> IsArchivedAsync(string userId, string threadId, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+        return Task.FromResult(TryReadIndexEntry(userId, threadId)?.ArchivedAt is not null);
+    }
+
+    /// <inheritdoc />
+    public async Task<bool> TrySetArchivedAsync(string userId, string threadId, bool archived, CancellationToken ct = default)
+    {
+        ValidateThreadId(userId, threadId);
+        var found = false;
+        await indexCoordinator.RunForUserAsync(userId, async token =>
+        {
+            var rows = ReadIndex(userId);
+            var row = rows.FirstOrDefault(entry => string.Equals(entry.SessionId, threadId, StringComparison.OrdinalIgnoreCase));
+            if (row is null) { return; }
+
+            if (row.ArchivedAt.HasValue == archived) { found = true; return; }
+
+            found = SetArchiveState(userId, row, archived, automatic: false, DateTimeOffset.UtcNow);
+            if (!found) { return; }
+
+            await WriteIndexAsync(userId, rows, token).ConfigureAwait(false);
+        }, ct).ConfigureAwait(false);
+
+        return found;
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<string>> ArchiveInactiveAsync(string userId, IReadOnlySet<string> threadIds, DateTimeOffset cutoff, DateTimeOffset now,
+        Func<bool> canCommit, CancellationToken ct = default)
+    {
+        var changed = new List<string>();
+        await indexCoordinator.RunForUserAsync(userId, async token =>
+        {
+            var rows = ReadIndex(userId);
+            foreach (var row in rows)
+            {
+                // Recheck the stored dates under the write lock in case the chat was edited or restored after selection.
+                if (!threadIds.Contains(row.SessionId) || row.ArchivedAt.HasValue || row.UpdatedAt > cutoff || row.LastRestoredAt > cutoff) { continue; }
+
+                if (SetArchiveState(userId, row, archived: true, automatic: true, now)) { changed.Add(row.SessionId); }
+            }
+
+            if (changed.Count == 0) { return; }
+
+            // The account can disable or change its policy while a scan waits for this index.
+            if (!canCommit()) { changed.Clear(); return; }
+
+            await WriteIndexAsync(userId, rows, token).ConfigureAwait(false);
+        }, ct).ConfigureAwait(false);
+
+        return changed;
+    }
+
+    private bool SetArchiveState(string userId, ChatSessionIndexEntry row, bool archived, bool automatic, DateTimeOffset now)
+    {
+        if (archived)
+        {
+            var summary = MapSummary(row, userId);
+            ReadTranscriptPage(userId, row.SessionId, summary, 1, null, null);
+            if (summary.DisplayMessages.Count == 0) { return false; }
+
+            row.IsCurrent = false;
+        }
+        else
+        {
+            // Restoring starts a fresh inactivity interval without reordering the owner's history.
+            row.LastRestoredAt = now;
+        }
+
+        row.ArchivedAt = archived ? now : null;
+        row.AutoArchived = automatic;
+        return true;
     }
 
     /// <inheritdoc />
@@ -281,7 +375,7 @@ public sealed class ChatThreadRepository(
             var rows = ReadIndex(userId);
             var row = rows.FirstOrDefault(entry =>
                 string.Equals(entry.SessionId, threadId, StringComparison.OrdinalIgnoreCase));
-            if (row is null || !contentProtector.IsAvailable(userId))
+            if (row is not { ArchivedAt: null } || !contentProtector.IsAvailable(userId))
             {
                 // Metadata updates may only mutate an existing readable record so deletion remains final.
                 return;
@@ -318,7 +412,7 @@ public sealed class ChatThreadRepository(
             // Reload under the persistence gate so a deleted thread cannot be restored.
             var thread = await GetThreadAsync(userId, threadId, cancellationToken).ConfigureAwait(false);
             var existing = thread?.DisplayMessages.FirstOrDefault(item => item.MessageId == message.MessageId);
-            if (thread is null || existing is null) return;
+            if (thread is not { ArchivedAt: null } || existing is null) { return; }
             thread.DisplayMessages[thread.DisplayMessages.IndexOf(existing)] = message;
             await RewriteTranscriptAsync(userId, thread, TryReadIndexEntry(userId, threadId), cancellationToken).ConfigureAwait(false);
             replaced = true;
@@ -374,7 +468,7 @@ public sealed class ChatThreadRepository(
         {
             var rows = ReadIndex(userId);
             var row = rows.FirstOrDefault(entry => string.Equals(entry.SessionId, threadId, StringComparison.OrdinalIgnoreCase));
-            if (row is null)
+            if (row is not { ArchivedAt: null })
             {
                 // Session finalization may update only a thread that authoritative cleanup still owns.
                 return;
@@ -404,7 +498,10 @@ public sealed class ChatThreadRepository(
 
         await indexCoordinator.RunForUserAsync(userId, _ =>
         {
-            var storedThreadId = TryReadIndexEntry(userId, threadId)?.SessionId ?? threadId;
+            var row = TryReadIndexEntry(userId, threadId);
+            if (row?.ArchivedAt is not null) { return Task.CompletedTask; }
+
+            var storedThreadId = row?.SessionId ?? threadId;
             File.Delete(GetSessionPath(userId, storedThreadId));
             return Task.CompletedTask;
         }, ct).ConfigureAwait(false);
@@ -473,7 +570,7 @@ public sealed class ChatThreadRepository(
         {
             var rows = ReadIndex(userId);
             var selected = rows.FirstOrDefault(row => string.Equals(row.SessionId, threadId, StringComparison.OrdinalIgnoreCase));
-            if (selected is null) { return; }
+            if (selected is not { ArchivedAt: null }) { return; }
             foreach (var row in rows.Where(row => string.Equals(row.AgentId, agentId, StringComparison.Ordinal) &&
                          string.Equals(row.ProjectId, selected.ProjectId, StringComparison.Ordinal)))
             {
@@ -819,9 +916,14 @@ public sealed class ChatThreadRepository(
             AgentId = row.AgentId,
             ProjectId = row.ProjectId,
             AgentName = row.AgentName,
+            ChannelId = row.ChannelId,
+            ChannelThreadId = row.ChannelThreadId,
             UpdatedAt = row.UpdatedAt,
             IsUnread = row.IsUnread,
             IsCurrent = row.IsCurrent,
+            ArchivedAt = row.ArchivedAt,
+            AutoArchived = row.AutoArchived,
+            LastRestoredAt = row.LastRestoredAt,
             LastIndexedMessageCount = row.LastIndexedMessageCount,
             LastSummarizedMessageCount = row.LastSummarizedMessageCount,
             LastReflectedMessageCount = row.LastReflectedMessageCount,
@@ -856,6 +958,8 @@ public sealed class ChatThreadRepository(
         row.AgentId = thread.AgentId ?? row.AgentId;
         row.ProjectId = thread.ProjectId;
         row.AgentName = thread.AgentName ?? row.AgentName;
+        row.ChannelId = thread.ChannelId ?? row.ChannelId;
+        row.ChannelThreadId = thread.ChannelThreadId ?? row.ChannelThreadId;
         row.UpdatedAt = now;
         row.IsUnread = thread.IsUnread;
         row.LastIndexedMessageCount = existing is not null && row.LastIndexedMessageCount == 0
@@ -1130,10 +1234,13 @@ public sealed class ChatThreadRepository(
     {
         var sessionPath = GetSessionPath(userId, threadId);
         if (!File.Exists(sessionPath)) { return null; }
-        // Atomic publication briefly holds delete access on the replacement file.
-        using var stream = new FileStream(sessionPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        // Share delete access with atomic replacement. The optional archive can also disappear before open.
+        FileStream stream;
+        try { stream = new FileStream(sessionPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete); }
+        catch (FileNotFoundException) { return null; }
+
         using var reader = new StreamReader(stream);
-        var opened = contentProtector.Unprotect(userId, SessionPurpose(threadId), reader.ReadToEnd())
+        var opened = contentProtector.Unprotect(userId, EncryptedFileContent.ProtectionPurpose, reader.ReadToEnd())
             ?? throw new InvalidOperationException("The encrypted session cannot be read.");
         try
         {
@@ -1151,7 +1258,7 @@ public sealed class ChatThreadRepository(
 
     private Task WriteSessionArchiveAsync(string userId, string threadId, SessionArchive archive, CancellationToken ct)
     {
-        var content = contentProtector.Protect(userId, SessionPurpose(threadId),
+        var content = contentProtector.Protect(userId, EncryptedFileContent.ProtectionPurpose,
             JsonSerializer.Serialize(archive, JsonOptions));
         return FileUtil.WriteAllTextAtomicAsync(GetSessionPath(userId, threadId), content, ct);
     }

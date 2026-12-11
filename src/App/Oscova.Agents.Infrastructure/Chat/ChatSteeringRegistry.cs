@@ -2,6 +2,7 @@
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using Oscova.Agents.Conversations;
+using Oscova.Agents.Core.AgentPlugins;
 using Oscova.Agents.Core.Conversation;
 using Oscova.Agents.Core.Hooks;
 using Oscova.Agents.Hooks;
@@ -59,7 +60,8 @@ public sealed class ChatSteeringRegistry(
             ChatThreadId = threadId,
             ExecutionKind = executionKind,
             ChannelId = channelId,
-            PromptText = ChatDisplayMessageFormatter.ComposeFiles(message.Text, message.WorkspaceFiles)
+            PromptText = ChatDisplayMessageFormatter.ComposeFiles(message.Text, message.WorkspaceFiles),
+            RawPromptText = message.Text
         }, ct).ConfigureAwait(false);
         if (!decision.IsAllowed)
         {
@@ -70,7 +72,10 @@ public sealed class ChatSteeringRegistry(
                 decision.Reason);
         }
 
-        return await target.TryEnqueueAsync(message, ct).ConfigureAwait(false) ? target.RunId : null;
+        if (!await target.TryEnqueueAsync(message, ct).ConfigureAwait(false)) { return null; }
+
+        PluginContextState.Append(target.Session, decision.Context);
+        return target.RunId;
     }
 
     /// <summary>Returns the live run of a thread, or null when none is running.</summary>

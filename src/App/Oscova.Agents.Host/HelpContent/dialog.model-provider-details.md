@@ -1,16 +1,13 @@
 # Chat provider details
 
-Inspect the saved connection, capabilities, prices, and chat defaults for one provider.
+Review one provider's saved connection, capabilities, prices and chat defaults. This read-only view does not test the connection.
 
-- **Default** and **Fallback** identify this provider's role.
-- Review **Model ID**, **Base URL**, and the linked **Credential**.
-- Review the configured context size and image or thinking capabilities.
-- Prices show saved USD estimates per million tokens.
-- **Last Test** reports the latest connectivity or isolated inference check. Only observed runtime evidence can establish GPU offload, and a past result does not prove current spare memory.
-- **Chat Options** shows saved defaults, with **Auto** for unspecified values.
-
-> **Note:** This view does not test the connection or edit the provider.
+- **Default** and **Fallback** identify the provider's role.
+- Check **Model ID**, **Base URL**, the linked **Credential**, the configured context size and image or thinking capabilities.
+- Prices show saved estimates in USD per million tokens.
+- **Last Test** shows the last connectivity or isolated inference check. Only observed runtime evidence establishes GPU offload. A past result cannot show how much memory is free for this run.
+- **Chat Options** shows saved defaults. **Auto** means you left the value unspecified.
 
 ## Related
 
-- [Model Providers](settings.model-providers.md) - return to the parent screen's help.
+- [Model Providers](settings.model-providers.md)

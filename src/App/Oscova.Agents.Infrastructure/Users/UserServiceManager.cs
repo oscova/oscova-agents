@@ -1,7 +1,9 @@
+using System.Diagnostics.CodeAnalysis;
 using Oscova.Agents.Browsing;
 using Oscova.Agents.Infrastructure.Projects;
 using Oscova.Agents.Core.Channels;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 using Oscova.Agents.FileBackups;
 using Microsoft.Extensions.Logging;
@@ -35,16 +37,18 @@ using Oscova.Agents.Infrastructure.Tasks;
 using Oscova.Agents.Infrastructure.Toolsets;
 using Oscova.Agents.Infrastructure.Tools;
 using Oscova.Agents.Infrastructure.Utils;
-using Oscova.Agents.Memory;
 using Oscova.Agents.Notifications;
 using Oscova.Agents.Plugins;
 using Oscova.Agents.Policies;
 using Oscova.Agents.Runtime;
 using Oscova.Agents.Secrets;
 using Oscova.Agents.Skills;
+using Oscova.Agents.Speech;
 using Oscova.Agents.Tasks;
 using Oscova.Agents.Toolsets;
 using Oscova.Agents.Workspace;
+using Oscova.Agents.Templating;
+using Oscova.Agents.Utils;
 using System.Collections.Concurrent;
 using Oscova.Agents.Collections;
 
@@ -155,6 +159,13 @@ public sealed class UserServiceManager(
         return _scopes.TryGetValue(userId, out scope!);
     }
 
+    /// <summary>Signals deletion of one chat or all chats for a user (null thread ID).</summary>
+    [SuppressMessage("Design", "MA0046", Justification = "Chat deletion is scoped by user and thread identities.")]
+    public event Action<string, string?>? ChatsDeleted;
+
+    /// <summary>Counts indexing work without creating user scopes.</summary>
+    public int IndexingLibraryCount => _scopes.Values.Count(scope => scope.LibraryIndexingService.IsIndexing);
+
     /// <summary>Gets the user ids that currently have a retained runtime scope.</summary>
     public IReadOnlyCollection<string> ActiveUserIds => [.. _scopes.Keys];
 
@@ -238,6 +249,7 @@ public sealed class UserServiceManager(
             return false;
         }
 
+        ChatsDeleted?.Invoke(userId, null);
         await scope.DisposeOwnedAsync().ConfigureAwait(false);
         return true;
     }
@@ -346,6 +358,7 @@ public sealed class UserServiceManager(
         var scope = serviceScopeFactory.CreateScope();
         var pluginContributions = new PluginContributionLifetime(logger);
         LibraryIndexingService? libraryIndexingService = null;
+        KnowledgeRecallService? knowledgeRecall = null;
         ChatMemoryService? chatMemoryService = null;
         try
         {
@@ -375,6 +388,7 @@ public sealed class UserServiceManager(
                     .IsEnrolledAsync(userId, nodeId, token));
             var toolGovernanceSettings = ActivatorUtilities.CreateInstance<ToolGovernanceSettings>(services, userId);
             var speechSettings = ActivatorUtilities.CreateInstance<SpeechSettings>(services, userId);
+            var imageGenerationSettings = ActivatorUtilities.CreateInstance<ImageGenerationSettings>(services, userId);
             var privacySettings = ActivatorUtilities.CreateInstance<PrivacySettings>(services, userId);
             var onboardingSettings = ActivatorUtilities.CreateInstance<OnboardingSettings>(services, userId);
             var channelCatalog = services.GetRequiredService<IChannelCatalog>();
@@ -400,7 +414,8 @@ public sealed class UserServiceManager(
             var browserWorkspace = ActivatorUtilities.CreateInstance<BrowserWorkspaceService>(services, userId, storedThreads);
             IChatThreadRepository chatThreadRepository = new BrowserChatThreadRepository(storedThreads, browserWorkspace,
                 services.GetRequiredService<ConversationChoiceStore>(), services.GetRequiredService<IWebToolApprovalService>(),
-                services.GetRequiredService<IChatAttachmentService>(), services.GetRequiredService<ConversationGoalStore>());
+                services.GetRequiredService<IChatAttachmentService>(), services.GetRequiredService<ConversationGoalStore>(),
+                (user, thread) => ChatsDeleted?.Invoke(user, thread));
             var currentChatThreadService = ActivatorUtilities.CreateInstance<CurrentChatThreadService>(
                 services,
                 chatThreadRepository,
@@ -434,17 +449,22 @@ public sealed class UserServiceManager(
                 services,
                 userId,
                 chatMemoryService,
-                services.GetRequiredService<IAgentMemoryService>(),
                 uiSettings,
                 privacySettings,
                 agentDefinitionStore);
-            var memoryTools = AgentToolCollection.CreateToolsFromToolset(memoryToolset).ToList();
+            // Past-chat search reaches a run through the memory switch, not the agent's tool lists.
+            var memoryToolCollection = new AgentToolCollection();
+            memoryToolCollection.Add(memoryToolset);
             libraryIndexingService = ActivatorUtilities.CreateInstance<LibraryIndexingService>(
                 services,
                 userId,
                 embeddingGeneratorFactory,
                 modelProviderSettings,
                 privacySettings);
+
+            var memorySettings = ActivatorUtilities.CreateInstance<MemorySettings>(services, userId);
+            knowledgeRecall = ActivatorUtilities.CreateInstance<KnowledgeRecallService>(services, userId, memorySettings,
+                modelProviderSettings, privacySettings, embeddingGeneratorFactory);
 
             var webNotifications = ActivatorUtilities.CreateInstance<WebNotificationService>(services, chatThreadRepository, agentDefinitionStore);
             IChannelNotificationService[] notificationServices =
@@ -507,8 +527,9 @@ public sealed class UserServiceManager(
                 services.GetRequiredService<ILogger<SkillRegistryToolset>>());
 
             var builtInContributions = new AgentPluginBuilder()
-                .AddToolset(_ => ActivatorUtilities.CreateInstance<SpeechToolset>(services))
+                .AddToolset(_ => ActivatorUtilities.CreateInstance<SpeechToolset>(services, workspaceFiles))
                 .AddToolset(_ => ActivatorUtilities.CreateInstance<VisualizationToolset>(services, workspaceFiles))
+                .AddToolset(_ => ActivatorUtilities.CreateInstance<ImageToolset>(services))
                 .AddToolset(_ => new WaitToolset(() => runContextAccessor.Current?.DelegatedWork,
                     services.GetRequiredService<BackgroundShellJobRegistry>().FindCompletion))
                 .AddToolset(_ => new ChatHistoryToolset(
@@ -516,6 +537,9 @@ public sealed class UserServiceManager(
                     chatThreadRepository,
                     services.GetRequiredService<IContentProtector>(),
                     uiSettings,
+                    agentDefinitionStore,
+                    privacySettings,
+                    runContextAccessor,
                     services.GetRequiredService<ILogger<ChatHistoryToolset>>()));
             var contexts = services.GetRequiredService<PluginContextFactory>();
             var clock = new PluginContextFactory.UserTimeProvider(uiSettings.GetTimeZone);
@@ -577,22 +601,21 @@ public sealed class UserServiceManager(
                     workspaceResolver,
                     workspaceFiles,
                     services.GetRequiredService<IToolOutputStore>())),
-                new(new NotesToolset(
+                new(new KnowledgeToolset(
                     userId,
+                    operatorScope?.UserId ?? userId,
                     services.GetRequiredService<IContentProtector>(),
                     services.GetRequiredService<IUserDirectoryService>(),
-                    services.GetRequiredService<RunContextAccessor>(),
                     services.GetRequiredService<IUserFileBackupService>(),
-                    services.GetRequiredService<IElicitationRouter>(),
-                    services.GetRequiredService<ILogger<NotesToolset>>())),
-                new(new BacklogToolset(
-                    userId,
-                    services.GetRequiredService<IContentProtector>(),
-                    services.GetRequiredService<IUserDirectoryService>(),
-                    services.GetRequiredService<RunContextAccessor>(),
-                    services.GetRequiredService<IUserFileBackupService>(),
-                    services.GetRequiredService<IElicitationRouter>(),
-                    services.GetRequiredService<ILogger<BacklogToolset>>())),
+                    workspaceResolver,
+                    services.GetRequiredService<ILogger<KnowledgeToolset>>())
+                {
+                    Changed = knowledgeRecall.Invalidate,
+                    ConceptRead = path =>
+                    {
+                        if (knowledgeRecall.SourceId(path) is { } source) { runContextAccessor.Current?.KnowledgeRead?.Invoke(source); }
+                    }
+                }),
 
                 new(new PdfToolset(workspaceResolver, workspaceFiles, services.GetRequiredService<IToolOutputStore>())),
                 .. CreateToolsetRegistrations(builtInContributions.Toolsets, builtInContext),
@@ -613,6 +636,7 @@ public sealed class UserServiceManager(
             toolsets.AddRange(services.GetServices<IAgentToolset>().Select(toolset => new ToolsetRegistration(toolset)));
 
             // Plugin toolsets are created per user so they resolve only that user's credential slots.
+            Func<ILiveVoiceProvider?>? resolveLiveVoice = null;
             var pluginCatalog = services.GetRequiredService<IAgentPluginCatalog>();
             foreach (var plugin in pluginCatalog.Plugins)
             {
@@ -621,6 +645,13 @@ public sealed class UserServiceManager(
                     clock, oAuthTokenService, userId, browserWorkspace.ResolveToolSessionAsync, browserWorkspace.ExecuteToolAsync);
                 toolsets.AddRange(CreateToolsetRegistrations(plugin.Toolsets, pluginContext, plugin.Manifest.Id));
                 AddTaskContributions(plugin.Tasks, pluginContext, plugin);
+
+                if (resolveLiveVoice is null && plugin.LiveVoiceProviders.FirstOrDefault() is { } voice)
+                {
+                    var provider = voice.Factory(pluginContext);
+                    resolveLiveVoice = () => systemPluginActivationSettings.IsEnabled(plugin.Manifest.Id) ? provider : null;
+                }
+
                 foreach (var instruction in plugin.Instructions)
                 {
                     instructionDefaults.Add($"{plugin.Manifest.Id.ToLowerInvariant()}:{instruction.Key}", instruction.DefaultInstruction);
@@ -674,12 +705,21 @@ public sealed class UserServiceManager(
                 toolsets,
                 projectAccess,
                 ActivatorUtilities.CreateInstance<ProjectToolRouter>(services, projectAccess, skillScriptExecutionSettings),
-                services.GetRequiredService<FileSkillScriptRunner>().AsFrameworkRunner(),
-                memoryTools,
+                (RunSkillScript)services.GetRequiredService<FileSkillScriptRunner>().RunAsync,
+                memoryToolCollection,
                 libraryTools);
+            crewService.ToolVariables = () =>
+                PromptToolVariables.ForRun(crewService.Tools.Select(tool => tool.Name), PromptToolVariables.InstructionBindings);
             crewService.BrowserWorkspace = browserWorkspace;
             crewService.NotificationChannels = notificationServices.Select(service => service.Channel).ToArray();
-            crewService.MemoryWriteToolNames = MemoryToolset.WriteToolNames;
+            // Template functions decrypt with the key the encrypted file tools use for the same path.
+            var protector = services.GetRequiredService<IContentProtector>();
+            var operatorId = operatorScope?.UserId ?? userId;
+            crewService.TemplateContext = new PromptTemplateContext(clock, ReadEncryptedFile: hostPath =>
+            {
+                var protection = OperatorVaultAccess.GetProtection(userId, operatorId, hostPath);
+                return protector.Unprotect(protection.KeyOwner, protection.Purpose, FileUtil.ReadAllTextShared(hostPath));
+            });
             crewService.InstructionDefaults = instructionDefaults;
 
             var conversationIndexingService = ActivatorUtilities.CreateInstance<ConversationIndexingService>(
@@ -700,10 +740,9 @@ public sealed class UserServiceManager(
                 agentGoalSettings);
 
             crewService.ResolveRuntimeToolsAsync = mcpServerHub.GetRunToolsAsync;
-            crewService.DecorateSkills = source => new GovernedSkillSource(source, userId,
-                services.GetRequiredService<SkillGovernanceService>(),
-                services.GetRequiredService<Oscova.Agents.Core.Auth.ExecutionPermissionRegistry>(),
-                services.GetRequiredService<RunContextAccessor>());
+            var skillGovernance = services.GetRequiredService<SkillGovernanceService>();
+            crewService.CaptureManagedSkillUse = (name, ct) => skillGovernance.CaptureUseAsync(userId, name,
+                services.GetRequiredService<RunContextAccessor>(), ct);
 
             var appService = ActivatorUtilities.CreateInstance<AppService>(
                 services,
@@ -715,6 +754,7 @@ public sealed class UserServiceManager(
                 mcpToolSettings,
                 toolGovernanceSettings,
                 speechSettings,
+                imageGenerationSettings,
                 privacySettings,
                 onboardingSettings,
                 soundSettings,
@@ -787,6 +827,7 @@ public sealed class UserServiceManager(
                 mcpToolSettings,
                 toolGovernanceSettings,
                 speechSettings,
+                imageGenerationSettings,
                 privacySettings,
                 onboardingSettings,
                 skillScriptExecutionSettings,
@@ -814,18 +855,21 @@ public sealed class UserServiceManager(
                 userInstructionVariablesProvider)
             {
                 TaskContributions = taskContributions,
+                ResolveLiveVoice = resolveLiveVoice,
                 PluginContributions = pluginContributions,
                 BrowserWorkspace = browserWorkspace,
+                KnowledgeRecall = knowledgeRecall,
                 AgentGoals = agentGoalSettings
             };
             // Task tools share the scope's live contribution lookup with task execution and the editor.
-            agentTaskToolset.BindTaskManager(taskManagementService, userScope.GetTaskInstructionDefault);
+            agentTaskToolset.BindTaskManager(taskManagementService, userScope.GetTaskInstruction);
             return userScope;
         }
         catch
         {
             try
             {
+                knowledgeRecall?.DisposeAsync().AsTask().GetAwaiter().GetResult();
                 if (libraryIndexingService is not null)
                 {
                     libraryIndexingService.DisposeAsync().AsTask().GetAwaiter().GetResult();
@@ -890,7 +934,9 @@ public sealed class UserServiceManager(
                 KeepLastRuns = 24
             },
             deterministicHandlerFactory: _ => ActivatorUtilities.CreateInstance<VectorIndexingTaskHandler>(services),
-            requiredProviders: (_, _) => modelProviders.SelectedEmbeddingModelProvider is { } provider ? [provider.Id] : [])
+            requiredProviders: (_, _) => modelProviders.SelectedEmbeddingModelProvider is { } provider ? [provider.Id] : [],
+            usesTaskInstruction: false)
+        // The tasks below have no handler: every run hands the selected instruction to the agent, which uses its own tools.
         .AddTask(
             WellKnownTasks.DailyMemory,
             _ => new AgentTaskDefinition
@@ -901,8 +947,7 @@ public sealed class UserServiceManager(
                 Schedule = new TaskSchedule { Kind = TaskScheduleKind.Interval, IntervalMinutes = 60 },
                 KeepLastRuns = 24,
                 RunScope = ReservedTaskRunScopes.DailyMemory()
-            },
-            agentHandlerFactory: _ => ActivatorUtilities.CreateInstance<DailyMemoryTaskHandler>(services))
+            })
         .AddTask(
             WellKnownTasks.Dreaming,
             context => new AgentTaskDefinition
@@ -918,21 +963,7 @@ public sealed class UserServiceManager(
                 },
                 KeepLastRuns = 30,
                 RunScope = ReservedTaskRunScopes.Dreaming()
-            },
-            agentHandlerFactory: _ => ActivatorUtilities.CreateInstance<DreamingTaskHandler>(services))
-        .AddTask(
-            WellKnownTasks.Reflection,
-            context => new AgentTaskDefinition
-            {
-                Name = "Reflection",
-                Instruction = SeedContentProvider.GetInstruction($"{WellKnownTasks.Reflection}.md"),
-                WaitForOwnerProviderIdle = true,
-                Schedule = new TaskSchedule { Kind = TaskScheduleKind.Cron, CronExpression = "0 3 * * *", TimeZoneId = context.UserTimeZone.Id },
-                ToolApprovalRunMode = ToolApprovalRunMode.AutoApproveRequired,
-                KeepLastRuns = 30,
-                RunScope = ReservedTaskRunScopes.Reflection()
-            },
-            agentHandlerFactory: _ => ActivatorUtilities.CreateInstance<ReflectionTaskHandler>(services))
+            })
         .AddTask(
             WellKnownTasks.NightShift,
             context => new AgentTaskDefinition
@@ -944,8 +975,7 @@ public sealed class UserServiceManager(
                 ToolApprovalRunMode = ToolApprovalRunMode.AutoRejectRequired,
                 KeepLastRuns = 30,
                 RunScope = ReservedTaskRunScopes.NightShift()
-            },
-            agentHandlerFactory: _ => ActivatorUtilities.CreateInstance<NightShiftTaskHandler>(services))
+            })
         .AddTask(
             WellKnownTasks.MorningBrief,
             context => new AgentTaskDefinition
@@ -956,8 +986,7 @@ public sealed class UserServiceManager(
                 Schedule = new TaskSchedule { Kind = TaskScheduleKind.Cron, CronExpression = "0 7 * * *", TimeZoneId = context.UserTimeZone.Id },
                 KeepLastRuns = 30,
                 RunScope = ReservedTaskRunScopes.MorningBrief()
-            },
-            agentHandlerFactory: _ => ActivatorUtilities.CreateInstance<MorningBriefTaskHandler>(services));
+            });
     }
 
     /// <summary>

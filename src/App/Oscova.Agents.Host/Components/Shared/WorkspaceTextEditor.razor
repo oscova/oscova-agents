@@ -30,7 +30,7 @@
         @if (IsMarkdown && !File.ShowSource)
         {
             <div class="artifact-markdown markdown-content custom-scrollbar p-4">
-                @((MarkupString)MarkdownRenderer.ToFilePreviewHtml(File.Text, new Uri(Navigation.Uri)))
+                @((MarkupString)MarkdownRenderer.ToFilePreviewHtml(File.Text, new Uri(Navigation.Uri), ImageUrl))
             </div>
         }
         else
@@ -59,6 +59,9 @@
     [CascadingParameter] public WorkspaceEditingState State { get; set; } = default!;
     [Parameter, EditorRequired] public WorkspaceFileDraft File { get; set; } = default!;
     [Parameter] public long RefreshVersion { get; set; }
+
+    /// <summary>Maps an image path in the Markdown preview to its file URL, or null to keep the default handling.</summary>
+    [Parameter] public Func<string, string?>? ImageUrl { get; set; }
     private WorkspaceFileDraft? _current;
     private CodeEditor? _editor;
     private long _refreshVersion;
@@ -69,7 +72,7 @@
     private ElementReference _cancelButton;
     private Func<Task>? _capture;
     private string PresentationName => File.Name.EndsWith(".enc", StringComparison.OrdinalIgnoreCase) ? File.Name[..^4] : File.Name;
-    private bool IsMarkdown => Path.GetExtension(PresentationName).ToLowerInvariant() is ".md" or ".markdown";
+    private bool IsMarkdown => ArtifactFilePresentation.GetPreviewKind(PresentationName) == ArtifactPreviewKind.Markdown;
 
     protected override async Task OnParametersSetAsync()
     {

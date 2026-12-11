@@ -51,7 +51,8 @@
                 <div class="form-control md:col-span-2">
                     <label class="label py-1"><span class="label-text text-xs">@Loc.GetOrDefault(SettingsTextKeys.HooksEventsLabel, "Events")</span></label>
                     <div class="flex flex-wrap gap-2">
-                        @foreach (var hookEvent in Enum.GetValues<HookEventKind>())
+                        @* Events from SubagentStart on reach agent plugins only. *@
+                        @foreach (var hookEvent in Enum.GetValues<HookEventKind>().Where(hookEvent => hookEvent < HookEventKind.SubagentStart))
                         {
                             <label class="btn btn-xs @(_hook.Events.Contains(hookEvent) ? "btn-primary" : "btn-outline")">
                                 <input type="checkbox" class="sr-only" checked="@_hook.Events.Contains(hookEvent)" @onchange="args => ToggleEvent(hookEvent, args.Value is true)" />

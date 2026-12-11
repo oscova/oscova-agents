@@ -15,7 +15,7 @@ AvailableProjectIds="@AvailableProjectIds" Threads="@_threads" Projects="@_proje
                             OnHide="@(() => _chatListCollapsed = true)" CurrentThreadId="@_currentChatThread.Id"
                             OnLoadConversation="LoadConversationAsync"
                             OnRenameThread="RenameConversationAsync"
-                            OnDeleteThread="DeleteConversationAsync" />
+                            OnArchive="ArchiveConversationAsync" OnShowArchive="ShowArchiveAsync" OnDeleteThread="DeleteConversationAsync" />
             <div class="dashboard-column-resizer dashboard-thread-resizer absolute top-0 bottom-0 z-10 hidden w-3 select-none"
                  data-dashboard-resizer="thread" role="separator" tabindex="0"
                  aria-orientation="vertical"
@@ -23,7 +23,17 @@ AvailableProjectIds="@AvailableProjectIds" Threads="@_threads" Projects="@_proje
                  aria-label="@Loc[ChatTextKeys.ResizeThreadListLabel]"></div>
         </div>
         <div class="chat-column flex h-full min-w-0 flex-col">
-            <ChatPanel @ref="_chatPanel" ChatThread="@_currentChatThread"
+            @if (_archiveQuery is not null)
+            {
+                <div class="@(_showArchiveList ? "h-full min-h-0" : "hidden")">
+                    <ArchivedChatList @key="_archiveQuery" InitialQuery="@_archiveQuery" Projects="@_projects" AvailableProjects="@AvailableProjectIds"
+                                      Visible="@_showArchiveList" Version="@_archiveVersion" OnOpen="LoadConversationAsync" OnRestore="RestoreConversationAsync"
+                                      OnDelete="DeleteConversationAsync" OnClose="CloseArchiveAsync" />
+                </div>
+            }
+            @if (!_showArchiveList)
+            {
+            <ChatPanel @key="_currentChatThread.ArchivedAt.HasValue" OnRestoreArchive="RestoreConversationAsync" OnBackToArchive="BackToArchiveAsync" @ref="_chatPanel" ChatThread="@_currentChatThread"
                        ThreadView="@_currentThreadView" IsConversationLoading="@_isConversationLoading"
                        Project="@CurrentProject" OnRunFinished="OnRunFinishedAsync" MainAgent="@MainAgent"
                        CustomAgents="@CustomAgents"
@@ -39,29 +49,36 @@ AvailableProjectIds="@AvailableProjectIds" Threads="@_threads" Projects="@_proje
                        OnRenameThread="RenameConversationAsync"
                        OnToolActivityChanged="@OnToolActivityChangedAsync"
                        OnOpenArtifact="@OpenArtifactAsync"
+                       OnOpenBrowser="@OpenBrowserAsync"
                        IsServiceRunning="@_isServiceRunning"
                        IsCheckingService="@_isCheckingService"
                        ServiceStatusMessage="@_serviceStatusMessage"
                        OnRetryServiceCheck="CheckServiceStatusAsync"
                        CanChangeIncognitoMode="@CanChangeIncognitoMode"
                        ThreadDrawerToggleId="chat-threads-drawer-toggle"
+                       OnCloseChats="CloseThreadsDrawerAsync"
                        OnShowChats="@(() => SetThreadsDrawerAsync(true))"
+                       LastChat="@LastChat" OnOpenChat="LoadConversationAsync"
                        IsFirstChat="@(_threads.Count == 0)"
                        IsWorkspaceOpen="@IsActivityOpen"
                        OnToggleWorkspace="@(() => IsActivityOpen ? CollapseActivityAsync(restoreFocus: true) : OpenActivityAsync())" />
+            }
         </div>
-        <div class="activity-column min-w-0">
+        @if (ShowWorkspace || _workspace?.HasUnsavedFiles(_currentChatThread.Id) == true)
+        {
+        <div class="activity-column min-w-0" hidden="@(!ShowWorkspace)" inert="@(!ShowWorkspace)">
             <div class="dashboard-column-resizer dashboard-details-resizer absolute top-0 bottom-0 z-10 hidden w-3 select-none"
                  data-dashboard-resizer="details" role="separator" tabindex="0"
                  aria-orientation="vertical"
                  aria-valuemax="40" aria-valuenow="32"
                  aria-label="@Loc[ChatTextKeys.ResizeDetailsPanelLabel]"></div>
             <DetailsSidePanel @ref="_workspace" Thread="@_currentChatThread"
-                               Project="@CurrentProject" IsDraft="@CanChangeIncognitoMode" RefreshVersion="@_fileRefreshVersion" IsOpen="@IsActivityOpen"
+                               Project="@CurrentProject" IsDraft="@CanChangeIncognitoMode" RefreshVersion="@_fileRefreshVersion" IsOpen="@(ShowWorkspace && IsActivityOpen)"
                                IsWide="@IsActivityWide"
                                OnToggleWide="@ToggleActivityWideAsync"
                                OnCollapse="@(() => CollapseActivityAsync(restoreFocus: true))" OnAddToChat="@AddFileToChatAsync" />
         </div>
+        }
     </div>
 
     @* Mobile-only thread drawer — toggled by the chat header's "show chats" label. *@
@@ -69,13 +86,13 @@ AvailableProjectIds="@AvailableProjectIds" Threads="@_threads" Projects="@_proje
            class="dashboard-thread-drawer-backdrop fixed inset-0 z-40 hidden bg-black/50 peer-checked:block lg:hidden"
            aria-label="@CommonLoc.GetOrDefault(CommonTextKeys.Close, "Close")"></label>
     <aside class="dashboard-thread-drawer bg-base-100 fixed inset-y-0 left-0 z-50 w-[85vw] max-w-sm -translate-x-full transform transition-transform peer-checked:translate-x-0 lg:hidden">
-        <ChatThreadList CanAddProjects="@_nodeCatalog.CanCreateProjects" ProjectsEnabled="@_nodeCatalog.ProjectsEnabled"
+        <ChatThreadList IsDrawer="true" CanAddProjects="@_nodeCatalog.CanCreateProjects" ProjectsEnabled="@_nodeCatalog.ProjectsEnabled"
 AvailableProjectIds="@AvailableProjectIds" Threads="@_threads" Projects="@_projects" OnAddProject="@AddProjectAsync" OnNewProjectChat="@NewProjectChatAsync" OnRemoveProject="RemoveProjectAsync"
                         CurrentThreadId="@_currentChatThread.Id"
                         OnHide="@CloseThreadsDrawerAsync"
                         OnLoadConversation="LoadConversationFromDrawerAsync"
                         OnRenameThread="RenameConversationAsync"
-                        OnDeleteThread="DeleteConversationAsync" />
+                        OnArchive="ArchiveConversationAsync" OnShowArchive="ShowArchiveAsync" OnDeleteThread="DeleteConversationAsync" />
     </aside>
 </DashboardShell>
 

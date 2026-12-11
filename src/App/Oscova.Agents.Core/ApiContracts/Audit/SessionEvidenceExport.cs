@@ -8,7 +8,7 @@ namespace Oscova.Agents.Core.ApiContracts.Audit;
 /// </summary>
 public sealed class SessionEvidenceExport
 {
-    public const int CurrentSchemaVersion = 1;
+    public const int CurrentSchemaVersion = 2;
     public const string ChatThreadScope = "chat-thread";
     public const string TaskRunScope = "task-run";
 
@@ -39,6 +39,10 @@ public sealed class SessionEvidenceExport
     [JsonPropertyName("systemInstruction")]
     public string? SystemInstruction { get; init; }
 
+    [JsonPropertyName("knowledgeRecall")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<KnowledgeDelivery>? KnowledgeRecall { get; init; }
+
     [JsonPropertyName("messages")]
     public IReadOnlyList<ChatMessage> Messages { get; init; } = [];
 
@@ -52,12 +56,14 @@ public sealed class SessionEvidenceExport
         string threadId,
         string? systemInstruction,
         IReadOnlyList<ChatMessage> messages,
-        IReadOnlyList<EgressAuditEntry> egressEntries)
+        IReadOnlyList<EgressAuditEntry> egressEntries,
+        IReadOnlyList<KnowledgeDelivery> knowledgeRecall)
     {
         return new SessionEvidenceExport
         {
             ExportedAtUtc = DateTimeOffset.UtcNow,
             Scope = ChatThreadScope,
+            KnowledgeRecall = knowledgeRecall,
             ThreadId = threadId,
             MessageCount = messages.Count,
             EgressSummary = BuildSummary(egressEntries),
@@ -103,3 +109,6 @@ public sealed class SessionEvidenceExport
         return new EgressAuditSummary(entries.Count, providerCount, toolCount, embeddingCount);
     }
 }
+
+/// <summary>Identifies the evidence added to one model-facing user message or a successful concept read.</summary>
+public sealed record KnowledgeDelivery(string MessageId, IReadOnlyList<string> Sources, string Placement, string? Block);

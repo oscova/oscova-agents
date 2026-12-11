@@ -1,14 +1,11 @@
 # Create file or folder
 
-Add one file or folder inside the current Files location.
+Create one file or folder in your current Files location.
 
-- Enter a single valid **Name**.
-- Files must use `.md`, `.txt`, `.json`, `.yaml`, `.yml`, `.csv`, `.xml`, or `.enc`.
-- **Create** becomes available when the name and file extension are valid.
-- **Cancel** leaves the current location unchanged.
-
-> **Note:** Enter a name, not a folder path.
+- Enter a single **Name** without a folder path.
+- A file needs one of these extensions: `.md`, `.txt`, `.json`, `.yaml`, `.yml`, `.csv`, `.xml` or `.enc`.
+- Select **Create** when the name and file extension are valid. **Cancel** leaves this location unchanged.
 
 ## Related
 
-- [Files](settings.files.md) - return to the parent screen's help.
+- [Files](settings.files.md)

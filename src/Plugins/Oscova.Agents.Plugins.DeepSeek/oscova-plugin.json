@@ -1,0 +1,9 @@
+{
+  "id": "oscova.deepseek",
+  "name": "Oscova DeepSeek",
+  "description": "DeepSeek speech recognition and synthesis using a saved DeepSeek credential.",
+  "version": "$version$",
+  "frameworkVersionRange": "[$frameworkVersion$]",
+  "assembly": "Oscova.Agents.Plugins.DeepSeek.dll",
+  "entryType": "Oscova.Agents.Plugins.DeepSeek.DeepSeekAgentPlugin"
+}

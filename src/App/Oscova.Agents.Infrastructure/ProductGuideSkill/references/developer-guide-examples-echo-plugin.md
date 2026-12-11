@@ -1,13 +1,13 @@
 # Echo plugin
 
-The Echo plugin is a complete plugin test fixture. Use it to see how a manifest, an `IAgentPlugin` entry point, reflected toolsets, providers, a task, and a compiled settings page fit together.
+Use the Echo test fixture to follow a plugin from its manifest and `IAgentPlugin` entry point to its reflected toolsets, providers, task, and compiled settings page.
 
 > **Caution:**
 > Plugins run as trusted code inside the Oscova process. The Echo plugin is a test fixture, not a security boundary or a production integration.
 
 ## Find the sample
 
-The sample lives in `tests/Oscova.Agents.Plugins.Echo/` in the public `Oscova.Agents` repository:
+Find the sample in `tests/Oscova.Agents.Plugins.Echo/` in the public `Oscova.Agents` repository:
 
 | File | Purpose |
 | --- | --- |
@@ -43,7 +43,13 @@ The project is a .NET 10 Razor class library. These project excerpts keep the ho
 </ItemGroup>
 ```
 
-The project uses `Microsoft.NET.Sdk.Razor`. Its shared build configuration supplies `EchoPluginVersion` and `OscovaAgentsVersion`, stamps the manifest tokens, and exports the framework compatibility range into NuGet dependency metadata. Outside that repository, supply your own version properties and packaging setup as described in [Build Your First Plugin](references/developer-guide-plugins-first-plugin.md). The result contains `oscova-plugin.json` at the package root, `Oscova.Agents.Plugins.Echo.dll` under `lib/net10.0/`, and an ordinary dependency on `Humanizer.Core`.
+The project uses `Microsoft.NET.Sdk.Razor`. Its shared build configuration supplies `EchoPluginVersion` and `OscovaAgentsVersion`, stamps the manifest tokens, and exports the framework compatibility range into NuGet dependency metadata. For your own version properties and packaging setup, see [Build Your First Plugin](references/developer-guide-plugins-first-plugin.md).
+
+| Package item | Location or dependency |
+| --- | --- |
+| `oscova-plugin.json` | Package root |
+| `Oscova.Agents.Plugins.Echo.dll` | Under `lib/net10.0/` |
+| `Humanizer.Core` | Ordinary package dependency |
 
 ## Read the manifest
 
@@ -60,7 +66,12 @@ The checked-in manifest is:
 }
 ```
 
-The checked-in tokens are replaced before copying and packing. The installed manifest contains concrete versions. The `assembly` path is relative to the manifest directory. The `entryType` value is the namespace-qualified name of the public class that implements `IAgentPlugin`.
+Before copying and packing, the build replaces the checked-in tokens with concrete versions for the installed manifest.
+
+| Field | Meaning |
+| --- | --- |
+| `assembly` | Path relative to the manifest directory. |
+| `entryType` | Namespace-qualified name of the public class that implements `IAgentPlugin`. |
 
 ## Register the contributions
 
@@ -82,7 +93,16 @@ public sealed class EchoAgentPlugin : IAgentPlugin
 }
 ```
 
-`Configure` records registrations. The complete fixture also registers an encrypted-marker task, a node-capable project toolset, a channel metadata probe with its credential, localization, and an independent settings page. Toolset and task factories run later with an `AgentPluginContext` for a user scope. Provider factories run during startup with one shared context for this plugin. Echo's task uses `UserDataDirectory` and `Services.Encryption` to save the task name as `task-{task.UserId}-{task.Id}.txt.enc`. `EchoToolset.Pluralize` separately proves that a plugin-private package dependency loads. See [Plugin Context](references/developer-guide-plugins-context.md) for encryption and file ownership.
+`Configure` records registrations. The full fixture also registers an encrypted-marker task, node-capable project toolset, channel metadata probe with its credential, localization, and independent settings page.
+
+| Contribution | Runtime behavior |
+| --- | --- |
+| Toolset and task factories | Run later with an `AgentPluginContext` for the user scope. |
+| Provider factories | Run at startup with one context shared within the plugin. |
+| Echo task | Uses `UserDataDirectory` and `Services.Encryption` to save the task name as `task-{task.UserId}-{task.Id}.txt.enc`. |
+| `EchoToolset.Pluralize` | Proves a plugin-private package dependency loads. |
+
+See [Plugin Context](references/developer-guide-plugins-context.md) for encryption and file ownership.
 
 The sample model provider and speech synthesis provider are catalog test doubles:
 
@@ -93,7 +113,7 @@ Do not use either provider as an implementation template for a real external ser
 
 ## Reflect the toolset
 
-The toolset implements `IAgentToolset`. `DisplayName` supplies the tool's base name, while `Description` supplies the model-visible description:
+Implement `IAgentToolset` on the toolset. Use `DisplayName` for the tool's base name and `Description` for the description the model sees:
 
 ```csharp
 using System.ComponentModel;
@@ -151,11 +171,13 @@ The pluralization tool follows the same rule and ends in `__test_pluralize`.
 
 `AgentPluginLoaderTests.LoadDirectory_LoadsTestPluginAndReflectsToolset` copies the compiled fixture into a temporary plugin root and proves that:
 
-- the manifest values above survive loading.
-- `EchoToolset` is captured as an `IAgentToolset` contribution.
-- `EchoModelProvider` and `EchoSpeechSynthesisProvider` are captured, while no speech recognition provider is registered.
-- the toolset factory creates an `IAgentToolset`.
-- reflection publishes `test_echo` under the qualified name above.
+| Checked item | Expected result |
+| --- | --- |
+| Manifest | Retains the values shown above. |
+| Toolset registration | The loader captures `EchoToolset` as an `IAgentToolset` contribution. |
+| Providers | The loader captures `EchoModelProvider` and `EchoSpeechSynthesisProvider`. The fixture registers no speech recognition provider. |
+| Toolset factory | Creates an `IAgentToolset`. |
+| Reflection | Publishes `test_echo` under the qualified name above. |
 
 The loader also reports diagnostics for a missing entry type, a type that does not implement `IAgentPlugin`, and an entry type without a public parameterless constructor.
 
@@ -163,7 +185,9 @@ The loader also reports diagnostics for a missing entry type, a type that does n
 
 **The manifest loads but the plugin does not**
 
-Check that the built DLL is beside the manifest, the `version` in the project and manifest agree, and `entryType` still names `Oscova.Agents.Plugins.Echo.EchoAgentPlugin`.
+1. Check that the built DLL is beside the manifest.
+2. Confirm the project and manifest agree on `version`.
+3. Check that `entryType` still names `Oscova.Agents.Plugins.Echo.EchoAgentPlugin`.
 
 **The tool cannot be found**
 
@@ -186,4 +210,6 @@ Keep `oscova-plugin.json` at the package root, the declared assembly under `lib/
 
 ## Compiled settings example
 
-Echo includes an independent compiled settings page in Preferences. Its Save note button writes a plugin-owned plaintext text file through the supplied user settings path. It deliberately does not use the optional bound settings store. The packaged component, satellite resources and shared Blazor type identities are part of plugin-loader acceptance. See [Compiled Plugin Settings](references/developer-guide-plugins-compiled-settings.md). Preview appearances alone do not prove admission, authorization or execution.
+Open Echo's independent compiled settings page in **Preferences**. Its **Save note** button writes a plugin-owned plaintext file through the supplied user settings path. Echo keeps the file outside the optional bound settings store.
+
+Plugin-loader acceptance covers the packaged component, satellite resources, and shared Blazor type identities. A preview checks appearance alone. Verify admission, authorization, and execution separately. See [Compiled Plugin Settings](references/developer-guide-plugins-compiled-settings.md).

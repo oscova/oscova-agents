@@ -221,4 +221,7 @@
 		<value>Apa yang memerlukan kejelasan lebih baik?</value>
 
 	</data>
+	<data name="Chat.Start.ContinueLastChat">
+		<value>Lanjutkan percakapan terakhir</value>
+	</data>
 </root>

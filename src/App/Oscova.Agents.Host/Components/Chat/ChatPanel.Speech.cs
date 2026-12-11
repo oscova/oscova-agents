@@ -34,6 +34,7 @@ public partial class ChatPanel
     internal enum VoiceModeState
     {
         Inactive,
+        Standby,
         Listening,
         Transcribing,
         Processing,
@@ -52,6 +53,7 @@ public partial class ChatPanel
     private bool _isAsrAvailable;
     private string? _ttsSessionId;
     private long _ttsQueueGeneration;
+    private CancellationTokenSource? _ttsRequests;
     // Explicit clips and automatic replies share the same Engine playback queue.
     private long _avatarQueueEndTimestamp;
     private int _pendingSpeechRequests;
@@ -72,6 +74,7 @@ public partial class ChatPanel
 
     // Voice mode state
     private IJSObjectReference? _voiceModeModule;
+    private bool _isStartingVoiceMode;
     internal VoiceModeState _voiceModeState = VoiceModeState.Inactive;
     private Task<bool>? _speechSynthesisToggleTask;
 
@@ -90,6 +93,7 @@ public partial class ChatPanel
         {
             if (_isSpeechSynthesisEnabled == value) { return; }
 
+            Drafts.ReadAloud = value;
             _speechSynthesisToggleTask = SetSpeechSynthesisEnabledAsync(value);
         }
     }
@@ -209,6 +213,13 @@ public partial class ChatPanel
     [JSInvokable]
     public async Task OnAudioPlaybackStarted(string fileUrl)
     {
+        if (_voiceModeState == VoiceModeState.Processing)
+        {
+            _voiceModeState = VoiceModeState.Speaking;
+            InputPlaceholder = Loc.GetOrDefault(ChatTextKeys.LiveVoiceSpeaking, "Speaking · listening for you");
+            StateHasChanged();
+        }
+
         if (string.IsNullOrWhiteSpace(fileUrl))
         {
             return;
@@ -264,7 +275,8 @@ public partial class ChatPanel
 
         var capturedGeneration = Interlocked.Read(ref _ttsQueueGeneration);
         Interlocked.Increment(ref _pendingSpeechRequests);
-        _ = ProcessSpeechRequestAsync(text, capturedSessionId, capturedGeneration, streamState, cues);
+        _ttsRequests ??= new();
+        _ = ProcessSpeechRequestAsync(text, capturedSessionId, capturedGeneration, streamState, cues, _ttsRequests.Token);
         return true;
     }
 
@@ -375,11 +387,11 @@ public partial class ChatPanel
         return (SpeechOutputPolicy.SanitizeMarkdownForSpeech(markup.Text), markup.Cues);
     }
 
-    private async Task ProcessSpeechRequestAsync(string text, string capturedSessionId, long capturedGeneration, TtsStreamState streamState, IReadOnlyList<AvatarMarkupCue> cues)
+    private async Task ProcessSpeechRequestAsync(string text, string capturedSessionId, long capturedGeneration, TtsStreamState streamState, IReadOnlyList<AvatarMarkupCue> cues, CancellationToken ct)
     {
         try
         {
-            await _ttsSynthesisLock.WaitAsync();
+            await _ttsSynthesisLock.WaitAsync(ct);
 
             try
             {
@@ -398,7 +410,7 @@ public partial class ChatPanel
                     VoiceId = SpeechSettings.SelectedVoiceId
                 };
 
-                var tts = await SpeechService.SynthesizeAsync(capturedSessionId, request);
+                var tts = await SpeechService.SynthesizeAsync(capturedSessionId, request, ct);
 
                 if (_ttsSessionId != capturedSessionId ||
                     !_isSpeechSynthesisEnabled ||
@@ -421,6 +433,7 @@ public partial class ChatPanel
                 _ttsSynthesisLock.Release();
             }
         }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Failed to queue speech synthesis.");
@@ -456,6 +469,8 @@ public partial class ChatPanel
             await InvokeAsync(async () =>
             {
                 if (_audioQueueModule is null) { await InitializeAudioQueueAsync(); }
+
+                if (capturedGeneration != _ttsQueueGeneration || _isDisposed) { return; }
 
                 if (!string.IsNullOrWhiteSpace(tts.FileUrl))
                 {
@@ -616,6 +631,7 @@ public partial class ChatPanel
     private void ResetSpeechPlaybackGeneration()
     {
         Interlocked.Increment(ref _ttsQueueGeneration);
+        CancelTimer(ref _ttsRequests);
         _avatarQueueEndTimestamp = 0;
     }
 
@@ -744,7 +760,8 @@ public partial class ChatPanel
     // Push-to-talk (existing ASR)
     private async Task ToggleVoiceInput()
     {
-        if (_isTranscribing) return;
+        // A delayed permission prompt still belongs to Live Voice when a dictation click arrives.
+        if (_isTranscribing || _isStartingVoiceMode || IsVoiceModeActive) { return; }
         if (_isRecordingAudio)
         {
             await StopVoiceInput();
@@ -773,7 +790,9 @@ public partial class ChatPanel
         }
         catch (Exception ex)
         {
-            ToastService.Show(ex.Message, ToastType.Error);
+            // The browser offers the microphone only with permission on a secure origin: HTTPS or localhost.
+            Logger.LogError(ex, "Failed to start push-to-talk recording.");
+            ToastService.Show(Loc.GetOrDefault(ChatTextKeys.MicrophoneStartFailed, "Unable to start the microphone. Open Oscova over HTTPS, or use localhost on the computer running Oscova, then allow microphone access."), ToastType.Error);
             _isRecordingAudio = false;
             InputPlaceholder = GetDefaultInputPlaceholder();
         }
@@ -823,183 +842,13 @@ public partial class ChatPanel
         }
     }
 
-    /// <summary>Applies the same bounded audio transfer to push-to-talk and continuous voice capture.</summary>
+    /// <summary>Reads the bounded push-to-talk recording for final recognition.</summary>
     private static async Task<string> ReadVoiceRecordingAsync(IJSStreamReference recording)
     {
         await using var stream = await recording.OpenReadStreamAsync(20 * ByteSize.OneMegabyte).ConfigureAwait(false);
         using var buffer = new MemoryStream();
         await stream.CopyToAsync(buffer).ConfigureAwait(false);
         return Convert.ToBase64String(buffer.ToArray());
-    }
-
-    // Voice mode — continuous conversation
-    private async Task ToggleVoiceModeAsync()
-    {
-        if (IsVoiceModeActive)
-        {
-            await StopVoiceModeAsync();
-        }
-        else
-        {
-            await StartVoiceModeAsync();
-        }
-    }
-
-    private async Task StartVoiceModeAsync()
-    {
-        try
-        {
-            // Voice mode requires both ASR and TTS
-            if (!_isAsrAvailable || !_isTtsAvailable)
-            {
-                ToastService.Show(Loc.GetOrDefault(ChatTextKeys.VoiceModeMissingServices, "Voice mode requires both speech recognition and synthesis services."), ToastType.Error);
-                return;
-            }
-
-            // Enable TTS if not already on
-            if (!_isSpeechSynthesisEnabled)
-            {
-                var ttsReady = await EnsureSpeechSynthesisStateAsync(true);
-                if (!ttsReady)
-                {
-                    return;
-                }
-            }
-
-            _voiceModeModule ??= await JS.InvokeAsync<IJSObjectReference>("import", "/js/voiceMode.js");
-            // Leaving Chat or a newer start while the microphone prompt waits cancels this start.
-            if (_isDisposed || !await _voiceModeModule.InvokeAsync<bool>("start", _dotNetRef) || _isDisposed)
-            {
-                return;
-            }
-
-            ResetVoiceModeTurnState();
-            await ResumeVoiceModeListeningAsync();
-        }
-        catch (Exception ex)
-        {
-            Logger.LogError(ex, "Failed to start voice mode.");
-            ToastService.Show(Loc.GetOrDefault(ChatTextKeys.VoiceModeStartFailed, "Failed to start voice mode."), ToastType.Error);
-            _voiceModeState = VoiceModeState.Inactive;
-            InputPlaceholder = GetDefaultInputPlaceholder();
-        }
-    }
-
-    private async Task StopVoiceModeAsync()
-    {
-        _speechCaptureGeneration++;
-        try
-        {
-            ResetVoiceModeTurnState();
-            _voiceModeState = VoiceModeState.Inactive;
-            InputPlaceholder = GetDefaultInputPlaceholder();
-            ResetSpeechPlaybackGeneration();
-            _pendingAvatarSpeechByFileUrl.Clear();
-
-            if (_voiceModeModule is not null)
-            {
-                await _voiceModeModule.InvokeVoidAsync("stop");
-            }
-
-            // Clear any playing TTS
-            if (_audioQueueModule is not null)
-            {
-                await _audioQueueModule.InvokeVoidAsync("clear");
-            }
-
-            await StopAvatarSpeechIfStartedAsync();
-        }
-        catch (Exception ex)
-        {
-            Logger.LogError(ex, "Failed to stop voice mode.");
-        }
-    }
-
-    private async Task PauseVadAsync()
-    {
-        if (_voiceModeModule is not null)
-        {
-            await _voiceModeModule.InvokeVoidAsync("pause");
-        }
-    }
-
-    private async Task ResumeVadAsync()
-    {
-        if (_voiceModeModule is not null)
-        {
-            await _voiceModeModule.InvokeVoidAsync("resume");
-        }
-    }
-
-    // Called from JS when VAD detects the user started speaking
-    [JSInvokable]
-    public async Task OnVadSpeechStart()
-    {
-        await InvokeAsync(() =>
-        {
-            if (!IsVoiceModeActive) return;
-            InputPlaceholder = GetListeningPlaceholder();
-            StateHasChanged();
-        });
-    }
-
-    // Called from JS when VAD captures a complete utterance
-    [JSInvokable]
-    public async Task OnVadSpeechEnd(IJSStreamReference recording)
-    {
-        // Even a superseded callback owns and releases its browser-side audio stream.
-        await using var ownedRecording = recording;
-        await InvokeAsync(async () =>
-        {
-            // Only process if we are actively listening (prevents duplicate callbacks from race conditions)
-            if (_voiceModeState != VoiceModeState.Listening) return;
-            var captureGeneration = _speechCaptureGeneration;
-
-            _voiceModeState = VoiceModeState.Transcribing;
-            InputPlaceholder = GetTranscribingPlaceholder();
-            StateHasChanged();
-            await PauseVadAsync();
-
-            try
-            {
-                var base64Audio = await ReadVoiceRecordingAsync(recording);
-                if (!IsVoiceModeActive || _isDisposed || captureGeneration != _speechCaptureGeneration) { return; }
-
-                var transcription = await SpeechService.TranscribeAsync(base64Audio, "auto");
-                // Recognition belongs to the chat and capture session that recorded it.
-                if (!IsVoiceModeActive || _isDisposed || captureGeneration != _speechCaptureGeneration) { return; }
-
-                if (transcription is null || string.IsNullOrWhiteSpace(transcription.Text))
-                {
-                    await ResumeVoiceModeListeningAsync();
-                    StateHasChanged();
-                    return;
-                }
-
-                ResetVoiceModeTurnState();
-                _voiceModeState = VoiceModeState.Processing;
-                InputPlaceholder = Loc.GetOrDefault(ChatTextKeys.ProcessingPlaceholder, "Processing...");
-                _inputText = transcription.Text;
-                StateHasChanged();
-                await ProcessInput();
-
-                // If ProcessInput failed (run state reverted to Idle without streaming), resume listening
-                if (IsVoiceModeActive && _runState == ChatRunState.Idle && _voiceModeState == VoiceModeState.Processing)
-                {
-                    await ResumeVoiceModeListeningAsync();
-                    StateHasChanged();
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError(ex, "Voice mode transcription failed.");
-                if (IsVoiceModeActive && !_isDisposed && captureGeneration == _speechCaptureGeneration)
-                {
-                    await ResumeVoiceModeListeningAsync();
-                    StateHasChanged();
-                }
-            }
-        });
     }
 
     // Called when the agent response is final during voice mode.
@@ -1018,7 +867,7 @@ public partial class ChatPanel
         else
         {
             _voiceModeState = VoiceModeState.Speaking;
-            InputPlaceholder = Loc.GetOrDefault(ChatTextKeys.SpeakingPlaceholder, "Speaking...");
+            InputPlaceholder = Loc.GetOrDefault(ChatTextKeys.LiveVoiceSpeaking, "Speaking · listening for you");
         }
 
         StateHasChanged();
@@ -1031,12 +880,13 @@ public partial class ChatPanel
         _voiceModePlaybackFinished = true;
     }
 
-    private async Task ResumeVoiceModeListeningAsync()
+    private Task ResumeVoiceModeListeningAsync()
     {
         ResetVoiceModeTurnState();
         _voiceModeState = VoiceModeState.Listening;
         InputPlaceholder = Loc.GetOrDefault(ChatTextKeys.VoiceModeWaitingPlaceholder, "Waiting for speech...");
-        await ResumeVadAsync();
+        ArmVoiceIdle();
+        return Task.CompletedTask;
     }
 
     private string GetDefaultInputPlaceholder()

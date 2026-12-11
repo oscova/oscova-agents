@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Components.Web;
-using Microsoft.JSInterop;
 using Oscova.Agents.Definitions;
 using Oscova.Agents.Llm;
 using Oscova.Agents.Host.Services;
@@ -13,8 +12,7 @@ public partial class ChatPanel
     private string? _recipientThreadId;
     private int _recipientIndex;
     private bool _recipientMenuDismissed;
-    private string? _pendingMention;
-    private bool _pendingMentionStripped;
+    private ComposerPrefix? _pendingMention;
 
     private AgentDefinition? _selectedRecipient;
     private string? SelectedRecipientId => _recipientThreadId == ChatThread.Id ? _recipientAgentId : null;
@@ -57,31 +55,15 @@ public partial class ChatPanel
         _recipientMenuDismissed = false;
         _recipientIndex = 0;
         OnComposerInputChanged();
-        // Only the browser strips the mention: any server write to the bound value can overwrite keystrokes still in flight.
-        // Until the next input event shows the strip, the server's copy may still start with the mention.
-        var mention = _pendingMention = _inputText;
-        _pendingMentionStripped = false;
-        _utilsModule ??= await JS.InvokeAsync<IJSObjectReference>("import", "/js/utils.js");
-        await _utilsModule.InvokeVoidAsync("removeLeadingText", "chat-input", mention);
-        // Input events from before the strip have all arrived, so the next one carries the browser's real value.
-        if (_pendingMention == mention) { _pendingMentionStripped = true; }
+        _pendingMention = new ComposerPrefix(_inputText);
+        await RemoveComposerPrefixAsync("chat-input", _pendingMention);
 
+        await RefreshComposerPluginsAsync();
         await RefreshContextSelectionAsync();
         await RefreshBudgetAsync();
     }
 
-    // Runs on each input event: one after the strip, or one without the mention, replaces the stale copy.
-    private void ForgetStrippedMention()
-    {
-        if (_pendingMention is { } mention &&
-            (_pendingMentionStripped || !_inputText.StartsWith(mention, StringComparison.Ordinal)))
-        {
-            _pendingMention = null;
-        }
-    }
-
-    private string TextWithoutPendingMention => _pendingMention is { } mention && _inputText.StartsWith(mention, StringComparison.Ordinal)
-        ? _inputText[mention.Length..] : _inputText;
+    private string TextWithoutPendingMention => _pendingMention?.Without(_inputText) ?? _inputText;
 
     // Text that is sent before the browser's strip shows up must not carry the mention.
     // Returns false when only the mention remains: the bound value stays untouched, since writing it can drop keystrokes in flight.
@@ -106,6 +88,7 @@ public partial class ChatPanel
         _recipientThreadId = null;
         if (hadRecipient)
         {
+            await RefreshComposerPluginsAsync();
             await RefreshContextSelectionAsync();
             await RefreshBudgetAsync();
         }
@@ -123,6 +106,7 @@ public partial class ChatPanel
         _recipientAgentId = recipientId;
         _recipientThreadId = threadId;
         _selectedRecipient = recipient;
+        await RefreshComposerPluginsAsync();
         await RefreshContextSelectionAsync();
         await RefreshBudgetAsync();
     }

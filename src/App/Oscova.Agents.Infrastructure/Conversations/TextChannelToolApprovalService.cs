@@ -60,8 +60,10 @@ public sealed class TextChannelToolApprovalService : ITextChannelToolApprovalSer
                     return Cancelled(request);
                 }
 
-                var trimmed = reply.Trim().ToLowerInvariant();
-                if (Array.IndexOf(ApproveKeywords, trimmed) >= 0)
+                // Suggested replies such as "Yes, approved." count when every word is a keyword of one kind.
+                var words = string.Concat(reply.Select(c => char.IsLetter(c) ? char.ToLowerInvariant(c) : ' '))
+                    .Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                if (words.Length > 0 && words.All(ApproveKeywords.Contains))
                 {
                     // Text channels keep the raw "yes" reply visible, so we send an explicit approval acknowledgement before the run resumes.
                     await _transport.SendAcknowledgementAsync(origin, "Approved.", timeoutCts.Token).ConfigureAwait(false);
@@ -69,7 +71,7 @@ public sealed class TextChannelToolApprovalService : ITextChannelToolApprovalSer
                     return new ToolApprovalSubmission(response, null);
                 }
 
-                if (Array.IndexOf(RejectKeywords, trimmed) >= 0)
+                if (words.Length > 0 && words.All(RejectKeywords.Contains))
                 {
                     await _transport.SendAcknowledgementAsync(origin, "Rejected.", timeoutCts.Token).ConfigureAwait(false);
                     var response = request.CreateResponse(approved: false, "Rejected by user");

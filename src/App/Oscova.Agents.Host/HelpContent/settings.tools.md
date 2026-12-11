@@ -1,37 +1,24 @@
 # Tools
 
-Tool identifiers appear beneath tool names. On narrow screens, each row becomes a labelled group with the same policy controls.
-
-Tools lists callable capabilities and lets you set per-user network classifications and 24-hour call limits.
-
-> **In plain terms:** this screen governs known tools. Select tools inside an agent or task scope.
+Set per-user network classifications and 24-hour call limits for known tools. Select tools separately in agent or task settings. Identifiers appear beneath names. Narrow screens group the same policy controls under labels.
 
 ## Find and govern a tool
 
-- Search by tool name, server, or qualified name.
-- Filter the catalogue by server.
-- **Internet** shows the effective network classification.
-- **Blocked** means global offline mode currently blocks that Internet tool.
-- **Policy** shows default or custom governance and current quota use.
-- Open a row's policy action.
-- Use **Auto-approve** only when the tool may run unattended with the agent's full configured access.
-- Saving affects future runs but does not select the tool for an agent.
+- Search by tool name, server or qualified name, or filter the catalogue by server.
+- **Internet** shows effective network classification. **Blocked** means global offline mode blocks that Internet tool. Classification does not sandbox a host process.
+- **Policy** shows default or custom rules and quota usage. Open its row action to change policy for future runs. Saving does not select the tool for any agent.
+- Choose **Auto-approve** only for unattended use with the agent's full configured access.
 
-> **Note:** offline mode blocks Internet tools. Network classification does not sandbox a host process.
-
-> **Note:** Auto-approved shell commands can change the machine running Oscova when host execution is enabled.
-
-> **Note:** File tools fail when a granted folder is inaccessible or replaced. Check the folder under Workspace Access.
+> With host execution enabled, auto-approved shell commands can change the machine running Oscova.
 
 ## Resolve a blocked call
 
-- Check the agent or task selected the tool.
-- Check global Offline mode and agent-level **Local only**.
-- Check agent approval for **Deny**.
-- Check quota use and the reported UTC reset time.
+- Confirm the agent or task selected the tool, then check global Offline mode and the agent's **Local only** setting.
+- Check for **Deny** in agent approvals and review quota usage and the reported UTC reset time.
+- If file tools fail, check for an inaccessible or replaced folder under Workspace Access.
 
 ## Related
 
 - [Agents](settings.agents.md) - select tools for custom agents.
 - [Privacy](settings.privacy.md) - control offline runs.
-- [Tool policy](dialog.tool-governance.md) - help for this dialog.
+- [Tool policy](dialog.tool-governance.md)

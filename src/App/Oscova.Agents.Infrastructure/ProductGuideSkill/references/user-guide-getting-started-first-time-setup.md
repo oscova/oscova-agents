@@ -1,11 +1,10 @@
 # First-time setup
 
-First-time setup creates the installation's one operator, connects Oscova Agents to a local or hosted model and prepares the main agent you will use in chat.
+Create the installation's single operator, connect to a local or hosted model, and prepare the main agent for chat.
 
-If Oscova is not installed yet, follow the [command-line installation guide](references/user-guide-getting-started-command-line.md), then run `oscova start` and open the address it prints.
+If Oscova is not installed yet, follow the [command-line installation guide](references/user-guide-getting-started-cli-install.md), then run `oscova start` and open the address it prints.
 
-> **Note:**
-> **Main agent** means the default assistant Oscova creates for everyday chat. You can later edit its name, standing instruction, model provider, tools, skills, memory and file access.
+Oscova creates a main agent as your default assistant for everyday chat. You can edit its name, standing instruction, model provider, tools, skills, memory and file access later.
 
 ## Before you start
 
@@ -19,13 +18,18 @@ If Oscova is not installed yet, follow the [command-line installation guide](ref
 
 ## Choose optional plugins at startup
 
-Interactive startup offers the optional plugins in one checklist, all unchecked, including OpenAI for hosted speech. You can install an unchecked plugin later through **Settings > Plugins** and restart. OpenAI model setup does not require the speech plugin.
+Interactive startup shows one checklist of optional plugins, including OpenAI for hosted speech. All start unchecked. To add one later, install it in **Settings > Plugins** and restart. OpenAI model setup works without the speech plugin.
 
-Selecting local recognition or synthesis on Windows x64 or Linux x64 asks for its CPU or NVIDIA CUDA edition. CPU is the initial choice, and macOS uses CPU without another question. NVIDIA runtime prerequisites are installed separately.
+| Platform | Local recognition or synthesis edition |
+| --- | --- |
+| Windows x64 or Linux x64 | Choose CPU (initial selection) or NVIDIA CUDA for each capability you select. Install NVIDIA runtime prerequisites separately. |
+| macOS | Uses CPU without an edition prompt. |
 
 ## Create the operator
 
-When Oscova starts with no users, it shows Operator Setup instead of the sign-in screen. Enter the requested account details and create the account. Oscova then opens the sign-in screen with a message that the operator was created.
+1. Start Oscova with no users. It opens Operator Setup in place of sign-in.
+2. Enter the requested account details and create the account.
+3. Sign in when Oscova shows the sign-in screen and confirms it created the operator.
 
 - Operator Setup does not appear again while any user exists. If every user is removed from the database, it appears on the next launch.
 - The operator is recorded as the host owner for local host-control features. Oscova also writes a local CLI access token so the packaged `oscova` tool can talk to the same host without a separate login.
@@ -38,16 +42,19 @@ Operator Setup can restore a `.oscb` backup before any users exist.
 2. Enter the passphrase used during export.
 3. Keep the browser open while Oscova validates, stages and restarts the host, then checks for the replacement host.
 
-Restore replaces restorable app data such as users, agents, chats, settings, credentials, plugins and each user's wrapped vault key. Per-user logs are included. Machine-local authentication keys, models, voices, shared system logs and pending restore files are excluded.
+| Backup content | Restore behavior |
+| --- | --- |
+| Restorable app data | Replaces data such as users, agents, chats, settings, credentials, plugins and each user's wrapped vault key. Includes per-user logs. |
+| Excluded files | Excludes machine-local authentication keys, models, voices, shared system logs and pending restore files. |
 
 > **Important:**
 > Restore is blocked once any user exists. Use a fresh installation or a fresh app-data folder when moving from a backup.
 
 ## Complete onboarding
 
-After first sign-in, Oscova requires you to create your Vault Password. It protects saved credentials and protected data, stays separate from the Account Password and must be entered again after a restart or restore.
+After your first sign-in, create a Vault Password. It protects saved credentials and protected data and is separate from your Account Password. Enter it again after a restart or restore.
 
-Onboarding then guides your personal workspace through five steps. It cannot be closed without completing it.
+Onboarding has five steps for your personal workspace. You can close onboarding once you finish it.
 
 1. **Language** saves immediately and reloads the app in the selected language.
 2. **Profile** collects your preferred name and profile picture. The name starts as the first word of your account's full name and your account's picture is already selected. Select **Continue** to save them.
@@ -55,24 +62,32 @@ Onboarding then guides your personal workspace through five steps. It cannot be 
 4. **Speech** downloads models for installed local speech plugins. Each installed plugin starts checked and its checkbox reveals its download card. A missing plugin is named with where to install it: the administrator installs it in **Settings > Plugins**. Configure hosted OpenAI speech later in **Settings > Speech**.
 5. **Identity** starts with **Olivia**, **Friendly** and the main agent's picture selected. Select **Finish** to save the main agent name, picture and persona.
 
-Your preferred name and profile picture, and the main agent's name and picture, are required. You can change them later in **Your Profile** and **Main Agent** settings. **Skip step** leaves an optional step unsaved. **Skip all** takes you to Profile if its required choices are unsaved, then to Identity. Earlier saved choices are preserved. If you reload the page or Oscova restarts, setup resumes after the last step you finished.
+Your preferred name and profile picture, and the main agent's name and picture, are required. You can change them later in **Your Profile** and **Main Agent** settings.
+
+**Skip step** leaves an optional step unsaved. **Skip all** takes you to Profile if its required choices are unsaved, then to Identity. Earlier saved choices are preserved.
+
+If you reload the page or Oscova restarts, setup resumes after the last step you finished.
 
 ### Model step
 
-The model step lists the available providers: Ollama, LM Studio, Local GGUF, Foundry Local, OpenAI, DeepSeek, Anthropic, Google Gemini, Groq, NVIDIA NIM and OpenRouter, followed by providers added by installed plugins. Choices appear only when their provider runtime is available. Ollama starts selected. Custom OpenAI-compatible connections are set up later in Model Providers settings.
+Ollama starts selected. The model step lists the available providers: Ollama, LM Studio, Local GGUF, Foundry Local, OpenAI, DeepSeek, Anthropic, Google Gemini, Groq, NVIDIA NIM and OpenRouter, followed by providers added by installed plugins. Choices appear only when their provider runtime is available.
 
-- Ollama and LM Studio require a valid HTTP or HTTPS base URL.
-- Hosted providers accept a pasted API key. The operator can also use an environment-variable name whose value is available to the Host process. Restart the Host if it cannot see a variable added outside the process. Regular users must store a personal value when they have permission to configure providers.
-- Select **Fetch models**, then choose a returned model. The recommended or saved model stays selected when the provider returns it. Discovery keeps a pasted key or resolved environment value in memory. **Continue** saves either the key or only the environment-variable name. Changing the provider, credential source, active credential input or URL clears the fetched choice.
-- Local GGUF uses the default model configured for the app and can start its download. You can continue while the download runs.
-- Foundry Local shows its model catalog, license details and installation state. Download the selected model before continuing.
+For a custom OpenAI-compatible connection, use Model Providers settings after onboarding.
+
+| Provider or action | What to enter or select |
+| --- | --- |
+| Ollama or LM Studio | Enter a valid HTTP or HTTPS base URL. |
+| Hosted credentials | Hosted providers accept a pasted API key. The operator can also use an environment-variable name whose value is available to the Host process. Restart the Host if it cannot see a variable added outside the process. Regular users must store a personal value when they have permission to configure providers. |
+| Model discovery | Select **Fetch models**, then choose a returned model. The recommended or saved model stays selected when the provider returns it. Discovery keeps a pasted key or resolved environment value in memory. **Continue** saves either the key or only the environment-variable name. Changing the provider, credential source, active credential input or URL clears the fetched choice. |
+| Local GGUF | Uses the app's default model and can start its download. You can continue while the download runs. |
+| Foundry Local | Check the model catalog, license details and installation state. Download the selected model before continuing. |
 
 **Skip step** continues without a model provider. Chat stays paused until you set a default provider in Settings.
 
 > **Tip:**
 > You can skip voice during onboarding. The microphone, speaker and hands-free buttons stay disabled until speech is ready later.
 
-Scheduled tasks wait until onboarding completion is saved through **Finish**. Due work can start on the next scheduler check, within about 30 seconds while Oscova is running. Skipping an optional step does not release scheduled work.
+Scheduled tasks wait for **Finish** to save onboarding completion. While Oscova runs, due work can start on the next scheduler check (within about 30 seconds). Skipping an optional step keeps scheduled work on hold.
 
 ## What to check next
 

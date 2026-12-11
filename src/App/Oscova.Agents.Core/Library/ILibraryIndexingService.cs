@@ -7,6 +7,9 @@ namespace Oscova.Agents.Core.Library;
 /// <summary>Owns one user's rebuildable Library search index.</summary>
 public interface ILibraryIndexingService : IAsyncDisposable
 {
+    /// <summary>Whether this Library is currently reconciling its index.</summary>
+    bool IsIndexing { get; }
+
     /// <summary>Queues Library reconciliation and optionally marks the changed Library-relative path as queued.</summary>
     ValueTask QueueReconciliationAsync(
         CancellationToken cancellationToken = default,

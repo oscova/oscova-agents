@@ -1,30 +1,20 @@
 # Application Logs
 
-Records fit the dialog width and become labelled groups on narrow screens. Expand a record to read its full details.
-
-The logs dialog helps you browse log files, filter entries, inspect details, export results, and clear a selected log.
-
-> **In plain terms:** logs are records of app activity, warnings, and errors.
+Browse app activity, warnings and errors in a selected log file. Records fit the dialog width and form labelled groups on narrow screens.
 
 ## Find and inspect entries
 
-- Admins can choose **Mine** or **System** scope. The dialog never shows other users' logs, so ask a user to export their own logs for support.
-- Choose a severity and log file.
-- Type in **Search logs...** and press **Enter**.
-- Click **Refresh** to reload available files and entries.
-- **Original JSON Lines** downloads the complete selected file.
-- **Filtered text** and **Filtered CSV** export all matching entries from the newest 50,000 valid lines.
-- Expand rows with metadata or exception details.
-- Use page buttons when more than 100 entries match.
-
-> **Note:** the dialog has no copy action. Logs can contain sensitive values, so review exports before sharing them.
+- Admins can choose **Mine** or **System**. For support, ask other users to export their own logs. You cannot see them here.
+- Choose the severity and log file. Enter text in **Search logs...** and press **Enter**. **Refresh** reloads files and entries.
+- Expand records for full metadata or exception details. Use page buttons when more than 100 entries match.
+- Export the complete file with **Original JSON Lines**. **Filtered text** and **Filtered CSV** include all matches from the newest 50,000 valid lines.
+- The dialog has no copy action. Review exports for sensitive values before sharing.
 
 ## Clear safely
 
-- Click **Clear**, then confirm, to erase the selected log file.
-- Use **Export → Original JSON Lines** before clearing a file that must be preserved.
+To keep a copy, select **Export** and **Original JSON Lines** first.
 
-> **Note:** clearing cannot be undone.
+> Selecting **Clear** and confirming permanently erases the selected log file.
 
 ## Related
 

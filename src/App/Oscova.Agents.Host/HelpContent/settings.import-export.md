@@ -1,17 +1,14 @@
 # Backup
 
-Create a protected backup, or open the separate reset dialog when you need a clean environment.
+Export a protected backup or reset the environment to start clean.
 
-- **Export** opens the encrypted backup dialog.
-- **Reset Environment** opens the operator-only reset confirmation.
-- Restore is available from **Operator Setup** before any user exists.
-- Keep an exported backup and its passphrase safely.
+- Select **Export** for the encrypted backup dialog. Store the backup and its passphrase safely. The Export Passphrase, Account Password and Vault Password have separate purposes.
+- **Reset Environment** opens the operator-only confirmation.
+- Restore from **Operator Setup** before any user exists.
 
-> **Note:** Export Passphrase, Account Password, and Vault Password serve different purposes.
-
-> **Note:** CLI updates retain the application data. Create a backup before updating in case the data format changes.
+> CLI updates keep application data. Back up before updating in case the data format changes.
 
 ## Related
 
-- [Export environment](dialog.export-environment.md) - help for this dialog.
-- [Reset environment](dialog.environment-reset.md) - help for this dialog.
+- [Export environment](dialog.export-environment.md)
+- [Reset environment](dialog.environment-reset.md)

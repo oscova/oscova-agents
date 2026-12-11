@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Settings.Section.Outlook.Label"><value>Outlook</value></data>
+  <data name="Settings.Section.Outlook.Description"><value>Répondez aux e-mails d’un expéditeur autorisé via une boîte aux lettres Outlook.</value></data>
+  <data name="Settings.Email.NotConnected"><value>Non connecté.</value></data>
+  <data name="Settings.Email.ConnectedAs"><value>Connecté en tant que {0}.</value></data>
+  <data name="Settings.Email.ConnectButton"><value>Connecter</value></data>
+  <data name="Settings.Email.DisconnectButton"><value>Déconnecter</value></data>
+  <data name="Settings.Email.NotConfigured"><value>Pas encore configuré. Un administrateur ajoute son application OAuth dans Administration &gt; Gérer les fournisseurs.</value></data>
+  <data name="Settings.Email.AuthenticatedAccount"><value>un compte authentifié</value></data>
+  <data name="Settings.Email.DisconnectedToast"><value>{0} déconnecté.</value></data>
+  <data name="Settings.Email.SenderPlaceholder"><value>Saisissez l’adresse e-mail</value></data>
+  <data name="Settings.Email.MailboxHint"><value>La boîte aux lettres que ce canal lit et depuis laquelle il répond, distincte de votre compte personnel.</value></data>
+  <data name="Settings.Email.SenderLabel"><value>Expéditeur autorisé</value></data>
+  <data name="Settings.Email.SenderHint"><value>Seuls les e-mails authentifiés de cette adresse lancent un tour, et les réponses ne vont qu’à elle.</value></data>
+  <data name="Validation.AuthorizedSender"><value>L’expéditeur autorisé doit être une seule adresse e-mail.</value></data>
+  <data name="Settings.Channels.EnableAtStartupLabel" xml:space="preserve"><value>Connecter au démarrage</value></data>
+  <data name="Settings.Channels.EnableAtStartupHint"><value>Lorsqu'il est activé, le canal commence à vérifier la boîte aux lettres au démarrage de l'application</value></data>
+  <data name="Settings.Section.Agent.Label"><value>Agent principal</value></data>
+  <data name="Settings.Channels.AgentHint"><value>Choisissez l’agent qui répond dans ce canal.</value></data>
+  <data name="Settings.Channels.SaveSettingsButton"><value>Enregistrer les paramètres</value></data>
+  <data name="Settings.Channels.StatusTitle"><value>État du canal</value></data>
+  <data name="Settings.Channels.SaveBeforeStartHint" xml:space="preserve"><value>Enregistrez les modifications avant de démarrer le canal.</value></data>
+  <data name="Settings.Channels.StopBotButton"><value>Arrêter le canal</value></data>
+  <data name="Settings.Channels.StartBotButton"><value>Démarrer le canal</value></data>
+  <data name="Settings.Shared.SaveSettingsToast"><value>Paramètres enregistrés avec succès.</value></data>
+  <data name="Common.Connected">
+		<value>Connecté</value>
+
+	</data>
+  <data name="Common.Disconnected">
+		<value>Déconnecté</value>
+
+	</data>
+  <data name="Common.Loading">
+		<value>Chargement...</value>
+
+	</data>
+  <data name="Dialog.LogLevelError"><value>Error</value></data>
+</root>

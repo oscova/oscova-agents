@@ -9,8 +9,8 @@ public sealed class OAuthStateStore
 {
     private readonly ConcurrentDictionary<string, Entry> _store = new(StringComparer.Ordinal);
 
-    /// <summary>Creates consent state valid for ten minutes.</summary>
-    public string Generate(string userId, string providerId, out string codeChallenge)
+    /// <summary>Creates consent state valid for ten minutes for the personal or a named account and its local return path.</summary>
+    public string Generate(string userId, string providerId, string? account, string? returnPath, out string codeChallenge)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(userId);
 
@@ -18,7 +18,7 @@ public sealed class OAuthStateStore
         var verifier = Base64Url(RandomNumberGenerator.GetBytes(32));
         codeChallenge = Base64Url(SHA256.HashData(Encoding.ASCII.GetBytes(verifier)));
 
-        _store[state] = new Entry(new Initiator(userId, providerId, verifier), DateTimeOffset.UtcNow.AddMinutes(10));
+        _store[state] = new Entry(new Initiator(userId, providerId, verifier, account, returnPath), DateTimeOffset.UtcNow.AddMinutes(10));
         PurgeExpired();
         return state;
     }
@@ -26,7 +26,7 @@ public sealed class OAuthStateStore
     /// <summary>Removes state and returns its initiating identity when it has not expired.</summary>
     public bool TryConsume(string state, out Initiator initiated)
     {
-        initiated = new Initiator(string.Empty, string.Empty, string.Empty);
+        initiated = new Initiator(string.Empty, string.Empty, string.Empty, null, null);
         if (string.IsNullOrWhiteSpace(state))
         {
             return false;
@@ -62,8 +62,8 @@ public sealed class OAuthStateStore
         }
     }
 
-    /// <summary>Binds the initiating identity and PKCE verifier to one consent attempt.</summary>
-    public sealed record Initiator(string UserId, string ProviderId, string CodeVerifier);
+    /// <summary>Binds the initiating identity, PKCE verifier, account name and return path to one consent attempt.</summary>
+    public sealed record Initiator(string UserId, string ProviderId, string CodeVerifier, string? Account, string? ReturnPath);
 
     private sealed record Entry(Initiator Initiated, DateTimeOffset ExpiresAt);
 }

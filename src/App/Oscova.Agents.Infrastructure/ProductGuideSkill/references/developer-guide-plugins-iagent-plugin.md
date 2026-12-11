@@ -1,6 +1,6 @@
 # IAgentPlugin
 
-`IAgentPlugin` is the entry point Oscova instantiates after a plugin manifest and assembly pass validation. Its job is deliberately small: register contributions with `AgentPluginBuilder`.
+After validating the plugin manifest and assembly, Oscova instantiates the `IAgentPlugin` entry point. Use it to register contributions with `AgentPluginBuilder`.
 
 > **Note:**
 > An entry point is the public class named by `entryType` in `oscova-plugin.json`.
@@ -29,7 +29,11 @@ Here `MyToolset` accepts a `Func<TimeZoneInfo>` so it can read the current prefe
 void Configure(AgentPluginBuilder builder);
 ```
 
-The entry class must be public and have a public parameterless constructor. For each successful load, the loader creates a new entry instance and a new `AgentPluginBuilder`, calls `Configure` once, and snapshots the declared contributions only if the call succeeds.
+Use a public entry class with a public parameterless constructor. For each successful load, the loader:
+
+1. Creates an entry instance and an `AgentPluginBuilder`.
+2. Calls `Configure` once.
+3. Takes a snapshot of declared contributions only if the call succeeds.
 
 ## Lifecycle
 
@@ -40,47 +44,40 @@ The entry class must be public and have a public parameterless constructor. For 
 5. Provider factories run once during startup with one shared `AgentPluginContext` per plugin. Toolset factories run later with one separate context per plugin and user scope.
 6. Loaded plugins and their assembly load contexts remain active for the host process lifetime.
 
-Enabling, disabling, or replacing a plugin takes effect only after the administrator saves the next-startup selection and restarts the host. There is no hot unload or reload.
+After enabling, disabling, or replacing a plugin, save the next-startup selection as administrator and restart the host. Plugins do not support hot unload or reload.
 
 ## Configure registrations only
 
 Use `Configure` to call the public registration methods on `AgentPluginBuilder`:
 
-- `AddToolset<TToolset>(Func<AgentPluginContext, TToolset>)` registers a non-null factory for a class that implements `IAgentToolset`.
+Register a non-null factory for each toolset or provider class:
 
-- `AddModelProvider<TProvider>(Func<AgentPluginContext, TProvider>)` registers a non-null factory for a class that implements `IModelProvider`.
+| Registration | Required class interface |
+| --- | --- |
+| `AddToolset<TToolset>(Func<AgentPluginContext, TToolset>)` | `IAgentToolset` |
+| `AddModelProvider<TProvider>(Func<AgentPluginContext, TProvider>)` | `IModelProvider` |
+| `AddSpeechRecognitionProvider<TProvider>(Func<AgentPluginContext, TProvider>)` | `ISpeechRecognitionProvider` |
+| `AddSpeechSynthesisProvider<TProvider>(Func<AgentPluginContext, TProvider>)` | `ISpeechSynthesisProvider` |
 
-- `AddSpeechRecognitionProvider<TProvider>(Func<AgentPluginContext, TProvider>)` registers a non-null factory for a class that implements `ISpeechRecognitionProvider`.
-
-- `AddSpeechSynthesisProvider<TProvider>(Func<AgentPluginContext, TProvider>)` registers a non-null factory for a class that implements `ISpeechSynthesisProvider`.
-
-- `AddChannel(IAgentChannel)` registers channel metadata, validation, and an `IChannelConnection` factory.
-
-- `AddCredential` registers a structured credential slot.
-
-- `AddTask` registers task defaults, with optional deterministic or agent preparation handler factories.
-
-- `AddAgentTemplate` supplies starter-agent definitions.
-
-- `AddInstruction` supplies a named default instruction.
-
-- `AddOAuthProvider` declares a connected-account provider and its app credential.
-
-- `AddSettingsPanel` registers an independent settings page or an owned inline component.
-
-- `AddExecutionProvider` and `AddContainerLauncher` register device execution and container-launch capabilities.
-
-- `UseResources<TResource>()` registers the plugin's display-string marker.
+| Other registration | Contribution |
+| --- | --- |
+| `AddChannel(IAgentChannel)` | Channel metadata, validation, and an `IChannelConnection` factory |
+| `AddCredential` | Structured credential slot |
+| `AddTask` | Task defaults with optional deterministic or agent preparation handler factories |
+| `AddAgentTemplate` | Starter-agent definitions |
+| `AddInstruction` | Named default instruction |
+| `AddOAuthProvider` | Connected-account provider and its app credential |
+| `AddSettingsPanel` | Independent settings page or owned inline component |
+| `AddExecutionProvider` and `AddContainerLauncher` | Device execution and container-launch capabilities |
+| `UseResources<TResource>()` | Plugin display-string marker |
 
 Each method returns the same builder so registrations can be chained. Invalid individual declarations produce diagnostics while later declarations still register. See [Plugin Builder](references/developer-guide-plugins-plugin-builder.md) for channel lifecycle and settings ownership.
 
-`Configure` is synchronous and has no cancellation token. Contribution factories are also synchronous. Keep both paths deterministic and inexpensive:
+`Configure` and contribution factories are synchronous. The entry method has no cancellation token. Keep both paths deterministic and inexpensive:
 
-- do not call remote APIs.
-- do not resolve user credentials.
-- do not block on asynchronous work.
-- do not start background work.
-- do not retain the builder as mutable runtime state.
+- Do not call remote APIs or resolve user credentials in either path.
+- Avoid blocking on asynchronous work or starting background work.
+- Never retain the builder as mutable runtime state.
 
 Perform setup that depends on a user when the toolset factory receives `AgentPluginContext`. Provider factories may use `CreateHttpClient`, `LoggerFactory`, and the Host-tracked download operation, but their resolver does not expose user credentials. Perform cancellable asynchronous work inside the later tool or provider operation when its contract supports cancellation. Provider operations receive selected API keys through their existing parameters.
 
@@ -91,11 +88,12 @@ Perform setup that depends on a user when the toolset factory receives `AgentPlu
 
 Plugin discovery and loading are failure-isolated:
 
-- an invalid manifest is reported without loading its assembly.
-- a missing entry type, incompatible entry type, constructor failure, or `Configure` exception records an error diagnostic and skips the plugin.
-- one failed plugin does not prevent other valid enabled plugins from loading.
-- a toolset-factory exception skips that contribution for the affected user while the plugin and its other contributions remain available.
-- a provider-activation failure omits that provider while other providers continue loading.
+| Failure | Result |
+| --- | --- |
+| Invalid manifest | Oscova reports the error without loading the assembly. |
+| Missing or incompatible entry type, constructor failure, or `Configure` exception | The loader records an error diagnostic and skips the plugin. Other valid, enabled plugins still load. |
+| Toolset factory exception | Oscova skips that contribution for the affected user. The plugin and its other contributions remain available. |
+| Provider activation failure | The loader omits the provider and continues loading others. |
 
 Normal user-configuration problems, such as a missing API key, should not make `Configure` fail. Resolve credentials for the user scope and return actionable guidance from the operation that needs them.
 
@@ -105,7 +103,12 @@ Loader diagnostics can include exception messages and can be shown to administra
 
 **The entry type is rejected**
 
-Verify that the manifest uses the fully qualified type name, the type is public, it implements the same compatible `Oscova.Agents.Plugins.IAgentPlugin` contract as the host, and it has a public parameterless constructor.
+Check all four entry-type requirements:
+
+1. The manifest uses the fully qualified type name.
+2. The type is public.
+3. It implements the same compatible `Oscova.Agents.Plugins.IAgentPlugin` contract as the host.
+4. It has a public parameterless constructor.
 
 **Configure fails**
 
@@ -138,7 +141,13 @@ builder.AddAgentTemplate(new AgentTemplateDefinition
 });
 ```
 
-Use `Oscova.Agents.Toolsets` for `CodingToolset`. `Id` is unique within the plugin and accepts lowercase ASCII letters, digits and hyphens. Name, description and instructions must contain text. Setup guidance is optional plain text.
+Use `Oscova.Agents.Toolsets` for `CodingToolset`.
+
+| Template field | Requirement |
+| --- | --- |
+| `Id` | Unique within the plugin. Use lowercase ASCII letters, digits, and hyphens. |
+| Name, description, and instructions | Supply text for each. |
+| Setup guidance | Optional plain text. |
 
 For referenced types, use the typed naming overload and `nameof`. For optional providers or another host's tools, use `ToolNaming.BuildToolsetQualifiedName(origin, owner, toolName)` with that provider's canonical identity. This avoids loading optional assemblies. Those names are integration contracts. Check them against actual registrations when provider versions change.
 
@@ -150,7 +159,7 @@ Saved copies survive plugin updates, disable and removal. Activation changes tak
 
 ## Settings and execution contributions
 
-A plugin may also register compiled settings panels, execution providers and the narrow container process launch role through its existing builder. Keep factories free of Docker probes or builds. See [Compiled Plugin Settings](references/developer-guide-plugins-compiled-settings.md).
+Use the existing builder for compiled settings panels, execution providers, and the container process launch role. Keep Docker probes and builds out of the factories. See [Compiled Plugin Settings](references/developer-guide-plugins-compiled-settings.md).
 
 ## Related articles
 

@@ -1,0 +1,82 @@
+@inject IStringLocalizer<SettingsText> Loc
+@inject SettingsApiClient Settings
+@inherits SettingsComponentBase
+
+@* Discloses pending agent plugin hooks and records the person's approval. Approval never sends a message. *@
+<AppDialogShell Title="@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsReviewTitle, "Review hooks")"
+                Subtitle="@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsReviewSubtitle, "Approved hooks run these commands when their event happens. Approve only code you trust.")"
+                Icon="lucide:webhook"
+                HelpTopic="@HelpTopics.AgentPluginHooks"
+                TitleClass="truncate text-lg font-bold"
+                CloseResult="@DialogResult.Cancel">
+    <ChildContent>
+        <ul class="space-y-2 py-2">
+            @foreach (var hook in _hooks)
+            {
+                var id = $"agent-plugin-hook-{_hooks.IndexOf(hook)}";
+                <li class="rounded-box border border-base-300 p-3" @key="hook.Key">
+                    <div class="flex items-start gap-3">
+                        <input type="checkbox" id="@id" class="checkbox checkbox-sm mt-0.5 shrink-0"
+                               checked="@_selected.Contains(hook.Key)" disabled="@_busy"
+                               @onchange="args => Toggle(hook, args)" />
+                        <div class="min-w-0 flex-1 space-y-1">
+                            <label for="@id" class="flex flex-wrap items-center gap-2 font-medium">
+                                <span class="min-w-0 [overflow-wrap:anywhere]">@hook.PluginName</span>
+                                <span class="badge badge-ghost badge-sm whitespace-nowrap"><bdi dir="ltr">@hook.Event</bdi></span>
+                                <span class="badge badge-soft badge-sm whitespace-nowrap @(hook.Change == "Changed" ? "badge-warning" : "badge-info")">
+                                    @(hook.Change == "Changed" ? Loc.GetOrDefault(SettingsTextKeys.AgentPluginsHookChanged, "Changed") : Loc.GetOrDefault(SettingsTextKeys.AgentPluginsHookNew, "New"))
+                                </span>
+                            </label>
+                            @if (!string.IsNullOrWhiteSpace(hook.StatusMessage))
+                            {
+                                <p class="text-xs opacity-70">@Loc[SettingsTextKeys.AgentPluginsStatusText, hook.StatusMessage]</p>
+                            }
+                            @if (hook.ReceivesPrompt)
+                            {
+                                <p class="text-warning text-xs">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsHookReceivesPrompt, "Receives the message you submit")</p>
+                            }
+                            <details class="text-xs">
+                                <summary class="cursor-pointer opacity-70">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsHookShowDetails, "Show command")</summary>
+                                <AgentPluginHookFacts Hook="@hook" />
+                            </details>
+                        </div>
+                    </div>
+                </li>
+            }
+        </ul>
+    </ChildContent>
+    <FooterContent>
+        <a href="@ApiRoutes.AgentPlugins.ReviewPage" class="btn btn-ghost btn-sm me-auto" @onclick="Cancel">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsManageLink, "Manage plugins")</a>
+        <button type="button" class="btn btn-ghost btn-sm" @onclick="Cancel">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsNotNow, "Not now")</button>
+        <button type="button" class="btn btn-outline btn-sm" disabled="@(_selected.Count == 0 || _busy)" @onclick="() => ApproveAsync(_selected)">
+            @Loc.GetOrDefault(SettingsTextKeys.AgentPluginsAllowSelected, "Allow selected")
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" disabled="@(_busy || _hooks.Count == 0)" @onclick="() => ApproveAsync(_hooks.Select(hook => hook.Key))">
+            @Loc.GetOrDefault(SettingsTextKeys.AgentPluginsAllowAll, "Allow all")
+        </button>
+    </FooterContent>
+</AppDialogShell>
+
+@code {
+    [CascadingParameter]
+    public DialogInstance DialogInstance { get; set; } = default!;
+
+    private List<AgentPluginHookSummary> _hooks = [];
+    private readonly HashSet<string> _selected = [];
+    private bool _busy;
+
+    protected override void OnInitialized() => _hooks = [.. DialogInstance.Get<IReadOnlyList<AgentPluginHookSummary>>("Hooks") ?? []];
+
+    private void Toggle(AgentPluginHookSummary hook, ChangeEventArgs args)
+    {
+        if (args.Value is true) { _selected.Add(hook.Key); } else { _selected.Remove(hook.Key); }
+    }
+
+    private Task ApproveAsync(IEnumerable<string> keys) => RunAsync(value => _busy = value, async () =>
+    {
+        await Settings.ApproveAgentPluginHooksAsync([.. keys]);
+        DialogInstance.Close(DialogResult.Ok);
+    });
+
+    private void Cancel() => DialogInstance.Close(DialogResult.Cancel);
+}

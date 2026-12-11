@@ -48,6 +48,7 @@ public sealed class WorkspaceEditingState(ILogger<WorkspaceEditingState> logger)
     public IDictionary<string, WorkspaceFileDraft> Files { get; } = new Dictionary<string, WorkspaceFileDraft>(StringComparer.Ordinal);
     public IDictionary<WorkspaceFileDraft, Func<Task>> Captures { get; } = new Dictionary<WorkspaceFileDraft, Func<Task>>();
     public EventCallback Changed { get; set; }
+    public Action? HistoryWarning { get; init; }
     public bool IsDirty => Files.Values.Any(file => file.IsDirty);
     public bool IsBusy => Files.Values.Any(file => file.IsBusy);
     public long SaveVersion { get; private set; }
@@ -130,6 +131,9 @@ public sealed class WorkspaceEditingState(ILogger<WorkspaceEditingState> logger)
             file.IsDirty = false;
             file.ConflictRevision = null;
             SaveVersion++;
+            // Save and leave can close this editor immediately. Report the warning on the owning screen.
+            if (result.HistoryIncomplete) { HistoryWarning?.Invoke(); }
+
             return true;
         }
         catch (Exception ex)

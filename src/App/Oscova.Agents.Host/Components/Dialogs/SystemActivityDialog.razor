@@ -1,0 +1,6 @@
+@inject IStringLocalizer<CommonText> Loc
+
+<AppDialogShell Title="@Loc[CommonTextKeys.SystemActivityTitle]" Subtitle="@Loc[CommonTextKeys.SystemActivityScope]"
+                Icon="lucide:activity" HelpTopic="@HelpTopics.SystemActivity" MaxWidthClass="max-w-md">
+    <SystemActivityStatus DetailsOnly="true" />
+</AppDialogShell>

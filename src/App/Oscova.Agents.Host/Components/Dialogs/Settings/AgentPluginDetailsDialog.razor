@@ -1,0 +1,151 @@
+@inject IStringLocalizer<SettingsText> Loc
+@inject IStringLocalizer<CommonText> CommonLoc
+@inject SettingsApiClient Settings
+@inject IDialogService DialogService
+@inherits SettingsComponentBase
+
+@* Shows an agent plugin's source and scope, and turns its skills and hooks on or off one at a time. *@
+<AppDialogShell Title="@_plugin.Name"
+                Subtitle="@_plugin.Id"
+                Icon="lucide:package"
+                HelpTopic="@HelpTopics.AgentPluginDetails"
+                TitleClass="truncate text-lg font-bold"
+                CloseResult="@(_changed ? DialogResult.Ok : DialogResult.Cancel)"
+                ShowBackdropClose="true">
+    <ChildContent>
+        <dl class="grid grid-cols-1 gap-3 py-4 text-sm sm:grid-cols-[10rem_1fr]">
+            <dt class="opacity-70">@Loc.GetOrDefault(SettingsTextKeys.PluginsVersionLabel, "Version")</dt>
+            <dd><bdi dir="ltr">@_plugin.Version</bdi></dd>
+            <dt class="opacity-70">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsPublisher, "Publisher")</dt>
+            <dd>@(_plugin.Publisher ?? "-")</dd>
+            @if (_plugin.Website is { } website)
+            {
+                <dt class="opacity-70">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsWebsite, "Website")</dt>
+                <dd><a class="link" href="@website" target="_blank" rel="noopener noreferrer"><bdi dir="ltr" class="break-all">@website</bdi></a></dd>
+            }
+            <dt class="opacity-70">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsMarketplace, "Marketplace")</dt>
+            <dd><bdi dir="ltr" class="break-all">@(_plugin.CatalogUrl ?? "-")</bdi></dd>
+            <dt class="opacity-70">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsHookSource, "Source")</dt>
+            <dd><bdi dir="ltr" class="break-all">@_plugin.Origin @@ @(_plugin.Revision ?? "-")</bdi></dd>
+            <dt class="opacity-70">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsProfile, "Format")</dt>
+            <dd>@_plugin.Profile</dd>
+            <dt class="opacity-70">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsHookScope, "Scope")</dt>
+            <dd>@_plugin.Scope</dd>
+            <dt class="opacity-70">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsUninstallCommand, "Uninstall command")</dt>
+            <dd><code dir="ltr" class="break-all text-xs">@_plugin.UninstallCommand</code></dd>
+        </dl>
+
+        @if (_plugin.Skills.Count > 0)
+        {
+            <h4 class="pt-2 text-sm font-semibold">@Loc.GetOrDefault(SettingsTextKeys.SkillsLabel, "Skills")</h4>
+            <ul class="divide-base-200 divide-y">
+                @foreach (var skill in _plugin.Skills)
+                {
+                    <li class="flex items-start justify-between gap-3 py-2" @key="skill.Name">
+                        <div class="min-w-0">
+                            <p class="font-medium"><bdi dir="ltr">@_plugin.Name:@skill.Name</bdi></p>
+                            <p class="text-xs opacity-70">@skill.Description</p>
+                        </div>
+                        <input type="checkbox" class="toggle toggle-primary toggle-sm shrink-0" checked="@skill.Enabled" disabled="@_busy"
+                               aria-label="@skill.Name" @onchange="args => SetComponentAsync(skill.Name, args)" />
+                    </li>
+                }
+            </ul>
+        }
+
+        @foreach (var group in _plugin.Hooks.GroupBy(hook => hook.Event))
+        {
+            <h4 class="pt-4 text-sm font-semibold"><bdi dir="ltr">@group.Key</bdi></h4>
+            <ul class="divide-base-200 divide-y">
+                @foreach (var hook in group)
+                {
+                    <li class="py-2" @key="hook.Key">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0 space-y-1">
+                                <span class="badge badge-soft badge-sm whitespace-nowrap @StateBadge(hook.State)">@StateLabel(hook.State)</span>
+                                @if (!string.IsNullOrWhiteSpace(hook.StatusMessage)) { <p class="text-xs opacity-70">@Loc[SettingsTextKeys.AgentPluginsStatusText, hook.StatusMessage]</p> }
+                                @if (hook.UnavailableReason is not null) { <p class="text-error text-xs">@hook.UnavailableReason</p> }
+                            </div>
+                            <input type="checkbox" class="toggle toggle-primary toggle-sm shrink-0" checked="@(hook.State != "Disabled")" disabled="@_busy"
+                                   aria-label="@($"{group.Key} {hook.HandlerId}")" @onchange="args => SetComponentAsync(hook.HandlerId, args)" />
+                        </div>
+                        <details class="text-xs">
+                            <summary class="cursor-pointer opacity-70">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsHookShowDetails, "Show command")</summary>
+                            <AgentPluginHookFacts Hook="@hook" />
+                        </details>
+                    </li>
+                }
+            </ul>
+        }
+
+        @if (_plugin.Unsupported.Count > 0)
+        {
+            <h4 class="pt-4 text-sm font-semibold">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsUnsupported, "Not supported")</h4>
+            <ul class="list-disc ps-5 text-xs opacity-80">
+                @foreach (var item in _plugin.Unsupported)
+                {
+                    <li><bdi dir="ltr">@item.Component</bdi>: @item.Reason</li>
+                }
+            </ul>
+        }
+    </ChildContent>
+    <FooterContent>
+        @if (_plugin.Hooks.Count > 0)
+        {
+            <button type="button" class="btn btn-outline btn-error btn-sm me-auto" disabled="@_busy" @onclick="RevokeAsync">
+                @Loc.GetOrDefault(SettingsTextKeys.AgentPluginsRevoke, "Revoke approval")
+            </button>
+        }
+        <button type="button" class="btn btn-ghost btn-sm" @onclick="() => DialogInstance.Close(_changed ? DialogResult.Ok : DialogResult.Cancel)">
+            @CommonLoc.GetOrDefault(CommonTextKeys.Close, "Close")
+        </button>
+    </FooterContent>
+</AppDialogShell>
+
+@code {
+    [CascadingParameter]
+    public DialogInstance DialogInstance { get; set; } = default!;
+
+    private AgentPluginSummary _plugin = new();
+    private bool _busy;
+    private bool _changed;
+
+    protected override void OnInitialized() => _plugin = DialogInstance.Get<AgentPluginSummary>("Plugin") ?? new();
+
+    private Task SetComponentAsync(string component, ChangeEventArgs args) =>
+        RunAsync(value => _busy = value, async () =>
+        {
+            _plugin = await Settings.SetAgentPluginComponentAsync(_plugin.Id, component, args.Value is true);
+            _changed = true;
+        });
+
+    private async Task RevokeAsync()
+    {
+        var events = string.Join(", ", _plugin.Hooks.Select(hook => hook.Event).Distinct());
+        var confirm = await DialogService.ShowAsync<ConfirmDialog>(Loc.GetOrDefault(SettingsTextKeys.AgentPluginsRevoke, "Revoke approval"),
+            string.Format(Loc.GetOrDefault(SettingsTextKeys.AgentPluginsRevokeConfirm,
+                "Revoke approval for {0} hooks ({1})? Running hook processes stop now, and the hooks wait for review again."), _plugin.Name, events));
+        if (confirm != DialogResult.Ok) { return; }
+
+        await RunAsync(value => _busy = value, async () =>
+        {
+            await Settings.RevokeAgentPluginHooksAsync(_plugin.Id);
+            _plugin = (await Settings.GetAgentPluginsAsync()).First(plugin => plugin.Id == _plugin.Id);
+            _changed = true;
+        });
+    }
+
+    private string StateLabel(string state) => state switch
+    {
+        "Approved" => Loc.GetOrDefault(SettingsTextKeys.AgentPluginsStateApproved, "Approved"),
+        "Disabled" => Loc.GetOrDefault(SettingsTextKeys.AgentPluginsStateDisabled, "Off"),
+        _ => Loc.GetOrDefault(SettingsTextKeys.AgentPluginsStatePending, "Awaiting review")
+    };
+
+    private static string StateBadge(string state) => state switch
+    {
+        "Approved" => "badge-success",
+        "Disabled" => "badge-ghost",
+        _ => "badge-warning"
+    };
+}

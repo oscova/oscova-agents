@@ -317,30 +317,6 @@ public sealed class TasksController(
             : Ok(result);
     }
 
-    private static List<ToolGroup> GetToolGroups(
-        AppService appService,
-        IReadOnlySet<string> availableToolNames)
-    {
-        return [.. appService.AllTools
-            .Where(tool => availableToolNames.Contains(tool.Name))
-            .GroupBy(tool => appService.CrewService.Tools.GetServerName(tool), StringComparer.OrdinalIgnoreCase)
-            .OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase)
-            .Select(group => new ToolGroup
-            {
-                ServerName = group.Key,
-                Tools = [.. group
-                    .OrderBy(tool => appService.CrewService.Tools.GetOriginalName(tool), StringComparer.OrdinalIgnoreCase)
-                    .Select(tool => new ToolDefinition
-                    {
-                        QualifiedName = tool.Name,
-                        OriginalName = appService.CrewService.Tools.GetOriginalName(tool),
-                        Description = tool.Description,
-                        DefaultApprovalMode = appService.CrewService.Tools.GetDefaultApprovalMode(tool.Name),
-                        NetworkScope = appService.CrewService.Tools.GetNetworkScope(tool.Name)
-                    })]
-            })];
-    }
-
     private List<SkillDefinition> GetAvailableSkills(UserServiceScope userScope)
     {
         var discoverer = new SkillDiscoverer();

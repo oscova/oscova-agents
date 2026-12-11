@@ -3,6 +3,7 @@ using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
 using Oscova.Agents.Conversations;
 using Oscova.Agents.Definitions;
+using Oscova.Agents.Core.AgentPlugins;
 using Oscova.Agents.Core.ApiContracts.Audit;
 using Oscova.Agents.Core.ApiContracts.Chat;
 using Oscova.Agents.Core.Conversation;
@@ -12,6 +13,7 @@ using Oscova.Agents.Core.ToolGovernance;
 using Oscova.Agents.Hooks;
 using Oscova.Agents.Infrastructure.Conversations;
 using Oscova.Agents.Infrastructure.Hooks;
+using Oscova.Agents.Infrastructure.Notifications;
 using Oscova.Agents.Infrastructure.Users;
 using Oscova.Agents.Infrastructure.Metrics;
 using Oscova.Agents.Middleware;
@@ -86,7 +88,7 @@ public sealed class TextChannelTurnProcessor(
         }
 
         var (_, thread) = await ResolveConversationAsync(input, create: false, ct).ConfigureAwait(false);
-        if (thread is null)
+        if (thread is not { ArchivedAt: null })
         {
             return false;
         }
@@ -117,15 +119,22 @@ public sealed class TextChannelTurnProcessor(
     internal static bool IsNewConversation(string text)
         => string.Equals(text.Trim(), "/new", StringComparison.OrdinalIgnoreCase);
 
-    // Both live steering and idle turns resolve the notification destination before web selection.
+    // Both live steering and idle turns resolve a channel thread's own chat, then the notification destination, before web selection.
     private async Task<(AgentDefinition Agent, ChatThread? Thread)> ResolveConversationAsync(
         TextChannelTurnInput input, bool create, CancellationToken ct)
     {
         var selected = await ResolveAgentDefinitionAsync(input).ConfigureAwait(false);
         var scope = input.UserScope;
-        var boundId = bindings.GetThreadId(input.OwnerUserId, input.Route.ChannelId);
+        var channelThreadId = input.Origin.Key.ThreadId;
+        var boundId = channelThreadId is null ? bindings.GetThreadId(input.OwnerUserId, input.Route.ChannelId)
+            // An archived chat leaves its channel thread, so the thread's next message opens a new chat.
+            : (await scope.ChatThreadRepository.GetThreadsAsync(input.OwnerUserId, ct).ConfigureAwait(false)).FirstOrDefault(thread =>
+                thread.ArchivedAt is null && string.Equals(thread.ChannelId, input.Route.ChannelId, StringComparison.Ordinal) &&
+                string.Equals(thread.ChannelThreadId, channelThreadId, StringComparison.Ordinal))?.Id;
         var bound = boundId is null ? null
             : await scope.ChatThreadRepository.GetThreadAsync(input.OwnerUserId, boundId, ct).ConfigureAwait(false);
+        if (bound?.ArchivedAt is not null) { return (selected, bound); }
+
         if (bound is not null)
         {
             var agent = scope.AppService.ResolveAgentDefinition(bound.AgentId);
@@ -138,6 +147,17 @@ public sealed class TextChannelTurnProcessor(
             }
 
             bindings.Clear(input.OwnerUserId, input.Route.ChannelId);
+        }
+
+        if (channelThreadId is not null)
+        {
+            // A new channel thread opens its own chat, saved with the channel and thread that resume it. It never becomes
+            // the agent's current chat, so messages without a thread keep their routing.
+            if (!create) { return (selected, null); }
+
+            var created = new ChatThread { AgentId = selected.Id, ChannelId = input.Route.ChannelId, ChannelThreadId = channelThreadId };
+            await scope.ChatThreadRepository.CreateThreadAsync(input.OwnerUserId, created, setCurrent: false, ct: ct).ConfigureAwait(false);
+            return (selected, created);
         }
 
         var thread = create
@@ -169,6 +189,11 @@ public sealed class TextChannelTurnProcessor(
         var runId = Guid.NewGuid().ToString("N");
         // A message that could not steer waits for the live run on this thread to finish.
         using var runLease = await threadRunGuard.AcquireAsync(ownerUserId, thread.Id, runId, ct).ConfigureAwait(false);
+        if (await chatThreadRepository.IsArchivedAsync(ownerUserId, thread.Id, ct).ConfigureAwait(false))
+        {
+            return "Restore this archived chat to reply here, or send /new to start a new conversation.";
+        }
+
         using var runCancellation = CancellationTokenSource.CreateLinkedTokenSource(ct, runLease.CancellationToken);
         onRunCancellation(runCancellation.Token);
         var replacedWhileWaiting = false;
@@ -195,10 +220,63 @@ public sealed class TextChannelTurnProcessor(
             ownerUserId,
             thread).Concat(projectDirectories).ToArray();
         var preflightRunContext = CreateRunContext(preflightDirectories);
-        var stagedAttachments = await ChannelAttachmentPreflight.StageAfterAuthorizationAsync(
+        await using var preparationScope = runContextAccessor.SetContext(preflightRunContext).ConfigureAwait(false);
+        var selectedProvider = appService.ResolveChatModelProvider(agentDefinition);
+        // Initialization fallback may change which provider can inspect images.
+        var (chatClient, effectiveProvider) = await appService.GetChatClientResolutionAsync(agentDefinition, selectedProvider).ConfigureAwait(false);
+
+        var observerAccessor = new AgentRunObserverAccessor();
+        var agent = await appService.GetOrCreateAgent(
+            ownerUserId,
+            agentDefinition,
+            configureBuilder: builder => builder.UseAgentRunObserver(observerAccessor),
+            extraProviders: effectiveProvider.SupportsImages
+                ? [new VisionToolProvider(
+                    chatClient,
+                    () => runContextAccessor.Current?.AllowedDirectories ?? [])]
+                : null,
+            configureAgentBuilder: (definition, builder) => builder.UseAgentToolHooks(
+                runtimeHookService,
+                runContextAccessor,
+                definition.Id,
+                userScope.ToolGovernanceSettings,
+                quotaUsageStore,
+                userScope.CrewService.Tools.GetNetworkScope,
+                logger)).ConfigureAwait(false);
+
+        var sessionResult = await AgentSessionRecovery.GetOrCreateAsync(
+            agent,
+            thread.SessionElement,
+            logger,
+            thread.Id,
+            runCancellation.Token).ConfigureAwait(false);
+        var session = sessionResult.Session;
+
+        var start = new SessionHookContext
+        {
+            UserId = ownerUserId,
+            AgentId = agentDefinition.Id,
+            ChatThreadId = thread.Id,
+            ExecutionKind = channel.HookKind,
+            ChannelId = channel.ChannelId
+        };
+        if (sessionResult.IsNew)
+        {
+            await runtimeHookService.DispatchSessionStartAsync(start, runCancellation.Token).ConfigureAwait(false);
+        }
+
+        await PluginContextState.StartSessionAsync(runtimeHookService, start, session, resume: false, runCancellation.Token).ConfigureAwait(false);
+        if (sessionResult.IsNew)
+        {
+            // A denied first prompt still belongs to an initialized conversation. Save only its session.
+            var initialized = await agent.SerializeSessionAsync(session, cancellationToken: runCancellation.Token).ConfigureAwait(false);
+            thread.SessionElement = initialized;
+            await chatThreadRepository.SaveSessionElementAsync(ownerUserId, thread.Id, initialized, agentDefinition.Id, runCancellation.Token).ConfigureAwait(false);
+        }
+
+        var (stagedAttachments, promptContext) = await ChannelAttachmentPreflight.StageAfterAuthorizationAsync(
             runtimeHookService,
-            runContextAccessor,
-            preflightRunContext,
+            airGapped,
             new PromptHookContext
             {
                 UserId = ownerUserId,
@@ -217,6 +295,7 @@ public sealed class TextChannelTurnProcessor(
             return string.Empty;
         }
 
+        PluginContextState.Append(session, promptContext);
         var runtimeUserText = attachmentManifestBuilder.Compose(
             messageText, stagedAttachments);
         var userMessage = new ChatDisplayMessage
@@ -252,9 +331,6 @@ public sealed class TextChannelTurnProcessor(
 
         try
         {
-            var selectedProvider = appService.ResolveChatModelProvider(agentDefinition);
-            // Initialization fallback may change which provider can inspect images.
-            var (chatClient, effectiveProvider) = await appService.GetChatClientResolutionAsync(agentDefinition, selectedProvider).ConfigureAwait(false);
             if (!await budgets.AdmitAsync(ownerUserId, effectiveProvider.Id, context, runCancellation.Token).ConfigureAwait(false))
             {
                 return await budgets.NoticeAsync(ownerUserId,
@@ -267,47 +343,9 @@ public sealed class TextChannelTurnProcessor(
 
             thread.AgentName = agentDefinition.Name;
             thread.DisplayMessages.Add(userMessage);
-            await chatThreadRepository.SaveThreadAsync(ownerUserId, thread).ConfigureAwait(false);
+            await chatThreadRepository.SaveThreadAsync(ownerUserId, thread, setCurrent: thread.ChannelThreadId is null).ConfigureAwait(false);
             var chatOptions = selectedProvider.ChatOptions.Clone();
-            var observerAccessor = new AgentRunObserverAccessor();
-            var agent = await appService.GetOrCreateAgent(
-                ownerUserId,
-                agentDefinition,
-                configureBuilder: builder => builder.UseAgentRunObserver(observerAccessor),
-                extraProviders: effectiveProvider.SupportsImages
-                    ? [new VisionToolProvider(
-                        chatClient,
-                        () => runContextAccessor.Current?.AllowedDirectories ?? [])]
-                    : null,
-                configureAgentBuilder: (definition, builder) => builder.UseAgentToolHooks(
-                    runtimeHookService,
-                    runContextAccessor,
-                    definition.Id,
-                    userScope.ToolGovernanceSettings,
-                    quotaUsageStore,
-                    userScope.CrewService.Tools.GetNetworkScope,
-                    logger)).ConfigureAwait(false);
-
-            var sessionResult = await AgentSessionRecovery.GetOrCreateAsync(
-                agent,
-                thread.SessionElement,
-                logger,
-                thread.Id,
-                runCancellation.Token).ConfigureAwait(false);
-            var session = sessionResult.Session;
             var historyBeforeRun = session.TryGetInMemoryChatHistory(out var history) ? history.ToList() : [];
-            if (sessionResult.IsNew)
-            {
-                await runtimeHookService.DispatchSessionStartAsync(new SessionHookContext
-                {
-                    UserId = ownerUserId,
-                    AgentId = agentDefinition.Id,
-                    ChatThreadId = thread.Id,
-                    ExecutionKind = channel.HookKind,
-                    ChannelId = channel.ChannelId
-                }, runCancellation.Token).ConfigureAwait(false);
-            }
-
             var runOptions = new ChatClientAgentRunOptions { ChatOptions = chatOptions };
             var approvalContext = new ToolApprovalContext
             {
@@ -367,7 +405,7 @@ public sealed class TextChannelTurnProcessor(
                         Segments = [new ChatSegment(ChatSegmentType.Text, ChatSegmentState.Completed,
                             DateTimeOffset.UtcNow, DateTimeOffset.UtcNow, cancelledText, null)]
                     });
-                    await chatThreadRepository.SaveThreadAsync(ownerUserId, thread).ConfigureAwait(false);
+                    await chatThreadRepository.SaveThreadAsync(ownerUserId, thread, setCurrent: thread.ChannelThreadId is null).ConfigureAwait(false);
                 }
 
                 return string.Empty;
@@ -381,7 +419,7 @@ public sealed class TextChannelTurnProcessor(
                     InterruptedHistory.Restore(session, [.. historyBeforeRun, new(ChatRole.User, runtimeUserText),
                         .. steering.AppliedTexts.Select(text => new ChatMessage(ChatRole.User, text))]);
                     thread.SessionElement = await agent.SerializeSessionAsync(session, cancellationToken: CancellationToken.None).ConfigureAwait(false);
-                    await chatThreadRepository.SaveThreadAsync(ownerUserId, thread).ConfigureAwait(false);
+                    await chatThreadRepository.SaveThreadAsync(ownerUserId, thread, setCurrent: thread.ChannelThreadId is null).ConfigureAwait(false);
                 }
                 catch (Exception ex)
                 {
@@ -445,7 +483,15 @@ public sealed class TextChannelTurnProcessor(
             thread.DisplayMessages.Add(botMessage);
 
             var replyText = result.Text;
-            if (string.IsNullOrWhiteSpace(replyText))
+
+            // A file delivered to any channel already answered the user, so an empty final answer sends nothing more.
+            var fileAuditNames = userScope.ChannelNotificationServices.OfType<PluginChannelNotificationService>()
+                .Select(service => TextChannelRoute.FileAuditName(service.Channel))
+                .Append(TextChannelRoute.FileAuditName(channel.ChannelId))
+                .ToHashSet(StringComparer.Ordinal);
+            var fileDelivered = toolInvocationLedger.Snapshot().Any(record => record.Succeeded > 0 && fileAuditNames.Contains(record.ToolName));
+
+            if (string.IsNullOrWhiteSpace(replyText) && !fileDelivered)
             {
                 logger.LogWarning(
                     "No response generated for {Channel} message from {SenderId} for user '{UserId}'.",
@@ -453,7 +499,10 @@ public sealed class TextChannelTurnProcessor(
                 replyText = RunFailureReply;
             }
 
-            await chatThreadRepository.SaveThreadAsync(ownerUserId, thread).ConfigureAwait(false);
+            await chatThreadRepository.SaveThreadAsync(ownerUserId, thread, setCurrent: thread.ChannelThreadId is null).ConfigureAwait(false);
+
+            if (string.IsNullOrWhiteSpace(replyText)) { return string.Empty; }
+
             // The channel reply is the outbound transport for this run; attachment downloads are ingress.
             try
             {
@@ -542,4 +591,7 @@ public sealed record TextChannelRoute(RunExecutionKind RunKind, string HookKind,
     public static TextChannelRoute ForPlugin(string channelId, string title, string? agentId)
         => new(RunExecutionKind.ChannelChat, HookExecutionKinds.ChannelChat, ToolApprovalChannel.Plugin,
             title, channelId, $"{channelId}_reply", agentId, channelId);
+
+    /// <summary>Names a channel's audited file uploads, separate from its text replies.</summary>
+    public static string FileAuditName(string channelId) => $"{channelId}_file";
 }

@@ -1,3 +1,4 @@
+using Oscova.Agents.Skills;
 using Oscova.Agents.Conversations;
 using Markdig;
 using Microsoft.Agents.AI;
@@ -31,6 +32,7 @@ public class AppService(
     McpToolSettings mcpSettings,
     ToolGovernanceSettings toolGovernanceSettings,
     SpeechSettings speechSettings,
+    ImageGenerationSettings imageGenerationSettings,
     PrivacySettings privacySettings,
     OnboardingSettings onboardingSettings,
     SoundSettings soundSettings,
@@ -149,6 +151,7 @@ public class AppService(
             await mcpSettings.LoadAsync().ConfigureAwait(false);
             await toolGovernanceSettings.LoadAsync().ConfigureAwait(false);
             await speechSettings.LoadAsync().ConfigureAwait(false);
+            await imageGenerationSettings.LoadAsync().ConfigureAwait(false);
             await privacySettings.LoadAsync().ConfigureAwait(false);
             await onboardingSettings.LoadAsync().ConfigureAwait(false);
             await soundSettings.LoadAsync().ConfigureAwait(false);
@@ -1196,7 +1199,7 @@ public class AppService(
         var removed = 0;
         for (var index = values.Count - 1; index >= 0; index--)
         {
-            if (string.Equals(values[index], value, StringComparison.OrdinalIgnoreCase))
+            if (SkillDiscoverer.NameComparer.Equals(values[index], value))
             {
                 values.RemoveAt(index);
                 removed++;
@@ -1431,6 +1434,7 @@ public class AppService(
         await mcpSettings.ReloadAsync().ConfigureAwait(false);
         await toolGovernanceSettings.ReloadAsync().ConfigureAwait(false);
         await speechSettings.ReloadAsync().ConfigureAwait(false);
+        await imageGenerationSettings.ReloadAsync().ConfigureAwait(false);
         await privacySettings.ReloadAsync().ConfigureAwait(false);
         await onboardingSettings.ReloadAsync().ConfigureAwait(false);
         await soundSettings.ReloadAsync().ConfigureAwait(false);

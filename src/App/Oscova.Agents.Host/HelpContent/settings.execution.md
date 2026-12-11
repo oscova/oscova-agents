@@ -1,20 +1,14 @@
 # Execution
 
-The operator chooses where shell commands and bundled skill scripts run for every account.
+In **Settings > Agents & AI > Execution**, the operator selects where all accounts run shell commands and bundled skill scripts.
 
-- Open **Settings > Agents & AI > Execution**.
-- **Host** is the default. Commands use the operating-system account running Oscova, or the selected project's device account.
-- **Disabled** prevents commands and bundled scripts from running.
-- Other environments appear when their plugins are installed, enabled, and admitted after restart.
-- Select an **Execution environment** and wait for its automatic check. **Save** is blocked while checking or unavailable. Reselect it after correcting setup to check again.
-- **Microsoft MXC** is installed by default and applies existing workspace and network permissions through native operating-system isolation. Supported native dependencies must be available on the executing device.
-- Start a new run after saving. Active affected work requires interruption confirmation.
-- An unavailable saved environment is retained. Enable its plugin and restart, or select and save another environment.
-- Scripts require a runtime and invocation supported by the selected environment.
-
-> **Note:** Host commands cannot guarantee no network access, so Offline and agent-local-only runs reject them. Full access preserves Disabled and otherwise selects Host for that conversation.
-
-> **Note:** Selecting Docker shows its image panel immediately. MXC shows its own information panel. Host and Disabled show no plugin panel. Docker is optional during installation. Each device checks its own prerequisites.
+- **Host** (default) uses Oscova's operating-system account or the selected project's device account. Offline and agent-local-only runs reject Host commands because they cannot guarantee no network access.
+- **Disabled** blocks commands and bundled scripts. Full access preserves Disabled and otherwise selects Host for that conversation.
+- Installed, enabled environment plugins appear after restart and admission. Each device checks its prerequisites. Scripts need a runtime and invocation the selected environment supports.
+- **Microsoft MXC**, installed by default, applies existing workspace and network permissions through native operating-system isolation. Execution requires supported native dependencies on-device.
+- Select an **Execution environment** and wait for its automatic check. **Save** is unavailable during the check or if the environment is unavailable. Correct setup and reselect to check again.
+- Optional Docker shows its image panel on selection. MXC shows its information panel. Host and Disabled have no plugin panel.
+- Confirm interruption of affected active work before saving. Start a new run afterward. An unavailable saved environment stays selected. Enable its plugin and restart, or select and save another environment.
 
 ## Related
 

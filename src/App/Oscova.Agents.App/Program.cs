@@ -160,8 +160,14 @@ app.Configure(config =>
 
     config.SafetyOff().AddBranch("plugins", typeof(CommandSettings), branch =>
     {
-        branch.SetDescription("Inspect and configure installed plugins.");
-        branch.AddCommand("list", typeof(PluginsListCommand)).WithDescription("List installed plugins and their status.");
+        branch.SetDescription("Install and manage agent plugins (skills and hooks for one agent) and .NET plugins (server-wide, need a restart).");
+        branch.AddCommand("install", typeof(PluginsInstallCommand)).WithDescription("Install an agent plugin from a marketplace or folder, or a .NET plugin with --source nuget.");
+        branch.AddCommand("list", typeof(PluginsListCommand)).WithDescription("List installed plugins with their type and status.");
+        branch.AddCommand("inspect", typeof(PluginsInspectCommand)).WithDescription("Show one plugin's source, scope, skills and hooks.");
+        branch.AddCommand("update", typeof(PluginsUpdateCommand)).WithDescription("Update an agent plugin to its marketplace's newest revision.");
+        branch.AddCommand("enable", typeof(PluginsEnableCommand)).WithDescription("Turn a plugin on.");
+        branch.AddCommand("disable", typeof(PluginsDisableCommand)).WithDescription("Turn a plugin off.");
+        branch.AddCommand("uninstall", typeof(PluginsUninstallCommand)).WithDescription("Remove a plugin.");
     });
 
     config.SafetyOff().AddBranch("skills", typeof(CommandSettings), branch =>

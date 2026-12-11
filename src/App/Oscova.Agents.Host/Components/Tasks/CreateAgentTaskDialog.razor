@@ -16,6 +16,7 @@
 
 <AppDialogShell Title="@(_isEditing ? CommonLoc.GetOrDefault(CommonTextKeys.TaskDialogEditTitle, "Edit Task") : CommonLoc.GetOrDefault(CommonTextKeys.TaskDialogCreateTitle, "Create Task"))"
                 MaxWidthClass="max-w-lg"
+                BodyClass="px-5 py-4 space-y-4"
                 HelpTopic="@HelpTopics.AgentTaskEditor"
                 CanClose="@(!_isSaving)"
                 OnClose="Cancel">
@@ -110,99 +111,101 @@
             </select>
         </fieldset>
 
-        <!-- Schedule Kind -->
-        <fieldset class="fieldset">
-            <legend class="fieldset-legend" id="task-schedule-kind-label">@CommonLoc.GetOrDefault(CommonTextKeys.TaskPageScheduleHeader, "Schedule")</legend>
-            <select id="task-schedule-kind" aria-labelledby="task-schedule-kind-label" class="select select-bordered w-full" @bind="_scheduleKind">
-                <option value="@TaskScheduleKind.Interval">@CommonLoc.GetOrDefault(CommonTextKeys.TaskScheduleInterval, "Interval")</option>
-                <option value="@TaskScheduleKind.OneShot">@CommonLoc.GetOrDefault(CommonTextKeys.TaskScheduleOneShot, "One-shot")</option>
-                <option value="@TaskScheduleKind.Cron">@CommonLoc.GetOrDefault(CommonTextKeys.TaskScheduleCron, "Cron")</option>
-                <option value="@TaskScheduleKind.AfterTask">@CommonLoc.GetOrDefault(CommonTextKeys.TaskScheduleAfterTask, "After another task")</option>
-            </select>
-        </fieldset>
+        <div class="space-y-2">
+            <!-- Schedule Kind -->
+            <fieldset class="fieldset">
+                <legend class="fieldset-legend" id="task-schedule-kind-label">@CommonLoc.GetOrDefault(CommonTextKeys.TaskPageScheduleHeader, "Schedule")</legend>
+                <select id="task-schedule-kind" aria-labelledby="task-schedule-kind-label" class="select select-bordered w-full" @bind="_scheduleKind">
+                    <option value="@TaskScheduleKind.Interval">@CommonLoc.GetOrDefault(CommonTextKeys.TaskScheduleInterval, "Interval")</option>
+                    <option value="@TaskScheduleKind.OneShot">@CommonLoc.GetOrDefault(CommonTextKeys.TaskScheduleOneShot, "One-shot")</option>
+                    <option value="@TaskScheduleKind.Cron">@CommonLoc.GetOrDefault(CommonTextKeys.TaskScheduleCron, "Cron")</option>
+                    <option value="@TaskScheduleKind.AfterTask">@CommonLoc.GetOrDefault(CommonTextKeys.TaskScheduleAfterTask, "After another task")</option>
+                </select>
+            </fieldset>
 
-        <fieldset class="fieldset">
-            <div class="custom-settings-switch-row">
-                <input id="task-notify-on-completion" type="checkbox" class="toggle toggle-primary toggle-sm" @bind="_notifyOnCompletion" />
-                <label for="task-notify-on-completion" class="text-sm">@CommonLoc.GetOrDefault(CommonTextKeys.TaskNotifyOnCompletion, "Notify on completion")</label>
-            </div>
-            <p class="text-sm opacity-70">@CommonLoc.GetOrDefault(CommonTextKeys.TaskNotifyOnCompletionHint, "Send an extra app inbox notice after a successful run. Failures always appear in the app inbox.")</p>
-        </fieldset>
-
-        @if (_scheduleKind == TaskScheduleKind.Interval)
-        {
-            <fieldset class="fieldset">
-                <legend class="fieldset-legend" id="task-interval-label">@CommonLoc.GetOrDefault(CommonTextKeys.TaskIntervalLabel, "Interval (minutes)")</legend>
-                <label class="input w-full">
-                    <span class="iconify lucide--clock text-base-content/60 size-4.5"></span>
-                    <input id="task-interval" aria-labelledby="task-interval-label" type="number" class="grow focus:outline-0" min="1" @bind="_intervalMinutes" />
-                </label>
-            </fieldset>
-        }
-        else if (_scheduleKind == TaskScheduleKind.OneShot)
-        {
-            <fieldset class="fieldset">
-                <legend class="fieldset-legend" id="task-run-at-label">@CommonLoc.GetOrDefault(CommonTextKeys.TaskRunAtLabel, "Run At")</legend>
-                <label class="input w-full">
-                    <span class="iconify lucide--calendar-clock text-base-content/60 size-4.5"></span>
-                    <input id="task-run-at" aria-labelledby="task-run-at-label" type="datetime-local" class="grow focus:outline-0" @bind="_runAt" />
-                </label>
-                <p class="label whitespace-normal break-words">
-                    @CommonLoc.GetOrDefault(CommonTextKeys.TaskRunAtTimeZoneHint, "Uses your current user time zone when this task is saved and scheduled.")
-                </p>
-            </fieldset>
-            <fieldset class="fieldset">
-                <label class="flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" class="checkbox checkbox-sm" @bind="_deleteAfterRun" />
-                    <span class="text-sm">@CommonLoc.GetOrDefault(CommonTextKeys.TaskDeleteAfterRun, "Delete task after run")</span>
-                </label>
-            </fieldset>
-        }
-        else if (_scheduleKind == TaskScheduleKind.Cron)
-        {
-            <fieldset class="fieldset">
-                <legend class="fieldset-legend" id="task-cron-expression-label">@CommonLoc.GetOrDefault(CommonTextKeys.TaskCronExpressionLabel, "Cron Expression")</legend>
-                <label class="input w-full">
-                    <span class="iconify lucide--calendar-cog text-base-content/60 size-4.5"></span>
-                    <input id="task-cron-expression" aria-labelledby="task-cron-expression-label" type="text" dir="ltr" class="grow focus:outline-0" placeholder="30 9 * * 1-5" @bind="_cronExpression" />
-                </label>
-                <p class="label whitespace-normal break-words">
-                    @CommonLoc.GetOrDefault(CommonTextKeys.TaskScheduleExamples, "Examples: 30 9 * * 1-5 for weekdays at 09:30, 0 */6 * * * for every 6 hours.")
-                </p>
-                <p class="label whitespace-normal break-words">
-                    @CommonLoc.GetOrDefault(CommonTextKeys.TaskScheduleTimeZoneHint, "Evaluated using your current user time zone when this task is saved.")
-                </p>
-            </fieldset>
-        }
-        else if (_scheduleKind == TaskScheduleKind.AfterTask)
-        {
-            <fieldset class="fieldset">
-                <legend class="fieldset-legend" id="task-predecessor-label">@CommonLoc.GetOrDefault(CommonTextKeys.TaskPredecessorLabel, "Run after task")</legend>
-                @if (SelectablePredecessors.Any())
-                {
-                    <select id="task-predecessor" aria-labelledby="task-predecessor-label" class="select select-bordered w-full" @bind="_predecessorTaskId">
-                        <option value="">@CommonLoc.GetOrDefault(CommonTextKeys.ValidationSelectOption, "Select a task")</option>
-                        @foreach (var task in SelectablePredecessors)
-                        {
-                            <option value="@task.Id">@task.Name</option>
-                        }
-                    </select>
-                }
-                else
-                {
+            @if (_scheduleKind == TaskScheduleKind.Interval)
+            {
+                <fieldset class="fieldset">
+                    <legend class="fieldset-legend" id="task-interval-label">@CommonLoc.GetOrDefault(CommonTextKeys.TaskIntervalLabel, "Interval (minutes)")</legend>
+                    <label class="input w-full">
+                        <span class="iconify lucide--clock text-base-content/60 size-4.5"></span>
+                        <input id="task-interval" aria-labelledby="task-interval-label" type="number" class="grow focus:outline-0" min="1" @bind="_intervalMinutes" />
+                    </label>
+                </fieldset>
+            }
+            else if (_scheduleKind == TaskScheduleKind.OneShot)
+            {
+                <fieldset class="fieldset">
+                    <legend class="fieldset-legend" id="task-run-at-label">@CommonLoc.GetOrDefault(CommonTextKeys.TaskRunAtLabel, "Run At")</legend>
+                    <label class="input w-full">
+                        <span class="iconify lucide--calendar-clock text-base-content/60 size-4.5"></span>
+                        <input id="task-run-at" aria-labelledby="task-run-at-label" type="datetime-local" class="grow focus:outline-0" @bind="_runAt" />
+                    </label>
                     <p class="label whitespace-normal break-words">
-                        @CommonLoc.GetOrDefault(CommonTextKeys.TaskNoOtherTasks, "No other tasks are available to chain from.")
+                        @SettingsLoc.GetOrDefault(SettingsTextKeys.TimeZoneLabel, "Time Zone") <bdi>@_taskTimeZone.Id</bdi>
                     </p>
-                }
-            </fieldset>
-        }
+                </fieldset>
+                <fieldset class="fieldset">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" class="checkbox checkbox-sm" @bind="_deleteAfterRun" />
+                        <span class="text-sm">@CommonLoc.GetOrDefault(CommonTextKeys.TaskDeleteAfterRun, "Delete task after run")</span>
+                    </label>
+                </fieldset>
+            }
+            else if (_scheduleKind == TaskScheduleKind.Cron)
+            {
+                <fieldset class="fieldset">
+                    <legend class="fieldset-legend" id="task-cron-expression-label">@CommonLoc.GetOrDefault(CommonTextKeys.TaskCronExpressionLabel, "Cron Expression")</legend>
+                    <label class="input w-full">
+                        <span class="iconify lucide--calendar-cog text-base-content/60 size-4.5"></span>
+                        <input id="task-cron-expression" aria-labelledby="task-cron-expression-label" type="text" dir="ltr" class="grow focus:outline-0" placeholder="30 9 * * 1-5" @bind="_cronExpression" />
+                    </label>
+                    <p class="text-xs text-base-content/70">
+                        @CommonLoc.GetOrDefault(CommonTextKeys.TaskScheduleExamples, "Weekdays 09:30: 30 9 * * 1-5 · Every 6h: 0 */6 * * *")
+                    </p>
+                    <p class="label whitespace-normal break-words">
+                        @SettingsLoc.GetOrDefault(SettingsTextKeys.TimeZoneLabel, "Time Zone") <bdi>@_taskTimeZone.Id</bdi>
+                    </p>
+                </fieldset>
+            }
+            else if (_scheduleKind == TaskScheduleKind.AfterTask)
+            {
+                <fieldset class="fieldset">
+                    <legend class="fieldset-legend" id="task-predecessor-label">@CommonLoc.GetOrDefault(CommonTextKeys.TaskPredecessorLabel, "Run after task")</legend>
+                    @if (SelectablePredecessors.Any())
+                    {
+                        <select id="task-predecessor" aria-labelledby="task-predecessor-label" class="select select-bordered w-full" @bind="_predecessorTaskId">
+                            <option value="">@CommonLoc.GetOrDefault(CommonTextKeys.ValidationSelectOption, "Select a task")</option>
+                            @foreach (var task in SelectablePredecessors)
+                            {
+                                <option value="@task.Id">@task.Name</option>
+                            }
+                        </select>
+                    }
+                    else
+                    {
+                        <p class="label whitespace-normal break-words">
+                            @CommonLoc.GetOrDefault(CommonTextKeys.TaskNoOtherTasks, "No other tasks are available to chain from.")
+                        </p>
+                    }
+                </fieldset>
+            }
+        </div>
 
         <fieldset class="fieldset">
             <div class="flex items-center gap-3">
                 <input id="task-wait-for-provider" type="checkbox" class="toggle toggle-primary toggle-sm" @bind="_waitForOwnerProviderIdle" />
                 <label for="task-wait-for-provider" class="text-sm">@CommonLoc.GetOrDefault(CommonTextKeys.TaskWaitForOwnerProviderIdle, "Wait while I'm using the provider")</label>
             </div>
-            <p class="text-sm opacity-70">@CommonLoc.GetOrDefault(CommonTextKeys.TaskWaitForOwnerProviderIdleHint, "Scheduled starts wait for your active requests on the task's provider. Run now, webhooks and chained tasks start immediately.")</p>
+            <p class="text-sm opacity-70">@CommonLoc.GetOrDefault(CommonTextKeys.TaskWaitForOwnerProviderIdleHint, "Scheduled starts wait for your active requests on the task's provider.")</p>
+        </fieldset>
+
+        <fieldset class="fieldset">
+            <div class="flex items-center gap-3">
+                <input id="task-notify-on-completion" type="checkbox" class="toggle toggle-primary toggle-sm" @bind="_notifyOnCompletion" />
+                <label for="task-notify-on-completion" class="text-sm">@CommonLoc.GetOrDefault(CommonTextKeys.TaskNotifyOnCompletion, "Notify on completion")</label>
+            </div>
+            <p class="text-sm opacity-70">@CommonLoc.GetOrDefault(CommonTextKeys.TaskNotifyOnCompletionHint, "Send an extra app inbox notice after a successful run. Failures always appear in the app inbox.")</p>
         </fieldset>
 
         <!-- External Trigger -->
@@ -752,6 +755,8 @@
         {
             ["Title"] = CommonLoc.GetOrDefault(CommonTextKeys.TaskInstructionLabel, "Instruction"),
             ["FileName"] = "instruction.md",
+            ["Variables"] = InstructionVariables(),
+            ["ToolVariables"] = PromptVariableOption.FromTools(ToolGroups, PromptToolVariables.Common),
             ["InitialContent"] = _instruction,
             ["DefaultContent"] = document?.DefaultContent,
             ["InstructionMode"] = _instructionMode,
@@ -767,6 +772,22 @@
         {
             StateHasChanged();
         }
+    }
+
+    private IReadOnlyList<PromptVariableOption> InstructionVariables()
+    {
+        var variables = new List<PromptVariableOption> { new("{{ current_date }}", SettingsLoc[SettingsTextKeys.PromptVariablesCurrentDate]) };
+
+        if (_externalTriggerEnabled)
+        {
+            var names = _externalTriggerParameters.Select(p => p.Name.Trim()).Where(IsValidExternalParameterName);
+            foreach (var name in names.Distinct(StringComparer.OrdinalIgnoreCase))
+            {
+                variables.Add(new(PromptVariableOption.MemberToken("parameters", name), name));
+            }
+        }
+
+        return variables;
     }
 
     private void AddExternalParameter()

@@ -1,0 +1,9 @@
+@inject IStringLocalizer<PluginText> Loc
+
+<OfficialSpeechFields Context="@Context" Prefix="speech-recognition" Text="@(key => Loc[key].Value)" Credential="true" />
+
+<p class="text-xs mt-2 opacity-60">@Loc[PluginTextKeys.RecognitionLimits]</p>
+
+@code {
+    [Parameter, EditorRequired] public PluginSettingsContext Context { get; set; } = default!;
+}

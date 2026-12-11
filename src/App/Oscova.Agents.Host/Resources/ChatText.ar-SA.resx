@@ -143,7 +143,7 @@
 
 	</data>
 	<data name="Chat.DeleteThreadConfirmMessage">
-		<value>حذف هذه المحادثة؟ لا يمكن التراجع. ستُحذف المرفقات المؤقتة وملفات مخرجات الأدوات أيضًا، حتى إذا حفظت تعديلاتها أولًا. تبقى ملفات مساحة العمل والمشروع العادية.</value>
+		<value>حذف هذه المحادثة؟ لا يمكن التراجع. ستُحذف المرفقات المؤقتة والصور المُنشأة وملفات مخرجات الأدوات أيضًا، حتى إذا حفظت تعديلاتها أولًا. تبقى ملفات مساحة العمل والمشروع العادية.</value>
 
 	</data>
 	<data name="Chat.DeleteThreadConfirmTitle">
@@ -166,8 +166,15 @@
 		<value>تعذر إكمال رد الدردشة.</value>
 
 	</data>
+	<data name="Chat.ProviderRejected">
+		<value>رفض مزود النموذج هذا الطلب. تحقق من نموذج هذا المزود ومستوى الاستدلال في مزودو النماذج. يحتوي السجل على سبب المزود.</value>
+	</data>
 	<data name="Chat.ImageAttachmentKind">
 		<value>صورة</value>
+
+	</data>
+	<data name="Chat.AudioAttachmentKind">
+		<value>صوت</value>
 
 	</data>
 	<data name="Chat.InspectSessionTitle">
@@ -274,16 +281,13 @@
 		<value>إظهار الدردشات</value>
 
 	</data>
-	<data name="Chat.SpeakingPlaceholder">
-		<value>جارٍ التحدث...</value>
 
-	</data>
 	<data name="Chat.StartListeningLabel">
 		<value>بدء الاستماع</value>
 
 	</data>
 	<data name="Chat.StartVoiceModeLabel">
-		<value>بدء وضع الصوت</value>
+		<value>بدء المحادثة الصوتية المباشرة</value>
 
 	</data>
 	<data name="Chat.StopLabel">
@@ -295,7 +299,7 @@
 
 	</data>
 	<data name="Chat.StopVoiceModeLabel">
-		<value>إيقاف وضع الصوت</value>
+		<value>إيقاف المحادثة الصوتية المباشرة</value>
 
 	</data>
 	<data name="Chat.Start.Card.Agenda.Action">
@@ -690,6 +694,9 @@
 		<value>تعذر نسخ الصوت.</value>
 
 	</data>
+	<data name="Chat.MicrophoneStartFailed">
+		<value>تعذّر تشغيل الميكروفون. افتح Oscova عبر HTTPS، أو استخدم localhost على الكمبيوتر الذي يشغّل Oscova، ثم اسمح بالوصول إلى الميكروفون.</value>
+	</data>
 	<data name="Chat.UnsupportedFileType">
 		<value>'{0}' ليس نوع ملف مدعوماً حتى الآن.</value>
 
@@ -702,14 +709,8 @@
 		<value>جارٍ الاستماع...</value>
 
 	</data>
-	<data name="Chat.VoiceModeMissingServices">
-		<value>يتطلب وضع الصوت كلاً من خدمات التعرف على الكلام وتحويل النص إلى كلام.</value>
 
-	</data>
-	<data name="Chat.VoiceModeStartFailed">
-		<value>فشل بدء وضع الصوت.</value>
 
-	</data>
 	<data name="Chat.VoiceModeWaitingPlaceholder">
 		<value>في انتظار الكلام...</value>
 
@@ -857,7 +858,7 @@
 	<data name="Chat.Artifacts.PreviewUnavailable"><value>هذه المعاينة لم تعد متوفرة.</value></data>
 	<data name="Chat.Artifacts.DownloadOnly"><value>المعاينة غير متوفرة لهذا النوع من الملفات.</value></data>
 	<data name="Chat.Artifacts.FileType"><value>ملف</value></data>
-	<data name="Chat.IncognitoChatDisclosure"><value>لا يتم حفظ هذه الدردشة أو إضافتها إلى الذاكرة. يتم حذفها عند تسجيل الخروج، أو بعد حوالي 30 دقيقة من عدم النشاط، أو عند إعادة تشغيل Oscova. تُحذف المرفقات معها. قد تظل النماذج والأدوات الخارجية تتلقى ما ترسله.</value></data>
+	<data name="Chat.IncognitoChatDisclosure"><value>لا يتم حفظ هذه الدردشة. يتم حذفها عند تسجيل الخروج، أو بعد حوالي 30 دقيقة من عدم النشاط، أو عند إعادة تشغيل Oscova. تُحذف المرفقات معها. قد تظل النماذج والأدوات الخارجية تتلقى ما ترسله.</value></data>
 	<data name="Chat.IncognitoChatDisclosureSummary"><value>لا يتم الحفظ · يُمسح بعد نحو 30 دقيقة</value></data>
 	<data name="Chat.IncognitoChatExpiredToast"><value>انتهت صلاحية المحادثة المتخفية وتم حذفها.</value></data>
 	<data name="Chat.IncognitoChatLabel"><value>متخفٍ</value></data>
@@ -962,6 +963,7 @@
 <data name="Chat.Branch.Failed" xml:space="preserve"><value>تعذر إنشاء فرع للمحادثة. حاول مرة أخرى.</value></data>
 <data name="Chat.Branch.ContinuedFrom" xml:space="preserve"><value>متابعة من محادثة</value></data>
 <data name="Chat.Branch.SourceUnavailable" xml:space="preserve"><value>المحادثة الأصلية غير متاحة</value></data>
+<data name="Chat.NoLongerAvailable" xml:space="preserve"><value>لم تعد هذه المحادثة متاحة.</value></data>
 <data name="Chat.Project.Device" xml:space="preserve"><value>الجهاز</value></data><data name="Chat.Project.ServerDevice" xml:space="preserve"><value>هذا الخادم</value></data><data name="Chat.Project.SelectDevice" xml:space="preserve"><value>اختر جهازًا</value></data><data name="Chat.Project.DeviceUnavailable" xml:space="preserve"><value>غير متاح</value></data><data name="Chat.Project.PermissionDisabled" xml:space="preserve"><value>اطلب من المشغّل تفعيل المشاريع لحسابك.</value></data><data name="Chat.Project.NodeRequired" xml:space="preserve"><value>شغّل Oscova node على جهاز الكمبيوتر لإضافة مشروع.</value></data><data name="Chat.Artifacts.NodeUnavailable" xml:space="preserve"><value>الملف غير متاح. شغّل جهاز المشروع وتحقق من صلاحية الوصول ومن وجود الملف، ثم أعد فتح هذه المعاينة.</value></data>
   <data name="Chat.ToolApprovalProjectWarning" xml:space="preserve"><value>يعمل على جهاز المشروع المحدد باستخدام أذونات نظام التشغيل لحساب ذلك الجهاز.</value></data>
   <data name="Chat.Project.NodeOffline" xml:space="preserve"><value>العقدة المحددة غير متصلة. شغّل Oscova node على ذلك الجهاز وحاول مرة أخرى.</value></data>
@@ -1099,6 +1101,7 @@
   </data>
   <data name="VisualizationTitle" xml:space="preserve"><value>تصوّر تفاعلي</value></data>
   <data name="VisualizationGenerating" xml:space="preserve"><value>جارٍ إنشاء التصوّر</value></data>
+  <data name="ImageGenerating" xml:space="preserve"><value>جارٍ إنشاء الصورة</value></data>
   <data name="VisualizationUnavailable" xml:space="preserve"><value>التصوّر غير متاح</value></data>
   <data name="VisualizationLocalOnly" xml:space="preserve"><value>التصوّرات معطّلة في الوضع المحلي فقط.</value></data>
   <data name="Chat.ComposerOptions" xml:space="preserve"><value>خيارات المحادثة</value></data>
@@ -1201,4 +1204,49 @@
   <data name="Chat.AgentConversation.Status.AwaitingApproval" xml:space="preserve"><value>بانتظار الموافقة</value></data>
   <data name="Chat.AgentConversation.Status.Interrupted" xml:space="preserve"><value>متوقف</value></data>
   <data name="Chat.Browser.TextInput" xml:space="preserve"><value>إدخال نص صفحة المتصفح</value></data>
+  <data name="Chat.ArchivedChats" xml:space="preserve">
+    <value>الدردشات المؤرشفة</value>
+  </data>
+  <data name="Chat.ArchiveChat" xml:space="preserve">
+    <value>أرشفة</value>
+  </data>
+  <data name="Chat.SearchArchive" xml:space="preserve">
+    <value>البحث في الدردشات المؤرشفة</value>
+  </data>
+  <data name="Chat.RestoreChat" xml:space="preserve">
+    <value>استعادة</value>
+  </data>
+  <data name="Chat.AllProjects" xml:space="preserve">
+    <value>كل المشاريع</value>
+  </data>
+  <data name="Chat.EmptyArchive" xml:space="preserve">
+    <value>لا توجد دردشات مؤرشفة بعد.</value>
+  </data>
+  <data name="Chat.ArchiveQueryMinimum" xml:space="preserve">
+    <value>أدخل حرفين على الأقل للبحث.</value>
+  </data>
+  <data name="Chat.ChatArchived" xml:space="preserve">
+    <value>تمت أرشفة الدردشة</value>
+  </data>
+  <data name="Chat.ChatRestored" xml:space="preserve">
+    <value>تمت استعادة الدردشة</value>
+  </data>
+  <data name="Chat.UndoArchive" xml:space="preserve">
+    <value>تراجع</value>
+  </data>
+  <data name="Chat.OpenRestoredChat" xml:space="preserve">
+    <value>فتح الدردشة</value>
+  </data>
+  <data name="Chat.AutoArchiveOff" xml:space="preserve"><value>الأرشفة التلقائية متوقفة.</value></data>
+  <data name="Chat.AutoArchivePolicy" xml:space="preserve"><value>مدة الأرشفة التلقائية (بالأيام): {0}</value></data>
+  <data name="Chat.AutoArchiveSettings" xml:space="preserve"><value>تغيير في الإعدادات العامة</value></data>
+  <data name="Chat.AutoArchived" xml:space="preserve"><value>مؤرشفة تلقائيًا</value></data>
+	<data name="Chat.ReviewHooks"><value>مراجعة الخطافات ({0})</value></data>
+  <data name="Chat.LiveVoiceSetup" xml:space="preserve"><value>اختر التعرف على الكلام وتوليد الصوت وإخراج المتصفح من إعدادات النطق.</value></data>
+  <data name="Chat.LiveVoiceStarting" xml:space="preserve"><value>جارٍ تشغيل الميكروفون…</value></data>
+  <data name="Chat.LiveVoiceEnded" xml:space="preserve"><value>انقطع الاتصال الصوتي المباشر. أعد تشغيله للاستماع.</value></data>
+  <data name="Chat.LiveVoiceWaiting" xml:space="preserve"><value>بانتظار «{0}»</value></data>
+  <data name="Chat.LiveVoiceHearing" xml:space="preserve"><value>تم رصد كلام…</value></data>
+  <data name="Chat.LiveVoiceSpeaking" xml:space="preserve"><value>جارٍ التحدث والاستماع إليك</value></data>
+  <data name="Chat.Workspace.HistoryIncomplete" xml:space="preserve"><value>حُفظ الملف، وتعذّر تحديث سجله.</value></data>
 </root>

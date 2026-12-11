@@ -44,6 +44,26 @@ public sealed class AgentTaskRepository(
     private static string RunPurpose(string taskId, string runId, string artifact) =>
         $"task\0{taskId}\0{runId}\0{artifact}";
 
+    /// <summary>Re-encrypts run session files written under the per-run purpose of earlier versions.</summary>
+    internal async Task MigrateSessionPurposeAsync(string userId, CancellationToken ct)
+    {
+        foreach (var entry in catalog.GetTasksForUser(userId))
+        {
+            var runsDirectory = GetRunsDirectory(entry.DirectoryPath);
+            if (!Directory.Exists(runsDirectory)) { continue; }
+
+            await indexCoordinator.RunForTaskAsync(userId, entry.TaskId, async cancellationToken =>
+            {
+                foreach (var path in Directory.EnumerateFiles(runsDirectory, "*" + AgentTaskFileLayout.SessionFileSuffix))
+                {
+                    var runId = Path.GetFileName(path)[..^AgentTaskFileLayout.SessionFileSuffix.Length];
+                    await EncryptedFileContent.ReprotectAsync(userId, path, RunPurpose(entry.TaskId, runId, "session"), contentProtector, cancellationToken)
+                        .ConfigureAwait(false);
+                }
+            }, ct).ConfigureAwait(false);
+        }
+    }
+
     /// <inheritdoc />
     public Task<IReadOnlyList<AgentTaskDefinition>> GetAllEnabledTasksAsync(CancellationToken ct = default)
     {
@@ -238,11 +258,7 @@ public sealed class AgentTaskRepository(
         var indexPath = GetRunsIndexPath(runsDirectory);
         if (!File.Exists(indexPath)) return Task.FromResult<JsonElement?>(null);
 
-        // A skipped occurrence with no session must not erase the last execution's context.
-        var row = ReadRunIndexRows(indexPath, taskId, ownerUserId!)
-            .OrderByDescending(RunStartedAt)
-            .FirstOrDefault(run => ParseEnum(run.Status, AgentTaskStatus.Pending) != AgentTaskStatus.Skipped ||
-                File.Exists(GetRunSessionPath(runsDirectory, run.Id)));
+        var row = FindResumeRow(runsDirectory, ReadRunIndexRows(indexPath, taskId, ownerUserId!));
         return Task.FromResult(row is null ? null : ReadRunSession(runsDirectory, row.Id, taskId, ownerUserId!));
     }
 
@@ -394,12 +410,12 @@ public sealed class AgentTaskRepository(
         {
             throw new InvalidOperationException("Unlock your Vault Password before continuing.");
         }
-        var keepLastRuns = ReadExistingTask(GetTaskFilePath(taskDirectory), ownerUserId)?.KeepLastRuns;
+        var task = ReadExistingTask(GetTaskFilePath(taskDirectory), ownerUserId);
         await indexCoordinator.RunForTaskAsync(ownerUserId, run.TaskId, async cancellationToken =>
         {
             await WriteRunMessagesAsync(runDirectory, run, ownerUserId, cancellationToken).ConfigureAwait(false);
             await WriteRunSessionAsync(runDirectory, run, ownerUserId, cancellationToken).ConfigureAwait(false);
-            await UpsertRunIndexAsync(runDirectory, run, ownerUserId, keepLastRuns, cancellationToken).ConfigureAwait(false);
+            await UpsertRunIndexAsync(runDirectory, run, ownerUserId, task?.KeepLastRuns, task?.SessionMode == TaskSessionMode.Persistent, cancellationToken).ConfigureAwait(false);
         }, ct).ConfigureAwait(false);
     }
 
@@ -706,7 +722,7 @@ public sealed class AgentTaskRepository(
         }
 
         var raw = run.SessionElement.Value.GetRawText();
-        var content = contentProtector.Protect(ownerUserId, RunPurpose(run.TaskId, run.Id, "session"), raw);
+        var content = contentProtector.Protect(ownerUserId, EncryptedFileContent.ProtectionPurpose, raw);
         await FileUtil.WriteAllTextAtomicAsync(sessionPath, content, ct).ConfigureAwait(false);
     }
 
@@ -715,6 +731,7 @@ public sealed class AgentTaskRepository(
         AgentTaskRun run,
         string ownerUserId,
         int? keepLastRuns,
+        bool keepResumeRow,
         CancellationToken ct)
     {
         var indexPath = GetRunsIndexPath(runsDirectory);
@@ -754,9 +771,11 @@ public sealed class AgentTaskRepository(
 
         rows.Add(indexRow);
 
-        // Keep last runs: only finished runs are saved, so the newest N rows are the runs to keep.
+        // Keep last runs: only finished runs are saved, so the newest N rows are the runs to keep,
+        // plus the run a persistent task resumes from.
+        var resumeRow = keepResumeRow ? FindResumeRow(runsDirectory, rows) : null;
         var expiredRows = keepLastRuns is > 0
-            ? rows.OrderByDescending(RunStartedAt).Skip(keepLastRuns.Value).ToList()
+            ? rows.OrderByDescending(RunStartedAt).Skip(keepLastRuns.Value).Where(row => row != resumeRow).ToList()
             : [];
         rows.RemoveAll(expiredRows.Contains);
         await WriteRunIndexAsync(indexPath, run.TaskId, rows, ownerUserId, ct).ConfigureAwait(false);
@@ -776,6 +795,12 @@ public sealed class AgentTaskRepository(
         var content = string.Join(Environment.NewLine, rows.Select(row => contentProtector.Protect(ownerUserId, RunIndexPurpose(taskId), JsonSerializer.Serialize(row, RunSerializerOptions)))) + Environment.NewLine;
         await FileUtil.WriteAllTextAtomicAsync(indexPath, content, ct).ConfigureAwait(false);
     }
+
+    // A skipped or failed run that saved no session must not erase the last execution's context.
+    private static AgentTaskRunIndexFile? FindResumeRow(string runsDirectory, IEnumerable<AgentTaskRunIndexFile> rows) =>
+        rows.OrderByDescending(RunStartedAt).FirstOrDefault(run =>
+            ParseEnum(run.Status, AgentTaskStatus.Pending) is not (AgentTaskStatus.Skipped or AgentTaskStatus.Failed) ||
+            File.Exists(GetRunSessionPath(runsDirectory, run.Id)));
 
     private static void DeleteRunFiles(string runsDirectory, string runId)
     {
@@ -855,7 +880,7 @@ public sealed class AgentTaskRepository(
     {
         var sessionPath = GetRunSessionPath(runsDirectory, runId);
         if (!File.Exists(sessionPath)) { return null; }
-        var opened = contentProtector.Unprotect(ownerUserId, RunPurpose(taskId, runId, "session"), File.ReadAllText(sessionPath))
+        var opened = contentProtector.Unprotect(ownerUserId, EncryptedFileContent.ProtectionPurpose, File.ReadAllText(sessionPath))
             ?? throw new InvalidOperationException("The encrypted task session cannot be read.");
         try
         {

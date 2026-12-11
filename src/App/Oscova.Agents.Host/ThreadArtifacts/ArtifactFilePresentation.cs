@@ -27,33 +27,7 @@ public static class ArtifactFilePresentation
     /// <summary>
     /// Selects the renderer for a file without executing active content.
     /// </summary>
-    public static ArtifactPreviewKind GetPreviewKind(string fileName)
-    {
-        var extension = Path.GetExtension(fileName);
-        if (extension.Equals(".md", StringComparison.OrdinalIgnoreCase) ||
-            extension.Equals(".markdown", StringComparison.OrdinalIgnoreCase))
-        {
-            return ArtifactPreviewKind.Markdown;
-        }
-
-        if (TextExtensions.Contains(extension))
-        {
-            return ArtifactPreviewKind.Text;
-        }
-
-        if (extension.Equals(".png", StringComparison.OrdinalIgnoreCase) ||
-            extension.Equals(".jpg", StringComparison.OrdinalIgnoreCase) ||
-            extension.Equals(".jpeg", StringComparison.OrdinalIgnoreCase) ||
-            extension.Equals(".gif", StringComparison.OrdinalIgnoreCase) ||
-            extension.Equals(".webp", StringComparison.OrdinalIgnoreCase))
-        {
-            return ArtifactPreviewKind.Image;
-        }
-
-        return extension.Equals(".pdf", StringComparison.OrdinalIgnoreCase)
-            ? ArtifactPreviewKind.Pdf
-            : ArtifactPreviewKind.DownloadOnly;
-    }
+    public static ArtifactPreviewKind GetPreviewKind(string fileName) => Resolve(fileName).Kind;
 
     /// <summary>
     /// Returns whether a plain browser tab can show the file safely without an in-app viewer.
@@ -64,17 +38,24 @@ public static class ArtifactFilePresentation
     /// <summary>
     /// Returns the safe inline response content type for a supported preview.
     /// </summary>
-    public static string GetInlineContentType(string fileName)
+    public static string GetInlineContentType(string fileName) => Resolve(fileName).ContentType;
+
+    // Files and Artifacts select their viewer and response type from the same registration.
+    private static (ArtifactPreviewKind Kind, string ContentType) Resolve(string fileName)
     {
+        const string plainText = "text/plain; charset=utf-8";
         var extension = Path.GetExtension(fileName).ToLowerInvariant();
+
         return extension switch
         {
-            ".png" => "image/png",
-            ".jpg" or ".jpeg" => "image/jpeg",
-            ".gif" => "image/gif",
-            ".webp" => "image/webp",
-            ".pdf" => "application/pdf",
-            _ => "text/plain; charset=utf-8"
+            ".jpg" or ".jpeg" => (ArtifactPreviewKind.Image, "image/jpeg"),
+            ".png" => (ArtifactPreviewKind.Image, "image/png"),
+            ".gif" => (ArtifactPreviewKind.Image, "image/gif"),
+            ".webp" => (ArtifactPreviewKind.Image, "image/webp"),
+            ".pdf" => (ArtifactPreviewKind.Pdf, "application/pdf"),
+            ".md" or ".markdown" => (ArtifactPreviewKind.Markdown, plainText),
+            _ when TextExtensions.Contains(extension) => (ArtifactPreviewKind.Text, plainText),
+            _ => (ArtifactPreviewKind.DownloadOnly, plainText)
         };
     }
 }

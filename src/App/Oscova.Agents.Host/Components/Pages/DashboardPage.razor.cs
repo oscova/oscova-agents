@@ -57,6 +57,9 @@ public partial class DashboardPage : ComponentBase, IDisposable
     private string? _selectedProjectId;
     private long _fileRefreshVersion;
     private ProjectDefinition? CurrentProject => _projects.FirstOrDefault(project => project.Id == _currentChatThread.ProjectId);
+    // Keep incognito titles off the welcome screen, even while they are visible in the drawer.
+    private ChatThread? LastChat => _threads.FirstOrDefault(thread =>
+        !thread.IsIncognito && thread.ProjectId == _currentChatThread.ProjectId && thread.Id != _currentChatThread.Id);
     private ChatThread _currentChatThread = CreateUninitializedThread();
     private ChatThreadViewResponse? _currentThreadView;
     private (ChatThread Thread, ChatThreadViewResponse? View) _conversationBeforeLoading;
@@ -74,6 +77,10 @@ public partial class DashboardPage : ComponentBase, IDisposable
     private string? _deletingThreadId;
     private DetailsSidePanel? _workspace;
     private ChatPanel? _chatPanel;
+    private string? _archiveQuery;
+    private bool _showArchiveList;
+    private int _archiveVersion;
+    private readonly HashSet<string> _pendingArchiveChanges = new(StringComparer.Ordinal);
 
     private async Task AddFileToChatAsync(WorkspaceFileReference file)
     {
@@ -93,12 +100,13 @@ public partial class DashboardPage : ComponentBase, IDisposable
         ChatModelProviders.Any(provider => provider.Id == providerId)
             ? providerId
             : null;
+    private bool ShowWorkspace => !_showArchiveList && _currentChatThread.ArchivedAt is null;
     private bool IsActivityOpen => _activityPanelView != ActivityPanelView.Collapsed;
     private bool IsActivityWide => _activityPanelView == ActivityPanelView.Wide;
     private bool CanChangeIncognitoMode =>
         _currentChatThread.DisplayMessages.Count == 0 &&
         !_threads.Any(thread => string.Equals(thread.Id, _currentChatThread.Id, StringComparison.Ordinal));
-    private string DashboardLayoutClass => _activityPanelView switch
+    private string DashboardLayoutClass => _showArchiveList || _currentChatThread.ArchivedAt.HasValue ? "activity-layout-collapsed" : _activityPanelView switch
     {
         ActivityPanelView.Standard => "activity-layout-standard",
         ActivityPanelView.Wide => "activity-layout-wide",
@@ -263,8 +271,7 @@ public partial class DashboardPage : ComponentBase, IDisposable
 
         if (_currentChatThread.BranchOrigin is { } origin)
         {
-            _currentChatThread.SourceThreadAvailable = _threads.Any(thread =>
-                string.Equals(thread.Id, origin.ParentThreadId, StringComparison.OrdinalIgnoreCase));
+            _currentChatThread.SourceThreadAvailable = await UserScope.ChatThreadRepository.ThreadExistsAsync(UserScope.UserId, origin.ParentThreadId, cancellationToken);
         }
 
         _threads.Sort(static (left, right) => right.UpdatedAt.CompareTo(left.UpdatedAt));
@@ -296,7 +303,7 @@ public partial class DashboardPage : ComponentBase, IDisposable
             draft = view?.Thread;
         }
 
-        if (draft is not null)
+        if (draft is { ArchivedAt: null })
         {
             _currentChatThread = draft;
             ApplyCurrentThreadAgentDefaults();
@@ -351,8 +358,10 @@ public partial class DashboardPage : ComponentBase, IDisposable
         await InvokeAsync(StateHasChanged);
     }
 
-    private void StartNewChatDraft()
+    private void StartNewChatDraft(bool preserveArchive = false)
     {
+        if (!preserveArchive) { _showArchiveList = false; }
+
         _conversationSelectionVersion++;
         if (_currentThreadView is not null) { Drafts.LoadedThreadViews[_currentChatThread.Id] = _currentThreadView; }
 
@@ -363,6 +372,8 @@ public partial class DashboardPage : ComponentBase, IDisposable
 
     private async Task LoadConversationAsync(string threadId)
     {
+        if (!_showArchiveList && threadId == _currentChatThread.Id && _chatPanel?.ReturnToParentConversation() == true) { return; }
+
         if (threadId != _currentChatThread.Id && !await ConfirmWorkspaceAsync()) { return; }
 
         await SelectConversationAsync(threadId, default, refreshMissing: true);
@@ -370,8 +381,10 @@ public partial class DashboardPage : ComponentBase, IDisposable
     }
 
     /// <summary>Sidebar selections and chat links share recovery reporting and selection ordering.</summary>
-    private async Task SelectConversationAsync(string threadId, CancellationToken cancellationToken, bool refreshMissing)
+    private async Task SelectConversationAsync(string threadId, CancellationToken cancellationToken, bool refreshMissing, bool preserveArchive = false)
     {
+        if (!preserveArchive) { _showArchiveList = false; }
+
         var selectionVersion = ++_conversationSelectionVersion;
         // Overlapping pending selections recover the last fully loaded chat or local draft.
         if (!_isConversationLoading) { _conversationBeforeLoading = (_currentChatThread, _currentThreadView); }
@@ -406,7 +419,9 @@ public partial class DashboardPage : ComponentBase, IDisposable
             _selectedProjectId = previousThread.ProjectId;
             await InvokeAsync(StateHasChanged);
             Logger.LogWarning(ex, "Saved chat {ThreadId} could not be opened.", threadId);
-            ToastService.Show(ex.Message, ToastType.Error);
+            var message = ex is HttpRequestException { StatusCode: HttpStatusCode.NotFound }
+                ? Loc[ChatTextKeys.ChatNoLongerAvailable].Value : ex.Message;
+            ToastService.Show(message, ToastType.Error);
             return;
         }
         // A slower response must not replace the user's newer selection.
@@ -425,6 +440,7 @@ public partial class DashboardPage : ComponentBase, IDisposable
 
         if (cached is not null)
         {
+            cached.Thread.ArchivedAt = view.Thread.ArchivedAt;
             cached.ModelProviderId = view.ModelProviderId;
             // A cached view stays interactive while its refresh waits, so retain newer pages and projected replies.
             if (cached.Thread.DisplayMessages.Select(message => (message, message.Text, message.Segments))
@@ -540,6 +556,113 @@ public partial class DashboardPage : ComponentBase, IDisposable
         await InvokeAsync(StateHasChanged);
     }
 
+    private async Task ShowArchiveAsync(string query)
+    {
+        if (!await ConfirmWorkspaceAsync()) { return; }
+
+        await CloseThreadsDrawerAsync();
+        _archiveQuery = query;
+        _showArchiveList = true;
+        _archiveVersion++;
+    }
+
+    private Task BackToArchiveAsync()
+    {
+        _archiveQuery ??= string.Empty;
+        _showArchiveList = true;
+        _archiveVersion++;
+        return Task.CompletedTask;
+    }
+
+    private Task CloseArchiveAsync()
+    {
+        _showArchiveList = false;
+        _archiveQuery = null;
+        return Task.CompletedTask;
+    }
+
+    private Task ArchiveConversationAsync(string id) => SetArchiveAsync(id, true);
+    private Task RestoreConversationAsync(string id) => SetArchiveAsync(id, false);
+
+    private async Task SetArchiveAsync(string id, bool archived)
+    {
+        var selectionVersion = _conversationSelectionVersion;
+        var current = id == _currentChatThread.Id;
+        if (archived && current && !await ConfirmWorkspaceAsync()) { return; }
+
+        if (!_pendingArchiveChanges.Add(id)) { return; }
+
+        try
+        {
+            await ChatApiClient.SetArchivedAsync(id, archived, _disposeCts.Token);
+            await LoadThreadsAsync();
+            _archiveVersion++;
+            current = current && _currentChatThread.Id == id && selectionVersion == _conversationSelectionVersion;
+            if (archived && current)
+            {
+                var next = _threads.FirstOrDefault(item => !item.IsIncognito && item.ProjectId == _currentChatThread.ProjectId &&
+                    item.AgentId == _currentChatThread.AgentId);
+                var owner = ResolveActiveAgent();
+                if (next is not null) { await SelectConversationAsync(next.Id, _disposeCts.Token, false, preserveArchive: true); }
+                else if ((_currentChatThread.AgentId is null || owner.Id == _currentChatThread.AgentId) &&
+                    (_selectedProjectId is null || AvailableProjectIds.Contains(_selectedProjectId)))
+                {
+                    _selectedAgentId = owner.Id;
+                    StartNewChatDraft(preserveArchive: true);
+                }
+                else { await BackToArchiveAsync(); }
+            }
+            else if (!archived && current)
+            {
+                await SelectConversationAsync(id, _disposeCts.Token, false, preserveArchive: true);
+            }
+
+            ShowArchiveFeedback(id, archived);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException)
+        {
+            Logger.LogWarning(ex, "Could not change archive status for chat {ThreadId}.", id);
+            ToastService.Show(ex.Message, ToastType.Error);
+        }
+        finally { _pendingArchiveChanges.Remove(id); }
+    }
+
+    private void ShowArchiveFeedback(string id, bool archived)
+    {
+        // Toast actions outlive the dashboard when the user navigates to another page.
+        var api = ChatApiClient;
+        var toast = ToastService;
+        var navigation = NavigationManager;
+        var text = Loc;
+        var key = $"chat-archive:{id}";
+        var duration = TimeSpan.FromSeconds(10);
+
+        Task OpenAsync()
+        {
+            navigation.NavigateTo($"/?threadId={Uri.EscapeDataString(id)}");
+            return Task.CompletedTask;
+        }
+
+        void ShowRestored() => toast.Show(text[ChatTextKeys.ChatRestored], ToastType.Info, duration,
+            text[ChatTextKeys.OpenRestoredChat], OpenAsync, key);
+
+        async Task UndoAsync()
+        {
+            try
+            {
+                await api.SetArchivedAsync(id, false, CancellationToken.None);
+                ShowRestored();
+            }
+            catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException) { toast.Show(ex.Message, ToastType.Error); }
+        }
+
+        if (archived)
+        {
+            toast.Show(text[ChatTextKeys.ChatArchived], ToastType.Info, duration, text[ChatTextKeys.UndoArchive], UndoAsync, key);
+        }
+        else { ShowRestored(); }
+    }
+
     private async Task DeleteConversationAsync(string threadId)
     {
         // Save while the old thread's authorized file routes still exist, before DELETE.
@@ -549,6 +672,7 @@ public partial class DashboardPage : ComponentBase, IDisposable
         try
         {
             await ChatApiClient.DeleteThreadAsync(threadId);
+            _archiveVersion++;
             await LoadThreadsAsync();
 
             if (string.Equals(_currentChatThread.Id, threadId, StringComparison.Ordinal))
@@ -558,8 +682,8 @@ public partial class DashboardPage : ComponentBase, IDisposable
                     _currentChatThread.AgentId!, _selectedProjectId, _disposeCts.Token, messageLimit: 1);
                 if (selectionVersion != _conversationSelectionVersion) { return; }
 
-                if (recent is not null) { await LoadConversationAsync(recent.Id); }
-                else { StartNewChatDraft(); }
+                if (recent is not null) { await SelectConversationAsync(recent.Id, _disposeCts.Token, refreshMissing: true, preserveArchive: true); }
+                else { StartNewChatDraft(preserveArchive: true); }
             }
 
             await InvokeAsync(StateHasChanged);
@@ -682,6 +806,14 @@ public partial class DashboardPage : ComponentBase, IDisposable
         return InvokeAsync(StateHasChanged);
     }
 
+    private Task OpenBrowserAsync(string url)
+    {
+        // Reveal the pending tab while Chromium starts or waits for the website to respond.
+        if (!IsActivityOpen) { _activityPanelView = ActivityPanelView.Standard; }
+
+        return _workspace?.OpenBrowserAsync(url) ?? Task.CompletedTask;
+    }
+
     private async Task OpenArtifactAsync(string artifactId)
     {
         if (_workspace is null) { return; }
@@ -768,11 +900,26 @@ public partial class DashboardPage : ComponentBase, IDisposable
         await InvokeAsync(StateHasChanged);
     }
 
-    private Task OnThreadChangedAsync(ChatThreadChangedEvent _)
+    private Task OnThreadChangedAsync(ChatThreadChangedEvent change)
     {
         return InvokeNotificationAsync(async () =>
         {
+            // The initiating circuit refreshes its own list and selection after the mutation.
+            if (change.ThreadId is { } id && _pendingArchiveChanges.Contains(id)) { return; }
+
             await RefreshThreadsAfterChangeAsync();
+            _archiveVersion++;
+            var selectedId = _currentChatThread.Id;
+            if (_currentThreadView is not null && (change.ThreadId == selectedId || change.ArchivedThreadIds?.Contains(selectedId) == true))
+            {
+                // Another tab can archive a chat while its file editor still holds unsaved browser text.
+                if (_workspace is not null) { await _workspace.CaptureFileDraftsAsync(); }
+
+                if (selectedId != _currentChatThread.Id) { return; }
+
+                await SelectConversationAsync(selectedId, _disposeCts.Token, false, preserveArchive: true);
+            }
+
             StateHasChanged();
         });
     }

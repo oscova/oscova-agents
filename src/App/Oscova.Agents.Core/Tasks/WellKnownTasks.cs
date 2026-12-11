@@ -16,14 +16,9 @@ public static class WellKnownTasks
     public const string DailyMemory = "daily-memory";
 
     /// <summary>
-    /// Seeds a normal scheduled task that reviews recent memory and conservatively promotes stable facts.
+    /// Promotes stable facts from recent daily memory and keeps the agent's private lessons from recent chats, every night.
     /// </summary>
     public const string Dreaming = "dreaming";
-
-    /// <summary>
-    /// Reviews recent agent behavior and maintains private self-improvement notes.
-    /// </summary>
-    public const string Reflection = "reflection";
 
     /// <summary>
     /// Works the open backlog items the user delegated to the main agent.
@@ -41,7 +36,6 @@ public static class WellKnownTasks
         VectorIndexing,
         DailyMemory,
         Dreaming,
-        Reflection,
         NightShift,
         MorningBrief
     ];

@@ -7,6 +7,7 @@
                 MaxWidthClass="max-w-xl"
                 HelpTopic="@HelpTopics.CreateFileSystemItem"
                 CloseResult="@DialogResult.Cancel"
+                CanClose="@(!_busy)"
                 ShowBackdropClose="true">
     <ChildContent>
         <fieldset class="fieldset p-0">
@@ -20,7 +21,11 @@
                        @bind="_name"
                        @bind:event="oninput" />
             </label>
-            @if (!_isDirectory)
+            @if (_error is not null)
+            {
+                <p role="alert" class="text-error">@_error</p>
+            }
+            @if (!_isDirectory && _rename is null)
             {
                 <p class="fieldset-label">
                     @string.Format(
@@ -32,11 +37,11 @@
         </fieldset>
     </ChildContent>
     <FooterContent>
-        <button type="button" class="btn btn-ghost btn-sm" @onclick="Cancel">
+        <button type="button" class="btn btn-ghost btn-sm" disabled="@_busy" @onclick="Cancel">
             @CommonLoc.GetOrDefault(CommonTextKeys.Cancel, "Cancel")
         </button>
-        <button type="button" class="btn btn-primary btn-sm" disabled="@(!IsNameValid)" @onclick="Create">
-            @CommonLoc.GetOrDefault(CommonTextKeys.Create, "Create")
+        <button type="button" class="btn btn-primary btn-sm" disabled="@(!IsNameValid || _busy)" @onclick="SubmitAsync">
+            @(_rename is null ? CommonLoc[CommonTextKeys.Create] : Loc[SettingsTextKeys.FilesRename])
         </button>
     </FooterContent>
 </AppDialogShell>
@@ -48,7 +53,11 @@
     private bool _isDirectory;
     private string _name = string.Empty;
 
-    private string Title => _isDirectory
+    private Func<string, Task>? _rename;
+    private string? _error;
+    private bool _busy;
+
+    private string Title => _rename is not null ? Loc[SettingsTextKeys.FilesRename] : _isDirectory
         ? Loc.GetOrDefault(SettingsTextKeys.FilesNewFolder, "New Folder")
         : Loc.GetOrDefault(SettingsTextKeys.FilesNewFile, "New File");
 
@@ -70,21 +79,29 @@
                 return false;
             }
 
-            return _isDirectory || UserEditableFileTypes.ContainsFileName(name);
+            return _rename is not null || _isDirectory || UserEditableFileTypes.ContainsFileName(name);
         }
     }
 
     protected override void OnInitialized()
     {
+        _name = DialogInstance.Get("Name", string.Empty);
+        _rename = DialogInstance.Get<Func<string, Task>>("Rename");
         _isDirectory = DialogInstance.Get("IsDirectory", false);
     }
 
-    private void Create()
+    private async Task SubmitAsync()
     {
-        if (IsNameValid)
+        if (_busy || !IsNameValid) { return; }
+
+        _busy = true;
+        try
         {
+            if (_rename is not null) { await _rename(_name.Trim()); }
             DialogInstance.Close(DialogResult.Ok, _name.Trim());
         }
+        catch (Exception ex) { _error = ex.Message; }
+        finally { _busy = false; }
     }
 
     private void Cancel()

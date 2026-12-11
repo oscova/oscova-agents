@@ -471,7 +471,7 @@
 	<data name="Common.Task.RunningNow"><value>قيد التشغيل الآن</value></data>
 	<data name="Common.Task.ScheduleAfterTask"><value>بعد مهمة أخرى</value></data>
 	<data name="Common.Task.ScheduleCron"><value>Cron</value></data>
-	<data name="Common.Task.ScheduleExamples"><value>أمثلة: &#x2066;30 9 * * 1-5&#x2069; من الاثنين إلى الجمعة في الساعة 09:30، و &#x2066;0 */6 * * *&#x2069; لكل 6 ساعات.</value></data>
+	<data name="Common.Task.ScheduleExamples"><value>الاثنين–الجمعة 09:30: &#x2066;30 9 * * 1-5&#x2069; · كل 6 ساعات: &#x2066;0 */6 * * *&#x2069;</value></data>
 	<data name="Common.Task.ScheduleInterval"><value>الفاصل الزمني</value></data>
 	<data name="Common.Task.ScheduleOneShot"><value>مرة واحدة</value></data>
 	<data name="Common.Task.ScheduleTimeZoneHint"><value>يتم التقييم باستخدام منطقتك الزمنية الحالية كمستخدم عند حفظ هذه المهمة.</value></data>
@@ -793,7 +793,7 @@
   <data name="ModelBudgetReset" xml:space="preserve"><value>تم بلوغ الميزانية. إعادة التعيين {0:g}.</value></data>
   <data name="ModelBudgetSharedReset" xml:space="preserve"><value>تم بلوغ الميزانية. إعادة التعيين {0:g}. اختر مزودًا آخر أو تواصل مع المشغّل.</value></data>
   <data name="Common.Task.WaitForOwnerProviderIdle" xml:space="preserve"><value>الانتظار أثناء استخدامي للمزوّد</value></data>
-  <data name="Common.Task.WaitForOwnerProviderIdleHint" xml:space="preserve"><value>تنتظر عمليات البدء المجدولة انتهاء طلباتك النشطة لدى مزوّد المهمة. يبدأ التشغيل الآن والويب هوك والمهام المتسلسلة فورًا.</value></data>
+  <data name="Common.Task.WaitForOwnerProviderIdleHint" xml:space="preserve"><value>تنتظر عمليات البدء المجدولة انتهاء طلباتك النشطة لدى مزوّد المهمة.</value></data>
   <data name="Common.Task.InstructionDefaultUnavailable" xml:space="preserve"><value>تعليمات المهمة الافتراضية غير متاحة. فعّل إضافتها وأعد التشغيل.</value></data>
   <data name="Notifications.Channels.SavedNotApplied" xml:space="preserve"><value>تم حفظ الإعدادات، لكن تعذر تطبيقها. لا يزال الاتصال الحالي يعمل. تحقق من الإعدادات وحاول مرة أخرى.</value></data>
   <data name="Common.ReleaseNotes" xml:space="preserve"><value>ملاحظات الإصدار</value></data>
@@ -817,4 +817,20 @@
 	<data name="Common.Task.ApprovalModeHint"><value>لا يوجد مستخدم تفاعلي للمهام الخلفية. يجب اتخاذ قرار الموافقة على الأدوات تلقائيًا.</value></data>
   <data name="Common.Task.ExternalTrigger.EndpointLabel" xml:space="preserve"><value>نقطة نهاية webhook</value></data>
   <data name="Common.Task.ExternalTrigger.ParameterKindLabel" xml:space="preserve"><value>نوع المعلمة</value></data>
+	<data name="Dialog.SessionInspectorPluginContextTitle"><value>سياق الإضافة</value></data>
+  <data name="Common.SystemActivity.Busy" xml:space="preserve"><value>النظام مشغول</value></data>
+  <data name="Common.SystemActivity.Idle" xml:space="preserve"><value>النظام خامل</value></data>
+  <data name="Common.SystemActivity.Checking" xml:space="preserve"><value>جارٍ التحقق من النشاط</value></data>
+  <data name="Common.SystemActivity.Unavailable" xml:space="preserve"><value>النشاط غير متاح</value></data>
+  <data name="Common.SystemActivity.Title" xml:space="preserve"><value>نشاط النظام</value></data>
+  <data name="Common.SystemActivity.Scope" xml:space="preserve"><value>جميع مستخدمي هذا المضيف</value></data>
+  <data name="Common.SystemActivity.View" xml:space="preserve"><value>عرض نشاط النظام</value></data>
+  <data name="Common.SystemActivity.Empty" xml:space="preserve"><value>لا يوجد نشاط مرصود حاليًا</value></data>
+  <data name="Common.SystemActivity.CheckedAt" xml:space="preserve"><value>آخر تحقق في {0}</value></data>
+  <data name="Common.SystemActivity.WebChats" xml:space="preserve"><value>محادثات الويب</value></data>
+  <data name="Common.SystemActivity.QueuedChatMessages" xml:space="preserve"><value>رسائل المحادثة في قائمة الانتظار</value></data>
+  <data name="Common.SystemActivity.ChannelMessages" xml:space="preserve"><value>رسائل القنوات</value></data>
+  <data name="Common.SystemActivity.LibrariesIndexing" xml:space="preserve"><value>المكتبات قيد الفهرسة</value></data>
+  <data name="Common.SystemActivity.ManagedDownloads" xml:space="preserve"><value>التنزيلات المُدارة</value></data>
+  <data name="Common.SystemActivity.BackgroundCommands" xml:space="preserve"><value>أوامر الخلفية</value></data>
 </root>

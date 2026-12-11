@@ -1,34 +1,25 @@
 # Hooks
 
-Hook status appears with its name. Handler type and timeout appear with the target. Narrow screens show labelled groups.
-
-Hooks connect Oscova events to commands, HTTP endpoints, and task webhook callers.
-
-> **In plain terms:** outbound hooks call another system. Task webhooks let another system start an Oscova task.
+Outbound hooks call commands or HTTP endpoints on events. Task webhooks accept external task triggers. Rows group status with name, handler type and timeout with target, including labelled groups on narrow screens.
 
 ## Configure outbound hooks
 
-- Click **Add hook** or edit an existing hook to configure its handler and events.
-- **Task start**, **User prompt submit**, and **Before tool use** can block work.
-- Hook infrastructure failures deny blocking events and allow observe-only events before individual **Failure mode** settings can apply.
-- Click **Save hooks** after visual edits or after **Apply JSON**.
+- Select **Add hook** or edit a hook's handler and events. **Task start**, **User prompt submit** and **Before tool use** can block work.
+- Hook infrastructure failures deny blocking events and allow observe-only events before individual **Failure mode** settings apply.
+- Select **Save hooks** after visual edits or **Apply JSON**. Payloads include identity and status and omit prompts, attachments, tool arguments and task results.
 
-> **Caution:** only an Admin can author command hooks. They run unsandboxed in the Oscova host process with its full environment, which grants script-level access to the machine. Hook payloads can also contain sensitive run data. Trust every command and HTTP destination.
-
-- Hooks receive identity and status fields without prompt text, attachments, tool arguments or task result content.
+> Only Admins author command hooks. They run unsandboxed in Oscova's host process with its full environment and script-level machine access. Payloads can contain sensitive run data. Trust every command and HTTP destination.
 
 ## Manage access and secrets
 
-- Click **Create API key** for external task triggers.
-- Disable or delete a key when an integration should stop.
-- Unlock the task owner's Vault Password when a task webhook returns **409 Conflict** with an unlock message.
-- Save outbound HTTP secrets, then select them from **Secret headers**.
-- Remove a saved hook reference before deleting its secret.
+- Select **Create API key** for external task triggers. Disable or delete a key to stop its integration.
+- For **409 Conflict** with an unlock message, unlock the task owner's Vault Password.
+- Save outbound HTTP secrets before selecting them in **Secret headers**. Remove saved hook references before deleting a secret.
 
 ## Related
 
-- [Agent Tasks](agent-tasks.md) - enable webhook triggers on tasks.
-- [Credentials](settings.credentials.md) - manage user-scoped secrets.
-- [Configure outbound hook](dialog.hook-editor.md) - help for this dialog.
-- [Create task webhook API key](dialog.hook-api-key-editor.md) - help for this dialog.
-- [Save outbound hook secret](dialog.hook-secret-editor.md) - help for this dialog.
+- [Agent Tasks](agent-tasks.md) - enable task webhooks.
+- [Credentials](settings.credentials.md) - user-scoped secrets.
+- [Configure outbound hook](dialog.hook-editor.md)
+- [Create task webhook API key](dialog.hook-api-key-editor.md)
+- [Save outbound hook secret](dialog.hook-secret-editor.md)

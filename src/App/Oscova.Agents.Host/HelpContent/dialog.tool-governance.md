@@ -1,17 +1,13 @@
 # Tool policy
 
-Set this tool's network classification and optional call limit for your account.
+Check **Qualified Name** and **Server** before setting a tool's network classification or call limit for your account.
 
-- Check **Qualified Name** and **Server** to confirm the tool.
-- **Use declared scope** keeps the tool's original network classification.
-- Choose another **Network access** value only to match its actual behavior.
-- **Limit calls** enables a maximum of 1 to 1,000,000 calls.
-- The limit uses a fixed 24-hour window.
-- Click **Save** to apply the policy.
-- **Cancel** preserves it.
+- Keep **Use declared scope** for the original classification. Choose a different **Network access** value only to match what the tool does.
+- **Limit calls** sets a maximum of 1 to 1,000,000 calls in a fixed 24-hour window.
+- Select **Save** to apply the policy or **Cancel** to keep it.
 
-> **Note:** Saving does not select the tool for an agent. Network classification does not sandbox a host process.
+Saving a policy does not select the tool for an agent. Network classification does not sandbox a host process.
 
 ## Related
 
-- [Tools](settings.tools.md) - return to the parent screen's help.
+- [Tools](settings.tools.md)

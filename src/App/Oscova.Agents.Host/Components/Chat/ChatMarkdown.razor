@@ -5,8 +5,8 @@
 @inject IDialogService Dialogs
 @inject IToastService Toasts
 
-@* Replacing the keyed root lets Blazor remove browser-added wrappers as one unit during streaming. *@
-<div @key="_html" @ref="_root" class="markdown-content" dir="auto">@((MarkupString)_html)</div>
+@* Once block controls appear, browser updates preserve the focused elements inside this root. *@
+<div @ref="_root" class="markdown-content" dir="auto">@((MarkupString)_initialHtml)</div>
 
 @code {
     [Parameter, EditorRequired] public string Markdown { get; set; } = string.Empty;
@@ -17,6 +17,8 @@
 
     private ElementReference _root;
     private string _html = string.Empty;
+    private string _initialHtml = string.Empty;
+    private bool _hasBlockControls;
     private string? _enhancedHtml;
     private IJSObjectReference? _module;
     private IJSObjectReference? _binding;
@@ -24,40 +26,48 @@
     private readonly SemaphoreSlim _interopGate = new(1, 1);
     private bool _disposed;
 
-    protected override void OnParametersSet() => _html = RenderHtml();
+    protected override void OnParametersSet()
+    {
+        _html = RenderHtml();
+        if (!_hasBlockControls)
+        {
+            _initialHtml = _html;
+            _hasBlockControls = _html.Contains("<div class=\"custom-chat-block\" data-chat-block=", StringComparison.Ordinal);
+        }
+    }
 
     private string RenderHtml(int? tableIndex = null) =>
-        MarkdownRenderer.ToChatHtml(Markdown, Thread, AgentId, Artifacts, IsRunActive, tableIndex);
+        MarkdownRenderer.ToChatHtml(Markdown, Thread, AgentId, Artifacts, IsRunActive, tableIndex, inlineBlockControls: tableIndex is null);
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        // Streamed renders can arrive while browser cleanup is still awaiting its reply.
+        if (!_hasBlockControls) { return; }
+
+        // Render callbacks can overlap while the previous browser update is in flight.
         await _interopGate.WaitAsync();
         try
         {
             if (_disposed || _enhancedHtml == _html) { return; }
             var html = _html;
-            var root = _root;
-            if (_binding is not null)
+            if (_binding is null)
             {
-                await _binding.InvokeVoidAsync("dispose");
-                await _binding.DisposeAsync();
-                _binding = null;
+                _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "/js/chatMarkdown.js");
+                _self ??= DotNetObjectReference.Create(this);
+                _binding = await _module.InvokeAsync<IJSObjectReference>("enhance", _root, _self, new
+                {
+                    copy = Loc.GetOrDefault(ChatTextKeys.ResponseCopyLabel, "Copy"),
+                    copied = Loc.GetOrDefault(ChatTextKeys.ResponseCopiedLabel, "Copied"),
+                    expand = Loc.GetOrDefault(ChatTextKeys.ExpandTable, "Expand table")
+                });
+                if (_binding is null) { return; }
             }
-            if (!html.Contains("<table", StringComparison.Ordinal) && !html.Contains("<pre", StringComparison.Ordinal))
+
+            if (_enhancedHtml is not null || html != _initialHtml)
             {
-                _enhancedHtml = html;
-                return;
+                await _binding.InvokeVoidAsync("update", html);
             }
-            _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "/js/chatMarkdown.js");
-            _self ??= DotNetObjectReference.Create(this);
-            _binding = await _module.InvokeAsync<IJSObjectReference>("enhance", root, _self, new
-            {
-                copy = Loc.GetOrDefault(ChatTextKeys.ResponseCopyLabel, "Copy"),
-                copied = Loc.GetOrDefault(ChatTextKeys.ResponseCopiedLabel, "Copied"),
-                expand = Loc.GetOrDefault(ChatTextKeys.ExpandTable, "Expand table")
-            });
-            _enhancedHtml = _binding is not null ? html : null;
+
+            _enhancedHtml = html;
         }
         catch (JSDisconnectedException)
         {

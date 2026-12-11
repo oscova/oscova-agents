@@ -1,3 +1,4 @@
+using Oscova.Agents.Skills;
 using Microsoft.Extensions.Logging;
 using Oscova.Agents.Core.Conversation;
 using Oscova.Agents.Definitions;
@@ -36,7 +37,7 @@ internal static class SkillToolsetAssignment
             return SkillAssignmentResult.Failed("Could not resolve the calling agent to assign the skill.");
         }
 
-        if (!agent.AllowedSkillNames.Contains(skillName, StringComparer.OrdinalIgnoreCase))
+        if (!agent.AllowedSkillNames.Contains(skillName, SkillDiscoverer.NameComparer))
         {
             agent.AllowedSkillNames.Add(skillName);
 
@@ -51,7 +52,7 @@ internal static class SkillToolsetAssignment
             }
         }
 
-        // Rebuild on the next run so AgentSkillsProvider sees the updated skill list and files.
+        // Rebuild on the next run so the agent sees the updated skill list and files.
         cacheInvalidator.InvalidateAllAgents();
         return SkillAssignmentResult.Succeeded(agent.Name);
     }

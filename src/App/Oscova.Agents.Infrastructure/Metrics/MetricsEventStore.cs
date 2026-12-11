@@ -13,7 +13,7 @@ namespace Oscova.Agents.Infrastructure.Metrics;
 /// <summary>
 /// File-backed append-only metrics event store.
 /// </summary>
-public sealed class MetricsEventStore(ILogger<MetricsEventStore> logger) : IMetricsEventStore
+public sealed class MetricsEventStore(ILogger<MetricsEventStore> logger, TimeProvider clock) : IMetricsEventStore
 {
     private static readonly TimeSpan RetentionWindow = TimeSpan.FromDays(90);
     private static readonly TimeSpan PruneInterval = TimeSpan.FromDays(1);
@@ -100,7 +100,8 @@ public sealed class MetricsEventStore(ILogger<MetricsEventStore> logger) : IMetr
 
     private async Task PruneIfDueAsync(string path, CancellationToken ct)
     {
-        var now = DateTimeOffset.UtcNow;
+        // Retention follows the app clock so usage dated by that clock is pruned by the same clock.
+        var now = clock.GetUtcNow();
         if (_lastPrunedUtc.TryGetValue(path, out var lastPruned) &&
             now - lastPruned < PruneInterval)
         {

@@ -10,17 +10,18 @@
 
   <ItemGroup>
     <ProjectReference Include="../../src/Plugins/Oscova.Agents.Plugins.AgentTemplates/Oscova.Agents.Plugins.AgentTemplates.csproj" />
-    <PackageReference Include="coverlet.collector" Version="10.1.0">
+    <PackageReference Include="coverlet.collector" Version="10.1.1">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.14" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
-    <PackageReference Include="NuGet.Packaging" Version="7.9.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.0.1" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="NuGet.Packaging" Version="8.0.0" />
     <!-- NuGet.Packaging 7.9.0 still resolves Pkcs 8.0.1, which has known denial-of-service advisories. -->
-    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.14" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
     <PackageReference Include="xunit" Version="2.9.3" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1">
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
@@ -51,7 +52,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Update="Meziantou.Analyzer" Version="3.0.317" />
+    <PackageReference Update="Meziantou.Analyzer" Version="3.0.344" />
     <PackageReference Update="Roslynator.Analyzers" Version="5.0.1" />
     <PackageReference Update="SQLitePCLRaw.lib.e_sqlite3" Version="3.53.3" />
   </ItemGroup>

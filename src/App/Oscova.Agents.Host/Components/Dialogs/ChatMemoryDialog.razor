@@ -198,7 +198,7 @@
 
 	private async Task LoadFilterMetadataAsync()
 	{
-		var threads = await ChatApiClient.GetThreadsAsync();
+		var threads = await ChatApiClient.GetThreadsAsync(includeArchived: true);
 		_threadsById.Clear();
 		_availableAgents.Clear();
 		_availableThreads.Clear();

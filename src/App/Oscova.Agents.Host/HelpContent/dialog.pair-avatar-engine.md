@@ -1,17 +1,13 @@
 # Pair Avatar Engine
 
-Authorize this connection using the code shown by the running Avatar Engine.
+Enter the six-digit **Pairing code** from the running Avatar Engine to authorize this connection.
 
-- Enter the six-digit **Pairing code** shown by the engine.
-- Review the fixed **Access mode** before clicking **Pair**.
-- **Shared** permits other paired clients.
-- **Exclusive** blocks them until the engine restarts.
-- Watch the countdown while entering the code.
-- If it expires, close the dialog and select **Connect** again for a new code.
-- **Cancel** abandons this pairing attempt.
+1. Watch the countdown. If the code expires, close the dialog and select **Connect** again for a new one.
+2. Review the fixed **Access mode**. **Shared** permits other paired clients. **Exclusive** blocks them until the engine restarts.
+3. Select **Pair** to authorize the connection or **Cancel** to abandon the attempt.
 
-> **Note:** Successful pairing is reused after either program restarts unless pairing is reset.
+Pairing survives a restart of either program unless you reset it.
 
 ## Related
 
-- [Avatar Engine](settings.avatar.md) - return to the parent screen's help.
+- [Avatar Engine](settings.avatar.md)

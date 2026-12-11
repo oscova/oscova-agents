@@ -1,16 +1,13 @@
 # Add project
 
-Choose where a project chat works by selecting a computer and an existing folder.
+Choose the computer and existing folder where your project chat works.
 
-- Select a connected, available **Device**.
-- The operator can choose **This server**.
-- Regular users need Projects permission and an available enrolled device.
-- Enter a **Name** of up to 100 characters and the existing folder path.
-- Click **Add Project** to create the project.
-- **Cancel** leaves your project list unchanged.
+1. Select a connected, available **Device**. The operator can choose **This server**. Regular users need Projects permission and an available enrolled device.
+2. Enter a **Name** of up to 100 characters and the folder path on that computer.
+3. Select **Add Project**. The project uses the files in place without copying them.
 
-> **Note:** The folder must exist on the selected computer. Adding a project does not copy its files.
+Select **Cancel** to leave your project list unchanged.
 
 ## Related
 
-- [Dashboard](dashboard.md) - return to the parent screen's help.
+- [Chat](dashboard.md)

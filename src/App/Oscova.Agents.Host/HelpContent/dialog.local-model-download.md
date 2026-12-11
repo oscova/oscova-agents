@@ -1,16 +1,12 @@
 # Download GGUF model
 
-Follow a local model download from the URL selected in the provider editor.
+Follow the progress of a local model download from the URL you selected in the provider editor. The address must use HTTP or HTTPS.
 
-- The download address must use HTTP or HTTPS.
-- Review the progress and any reported error.
-- **Cancel** stops the download attempt.
-- **OK** closes the dialog when it finishes or fails.
-- Return to the provider editor to select the downloaded model and save the provider.
-- Download completion does not prove memory fit or native runtime availability. Review the editor's estimate, save, then use the provider row's **Test** action.
-
-> **Note:** An already-present destination file is reused.
+- An existing file at the destination is reused.
+- Check progress or any error here. **Cancel** stops the attempt. **OK** closes the dialog after completion or failure.
+- Back in the provider editor, select the downloaded model and review its memory estimate.
+- Save the provider, then use **Test** on its row. Downloading alone does not establish memory fit or native runtime availability.
 
 ## Related
 
-- [Model Providers](settings.model-providers.md) - return to the parent screen's help.
+- [Model Providers](settings.model-providers.md)

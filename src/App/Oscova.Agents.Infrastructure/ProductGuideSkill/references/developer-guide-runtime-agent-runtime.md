@@ -1,8 +1,12 @@
 # Agent runtime
 
-The reusable runtime turns an `AgentDefinition` plus host-supplied model, context, workspace, and middleware factories into a Microsoft Agent Framework `ChatClientAgent`. Use this boundary when embedding `Oscova.Agents` in a host. UI settings, persisted user data, and model-provider selection remain host responsibilities.
+To embed `Oscova.Agents` in a host, supply an `AgentDefinition` and factories for models, context, workspaces, and middleware. The runtime builds a Microsoft Agent Framework `ChatClientAgent`. Your host manages UI settings, persisted user data, and model-provider selection.
 
-The supported entry points are IAgentOrchestrator, its default AgentOrchestrator, and AgentBuildRequest.
+| Public entry point | Purpose |
+| --- | --- |
+| IAgentOrchestrator | Orchestrator interface |
+| AgentOrchestrator | Default orchestrator |
+| AgentBuildRequest | Host build request |
 
 > **Note:**
 > The orchestrator builds and caches agents. It does not own the conversation transport or start a run by itself. Call the returned agent through Microsoft Agent Framework `RunAsync` or `RunStreamingAsync`.
@@ -26,7 +30,7 @@ The supported entry points are IAgentOrchestrator, its default AgentOrchestrator
 | `ConfigureHarnessBuilder` | No | Adds standing host middleware to every built agent after the customizers above. Its presence does not bypass cache reuse. |
 | `ChatOptionsResolver` | No | Supplies per-definition default `ChatOptions`. The runtime clones the result before assigning it. |
 
-The required callbacks have non-nullable contracts. A null callback fails when invoked, and a null provider list violates the request contract. Return `[]` explicitly when no providers apply.
+Supply all required callbacks. A null callback fails when invoked. A null provider list violates the contract. Return `[]` for a definition without providers.
 
 ## Follow the build sequence
 
@@ -60,7 +64,7 @@ Detailed tool exceptions therefore stay out of model-visible failure text. Appli
 
 ## Build a minimal agent
 
-This helper builds one definition with its standing instruction and no tools or workspaces. A real host normally resolves a distinct chat client, provider list, and workspace list for every definition.
+This helper builds one definition with its standing instruction and without tools or workspaces. A host normally resolves a distinct chat client, provider list, and workspace list per definition.
 
 ```csharp
 using Microsoft.Agents.AI;
@@ -96,9 +100,18 @@ If the instruction uses Scriban variables, provide them through the `AgentPerson
 
 ## Observe a task run
 
-Use AgentTaskRunObserver to project model activity into an AgentTaskRun. The observer is stateful, so create one instance for each run. Initialize `AgentTaskRun.LiveMessages`, assign the observer to an AgentRunObserverAccessor before execution, and clear the accessor afterward.
+Use AgentTaskRunObserver to record model activity in an AgentTaskRun.
 
-For each request, the observer ignores every history-attributed message before inspecting its contents. It captures the first ordinary current-run user message and retains the first non-empty assembled instruction. An entire tool-result message is appended when it contains at least one unseen non-null `CallId` or any null `CallId`. A message containing only already-seen non-null IDs is skipped. For non-streaming calls, every response message is appended after the response returns.
+1. Create one stateful observer per run and initialize `AgentTaskRun.LiveMessages`.
+2. Assign the observer to an AgentRunObserverAccessor before execution.
+3. Clear the accessor after execution.
+
+| Message | Observer behavior |
+| --- | --- |
+| History-attributed | Ignores the message before inspecting its contents. |
+| Current-run user message | Captures the first ordinary user message and retains the first non-empty assembled instruction. |
+| Tool result | Appends the entire message if it contains an unseen non-null `CallId` or any null `CallId`. Skips messages containing only previously seen non-null IDs. |
+| Non-streaming response | Appends every response message after the response returns. |
 
 `AgentTaskRun.LiveMessagesChanged` runs synchronously on the invoking thread after eligible request messages are appended and after each non-streaming response is observed. Callers own thread marshalling, and subscriber exceptions propagate to the observer caller.
 
@@ -170,10 +183,12 @@ A cache hit returns before invoking the chat-client, provider, reducer, or works
 
 Use the narrowest refresh operation:
 
-- `EvictAgent(agentId)` removes one cached agent.
-- `InvalidateAllAgents()` clears cached agents but preserves the synchronized tool catalogue.
-- `InvalidateAll()` clears both agents and tools.
-- `SyncTools(...)` atomically replaces the tool catalogue but does not clear the agent cache.
+| Refresh operation | Effect |
+| --- | --- |
+| `EvictAgent(agentId)` | Removes one cached agent. |
+| `InvalidateAllAgents()` | Clears cached agents and keeps the synchronized tool catalogue. |
+| `InvalidateAll()` | Clears agents and tools. |
+| `SyncTools(...)` | Atomically replaces the tool catalogue and keeps cached agents. |
 
 Builds through one orchestrator are serialized so exposed-dependency replacement and the parent's provider capture stay together. `AIAgentCollection.GetOrAdd` makes concurrent cache misses converge on one cached instance, but a caller that missed before waiting may still execute build factories after the earlier build finishes. Keep factories repeatable and free of one-time side effects.
 
@@ -187,10 +202,12 @@ The cancellation token passed to `GetOrCreateAgentAsync` flows through exposed-d
 
 The build token is separate from the token used later with `RunAsync` or `RunStreamingAsync`. The run token flows through context providers, the chat client, and tool invocation. Cancelling or evicting an agent does not implicitly perform the other action:
 
-- cancelling a run does not remove its built agent from the cache.
-- evicting or invalidating an agent does not cancel a run already using that instance.
+| Action | Effect on a run or its cache |
+| --- | --- |
+| Cancel a run | Keeps its built agent in the cache. |
+| Evict or invalidate an agent | A run already using that instance continues. |
 
-Factory, reducer, option, builder, and framework construction exceptions propagate to the caller. No newly failed requested instance is cached. An exposed dependency that finished successfully before a later parent failure can remain cached.
+Exceptions from factories, reducers, options, builders, or framework construction propagate to the caller. The runtime skips caching a failed requested instance. An exposed dependency that finished building before the parent failed can remain cached.
 
 ## Own disposable resources explicitly
 
@@ -200,12 +217,14 @@ Prefer host-managed `IChatClient`, service, and provider dependencies whose life
 
 ## Troubleshoot runtime builds
 
-- **A saved change is missing:** evict the affected agent or bypass requested-agent cache reuse.
-- **An agent tool is absent:** confirm the referenced ID is in `AvailableAgentDefinitions`, is marked `IsExposedAsTool`, and the caller was rebuilt.
-- **A customizer did not affect a child:** use `ConfigureAgentBuilder`. `ConfigureBuilder` and `ConfigureOptions` apply only to the requested agent.
-- **A build runs more than once:** concurrent cache misses may execute factories more than once even though callers receive one cached instance.
-- **A tool loop stops early:** check the three-error limit, host-supplied failure handling, governance denial, and the original application-side exception.
-- **A new provider fails agent construction:** check for null entries and duplicate provider `StateKeys`.
+| Symptom | What to check |
+| --- | --- |
+| A saved change is missing | Evict the affected agent or bypass requested-agent cache reuse. |
+| An agent tool is absent | Check the referenced ID in `AvailableAgentDefinitions`, its `IsExposedAsTool` setting, and whether the caller was rebuilt. |
+| A customizer missed a child | Use `ConfigureAgentBuilder`. `ConfigureBuilder` and `ConfigureOptions` apply only to the requested agent. |
+| A build runs more than once | Concurrent cache misses may execute factories more than once even though callers receive one cached instance. |
+| A tool loop stops early | Check the three-error limit, host-supplied failure handling, governance denial, and the original application-side exception. |
+| A provider fails agent construction | Check for null entries and duplicate provider `StateKeys`. |
 
 ## Related articles
 

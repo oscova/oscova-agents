@@ -16,7 +16,7 @@ public static class ChatHistorySearch
     {
         var documents = new List<LexicalSearchDocument>(summaries.Count);
         // Bulk history reads open the owned index once and omit unrelated model archives.
-        var threads = (await repository.GetThreadsWithMessagesAsync(userId, ct).ConfigureAwait(false))
+        var threads = (await repository.GetThreadsWithMessagesAsync(userId, ct, summaries.Select(summary => summary.Id).ToHashSet(StringComparer.OrdinalIgnoreCase)).ConfigureAwait(false))
             .ToDictionary(thread => thread.Id, StringComparer.OrdinalIgnoreCase);
         foreach (var summary in summaries)
         {

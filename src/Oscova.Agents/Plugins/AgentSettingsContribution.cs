@@ -86,10 +86,14 @@ public sealed record PluginSettingsContext(AgentPluginContext Plugin, string Plu
 {
     /// <summary>Resolves admitted current-user controls for a channel declared by this plugin.</summary>
     public Func<string, CancellationToken, Task<IPluginChannelControl>>? ResolveChannelAsync { get; init; }
+    /// <summary>Resolves current-user controls for a named account of a provider declared by this plugin.</summary>
+    public Func<string, string, CancellationToken, Task<IPluginAccountControl>>? ResolveAccountAsync { get; init; }
     /// <summary>Reads the current speech draft and admitted controls supplied by the host page.</summary>
     public Func<PluginSpeechSettingsContext>? GetSpeechSettings { get; init; }
     /// <summary>Reads the unsaved model draft and field errors supplied by the owning editor.</summary>
     public Func<PluginModelProviderSettingsContext>? GetModelProviderSettings { get; init; }
+    /// <summary>Creates guarded progress and cancellation controls for a model download owned by this panel.</summary>
+    public Func<string, Func<bool>, Func<CancellationToken, Task>, PluginSpeechModelDownload>? CreateModelDownload { get; init; }
     /// <summary>Tracks a device operation until disposal and requests its cancellation when authority changes.</summary>
     public Func<Action, IDisposable>? RegisterOperation { get; init; }
 }

@@ -1,13 +1,16 @@
 # Tool policies
 
-Tool governance has two separate decisions:
+Oscova makes two decisions when an agent uses a tool:
 
-1. **Tool exposure** decides whether the model can see a selected tool and whether the tool is wrapped for approval.
-2. **Run approval** decides what happens when the model requests a tool that was wrapped for approval.
+1. Tool exposure determines whether the model can see a selected tool and whether the tool requires an approval wrapper.
+2. Run approval determines how to handle a request for a wrapped tool.
 
 Selected tools remain subject to approval policy, folder permissions and Offline mode. Encryption of stored conversations does not add a separate agent category.
 
-Keeping these decisions separate matters. `ToolApprovalMode.AutoApprove` is an agent policy that exposes one tool without an approval wrapper. `ToolApprovalRunMode.AutoApproveRequired` is a run setting that approves any wrapped tool requested during that run.
+| Setting | Effect |
+| --- | --- |
+| `ToolApprovalMode.AutoApprove` | Agent policy. Exposes one tool without an approval wrapper. |
+| `ToolApprovalRunMode.AutoApproveRequired` | Run setting. Approves any wrapped tool requested during that run. |
 
 
 
@@ -45,7 +48,11 @@ public sealed class StatusToolset(HttpClient client) : IAgentToolset
 
 `ToolPolicyAttribute` and `ToolNetworkScopeAttribute` apply to methods. If an attribute is absent, the reflected defaults are `ToolApprovalMode.Default` and `NetworkScope.None`.
 
-Ordinary and encrypted file write/edit tools declare `AutoApprove` within their existing writable grants. Shell commands, file patches, outbound mutations, and destructive service calls should normally declare `RequireApproval`. A read-only tool is not automatically safe: classify it as `Egress` when its purpose is to contact an external service.
+| Tool behavior | Declaration |
+| --- | --- |
+| Ordinary and encrypted file writes or edits | These tools declare `AutoApprove` within their existing writable grants. |
+| Shell commands, file patches, outbound mutations, or destructive service calls | Normally declare `RequireApproval`. |
+| Read-only access to an external service | Classify the tool as `Egress` when its purpose is to contact that service. Read-only access alone does not make it safe. |
 
 ## Resolve agent policy
 
@@ -67,7 +74,9 @@ var effectiveMode = resolver.GetEffectiveApprovalMode(
     ToolApprovalMode.AutoApprove);
 ```
 
-Qualified names use `__` between normalized segments. For example, an MCP server named `github` with a tool named `list_issues` becomes `github__list_issues`. Use `ToolNaming.BuildQualifiedName`, `ToolNaming.BuildToolsetQualifiedName`, or `ToolNaming.BuildMcpQualifiedName` instead of assembling names yourself.
+Qualified names join normalized segments with `__`. For example, MCP server `github` and tool `list_issues` produce `github__list_issues`.
+
+Build names with `ToolNaming.BuildQualifiedName`, `ToolNaming.BuildToolsetQualifiedName`, or `ToolNaming.BuildMcpQualifiedName`.
 
 Policy lookup is case-insensitive. Resolution follows these rules:
 
@@ -96,7 +105,9 @@ The host applies runtime restrictions, then `AgentToolProvider` and `AgentToolRe
 3. The effective approval mode is resolved from the agent override and declared default.
 4. `Deny` omits the tool, `RequireApproval` wraps it, and other modes expose the raw tool.
 
-An unknown allowed name is skipped rather than exposed. Approval-required tools are omitted when a called agent has no approval channel. Oscova web chat supplies that channel for delegated work and identifies the called agent on the approval request. Other surfaces retain the omission. See [Agent as Tool](references/developer-guide-runtime-agent-as-tool.md).
+The resolver skips unknown allowed names. For a called agent, it also omits approval-required tools on surfaces without an approval channel.
+
+Oscova web chat provides that channel for delegated work and identifies the called agent on the approval request. See [Agent as Tool](references/developer-guide-runtime-agent-as-tool.md).
 
 Tool search uses the same eligible set and resolver for pinned tools, search candidates, and newly loaded tools. A denied, or air-gap-filtered tool therefore cannot reappear through `search_tools`. Loaded tools stay available for the rest of the turn and called tools return later in the same thread, but that discovery state is not an approval decision.
 
@@ -114,7 +125,7 @@ An approval or rejection applies to that pending tool call only. It does not rew
 
 Interactive shell and skill-script approvals include the captured execution target and full arguments. Approving a skill script authorizes the complete script invocation. Commands inside the script do not produce separate approvals.
 
-Background tasks cannot wait for an interactive response. If one reaches an approval request with `UseAgentPolicy`, the request is rejected. Configure background runs with `AutoApproveRequired` or `AutoRejectRequired`.
+For background runs, configure `AutoApproveRequired` or `AutoRejectRequired`. A background task cannot wait for an interactive response, so `UseAgentPolicy` rejects a pending approval request.
 
 Approval handling fails closed when a request cannot be routed. Missing channel metadata, cancellation, or a channel timeout does not execute the tool. An unsupported approval channel surfaces an error instead of silently approving the call.
 
@@ -133,15 +144,23 @@ Approval handling fails closed when a request cannot be routed. Missing channel 
 
 Air-gapped filtering omits `Egress` tools. It does not omit `None` or `Incidental` tools solely because of their classification, so those tools still need their normal approval, sandbox, path, and input controls.
 
-`AgentToolCollection.TrySetNetworkScope` can replace a registered tool's effective classification. `GetNetworkScope` returns the effective value used for filtering, while `GetDeclaredNetworkScope` preserves the source-declared value for auditing.
+| Network scope operation | Result |
+| --- | --- |
+| `AgentToolCollection.TrySetNetworkScope` | Replaces a registered tool's effective classification. |
+| `GetNetworkScope` | Returns the effective scope used for filtering. |
+| `GetDeclaredNetworkScope` | Returns the source-declared scope for auditing. |
 
 Network scope is governance metadata, not a firewall. A tool must still validate credentials, URLs, identifiers, and request bodies, and the execution environment must enforce any required network isolation.
 
 ## Missing and malformed policy data
 
-Missing or blank persisted policy data means there are no agent overrides, so declared tool defaults apply. Blank tool names are ignored, and policies for unregistered tool names cannot make a tool available.
+| Persisted policy | Behavior |
+| --- | --- |
+| Missing or blank | No agent overrides. Declared tool defaults apply. |
+| Blank tool name | Oscova ignores the entry. |
+| Unregistered tool name | The policy cannot make the tool available. |
 
-Malformed persisted YAML surfaces as a load error rather than becoming an implicit approval. Let that error remain visible so the policy can be corrected.
+Malformed persisted YAML produces a load error. Keep that error visible so the operator can correct the policy. It must never grant implicit approval.
 
 `AgentToolPolicy` is a policy model, not an input validator. Custom hosts that construct policies from untrusted data should reject undefined enum values before creating the resolver.
 

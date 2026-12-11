@@ -1,4 +1,5 @@
-﻿using Oscova.Agents.Definitions;
+﻿using Oscova.Agents.Host.Server.Security;
+using Oscova.Agents.Definitions;
 using Oscova.Agents.Conversations;
 using System.Text.Json;
 using AGUI.Abstractions;
@@ -50,9 +51,9 @@ public sealed class ChatController(
     : UserScopeControllerBase(userServiceManager)
 {
     [HttpGet("threads")]
-    public async Task<ActionResult<IReadOnlyList<ChatThread>>> GetThreads(CancellationToken ct)
+    public async Task<ActionResult<IReadOnlyList<ChatThread>>> GetThreads(CancellationToken ct, [FromQuery] bool includeArchived = false)
     {
-        var threads = await chatSessionService.GetThreadsAsync(GetUserId(), ct);
+        var threads = await chatSessionService.GetThreadsAsync(GetUserId(), ct, includeArchived);
         return Ok(threads);
     }
 
@@ -68,6 +69,48 @@ public sealed class ChatController(
         }
 
         return Ok(await chatSessionService.SearchThreadIdsAsync(GetUserId(), query, ct));
+    }
+
+    /// <summary>Lists a signed-in user's archived conversations across agents and projects.</summary>
+    [HttpGet("archived-threads")]
+    public async Task<ActionResult<ArchivedChatPage>> GetArchived([FromQuery] string? query, [FromQuery] string? projectId,
+        [FromQuery] bool general, [FromQuery] int page, CancellationToken ct)
+    {
+        if (page < 0 || (general && projectId is not null)) { return BadRequest(); }
+
+        return Ok(await chatSessionService.GetArchivedAsync(GetUserId(), query, projectId, general, page, ct));
+    }
+
+    /// <summary>Archives or restores an idle conversation without changing its project or activity date.</summary>
+    [HttpPut("threads/{threadId}/archive")]
+    [ChatWrite(allowArchived: true)]
+    public async Task<IActionResult> SetArchived(string threadId, SetChatArchiveRequest request, CancellationToken ct)
+    {
+        var scope = await GetUserScopeAsync(ct);
+        var repository = scope.ChatThreadRepository;
+        ChatThread? thread;
+        try { thread = await repository.GetThreadAsync(scope.UserId, threadId, ct, messageLimit: 1); }
+        catch (ArgumentException ex) { return BadRequest(new ErrorResult { Message = ex.Message }); }
+
+        if (thread is null) { return NotFound(); }
+
+        if (thread.IsIncognito || thread.DisplayMessages.Count == 0) { return Conflict("Only saved conversations with messages can be archived."); }
+
+        if (thread.ArchivedAt.HasValue == request.Archived) { return NoContent(); }
+
+        using var lease = threadRunGuard.Acquire(scope.UserId, thread.Id, Guid.NewGuid().ToString("N"));
+        if (lease is null) { return Conflict("Finish or stop the response before archiving this chat."); }
+
+        if (request.Archived)
+        {
+            var conflict = await chatRunHost.GetArchiveConflictAsync(scope, thread, ct);
+            if (conflict is not null) { return Conflict(conflict); }
+        }
+
+        if (!await repository.TrySetArchivedAsync(scope.UserId, thread.Id, request.Archived, ct)) { return NotFound(); }
+
+        await chatSessionService.NotifyThreadChangedAsync(scope.UserId, thread.Id);
+        return NoContent();
     }
 
     [HttpGet("threads/ephemeral")]
@@ -161,17 +204,20 @@ public sealed class ChatController(
 
         var userId = GetUserId();
         var scope = await GetUserScopeAsync(ct);
-        // Thread lookup validates the ID before model and budget admission.
         try
         {
-            var thread = await chatSessionService.GetThreadAsync(userId, threadId, ct);
-            if (thread is null) { return NotFound(); }
-
+            // Archive shares this lease. Other requests must be able to reject a busy chat while the model runs.
             using var lease = threadRunGuard.Acquire(userId, threadId, $"compact_{Guid.NewGuid():N}");
             if (lease is null)
             {
                 return Conflict();
             }
+
+            var thread = await chatSessionService.GetThreadAsync(userId, threadId, ct);
+            if (thread is null) { return NotFound(); }
+
+            if (thread.ArchivedAt.HasValue) { return Conflict(new ProblemDetails { Title = ChatWriteAttribute.RestoreMessage }); }
+
             // Empty conversations need no model, but still honor an active run's ownership.
             if (thread.SessionElement is null) { return Ok(false); }
 
@@ -225,6 +271,7 @@ public sealed class ChatController(
     }
 
     /// <summary>Admits a web chat run without attaching the request to its execution lifetime.</summary>
+    [ChatWrite]
     [HttpPost("threads/{threadId}/runs")]
     public async Task<IActionResult> StartRun(
         string threadId,
@@ -296,7 +343,7 @@ public sealed class ChatController(
 
             if (request.ContinueSession)
             {
-                if (ChatThreadAgentSessionStore.GetRunOutcome(thread.SessionElement) != ChatRunOutcome.Stopped ||
+                if (ChatThreadAgentSessionStore.GetRunOutcome(thread.SessionElement) is not (ChatRunOutcome.Stopped or ChatRunOutcome.Failed) ||
                     !thread.DisplayMessages.Any(message => message.From == MessageOwner.User && !message.IsInteractionResponse))
                 {
                     return Conflict();
@@ -498,6 +545,7 @@ public sealed class ChatController(
             .ToList());
 
     /// <summary>Steers the live run, queues behind it, or starts a turn when the thread is idle.</summary>
+    [ChatWrite]
     [HttpPost("threads/{threadId}/follow-ups")]
     public async Task<IActionResult> SendFollowUp(
         string threadId,
@@ -561,6 +609,7 @@ public sealed class ChatController(
     }
 
     /// <summary>Moves a queued follow-up into the live run, or runs it next when the run cannot take it.</summary>
+    [ChatWrite]
     [HttpPost("threads/{threadId}/follow-ups/{messageId}/steer")]
     public async Task<IActionResult> SteerFollowUp(string threadId, string messageId, CancellationToken requestAborted)
     {
@@ -588,6 +637,7 @@ public sealed class ChatController(
     }
 
     /// <summary>Removes a queued follow-up, returning not found when it already left the queue.</summary>
+    [ChatWrite]
     [HttpDelete("threads/{threadId}/follow-ups/{messageId}")]
     public IActionResult DeleteFollowUp(string threadId, string messageId)
     {
@@ -653,6 +703,7 @@ public sealed class ChatController(
     }
 
     /// <summary>Closes a saved question without starting a conversation turn.</summary>
+    [ChatWrite]
     [HttpPost("threads/{threadId}/questions/{messageId}/{callId}/dismiss")]
     public async Task<IActionResult> DismissQuestion(string threadId, string messageId, string callId, CancellationToken ct)
     {
@@ -687,6 +738,7 @@ public sealed class ChatController(
         return NoContent();
     }
 
+    [ChatWrite]
     [HttpPost("threads/{threadId}/context-preflight")]
     public async Task<ActionResult<ChatContextPreflightResponse>> GetContextPreflight(
         string threadId,
@@ -702,6 +754,7 @@ public sealed class ChatController(
         catch (Exception ex) when (TryProjectProblem(ex, out var response)) { return response; }
     }
 
+    [ChatWrite]
     [HttpPost("threads/{threadId}/stop")]
     public async Task<IActionResult> StopRun(
         string threadId,
@@ -753,6 +806,7 @@ public sealed class ChatController(
     }
 
     /// <summary>Enables continuation without submitting an ordinary user turn.</summary>
+    [ChatWrite]
     [HttpPost("threads/{threadId}/goal")]
     public async Task<ActionResult<ChatGoal>> StartGoal(string threadId, SaveChatGoalRequest request, CancellationToken ct)
     {
@@ -792,6 +846,7 @@ public sealed class ChatController(
     }
 
     /// <summary>Updates the objective while preserving state, elapsed time and cycle allowance.</summary>
+    [ChatWrite]
     [HttpPut("threads/{threadId}/goal")]
     public async Task<ActionResult<ChatGoal>> EditGoal(string threadId, SaveChatGoalRequest request, CancellationToken ct)
     {
@@ -812,6 +867,7 @@ public sealed class ChatController(
     }
 
     /// <summary>Pauses goal pursuit before signaling only its admitted worker.</summary>
+    [ChatWrite]
     [HttpPost("threads/{threadId}/goal/pause")]
     public async Task<IActionResult> PauseGoal(string threadId, CancellationToken ct)
     {
@@ -833,6 +889,7 @@ public sealed class ChatController(
     }
 
     /// <summary>Resumes explicitly with a fresh cycle allowance and the existing spending history.</summary>
+    [ChatWrite]
     [HttpPost("threads/{threadId}/goal/resume")]
     public async Task<ActionResult<ChatGoal>> ResumeGoal(string threadId, CancellationToken ct)
     {
@@ -862,6 +919,7 @@ public sealed class ChatController(
     }
 
     /// <summary>Removes continuation while allowing current work and queued human turns to finish.</summary>
+    [ChatWrite]
     [HttpDelete("threads/{threadId}/goal")]
     public async Task<IActionResult> ClearGoal(string threadId, CancellationToken ct)
     {
@@ -884,6 +942,7 @@ public sealed class ChatController(
         catch (Exception ex) when (TryProjectProblem(ex, out var response)) { return response; }
     }
 
+    [ChatWrite]
     [HttpPut("threads/{threadId}")]
     public async Task<IActionResult> SaveThread(string threadId, [FromBody] ChatThread thread, CancellationToken ct, [FromQuery] bool create = false)
     {
@@ -912,6 +971,7 @@ public sealed class ChatController(
     }
 
     /// <summary>Branches an owned completed text reply into a saved independent chat.</summary>
+    [ChatWrite]
     [HttpPost("threads/{threadId}/branch/{messageId}")]
     public async Task<ActionResult<ChatThread>> BranchThread(string threadId, string messageId, CancellationToken ct)
     {
@@ -1010,6 +1070,7 @@ public sealed class ChatController(
     }
 
     /// <summary>Saves existing General-chat text under the current grants and stored revision.</summary>
+    [ChatWrite]
     [HttpPut("threads/{threadId}/file")]
     [HttpPut("agents/{agentId}/file")]
     [HttpPut("file")]
@@ -1057,6 +1118,7 @@ public sealed class ChatController(
     }
 
     /// <summary>Renames one conversation owned by the signed-in user.</summary>
+    [ChatWrite]
     [HttpPut("threads/{threadId}/title")]
     public async Task<IActionResult> RenameThread(
         string threadId,
@@ -1174,6 +1236,7 @@ public sealed class ChatController(
     }
 
     /// <summary>Changes the next-run preset without accepting browser-supplied execution authority.</summary>
+    [ChatWrite]
     [HttpPut("threads/{threadId}/permissions")]
     public async Task<ActionResult<ChatPermissions>> SavePermissions(string threadId, UpdateChatPermissionsRequest request, CancellationToken ct)
     {
@@ -1184,6 +1247,7 @@ public sealed class ChatController(
     }
 
     /// <summary>Revokes one grant or all grants in the owned conversation.</summary>
+    [ChatWrite]
     [HttpDelete("threads/{threadId}/permissions/grants/{grantId?}")]
     public async Task<IActionResult> RevokePermission(string threadId, string? grantId, CancellationToken ct)
     {

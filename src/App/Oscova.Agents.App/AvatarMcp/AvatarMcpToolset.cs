@@ -6,8 +6,6 @@ using Oscova.Agents.Core.ApiContracts.Avatar;
 using Oscova.Agents.Core.Settings;
 using Oscova.Agents.Infrastructure.Avatar;
 using System.ComponentModel;
-using System.Text.Json;
-using static ModelContextProtocol.Protocol.ElicitRequestParams;
 
 namespace Oscova.Agents.App.AvatarMcp;
 
@@ -64,33 +62,14 @@ public sealed class AvatarMcpToolset(AvatarRuntimeSettingsService settings, Avat
         return result;
     });
 
-    /// <summary>Shuts down only the target the user explicitly confirmed.</summary>
+    /// <summary>Shuts down the selected Engine. The Destructive flag tells the MCP client to ask its user first.</summary>
     [McpServerTool(Name = "avatar_shutdown", Destructive = true)]
-    [Description("Shut down the Engine after explicit client-supported confirmation. MCP remains available." + PairingGuidance)]
-    public Task<CallToolResult> ShutdownAsync(McpServer server,
+    [Description("Shut down the Engine. MCP remains available." + PairingGuidance)]
+    public Task<CallToolResult> ShutdownAsync(
         [Description("True requests immediate shutdown. False allows graceful cleanup.")] bool forceShutdown,
-        CancellationToken cancellationToken) => ExecuteAsync(async snapshot =>
-    {
-        if (server.ClientCapabilities?.Elicitation is null)
-            return Error("confirmation_required", "Shutdown requires session-based Boolean elicitation. This client cannot confirm it.");
-        var confirmation = await server.ElicitAsync(new ElicitRequestParams
-        {
-            Message = $"Shut down the Avatar Engine at {snapshot.BridgeUrl}?",
-            RequestedSchema = new RequestSchema
-            {
-                Properties = { ["confirm"] = new BooleanSchema { Title = "Confirm shutdown", Description = "Approve shutting down this Avatar Engine." } },
-                Required = ["confirm"]
-            }
-        }, cancellationToken).ConfigureAwait(false);
-        if (confirmation.Action != "accept" || confirmation.Content is null ||
-            !confirmation.Content.TryGetValue("confirm", out var confirm) || confirm.ValueKind != JsonValueKind.True)
-            return Error("confirmation_required", "Shutdown was not confirmed.");
-        var current = await settings.GetSettingsAsync().ConfigureAwait(false);
-        if (!string.Equals(current.BridgeUrl.TrimEnd('/'), snapshot.BridgeUrl.TrimEnd('/'), StringComparison.OrdinalIgnoreCase))
-            return Error("target_changed", "The selected Engine changed during confirmation. No shutdown was sent.");
-        return await bridge.SendEndpointAsync(snapshot.BridgeUrl, snapshot.PreferredAccessMode, HttpMethod.Post,
-            "/avatarbridge/shutdown", new AvatarShutdownRequest { ForceShutdown = forceShutdown }, true, cancellationToken).ConfigureAwait(false);
-    });
+        CancellationToken cancellationToken) => ExecuteAsync(snapshot =>
+        bridge.SendEndpointAsync(snapshot.BridgeUrl, snapshot.PreferredAccessMode, HttpMethod.Post,
+            "/avatarbridge/shutdown", new AvatarShutdownRequest { ForceShutdown = forceShutdown }, true, cancellationToken));
 
     /// <summary>Ask the Engine to display a pairing code. Ask the user to read the code, then call avatar_pairing_complete.</summary>
     [McpServerTool(Name = "avatar_pairing_start")]

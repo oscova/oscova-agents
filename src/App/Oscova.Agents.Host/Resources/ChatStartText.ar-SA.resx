@@ -221,4 +221,7 @@
 		<value>ما الذي يستحق صياغة أدق؟</value>
 
 	</data>
+	<data name="Chat.Start.ContinueLastChat">
+		<value>متابعة المحادثة الأخيرة</value>
+	</data>
 </root>

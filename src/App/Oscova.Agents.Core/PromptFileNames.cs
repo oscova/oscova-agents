@@ -11,7 +11,6 @@ public static class PromptFileNames
 
     public const string BrowserUsePrompt = "prompts/browser-use.md.enc";
     public const string CompactionPrompt = "prompts/compaction.md.enc";
-    public const string MemorySystemPrompt = "prompts/memory-system.md.enc";
     public const string EnvironmentPrompt = "prompts/environment.md.enc";
     public const string LibraryPrompt = "prompts/library.md.enc";
     public const string ToolSearchPrompt = "prompts/tool-search.md.enc";

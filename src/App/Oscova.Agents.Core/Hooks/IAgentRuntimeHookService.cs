@@ -18,6 +18,11 @@ public interface IAgentRuntimeHookService
     Task<HookDispatchResult> DispatchUserPromptSubmitAsync(PromptHookContext context, CancellationToken ct = default);
 
     /// <summary>
+    /// Dispatches an observe-only session lifecycle event and returns approved plugin context for the session.
+    /// </summary>
+    Task<HookDispatchResult> DispatchLifecycleAsync(LifecycleHookContext context, CancellationToken ct = default);
+
+    /// <summary>
     /// Dispatches a blocking pre-tool-use hook.
     /// </summary>
     Task<HookDispatchResult> DispatchPreToolUseAsync(ToolHookContext context, CancellationToken ct = default);

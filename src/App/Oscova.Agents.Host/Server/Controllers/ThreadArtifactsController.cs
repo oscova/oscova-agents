@@ -1,3 +1,4 @@
+using Oscova.Agents.Host.Server.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Oscova.Agents.Core.Users;
@@ -42,6 +43,7 @@ public sealed class ThreadArtifactsController(
     }
 
     /// <summary>Saves to the genuine artifact's original file after current access and revision checks.</summary>
+    [ChatWrite]
     [HttpPut("{artifactId}/edit")]
     public async Task<IActionResult> SaveEditable(string threadId, string artifactId,
         SaveProjectFileRequest request, CancellationToken ct)

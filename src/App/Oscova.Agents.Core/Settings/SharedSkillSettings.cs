@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Oscova.Agents.Settings;
+using Oscova.Agents.Skills;
 
 namespace Oscova.Agents.Core.Settings;
 
@@ -10,15 +11,15 @@ public sealed class SharedSkillSettings(IAppSettingsRepository repository, strin
     public const string Key = "shared-skills";
     public override string SettingsKey => Key;
     public IReadOnlyDictionary<string, byte[]> Packages { get; private set; } =
-        new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+        new Dictionary<string, byte[]>(SkillDiscoverer.NameComparer);
     public IReadOnlyDictionary<string, string[]> Recipients { get; private set; } =
-        new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
+        new Dictionary<string, string[]>(SkillDiscoverer.NameComparer);
 
     /// <summary>Publishes a detached catalog so readers never enumerate a collection being edited.</summary>
     public void Replace(IReadOnlyDictionary<string, byte[]> packages, IReadOnlyDictionary<string, string[]> recipients)
     {
-        Packages = new Dictionary<string, byte[]>(packages, StringComparer.OrdinalIgnoreCase);
-        Recipients = new Dictionary<string, string[]>(recipients, StringComparer.OrdinalIgnoreCase);
+        Packages = new Dictionary<string, byte[]>(packages, SkillDiscoverer.NameComparer);
+        Recipients = new Dictionary<string, string[]>(recipients, SkillDiscoverer.NameComparer);
         OnChanged();
     }
 

@@ -1,6 +1,6 @@
 # Slack
 
-The optional Slack plugin lets one selected Oscova Agents agent answer direct messages from one authorized Slack user in one workspace. Oscova connects through Socket Mode, so the app does not need a public request URL. Slack documents this connection method.
+Connect the optional Slack plugin to have one Oscova agent answer direct messages from one authorized user in one workspace. Oscova uses Socket Mode, which needs no public request URL. Slack's Socket Mode documentation.
 
 Choose the plugin during interactive startup or install it through **Plugins**. Enable it and restart to make its page available under **Settings > Channels > Slack**.
 
@@ -32,6 +32,7 @@ oauth_config:
       - im:history
       - chat:write
       - files:read
+      - files:write
       - commands
 settings:
   event_subscriptions:
@@ -40,11 +41,15 @@ settings:
   socket_mode_enabled: true
 ```
 
-An undistributed app stays in its associated workspace and is not listed for other workspaces. Members of that workspace can view installed apps. Oscova ignores messages from members other than the authorized one, but that does not hide the app from them. If the app must be visible only to you, install it in a workspace where you are the only member.
+An undistributed app stays in its associated workspace and is not listed for other workspaces. Members of that workspace can view installed apps.
+
+Oscova ignores messages from members other than the authorized one, but that does not hide the app from them. If the app must be visible only to you, install it in a workspace where you are the only member.
 
 ## Connect Oscova
 
-For an existing Slack app, add the `/new` slash command and `commands` bot scope from the manifest, then reinstall the app to authorize the added scope. Socket Mode delivers slash commands without a public request URL. Use `/new` without arguments in your direct message with the app.
+For an existing Slack app, add the `/new` slash command and the `commands` and `files:write` bot scopes from the manifest, then reinstall the app to authorize the added scopes. Without `files:write` the agent cannot [send you files](references/user-guide-connections-send-files.md).
+
+Socket Mode delivers slash commands without a public request URL. Use `/new` without arguments in your direct message with the app.
 
 1. Open **Settings > Channels > Slack**.
 2. Enter the **Slack workspace ID** and **Authorized Slack member ID**.
@@ -54,43 +59,61 @@ For an existing Slack app, add the `/new` slash command and `commands` bot scope
 
 
 
-- Start uses the saved identity and credential, so save identity or agent edits first. Saving restarts a running connection and leaves a stopped connection stopped. If saving fails, the current connection remains unchanged. If reconnection fails after saving, the new values remain saved.
-- Replacing a token requires **Stop Bot** and **Start Bot**.
-- If the same Slack app is already connected for another Oscova account on this host, the second start is refused. Do not run the same Slack app in another Oscova instance at the same time.
-- The status shows the observed connection state. A temporary disconnection leaves **Stop Bot** available while the SDK reconnects.
-- If saved settings cannot be read, the page still shows connection status and **Stop Bot** for a running connection. Correct the reported settings problem before saving or starting again.
-- The plugin saves its configuration encrypted under your Vault Password in `app_data/users/{userId}/settings/oscova.slack.channel.yaml.enc`. Tokens stay in Credentials. Disabling or uninstalling the plugin removes its panel and runtime after restart while preserving saved configuration.
+| Connection change | What to expect |
+|---|---|
+| Save and start | Save identity or agent edits before starting. Start uses the saved identity and credential. Saving restarts a running connection and leaves a stopped connection stopped. |
+| Save or reconnect fails | If saving fails, the current connection remains unchanged. A successful save keeps the values even if reconnection fails. |
+| Replacing a token | Replacing a token requires **Stop Bot** and **Start Bot**. |
+| App already connected | If the same Slack app is already connected for another Oscova account on this host, the second start is refused. Do not run the same Slack app in another Oscova instance at the same time. |
+| Temporary disconnection | The status shows the observed connection state. A temporary disconnection leaves **Stop Bot** available while the SDK reconnects. |
+| Unreadable settings | If saved settings cannot be read, the page still shows connection status and **Stop Bot** for a running connection. Correct the reported settings problem before saving or starting again. |
+| Stored settings and tokens | The plugin saves its configuration encrypted under your Vault Password in `app_data/users/{userId}/settings/oscova.slack.channel.yaml.enc`. Tokens stay in Credentials. Disabling or uninstalling the plugin removes its panel and runtime after restart while preserving saved configuration. |
 
-To disconnect now, select **Stop Bot**. If the app should stay stopped after a host restart, also turn off **Connect at startup** and save. Stored tokens require the Oscova vault to be unlocked when the bot starts, so unlock your Vault Password before expecting the bot to process messages.
+To disconnect now, select **Stop Bot**. If the app should stay stopped after a host restart, also turn off **Connect at startup** and save.
 
-An agent can message you privately on Slack from a web chat or an agent task. Your reply continues the notified conversation with its agent and project for your chat resume window. The latest notification replaces that destination. Send `/new` to start your next message in a fresh conversation with the selected agent. If an approval or tool question is waiting, `/new` cancels that run and its prompt first. Other text still answers the prompt. See [Notifications and agent messages](references/user-guide-automation-agent-tasks.md) for expiry and restart behavior.
+Stored tokens require the Oscova vault to be unlocked when the bot starts, so unlock your Vault Password before expecting the bot to process messages.
+
+An agent can message you privately on Slack from a web chat or an agent task. Your reply continues the notified conversation with its agent and project for your chat resume window. The latest notification replaces that destination.
+
+Send `/new` to start your next message in a fresh conversation with the selected agent. If an approval or tool question is waiting, `/new` cancels that run and its prompt first. Other text still answers the prompt.
+
+See [Notifications and agent messages](references/user-guide-automation-agent-tasks.md) for expiry and restart behavior.
 
 ## Messages and files
 
 Oscova accepts direct messages from the saved user and workspace. Group, shared-channel, bot and other-user messages are ignored.
 
-- Direct-message threads share the selected agent's current Oscova conversation. A reply to a pending approval or follow-up question is consumed as that answer.
-- The selected agent's current provider, tools, memory and privacy settings apply. If that agent becomes unavailable, the next message uses the main agent.
-- Replies are recorded in the run's Egress Audit. Long replies are sent in multiple Slack messages.
-- Slack transport uses Slack's external servers for inbound messages, approvals and replies, even when the agent is local-only.
+| In Slack | Conversation behavior |
+|---|---|
+| Threads and prompts | Direct-message threads share the selected agent's current Oscova conversation. A reply to a pending approval or follow-up question is consumed as that answer. |
+| Agent and settings | The selected agent's current provider, tools, memory and privacy settings apply. If that agent becomes unavailable, the next message uses the main agent. |
+| Replies | Replies are recorded in the run's Egress Audit. Long replies are sent in multiple Slack messages. |
+| Transport | Slack transport uses Slack's external servers for inbound messages, approvals and replies, even when the agent is local-only. |
 
 ### Attachments
 
-- Supported images, PDFs and common text files can enter the run after attachment validation. Limits are 50 files per message and 10 MB per file. Unsupported or oversized files are skipped.
-- Prompt hooks run before download, and a rejected prompt downloads nothing.
-- Local-only runs skip Slack file downloads.
+| Attachment rule | Behavior |
+|---|---|
+| Input | Validated images, PDFs, WAV recordings and common text files can enter the run. |
+| Limits | 50 files per message. Each file can be up to 10 MB (20 MB for a WAV recording). Oscova skips unsupported or oversized files. |
+| Prompt hooks | Prompt hooks run before download, and a rejected prompt downloads nothing. |
+| Local-only runs | Local-only runs skip Slack file downloads. |
 
 ### Follow-up messages
 
-Text sent while the agent is working joins that response at its next model call, without a separate acknowledgement. Messages with attachments wait for the current run to finish and then run as their own turn. The web Follow-up behavior setting does not change channel messages, and live steering also works when the Resume recent chats window is zero or has expired.
+Text you send during a response reaches the agent at its next model call, without a separate acknowledgement. A message with attachments waits for the current run to finish, then starts its own turn.
+
+The web Follow-up behavior setting applies only to web messages. Live steering works even when the Resume recent chats window is zero or has expired.
 
 ## Troubleshooting
 
-- **Start fails:** check both saved IDs, both tokens, Socket Mode, the bot scopes and app installation.
-- **Unknown `/new` command:** add the slash command to the Slack app and reinstall it with the `commands` scope.
-- **No reply:** message the app directly from the saved user in the saved workspace. Check that App Home messages and `message.im` are enabled.
-- **Disconnected:** check network access and Slack status. The connection can reconnect without another Start.
-- **A reply answers a prompt:** complete the pending approval or follow-up question before sending a new task.
+| Problem | Action |
+|---|---|
+| Start fails | Check both saved IDs, both tokens, Socket Mode, the bot scopes and app installation. |
+| Unknown `/new` command | Add the slash command to the Slack app and reinstall it with the `commands` scope. |
+| No reply | Message the app directly from the saved user in the saved workspace. Check that App Home messages and `message.im` are enabled. |
+| Disconnected | Check network access and Slack status. The connection can reconnect without another Start. |
+| A reply answers a prompt | Complete the pending approval or follow-up question before sending a new task. |
 
 ## Related articles
 

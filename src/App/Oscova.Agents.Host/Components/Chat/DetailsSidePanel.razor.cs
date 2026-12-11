@@ -7,7 +7,7 @@ namespace Oscova.Agents.Host.Components.Chat;
 public partial class DetailsSidePanel
 {
     private IReadOnlyList<BrowserPage> _browserPages = [];
-    private bool _openingBrowser;
+    private int _openingBrowsers;
     private bool _disposed;
 
     protected override void OnInitialized()
@@ -77,11 +77,11 @@ public partial class DetailsSidePanel
 
     private void OnBrowserChanged(object? sender, BrowserPageChange change)
     {
-        if (_disposed || change.Page.SessionId != Thread.Id) { return; }
+        if (_disposed || Thread.ArchivedAt.HasValue || change.Page.SessionId != Thread.Id) { return; }
 
         _ = InvokeAsync(async () =>
         {
-            if (_disposed || change.Page.SessionId != Thread.Id) { return; }
+            if (_disposed || Thread.ArchivedAt.HasValue || change.Page.SessionId != Thread.Id) { return; }
 
             if (change.Error is not null) { ToastService.Show(change.Error, ToastType.Warning); return; }
 
@@ -92,20 +92,26 @@ public partial class DetailsSidePanel
         });
     }
 
-    private async Task OpenBrowserAsync()
+    internal async Task OpenBrowserAsync(string? url = null)
     {
         var thread = Thread;
         var editing = _editing;
         var previousKey = editing.SelectedDocumentKey;
         var previousTab = _selectedTab;
         var loadingKey = BrowserLoadingKey;
-        _openingBrowser = true;
-        // Native browser provisioning must not delay the workspace's visible progress.
-        editing.Documents.Add(new(loadingKey, Loc[ChatTextKeys.BrowserNewTab], string.Empty, "lucide:globe",
-            async () => { await editing.CaptureAsync(); editing.SelectedDocumentKey = loadingKey; _selectedTab = DetailsTab.Browser; },
-            () => Task.CompletedTask));
+        _openingBrowsers++;
+
+        // Show progress before Chromium starts or navigates. Overlapping links share this tab until a page is ready.
+        if (!editing.Documents.Any(document => document.Key == loadingKey))
+        {
+            editing.Documents.Add(new(loadingKey, Loc[ChatTextKeys.BrowserNewTab], string.Empty, "lucide:globe",
+                async () => { await editing.CaptureAsync(); editing.SelectedDocumentKey = loadingKey; _selectedTab = DetailsTab.Browser; },
+                () => { editing.SelectedDocumentKey = previousKey; _selectedTab = previousTab; return Task.CompletedTask; }));
+        }
+
         editing.SelectedDocumentKey = loadingKey;
         _selectedTab = DetailsTab.Browser;
+
         try
         {
             await editing.CaptureAsync();
@@ -113,23 +119,20 @@ public partial class DetailsSidePanel
             if (!await UserScope.ChatThreadRepository.ThreadExistsAsync(UserScope.UserId, thread.Id))
             { await ChatApi.CreateThreadAsync(thread); }
 
-            await UserScope.BrowserWorkspace!.ExecuteAsync(thread.Id, new("open"));
+            await UserScope.BrowserWorkspace!.ExecuteAsync(thread.Id, new("open", Text: url));
             if (!_disposed && Thread.Id == thread.Id) { await RefreshBrowserDocumentsAsync(true); }
         }
         catch (Exception exception) { ToastService.Show(exception.Message, ToastType.Error); }
         finally
         {
-            var loading = editing.Documents.FirstOrDefault(document => document.Key == loadingKey);
-            if (loading is not null) { editing.Documents.Remove(loading); }
-
-            _documentButtons.Remove(loadingKey);
-            if (!_disposed && Thread.Id == thread.Id && editing.SelectedDocumentKey == loadingKey)
+            // Switching chats resets the count, so only opens from the current workspace can release its loading tab.
+            if (ReferenceEquals(editing, _editing) && --_openingBrowsers == 0 &&
+                editing.Documents.FirstOrDefault(document => document.Key == loadingKey) is { } loading)
             {
-                editing.SelectedDocumentKey = previousKey;
-                _selectedTab = previousTab;
+                editing.Documents.Remove(loading);
+                _documentButtons.Remove(loadingKey);
+                if (editing.SelectedDocumentKey == loadingKey) { await loading.Close(); }
             }
-
-            _openingBrowser = false;
         }
     }
 

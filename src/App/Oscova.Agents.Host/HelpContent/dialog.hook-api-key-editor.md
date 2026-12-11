@@ -1,15 +1,13 @@
 # Create task webhook API key
 
-Create a token for an external caller to trigger selected tasks.
+Give an external caller a token that can trigger selected tasks.
 
-- Enter an **API key name**.
-- Enter **Allowed task slugs, comma separated**.
-- Copy each complete owner-qualified slug from its task endpoint.
-- An empty allowed-slug list authorizes no tasks.
-- Click **Create API key**, then copy the token shown by the parent screen.
+1. Enter an **API key name**.
+2. In **Allowed task slugs, comma separated**, enter each task's complete owner-qualified slug. Copy it from that task's endpoint. An empty list authorizes no tasks.
+3. Select **Create API key**, then copy the token from the parent screen.
 
-> **Note:** The token is shown only once. Keep it secret.
+> You can see the token only once. Keep it secret.
 
 ## Related
 
-- [Hooks](settings.hooks.md) - return to the parent screen's help.
+- [Hooks](settings.hooks.md)

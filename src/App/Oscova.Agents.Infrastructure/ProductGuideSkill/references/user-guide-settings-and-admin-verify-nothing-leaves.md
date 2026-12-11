@@ -1,6 +1,6 @@
 # Verify that nothing leaves your machine
 
-Oscova Agents sends no telemetry. You do not have to take that on trust: a short packet capture on your own computer shows every connection the Host process makes, and this page lists the connections you should expect so you can account for each one. A second check on your own disk shows that your stored conversations are unreadable without the Vault Password.
+Oscova Agents sends no telemetry. Capture traffic on your computer and compare the Host's connections with the expected destinations below. A separate check on disk shows whether you can read your stored conversations without the Vault Password.
 
 > **Note:**
 > Egress means data leaving the machine or local network for an outside service. The Egress Audit on the Dashboard records egress made by agent runs. The capture below also shows what the Host does outside agent runs, such as update checks and model downloads.
@@ -9,13 +9,17 @@ Oscova Agents sends no telemetry. You do not have to take that on trust: a short
 
 ## Before you start
 
-- `pktmon` ships with Windows 10 and 11. The steps below use it in an administrator PowerShell window.
-- Wireshark reads the capture; its installer also provides `mergecap` and `editcap` in `C:\Program Files\Wireshark`, which the steps add to the session's `PATH`.
-- Process Monitor from Microsoft Sysinternals shows which process made each connection. It runs without installation.
+| Windows tool | What you need it for |
+|---|---|
+| `pktmon` | Captures traffic. Windows 10 and 11 include it. Run it in an administrator PowerShell window. |
+| Wireshark | Reads the capture. Its installer includes `mergecap` and `editcap` in `C:\Program Files\Wireshark`, which you add to the session's `PATH`. |
+| Process Monitor | Microsoft Sysinternals tool that identifies the process behind each connection. It runs without installation. |
 
 ## What to expect
 
-Every connection below is started by something you did or by a check you can see. The update and download requests carry no conversations, settings or usage. Your messages go only to your model provider, to the Internet tools you let the agent use and to the channels you connect.
+Every connection below is started by something you did or by a check you can see. The update and download requests carry no conversations, settings or usage.
+
+Your messages go only to your model provider, to the Internet tools you let the agent use and to the channels you connect.
 
 | Host | When | What it carries |
 | --- | --- | --- |
@@ -23,15 +27,18 @@ Every connection below is started by something you did or by a check you can see
 | `oscova.ai` | The install command, the Avatar Engine release check (at start, about every 6 hours, and when you check for an engine update yourself) and the engine download, which continues from a Cloudflare storage address | The install script, the engine's version number and the engine package. |
 | `huggingface.co` and a Hugging Face download host (`*.hf.co`) | Once, when you select **Download model** for local speech recognition | The Whisper speech model (about 148 MB). |
 | `github.com` and `release-assets.githubusercontent.com` | Once, when you select **Download model** for local speech synthesis | The Kokoro voice model (about 326 MB). |
+| `alphacephei.com` | When you download a spoken-language model in **Preferences → Live Voice** | The selected Vosk model archive. Wake detection then runs on the Oscova host. |
 | Your model provider | Every chat turn | Your messages, to the provider you configured. With a local provider such as Ollama this stays on your machine or LAN. |
 | Internet tools you enable | When the agent calls a tool classified as **Internet**, such as web search | The tool's request, such as the search query, to that tool's service. Each call is listed in the Egress Audit. |
 | Messaging channels you connect | When an agent replies on a connected channel such as Discord, Telegram or Slack | The reply, to that channel's service. Each reply is listed in the Egress Audit. |
 
-Windows itself, your browser and other programs make their own connections. The Ollama desktop app, for example, checks ollama.com for its own updates. Filter by process name so you only see the Host, which runs as `Oscova.Agents.App.exe`.
+Windows itself, your browser and other programs make their own connections. The Ollama desktop app, for example, checks ollama.com for its own updates.
+
+Filter by process name so you only see the Host, which runs as `Oscova.Agents.App.exe`.
 
 ## Capture a session on Windows
 
-1. Open a PowerShell window as administrator and start the capture. Multi-file mode writes a new numbered file every 4 GB instead of overwriting the oldest packets, so nothing is lost during a long session:
+1. Open PowerShell as administrator and start the capture. Multi-file mode writes a numbered file every 4 GB, preserving the oldest packets during long sessions.
    
    ```powershell
    pktmon start --capture --comp nics --pkt-size 0 --file-size 4096 --log-mode multi-file --file-name capture.etl
@@ -50,26 +57,32 @@ Windows itself, your browser and other programs make their own connections. The 
    mergecap -w merged.pcapng (Get-ChildItem capture*.pcapng).Name
    ```
 
-5. Open `merged.pcapng` in Wireshark and choose **Statistics > Endpoints** with name resolution on. Compare the hosts with the table above, then use Process Monitor to see which process contacted any host you cannot account for.
+5. Open `merged.pcapng` in Wireshark and choose **Statistics > Endpoints** with name resolution on. Compare the hosts with the table above. Use Process Monitor to identify which process contacted an unexpected host.
 
 > **Important:**
 > On a Wi-Fi adapter, `pktmon` writes raw wireless frames. Re-tag the file first with `editcap -T ieee-802-11 merged.pcapng merged-wifi.pcapng` and set the Wireshark preference **IEEE 802.11 > Ignore the Protection bit** to **Yes - without IV**.
 
 ## See which process made each connection
 
-Process Monitor attributes each connection to a process. Run it as administrator before you start using Oscova (step 2 above), and add the filters **Operation begins with TCP**, **Operation begins with UDP** and **Process Name is Oscova.Agents.App.exe**. The Path column shows the local and remote address of each connection; match the remote addresses with the names in Wireshark's endpoint list.
+1. Run Process Monitor as administrator before using Oscova (step 2 of the capture).
+2. Add the filters **Operation begins with TCP**, **Operation begins with UDP** and **Process Name is Oscova.Agents.App.exe**.
+3. Read the local and remote addresses in the Path column. Match remote addresses to the names in Wireshark's endpoint list.
 
 
 
 ## Check what agent runs sent out
 
-The Dashboard's **Egress** card counts data-leaving events from agent runs. Select **Audit** to open the Egress Audit, which lists each provider call, tool call and embedding request with its destination. Local provider calls create no entries, so with a local chat model, a local or no embedding provider, no Internet tool calls and no connected channels the list stays empty.
+The Dashboard's **Egress** card counts data-leaving events from agent runs. Select **Audit** to open the Egress Audit, which lists each provider call, tool call and embedding request with its destination.
+
+Local provider calls create no entries, so with a local chat model, a local or no embedding provider, no Internet tool calls and no connected channels the list stays empty.
 
 
 
 ## Keep agent runs offline
 
-Enable **Keep agent runs offline** under **Settings > Accounts & Access > Privacy** and select **Save Privacy Settings**. Cloud providers are rejected and tools classified as **Internet** are not offered to the agent. The agent can still ask to run a shell command; the approval prompt shows the exact command, so deny any command that would reach the network.
+Enable **Keep agent runs offline** under **Settings > Accounts & Access > Privacy** and select **Save Privacy Settings**. Cloud providers are rejected and tools classified as **Internet** are not offered to the agent.
+
+The agent can still ask to run a shell command; the approval prompt shows the exact command, so deny any command that would reach the network.
 
 ## Check what is stored encrypted
 
@@ -83,7 +96,9 @@ Enable **Keep agent runs offline** under **Settings > Accounts & Access > Privac
    Get-ChildItem "$env:USERPROFILE\.oscova\app_data" -Recurse -File | Select-String -Pattern 'ORCHID-7731' -List
    ```
 
-An empty result means no scanned file holds the phrase in readable form. Your conversation files are under `users\<id>\chat` in that folder, so check that the scan reached them. The [Privacy](references/user-guide-settings-and-admin-privacy.md) article lists what is stored encrypted and what stays a plain file, and why.
+An empty result means no scanned file holds the phrase in readable form. Your conversation files are under `users\<id>\chat` in that folder, so check that the scan reached them.
+
+The [Privacy](references/user-guide-settings-and-admin-privacy.md) article lists what is stored encrypted and what stays a plain file, and why.
 
 ## Related articles
 

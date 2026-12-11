@@ -87,7 +87,8 @@ public sealed class PluginRegistryController(
                 request.ReplacePackageId);
             activationSettings.SetRemoved(pluginId, false);
             await activationSettings.SaveAsync().ConfigureAwait(false);
-            return NoContent();
+            // The CLI needs the ID to enable the installed, still disabled plugin.
+            return new JsonResult(pluginId);
         }
         catch (PluginPackageReplacementRequiredException ex)
         {

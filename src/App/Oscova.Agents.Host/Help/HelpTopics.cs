@@ -7,7 +7,11 @@ public static class HelpTopics
     public const string AdminSetup = "admin-setup";
     public const string Onboarding = "onboarding";
     public const string Dashboard = "dashboard";
+    public const string WorkspacePanel = "workspace-panel";
+    public const string SharedBrowser = "shared-browser";
+    public const string VoiceInChat = "voice-in-chat";
     public const string MetricsDashboard = "metrics-dashboard";
+    public const string SystemActivity = "system-activity";
     public const string Achievements = "achievements";
     public const string Profile = "profile";
     public const string VaultPassword = "vault-password";
@@ -31,6 +35,8 @@ public static class HelpTopics
     public const string SettingsPrompts = "settings.prompts";
     public const string SettingsAvatar = "settings.avatar";
     public const string SettingsSpeech = "settings.speech";
+    public const string SettingsMemory = "settings.memory";
+    public const string SettingsImageGeneration = "settings.image-generation";
     public const string AgentTasks = "agent-tasks";
     public const string Admin = "admin";
     public const string ChatOptions = "chat-options";
@@ -58,11 +64,13 @@ public static class HelpTopics
     public const string CreateFileSystemItem = "dialog.create-file-system-item";
     public const string FileEditor = "dialog.file-editor";
     public const string FileBackupHistory = "dialog.file-backup-history";
+    public const string PromptVariables = "dialog.prompt-variables";
     public const string PromptEditor = "dialog.prompt-editor";
     public const string HookEditor = "dialog.hook-editor";
     public const string HookApiKeyEditor = "dialog.hook-api-key-editor";
     public const string HookSecretEditor = "dialog.hook-secret-editor";
     public const string AgentImport = "dialog.agent-import";
+    public const string SkillCreate = "dialog.skill-create";
     public const string SkillImport = "dialog.skill-import";
     public const string SkillRegistrySources = "dialog.skill-registry-sources";
     public const string SkillRegistryBrowser = "dialog.skill-registry-browser";
@@ -72,6 +80,8 @@ public static class HelpTopics
     public const string McpServerDetails = "dialog.mcp-server-details";
     public const string PluginRegistryBrowser = "dialog.plugin-registry-browser";
     public const string PluginDetails = "dialog.plugin-details";
+    public const string AgentPluginHooks = "dialog.agent-plugin-hooks";
+    public const string AgentPluginDetails = "dialog.agent-plugin-details";
     public const string NotificationInbox = "dialog.notification-inbox";
     public const string NotificationDetails = "dialog.notification-details";
     public const string ImageGallery = "dialog.image-gallery";

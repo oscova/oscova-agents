@@ -471,7 +471,7 @@
 	<data name="Common.Task.RunningNow"><value>Berjalan sekarang</value></data>
 	<data name="Common.Task.ScheduleAfterTask"><value>Setelah tugas lain</value></data>
 	<data name="Common.Task.ScheduleCron"><value>Cron</value></data>
-	<data name="Common.Task.ScheduleExamples"><value>Contoh: 30 9 * * 1-5 untuk hari kerja pukul 09:30, 0 */6 * * * untuk setiap 6 jam.</value></data>
+	<data name="Common.Task.ScheduleExamples"><value>Sen–Jum 09:30: 30 9 * * 1-5 · Setiap 6 jam: 0 */6 * * *</value></data>
 	<data name="Common.Task.ScheduleInterval"><value>Interval</value></data>
 	<data name="Common.Task.ScheduleOneShot"><value>Sekali jalan</value></data>
 	<data name="Common.Task.ScheduleTimeZoneHint"><value>Dievaluasi menggunakan zona waktu pengguna Anda saat ini ketika tugas ini disimpan.</value></data>
@@ -793,7 +793,7 @@
   <data name="ModelBudgetReset" xml:space="preserve"><value>Anggaran tercapai. Diatur ulang {0:g}.</value></data>
   <data name="ModelBudgetSharedReset" xml:space="preserve"><value>Anggaran tercapai. Diatur ulang {0:g}. Pilih penyedia lain atau hubungi operator Anda.</value></data>
   <data name="Common.Task.WaitForOwnerProviderIdle" xml:space="preserve"><value>Tunggu saat saya menggunakan penyedia</value></data>
-  <data name="Common.Task.WaitForOwnerProviderIdleHint" xml:space="preserve"><value>Mulai terjadwal menunggu permintaan aktif Anda pada penyedia tugas selesai. Jalankan sekarang, webhook, dan tugas berantai langsung dimulai.</value></data>
+  <data name="Common.Task.WaitForOwnerProviderIdleHint" xml:space="preserve"><value>Mulai terjadwal menunggu permintaan aktif Anda pada penyedia tugas selesai.</value></data>
   <data name="Common.Task.InstructionDefaultUnavailable" xml:space="preserve"><value>Instruksi bawaan tugas tidak tersedia. Aktifkan pluginnya dan mulai ulang.</value></data>
   <data name="Notifications.Channels.SavedNotApplied" xml:space="preserve"><value>Pengaturan disimpan, tetapi tidak dapat diterapkan. Koneksi yang ada masih berjalan. Periksa pengaturan dan coba lagi.</value></data>
   <data name="Common.ReleaseNotes" xml:space="preserve"><value>Catatan rilis</value></data>
@@ -817,4 +817,20 @@
 	<data name="Common.Task.ApprovalModeHint"><value>Tugas latar belakang tidak memiliki pengguna interaktif. Persetujuan alat harus diputuskan secara otomatis.</value></data>
   <data name="Common.Task.ExternalTrigger.EndpointLabel" xml:space="preserve"><value>Endpoint webhook</value></data>
   <data name="Common.Task.ExternalTrigger.ParameterKindLabel" xml:space="preserve"><value>Jenis parameter</value></data>
+	<data name="Dialog.SessionInspectorPluginContextTitle"><value>Konteks plugin</value></data>
+  <data name="Common.SystemActivity.Busy" xml:space="preserve"><value>Sistem sibuk</value></data>
+  <data name="Common.SystemActivity.Idle" xml:space="preserve"><value>Sistem menganggur</value></data>
+  <data name="Common.SystemActivity.Checking" xml:space="preserve"><value>Memeriksa aktivitas</value></data>
+  <data name="Common.SystemActivity.Unavailable" xml:space="preserve"><value>Aktivitas tidak tersedia</value></data>
+  <data name="Common.SystemActivity.Title" xml:space="preserve"><value>Aktivitas sistem</value></data>
+  <data name="Common.SystemActivity.Scope" xml:space="preserve"><value>Semua pengguna di host ini</value></data>
+  <data name="Common.SystemActivity.View" xml:space="preserve"><value>Lihat aktivitas sistem</value></data>
+  <data name="Common.SystemActivity.Empty" xml:space="preserve"><value>Tidak ada aktivitas terpantau saat ini</value></data>
+  <data name="Common.SystemActivity.CheckedAt" xml:space="preserve"><value>Terakhir diperiksa pukul {0}</value></data>
+  <data name="Common.SystemActivity.WebChats" xml:space="preserve"><value>Obrolan web</value></data>
+  <data name="Common.SystemActivity.QueuedChatMessages" xml:space="preserve"><value>Pesan obrolan dalam antrean</value></data>
+  <data name="Common.SystemActivity.ChannelMessages" xml:space="preserve"><value>Pesan kanal</value></data>
+  <data name="Common.SystemActivity.LibrariesIndexing" xml:space="preserve"><value>Pustaka yang sedang diindeks</value></data>
+  <data name="Common.SystemActivity.ManagedDownloads" xml:space="preserve"><value>Unduhan terkelola</value></data>
+  <data name="Common.SystemActivity.BackgroundCommands" xml:space="preserve"><value>Perintah latar belakang</value></data>
 </root>

@@ -154,6 +154,10 @@
     overflow-wrap: anywhere;
 }
 
+.custom-chat-block-scroll > math[display="block"] {
+    min-width: max-content;
+}
+
 .custom-chat-block-scroll {
     overflow-x: auto;
     max-width: 100%;
@@ -184,28 +188,30 @@
     white-space: nowrap;
 }
 
-/* A contrasting highlight stays visible against the normal text in either theme. */
-.custom-activity-shimmer {
-    background: linear-gradient(100deg,
-        currentColor 35%,
-        color-mix(in srgb, currentColor 50%, var(--color-primary)) 50%,
-        currentColor 65%);
-    background-size: 250% 100%;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: custom-activity-shimmer 2.8s linear infinite;
-}
+@media (prefers-reduced-motion: no-preference) {
+    .custom-tool-activity-sweep {
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+    }
 
-@keyframes custom-activity-shimmer {
-    from { background-position: 100% 0; }
-    to { background-position: -100% 0; }
-}
+    .custom-tool-activity-sweep::before {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 40%;
+        z-index: -1;
+        pointer-events: none;
+        --sweep-color: light-dark(color-mix(in srgb, var(--color-primary) 15%, transparent),
+            color-mix(in srgb, var(--color-primary) 18%, transparent));
+        background: linear-gradient(100deg, transparent 2%, var(--sweep-color) 50%, transparent 98%);
+        animation: custom-tool-activity-sweep 3.2s linear infinite;
+    }
 
-@media (prefers-reduced-motion: reduce) {
-    .custom-activity-shimmer {
-        animation: none;
-        background: none;
-        -webkit-text-fill-color: currentColor;
+    /* At 250%, the band's left edge reaches the row's right edge and rests there between passes. */
+    @keyframes custom-tool-activity-sweep {
+        from { transform: translateX(-100%); }
+        78%, to { transform: translateX(250%); }
     }
 }
 
@@ -215,9 +221,13 @@
         max-height: calc(100dvh - 1rem);
     }
 
+    .custom-chat-block-toolbar,
+    .custom-chat-block-toolbar .btn {
+        min-height: 2.75rem;
+    }
+
     .custom-chat-block-toolbar .btn {
         min-width: 2.75rem;
-        min-height: 2.75rem;
     }
 }
 
@@ -322,7 +332,9 @@ body:has(#layout-sidebar) {
     color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
 }
 
-:is(input, textarea):enabled::placeholder {
+/* Live Voice uses the disabled composer's placeholder to show the current speech phase. */
+:is(input, textarea):enabled::placeholder,
+[data-live-voice="active"] .custom-chat-composer textarea::placeholder {
     color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
     opacity: 1;
 }
@@ -382,6 +394,9 @@ body:has(#layout-sidebar) .dropdown-content {
     background-color: var(--app-sidebar-solid-base-100, var(--app-solid-base-100, var(--color-base-100)));
     box-shadow: 0 8px 28px color-mix(in oklab, black 18%, transparent);
 }
+
+/* DaisyUI fits menus to their labels. Fill the dropdown so the whole action row is clickable. */
+.custom-menu-surface > .menu { width: 100%; }
 
 @supports selector(.select::picker(select)) {
     body:has(#layout-sidebar) .select::picker(select) {
@@ -691,7 +706,6 @@ body:has(#layout-sidebar) .app-aurora-dialog .modal-box {
 .chat-run-options-mobile { display: none; }
 .custom-chat-mobile-actions { display: none; }
 .custom-chat-action-label { display: none; }
-.custom-tool-approval-mobile-summary { display: none; }
 
 .custom-chat-header {
     min-height: 3.5rem;
@@ -1307,7 +1321,9 @@ body:has(#layout-sidebar) .app-aurora-dialog .modal-box {
 }
 
 .custom-settings-content { max-width: 64rem; margin-inline: auto; min-width: 0; }
-.custom-settings-preferences .custom-settings-content { max-width: 46rem; }
+/* Plugin-owned speech forms align their header and controls with the built-in Speech page. */
+.custom-settings-preferences .custom-settings-content,
+.custom-settings-content:has(.custom-settings-speech) { max-width: 46rem; }
 .custom-settings-heading { margin-block-end: 2.5rem; }
 .custom-settings-title { display: flex; align-items: center; gap: .75rem; }
 .custom-settings-title h1 { font-size: 1.875rem; line-height: 1.25; font-weight: 600; }
@@ -1351,7 +1367,7 @@ html:not([data-wallpaper-effects="off"]) :is(.custom-settings-heading, .custom-p
 .custom-settings-group + .custom-settings-group { margin-top: 1.5rem; }
 .custom-settings-row,
 .custom-settings-switch-row { min-width: 0; min-height: 4rem; padding-block: .875rem; }
-.custom-settings-group > * + *,
+.custom-settings-group:where(:not(.custom-settings-form)) > * + *,
 .custom-settings-cue-list > * + * { border-top: 1px solid var(--app-glass-border); }
 
 .custom-settings-row {
@@ -1432,7 +1448,6 @@ html:not([data-wallpaper-effects="off"]) :is(.custom-settings-heading, .custom-p
 .custom-settings-danger > * + * { border: 0; }
 
 .custom-settings-form { padding: 1rem; }
-.custom-settings-form > * + * { border-top: 0; }
 .custom-settings-form > legend { padding-inline: .5rem; font-size: 1rem; font-weight: 600; }
 .custom-settings-form .form-control { min-width: 0; }
 .custom-settings-form .label { white-space: normal; color: inherit; }
@@ -1539,9 +1554,39 @@ html:not([data-wallpaper-effects="off"]) :is(.custom-settings-heading, .custom-p
     cursor: pointer;
 }
 
+.workspace-worker-row {
+    display: block;
+    padding-inline-end: 8px;
+    overflow-wrap: anywhere;
+}
+
 .workspace-thread-row:hover,
 .workspace-thread-row.active {
     background: color-mix(in srgb, var(--color-base-content) 7%, transparent);
+}
+
+.btn.text-error:disabled {
+    color: color-mix(in srgb, var(--color-base-content) 40%, transparent);
+}
+
+.custom-plugin-uninstall:focus {
+    position: relative;
+}
+
+.custom-plugin-uninstall[title]:focus::before {
+    content: attr(title);
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-end: 0;
+    z-index: 2;
+    width: max-content;
+    max-width: min(16rem, 65vw);
+    padding: .25rem .5rem;
+    border-radius: var(--radius-field);
+    background: var(--color-neutral);
+    color: var(--color-neutral-content);
+    white-space: normal;
+    text-align: start;
 }
 
 @media (hover: hover) {
@@ -1555,13 +1600,27 @@ html:not([data-wallpaper-effects="off"]) :is(.custom-settings-heading, .custom-p
 }
 
 @media (max-width: 1023px) {
+    .custom-worker-list > summary {
+        display: flex;
+        min-height: 48px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        color: var(--color-base-content);
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+    .custom-worker-list > summary::-webkit-details-marker { display: none; }
+    .custom-worker-list:not([open]) > summary .iconify { rotate: -90deg; }
+    .custom-worker-list:not([open]):dir(rtl) > summary .iconify { rotate: 90deg; }
+    .workspace-worker-row { min-height: 48px; }
+    .custom-worker-link { min-height: 44px; }
+
     /* Translated actions can take another line without widening their settings card. */
     .custom-settings-form .btn { max-width: 100%; height: auto; min-height: var(--size); }
     /* Scroll the stacked audit content instead of squeezing its records below the summaries. */
     .custom-egress-audit-panel { flex-shrink: 0; }
-    .custom-tool-approval-mobile-summary { display: flex; min-height: 44px; }
-    .custom-tool-approval-desktop-details { display: none; }
-    .custom-tool-approval-details .custom-tool-approval-outcome { display: none; }
+    .custom-tool-approval-summary { min-height: 44px; }
     .workspace-chat-toggle { display: none; }
     /* Chat gives the conversation full width until navigation is requested. */
     .workspace-root:has(.chat-dashboard-root) #layout-sidebar.workspace-navigation {
@@ -1635,6 +1694,7 @@ html:not([data-wallpaper-effects="off"]) :is(.custom-settings-heading, .custom-p
     .custom-chat-options-row:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
     .custom-chat-options-row:disabled { cursor: default; }
     .custom-chat-options-value { max-width: 48%; font-size: .75rem; opacity: .65; }
+    html[dir="rtl"] .chat-resume-chevron,
     html[dir="rtl"] .custom-chat-options-sheet .custom-chat-options-row iconify-icon,
     html[dir="rtl"] .custom-chat-options-sheet .custom-dialog-header iconify-icon { transform: scaleX(-1); }
     .chat-run-options-mobile { display: block; min-width: 0; }
@@ -1991,5 +2051,32 @@ html[data-theme="light"][data-wallpaper-effects="off"] .custom-settings-tools > 
     .custom-notification-attention {
         animation: none;
         box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 12%, transparent);
+    }
+}
+
+/* Actionable notifications leave the mobile chat drawer controls within reach. */
+@media (max-width: 40rem) {
+    .toast-top:has(.custom-toast-action) {
+        top: auto;
+        bottom: max(.75rem, env(safe-area-inset-bottom));
+        pointer-events: none;
+    }
+
+    .toast-top:has(.custom-toast-action) button { pointer-events: auto; }
+}
+
+.custom-chat-archive-actions iconify-icon {
+    font-size: 16px;
+}
+
+@media (max-width: 639.98px), (pointer: coarse) {
+    .custom-chat-archive-actions > .btn,
+    .custom-chat-archive-restore {
+        min-inline-size: 44px;
+        min-block-size: 44px;
+    }
+
+    .custom-chat-archive-actions iconify-icon {
+        font-size: 18px;
     }
 }

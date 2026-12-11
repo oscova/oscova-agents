@@ -24,7 +24,7 @@ public interface IWebToolApprovalService
     Task SubmitToolApprovalAsync(string requestId, ToolApprovalDecision decision);
 
     ToolApprovalSubmission? TryAutoApprove(ToolApprovalRequestContent request, ChatThread chatThread,
-        Action onStateChanged, ToolApprovalRunMode mode);
+        Action onStateChanged, ToolApprovalRunMode mode, bool record);
 
     IReadOnlyList<SessionToolPermission> GetSessionPermissions(string conversationId);
 

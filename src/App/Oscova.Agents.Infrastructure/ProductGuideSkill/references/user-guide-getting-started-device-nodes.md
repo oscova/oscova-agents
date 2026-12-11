@@ -1,13 +1,13 @@
 # Run projects on another computer
 
-Oscova Agents keeps your account, agents, conversations and workspaces on the server. A node connects another computer so your project file and shell tools can work there. The browser can be on that computer, your phone or another device.
+Connect a node to run project file and shell tools on another computer. Oscova Agents keeps your account, agents, conversations and workspaces on the server. Use a browser on the project computer, your phone or another device.
 
-> **Note:**
-> A **node** is the `oscova node` process running on the project computer. It enrolls once with your central account and executes project work the server sends it.
+The node is the `oscova node` process on the project computer. It enrolls once with your central account and executes project work sent by the server.
 
 ## Start the server
 
-The operator starts Oscova with `oscova start` and creates the required user accounts. New regular users start with Projects, Workspace shell and Project shell, and each can be changed separately in the user's editor. The operator can use both computers with the same operator account.
+1. As operator, start Oscova with `oscova start` and create the user accounts. You can use the same operator account on both computers.
+2. Review each regular user's permissions in the user editor. Projects, Workspace shell and Project shell start enabled for new regular users. You can change each separately.
 
 ## Connect your computer
 
@@ -27,10 +27,12 @@ The operator starts Oscova with `oscova start` and creates the required user acc
 
 4. On later starts, run the same command to reuse this computer's enrollment.
 
-- `--allow-http` explicitly accepts unencrypted credentials, commands and file contents on that connection. For an existing HTTPS endpoint, use its HTTPS URL and omit that option. Oscova checks the certificate using the operating system's normal trust rules and does not provision certificates.
-- Keep the terminal open for foreground operation. Ctrl+C stops the node and requests cancellation of its managed work.
-- After a reboot or process exit, start the node manually. No automatic startup is installed. A sleeping or powered-off computer cannot serve project requests.
-- Use `--enroll` to replace a revoked enrollment after a fresh browser approval. Replacement creates a new device identity. Existing projects retain their previous identity, so add them again under the newly enrolled device.
+> **Warning:**
+> `--allow-http` explicitly accepts unencrypted credentials, commands and file contents. For an existing HTTPS endpoint, use its HTTPS URL and omit the option. Oscova checks certificates using operating-system trust rules and does not provision them.
+
+- Keep the terminal open for foreground use. Ctrl+C stops the node and requests cancellation of its managed work.
+- Start the node manually after a reboot or process exit. Oscova does not install automatic startup. A sleeping or powered-off computer cannot serve project requests.
+- To replace a revoked enrollment, use `--enroll` and approve again in the browser. Replacement creates a new device identity. Existing projects keep their previous identity, so add them again under the newly enrolled device.
 
 ### Run the node in the background
 
@@ -42,10 +44,11 @@ oscova node status --host http://server-address:port
 oscova node stop --host http://server-address:port
 ```
 
-- Detached startup reports success after the node connects.
-- Status distinguishes connected, reconnecting and stopped.
-- Stop works even when the server is offline and preserves enrollment for your next launch.
-- Starting the same enrollment twice does not create another connection.
+| Operation | Behavior |
+| --- | --- |
+| Detached start | Reports success after the node connects. Starting the same enrollment twice keeps one connection. |
+| Status | Distinguishes connected, reconnecting and stopped. |
+| Stop | Works while the server is offline and preserves enrollment for the next launch. |
 
 ## Add a project
 
@@ -57,29 +60,40 @@ oscova node stop --host http://server-address:port
 
 Install Git and the project's required build tools on that same computer. Regular users require Projects permission and a connected project-capable node. The operator can also select a folder on the server.
 
-- Project file tools and shell commands run on the selected computer. Explicit server-workspace file requests still use your own central workspace.
-- Selecting a folder in the Files panel only changes the preview. It does not move shell execution.
-- Project shell requires the operator's project-shell permission. **Host** runs commands with the node process's operating-system permissions. **Docker** runs them in Docker on that device, and if Docker is unavailable the command stops without switching to Host mode. **Disabled** permits file tools without shell.
-- Project selection itself is not operating-system isolation.
+Project file tools and shell commands run on the selected computer. Explicit server-workspace file requests use your own central workspace. Choosing a folder in the Files panel changes only the preview. It does not move shell execution.
+
+Project shell requires the operator's project-shell permission. Project selection provides no operating-system isolation.
+
+| Project shell mode | Execution |
+| --- | --- |
+| **Host** | Runs with the node process's operating-system permissions. |
+| **Docker** | Runs in Docker on that device. If Docker is unavailable, the command stops without switching to Host mode. |
+| **Disabled** | Permits file tools without shell access. |
 
 ## Permissions and disconnections
 
-The operator can change execution permissions while you are connected. New affected calls stop being admitted, and running affected calls and managed background jobs receive cancellation. Changes already made are not undone.
+The operator can change execution permissions while you are connected. Oscova stops accepting affected calls and requests cancellation of affected calls and managed background jobs in progress. Changes already made remain in place.
 
-- If a node does not acknowledge a permission update or conversation cleanup within 10 seconds, the server disconnects it so account administration can continue. A forced disconnect does not prove the remote processes stopped. Inspect the node terminal and running work before continuing.
-- When the node is offline, project history remains visible but project actions are unavailable.
-- A running node keeps trying to reconnect during a server outage and refreshes permissions when reconnected. Oscova does not run project operations on the server or replay interrupted writes. If the node process has stopped, start it again, inspect any files changed before the interruption and retry deliberately.
+| Connection state | What happens |
+| --- | --- |
+| Missing acknowledgement | If a node does not acknowledge a permission update or conversation cleanup within 10 seconds, the server disconnects it so account administration can continue. A forced disconnect does not prove the remote processes stopped. Inspect the node terminal and running work before continuing. |
+| Offline node | Project history stays visible. Project actions are unavailable. |
+| Server outage | A running node keeps trying to reconnect during a server outage and refreshes permissions when reconnected. Oscova does not run project operations on the server or replay interrupted writes. If the node process has stopped, start it again, inspect any files changed before the interruption and retry deliberately. |
 
 ## Project artifacts and files
 
 The Artifacts panel identifies workspace and project outputs separately. Select a project artifact to preview Markdown, text, raster images or PDF, or download its current contents from the owning device.
 
-- Text previews are limited to 512 KiB. Larger files and unsupported preview types can still be downloaded.
-- HTML is displayed as text and SVG is download-only.
-- Files stay on their original computer. There is no offline copy on the server. If the device is offline, access is revoked or the file is removed, the viewer explains that the file is unavailable. Restore access or start the node, then reopen the preview.
-- Workspace artifacts continue to use your central workspace.
+| File or device state | What you can do |
+| --- | --- |
+| Text up to 512 KiB | Preview inline. Download larger files and unsupported preview types. |
+| HTML or SVG | View HTML as text. Download SVG. |
+| Device offline, access revoked or file removed | The viewer reports the file unavailable. Restore access or start the node, then reopen the preview. Files stay on their original computer, with no server-side offline copy. |
+| Workspace artifact | Access it from your central workspace. |
 
-Accounts and configuration stay central. Oscova transfers a skill's bundled files when its script runs on a node project. Personal STDIO MCP connections run on their assigned device, where you install the required program. Shared central connections and HTTP connections stay on the server. Sharing a tool does not give its service implicit access to a laptop's files.
+Accounts and configuration stay central. Oscova transfers a skill's bundled files when its script runs on a node project.
+
+Personal STDIO MCP connections run on their assigned device, where you install the required program. Shared central connections and HTTP connections stay on the server. Sharing a tool does not give its service implicit access to a laptop's files.
 
 ## Related articles
 

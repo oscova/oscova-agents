@@ -13,7 +13,7 @@ namespace Oscova.Agents.Core.Conversation;
 public sealed class BrowserWorkspaceService(string userId, IChatThreadRepository threads, IUserDirectoryService directories,
     IContentProtector protector, RunContextAccessor runs, ILogger<BrowserWorkspaceService> logger) : IDisposable
 {
-    private const string Purpose = "browser-tabs";
+    private const string Purpose = EncryptedFileContent.ProtectionPurpose;
     private readonly SemaphoreSlim _stateGate = new(1, 1);
     private Dictionary<string, BrowserWorkspaceState>? _states;
     private readonly HashSet<string> _incognito = new(StringComparer.Ordinal);
@@ -213,6 +213,14 @@ public sealed class BrowserWorkspaceService(string userId, IChatThreadRepository
 
             await SaveAsync(cancellationToken).ConfigureAwait(false);
         }
+        finally { _stateGate.Release(); }
+    }
+
+    /// <summary>Re-encrypts tab state written under the browser-specific purpose of earlier versions.</summary>
+    public async Task MigrateStatePurposeAsync(CancellationToken cancellationToken)
+    {
+        await _stateGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try { await EncryptedFileContent.ReprotectAsync(userId, StatePath, "browser-tabs", protector, cancellationToken).ConfigureAwait(false); }
         finally { _stateGate.Release(); }
     }
 

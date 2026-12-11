@@ -2,7 +2,6 @@
 using Oscova.Agents.App.Cli;
 using Oscova.Agents.Core.ApiContracts.Agents;
 using Oscova.Agents.Core.ApiContracts.ModelProviders;
-using Oscova.Agents.Core.ApiContracts.Plugins;
 using Oscova.Agents.Core.ApiContracts.Tasks;
 using Oscova.Agents.Host.Constants;
 using Oscova.Agents.Tasks;
@@ -147,27 +146,6 @@ public sealed class TasksListCommand(CliHostResolver resolver, HostApiClient api
         CliRender.Value(item.AgentId),
         CliRender.Value(item.Name),
         CliRender.State(item.IsEnabled ? "yes" : "no", item.IsEnabled));
-}
-
-public sealed class PluginsListCommand(CliHostResolver resolver, HostApiClient apiClient) : ListCommandBase<PluginSettingsEntry>(resolver, apiClient)
-{
-    protected override string Endpoint => ApiRoutes.PluginSettings.Configuration;
-    protected override string CollectionName => "Plugins";
-    protected override string EmptyMessage => "No plugins are installed.";
-
-    protected override string[] Columns => ["ID", "Name", "Status", "Load next restart"];
-
-    protected override async Task<IReadOnlyList<PluginSettingsEntry>> FetchAsync(HttpClient client, CancellationToken cancellationToken)
-    {
-        var summary = await client.GetFromJsonAsync<PluginSettingsSummary>(Endpoint, CliJson.Options, cancellationToken).ConfigureAwait(false) ?? new PluginSettingsSummary();
-        return [.. summary.Plugins];
-    }
-
-    protected override void AddRow(Table table, PluginSettingsEntry item) => table.AddRow(
-        CliRender.Identifier(item.Id ?? string.Empty),
-        CliRender.Value(item.Name ?? string.Empty),
-        CliRender.Status(item.Status.ToString()),
-        CliRender.State(item.LoadOnNextRestart ? "yes" : "no", item.LoadOnNextRestart));
 }
 
 public sealed class SkillsListCommand(CliHostResolver resolver, HostApiClient apiClient) : ListCommandBase<SkillDefinition>(resolver, apiClient)

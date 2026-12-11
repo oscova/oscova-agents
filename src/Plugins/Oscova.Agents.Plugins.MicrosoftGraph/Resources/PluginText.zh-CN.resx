@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Settings.Section.Outlook.Label"><value>Outlook</value></data>
+  <data name="Settings.Section.Outlook.Description"><value>通过 Outlook 邮箱回复一位授权发件人的邮件。</value></data>
+  <data name="Settings.Email.NotConnected"><value>未连接。</value></data>
+  <data name="Settings.Email.ConnectedAs"><value>已作为 {0} 连接。</value></data>
+  <data name="Settings.Email.ConnectButton"><value>连接</value></data>
+  <data name="Settings.Email.DisconnectButton"><value>断开连接</value></data>
+  <data name="Settings.Email.NotConfigured"><value>尚未设置。管理员需在“管理 &gt; 管理提供商”中添加其 OAuth 应用。</value></data>
+  <data name="Settings.Email.AuthenticatedAccount"><value>已认证账户</value></data>
+  <data name="Settings.Email.DisconnectedToast"><value>{0} 已断开连接。</value></data>
+  <data name="Settings.Email.SenderPlaceholder"><value>输入电子邮件地址</value></data>
+  <data name="Settings.Email.MailboxHint"><value>此频道读取并用于回复的邮箱，与你的个人帐户分开。</value></data>
+  <data name="Settings.Email.SenderLabel"><value>授权发件人</value></data>
+  <data name="Settings.Email.SenderHint"><value>只有来自此地址且通过验证的邮件才会开始一轮对话，回复也只发送到此地址。</value></data>
+  <data name="Validation.AuthorizedSender"><value>授权发件人必须是一个电子邮件地址。</value></data>
+  <data name="Settings.Channels.EnableAtStartupLabel" xml:space="preserve"><value>启动时连接</value></data>
+  <data name="Settings.Channels.EnableAtStartupHint"><value>启用后，频道将在应用程序启动时开始检查邮箱</value></data>
+  <data name="Settings.Section.Agent.Label"><value>主智能体</value></data>
+  <data name="Settings.Channels.AgentHint"><value>选择在此频道中回复的智能体。</value></data>
+  <data name="Settings.Channels.SaveSettingsButton"><value>保存设置</value></data>
+  <data name="Settings.Channels.StatusTitle"><value>频道状态</value></data>
+  <data name="Settings.Channels.SaveBeforeStartHint" xml:space="preserve"><value>启动频道前请保存更改。</value></data>
+  <data name="Settings.Channels.StopBotButton"><value>停止频道</value></data>
+  <data name="Settings.Channels.StartBotButton"><value>启动频道</value></data>
+  <data name="Settings.Shared.SaveSettingsToast"><value>设置已成功保存。</value></data>
+  <data name="Common.Connected">
+		<value>已连接</value>
+
+	</data>
+  <data name="Common.Disconnected">
+		<value>已断开</value>
+
+	</data>
+  <data name="Common.Loading">
+		<value>正在加载...</value>
+
+	</data>
+  <data name="Dialog.LogLevelError"><value>Error</value></data>
+</root>

@@ -10,24 +10,34 @@ namespace Oscova.Agents.Infrastructure.Tasks;
 /// </summary>
 internal static class ReservedTaskRunScopes
 {
-    public static TaskRunScope DailyMemory() => MemoryEnabled(
-        [ToolNaming.BuildToolsetQualifiedName<MemoryToolset>(nameof(MemoryToolset.SaveDailyMemoryAsync))]);
-
-    public static TaskRunScope Dreaming() => MemoryEnabled(
+    // Learning tasks find their own last run, then read chats since then.
+    private static readonly string[] ChatReaders =
     [
-        ToolNaming.BuildToolsetQualifiedName<MemoryToolset>(nameof(MemoryToolset.ReadMemoryAsync)),
-        ToolNaming.BuildToolsetQualifiedName<MemoryToolset>(nameof(MemoryToolset.FindMemoryAsync)),
-        ToolNaming.BuildToolsetQualifiedName<MemoryToolset>(nameof(MemoryToolset.ReadDailyMemoryAsync)),
-        ToolNaming.BuildToolsetQualifiedName<MemoryToolset>(nameof(MemoryToolset.SaveMemoryAsync))
-    ]);
+        ToolNaming.BuildToolsetQualifiedName<AgentTaskToolset>(nameof(AgentTaskToolset.ListTasksAsync)),
+        ToolNaming.BuildToolsetQualifiedName<AgentTaskToolset>(nameof(AgentTaskToolset.InspectTaskAsync)),
+        ToolNaming.BuildToolsetQualifiedName<ChatHistoryToolset>(nameof(ChatHistoryToolset.ListChatsAsync)),
+        ToolNaming.BuildToolsetQualifiedName<ChatHistoryToolset>(nameof(ChatHistoryToolset.ReadChatAsync)),
+        ToolNaming.BuildToolsetQualifiedName<DateTimeToolset>(nameof(DateTimeToolset.GetCurrentTime))
+    ];
 
-    public static TaskRunScope NightShift() => MemoryEnabled(
+    public static TaskRunScope DailyMemory() => Create(
+        [.. ChatReaders, ToolNaming.BuildToolsetQualifiedName<KnowledgeToolset>(nameof(KnowledgeToolset.SaveAsync))],
+        [UserFileNames.KnowledgeWorkspaceDirectory]);
+
+    public static TaskRunScope Dreaming() => Create(
     [
-        ToolNaming.BuildToolsetQualifiedName<BacklogToolset>(nameof(BacklogToolset.ListAsync)),
-        ToolNaming.BuildToolsetQualifiedName<BacklogToolset>(nameof(BacklogToolset.CompleteAsync)),
-        ToolNaming.BuildToolsetQualifiedName<BacklogToolset>(nameof(BacklogToolset.SaveAsync)),
-        ToolNaming.BuildToolsetQualifiedName<MemoryToolset>(nameof(MemoryToolset.ReadMemoryAsync)),
-        ToolNaming.BuildToolsetQualifiedName<MemoryToolset>(nameof(MemoryToolset.FindMemoryAsync)),
+        .. ChatReaders,
+        ToolNaming.BuildToolsetQualifiedName<KnowledgeToolset>(nameof(KnowledgeToolset.FindAsync)),
+        ToolNaming.BuildToolsetQualifiedName<KnowledgeToolset>(nameof(KnowledgeToolset.ReadAsync)),
+        ToolNaming.BuildToolsetQualifiedName<KnowledgeToolset>(nameof(KnowledgeToolset.SaveAsync))
+    ], [UserFileNames.KnowledgeWorkspaceDirectory]);
+
+    public static TaskRunScope NightShift() => Create(
+    [
+        ToolNaming.BuildToolsetQualifiedName<KnowledgeToolset>(nameof(KnowledgeToolset.FindAsync)),
+        ToolNaming.BuildToolsetQualifiedName<KnowledgeToolset>(nameof(KnowledgeToolset.ReadAsync)),
+        ToolNaming.BuildToolsetQualifiedName<KnowledgeToolset>(nameof(KnowledgeToolset.SaveAsync)),
+        ToolNaming.BuildToolsetQualifiedName<KnowledgeToolset>(nameof(KnowledgeToolset.DeleteAsync)),
         ToolNaming.BuildToolsetQualifiedName<CodingToolset>(nameof(CodingToolset.ReadFile)),
         ToolNaming.BuildToolsetQualifiedName<CodingToolset>(nameof(CodingToolset.WriteFile)),
         ToolNaming.BuildToolsetQualifiedName<CodingToolset>(nameof(CodingToolset.EditFile)),
@@ -39,47 +49,24 @@ internal static class ReservedTaskRunScopes
         ToolNaming.BuildToolsetQualifiedName<ShellToolset>(nameof(ShellToolset.StartCommandAsync)),
         ToolNaming.BuildToolsetQualifiedName<ShellToolset>(nameof(ShellToolset.ReadCommandOutputAsync)),
         ToolNaming.BuildToolsetQualifiedName<ShellToolset>(nameof(ShellToolset.KillCommandAsync))
-    ], [UserFileNames.DefaultWorkspaceDirectory, UserFileNames.ToolsWorkspaceDirectory]);
+    ], [UserFileNames.DefaultWorkspaceDirectory, UserFileNames.ToolsWorkspaceDirectory, UserFileNames.KnowledgeWorkspaceDirectory]);
 
-    public static TaskRunScope MorningBrief() => MemoryEnabled(
+    public static TaskRunScope MorningBrief() => Create(
     [
-        ToolNaming.BuildToolsetQualifiedName<BacklogToolset>(nameof(BacklogToolset.ListAsync)),
+        ToolNaming.BuildToolsetQualifiedName<KnowledgeToolset>(nameof(KnowledgeToolset.FindAsync)),
+        ToolNaming.BuildToolsetQualifiedName<KnowledgeToolset>(nameof(KnowledgeToolset.ReadAsync)),
         ToolNaming.BuildToolsetQualifiedName<NotificationToolset>(nameof(NotificationToolset.NotifyUserAsync)),
+        ToolNaming.BuildToolsetQualifiedName<AgentTaskToolset>(nameof(AgentTaskToolset.ListTasksAsync)),
         ToolNaming.BuildToolsetQualifiedName<AgentTaskToolset>(nameof(AgentTaskToolset.InspectTaskAsync)),
         ToolNaming.BuildToolsetQualifiedName<AgentTaskToolset>(nameof(AgentTaskToolset.ReadRunAsync)),
-        ToolNaming.BuildToolsetQualifiedName<MemoryToolset>(nameof(MemoryToolset.ReadMemoryAsync))
-    ]);
+        ToolNaming.BuildToolsetQualifiedName<DateTimeToolset>(nameof(DateTimeToolset.GetCurrentTime))
+    ], [UserFileNames.KnowledgeWorkspaceDirectory]);
 
-    private static TaskRunScope MemoryEnabled(IReadOnlyList<string> tools, IReadOnlyList<string>? workspaces = null)
+    private static TaskRunScope Create(IReadOnlyList<string> tools, IReadOnlyList<string> workspaces)
     {
         return new TaskRunScope
         {
             AllowedToolNames = [.. tools],
-            ToolPolicies = [],
-            IsToolSearchEnabled = false,
-            PinnedToolNames = [],
-            IsCompactionEnabled = false,
-            IsMemoryEnabled = true,
-            IsTodoEnabled = false,
-            IsSubagentDelegationEnabled = false,
-            IsLocalOnly = false,
-            AgentToolIds = [],
-            AllowedSkillNames = [],
-            AllowedWorkspaces = [.. workspaces ?? []],
-            AllowedDirectories = []
-        };
-    }
-
-    public static TaskRunScope Reflection()
-    {
-        return new TaskRunScope
-        {
-            AllowedToolNames =
-            [
-                ToolNaming.BuildToolsetQualifiedName<NotesToolset>(nameof(NotesToolset.ReadNotesAsync)),
-                ToolNaming.BuildToolsetQualifiedName<NotesToolset>(nameof(NotesToolset.FindNotesAsync)),
-                ToolNaming.BuildToolsetQualifiedName<NotesToolset>(nameof(NotesToolset.SaveNotesAsync))
-            ],
             ToolPolicies = [],
             IsToolSearchEnabled = false,
             PinnedToolNames = [],
@@ -90,7 +77,7 @@ internal static class ReservedTaskRunScopes
             IsLocalOnly = false,
             AgentToolIds = [],
             AllowedSkillNames = [],
-            AllowedWorkspaces = [],
+            AllowedWorkspaces = [.. workspaces],
             AllowedDirectories = []
         };
     }

@@ -35,7 +35,6 @@ public class UserDirectoryService : IUserDirectoryService
         SkillsRootDirectoryName,
         TasksRootDirectoryName,
         WorkspaceRootDirectoryName,
-        Path.Combine(WorkspaceRootDirectoryName, UserFileNames.LibraryWorkspaceDirectory),
         FileHistoryRootDirectoryName
     };
 
@@ -153,9 +152,10 @@ public class UserDirectoryService : IUserDirectoryService
         Directory.CreateDirectory(Path.Combine(userDir, MemoryRootDirectoryName));
         Directory.CreateDirectory(Path.Combine(userDir, PromptsRootDirectoryName));
         Directory.CreateDirectory(Path.Combine(userDir, LogsRootDirectoryName));
-        Directory.CreateDirectory(Path.Combine(userDir, WorkspaceRootDirectoryName, UserFileNames.DefaultWorkspaceDirectory));
-        Directory.CreateDirectory(Path.Combine(userDir, WorkspaceRootDirectoryName, UserFileNames.LibraryWorkspaceDirectory));
-        Directory.CreateDirectory(Path.Combine(userDir, WorkspaceRootDirectoryName, UserFileNames.ToolsWorkspaceDirectory));
+        foreach (var workspace in UserFileNames.BuiltInWorkspacePaths)
+        {
+            Directory.CreateDirectory(Path.Combine(userDir, workspace));
+        }
 
         // User records retain customization, while current defaults stay with their providers.
         foreach (var promptPath in SeedContentProvider.GetPromptDefaults().Keys)
@@ -188,22 +188,23 @@ public class UserDirectoryService : IUserDirectoryService
         }
 
         // Times are UTC so the Files screen can show them in the user's chosen time zone, not the server's.
-        var isRoot = PathHelper.ArePathsEqual(fullPath, GetRootPath(userId, root));
-        foreach (var dir in Directory.EnumerateDirectories(fullPath))
+        var rootPath = GetRootPath(userId, root);
+        var isRoot = PathHelper.ArePathsEqual(fullPath, rootPath);
+        foreach (var info in new DirectoryInfo(fullPath).EnumerateFileSystemInfos())
         {
-            var info = new DirectoryInfo(dir);
-            if (isRoot && root == FileRoot.Home && IsProtectedRootDirectory(info.Name))
+            var isDirectory = info is DirectoryInfo;
+            if (isDirectory && isRoot && root == FileRoot.Home && FileExplorerPolicy.IsHiddenHomeEntry(info.Name))
             {
                 continue;
             }
 
-            entries.Add(new FileSystemEntry(info.Name, true, 0, info.LastWriteTimeUtc));
-        }
-
-        foreach (var file in Directory.EnumerateFiles(fullPath))
-        {
-            var info = new FileInfo(file);
-            entries.Add(new FileSystemEntry(info.Name, false, info.Length, info.LastWriteTimeUtc));
+            var actions = info.Attributes.HasFlag(FileAttributes.ReparsePoint)
+                ? default : FileExplorerPolicy.GetActions(root, FileExplorerPolicy.Relative(rootPath, info.FullName), isDirectory);
+            entries.Add(new FileSystemEntry(info.Name, isDirectory, info is FileInfo file ? file.Length : 0, info.LastWriteTimeUtc)
+            {
+                CanTransfer = actions.CanTransfer,
+                CanRenameAndDelete = actions.CanRenameAndDelete
+            });
         }
 
         entries.Sort((a, b) =>
@@ -229,16 +230,7 @@ public class UserDirectoryService : IUserDirectoryService
             throw new InvalidOperationException($"File type '{extension}' is not allowed. Allowed types: {UserEditableFileTypes.DisplayList}");
         }
 
-        var rootPath = GetRootPath(userId, root);
-        var dirPath = ResolveAndValidatePath(userId, relativePath, root);
-        var filePath = Path.GetFullPath(Path.Combine(dirPath, fileName));
-
-        if (!PathHelper.IsPathWithinDirectory(filePath, rootPath))
-        {
-            throw new UnauthorizedAccessException("Access denied.");
-        }
-
-        ThrowIfProtectedRootPath(root, rootPath, filePath);
+        var filePath = ResolveAndValidatePath(userId, Path.Combine(relativePath, fileName), root);
 
         // Files creation protects .enc content, including an initially empty document.
         if (EncryptedFileContent.IsEncryptedPath(filePath))
@@ -247,7 +239,7 @@ public class UserDirectoryService : IUserDirectoryService
             content = _protector.Protect(protection.KeyOwner, protection.Purpose, content ?? string.Empty);
         }
 
-        Directory.CreateDirectory(dirPath);
+        Directory.CreateDirectory(Path.GetDirectoryName(filePath)!);
 
         // FileMode.CreateNew throws if the file already exists
         using var stream = new FileStream(filePath, FileMode.CreateNew, FileAccess.Write);
@@ -262,16 +254,7 @@ public class UserDirectoryService : IUserDirectoryService
     {
         ValidateFileName(directoryName);
 
-        var rootPath = GetRootPath(userId, root);
-        var parentPath = ResolveAndValidatePath(userId, relativePath, root);
-        var newDirPath = Path.GetFullPath(Path.Combine(parentPath, directoryName));
-
-        if (!PathHelper.IsPathWithinDirectory(newDirPath, rootPath))
-        {
-            throw new UnauthorizedAccessException("Access denied.");
-        }
-
-        ThrowIfProtectedRootPath(root, rootPath, newDirPath);
+        var newDirPath = ResolveAndValidatePath(userId, Path.Combine(relativePath, directoryName), root);
 
         Directory.CreateDirectory(newDirPath);
         return Task.CompletedTask;
@@ -316,7 +299,8 @@ public class UserDirectoryService : IUserDirectoryService
         // Protect reserved root directories, which exist only in a user's own folder
         // Trailing separators never change which directory is protected.
         var relFromUser = Path.GetRelativePath(userDir, normalizedFullPath);
-        if (root == FileRoot.Home && ProtectedDirectories.Contains(relFromUser))
+        if (root == FileRoot.Home && (ProtectedDirectories.Contains(relFromUser) ||
+            UserFileNames.BuiltInWorkspacePaths.Contains(PathHelper.ToSlashSeparatedRelativePath(relFromUser))))
         {
             throw new InvalidOperationException($"The '{relFromUser}' directory is protected and cannot be deleted.");
         }
@@ -361,15 +345,8 @@ public class UserDirectoryService : IUserDirectoryService
         ValidateFileName(fileName);
 
         var rootPath = GetRootPath(userId, root);
-        var dirPath = ResolveAndValidatePath(userId, relativePath, root);
-        var filePath = Path.GetFullPath(Path.Combine(dirPath, fileName));
-
-        if (!PathHelper.IsPathWithinDirectory(filePath, rootPath))
-        {
-            throw new UnauthorizedAccessException("Access denied.");
-        }
-
-        ThrowIfProtectedRootPath(root, rootPath, filePath);
+        var filePath = FileExplorerPolicy.Resolve(root, rootPath, Path.Combine(relativePath, fileName));
+        var dirPath = Path.GetDirectoryName(filePath)!;
 
         // Every shared .enc file moves to the operator key, so other members can open an upload of the user's own file.
         var isShared = root == FileRoot.Shared;
@@ -622,46 +599,11 @@ public class UserDirectoryService : IUserDirectoryService
     }
 
     // Resolve a relative path within the selected root and validate it stays contained
-    private string ResolveAndValidatePath(string userId, string relativePath, FileRoot root = FileRoot.Home)
-    {
-        var userDir = GetRootPath(userId, root);
-        var normalized = Path.GetFullPath(Path.Combine(userDir, relativePath ?? string.Empty));
-
-        if (!PathHelper.IsPathWithinDirectory(normalized, userDir))
-        {
-            throw new UnauthorizedAccessException("Access denied.");
-        }
-
-        if (PathHelper.HasSymlinkInPath(normalized, userDir))
-        {
-            throw new UnauthorizedAccessException("Access denied.");
-        }
-
-        ThrowIfProtectedRootPath(root, userDir, normalized);
-
-        return normalized;
-    }
+    private string ResolveAndValidatePath(string userId, string relativePath, FileRoot root = FileRoot.Home) =>
+        FileExplorerPolicy.Resolve(root, GetRootPath(userId, root), relativePath ?? string.Empty);
 
     private string GetRootPath(string userId, FileRoot root) =>
         root == FileRoot.Shared ? GetSharedDirectoryPath() : GetUserDirectoryPath(userId);
-
-    // The protected names belong to personal file history, so Shared treats them as ordinary content.
-    private static void ThrowIfProtectedRootPath(FileRoot root, string userDir, string fullPath)
-    {
-        if (root == FileRoot.Shared) { return; }
-
-        var relativePath = PathHelper.ToSlashSeparatedRelativePath(Path.GetRelativePath(userDir, fullPath));
-        var firstSegment = relativePath.Split('/', 2, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
-        if (firstSegment is not null && IsProtectedRootDirectory(firstSegment))
-        {
-            throw new UnauthorizedAccessException("Access denied.");
-        }
-    }
-
-    // File history and the bulk-delete knowledge snapshots (memory.bak, backlog.bak) are support data, never Files content.
-    private static bool IsProtectedRootDirectory(string name) =>
-        string.Equals(name, FileHistoryRootDirectoryName, StringComparison.OrdinalIgnoreCase) ||
-        name.EndsWith(".bak", StringComparison.OrdinalIgnoreCase);
 
     // Validate userId is a valid GUID to prevent path traversal
     private static void ValidateUserId(string userId)

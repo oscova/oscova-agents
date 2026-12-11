@@ -67,6 +67,8 @@ public sealed class SpeechRecognitionController(
         {
             return Conflict(new { error = ex.Message });
         }
+        // Stopping capture cancels the HTTP request while the recognizer may still be processing audio.
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Transcription failed");
@@ -96,8 +98,7 @@ public sealed class SpeechRecognitionController(
     public async Task<IActionResult> CancelDownload(CancellationToken ct)
     {
         var userScope = await GetUserScopeAsync(ct);
-        var config = userScope.SpeechSettings.SelectedRecognitionProvider
-            ?? userScope.SpeechSettings.RecognitionProviderConfigs.FirstOrDefault();
+        var config = userScope.SpeechSettings.ActiveRecognitionProvider;
         if (config is null || !speechCatalog.Recognition.Any(provider => provider.Type == config.Type))
         {
             return NoContent();
@@ -117,8 +118,7 @@ public sealed class SpeechRecognitionController(
     public async Task<ActionResult<ModelDownloadStatus>> GetProgress(CancellationToken ct)
     {
         var userScope = await GetUserScopeAsync(ct);
-        var config = userScope.SpeechSettings.SelectedRecognitionProvider
-            ?? userScope.SpeechSettings.RecognitionProviderConfigs.FirstOrDefault();
+        var config = userScope.SpeechSettings.ActiveRecognitionProvider;
         if (config is null || !speechCatalog.Recognition.Any(provider => provider.Type == config.Type))
         {
             return NoContent();
@@ -146,8 +146,7 @@ public sealed class SpeechRecognitionController(
         try
         {
             var userScope = await GetUserScopeAsync(ct);
-            var config = userScope.SpeechSettings.SelectedRecognitionProvider
-                ?? userScope.SpeechSettings.RecognitionProviderConfigs.FirstOrDefault();
+            var config = userScope.SpeechSettings.ActiveRecognitionProvider;
             if (config is null || !speechCatalog.Recognition.Any(provider => provider.Type == config.Type))
             {
                 return Ok(false);
@@ -171,7 +170,7 @@ public sealed class SpeechRecognitionController(
 
     private static SpeechProviderConfig GetRecognitionConfig(SpeechSettings settings)
     {
-        return settings.SelectedRecognitionProvider ?? settings.RecognitionProviderConfigs.FirstOrDefault()
+        return settings.ActiveRecognitionProvider
             ?? throw new InvalidOperationException("No speech recognition provider is configured.");
     }
 

@@ -1,6 +1,6 @@
 # Build your first plugin
 
-Plugins add trusted in-process .NET contributions to Oscova. The host discovers plugin manifests for administration, then loads only valid plugins explicitly enabled by an administrator at startup.
+Oscova discovers plugin manifests for administration. At startup it loads only valid plugins an administrator explicitly enabled, as trusted in-process .NET contributions.
 
 > **Note:**
 > In-process means the plugin code runs inside the Oscova application process. It is not sandboxed, so install only plugins you trust.
@@ -9,11 +9,15 @@ Plugins add trusted in-process .NET contributions to Oscova. The host discovers 
 
 ## Prerequisites
 
-You need the .NET 10 SDK and a reproducible `Oscova.Agents` package reference and a declared supported framework range. You also need administrator access to enable the installed plugin.
+Before you start, check that you have:
+
+- The .NET 10 SDK.
+- A reproducible `Oscova.Agents` package reference and a declared supported framework range.
+- Administrator access to enable the installed plugin.
 
 ## Create the project
 
-Create a class library that targets .NET 10. The following project shape supports local development and keeps Oscova's framework assembly out of the plugin package:
+Create a .NET 10 class library. This project configuration supports local development and excludes Oscova's framework assembly from the plugin package:
 
 ```xml
 <Project Sdk="Microsoft.NET.Sdk">
@@ -76,7 +80,11 @@ public sealed class MyToolset(Func<TimeZoneInfo> userTimeZoneResolver) : IAgentT
 }
 ```
 
-The `AddToolset` factory is registered during startup and invoked later for each user scope. Use its `AgentPluginContext` for credentials, guarded HTTP clients, logging, and the user's time zone. Only methods marked `[AgentTool]` are exposed. Do not reach into the host dependency-injection container.
+At startup, register the `AddToolset` factory. Oscova invokes it later for each user scope.
+
+- Use its `AgentPluginContext` for credentials, guarded HTTP clients, logging, and the user's time zone.
+- Mark public tool methods with `[AgentTool]`. Only marked methods are exposed.
+- Do not reach into the host dependency-injection container.
 
 Keep `Configure` and the toolset factory cheap and synchronous. Neither API accepts a cancellation token. Do not block on asynchronous work, call remote services, read credentials, or start background work while the plugin is loading. Tool methods can perform cancellable asynchronous work when the tool contract requires it.
 
@@ -97,9 +105,12 @@ Add `oscova-plugin.json` to the project root. The project file above copies it b
 }
 ```
 
-The assembly path is relative to the manifest directory and must stay inside that directory. `entryType` is the fully qualified name of the public class that implements `IAgentPlugin`.
+| Manifest value | Requirement |
+| --- | --- |
+| Assembly path | Relative to the manifest directory and contained within it. |
+| `entryType` | Fully qualified name of the public class that implements `IAgentPlugin`. |
 
-Follow [Plugin Manifest](references/developer-guide-plugins-manifest.md) to publish the same supported range as the package's `Oscova.Agents` dependency. The exact compile reference above is separate from that supported range. The illustrative major-4 range applies only if you support all those releases. Development releases can break APIs in minor versions, so narrow your range to the releases you have verified.
+Follow [Plugin Manifest](references/developer-guide-plugins-nuget-plugin-package.md) to publish the same supported range as the package's `Oscova.Agents` dependency. The exact compile reference above is separate from that supported range. The illustrative major-4 range applies only if you support all those releases. Development releases can break APIs in minor versions, so narrow your range to the releases you have verified.
 
 ## Build and install locally
 
@@ -109,7 +120,11 @@ Build the plugin:
 dotnet build -c Release
 ```
 
-For a CLI-managed installation, Oscova discovers plugins from `.oscova/app_data/plugins` under the user profile. A Host started directly from a development or published application uses its package-relative `app_data/plugins` by default. If `OSCOVA_APP_DATA_DIR` is set, both use the `plugins` directory beneath that explicit root instead.
+| Installation | Plugin discovery directory |
+| --- | --- |
+| CLI-managed | `.oscova/app_data/plugins` under the user profile. |
+| Host started directly from a development or published application | Package-relative `app_data/plugins` by default. |
+| Either, with `OSCOVA_APP_DATA_DIR` set | The `plugins` directory beneath the explicit root. |
 
 ```text
 <effective-app-data>/
@@ -122,13 +137,19 @@ For a CLI-managed installation, Oscova discovers plugins from `.oscova/app_data/
 
 Copy the manifest, plugin assembly, dependency metadata, and plugin-private dependencies from the build output. Keep dependency files at the paths described by the generated dependency metadata.
 
-After copying files, open **Settings** > **Agents & AI** > **Plugins** as an administrator. Review the manifest details, turn on **Load On Next Restart**, save, and restart the host.
+1. After copying the files, open **Settings** > **Agents & AI** > **Plugins** as an administrator.
+2. Review the manifest details and turn on **Load On Next Restart**.
+3. Save the change and restart the host.
 
 Plugin files are discovered before they are enabled. A newly installed third-party plugin remains inactive until an administrator saves the activation choice and restarts. Official components provisioned by Oscova during startup are enabled automatically after a successful first installation.
 
 ## Understand the activation boundary
 
-On startup, Oscova validates discovered manifests, filters them against the saved activation list, loads each enabled assembly, creates its `IAgentPlugin` entry point, and calls `Configure`. Successful contributions remain loaded for the life of that host process.
+At startup, Oscova:
+
+1. Validates the discovered manifests and filters them against the saved activation list.
+2. Loads each enabled assembly, creates its `IAgentPlugin` entry point, and calls `Configure`.
+3. Keeps successful contributions loaded for the life of the host process.
 
 Installing files, enabling or disabling a plugin, or replacing its assembly does not change the running process. Save the activation choice and restart the host. Oscova does not hot-unload or hot-reload plugins. Online updates to an installed plugin are staged for the next startup and preserve the saved activation choice.
 
@@ -136,7 +157,15 @@ Installing files, enabling or disabling a plugin, or replacing its assembly does
 
 If you publish through the online plugin browser, package the plugin as a NuGet package with package type `OscovaPlugin`. The installer expects `oscova-plugin.json` at the package root and the declared assembly as a selected `net10.0` runtime asset. Ordinary `PackageReference` dependencies such as `Humanizer.Core` stay in the NuGet dependency graph.
 
-The installer selects the latest compatible stable version from NuGet.org, restores managed, native, and resource dependencies for the current supported RID, and writes the loadable component into one plugin directory. It also copies ordinary dependency files under `content/**` into that dependency's package directory. Root-package content, `contentFiles/**`, analyzers, build assets, tools, and scripts are ignored. Package build targets are never executed, and dependencies on another Oscova plugin are unsupported. The requested plugin package must not exceed 25 MB.
+The installer selects the latest compatible stable version from NuGet.org and writes the loadable component into one plugin directory.
+
+| Package input | Installer behavior |
+| --- | --- |
+| Managed, native, and resource dependencies | Restores dependencies for the current supported RID. |
+| Ordinary dependency files under `content/**` | Copies files into that dependency's package directory. |
+| Root-package content, `contentFiles/**`, analyzers, build assets, tools, and scripts | Ignores these inputs. Package build targets never execute. |
+| Dependency on another Oscova plugin | Unsupported. |
+| Requested plugin package | Must be 25 MB or smaller. |
 
 For this example, add `Example.Hello.nuspec` beside the project. The private compile reference does not export a framework dependency, so this package manifest declares the supported range:
 
@@ -177,14 +206,14 @@ See [Plugin Settings](references/user-guide-settings-and-admin-plugins.md) for t
 
 ## Validate the plugin
 
-Before distributing the plugin, verify:
+Check the plugin before distribution:
 
-- the manifest is present and its `assembly` and `entryType` values match the build output.
-- the entry type is public, implements `IAgentPlugin`, and has a public parameterless constructor.
-- a clean test plugin root contains all plugin-private dependencies.
-- the plugin appears as valid in administration before you enable it.
-- the plugin becomes active only after saving **Load On Next Restart** and restarting.
-- reflected tool names are the qualified names you intend to make available to agents.
+1. Verify the manifest's presence and match `assembly` and `entryType` to the build output.
+2. Check that the public entry type implements `IAgentPlugin` and has a public parameterless constructor.
+3. Place all plugin-private dependencies in a clean test plugin root.
+4. Confirm the plugin appears as valid in administration before enabling it.
+5. Check that it becomes active only after you save **Load On Next Restart** and restart.
+6. Confirm the reflected tools use the qualified names you intend to expose to agents.
 
 ## Troubleshooting
 
@@ -198,7 +227,13 @@ Check that every required value is present, the assembly path is relative and co
 
 **The plugin fails to load**
 
-Check the administration diagnostic. Confirm that `entryType` names a public `IAgentPlugin` implementation with a public parameterless constructor, all required plugin-private dependencies were copied, and `frameworkVersionRange` includes the Host framework version. An exception from the constructor or `Configure` skips that plugin while other valid plugins continue loading.
+Read the administration diagnostic, then check:
+
+- `entryType` names a public `IAgentPlugin` implementation with a public parameterless constructor.
+- The installation contains all required plugin-private dependencies.
+- `frameworkVersionRange` includes the Host framework version.
+
+If the constructor or `Configure` throws, Oscova skips that plugin and continues loading other valid plugins.
 
 **The plugin is active but its toolset is missing**
 
@@ -210,7 +245,11 @@ Replace the complete plugin output, stop the running host, and restart it. Plugi
 
 ## Settings and execution contributions
 
-For a compiled settings UI, create a .NET 10 Razor class library, retain the compile-only framework package reference, and add `Microsoft.AspNetCore.App`. Reuse the Echo channel component and [Compiled Plugin Settings](references/developer-guide-plugins-compiled-settings.md) authoring contract. The standalone preview uses unchanged installed Host styles.
+1. Create a .NET 10 Razor class library for the compiled settings UI.
+2. Keep the compile-only framework package reference and add `Microsoft.AspNetCore.App`.
+3. Reuse the Echo channel component and the [Compiled Plugin Settings](references/developer-guide-plugins-compiled-settings.md) authoring contract.
+
+The standalone preview uses the installed Host styles unchanged.
 
 ## Related articles
 

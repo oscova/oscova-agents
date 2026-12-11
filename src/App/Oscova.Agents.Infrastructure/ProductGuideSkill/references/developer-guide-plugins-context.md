@@ -1,6 +1,6 @@
 # Plugin context
 
-`AgentPluginContext` is the supported bridge between the Host and plugin contribution factories. It provides credential resolution, policy-guarded HTTP transport, logging, time-zone information, tracked asset downloads, the plugin deployment directory, and the Host-owned model storage root without exposing the Host service provider.
+Use `AgentPluginContext` to access Host capabilities from a plugin contribution factory. It supplies credential resolution, policy-guarded HTTP, logging, time-zone information, and tracked asset downloads. It also supplies the plugin deployment directory and Host-owned model storage root. The Host service provider stays private.
 
 > **Note:**
 > Toolset factories receive a user-scoped context. Model and speech provider factories receive a startup context with HTTP, logging, and tracked-download capabilities, but its credential resolver always returns `null`.
@@ -9,7 +9,7 @@
 
 | Member | Capability |
 |---|---|
-| `ResolveAccessTokenAsync(providerId, cancellationToken)` | Resolves a usable token for an account declared by this plugin in the current user scope. Unsupported hosts return null. |
+| `ResolveAccessTokenAsync(providerId, account, cancellationToken)` | Resolves a usable token for an account declared by this plugin in the current user scope. Without `account` it is the user's personal account. A named account, 1 to 64 lowercase letters, digits or hyphens, is a separate sign-in of the same provider that the plugin chooses and names, such as a channel mailbox. Unsupported hosts return null. |
 | `CredentialResolver` | Resolves only credential keys declared by this plugin's registered contributions in a user scope. Provider contexts expose no credential values. |
 | `CreateHttpClient()` | Creates a Host-managed `HttpClient` subject to the current run policy. |
 | `Services.CreateHttpMessageHandler()` | Creates a guarded HTTP handler for an SDK that builds its own client. |
@@ -52,17 +52,29 @@ Provider operations receive any selected plaintext API key through the existing 
 
 Treat `PluginDirectory` as deployment content. Do not write models, settings, or caches beside plugin binaries. Create a provider-specific child directory under `ModelStorageDirectory` instead of inferring the host's application-data layout.
 
-Pass the provider-owned destination path to `EnsureDownloadAsync(...)` when an asset is missing. Oscova remains responsible for tracking progress and cancellation. The plugin supplies only the stable operation ID, source URL, destination path, and cancellation token. The destination must be fully qualified and remain under `ModelStorageDirectory`, otherwise the context throws `ArgumentException` before starting a download. Direct calls through `Services.EnsureDownloadAsync(...)` enforce the same destination requirements.
+To download a missing asset:
+
+1. Choose a fully qualified destination under `ModelStorageDirectory`. An invalid destination causes `ArgumentException` before the download starts.
+2. Pass the stable operation ID, source URL, provider-owned destination, and cancellation token to `EnsureDownloadAsync(...)`. Oscova tracks progress and cancellation.
+
+A direct call to `Services.EnsureDownloadAsync(...)` enforces the same destination requirements.
 
 `UserTimeZone` resolves the current preference each time you read it. A long-lived toolset that formats user-facing timestamps should accept a `Func<TimeZoneInfo>` and invoke it when needed, as in the factory above. Capturing one `TimeZoneInfo` during construction would keep the old preference after the user changes it.
 
-`CreateHttpClient()` preserves Host transport policy. In a local-only task, it blocks public egress even when a plugin's factory or handler attempts the request. An SDK that constructs its own client can use `Services.CreateHttpMessageHandler()` to keep the same guard. A channel connection instead receives its connection-owned vendor transport through `ChannelConnectionContext.Transport`.
+| Caller | HTTP transport |
+| --- | --- |
+| Plugin factory or handler | `CreateHttpClient()` enforces Host policy, including blocking public egress in a local-only task. |
+| SDK that creates its own client | Use `Services.CreateHttpMessageHandler()` for the same guard. |
+| Channel connection | Use its connection-owned vendor transport in `ChannelConnectionContext.Transport`. |
 
 ## Store private plugin data
 
 Plugins own their file reads and writes. Use `UserDataDirectory` or `UserSettingsDirectory` when you want to store a file for the current user. Choose a distinct plugin-owned filename or subdirectory to avoid overwriting application files. These paths describe storage locations and do not restrict ordinary file IO.
 
-Call `Services.Encryption.Encrypt(text)` before saving private text, and call `Decrypt(ciphertext)` after reading it back. Both methods are synchronous and return a string. Oscova supplies the user and plugin identity automatically. Your plugin never receives a key or passes a user ID.
+1. Before saving private text, call `Services.Encryption.Encrypt(text)`.
+2. After reading it back, call `Decrypt(ciphertext)`.
+
+Both methods are synchronous and return a string. Oscova supplies the user and plugin identity. Your plugin neither receives a key nor passes a user ID.
 
 The following method can be called from a user-scoped plugin contribution:
 
@@ -88,7 +100,13 @@ public static async Task SavePrivateTextAsync(
 
 Read the ciphertext using ordinary file IO, then pass that string to the same plugin's `Decrypt` method. Its purpose is a stable label bound to the plugin identity. Decryption requires the same user vault and plugin identity, including after a restart. Renaming the plugin ID changes that identity. Oscova keeps no ledger of encrypted output or plugin files.
 
-An unavailable user context throws `InvalidOperationException`. A locked vault throws an `InvalidOperationException` identifying the Vault Password requirement. Damaged ciphertext or ciphertext belonging to another user or plugin throws `System.Security.Cryptography.CryptographicException`. Decrypt returns plaintext or throws, never null. A retained service observes vault lock and unlock on each call.
+| Encryption condition | Result |
+| --- | --- |
+| Unavailable user context | `InvalidOperationException` |
+| Locked vault | `InvalidOperationException` identifying the Vault Password requirement |
+| Damaged ciphertext or ciphertext from another user or plugin | `System.Security.Cryptography.CryptographicException` |
+
+Decrypt returns plaintext or throws. It never returns null. A retained service checks the vault's lock state on each call.
 
 Tool, task and channel contexts receive their user's paths and encryption identity. Startup model and speech provider contexts have null user paths, and attempting encryption or decryption there throws a user-context error.
 
@@ -96,27 +114,36 @@ The service is optional to use and does not encrypt arbitrary file writes automa
 
 ## Follow contribution lifetimes
 
-The plugin entry point registers contribution factories once when the assembly loads. Oscova creates one provider context per loaded plugin and shares it among that plugin's provider factories. For each user scope, Oscova creates a separate context per plugin and shares it among that plugin's toolset factories.
+| Lifetime | Context and factories |
+| --- | --- |
+| Assembly load | The plugin entry point registers contribution factories once. |
+| Startup | Oscova creates one provider context per loaded plugin and shares it among that plugin's provider factories. |
+| User scope | Oscova creates one context per plugin for each user scope. The plugin's toolset factories share it. |
 
-- Do not store `AgentPluginContext` or a toolset instance in static state.
-- Do not share a context between users.
-- Do not share a context between plugins.
-- Resolve credentials when the tool runs so rotations and missing values are observed.
-- Keep the factory quick and free of remote calls or background work.
-- Retain only the supplied client, logger, resolver, or time-zone delegate needed by that toolset.
-- A provider or toolset can implement `IAsyncDisposable` or `IDisposable` for owned resources. Oscova releases it when its Host lifetime ends, or earlier if activation fails.
+- Keep `AgentPluginContext` and toolset instances out of static state. Never share a context across users or plugins.
+- Resolve credentials during the tool call to observe rotated or missing values.
+- Keep factories quick. Avoid remote calls and background work.
+- Retain only the supplied client, logger, resolver, or time-zone delegate the toolset needs.
+- Implement `IAsyncDisposable` or `IDisposable` for resources a provider or toolset owns. Oscova releases it when its Host lifetime ends, or earlier if activation fails.
 
 The context is a capability boundary, not a process or security boundary. Plugin code remains trusted in-process code and can use .NET APIs outside the context. Enabling a plugin therefore requires the same trust review described in [Plugin Manifest](references/developer-guide-plugins-manifest.md).
 
 ## Local diagnostic context
 
-Providers can opt into `ILocalModelDiagnosticProvider` for a bounded isolated load and short inference. The child activates only the admitted installed provider contribution, with a sanitized configuration containing no credentials. Its context supplies paths, logging and clock access. Network clients, downloads, OAuth, credentials, encryption and user storage are unavailable. Unsupported service requests fail. This contains native crashes but does not sandbox trusted plugin code.
+Implement `ILocalModelDiagnosticProvider` for a bounded, isolated model load and short inference. The child activates only the admitted installed provider with a sanitized, credential-free configuration.
+
+| Diagnostic context | Access |
+| --- | --- |
+| Available | Paths, logging, and the clock |
+| Unavailable | Network clients, downloads, OAuth, credentials, encryption, and user storage. Unsupported requests fail. |
+
+Isolation contains native crashes. Trusted plugin code still runs without a sandbox.
 
 Use `IModelHardwareProvider.GetHardwareProfile` for a side-effect-free placement description. Host inventory remains in the host, and estimates must not initialize a runtime. Configuration options persist facts chosen by the user, while detected hardware and diagnostic results remain transient.
 
 ## Resolve credentials safely
 
-`IToolCredentialResolver` returns `null` when a credential or field is unavailable or the requested key was not declared by that plugin's registered toolset and provider types. An undeclared key is rejected before the credential store is queried. Both overloads accept cancellation:
+`IToolCredentialResolver` returns `null` for a missing credential or field. It also returns that value for a key outside the plugin's registered toolset and provider declarations. The resolver rejects undeclared keys before querying the store. Both overloads accept cancellation:
 
 ```csharp
 Task<string?> ResolveAsync(
@@ -136,17 +163,21 @@ Use the first overload for a single-field credential and the second for a named 
 Declare the provider with `AddOAuthProvider`, then resolve a usable token at tool-call time:
 
 ```csharp
-var token = await context.ResolveAccessTokenAsync("google", cancellationToken)
+var token = await context.ResolveAccessTokenAsync("google", ct: cancellationToken)
     .ConfigureAwait(false);
 ```
 
-This example belongs in a Google Workspace tool. A Microsoft Graph tool requests its own `microsoft` provider ID through the same delegate. Oscova rejects another plugin's provider before reading credentials. It supplies only the current user's token, never a caller-selected user, refresh token, or shared app secret. A missing connection returns null. Cancellation and account-access failures propagate, and offline policy is enforced by the host. Do not log, return, or cache the token.
+The example uses Google Workspace. A Microsoft Graph tool requests its own `microsoft` provider ID through the same delegate.
+
+- Oscova rejects another plugin's provider before reading credentials. It supplies only the current user's token. Callers cannot select a user or access a refresh token or shared app secret.
+- A missing connection returns null. Cancellation and account-access failures propagate. The host enforces offline policy.
+- Never log, return, or cache the token.
 
 `ResolveAccessTokenAsync` delegates to the supplied `IAgentPluginServices`. A custom host implements that service and must enforce user and plugin ownership itself, returning null when account support is unavailable. Oscova's startup contexts return null for a provider owned by the plugin because no user token service is present. The application owns consent and refresh.
 
 ## Handle initialization failures
 
-If a toolset factory throws, that contribution is not added to the affected user's tool collection. This is separate from manifest loading, so validate normal user setup, credentials, and remote availability when the tool runs instead of throwing from the factory.
+A toolset factory exception omits that contribution from the affected user's tool collection. Manifest loading is separate. Validate normal user setup, credentials, and remote availability when the tool runs, instead of throwing from the factory.
 
 Use `LoggerFactory` for operational failures and include non-secret context such as the plugin, tool, credential key, or remote service. Pass the tool call's cancellation token to credential and network operations.
 
@@ -168,15 +199,22 @@ The supplied `IAgentPluginServices` implementation must enforce account ownershi
 
 ## Troubleshooting
 
-- **Credential is always null:** verify the credential key is declared directly on a registered contribution, then check the field name and resolve it at call time for the current user.
-- **Requests are blocked:** check the current run's network policy and use `CreateHttpClient()` or `Services.CreateHttpMessageHandler()` for SDK transport.
-- **Tool is missing for one user:** make sure the factory does not throw while that user's tool collection is assembled.
-- **Times use the server zone:** use `context.UserTimeZone` instead of `TimeZoneInfo.Local` in production toolsets.
-- **Tracked downloads are unavailable:** use the full constructor in a custom host and supply its download operation.
+| Symptom | Action |
+| --- | --- |
+| Credential always null | Check that a registered contribution declares the key directly. Verify the field name and resolve it at call time for the current user. |
+| Requests blocked | Check the run's network policy and use `CreateHttpClient()` or `Services.CreateHttpMessageHandler()` for SDK transport. |
+| Tool missing for one user | Check whether the factory throws while Oscova assembles that user's tool collection. |
+| Times use the server zone | Use `context.UserTimeZone` in production toolsets. `TimeZoneInfo.Local` uses the server zone. |
+| Tracked downloads unavailable | Use the full constructor in a custom host and supply its download operation. |
 
 ## Settings and execution contributions
 
-Interactive settings factories receive `PluginSettingsContext` with authenticated, plugin-bound storage and UI operations. Device runtime contexts expose read-only `InstallationSettings` and a writable `PrivateDataDirectory`. See [Compiled Plugin Settings](references/developer-guide-plugins-compiled-settings.md) for scope, authority, lifetime and preview contracts.
+| Contribution | Capabilities |
+| --- | --- |
+| Interactive settings factory | `PluginSettingsContext` provides authenticated, plugin-bound storage and UI operations. |
+| Device runtime | Read-only `InstallationSettings` and writable `PrivateDataDirectory`. |
+
+See [Compiled Plugin Settings](references/developer-guide-plugins-compiled-settings.md) for scope, authority, lifetime, and preview contracts.
 
 ## Related articles
 

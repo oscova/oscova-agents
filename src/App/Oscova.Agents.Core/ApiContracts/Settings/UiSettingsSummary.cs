@@ -16,6 +16,7 @@ public sealed class UiSettingsSummary
     public bool ShowLogWarningNotifications { get; set; } = true;
     public bool ShowSystemErrorNotifications { get; set; } = true;
     public string CultureName { get; set; } = UiCultureCatalog.DefaultCultureName;
+    public int AutoArchiveDays { get; set; }
     public int ChatResumeWindowMinutes { get; set; } = AssistantUiSettings.DefaultChatResumeWindowMinutes;
     public bool IsLowBatteryTaskProtectionEnabled { get; set; }
     public int LowBatteryTaskThresholdPercentage { get; set; } = AssistantUiSettings.DefaultLowBatteryTaskThresholdPercentage;

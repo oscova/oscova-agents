@@ -1,0 +1,150 @@
+@inject SettingsApiClient Api
+@inject IStringLocalizer<SettingsText> Loc
+@inject IStringLocalizer<CommonText> CommonLoc
+
+<AppDialogShell Title="@Title" Subtitle="@VersionTitle" Icon="lucide:folder-input" MaxWidthClass="@(_currentText is null ? "max-w-xl" : "max-w-6xl")" CanClose="@(!_busy)" ShowBackdropClose="true"
+                BodyClass="flex min-h-0 flex-col gap-3 overflow-y-auto px-5 py-4">
+    <ChildContent>
+        <p class="text-sm"><bdi>@string.Join(", ", _paths.Select(Path.GetFileName))</bdi></p>
+        <FileBreadcrumbs RootName="@Loc[_root == FileRoot.Shared ? SettingsTextKeys.FilesSharedBreadcrumb : SettingsTextKeys.FilesHomeBreadcrumb]"
+                         Directory="@_directory" Disabled="@_busy" Navigate="LoadAsync" />
+        @{ var folders = _listing.Entries.Where(entry => entry.IsDirectory); }
+        @* An empty bordered menu looks like a disabled checkbox. *@
+        @if (folders.Any())
+        {
+            <ul class="menu block max-h-64 overflow-y-auto rounded-box border border-base-300">
+                @foreach (var folder in folders)
+                {
+                    var path = Join(_directory, folder.Name);
+                    <li><button type="button" disabled="@(_busy || _restore is null && _paths.Contains(path))" @onclick="() => LoadAsync(path)">
+                        <iconify-icon icon="lucide:folder" class="text-warning"></iconify-icon><bdi>@folder.Name</bdi>
+                    </button></li>
+                }
+            </ul>
+        }
+        @if (_restore is not null)
+        {
+            <label class="fieldset"><span class="label">@CommonLoc[CommonTextKeys.Name]</span>
+                <input class="input w-full" disabled="@_busy" @bind="_name" @bind:event="oninput" @bind:after="ResetReplacement" />
+            </label>
+        }
+        @if (HasFileConflict)
+        {
+            <label class="flex items-center gap-2 text-sm">
+                <input type="checkbox" class="checkbox checkbox-sm" disabled="@_busy" @bind="_replace" @bind:after="PreviewReplacementAsync" />@Loc[SettingsTextKeys.FilesReplaceFiles]
+            </label>
+        }
+        @if (_currentText is not null)
+        {
+            <div class="h-64 shrink-0">
+                <FileDiffView OldText="@DialogInstance.Get("SavedContent", string.Empty)" NewText="@_currentText"
+                              OldTitle="@VersionTitle" NewTitle="@_name" />
+            </div>
+        }
+        @if (_error is not null)
+        {
+            <p role="alert" class="text-sm text-error">@_error</p>
+        }
+    </ChildContent>
+    <FooterContent>
+        <button type="button" class="btn btn-ghost btn-sm" disabled="@_busy" @onclick="() => DialogInstance.Close(DialogResult.Cancel)">@CommonLoc[CommonTextKeys.Cancel]</button>
+        <button type="button" class="btn btn-primary btn-sm" disabled="@(!CanSubmit)" @onclick="SubmitAsync">
+            @if (_busy) { <span class="loading loading-spinner loading-xs"></span> }
+            @Loc[_restore is not null ? SettingsTextKeys.FilesBackupRestoreButton : _move ? SettingsTextKeys.FilesMoveHere : SettingsTextKeys.FilesCopyHere]
+        </button>
+    </FooterContent>
+</AppDialogShell>
+
+@code {
+    [CascadingParameter] public DialogInstance DialogInstance { get; set; } = default!;
+
+    private FileDirectoryListing _listing = new([], false, false);
+    private FileRoot _root;
+    private string _directory = string.Empty;
+    private string _start = string.Empty;
+    private string[] _paths = [];
+    private HashSet<string> _sourceNames = [];
+    private string _name = string.Empty;
+    private Func<string, bool, Task>? _restore;
+    private bool _move;
+    private bool _busy;
+    private bool _replace;
+    private string? _currentText;
+    private string? _error;
+
+    private string? VersionTitle => DialogInstance.Get<string>("VersionTitle");
+    private string Title => Loc[_restore is not null ? SettingsTextKeys.FilesRestoreAs : _move ? SettingsTextKeys.FilesMoveTo : SettingsTextKeys.FilesCopyTo];
+    private bool CanSubmit => !_busy && _listing.CanReceiveFiles && (!HasFileConflict || _replace && (_restore is null || _currentText is not null)) &&
+        (_restore is not null ? FileNameValidator.IsValid(_name.Trim()) : _directory != _start);
+
+    private bool HasFileConflict => _listing.Entries.Any(entry => !entry.IsDirectory &&
+        (_restore is not null ? NameComparer.Equals(entry.Name, _name.Trim()) : _directory != _start && _sourceNames.Contains(entry.Name)));
+
+    private static StringComparer NameComparer => OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _root = DialogInstance.Get("Root", FileRoot.Home);
+        _paths = DialogInstance.Get<string[]>("Paths", []);
+        _sourceNames = _paths.Select(path => Path.GetFileName(path)).ToHashSet(NameComparer);
+        _start = DialogInstance.Get("Directory", string.Empty);
+        _move = DialogInstance.Get("Move", false);
+        _restore = DialogInstance.Get<Func<string, bool, Task>>("Restore");
+        _name = Path.GetFileName(_paths[0]);
+        await LoadAsync(_start);
+    }
+
+    private async Task LoadAsync(string directory)
+    {
+        _busy = true;
+        ResetReplacement();
+        try
+        {
+            _listing = await Api.ListFilesAsync(directory, _root);
+            _directory = directory;
+        }
+        catch (Exception ex) { _error = ex.Message; }
+        finally { _busy = false; }
+    }
+
+    private void ResetReplacement()
+    {
+        _replace = false;
+        _currentText = null;
+        _error = null;
+    }
+
+    private async Task PreviewReplacementAsync()
+    {
+        _currentText = null;
+        if (!_replace || _restore is null) { return; }
+
+        _busy = true;
+        try { _currentText = (await Api.ReadFileTextAsync(Join(_directory, _name.Trim()), _root)).Content; }
+        catch (Exception ex) { _error = ex.Message; }
+        finally { _busy = false; }
+    }
+
+    private async Task SubmitAsync()
+    {
+        if (!CanSubmit) { return; }
+
+        _busy = true;
+        try
+        {
+            if (_restore is not null) { await _restore(Join(_directory, _name.Trim()), _replace); }
+            else { await Api.TransferAsync(new(_paths, _directory, _replace), _root, _move); }
+
+            DialogInstance.Close(DialogResult.Ok);
+        }
+        catch (Exception ex)
+        {
+            // Refresh a stale destination before offering replacement for a newly arrived file.
+            await LoadAsync(_directory);
+            _error = ex.Message;
+        }
+        finally { _busy = false; }
+    }
+
+    private static string Join(string directory, string name) => PathHelper.ToSlashSeparatedRelativePath(Path.Join(directory, name));
+}

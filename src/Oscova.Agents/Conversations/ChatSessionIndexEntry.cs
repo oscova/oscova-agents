@@ -23,9 +23,22 @@ internal sealed class ChatSessionIndexEntry
 
     public string? AgentName { get; set; }
 
+    public string? ChannelId { get; set; }
+
+    public string? ChannelThreadId { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset UpdatedAt { get; set; }
+
+    /// <summary>Gets or sets when the owner archived the conversation.</summary>
+    public DateTimeOffset? ArchivedAt { get; set; }
+
+    /// <summary>Whether the current archive was triggered by the owner's inactivity setting.</summary>
+    public bool AutoArchived { get; set; }
+
+    /// <summary>When the owner last restored this conversation to active history.</summary>
+    public DateTimeOffset? LastRestoredAt { get; set; }
 
     public bool IsCurrent { get; set; }
 

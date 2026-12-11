@@ -95,10 +95,10 @@ public static class SpeechOutputPolicy
             plain = WebUtility.HtmlDecode(plain);
             plain = RemoveEmojiTextElements(plain);
 
-            // 4) Remove leading markdown list/heading markers that might slip through on partial fragments
+            // 4) A streamed heading can split just after its number, leaving only a list marker to speak.
             plain = Regex.Replace(
                 plain,
-                @"(?m)^\s*[#>*-]{1,6}\s+",
+                @"(?m)^\s*[#>*-]{1,6}\s+|\A\s*[0-9]{1,9}[.)]\s*\z",
                 " ",
                 RegexOptions.ExplicitCapture,
                 RegexTimeout);

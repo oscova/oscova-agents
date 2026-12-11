@@ -21,7 +21,9 @@ public sealed class RecordFormatSettings : SettingsBase
 
     /// <summary>
     /// Gets or sets the record format version; 1 means records hold ids instead of display names,
-    /// 2 grants the main agent the shared folder, and 3 adds encrypted model-provider options.
+    /// 2 grants the main agent the shared folder, 3 adds encrypted model-provider options,
+    /// 4 adds chat archive dates, 5 merges Reflection into Dreaming, 6 moves managed .enc files to the standard purpose,
+    /// and 7 has Daily Memory and Dreaming read chats with tools.
     /// </summary>
     public int Version
     {

@@ -101,6 +101,7 @@ public static class ChatTextKeys
     public const string WorkspaceReloadLatest = "Chat.Workspace.ReloadLatest";
     public const string WorkspaceReloadConfirm = "Chat.Workspace.ReloadConfirm";
     public const string WorkspaceLoadFailed = "Chat.Workspace.LoadFailed";
+    public const string WorkspaceHistoryIncomplete = "Chat.Workspace.HistoryIncomplete";
     public const string WorkspaceSaveFailed = "Chat.Workspace.SaveFailed";
     public const string UserQuestionCustomAnswer = "Chat.UserQuestion.CustomAnswer";
     public const string UserQuestionRecommended = "Chat.UserQuestion.Recommended";
@@ -163,7 +164,9 @@ public static class ChatTextKeys
     public const string HistorySummarizedNotice = "Chat.HistorySummarizedNotice";
     public const string ResponseComplete = "Chat.ResponseComplete";
     public const string ResponseFailed = "Chat.ResponseFailed";
+    public const string ProviderRejected = "Chat.ProviderRejected";
     public const string ImageAttachmentKind = "Chat.ImageAttachmentKind";
+    public const string AudioAttachmentKind = "Chat.AudioAttachmentKind";
     public const string IncognitoChatDisclosure = "Chat.IncognitoChatDisclosure";
     public const string IncognitoChatDisclosureSummary = "Chat.IncognitoChatDisclosureSummary";
     public const string IncognitoChatExpiredToast = "Chat.IncognitoChatExpiredToast";
@@ -194,6 +197,7 @@ public static class ChatTextKeys
     public const string BranchFailed = "Chat.Branch.Failed";
     public const string ContinuedFromChat = "Chat.Branch.ContinuedFrom";
     public const string SourceChatUnavailable = "Chat.Branch.SourceUnavailable";
+    public const string ChatNoLongerAvailable = "Chat.NoLongerAvailable";
 
     public const string RegenerateLabel = "Chat.RegenerateLabel";
     public const string RemoveAttachmentLabel = "Chat.RemoveAttachmentLabel";
@@ -217,9 +221,14 @@ public static class ChatTextKeys
     public const string ServiceNotRunning = "Chat.ServiceNotRunning";
     public const string ServiceOffline = "Chat.ServiceOffline";
     public const string ShowChatsLabel = "Chat.ShowChatsLabel";
-    public const string SpeakingPlaceholder = "Chat.SpeakingPlaceholder";
     public const string StartListeningLabel = "Chat.StartListeningLabel";
     public const string StartVoiceModeLabel = "Chat.StartVoiceModeLabel";
+    public const string LiveVoiceSetup = "Chat.LiveVoiceSetup";
+    public const string LiveVoiceStarting = "Chat.LiveVoiceStarting";
+    public const string LiveVoiceEnded = "Chat.LiveVoiceEnded";
+    public const string LiveVoiceWaiting = "Chat.LiveVoiceWaiting";
+    public const string LiveVoiceHearing = "Chat.LiveVoiceHearing";
+    public const string LiveVoiceSpeaking = "Chat.LiveVoiceSpeaking";
     public const string StopLabel = "Chat.StopLabel";
     public const string StopListeningLabel = "Chat.StopListeningLabel";
     public const string StopVoiceModeLabel = "Chat.StopVoiceModeLabel";
@@ -291,11 +300,10 @@ public static class ChatTextKeys
     public const string TypeYourMessagePlaceholder = "Chat.TypeYourMessagePlaceholder";
     public const string UnableToStartSpeechSynthesis = "Chat.UnableToStartSpeechSynthesis";
     public const string UnableToTranscribeAudio = "Chat.UnableToTranscribeAudio";
+    public const string MicrophoneStartFailed = "Chat.MicrophoneStartFailed";
     public const string UnsupportedFileType = "Chat.UnsupportedFileType";
     public const string UsingProviderPrefix = "Chat.UsingProviderPrefix";
-    public const string VoiceModeMissingServices = "Chat.VoiceModeMissingServices";
     public const string VoiceModeListeningPlaceholder = "Chat.VoiceModeListeningPlaceholder";
-    public const string VoiceModeStartFailed = "Chat.VoiceModeStartFailed";
     public const string VoiceModeWaitingPlaceholder = "Chat.VoiceModeWaitingPlaceholder";
     public const string Yesterday = "Chat.Yesterday";
     public const string SpeechModelsUnavailableTooltip = "Chat.SpeechModelsUnavailableTooltip";
@@ -427,9 +435,26 @@ public static class ChatTextKeys
     public const string ProjectReadRefreshRequired = "Chat.Project.Read.RefreshRequired";
     public const string VisualizationTitle = nameof(VisualizationTitle);
     public const string VisualizationGenerating = nameof(VisualizationGenerating);
+    public const string ImageGenerating = nameof(ImageGenerating);
     public const string VisualizationUnavailable = nameof(VisualizationUnavailable);
     public const string VisualizationLocalOnly = nameof(VisualizationLocalOnly);
     public const string RemoveRecipient = nameof(RemoveRecipient);
     public const string ConsultAgent = nameof(ConsultAgent);
     public const string NoMatchingAgents = nameof(NoMatchingAgents);
+    public const string ArchivedChats = "Chat.ArchivedChats";
+    public const string ArchiveChat = "Chat.ArchiveChat";
+    public const string SearchArchive = "Chat.SearchArchive";
+    public const string RestoreChat = "Chat.RestoreChat";
+    public const string AllProjects = "Chat.AllProjects";
+    public const string EmptyArchive = "Chat.EmptyArchive";
+    public const string ArchiveQueryMinimum = "Chat.ArchiveQueryMinimum";
+    public const string ChatArchived = "Chat.ChatArchived";
+    public const string ChatRestored = "Chat.ChatRestored";
+    public const string UndoArchive = "Chat.UndoArchive";
+    public const string OpenRestoredChat = "Chat.OpenRestoredChat";
+    public const string AutoArchiveOff = "Chat.AutoArchiveOff";
+    public const string AutoArchivePolicy = "Chat.AutoArchivePolicy";
+    public const string AutoArchiveSettings = "Chat.AutoArchiveSettings";
+    public const string AutoArchived = "Chat.AutoArchived";
+    public const string ReviewHooks = "Chat.ReviewHooks";
 }

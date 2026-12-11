@@ -1,6 +1,6 @@
 # Metrics dashboard
 
-The metrics dashboard gives you a 30-day view of how your agents are being used. It combines chat usage, model provider usage, tool activity, task runs, estimated cost and audited egress events in one place.
+Use the metrics dashboard to review 30 days of agent activity. It combines chat and model-provider usage, tool calls, task runs, estimated cost, and audited egress events.
 
 > **Note:**
 > **Metrics** are usage counts recorded by Oscova Agents. They help you spot workload, cost, reliability and privacy patterns without opening every chat or task run.
@@ -9,28 +9,45 @@ The metrics dashboard gives you a 30-day view of how your agents are being used.
 
 ## Open the dashboard
 
-Open **Dashboard** from the main shell. The page header shows **Activity over the last 30 days** and a **Last 30 days** badge.
+Open **Dashboard** from the main shell. Historical metrics cover the last 30 days.
 
-- If there is no activity yet, the dashboard shows **No metrics yet**. Run a chat or an agent task, then return after the run finishes.
-- Oscova caches metrics snapshots to keep dashboard reads fast. If a run you just completed is missing, wait for the next aggregation cycle, normally about one minute, then refresh the page. Refreshing does not itself force a new aggregation.
+| Dashboard state | What to do |
+| --- | --- |
+| **No metrics yet** | Run a chat or agent task. Return after the run finishes. |
+| Recently completed run missing | Wait for the next aggregation cycle (normally about one minute), then refresh. Oscova caches snapshots for fast dashboard reads. Refreshing alone does not trigger aggregation. |
+
+## Check activity before restarting
+
+As an administrator, select **System idle** or **System busy** in the dashboard heading to check activity across all users.
+
+The list counts web chats, queued follow-ups, channel messages, running tasks, libraries being indexed, managed downloads, and background commands. A chat and its background command can both appear.
+
+> **Warning:**
+> Restarting loses queued follow-ups.
+
+The status refreshes every five seconds. **Activity unavailable** means the check failed. The next successful check restores the status. The same details are available from restart notices in **Plugins** and **Network**, and beside the interruption notice in **Application update**. You decide when to restart.
 
 ## Read the summary cards
 
-- **Total tokens:** input and output token volume.
-- **Estimated cost:** reported input tokens times the saved input rate plus reported output tokens times the saved output rate. Rates are USD per million tokens and are captured with each run.
-- **Egress:** audited data-leaving events. Select this card to open the Egress Audit details.
-- **Tool calls:** successful and failed tool invocations.
-- **Task runs:** scheduled, manual, webhook and chained task execution activity.
-- **Model providers:** configured provider count, with the agent count beside it.
+| Card | What it shows |
+| --- | --- |
+| **Total tokens** | Input and output token volume. |
+| **Estimated cost** | Reported input tokens times the saved input rate, plus reported output tokens times the saved output rate. Each run records rates in USD per million tokens. |
+| **Egress** | Audited outbound events. Select the card to open the Egress Audit. |
+| **Tool calls** | Successful and failed tool invocations. |
+| **Task runs** | Scheduled, manual, webhook, and chained task executions. |
+| **Model providers** | Number of configured providers, with agent count beside it. |
 
 > **Note:**
 > A **token** is a small piece of text counted by a model. Input tokens come from prompts and context. Output tokens come from model responses.
 
 The cost estimate uses standard rates. Cached input uses the input rate, other provider charges are excluded and reported usage may omit billable tokens.
 
-- **Partial estimate** means at least one recorded usage entry lacks a needed price or has tokens outside its reported input and output counts. Priced entries still contribute to the displayed subtotal.
-- **Unavailable** means no recorded usage can be priced.
-- A fully priced zero-rate run shows a real zero.
+| Estimate | How to read it |
+| --- | --- |
+| **Partial estimate** | At least one usage entry lacks a needed price or contains tokens outside its reported input and output counts. Priced entries contribute to the subtotal. |
+| **Unavailable** | No recorded usage can be priced. |
+| Zero | A fully priced run at a zero rate has a real cost estimate of zero. |
 
 ## Review the charts and panels
 
@@ -49,7 +66,14 @@ When many providers, agents, models or tools exist, the dashboard shows the top 
 
 ## Understand egress on the dashboard
 
-**Egress** counts recorded cloud-provider calls, Internet-classified tool calls, connected-channel replies and cloud embedding activity for conversation memory or Library. The count is the number of audited egress events in the 30-day window, not a token count.
+**Egress** counts audited events in the 30-day window. Each count represents an event. The audit covers:
+
+- Cloud-provider calls.
+- Internet-classified tool calls.
+- Connected-channel replies.
+- Cloud embedding activity for conversation memory or Library.
+
+Token usage has its own count.
 
 Providers classified as local, including trusted LAN endpoints, do not add provider egress. An empty egress count is not proof that every operation stayed on this machine. Local-only work can still contribute to token, tool and task activity when those metrics are recorded.
 
@@ -60,18 +84,22 @@ Providers classified as local, including trusted LAN endpoints, do not add provi
 
 Regular users see their own activity. Admins see a system-wide snapshot for the main cards and charts, plus **Admin usage by user** and **Storage by user** panels.
 
-- The per-user panels show which account produced token and egress volume, how much app-data storage each user folder occupies and how many files it contains.
-- The system-wide charts group other users' own providers, models, agents and MCP tools as **Users' own providers**, **Users' own models**, **Other users' agents** and **Users' own tools**. Providers the operator shares and built-in or plugin tools keep their names.
-- When an admin opens the Egress Audit from the dashboard, the audit can show system-wide rows and includes a user column.
+| Admin view | Details |
+| --- | --- |
+| Per-user panels | Token and egress volume by account, app-data storage per user folder, and file count. |
+| System-wide charts | Other users' providers, models, agents, and MCP tools appear as **Users' own providers**, **Users' own models**, **Other users' agents**, and **Users' own tools**. Operator-shared providers and built-in or plugin tools keep their names. |
+| Egress Audit opened from the dashboard | Can show system-wide rows and includes a user column. |
 
 ## Troubleshooting
 
-- **No metrics yet:** run a chat or agent task and wait for it to finish.
-- **Recent activity is missing:** refresh the page or wait briefly for the cached dashboard snapshot to update.
-- **Estimated cost is lower than expected:** check both prices on the model provider and whether the provider reported all billable tokens. Storage and paid tools are outside this estimate.
-- **Egress is zero:** the recent work may have used only local providers and local-only tools, or no audited egress events were recorded in the last 30 days.
-- **A tool failure appears in tool calls:** open the related chat, task run or application logs for the detailed error.
-- **The dashboard cannot load:** refresh the page. If it still fails, check application logs for dashboard or metrics errors.
+| Symptom | What to check |
+| --- | --- |
+| **No metrics yet** | Run a chat or agent task and wait for it to finish. |
+| Recent activity missing | Refresh the page or wait briefly for the cached dashboard snapshot to update. |
+| Estimated cost lower than expected | Check both model-provider prices and whether the provider reported all billable tokens. The estimate excludes storage and paid tools. |
+| **Egress** is zero | Recent work may have used only local providers and local-only tools, or the past 30 days may contain no audited events. |
+| A tool failure appears | Open the related chat, task run, or application logs for the detailed error. |
+| Dashboard cannot load | Refresh the page. If it still fails, check application logs for dashboard or metrics errors. |
 
 ## Related articles
 

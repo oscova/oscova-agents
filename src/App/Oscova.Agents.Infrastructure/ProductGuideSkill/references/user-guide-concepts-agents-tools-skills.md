@@ -1,12 +1,12 @@
 # Agents, tools and skills
 
-Oscova Agents separates an agent's identity from the actions and instructions it can use. This keeps a specialist focused and makes its access easier to review.
+Give a specialist agent its own identity, then choose the actions and instructions it can use. You can review its access separately and keep it focused on its job.
 
 
 
 ## Agents define the working identity
 
-An agent combines its name, instructions, model choice, selected tools, selected skills, memory behavior, task-list behavior, local-only policy and file grants. Oscova Agents creates a main agent during onboarding, and you can add custom agents for focused jobs.
+Oscova creates your main agent during onboarding. You can add custom agents for focused jobs. Each agent has a name, instructions, model, selected tools and skills. Its settings also cover memory, task lists, local-only policy and file grants.
 
 - Agents can be exposed as tools so another agent can delegate work to them.
 - Admins and moderators can share agents with other users while keeping each user's personal context separate.
@@ -14,10 +14,9 @@ An agent combines its name, instructions, model choice, selected tools, selected
 
 ## Tools perform actions
 
-Tools are callable actions such as reading a file, searching a service or running a command. They may come from built-in toolsets, plugins, MCP servers or another agent exposed as a tool.
+Tools perform actions such as reading a file, searching a service or running a command. They can come from built-in toolsets, plugins, MCP servers or another agent exposed as a tool.
 
-> **Note:**
-> **MCP** means Model Context Protocol, a standard way for another program or service to expose tools.
+Model Context Protocol (MCP) is a standard for exposing tools from another program or service.
 
 An agent sees a tool only when all relevant controls allow it:
 
@@ -36,21 +35,24 @@ Use **Settings > Agents & AI > Tools** to inspect qualified names, effective net
 
 ### Encrypted file tools
 
-Encrypted file tools are a separate encrypted-file surface over ordinary allowed workspace paths. Their filenames must end in `.enc`, preserving the original extension before it, such as `notes.md.enc`. Workspace file tools and shell commands see ciphertext. After the Vault Password gate is unlocked, the Files editor decrypts authenticated encrypted text and encrypts it again on save.
+Encrypted file tools are a separate encrypted-file surface over ordinary allowed workspace paths. Their filenames must end in `.enc`, preserving the original extension before it, such as `notes.md.enc`.
+
+Workspace file tools and shell commands see ciphertext. After the Vault Password gate is unlocked, the Files editor decrypts authenticated encrypted text and encrypts it again on save.
 
 ## Skills provide focused guidance
 
 Skills are imported packages containing instructions and optional resources or scripts. An agent sees only the skills selected for it and loads their detailed content when needed.
 
-> **Note:**
-> A skill normally contains `SKILL.md` and may include `scripts/`, `references/` or `assets/`.
+A skill usually contains `SKILL.md` and may include `scripts/`, `references/` or `assets/`.
 
 The operator selects one installation-wide [execution environment](references/user-guide-settings-and-admin-execution.md) for shell commands and skill scripts:
 
-- **Host** runs them directly on the machine running Oscova and is the default.
-- **Disabled** prevents skill scripts and shell commands from running.
-- **Docker** runs them inside the configured Docker sandbox.
-- **Microsoft MXC** uses native operating-system isolation when its prerequisites are available.
+| Execution environment | Behavior |
+| --- | --- |
+| **Host** (default) | Runs commands and scripts directly on the machine running Oscova. |
+| **Disabled** | Prevents skill scripts and shell commands from running. |
+| **Docker** | Runs them in the configured Docker sandbox. |
+| **Microsoft MXC** | Uses native operating-system isolation when its prerequisites are available. |
 
 > **Caution:**
 > Host commands use Oscova's operating-system account permissions. Auto-approved shell commands run without a human prompt, and offline runs reject host execution because it cannot guarantee no egress.
@@ -60,15 +62,19 @@ The operator selects one installation-wide [execution environment](references/us
 
 ## Prepare chat and automation
 
-Before using an agent, review this chain:
+Review the agent's settings before you use it in chat or automation.
 
-- Instructions define what the agent should do.
-- Tools define what it can call.
-- Skills supply task-specific guidance.
-- Workspace grants define which files it can reach.
-- Privacy and governance controls narrow those capabilities at runtime.
+| Setting | What it controls |
+| --- | --- |
+| Instructions | What the agent should do. |
+| Tools | Which actions it can call. |
+| Skills | Task-specific guidance. |
+| Workspace grants | Which files the agent can reach. |
+| Privacy and governance | How the run restricts those capabilities. |
 
-Interactive chat can ask before approval-required calls and shows the target plus expanded arguments for shell or skill-script execution. Scheduled tasks cannot pause for a person, so each task must explicitly auto-approve or auto-reject those calls. Review its agent, run scope, tools and file grants before enabling it.
+Interactive chat can ask before approval-required calls and shows the target plus expanded arguments for shell or skill-script execution.
+
+Scheduled tasks cannot pause for a person, so each task must explicitly auto-approve or auto-reject those calls. Review its agent, run scope, tools and file grants before enabling it.
 
 ## Related articles
 

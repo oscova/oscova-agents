@@ -471,7 +471,7 @@
 	<data name="Common.Task.RunningNow"><value>अभी चल रहा है</value></data>
 	<data name="Common.Task.ScheduleAfterTask"><value>किसी अन्य कार्य के बाद</value></data>
 	<data name="Common.Task.ScheduleCron"><value>क्रॉन</value></data>
-	<data name="Common.Task.ScheduleExamples"><value>उदाहरण: कार्यदिवसों में 09:30 के लिए 30 9 * * 1-5, प्रत्येक 6 घंटे के लिए 0 */6 * * *।</value></data>
+	<data name="Common.Task.ScheduleExamples"><value>सोम–शुक्र 09:30: 30 9 * * 1-5 · हर 6 घंटे: 0 */6 * * *</value></data>
 	<data name="Common.Task.ScheduleInterval"><value>अंतराल</value></data>
 	<data name="Common.Task.ScheduleOneShot"><value>एक बार</value></data>
 	<data name="Common.Task.ScheduleTimeZoneHint"><value>इस कार्य को सहेजने पर आपके वर्तमान उपयोगकर्ता समय क्षेत्र का उपयोग करके मूल्यांकन किया जाता है।</value></data>
@@ -793,7 +793,7 @@
   <data name="ModelBudgetReset" xml:space="preserve"><value>बजट पूरा हुआ। रीसेट: {0:g}।</value></data>
   <data name="ModelBudgetSharedReset" xml:space="preserve"><value>बजट पूरा हुआ। रीसेट: {0:g}। कोई अन्य प्रदाता चुनें या अपने ऑपरेटर से संपर्क करें।</value></data>
   <data name="Common.Task.WaitForOwnerProviderIdle" xml:space="preserve"><value>जब मैं प्रदाता का उपयोग कर रहा हूँ तब प्रतीक्षा करें</value></data>
-  <data name="Common.Task.WaitForOwnerProviderIdleHint" xml:space="preserve"><value>निर्धारित कार्य आपके सक्रिय अनुरोध पूरे होने तक कार्य के प्रदाता पर प्रतीक्षा करते हैं। अभी चलाएँ, वेबहुक और जुड़े कार्य तुरंत शुरू होते हैं।</value></data>
+  <data name="Common.Task.WaitForOwnerProviderIdleHint" xml:space="preserve"><value>निर्धारित कार्य आपके सक्रिय अनुरोध पूरे होने तक कार्य के प्रदाता पर प्रतीक्षा करते हैं।</value></data>
   <data name="Common.Task.InstructionDefaultUnavailable" xml:space="preserve"><value>कार्य का डिफ़ॉल्ट निर्देश उपलब्ध नहीं है। इसका प्लगइन सक्षम करें और पुनः शुरू करें।</value></data>
   <data name="Notifications.Channels.SavedNotApplied" xml:space="preserve"><value>सेटिंग्स सहेज दी गईं, लेकिन लागू नहीं हो सकीं। मौजूदा कनेक्शन अभी भी चल रहा है। सेटिंग्स जाँचें और फिर कोशिश करें।</value></data>
   <data name="Common.ReleaseNotes" xml:space="preserve"><value>रिलीज़ नोट्स</value></data>
@@ -817,4 +817,20 @@
 	<data name="Common.Task.ApprovalModeHint"><value>पृष्ठभूमि कार्यों में संवाद करने वाला उपयोगकर्ता नहीं होता। अनुमोदन वाले टूल का निर्णय अपने आप लेना होगा।</value></data>
   <data name="Common.Task.ExternalTrigger.EndpointLabel" xml:space="preserve"><value>वेबहुक एंडपॉइंट</value></data>
   <data name="Common.Task.ExternalTrigger.ParameterKindLabel" xml:space="preserve"><value>पैरामीटर का प्रकार</value></data>
+	<data name="Dialog.SessionInspectorPluginContextTitle"><value>प्लगइन संदर्भ</value></data>
+  <data name="Common.SystemActivity.Busy" xml:space="preserve"><value>सिस्टम व्यस्त है</value></data>
+  <data name="Common.SystemActivity.Idle" xml:space="preserve"><value>सिस्टम निष्क्रिय है</value></data>
+  <data name="Common.SystemActivity.Checking" xml:space="preserve"><value>गतिविधि जाँची जा रही है</value></data>
+  <data name="Common.SystemActivity.Unavailable" xml:space="preserve"><value>गतिविधि उपलब्ध नहीं है</value></data>
+  <data name="Common.SystemActivity.Title" xml:space="preserve"><value>सिस्टम गतिविधि</value></data>
+  <data name="Common.SystemActivity.Scope" xml:space="preserve"><value>इस होस्ट के सभी उपयोगकर्ता</value></data>
+  <data name="Common.SystemActivity.View" xml:space="preserve"><value>सिस्टम गतिविधि देखें</value></data>
+  <data name="Common.SystemActivity.Empty" xml:space="preserve"><value>अभी कोई गतिविधि दर्ज नहीं है</value></data>
+  <data name="Common.SystemActivity.CheckedAt" xml:space="preserve"><value>अंतिम जाँच {0} बजे</value></data>
+  <data name="Common.SystemActivity.WebChats" xml:space="preserve"><value>वेब चैट</value></data>
+  <data name="Common.SystemActivity.QueuedChatMessages" xml:space="preserve"><value>कतार में चैट संदेश</value></data>
+  <data name="Common.SystemActivity.ChannelMessages" xml:space="preserve"><value>चैनल संदेश</value></data>
+  <data name="Common.SystemActivity.LibrariesIndexing" xml:space="preserve"><value>अनुक्रमित की जा रही लाइब्रेरी</value></data>
+  <data name="Common.SystemActivity.ManagedDownloads" xml:space="preserve"><value>प्रबंधित डाउनलोड</value></data>
+  <data name="Common.SystemActivity.BackgroundCommands" xml:space="preserve"><value>पृष्ठभूमि में चल रहे कमांड</value></data>
 </root>

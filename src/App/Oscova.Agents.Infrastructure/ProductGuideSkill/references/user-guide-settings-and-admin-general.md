@@ -1,98 +1,126 @@
 # General settings
 
-General settings control your day-to-day experience in Oscova Agents: achievements, chat titles, recent-chat resume, follow-up behavior, low-battery protection, time zone, language, the About area and conversation cleanup. The separate **Customization** panel owns theme, layout and wallpaper.
+In **Settings**, open **Preferences**, then **General**. Oscova Agents saves your chat, scheduling and display preferences to your account as you change them.
 
 
 
-> **Note:**
-> General settings save to your account as you change them. Customization layout choices save in the current browser, while the selected wallpaper saves to your account.
 
-## Appearance and wallpapers
 
-Open **Customization** from the palette icon near the bottom of the navigation rail. Theme, sidebar, font, text direction, fullscreen and wallpaper-effects choices apply immediately and are stored in the current browser.
+If a setting shows an error, it keeps its previous value. Retry when the connection recovers.
 
-- Choose **Light**, **Dark** or **System**. A fresh browser starts with **System**, which follows your device's appearance and updates when it changes. Light and Dark stay selected until you choose another theme.
-- The separate **Sidebar** Light/Dark choice is available only with the **Light** theme. Font, direction, fullscreen and wallpaper controls work with all three themes.
-- **Reset** restores browser-local customization defaults, including the **System** theme, without touching your saved wallpaper.
 
-To change the wallpaper:
 
-1. Select **Change wallpaper**.
-2. Choose a built-in image or upload a PNG, JPEG or WebP file up to 10 MB. The wallpaper saves immediately to your account.
-3. Use **Wallpaper and glass effects** to switch between the wallpaper with translucent surfaces and a solid theme. Turning it off keeps the selected image, so turning it back on restores that wallpaper.
+## Choose how your chats open
 
-Accounts without a saved wallpaper start with the default built-in image. For best results use a 1920 by 1080 image. The wallpaper fills the screen without stretching, so its outer edges may be cropped on displays with a different shape. If the gallery cannot load, close and reopen it after checking the connection. A rejected file leaves the current wallpaper unchanged.
+| Setting | What to choose |
+|---|---|
+| **Generate chat titles** | Your selected chat model renames conversations after a few messages. Leave this off to save tokens and keep the title from your first message (or file name for a file-only message). You can also name chats yourself. |
+| **Resume recent chats** | Return to your most recent chat if your last message falls within the window. Enter whole minutes (`0` or more, default `10`). An expired window or a value of `0` opens the start screen. |
+| **Auto-archive inactive chats after (days)** | Enter a whole number of days (default `0`, off). The next check moves eligible saved chats, including existing ones, into **Archived chats**. Follow the link there to change the interval. |
 
-## Achievements and XP
 
-**Achievements and XP** controls the complete achievements experience for your account. Turn it off to hide the Achievements profile-menu entry and navigation award icon, redirect the achievements page to chat and silence new unlock notifications.
 
-Your dashboard activity is unchanged and no permanent achievement record is stored. Turning the setting back on restores your current badges and XP without replaying suppressed notifications.
+## Send a follow-up during a reply
 
-## Low battery protection
+**Follow-up behavior** sets what Enter does while an agent works. Ctrl+Enter uses the other choice once.
 
-**Skip scheduled tasks on low battery** is off by default. Enable it under **Settings > Preferences > General** to protect automatic scheduled and chained starts on the computer running Oscova.
+| Choice | When the agent receives your text |
+|---|---|
+| **Queue** (default) | The agent answers each message separately, in order, after the current reply. |
+| **Steer** | The next time the agent calls the model during this reply. |
 
-- Set **Battery threshold (%)** to a whole number from 1 through 100. The default is 10.
-- Oscova skips an automatic start only when a system battery is detected, its charge is below the threshold and external power is confirmed disconnected. A charge equal to the threshold is allowed.
-- The facts refer to the server computer even when you open Oscova from another device. If no battery is detected or battery or power information is unavailable, the control is disabled with an explanation beside it.
-- Each skipped occurrence is recorded as **Skipped** with a low-battery reason and an inbox notification linked to the task and run. It does not start chained tasks or stop a running task, and plugging in does not retry it. Recurring tasks keep their next normal occurrence, **Run now** retries manually, a skipped one-shot needs manual execution and webhook starts stay available.
-- If power information becomes unknown after protection was enabled, the preference stays enabled and automatic starts are permitted until known facts establish the skip condition.
+Above the message box, use **Steer** or **Delete** on a queued message. Under **More actions**, **Edit message** removes it from the queue and returns its text to the original chat's message box. Once the message starts, you can no longer retrieve it for editing.
 
-## Chat titles and resume behavior
+- **Stop** stays beside Send as you type, even during an approval wait. Stopping keeps your draft.
+- A stop or failure pauses the queue until a later reply finishes in the same web chat. Channel replies leave the web queue untouched.
+- A denied follow-up or undelivered steering message returns to the original chat's message box, after any newer draft. A queued message keeps its place if Oscova denies a request to steer it.
+- Web follow-ups accept text, references to existing workspace files, or both. Select **Add to chat** on a workspace file to include it. Send newly uploaded attachments in a normal chat turn.
+- A restart clears the queue, and draft recovery lasts while the chat page is open. Connected channels keep their own behavior.
 
-**Generate chat titles** lets Oscova use your selected chat model to rename conversations after a few messages. Leave it off if you prefer manually named or timestamped conversations, or if your model should not spend extra tokens on titles.
+[Send follow-up messages in Main agent chat](references/user-guide-chat-and-agents-main-agent-chat.md).
 
-**Resume recent chats** controls whether returning to chat opens your latest conversation or the start screen. Enter a whole number of minutes, `0` or more, for how old your last message can be and still count as recent. The default is `10`. Set it to `0` when you always want the start screen.
 
-## Follow-up behavior
 
-**Follow-up behavior** saves what Enter does while an agent is working. **Queue** is the default and runs text as separate turns after the current response finishes, in the order you sent it. **Steer** joins the current response at its next model call. Ctrl+Enter uses the other choice for one message.
+## Skip automatic tasks on low battery
 
-- The composer keeps **Stop** beside Send while you type, including during an approval wait. Stop preserves the draft and pauses queued messages. A failure also pauses the queue, which resumes after a later completed web turn. Channel turns do not drain it.
-- Use a queued row's **Steer**, **Delete** or **More actions > Edit message** above the composer. Editing removes the row and returns its text if it is still queued. A message that has already started is not returned.
-- Denied follow-ups and unapplied steering text return to their conversation's composer without replacing a newer draft. A denied queued Steer keeps the item in place.
-- Follow-ups accept text only. Queues are lost when Oscova restarts, and pending composer recovery lasts while the chat page stays open. Connected channels are unaffected.
+**Skip scheduled tasks on low battery** starts off. It checks the computer running Oscova, even when you connect from another device.
 
-See [Main agent chat](references/user-guide-chat-and-agents-main-agent-chat.md).
+| Setting or condition | What happens |
+|---|---|
+| **Battery threshold (%)** | Enter a whole number from 1 through 100 (default 10). |
+| Battery below the threshold | Oscova skips scheduled and chained starts only with a detected battery and confirmed loss of external power. Tasks can start at the threshold. |
+| No battery or missing power information | The switch explains why you cannot turn protection on. You can still turn it off. |
+| Power information becomes unavailable | Protection stays on. Automatic starts continue until readings confirm a low battery and disconnected power. |
 
-## Notification delivery and sounds
+The run shows **Skipped** with a low-battery reason. Its inbox notification links to both task and run.
 
-Notification delivery and sound effects live in **Settings > Preferences > Notifications**: pause bell notifications, choose task notification behavior, show log warnings, show admin-only system errors and control short UI sound cues.
+- A skipped run starts no chained tasks. Running tasks continue, and webhooks can still start tasks.
+- Plugging in does not retry the run. Recurring tasks keep their next scheduled occurrence.
+- Use **Run now** to retry manually. A skipped one-time task needs a manual start.
 
-## Time zone and language
 
-**Time Zone** controls how timestamps appear throughout the UI. Choose **Server Default** for the server's local time zone or search for a specific zone.
 
-**Language** changes the UI culture. Choose English, Spanish, Simplified Chinese, Hindi, Arabic, French, Bengali, Brazilian Portuguese, Indonesian or Urdu, each shown in its native name. The same languages are available during first-time setup.
+## Change the theme or wallpaper
 
-- Oscova reloads the page after saving a different language so server-rendered and client-rendered text use the same culture.
-- Changing the language also sets the matching text direction before the reload. Arabic and Urdu use right to left, and the other languages use left to right. The direction saves in the current browser, and you can override it afterward under **Customization > Direction**.
+Open **Customization** from the palette icon near the bottom of the navigation rail. Layout changes apply immediately and save in this browser.
 
-> **Note:**
-> UI language changes do not rewrite saved agent instructions, prompts, file contents or chat history.
+| Control | What it changes |
+|---|---|
+| **Theme** | **System** follows your device's appearance and is the default in a fresh browser. **Light** and **Dark** stay selected until you change themes. |
+| **Sidebar** | Only the **Light** theme offers light and dark sidebars. Font, text direction, fullscreen and wallpaper controls work with every theme. |
+| **Wallpaper and glass effects** | Switch between wallpaper with translucent surfaces and a solid theme. Switching back restores the same image. |
+| **Reset** | Restore browser defaults, including **System**, and keep your saved wallpaper. |
 
-## About
+1. Select **Change wallpaper**. The default built-in image appears until you save one.
+2. Choose a built-in image or upload a PNG, JPEG or WebP file up to 10 MB. The gallery previews your selection.
+3. Select **Use this wallpaper** to save the image to your account.
 
-**About** shows the Oscova Agents host version and the reusable framework version. Include both when reporting a bug or comparing installations.
+For best results, use a 1920 by 1080 image. Wallpaper fills the screen without stretching, so its edges can be cropped on a differently shaped display.
 
-**Credits and licenses** lists the third-party software included with Oscova. Expand a component to read its complete bundled license or notice text. The content is stored with the application, works offline and contains no external links.
+If the gallery fails to load, check the connection, then close and reopen it. A rejected upload preserves your wallpaper.
 
-## Delete conversations
 
-**Delete Conversations** removes all saved conversations for your account after confirmation. The button is disabled when there are no saved conversations. Agents, tasks, files, credentials, providers, settings and memory files stay, and recent-chat resume has nothing to reopen until you create or open another thread.
+
+## Set the time zone or language
+
+| Setting | What it changes |
+|---|---|
+| **Time Zone** | **Server Default** displays timestamps throughout the interface in the server's local time zone. If times look wrong, search for your preferred zone. |
+| **Language** | The choices here and in first-time setup use native names: English, Spanish, Simplified Chinese, Hindi, Arabic, French, Bengali, Brazilian Portuguese, Indonesian and Urdu. |
+
+Oscova sets the text direction, then reloads the page so server and browser text use your language. Arabic and Urdu read right to left. The other languages read left to right.
+
+- Text direction saves in this browser. To override it, open **Customization** and choose **Direction**.
+- Reload the page if some interface text still shows the previous language. Saved agent instructions, prompts, file contents and chat history keep their original language.
+
+
+
+## Check achievements, versions and licenses
+
+| Control | What you can do |
+|---|---|
+| **Achievements and XP** | Turn this off to hide **Achievements** in the profile menu and the navigation award icon. The achievements page then opens chat, and badge notifications stop. |
+| **About** | Include the Oscova Agents host and reusable framework versions shown here when reporting a bug or comparing installations. |
+| **Credits and licenses** | Expand a third-party component to read its full license or notice. The bundled notices work offline and have no external links. |
+
+Dashboard activity continues while achievements are off. Oscova keeps no permanent achievement record. Turning them back on restores your badges and experience points (XP) without replaying missed notifications.
+
+
+
+## Delete saved conversations
+
+Select **Delete Conversations** and confirm to remove all chats, chat attachments and chat memory from your account. This also stops your background shell jobs on the host, including jobs started by scheduled tasks. The button is disabled while General saves a preference or when you have no saved chats.
+
+Your saved task definitions, agents, other files, credentials, providers, settings and separate memory files stay. **Resume recent chats** can reopen a chat once you create or open another one.
 
 > **Caution:**
-> Conversation deletion cannot be undone from the UI. Export a backup first if history matters.
+> You cannot undo deletion in the app. Export a backup first if you need the history.
 
-## Troubleshooting
 
-- If a setting shows an error toast, retry after the connection recovers. The previous saved value stays in effect.
-- If a language change does not appear everywhere, reload the page.
-- If timestamps look wrong, choose the intended time zone instead of **Server Default**.
-- If **Delete Conversations** is disabled, the account has no saved conversations.
 
 ## Related articles
+
+In **Settings**, open **Preferences**, then **Notifications**, to pause bell alerts, show log warnings or control short sounds. Administrators can also show system errors. For an extra notice when a task succeeds, enable **Notify on completion** in the task editor.
 
 - [Notifications](references/user-guide-settings-and-admin-notifications.md)
 - [Files](references/user-guide-knowledge-and-files-files.md)

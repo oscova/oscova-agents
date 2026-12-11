@@ -552,33 +552,12 @@ public sealed class AgentsController(
             })];
     }
 
-    private static List<ToolGroup> GetToolGroups(Core.Conversation.AppService appService)
-    {
-        return [.. appService.AllTools
-            .GroupBy(tool => appService.CrewService.Tools.GetServerName(tool), StringComparer.OrdinalIgnoreCase)
-            .OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase)
-            .Select(group => new ToolGroup
-            {
-                ServerName = group.Key,
-                Tools = [.. group
-                    .OrderBy(tool => appService.CrewService.Tools.GetOriginalName(tool), StringComparer.OrdinalIgnoreCase)
-                    .Select(tool => new ToolDefinition
-                    {
-                        QualifiedName = tool.Name,
-                        OriginalName = appService.CrewService.Tools.GetOriginalName(tool),
-                        Description = tool.Description,
-                        DefaultApprovalMode = appService.CrewService.Tools.GetDefaultApprovalMode(tool.Name),
-                        NetworkScope = appService.CrewService.Tools.GetNetworkScope(tool.Name)
-                    })]
-            })];
-    }
-
     private List<SkillDefinition> GetAvailableSkills(UserServiceScope userScope)
     {
         var discoverer = new SkillDiscoverer();
         var skills = discoverer.Discover(userDirectoryService.GetSkillsDirectoryPath(userScope.UserId));
 
-        // Settings only needs assignable skill metadata. Runtime loading happens later in AgentCompositionService via AgentSkillsProvider.
+        // Settings only needs assignable skill metadata. Runtime loading happens when the agent runs.
         return [.. skills
             .OrderBy(skill => skill.Name, StringComparer.OrdinalIgnoreCase)
             .Select(skill => new SkillDefinition

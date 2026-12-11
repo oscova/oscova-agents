@@ -152,7 +152,8 @@ else
     <div class="form-control">
         <SettingsToggleRow @bind-Checked="@_isMemoryEnabledDraft"
                            Label="@Loc.GetOrDefault(SettingsTextKeys.AgentsEnableMemoryLabel, "Enable Memory")"
-                           Description="@Loc.GetOrDefault(SettingsTextKeys.AgentsEnableMemoryDescription, "Load saved memories into context and allow the agent to save and retrieve memory across sessions.")" />
+                           Description="@Loc.GetOrDefault(SettingsTextKeys.AgentsEnableMemoryDescription, "Index this agent's chats so it can search and read past conversations.")" />
+            <a href="/settings/agents-ai/memory" class="link link-primary text-sm">@Loc.GetOrDefault(SettingsTextKeys.MemoryRecall, "Automatic Knowledge recall")</a>
     </div>
 
     <div class="form-control">
@@ -697,6 +698,7 @@ else
             ["DefaultContent"] = document?.DefaultContent,
             ["InstructionMode"] = _instructionModeDraft,
             ["Variables"] = SystemInstructionVariables,
+            ["ToolVariables"] = PromptVariableOption.FromTools(ToolGroups),
             ["SaveContentAsync"] = (Func<SavePromptRequest, Task>)(request =>
             {
                 _systemInstructionDraft = request.Content;

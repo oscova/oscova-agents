@@ -1,6 +1,4 @@
 using Oscova.Agents.Core.Settings;
-using Oscova.Agents.Llm;
-using Oscova.Agents.Speech;
 
 namespace Oscova.Agents.Core.Secrets;
 
@@ -13,6 +11,7 @@ public static class CredentialReferenceService
     public static IReadOnlyList<string> GetUserReferences(
         ModelProviderSettings settings,
         SpeechSettings speechSettings,
+        ImageGenerationSettings imageSettings,
         string credentialKey)
     {
         var references = new List<string>();
@@ -26,6 +25,11 @@ public static class CredentialReferenceService
         }
 
         references.AddRange(GetSpeechReferences(speechSettings, credentialKey));
+        if (imageSettings.Provider is not null && IsLinked(imageSettings, credentialKey))
+        {
+            references.Add($"image generation provider '{imageSettings.Provider}'");
+        }
+
         return references;
     }
 
@@ -33,10 +37,11 @@ public static class CredentialReferenceService
     public static IReadOnlyList<string> GetReferences(
         ModelProviderSettings settings,
         SpeechSettings speechSettings,
+        ImageGenerationSettings imageSettings,
         HookSettings hookSettings,
         string credentialKey)
     {
-        var references = new List<string>(GetUserReferences(settings, speechSettings, credentialKey));
+        var references = new List<string>(GetUserReferences(settings, speechSettings, imageSettings, credentialKey));
         references.AddRange(GetHookReferences(hookSettings, credentialKey));
         return references;
     }
@@ -76,73 +81,76 @@ public static class CredentialReferenceService
         return references;
     }
 
-    /// <summary>Moves model, embedding, and speech provider links to a renamed credential key.</summary>
+    /// <summary>Moves model, embedding, speech and image provider links to a renamed credential key.</summary>
     public static async Task<bool> RenameReferencesAsync(
         ModelProviderSettings settings,
         SpeechSettings speechSettings,
+        ImageGenerationSettings imageSettings,
         string oldCredentialKey,
         string newCredentialKey)
     {
         var linkedProviders = settings.OwnedProviders
             .Where(config => string.Equals(config.CredentialKey, oldCredentialKey, StringComparison.OrdinalIgnoreCase))
             .ToList();
-        var linkedSpeechRecognitionProviders = speechSettings.RecognitionProviderConfigs
+        var linkedSpeechProviders = speechSettings.RecognitionProviderConfigs
+            .Concat(speechSettings.SynthesisProviderConfigs)
             .Where(config => string.Equals(config.CredentialKey, oldCredentialKey, StringComparison.OrdinalIgnoreCase))
             .ToList();
-        var linkedSpeechSynthesisProviders = speechSettings.SynthesisProviderConfigs
-            .Where(config => string.Equals(config.CredentialKey, oldCredentialKey, StringComparison.OrdinalIgnoreCase))
-            .ToList();
+        var hasModelReferences = linkedProviders.Count > 0;
+        var hasSpeechReferences = linkedSpeechProviders.Count > 0;
+        var hasImageReference = IsLinked(imageSettings, oldCredentialKey);
 
-        if (linkedProviders.Count == 0 && linkedSpeechRecognitionProviders.Count == 0 && linkedSpeechSynthesisProviders.Count == 0)
+        if (!hasModelReferences && !hasSpeechReferences && !hasImageReference)
         {
             return false;
         }
 
-        foreach (var provider in linkedProviders)
-        {
-            provider.CredentialKey = newCredentialKey;
-        }
-
-        foreach (var provider in linkedSpeechRecognitionProviders.Concat(linkedSpeechSynthesisProviders))
-        {
-            provider.CredentialKey = newCredentialKey;
-        }
-
-        var hasModelReferences = linkedProviders.Count > 0;
-        var hasSpeechReferences = linkedSpeechRecognitionProviders.Count > 0 || linkedSpeechSynthesisProviders.Count > 0;
+        SetCredentialKeys(newCredentialKey);
 
         if (hasModelReferences && !await settings.TrySaveAsync().ConfigureAwait(false))
         {
-            RestoreCredentialKeys(linkedProviders, linkedSpeechRecognitionProviders, linkedSpeechSynthesisProviders, oldCredentialKey);
+            SetCredentialKeys(oldCredentialKey);
             throw new CredentialReferenceRenameException(referencesRestored: true);
         }
 
         if (hasSpeechReferences && !await speechSettings.TrySaveAsync().ConfigureAwait(false))
         {
-            RestoreCredentialKeys(linkedProviders, linkedSpeechRecognitionProviders, linkedSpeechSynthesisProviders, oldCredentialKey);
+            SetCredentialKeys(oldCredentialKey);
             var referencesRestored = !hasModelReferences || await settings.TrySaveAsync().ConfigureAwait(false);
             throw new CredentialReferenceRenameException(referencesRestored);
         }
 
+        if (hasImageReference && !await imageSettings.TrySaveAsync().ConfigureAwait(false))
+        {
+            SetCredentialKeys(oldCredentialKey);
+            var modelRestored = !hasModelReferences || await settings.TrySaveAsync().ConfigureAwait(false);
+            var speechRestored = !hasSpeechReferences || await speechSettings.TrySaveAsync().ConfigureAwait(false);
+            throw new CredentialReferenceRenameException(modelRestored && speechRestored);
+        }
+
         return true;
+
+        void SetCredentialKeys(string credentialKey)
+        {
+            foreach (var provider in linkedProviders)
+            {
+                provider.CredentialKey = credentialKey;
+            }
+
+            foreach (var provider in linkedSpeechProviders)
+            {
+                provider.CredentialKey = credentialKey;
+            }
+
+            if (hasImageReference)
+            {
+                imageSettings.CredentialKey = credentialKey;
+            }
+        }
     }
 
-    private static void RestoreCredentialKeys(
-        IReadOnlyList<ModelProviderConfig> linkedProviders,
-        IReadOnlyList<SpeechProviderConfig> linkedSpeechRecognitionProviders,
-        IReadOnlyList<SpeechProviderConfig> linkedSpeechSynthesisProviders,
-        string oldCredentialKey)
-    {
-        foreach (var provider in linkedProviders)
-        {
-            provider.CredentialKey = oldCredentialKey;
-        }
-
-        foreach (var provider in linkedSpeechRecognitionProviders.Concat(linkedSpeechSynthesisProviders))
-        {
-            provider.CredentialKey = oldCredentialKey;
-        }
-    }
+    private static bool IsLinked(ImageGenerationSettings imageSettings, string credentialKey) =>
+        string.Equals(imageSettings.CredentialKey, credentialKey, StringComparison.OrdinalIgnoreCase);
 }
 
 /// <summary>Reports whether failed credential-reference persistence restored every previously saved link.</summary>

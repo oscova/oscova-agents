@@ -221,4 +221,7 @@
 		<value>কোনটি আরও পরিচ্ছন্ন রূপ পাওয়ার যোগ্য?</value>
 
 	</data>
+	<data name="Chat.Start.ContinueLastChat">
+		<value>সর্বশেষ চ্যাট চালিয়ে যান</value>
+	</data>
 </root>

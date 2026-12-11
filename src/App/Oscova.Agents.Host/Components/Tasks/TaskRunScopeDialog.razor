@@ -24,7 +24,7 @@
 
                 <SettingsToggleRow @bind-Checked="@_isMemoryEnabled"
                                    Label="@Loc.GetOrDefault(SettingsTextKeys.AgentsEnableMemoryLabel, "Enable Memory")"
-                                   Description="@Loc.GetOrDefault(SettingsTextKeys.AgentsEnableMemoryDescription, "Load saved memories into context and allow the agent to save and retrieve memory across sessions.")" />
+                                   Description="@Loc.GetOrDefault(SettingsTextKeys.AgentsEnableMemoryDescription, "Index this agent's chats so it can search and read past conversations.")" />
 
                 <SettingsToggleRow @bind-Checked="@_isTodoEnabled"
                                    Label="@Loc.GetOrDefault(SettingsTextKeys.AgentsEnableTodoLabel, "Enable Task List")"

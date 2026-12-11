@@ -1,20 +1,15 @@
 # Edit user
 
-Update one account's profile, sign-in settings, and execution permissions.
+Update a user's profile, sign-in methods and execution permissions.
 
-- **Save profile** applies username, email, and full-name edits. Usernames use lowercase.
-- **Reset password** changes another user's Account Password.
-- Change your own password through Your Profile.
-- **Set PIN** or **Change PIN** requires matching PINs of 6 to 64 digits.
+- **Save profile** applies changes to the username, email and full name. Use lowercase for the username.
+- **Reset password** changes another user's Account Password. Change your own password in Your Profile.
+- **Set PIN** and **Change PIN** require matching entries of 6 to 64 digits. Accounts with two-factor authentication cannot use PIN sign-in.
 - **Clear PIN** removes ordinary PIN sign-in and suspends any duress PIN.
-- Two-factor-enabled accounts cannot use PIN sign-in.
-- For regular users, set Projects, Workspace shell, Project shell, and Shared folder permissions independently.
-- **Shared folder** lets the user and their agents use the folder shared by permitted users.
-- Project shell also requires Projects.
-- **Save changes** applies the execution permissions.
-
-> **Note:** Permission removal blocks new affected calls and requests cancellation of affected running work. Completed changes remain.
+- Set Projects, Workspace shell, Project shell and Shared folder permissions separately for regular users. Project shell also requires Projects.
+- **Shared folder** gives the user and their agents access to the folder shared by permitted users.
+- **Save changes** applies execution permissions. Removing permission blocks new affected calls and requests cancellation of affected work in progress. Completed changes remain.
 
 ## Related
 
-- [Administration](admin.md) - return to the parent screen's help.
+- [Administration](admin.md)

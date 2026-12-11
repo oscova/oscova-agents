@@ -1,24 +1,22 @@
 # Operator Setup
 
-Operator Setup appears only when Oscova starts with no users. Create the installation's one operator, or restore a backup before anyone signs in.
-
-> **In plain terms:** this first-run screen decides who owns this installation.
+When Oscova starts without users, create the installation's sole operator (the owner) or restore a backup before anyone signs in.
 
 ## Create or restore
 
-- Enter a valid email, a unique lowercase username of at least 3 characters, and a password of at least 6 characters.
-- Click **Create operator** to provision the Operator account and continue to sign in.
-- After signing in, create your Vault Password, then enter your preferred name during onboarding.
+1. Enter a valid email, a unique lowercase username (at least 3 characters) and a password (at least 6 characters).
+2. Select **Create operator** to create the account and continue to sign-in.
+3. Sign in, create your Vault Password and enter your preferred name during onboarding.
 
-> **Note:** restore is blocked after any user exists.
+Account creation waits during restore preparation. After handoff, it remains blocked until Oscova restarts or you recover the previous environment.
 
-Creating the operator waits while a restore is being prepared. Once the restore handoff is pending, account creation remains blocked until Oscova restarts or the previous environment is recovered.
+> Once any user exists, you can no longer restore here.
 
 ## If setup fails
 
-- Re-enter both password fields when they do not match.
+Re-enter both password fields if they differ.
 
 ## Related
 
 - [Backup](settings.import-export.md) - export a restorable environment backup.
-- [Restore backup](dialog.restore-backup.md) - help for this dialog.
+- [Restore backup](dialog.restore-backup.md)

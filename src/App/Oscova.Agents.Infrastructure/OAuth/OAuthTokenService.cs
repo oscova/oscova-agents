@@ -23,9 +23,9 @@ public sealed class OAuthTokenService(
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private readonly ConcurrentDictionary<string, SemaphoreSlim> _refreshGates = new(StringComparer.Ordinal);
 
-    public async Task<OAuthConnectionStatus> GetStatusAsync(string provider, CancellationToken ct = default)
+    public async Task<OAuthConnectionStatus> GetStatusAsync(string provider, string? account = null, CancellationToken ct = default)
     {
-        var tokenData = await LoadTokenDataAsync(provider, ct).ConfigureAwait(false);
+        var tokenData = await LoadTokenDataAsync(provider, account, ct).ConfigureAwait(false);
         return tokenData is null
             ? new OAuthConnectionStatus { IsConnected = false }
             : new OAuthConnectionStatus
@@ -35,7 +35,7 @@ public sealed class OAuthTokenService(
             };
     }
 
-    public async Task<string?> GetValidAccessTokenAsync(string provider, CancellationToken ct = default)
+    public async Task<string?> GetValidAccessTokenAsync(string provider, string? account = null, CancellationToken ct = default)
     {
         // SDK toolsets bypass the shared HTTP handler, so reject before credentials can enable egress.
         if (runContextAccessor.Current?.AirGapped == true)
@@ -44,12 +44,13 @@ public sealed class OAuthTokenService(
         }
 
         var normalizedProvider = providerCatalog.Get(provider).Definition.Id;
-        var gate = _refreshGates.GetOrAdd(normalizedProvider, static _ => new SemaphoreSlim(1, 1));
+        // Each stored token refreshes under its own gate, so named accounts never wait on each other.
+        var gate = _refreshGates.GetOrAdd(TokenCredentialKey(normalizedProvider, account), static _ => new SemaphoreSlim(1, 1));
         await gate.WaitAsync(ct).ConfigureAwait(false);
         try
         {
             // Read after entry so a waiter sees the preceding refresh's persisted token.
-            var current = await LoadTokenDataAsync(normalizedProvider, ct).ConfigureAwait(false);
+            var current = await LoadTokenDataAsync(normalizedProvider, account, ct).ConfigureAwait(false);
             if (current is null)
             {
                 return null;
@@ -66,7 +67,7 @@ public sealed class OAuthTokenService(
                 return null;
             }
 
-            await StoreTokenAsync(normalizedProvider, refreshed, ct).ConfigureAwait(false);
+            await StoreTokenAsync(normalizedProvider, refreshed, account, ct).ConfigureAwait(false);
             return refreshed.AccessToken;
         }
         finally
@@ -96,7 +97,7 @@ public sealed class OAuthTokenService(
             ProviderCredentialKey(normalizedProvider), OAuthProviderDefinition.ClientSecretField, ct);
     }
 
-    public async Task StoreTokenAsync(string provider, OAuthTokenData data, CancellationToken ct = default)
+    public async Task StoreTokenAsync(string provider, OAuthTokenData data, string? account = null, CancellationToken ct = default)
     {
         var normalizedProvider = providerCatalog.Get(provider).Definition.Id;
         var json = JsonSerializer.Serialize(data, JsonOptions);
@@ -106,7 +107,7 @@ public sealed class OAuthTokenService(
         await credentialService.SaveAsync(
             new CredentialWrite
             {
-                CredentialKey = TokenCredentialKey(normalizedProvider),
+                CredentialKey = TokenCredentialKey(normalizedProvider, account),
                 Alias = $"{providerCatalog.Get(normalizedProvider).Definition.DisplayName} OAuth",
                 Description = "Managed automatically for connected accounts.",
                 IsManaged = true,
@@ -124,15 +125,15 @@ public sealed class OAuthTokenService(
             ct).ConfigureAwait(false);
     }
 
-    public async Task DisconnectAsync(string provider, CancellationToken ct = default)
+    public async Task DisconnectAsync(string provider, string? account = null, CancellationToken ct = default)
     {
-        var normalizedProvider = providerCatalog.Get(provider).Definition.Id;
+        var tokenKey = TokenCredentialKey(providerCatalog.Get(provider).Definition.Id, account);
         // Drain any refresh before deleting so its response cannot reconnect the account.
-        var gate = _refreshGates.GetOrAdd(normalizedProvider, static _ => new SemaphoreSlim(1, 1));
+        var gate = _refreshGates.GetOrAdd(tokenKey, static _ => new SemaphoreSlim(1, 1));
         await gate.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            await credentialService.DeleteAsync(TokenCredentialKey(normalizedProvider), ct).ConfigureAwait(false);
+            await credentialService.DeleteAsync(tokenKey, ct).ConfigureAwait(false);
         }
         finally
         {
@@ -272,9 +273,9 @@ public sealed class OAuthTokenService(
         return token;
     }
 
-    private async Task<OAuthTokenData?> LoadTokenDataAsync(string provider, CancellationToken ct)
+    private async Task<OAuthTokenData?> LoadTokenDataAsync(string provider, string? account, CancellationToken ct)
     {
-        var raw = await credentialService.ResolveFieldAsync(TokenCredentialKey(provider), ct).ConfigureAwait(false);
+        var raw = await credentialService.ResolveFieldAsync(TokenCredentialKey(provider, account), ct).ConfigureAwait(false);
         if (string.IsNullOrWhiteSpace(raw))
         {
             return null;
@@ -291,10 +292,10 @@ public sealed class OAuthTokenService(
         }
     }
 
-    private string TokenCredentialKey(string provider)
+    private string TokenCredentialKey(string provider, string? account)
     {
         var entry = providerCatalog.Get(provider);
-        return PluginCredentialKeys.OAuthToken(entry.PluginId, entry.Definition.Id);
+        return PluginCredentialKeys.OAuthToken(entry.PluginId, entry.Definition.Id, account);
     }
 
     private string ProviderCredentialKey(string provider)

@@ -22,6 +22,28 @@ public sealed class SkillDiscovererTests : IDisposable
         }
     }
 
+    /// <summary>Discovery compares normalized names and counts Unicode characters at both format limits.</summary>
+    [Theory]
+    [InlineData(64, 1024, true)]
+    [InlineData(65, 1024, false)]
+    [InlineData(64, 1025, false)]
+    public void Discover_UnicodeNameAndDescription_RespectCharacterLimits(int nameLength, int descriptionLength, bool accepted)
+    {
+        var name = "café" + new string('a', nameLength - 5) + "𐐨";
+        var description = string.Concat(Enumerable.Repeat("📄", descriptionLength));
+        var directory = CreateSkillDirectory(name.Normalize(NormalizationForm.FormD));
+        WriteSkillFile(directory, $"---\nname: {name}\ndescription: {description}\n---\nRead the notes.");
+
+        var skills = _discoverer.Discover(_testRoot);
+        Assert.Equal(accepted, skills.Any());
+    }
+
+    [Fact]
+    public void IsValidName_RejectsCapitalDottedI()
+    {
+        Assert.False(SkillDiscoverer.IsValidName("İstanbul-recap"));
+    }
+
     [Fact]
     public void Discover_ValidSkill_ReturnsNameAndDescription()
     {

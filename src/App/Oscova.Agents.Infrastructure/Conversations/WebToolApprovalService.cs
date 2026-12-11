@@ -101,7 +101,7 @@ public sealed class WebToolApprovalService(RunContextAccessor runs, ILogger<WebT
 
     /// <inheritdoc />
     public ToolApprovalSubmission? TryAutoApprove(ToolApprovalRequestContent request, ChatThread thread,
-        Action onStateChanged, ToolApprovalRunMode mode)
+        Action onStateChanged, ToolApprovalRunMode mode, bool record)
     {
         var display = CreateDisplay(request, runs.Current);
         var key = CaptureKey(request, display, runs.Current, thread.Id);
@@ -122,13 +122,17 @@ public sealed class WebToolApprovalService(RunContextAccessor runs, ILogger<WebT
             display.Message = string.Empty;
             display.Review = null;
             display.Outcome = outcome;
-            lock (thread.DisplayMessages)
+            // A call this chat never shows, such as a worker's, leaves no empty decision row behind.
+            if (record)
             {
-                thread.DisplayMessages.Add(new ChatDisplayMessage
+                lock (thread.DisplayMessages)
                 {
-                    Channel = HookExecutionKinds.WebChat, From = MessageOwner.Bot,
-                    AgentId = display.AgentId, ToolApproval = display
-                });
+                    thread.DisplayMessages.Add(new ChatDisplayMessage
+                    {
+                        Channel = HookExecutionKinds.WebChat, From = MessageOwner.Bot,
+                        AgentId = display.AgentId, ToolApproval = display
+                    });
+                }
             }
         }
 

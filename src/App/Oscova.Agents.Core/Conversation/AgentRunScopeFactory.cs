@@ -28,6 +28,17 @@ public sealed class AgentRunScopeFactory(
     {
         bool agentLocalOnly = definition.IsLocalOnly;
 
+        // The received builder already contains per-call history persistence. Only the provider sees this projection.
+        builder.Use(async (messages, options, next, ct) =>
+        {
+            if (runContextAccessor.Current?.ProjectKnowledge is { } project)
+            {
+                messages = await project(messages as IReadOnlyList<ChatMessage> ?? messages.ToArray(), options, ct).ConfigureAwait(false);
+            }
+
+            await next(messages, options, ct).ConfigureAwait(false);
+        });
+
         // Keep the agent scope active while the composed client invokes tools.
         return new ChatClientBuilder(services => new ScopedRunContextChatClient(
             builder.Build(services),

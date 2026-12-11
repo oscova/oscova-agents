@@ -237,6 +237,7 @@ public sealed class ModelProvidersController(
         foreach (var consumer in consumers)
         {
             // A changed cap can make previously paused Library files eligible again.
+            consumer.KnowledgeRecall.Invalidate();
             await consumer.LibraryIndexingService.QueueReconciliationAsync();
             try { await UserServices.NotifyUnavailableProvidersAsync(consumer, ct); }
             catch (Exception ex) when (ex is not OperationCanceledException)

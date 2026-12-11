@@ -1,19 +1,20 @@
 # Avatar Engine
 
-The Oscova Avatar Engine gives Oscova Agents a visible, speaking avatar. It runs as a separate program and exposes an HTTP API that the Oscova host calls when it needs to select a character, change expressions, queue speech, show message text, or adjust the rendered window.
+The Oscova Avatar Engine renders a visible, speaking avatar in a separate program. Oscova Agents calls its HTTP API to select a character, change expressions, queue speech, show text or adjust the rendered window.
 
 
 
-> **Note:**
-> An HTTP API is a set of web addresses that another program can call. The Avatar Engine owns the `/avatarbridge` API. Oscova Agents calls it through a host-side bridge service.
+An HTTP API is a set of addresses another program can call. The Avatar Engine provides the `/avatarbridge` API. Oscova Agents calls it through its host-side bridge service.
 
 ## Mental model
 
-Think of the Avatar Engine as a second runtime beside Oscova:
+Oscova and the Avatar Engine run as separate programs. The host bridge connects them.
 
-- Oscova Agents stores settings, synthesizes speech, decides when an assistant reply should be spoken, and exposes the Blazor settings screen.
-- The Avatar Engine renders the avatar, plays queued audio clips, drives lip sync, shows message-panel text, and applies live visual settings.
-- The host bridge service is the client between them. It keeps one protected pairing credential and reconnects automatically after either program restarts.
+| Component | Responsibility |
+| --- | --- |
+| Oscova Agents | Stores settings, provides the Blazor settings screen, synthesizes speech and decides when to speak an assistant reply. |
+| Avatar Engine | Renders the avatar, plays queued clips, drives lip sync, shows message-panel text and applies live visual settings. |
+| Host bridge service | Connects the two programs. It keeps one protected pairing credential and reconnects after either program restarts. |
 
 The default local bridge URL is `http://127.0.0.1:11318`. Use that when both programs run on the same machine. Use a reachable LAN URL only when the engine is intentionally running on another computer.
 
@@ -22,7 +23,7 @@ The default local bridge URL is `http://127.0.0.1:11318`. Use that when both pro
 
 ## What the engine controls
 
-The engine is responsible for the visual runtime:
+The engine controls what you see and hear:
 
 - The selected avatar model.
 - The hair and outfit choices available through the engine API for each avatar.
@@ -35,7 +36,7 @@ Oscova Agents is responsible for configuration, speech synthesis, chat timing, a
 
 ## Setup path
 
-For a first setup:
+Connect and pair the running engine, then choose and apply its appearance:
 
 1. Start the Avatar Engine binary and leave it running.
 2. Open **Settings** > **Avatar** in Oscova.
@@ -47,15 +48,20 @@ For a first setup:
 8. Click **Apply to Live Avatar** to push the saved snapshot to the running engine.
 9. Use **Send Preview** to confirm the message panel works without audio.
 
-The apply step pushes durable runtime state in one pass: resolution, graphics preset, background color, both presentation layouts and the selected mode, speech volume, selected avatar, and selected emotion.
+One apply sends the saved resolution, graphics preset, background color, both presentation layouts and selected mode. It also sends speech volume, selected avatar and selected emotion.
 
 Pairing survives ordinary restarts. After an Avatar Engine restart, Oscova activates the saved client again and reapplies the saved runtime settings before reporting that it is ready.
 
 ## How speech reaches the avatar
 
-Oscova uses a clip queue. A clip is a complete synthesized audio file plus the matching text. The engine receives each clip through `POST /avatarbridge/speech/queue`, downloads the URL, and plays queued clips in order.
+A clip combines a complete synthesized audio file with its matching text. The engine receives each clip through `POST /avatarbridge/speech/queue`, downloads it from its URL and plays the queue in order.
 
-Chat read-aloud and voice mode synthesize sentence-sized clips so the avatar can begin speaking before the full answer is complete. When both browser and avatar playback are enabled, the browser starts each clip first and Oscova then queues the same clip to the avatar for timing alignment. In avatar-only mode, Oscova queues clips directly and estimates completion from the synthesized audio duration.
+Chat read-aloud and Live Voice synthesize sentence-sized clips so the avatar can speak before the full answer is complete.
+
+| Output | Timing |
+| --- | --- |
+| Browser and avatar | The browser starts each clip first. Oscova then queues the same clip to the avatar to keep playback aligned. |
+| Avatar only | Oscova queues clips directly and estimates completion from the synthesized audio duration. |
 
 The `avatar__speak` tool also uses the queue path: it synthesizes the requested text, builds an absolute `/tts/` URL, and sends that URL to the engine.
 
@@ -64,7 +70,7 @@ The `avatar__speak` tool also uses the queue path: it synthesizes the requested 
 
 ## Message panel
 
-The message panel is not only a subtitle. It can show:
+Use the panel for any of these messages:
 
 - Speech text while the avatar talks.
 - A caption or accessibility note without audio.
@@ -78,9 +84,11 @@ Pairing uses the same message panel to show its six-digit code and a brief confi
 
 ## Security and ownership
 
-The Avatar settings and host proxy routes are admin-only in Oscova. Regular users can still chat, but the app resolves their assistant speech output to browser playback only. This keeps the shared avatar runtime from being controlled independently by every account.
+Only admins can use Avatar settings and host proxy routes. This restricts control of the shared runtime to the operator. Regular users can chat, and their assistant speech plays only in their browser.
 
-Avatar settings are shared system settings. Changing the bridge URL, selected avatar, message box, camera, or volume changes the shared avatar runtime configuration for the application. Speech uses the operator's selected provider and voice from Speech settings.
+Avatar settings are shared system settings. Changing the bridge URL, selected avatar, message box, camera, or volume changes the shared avatar runtime configuration for the application.
+
+Speech uses the operator's selected provider and voice from Speech settings.
 
 ## Where to go next
 

@@ -1,14 +1,11 @@
-Work the to-do items the user delegated to you, supplied below, while the user is away.
+Work for the user while they are away.
 
-- Do not ask questions. Treat the item text as the user's request and the rest of this run as unattended.
-- Work only the supplied items. Do not invent work or start items the user did not delegate.
+- Do not ask questions. This run is unattended.
+- Call {{ tools.knowledge__find }} on /workspace/knowledge/backlog with where {"state": "open", "assignee": "agent"}, and again with each offset it names, until you have every item. Work the three with the oldest added dates. Read each with {{ tools.knowledge__read }} and treat its text as the user's request.
+- Do any other work the user added to this task.
 - Work in the default workspace with your file and shell tools.
 - Tools that need approval are rejected in this run. Leave an item open when it needs one.
-- When an item is finished, call backlog__complete with its conceptId and one line of evidence saying what was done.
-- Leave an item open when you cannot finish it. Use backlog__save to add a short description of what is missing.
-- Do not call notification__notify. The morning brief reports this run.
-- End with one short summary line per item.
-
-<todo_items>
-{{ items }}
-</todo_items>
+- When an item is finished, call {{ tools.knowledge__save }} with its document, frontmatter state done and completed {{ current_date }}, mode append and one line of evidence saying what was done.
+- When you cannot finish an item, leave it open and use {{ tools.knowledge__save }} with mode append to add a short line on what is missing.
+- When there are no items and no added work, end with one line saying so.
+- End with one short summary line per item or request.

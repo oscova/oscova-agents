@@ -36,6 +36,9 @@ public sealed class ChannelManager(
     private readonly Lock _ownershipGate = new();
     private readonly HashSet<string> _retiredUsers = new(StringComparer.Ordinal);
 
+    /// <inheritdoc />
+    public int ActiveMessageCount => _bindings.Values.Sum(binding => binding.Handler?.ActiveMessageCount ?? 0);
+
     private void RequireAccess(string userId, string channelId, Binding? binding = null)
     {
         lock (_ownershipGate)
@@ -214,6 +217,7 @@ public sealed class ChannelManager(
         var handler = new PluginChannelMessageHandler(plugin.Manifest.Id, contribution.Definition, configuration.AgentId,
             scope, replies, turnProcessor, attachments, loggerFactory.CreateLogger<PluginChannelMessageHandler>());
         binding.Handler = handler;
+        binding.AcceptStatus = true;
         try
         {
             var transport = httpClientFactory.CreateClient(PluginHostServices.ChannelTransport);
@@ -259,7 +263,8 @@ public sealed class ChannelManager(
         try
         {
             handler = binding.Handler;
-            binding.Handler = null;
+            // Detach status callbacks now, but count admitted messages until disposal drains them.
+            binding.AcceptStatus = false;
         }
         finally { binding.StatusGate.Release(); }
 
@@ -267,7 +272,11 @@ public sealed class ChannelManager(
         {
             try
             {
-                if (handler is not null) { await handler.DisposeAsync().ConfigureAwait(false); }
+                if (handler is not null)
+                {
+                    await handler.DisposeAsync().ConfigureAwait(false);
+                    binding.Handler = null;
+                }
             }
             finally
             {
@@ -300,7 +309,7 @@ public sealed class ChannelManager(
         await binding.StatusGate.WaitAsync().ConfigureAwait(false);
         try
         {
-            if (expected is not null && !ReferenceEquals(binding.Handler, expected)) { return; }
+            if (expected is not null && (!binding.AcceptStatus || !ReferenceEquals(binding.Handler, expected))) { return; }
 
             binding.Status = status;
             await statusHub.NotifyAsync(userId, status).ConfigureAwait(false);
@@ -332,17 +341,36 @@ public sealed class ChannelManager(
         }
     }
     /// <inheritdoc />
-    public async Task SendNotificationAsync(string userId, string channelId, string message, CancellationToken ct = default)
+    public Task SendNotificationAsync(string userId, string channelId, string message, CancellationToken ct = default) =>
+        SendAsync(userId, channelId, connection => connection.SendNotificationAsync(message, ct), ct);
+
+    /// <inheritdoc />
+    public Task SendFileAsync(string userId, string channelId, string fileName, Stream content, CancellationToken ct = default) =>
+        SendAsync(userId, channelId, connection => connection.SendFileAsync(fileName, content, ct), ct);
+
+    private async Task SendAsync(string userId, string channelId, Func<IChannelConnection, Task> send, CancellationToken ct)
     {
-        var binding = await GetBindingAsync(userId, channelId, ct).ConfigureAwait(false);
-        await binding.Gate.WaitAsync(ct).ConfigureAwait(false);
+        var sending = false;
+
         try
         {
-            RequireAccess(userId, channelId, binding);
-            var connection = binding.Connection ?? throw new ToolFailureException("The channel is not running. Start it in channel settings before sending notifications.");
-            await connection.SendNotificationAsync(message, ct).ConfigureAwait(false);
+            var binding = await GetBindingAsync(userId, channelId, ct).ConfigureAwait(false);
+            await binding.Gate.WaitAsync(ct).ConfigureAwait(false);
+
+            try
+            {
+                RequireAccess(userId, channelId, binding);
+                var connection = binding.Connection ?? throw new ToolFailureException("The channel is not running. Start it in channel settings, then try again.");
+                sending = true;
+                await send(connection).ConfigureAwait(false);
+            }
+            finally { binding.Gate.Release(); }
         }
-        finally { binding.Gate.Release(); }
+        // Refusals before the transport reach the agent as tool failures, so they are never audited as delivery attempts.
+        catch (Exception ex) when (!sending && ex is KeyNotFoundException or InvalidOperationException)
+        {
+            throw new ToolFailureException(ex is ObjectDisposedException ? "The channel is unavailable for this account." : ex.Message);
+        }
     }
 
     /// <inheritdoc />
@@ -364,7 +392,8 @@ public sealed class ChannelManager(
         public SemaphoreSlim StatusGate { get; } = new(1, 1);
         public ChannelStatus Status { get; set; } = new(channelId, false, ChannelConnectionState.Stopped);
         public IChannelConnection? Connection { get; set; }
-        public PluginChannelMessageHandler? Handler { get; set; }
+        public volatile PluginChannelMessageHandler? Handler;
+        public bool AcceptStatus { get; set; }
         public bool Retired { get; set; }
     }
 

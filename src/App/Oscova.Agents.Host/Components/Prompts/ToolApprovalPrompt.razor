@@ -12,24 +12,17 @@
 
 @if (Request.Outcome is { } resolved)
 {
-    <button type="button" class="btn btn-ghost btn-sm flex w-full min-w-0 justify-start text-start @(!Compact ? "custom-tool-approval-mobile-summary" : null)"
+    <button type="button" class="btn btn-ghost btn-sm custom-tool-approval-summary flex w-full min-w-0 justify-start text-start"
             aria-expanded="@(_expanded ? "true" : "false")" @onclick="() => _expanded = !_expanded">
         <span class="iconify lucide--shield-ellipsis size-4 shrink-0" aria-hidden="true"></span>
-        <span class="min-w-0 grow truncate">@OutcomeLabel(resolved)</span>
+        <span class="min-w-0 grow truncate" role="status">@OutcomeLabel(resolved)</span>
         <span class="iconify lucide--chevron-down size-4 shrink-0 @(_expanded ? "rotate-180" : null)" aria-hidden="true"></span>
     </button>
 }
-@if (!Compact || Request.Outcome is null || _expanded)
+@* An answered card stays a one-line summary so the transcript keeps its focus, and shows its details on demand. *@
+@if (Request.Outcome is null || _expanded)
 {
-    @* Resolved mobile history starts collapsed while desktop retains its existing review card. *@
-    <div class="custom-tool-approval-details @(!Compact && Request.Outcome is not null && !_expanded ? "custom-tool-approval-desktop-details" : null)">
-        @ApprovalContent
-    </div>
-}
-
-@code {
-    // Both presentations retain the same review details and pending decision controls.
-    private RenderFragment ApprovalContent => @<ChatBubble IsUser="false"
+    <ChatBubble IsUser="false"
             AssistantInitials="@(!string.IsNullOrWhiteSpace(AssistantInitials) ? AssistantInitials : "AI")"
             AssistantPictureUrl="@AssistantPictureUrl"
             ExtraBubbleClass="w-full max-w-md p-0 overflow-hidden">
@@ -40,7 +33,7 @@
             </div>
 
             <div class="border-base-300 border-t border-dashed px-4 py-2.5">
-                @if (Compact && Request.Outcome is not null)
+                @if (Request.Outcome is not null)
                 {
                     <p class="mb-2 break-words text-sm [overflow-wrap:anywhere]">@Request.ToolName</p>
                     @if (!string.IsNullOrWhiteSpace(Request.ExecutionDevice) || !string.IsNullOrWhiteSpace(Request.ExecutionTarget))
@@ -237,11 +230,7 @@
                 }
             </div>
 
-            @if (Request.Outcome is { } outcome)
-            {
-                <p class="custom-tool-approval-outcome px-4 pb-4 text-sm font-medium" role="status">@OutcomeLabel(outcome)</p>
-            }
-            else
+            @if (Request.Outcome is null)
             {
                 <div class="mt-auto flex flex-wrap items-end gap-2 px-4 pt-2 pb-4">
                     <button class="btn btn-sm ms-auto gap-2 border-none whitespace-nowrap"
@@ -266,11 +255,10 @@
                 <p class="px-4 pb-3 text-xs opacity-60">@(Request.CanAllowForSession ? Loc[ChatTextKeys.SessionLifetime] : Loc[ChatTextKeys.SessionUnavailable])</p>
             }
         </article>
-</ChatBubble>;
+    </ChatBubble>
 }
 
 @code {
-    [Parameter] public bool Compact { get; set; }
     private bool _expanded;
     [Parameter, EditorRequired]
     public ToolApprovalRequest Request { get; set; } = default!;

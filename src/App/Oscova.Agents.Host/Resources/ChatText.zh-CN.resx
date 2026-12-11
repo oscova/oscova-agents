@@ -143,7 +143,7 @@
 
 	</data>
 	<data name="Chat.DeleteThreadConfirmMessage">
-		<value>删除此聊天？此操作无法撤销。暂存附件和工具输出文件也会被删除，即使先保存编辑。普通工作区和项目文件会保留。</value>
+		<value>删除此聊天？此操作无法撤销。暂存附件、生成的图片和工具输出文件也会被删除，即使先保存编辑。普通工作区和项目文件会保留。</value>
 
 	</data>
 	<data name="Chat.DeleteThreadConfirmTitle">
@@ -166,8 +166,15 @@
 		<value>无法完成对话回复。</value>
 
 	</data>
+	<data name="Chat.ProviderRejected">
+		<value>模型提供商拒绝了此请求。请在“模型提供商”中检查此提供商的模型和推理强度。日志中记录了提供商给出的原因。</value>
+	</data>
 	<data name="Chat.ImageAttachmentKind">
 		<value>图片</value>
+
+	</data>
+	<data name="Chat.AudioAttachmentKind">
+		<value>音频</value>
 
 	</data>
 	<data name="Chat.InspectSessionTitle">
@@ -274,16 +281,13 @@
 		<value>显示对话</value>
 
 	</data>
-	<data name="Chat.SpeakingPlaceholder">
-		<value>正在讲话...</value>
 
-	</data>
 	<data name="Chat.StartListeningLabel">
 		<value>开始聆听</value>
 
 	</data>
 	<data name="Chat.StartVoiceModeLabel">
-		<value>启动语音模式</value>
+		<value>开始实时语音</value>
 
 	</data>
 	<data name="Chat.StopLabel">
@@ -295,7 +299,7 @@
 
 	</data>
 	<data name="Chat.StopVoiceModeLabel">
-		<value>停止语音模式</value>
+		<value>停止实时语音</value>
 
 	</data>
 	<data name="Chat.Start.Card.Agenda.Action">
@@ -690,6 +694,9 @@
 		<value>无法转录音频。</value>
 
 	</data>
+	<data name="Chat.MicrophoneStartFailed">
+		<value>无法启动麦克风。请通过 HTTPS 打开 Oscova，或在运行 Oscova 的计算机上使用 localhost，然后允许麦克风访问。</value>
+	</data>
 	<data name="Chat.UnsupportedFileType">
 		<value>'{0}' 尚不是受支持的文件类型。</value>
 
@@ -702,14 +709,8 @@
 		<value>正在聆听...</value>
 
 	</data>
-	<data name="Chat.VoiceModeMissingServices">
-		<value>语音模式需要语音识别和语音合成服务。</value>
 
-	</data>
-	<data name="Chat.VoiceModeStartFailed">
-		<value>无法启动语音模式。</value>
 
-	</data>
 	<data name="Chat.VoiceModeWaitingPlaceholder">
 		<value>等待说话...</value>
 
@@ -857,7 +858,7 @@
 	<data name="Chat.Artifacts.PreviewUnavailable"><value>此预览已不再可用。</value></data>
 	<data name="Chat.Artifacts.DownloadOnly"><value>此文件类型不支持预览。</value></data>
 	<data name="Chat.Artifacts.FileType"><value>文件</value></data>
-	<data name="Chat.IncognitoChatDisclosure"><value>此对话不会保存或添加到记忆中。它将在你退出登录、闲置约 30 分钟或 Oscova 重启时被删除。附件也会随之删除。外部模型和工具仍可能接收你发送的内容。</value></data>
+	<data name="Chat.IncognitoChatDisclosure"><value>此对话不会保存。它将在你退出登录、闲置约 30 分钟或 Oscova 重启时被删除。附件也会随之删除。外部模型和工具仍可能接收你发送的内容。</value></data>
 	<data name="Chat.IncognitoChatDisclosureSummary"><value>不保存 · 约 30 分钟后清除</value></data>
 	<data name="Chat.IncognitoChatExpiredToast"><value>无痕对话已过期并被删除。</value></data>
 	<data name="Chat.IncognitoChatLabel"><value>无痕</value></data>
@@ -962,6 +963,7 @@
 <data name="Chat.Branch.Failed" xml:space="preserve"><value>无法创建聊天分支。请重试。</value></data>
 <data name="Chat.Branch.ContinuedFrom" xml:space="preserve"><value>延续自聊天</value></data>
 <data name="Chat.Branch.SourceUnavailable" xml:space="preserve"><value>来源聊天不可用</value></data>
+<data name="Chat.NoLongerAvailable" xml:space="preserve"><value>此聊天已不可用。</value></data>
 <data name="Chat.Project.Device" xml:space="preserve"><value>设备</value></data><data name="Chat.Project.ServerDevice" xml:space="preserve"><value>此服务器</value></data><data name="Chat.Project.SelectDevice" xml:space="preserve"><value>选择设备</value></data><data name="Chat.Project.DeviceUnavailable" xml:space="preserve"><value>不可用</value></data><data name="Chat.Project.PermissionDisabled" xml:space="preserve"><value>请让操作员为你的账户启用项目。</value></data><data name="Chat.Project.NodeRequired" xml:space="preserve"><value>在你的计算机上启动 Oscova node 以添加项目。</value></data><data name="Chat.Artifacts.NodeUnavailable" xml:space="preserve"><value>文件不可用。请启动项目设备，检查项目访问权限并确认文件仍然存在，然后重新打开预览。</value></data>
   <data name="Chat.ToolApprovalProjectWarning" xml:space="preserve"><value>在所选项目的设备上运行，使用该设备账户的操作系统权限。</value></data>
   <data name="Chat.Project.NodeOffline" xml:space="preserve"><value>所选节点已离线。请在该设备上启动 Oscova node，然后重试。</value></data>
@@ -1099,6 +1101,7 @@
   </data>
   <data name="VisualizationTitle" xml:space="preserve"><value>交互式可视化</value></data>
   <data name="VisualizationGenerating" xml:space="preserve"><value>正在生成可视化</value></data>
+  <data name="ImageGenerating" xml:space="preserve"><value>正在生成图像</value></data>
   <data name="VisualizationUnavailable" xml:space="preserve"><value>可视化不可用</value></data>
   <data name="VisualizationLocalOnly" xml:space="preserve"><value>仅本地模式下已禁用可视化。</value></data>
   <data name="Chat.ComposerOptions" xml:space="preserve"><value>聊天选项</value></data>
@@ -1201,4 +1204,49 @@
   <data name="Chat.AgentConversation.Status.AwaitingApproval" xml:space="preserve"><value>等待批准</value></data>
   <data name="Chat.AgentConversation.Status.Interrupted" xml:space="preserve"><value>已中断</value></data>
   <data name="Chat.Browser.TextInput" xml:space="preserve"><value>浏览器页面文本输入</value></data>
+  <data name="Chat.ArchivedChats" xml:space="preserve">
+    <value>已归档的聊天</value>
+  </data>
+  <data name="Chat.ArchiveChat" xml:space="preserve">
+    <value>归档</value>
+  </data>
+  <data name="Chat.SearchArchive" xml:space="preserve">
+    <value>搜索已归档的聊天</value>
+  </data>
+  <data name="Chat.RestoreChat" xml:space="preserve">
+    <value>恢复</value>
+  </data>
+  <data name="Chat.AllProjects" xml:space="preserve">
+    <value>所有项目</value>
+  </data>
+  <data name="Chat.EmptyArchive" xml:space="preserve">
+    <value>尚无已归档的聊天。</value>
+  </data>
+  <data name="Chat.ArchiveQueryMinimum" xml:space="preserve">
+    <value>请至少输入两个字符进行搜索。</value>
+  </data>
+  <data name="Chat.ChatArchived" xml:space="preserve">
+    <value>聊天已归档</value>
+  </data>
+  <data name="Chat.ChatRestored" xml:space="preserve">
+    <value>聊天已恢复</value>
+  </data>
+  <data name="Chat.UndoArchive" xml:space="preserve">
+    <value>撤销</value>
+  </data>
+  <data name="Chat.OpenRestoredChat" xml:space="preserve">
+    <value>打开聊天</value>
+  </data>
+  <data name="Chat.AutoArchiveOff" xml:space="preserve"><value>自动归档已关闭。</value></data>
+  <data name="Chat.AutoArchivePolicy" xml:space="preserve"><value>自动归档间隔（天）：{0}</value></data>
+  <data name="Chat.AutoArchiveSettings" xml:space="preserve"><value>在常规设置中更改</value></data>
+  <data name="Chat.AutoArchived" xml:space="preserve"><value>已自动归档</value></data>
+	<data name="Chat.ReviewHooks"><value>审核钩子 ({0})</value></data>
+  <data name="Chat.LiveVoiceSetup" xml:space="preserve"><value>请在语音设置中选择识别、合成和浏览器输出。</value></data>
+  <data name="Chat.LiveVoiceStarting" xml:space="preserve"><value>正在启动麦克风…</value></data>
+  <data name="Chat.LiveVoiceEnded" xml:space="preserve"><value>实时语音已断开。请重新启动以继续聆听。</value></data>
+  <data name="Chat.LiveVoiceWaiting" xml:space="preserve"><value>正在等待“{0}”</value></data>
+  <data name="Chat.LiveVoiceHearing" xml:space="preserve"><value>检测到语音…</value></data>
+  <data name="Chat.LiveVoiceSpeaking" xml:space="preserve"><value>正在说话，同时聆听你的声音</value></data>
+  <data name="Chat.Workspace.HistoryIncomplete" xml:space="preserve"><value>文件已保存，但未能更新其历史记录。</value></data>
 </root>

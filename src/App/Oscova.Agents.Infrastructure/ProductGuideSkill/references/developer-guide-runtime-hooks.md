@@ -1,6 +1,6 @@
 # Runtime hooks
 
-Hooks connect agent lifecycle events to policy checks, audit systems, and automation. Oscova has three related surfaces with different trust and data-flow directions:
+Use hooks for policy checks, audits, and automation at specific stages of an agent run. Each kind has a different trust boundary and direction:
 
 | Surface | Direction | Purpose |
 | --- | --- | --- |
@@ -8,20 +8,26 @@ Hooks connect agent lifecycle events to policy checks, audit systems, and automa
 | Configured command and HTTP hooks | Outbound from Oscova | Send selected runtime events to an administrator-controlled process or HTTP endpoint. |
 | Task webhooks | Inbound to Oscova | Let an authenticated external caller start a webhook-enabled task and poll its status. |
 
-Do not treat a task webhook as a runtime hook handler. It starts work through an HTTP API. A configured runtime hook observes or blocks work that Oscova is already preparing to perform.
+A task webhook starts work through an HTTP API. A configured runtime hook observes or blocks work Oscova is preparing to perform.
 
 ## Use the public runtime contracts
 
 The reusable `Oscova.Agents` project exposes the runtime hook vocabulary under `Oscova.Agents.Hooks`.
 
-An embedding host sends a `HookDispatchRequest` to `IAgentHookDispatcher.DispatchAsync`. The request contains:
+Send a `HookDispatchRequest` to `IAgentHookDispatcher.DispatchAsync` from your embedding host. Include:
 
 - A `HookEnvelope` with the event and its context.
 - `IsBlocking`, which tells the caller whether a deny decision can stop that lifecycle event.
 
-The dispatcher returns a `HookDispatchResult`. Its `Decision` is `Allow` or `Deny`. `Reason` and `Message` carry optional machine-readable and human-readable details. `IsTransportFailure` distinguishes handler failure from an explicit policy decision.
+Read the dispatcher's `HookDispatchResult`:
 
-The public contract does not choose command or HTTP transport for a custom host. Your host owns handler selection, ordering, timeout, and failure mapping. The configured Oscova host is one implementation of this contract.
+| Property | Meaning |
+| --- | --- |
+| `Decision` | `Allow` or `Deny`. |
+| `Reason` and `Message` | Optional machine-readable reason and human-readable message. |
+| `IsTransportFailure` | Distinguishes a handler failure from an explicit policy decision. |
+
+Your embedding host chooses the transport (command or HTTP), handler order, timeout, and failure mapping. It also selects the handlers. The configured Oscova host implements this contract.
 
 ### Event set and blocking behavior
 
@@ -37,7 +43,7 @@ The public contract does not choose command or HTTP transport for a custom host.
 
 For a blocking request, an embedding host should stop the action when `HookDispatchResult.IsAllowed` is `false`. `HookDeniedException` is the public run-abort exception for carrying the event, optional tool name, message, and reason through an agent run.
 
-Observe-only does not mean fire-and-forget. Configured handlers are awaited in order and can add latency, but their decisions do not reverse an action or fail a completed lifecycle stage.
+Oscova awaits configured observe-only handlers in order, so they can add latency. Their decisions cannot reverse an action or fail a completed stage.
 
 ### Implement a dispatcher
 
@@ -76,7 +82,7 @@ Honor the supplied cancellation token. Caller cancellation is not a hook decisio
 
 ## Read the envelope
 
-Configured command and HTTP handlers receive schema version 1 as snake-case JSON. Null optional properties are omitted:
+Oscova sends configured command and HTTP handlers schema version 1 as snake-case JSON. It omits null optional properties:
 
 ```json
 {
@@ -110,7 +116,7 @@ The top-level fields are stable across events:
 | `task_id`, `task_run_id` | Present for task and task-tool activity. |
 | `execution_kind` | `web_chat`, `channel`, `task_run`, or `unknown`. |
 
-For channel sessions and prompts, `channel_id` appears inside `event`, rather than as a top-level envelope field.
+For channel sessions and prompts, find `channel_id` inside `event`. It has no top-level envelope field.
 
 Event payloads contain:
 
@@ -123,14 +129,20 @@ Event payloads contain:
 
 `PostToolUse.result_kind` is `succeeded`, `failed`, or `denied` when present. The payload reports the outcome without error content or the tool's returned value.
 
-All agents keep identity and lifecycle fields while omitting content. UserPromptSubmit omits prompt_text and attachments. Tool events omit arguments, error_message and reason. Task events omit parameters, result_summary and error.
+All agents include identity and lifecycle fields. Each event omits its content:
+
+| Event | Fields omitted |
+| --- | --- |
+| UserPromptSubmit | prompt_text and attachments |
+| Tool events | arguments, error_message and reason |
+| Task events | parameters, result_summary and error |
 
 > **Warning:**
 > Hook envelopes contain identity and lifecycle fields without content. Treat every configured process and HTTP destination as a trusted recipient.
 
 ## Configure outbound handlers
 
-The Hooks settings page stores system-wide command and HTTP handlers. A handler must be enabled, select at least one event, and provide the options required by its handler type.
+On the **Hooks** settings page, configure system-wide command and HTTP handlers. Enable the handler, select at least one event, and supply the options its type requires.
 
 
 
@@ -142,11 +154,18 @@ Matching handlers execute sequentially in their saved order:
 4. Observe-only dispatch runs every matching handler. Deny results do not stop the lifecycle.
 5. No matching handlers produces an allow result.
 
-The default timeout is 10 seconds. Configured values are accepted from 1 through 300 seconds. An out-of-range stored value normalizes to 10 seconds. A handler timeout is a transport failure. Caller cancellation remains cancellation and is not converted to allow or deny.
+| Timeout setting or event | Behavior |
+| --- | --- |
+| Default | 10 seconds |
+| Accepted range | 1 through 300 seconds. Oscova resets an out-of-range stored value to 10 seconds. |
+| Handler timeout | Transport failure |
+| Caller cancellation | Propagates as cancellation. It produces no allow or deny decision. |
 
 ### Command handlers
 
-A command handler can be authored only through the administrator-controlled Hooks settings surface. It starts the configured executable directly with its argument list. It does not invoke the agent's shell tool and does not run in the agent command sandbox. The child process runs on the host, inherits Oscova's full host environment, and can use the configured working directory.
+A command handler can be authored only in the administrator-controlled **Hooks** settings. Oscova starts the configured executable directly with its argument list.
+
+The child process runs on the host, outside the agent command sandbox, without invoking the agent's shell tool. It inherits Oscova's full host environment and can use the configured working directory.
 
 > **Warning:**
 > A configured command handler has script-level access to the machine under Oscova's account. This unsandboxed Host authority is intentional. Treat every command as administrator-authored executable code.
@@ -166,7 +185,7 @@ Oscova writes one JSON envelope to standard input and then closes the stream. It
 | `OSCOVA_HOOK_TASK_RUN_ID` | Task run identifier, when available. |
 | `OSCOVA_HOOK_EXECUTION_KIND` | Runtime channel. |
 
-If standard output contains a valid decision object, that decision takes precedence over the process exit code. Nonblank malformed JSON or an object without a decision is an `invalid_response` transport failure. Only empty standard output falls back to the exit code:
+Oscova reads standard output first. A valid decision object takes precedence over the exit code. Nonblank malformed JSON or an object without a decision causes an `invalid_response` transport failure. Only empty output falls back to the exit code:
 
 | Exit code | Result |
 | --- | --- |
@@ -196,7 +215,10 @@ Optional context headers are omitted when their value is unavailable.
 
 Static header values are stored with the hook configuration. Header names must be nonblank and unique across static and secret headers.
 
-Secret headers store a header name and credential reference. The plaintext is resolved only when the request is sent. If a referenced secret or field has no value, Oscova returns a `missing_secret` transport failure without sending the HTTP request. The configured failure mode then determines whether a blocking event continues or is denied. Configure the referenced system credential before enabling the handler.
+1. Configure the system credential before enabling the handler.
+2. Store the header name and credential reference in the secret header. Oscova resolves the plaintext when it sends the request.
+
+If the referenced secret or field has no value, Oscova returns a `missing_secret` transport failure without sending the request. The configured failure mode determines whether a blocking event continues.
 
 ## Return a decision
 
@@ -218,11 +240,14 @@ Command standard output and successful HTTP responses accept the same case-insen
 
 Response handling is transport-specific:
 
-- A successful HTTP response with an empty or whitespace-only body allows.
-- A nonblank malformed JSON response, JSON `null`, or an object with a missing or blank decision is an `invalid_response` transport failure.
-- A successful HTTP response with an unsupported decision value is a transport failure.
-- A non-success HTTP status is a transport failure. Its response body or reason phrase becomes the diagnostic message.
-- Only empty command standard output falls back to the process exit code. Invalid nonblank output is a transport failure even when the process exits with `0`.
+| Response | Outcome |
+| --- | --- |
+| Successful HTTP response, empty or whitespace-only body | Allow. |
+| Nonblank malformed JSON, JSON `null`, or an object with a missing or blank decision | `invalid_response` transport failure. |
+| Successful HTTP response, unsupported decision | Transport failure. |
+| Non-success HTTP status | Transport failure. The response body or reason phrase supplies the diagnostic message. |
+| Empty command standard output | Fall back to the exit code. |
+| Invalid, nonblank command output | Transport failure, even if the process exits with `0`. |
 
 An explicit deny always denies a blocking event, regardless of `HookFailureMode`. Failure mode applies only to transport or handler failures:
 
@@ -235,11 +260,22 @@ Transport failures and handler exceptions are logged with the hook and event con
 
 ## Validate external-trigger parameters in an embedding host
 
-Use `TaskExternalTriggerValidator` when your host accepts values for an `AgentTaskDefinition` with an enabled external trigger. The validator takes the task definition and an `IReadOnlyDictionary<string, JsonElement>`. It matches supplied names without regard to case, checks each declared JSON value kind and required parameter, clones accepted values, and returns them as an `IReadOnlyDictionary<string, JsonElement>` keyed by the declared names.
+Use `TaskExternalTriggerValidator` when your host accepts values for an `AgentTaskDefinition` with an enabled external trigger. Pass the task definition and an `IReadOnlyDictionary<string, JsonElement>`. The validator:
+
+1. Matches supplied names without regard to case.
+2. Checks each declared JSON value kind and required parameter.
+3. Clones accepted values and returns them as an `IReadOnlyDictionary<string, JsonElement>` keyed by the declared names.
 
 Validation failures throw `TaskExternalTriggerValidationException`. Use its `FailureKind`, `ParameterName`, and `ExpectedKind` properties as neutral facts. Your host maps those facts to its own response status and wording.
 
-Pass the validated values to `TaskInstructionRenderer`. It replaces exact `{{parameters.<name>}}` placeholders in one pass and leaves unrelated placeholders unchanged. Replacement values are literal data, so placeholder-shaped text inside a value is not expanded again. Strings render without JSON quotes. Other JSON values, including objects and arrays, use their raw JSON representation.
+Pass validated values to `TaskInstructionRenderer` to render the instruction as a prompt template.
+
+| Input | Rendering |
+| --- | --- |
+| Trigger values | Available under `parameters`, as in `{{parameters.<name>}}`. The renderer never parses these values as a template. |
+| Other placeholders | Empty |
+| Strings | Text without JSON quotes |
+| Other JSON values, including objects and arrays | Raw JSON |
 
 ```csharp
 using System;
@@ -306,7 +342,7 @@ These framework rules do not authenticate callers, authorize task access, define
 
 ## Call inbound task webhooks
 
-Inbound task webhooks are an authenticated task API, not outbound handlers. The target task must exist, be enabled, and have **Allow external webhook trigger** enabled.
+To start a task through the authenticated inbound API, enable the target task and **Allow external webhook trigger**. The task must exist.
 
 ```http
 POST /api/hooks/tasks/{slug}/runs
@@ -320,7 +356,11 @@ Content-Type: application/json
 }
 ```
 
-The `{slug}` is the complete owner-qualified task slug, such as `{ownerUserId}-nightly-build`, using the existing 80-character URL normalization. The task editor displays the complete endpoint. The bearer token must be an enabled task webhook key with the `tasks:run` scope, and its allowlist must contain that complete normalized slug. Empty allowlists authorize no tasks. Duplicate names are checked within the owner's unlocked definitions, and a locked owner remains unavailable to webhook callers.
+| Request requirement | What to supply |
+| --- | --- |
+| Task slug | Use the complete owner-qualified `{slug}`, such as `{ownerUserId}-nightly-build`, with the existing 80-character URL normalization. The task editor shows the complete endpoint. |
+| Bearer token | Use an enabled task webhook key with the `tasks:run` scope. Its allowlist must include the complete normalized slug. An empty list authorizes no tasks. |
+| Task owner | Oscova checks duplicate names within the owner's unlocked definitions. Webhook callers cannot access a locked owner. |
 
 The plaintext token is shown only when the key is created. Later management responses expose metadata and a prefix, not the plaintext token or its stored hash.
 
@@ -335,7 +375,9 @@ Trigger responses use:
 | `404 Not Found` | The task is unavailable, disabled, or not enabled for external triggers. |
 | `409 Conflict` | The task owner's vault is locked, the slug is ambiguous, or the scheduler cannot start another run. |
 
-Acceptance is asynchronous. A blocking `TaskStart` hook runs when task execution begins, after the webhook has returned `202`. If that hook denies the task, the run is persisted as failed. The task owner can read its error through the authenticated Tasks API. The webhook status endpoint exposes status metadata without result or error content.
+1. The webhook returns `202` when the scheduler accepts the run.
+2. When execution begins, the blocking `TaskStart` hook runs. If it denies the task, Oscova saves the run as failed.
+3. The task owner can read the error through the authenticated Tasks API. The webhook status endpoint exposes status metadata without result or error content.
 
 Poll the returned URL with the same bearer token:
 

@@ -10,6 +10,7 @@
 <AppDialogShell Title="@Loc.GetOrDefault(SettingsTextKeys.ApplicationUpdateTitle, "Application update")"
                 Icon="lucide:download"
                 MaxWidthClass="max-w-xl"
+                BodyClass="min-h-0 overflow-y-auto px-5 py-4"
                 HelpTopic="@HelpTopics.ApplicationUpdate"
                 CloseResult="@DialogResult.Cancel"
                 CanClose="@(!_starting)">
@@ -93,8 +94,12 @@
                     <p class="text-sm break-words">@Format(SettingsTextKeys.ApplicationUpdateBackupLocation, "Recovery files: {0}", _status.BackupDirectory)</p>
                 }
 
-                <div role="alert" class="alert alert-info alert-soft">
-                    <span>@Loc.GetOrDefault(SettingsTextKeys.ApplicationUpdateInterruption, "Finish important work first. Oscova will be unavailable while it updates and restarts.")</span>
+                <div class="alert alert-info alert-soft flex flex-wrap items-center gap-3">
+                    <span role="alert" class="min-w-0 flex-1 basis-64">@Loc.GetOrDefault(SettingsTextKeys.ApplicationUpdateInterruption, "Finish important work first. Oscova will be unavailable while it updates and restarts.")</span>
+                    @if (CanSubmit && !IsFailure)
+                    {
+                        <SystemActivityStatus Inline="true" />
+                    }
                 </div>
                 @if (!IsPluginOnly)
                 {

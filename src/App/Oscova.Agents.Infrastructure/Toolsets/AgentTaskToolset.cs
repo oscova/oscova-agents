@@ -28,12 +28,12 @@ public sealed class AgentTaskToolset(
     ILogger<AgentTaskToolset> logger) : IAgentToolset
 {
     private AgentTaskManagementService? _taskManager;
-    private Func<AgentTaskDefinition, string?>? _instructionDefault;
+    private Func<AgentTaskDefinition, (string DefaultInstruction, bool UsesTaskInstruction)?>? _getTaskInstruction;
 
     /// <summary>
     /// Completes the per-user binding after AppService has been constructed.
     /// </summary>
-    internal void BindTaskManager(AgentTaskManagementService taskManager, Func<AgentTaskDefinition, string?> instructionDefault)
+    internal void BindTaskManager(AgentTaskManagementService taskManager, Func<AgentTaskDefinition, (string DefaultInstruction, bool UsesTaskInstruction)?> getTaskInstruction)
     {
         if (_taskManager is not null)
         {
@@ -41,7 +41,7 @@ public sealed class AgentTaskToolset(
         }
 
         _taskManager = taskManager;
-        _instructionDefault = instructionDefault;
+        _getTaskInstruction = getTaskInstruction;
     }
 
     /// <summary>
@@ -174,10 +174,11 @@ public sealed class AgentTaskToolset(
     /// </summary>
     [DisplayName("inspect")]
     [AgentTool]
-    [Description("Show one task's full definition (instruction, schedule, notification settings, tool approval run mode) plus its recent runs with status, result summary, and errors. Pass the task 'id' from agenttask__list.")]
+    [Description("Show task settings, active instructions and recent runs.\nFor the original or built-in instructions, set includeDefaultInstruction to true.")]
     public Task<string> InspectTaskAsync(
         [Description("The task id from agenttask__list.")] string taskId,
         [Description("How many recent runs to include, from 1 to 20.")] int runLimit = 5,
+        [Description("Return the default even when a replacement is active.")] bool includeDefaultInstruction = false,
         CancellationToken cancellationToken = default)
         => ExecuteSafelyAsync("inspect", taskId, async () =>
         {
@@ -201,17 +202,15 @@ public sealed class AgentTaskToolset(
                 runs = [trackedRun, .. runs.Where(run => run.Id != trackedRun.Id)];
             }
 
-            var instruction = GetEffectiveInstruction(task);
-            var result = new
+            var registration = _getTaskInstruction?.Invoke(task);
+            var result = new Dictionary<string, object?>
             {
-                id = task.Id,
-                name = task.Name,
-                instruction,
-                instructionError = instruction is null
-                    ? "The task's default instruction is unavailable. Enable its plugin and restart." : null,
-                agentId = task.AgentId,
-                agentName = ResolveAgentName(task.AgentId, agentNames),
-                schedule = new
+                ["id"] = task.Id,
+                ["name"] = task.Name,
+                ["defaultAvailable"] = registration.HasValue,
+                ["agentId"] = task.AgentId,
+                ["agentName"] = ResolveAgentName(task.AgentId, agentNames),
+                ["schedule"] = new
                 {
                     summary = FormatSchedule(task.Schedule, taskNames),
                     kind = TaskFileValueFormatter.ToSnakeCase(task.Schedule.Kind.ToString()),
@@ -222,15 +221,15 @@ public sealed class AgentTaskToolset(
                     deleteAfterRun = task.Schedule.DeleteAfterRun,
                     predecessorTaskId = task.Schedule.PredecessorTaskId
                 },
-                enabled = task.IsEnabled,
-                notifyOnCompletion = task.NotifyOnCompletion,
-                waitForOwnerProviderIdle = task.WaitForOwnerProviderIdle,
-                toolApprovalRunMode = FormatRunMode(task.ToolApprovalRunMode),
-                sessionMode = TaskFileValueFormatter.ToSnakeCase(task.SessionMode.ToString()),
-                keepLastRuns = task.KeepLastRuns,
-                createdByAgentId = task.CreatedByAgentId,
-                createdAt = task.CreatedAt,
-                runs = runs.Take(limit).Select(run => new
+                ["enabled"] = task.IsEnabled,
+                ["notifyOnCompletion"] = task.NotifyOnCompletion,
+                ["waitForOwnerProviderIdle"] = task.WaitForOwnerProviderIdle,
+                ["toolApprovalRunMode"] = FormatRunMode(task.ToolApprovalRunMode),
+                ["sessionMode"] = TaskFileValueFormatter.ToSnakeCase(task.SessionMode.ToString()),
+                ["keepLastRuns"] = task.KeepLastRuns,
+                ["createdByAgentId"] = task.CreatedByAgentId,
+                ["createdAt"] = task.CreatedAt,
+                ["runs"] = runs.Take(limit).Select(run => new
                 {
                     id = run.Id,
                     status = TaskFileValueFormatter.ToSnakeCase(run.Status.ToString()),
@@ -242,6 +241,25 @@ public sealed class AgentTaskToolset(
                     triggerSource = TaskFileValueFormatter.ToSnakeCase(run.TriggerSource.ToString())
                 })
             };
+
+            if (task.InstructionSource is null)
+            {
+                result["instruction"] = task.Instruction;
+            }
+            else
+            {
+                result["instructionMode"] = task.InstructionMode;
+                if (registration.HasValue && (task.InstructionMode != InstructionSelection.Replace || includeDefaultInstruction))
+                {
+                    result["defaultInstruction"] = registration.Value.DefaultInstruction;
+                }
+
+                if (task.InstructionMode == InstructionSelection.Append) { result["addedInstruction"] = task.Instruction; }
+
+                if (task.InstructionMode == InstructionSelection.Replace) { result["replacementInstruction"] = task.Instruction; }
+
+                if (GetInstructionError(registration?.UsesTaskInstruction) is { } reason) { result["instructionError"] = reason; }
+            }
 
             return JsonSerializer.Serialize(result);
         }, cancellationToken);
@@ -393,7 +411,7 @@ public sealed class AgentTaskToolset(
     /// <summary>Updates supplied fields on an existing task after verifying its copied identity.</summary>
     [DisplayName("update")]
     [AgentTool]
-    [Description("Update an existing task. Copy its id, current name, owning agent name, and current tool approval run mode from agenttask__list; only supplied change fields are updated. Requires user approval.")]
+    [Description("Update supplied task settings. Requires user approval.\nCopy current identity and approval mode from agenttask__list.\nTo add to a default, use append. Inspect first to keep existing additions.")]
     [ToolPolicy(ApprovalMode = ToolApprovalMode.RequireApproval)]
     public Task<string> UpdateTaskAsync(
         [Description("The task id from agenttask__list.")] string taskId,
@@ -401,7 +419,8 @@ public sealed class AgentTaskToolset(
         [Description("The task's current owning agent name, copied from agenttask__list.")] string taskAgentName,
         [Description("The task's current tool approval run mode, copied from agenttask__list: 'auto_reject' or 'auto_approve'.")] string currentToolApprovalRunMode,
         [Description("New task name.")] string? name = null,
-        [Description("New full instruction. Replaces the default for a seeded task.\nOmit to keep the current instruction and mode.")] string? instruction = null,
+        [Description("For append, send only the additions: existing addedInstruction plus the new requirement.\nFor other edits, send the complete custom instruction.")] string? instruction = null,
+        [Description("With a default, use 'append' or 'replace' with instruction. Use 'default' alone to restore it. Omit for ordinary tasks.")] string? instructionMode = null,
         [Description("New schedule kind: 'interval', 'one_shot', or 'cron'. Required when changing any schedule field.")] string? scheduleKind = null,
         [Description("New minutes between runs for an interval schedule.")] int? intervalMinutes = null,
         [Description("New ISO 8601 date-time for a one-shot schedule.")] string? runAt = null,
@@ -464,15 +483,35 @@ public sealed class AgentTaskToolset(
                 throw Failed("scheduleKind is required when changing schedule fields.");
             }
 
+            if (instruction is not null || instructionMode is not null)
+            {
+                if (task.InstructionSource is null)
+                {
+                    if (instructionMode is not null) { throw Failed("This task has no default. Omit instructionMode and edit instruction directly."); }
+                }
+                else
+                {
+                    var registration = _getTaskInstruction?.Invoke(task);
+                    if (GetInstructionError(registration?.UsesTaskInstruction) is { } reason) { throw Failed(reason); }
+
+                    if (instructionMode is not (InstructionSelection.Default or InstructionSelection.Append or InstructionSelection.Replace))
+                    {
+                        throw Failed("Set instructionMode to append for an addition, replace for a replacement, or default to restore the default.");
+                    }
+
+                    if (instructionMode == InstructionSelection.Default && instruction is not null) { throw Failed("Omit instruction when instructionMode is default."); }
+
+                    if (instructionMode != InstructionSelection.Default && instruction is null) { throw Failed("Supply instruction when instructionMode is append or replace."); }
+
+                    task.InstructionMode = instructionMode;
+                }
+
+                if (instruction is not null) { task.Instruction = instruction; }
+            }
+
             if (name is not null)
             {
                 task.Name = name;
-            }
-
-            if (instruction is not null)
-            {
-                task.Instruction = instruction;
-                if (task.InstructionSource is not null) { task.InstructionMode = InstructionSelection.Replace; }
             }
 
             if (!string.IsNullOrWhiteSpace(scheduleKind))
@@ -706,6 +745,13 @@ public sealed class AgentTaskToolset(
             $"Use a task id returned by {ToolNaming.BuildToolsetQualifiedName<AgentTaskToolset>(nameof(ListTasksAsync))}.");
     }
 
+    private static string? GetInstructionError(bool? usesTaskInstruction) => usesTaskInstruction switch
+    {
+        false => "Instructions are read-only because this task’s handler does not use instruction text.",
+        null => "The task's default instruction is unavailable. Enable or reinstall its plugin and restart the app.",
+        true => null
+    };
+
     /// <summary>Returns the instruction a run uses, or null when the seeded default is unavailable.</summary>
     private string? GetEffectiveInstruction(AgentTaskDefinition task)
     {
@@ -714,7 +760,7 @@ public sealed class AgentTaskToolset(
             return task.Instruction;
         }
 
-        var defaultInstruction = _instructionDefault?.Invoke(task);
+        var defaultInstruction = _getTaskInstruction?.Invoke(task)?.DefaultInstruction;
         if (task.InstructionMode != InstructionSelection.Replace && defaultInstruction is null)
         {
             return null;

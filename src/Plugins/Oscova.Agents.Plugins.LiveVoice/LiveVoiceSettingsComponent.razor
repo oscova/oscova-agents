@@ -1,0 +1,113 @@
+@using System.Globalization
+@using Microsoft.Extensions.Localization
+@using Oscova.Agents.Plugins.LiveVoice.Settings
+@inject IStringLocalizer<PluginText> Loc
+@inject ILogger<LiveVoiceSettingsComponent> Logger
+
+@if (_settings is not null)
+{
+    <div class="custom-settings-speech space-y-6">
+        <section class="custom-settings-group custom-settings-form space-y-4" aria-labelledby="voice-detection-heading">
+            <h2 id="voice-detection-heading" class="text-base font-semibold">@Loc[PluginTextKeys.Detection]</h2>
+            <div class="form-control">
+                <label class="label pl-0" for="voice-language"><span class="label-text font-medium">@Loc[PluginTextKeys.Language]</span></label>
+                <select id="voice-language" class="select select-bordered w-full" @bind="_language" @bind:after="SelectModel">
+                    @foreach (var model in LiveVoiceModel.Catalog)
+                    {
+                        <option value="@model.Culture">@CultureInfo.GetCultureInfo(model.Culture).NativeName</option>
+                    }
+                </select>
+            </div>
+            <OfficialSpeechModelDownloadCard Context="@Context" Download="@_download" Title="@ModelTitle"
+                Text="@(key => Loc[key].Value)" />
+        </section>
+
+        <section class="custom-settings-group custom-settings-form space-y-4" aria-labelledby="voice-conversation-heading">
+            <h2 id="voice-conversation-heading" class="text-base font-semibold">@Loc[PluginTextKeys.Conversation]</h2>
+            <div class="custom-settings-switch-row">
+                <label for="voice-use-wake">@Loc[PluginTextKeys.UseWake]</label>
+                <input id="voice-use-wake" class="toggle toggle-sm" type="checkbox" @bind="_wake" />
+            </div>
+            @if (_wake)
+            {
+                <div class="form-control">
+                    <label class="label pl-0" for="voice-phrase"><span class="label-text font-medium">@Loc[PluginTextKeys.WakePhrase]</span></label>
+                    <input id="voice-phrase" class="input input-bordered w-full" @bind="_phrase" @bind:event="oninput" />
+                </div>
+            }
+            <div class="form-control">
+                <label class="label pl-0" for="voice-wait"><span class="label-text font-medium">@Loc[PluginTextKeys.Wait]</span></label>
+                <input id="voice-wait" class="input input-bordered w-full" type="number" min="0" @bind="_wait" @bind:event="oninput" />
+            </div>
+        </section>
+
+        <div class="flex justify-end">
+            <button type="button" class="btn btn-primary btn-sm" @onclick="SaveAsync" disabled="@(_settings == Draft)">
+                <span class="iconify lucide--save size-4" aria-hidden="true"></span>
+                @Loc[PluginTextKeys.Save]
+            </button>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public PluginSettingsContext Context { get; set; } = default!;
+    private LiveVoiceSettings? _settings;
+    private string _language = "", _phrase = "";
+    private bool _wake;
+    private int _wait;
+    private PluginSpeechModelDownload? _download;
+    private LiveVoiceModel Model => LiveVoiceModel.Catalog.Single(model => model.Culture == _language);
+    private string ModelTitle => $"{Model.Id} ({Model.Bytes / 1048576d:N1} MiB)";
+
+    private LiveVoiceSettings Draft => new()
+    {
+        Language = _language,
+        WakeEnabled = _wake,
+        WakePhrase = _phrase.Trim(),
+        ContinuationWaitMilliseconds = Math.Max(0, _wait)
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        _settings = await LiveVoiceSettings.ReadAsync(Context.Plugin, CancellationToken.None);
+        _language = _settings.Language;
+        _wake = _settings.WakeEnabled;
+        _phrase = _settings.WakePhrase;
+        _wait = _settings.ContinuationWaitMilliseconds;
+        SelectModel();
+    }
+
+    private void SelectModel()
+    {
+        var model = Model;
+        var path = model.DirectoryPath(Context.Plugin);
+        _download = Context.CreateModelDownload!(path + ".zip", () => Directory.Exists(path),
+            token => model.InstallAsync(Context.Plugin, token));
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_wake && string.IsNullOrWhiteSpace(_phrase))
+        {
+            Context.Ui.Notify(Loc[PluginTextKeys.MissingWake], PluginNotificationKind.Warning);
+            return;
+        }
+
+        var settings = Draft;
+        try
+        {
+            await Context.RequireAccessAsync(CancellationToken.None);
+            await settings.SaveAsync(Context.Plugin, CancellationToken.None);
+            // Compare further edits against the values that were successfully saved.
+            _settings = settings;
+            _wait = settings.ContinuationWaitMilliseconds;
+            Context.Ui.Notify(Loc[PluginTextKeys.Saved], PluginNotificationKind.Success);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Failed to save live voice settings.");
+            Context.Ui.Notify(ex.Message, PluginNotificationKind.Error);
+        }
+    }
+}

@@ -59,6 +59,9 @@ public class McpToolSettings : SettingsBase
 
     public bool UsesOperatorCatalog => _operatorCatalog is not null;
 
+    /// <summary>Approved agent plugin servers this account may run, held in memory and never saved here.</summary>
+    public IReadOnlyList<McpServerConfig> PluginServers { get; set; } = [];
+
     /// <summary>Binds inherited definitions without copying the operator's settings or secrets into user persistence.</summary>
     public void BindGovernance(string ownerId, McpToolSettings? operatorCatalog,
         IUserPermissionService permissions, ExecutionPermissionRegistry executions,
@@ -73,13 +76,14 @@ public class McpToolSettings : SettingsBase
 
     /// <summary>Returns runtime definitions owned by this account or explicitly shared with it.</summary>
     public IReadOnlyList<McpServerConfig> GetAvailable() =>
-        [.. _mcpServers, .. _operatorCatalog?._mcpServers.Where(server => server.IsShared) ?? []];
+        [.. _mcpServers, .. PluginServers, .. _operatorCatalog?._mcpServers.Where(server => server.IsShared) ?? []];
 
     /// <summary>Uses the definition owner's identity for interruption across all consuming accounts.</summary>
     public string GetResourceKey(Guid serverId)
     {
-        var owner = _mcpServers.Any(server => server.Id == serverId) ? this : _operatorCatalog;
-        if (owner?._ownerId is not { } ownerId) { throw new KeyNotFoundException("MCP connection is unavailable."); }
+        // A plugin server that left PluginServers still belongs to this account, so only operator servers use the operator's key.
+        var owner = _operatorCatalog?._mcpServers.Any(server => server.Id == serverId) == true ? _operatorCatalog : this;
+        if (owner._ownerId is not { } ownerId) { throw new KeyNotFoundException("MCP connection is unavailable."); }
 
         return $"mcp/{ownerId}/{serverId:N}";
     }

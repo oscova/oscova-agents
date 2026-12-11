@@ -4,10 +4,13 @@
 }
 @foreach (var item in RenderedItems)
 {
-    if (item.ToolApproval is not null)
+    if (IsReadOnly && (item.ToolApproval is not null || item.Elicitation is not null))
+    {
+        <p class="text-sm text-base-content/70">@(item.ToolApproval?.Message ?? item.Elicitation?.Message)</p>
+    }
+    else if (item.ToolApproval is not null)
     {
         <ToolApprovalPrompt Request="@item.ToolApproval"
-                            Compact="@IsAutomaticApproval(item.ToolApproval)"
                             AssistantInitials="@AssistantInitials"
                             AssistantPictureUrl="@AssistantPictureUrl"
                             OnRespond="@OnToolApprovalResponse" />
@@ -52,7 +55,8 @@
         var callId = tools[0].FunctionCall?.CallId;
         var groupKey = string.IsNullOrWhiteSpace(callId) ? $"{Message.MessageId}:{item.StartIndex}" : callId;
         <div class="w-full min-w-0">
-            <ToolCallGroup @key="groupKey" Segments="@tools" Approvals="@GetAutomaticApprovals(tools)" />
+            <ToolCallGroup @key="groupKey" Segments="@tools" Approvals="@GetResolvedApprovals(tools)" ContinueSweep="@item.ContinueSweep"
+                           AssistantInitials="@AssistantInitials" AssistantPictureUrl="@AssistantPictureUrl" />
         </div>
     }
     else if (item.Segment is { Type: ChatSegmentType.ToolCall } toolSegment &&

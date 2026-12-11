@@ -8,8 +8,11 @@ namespace Oscova.Agents.Infrastructure.Conversations;
 /// <summary>Attaches browser, chat choice and goal cleanup to individual, bulk and agent conversation deletion.</summary>
 public sealed class BrowserChatThreadRepository(IChatThreadRepository inner, BrowserWorkspaceService browser,
     ConversationChoiceStore choices, IWebToolApprovalService approvals, IChatAttachmentService attachments,
-    ConversationGoalStore goals) : IChatThreadRepository
+    ConversationGoalStore goals, Action<string, string?> notifyChatsDeleted) : IChatThreadRepository
 {
+    /// <summary>The stored repository this wrapper decorates.</summary>
+    internal IChatThreadRepository Inner => inner;
+
     /// <inheritdoc />
     public async Task DeleteThreadAsync(string userId, string threadId, CancellationToken ct = default)
     {
@@ -18,6 +21,8 @@ public sealed class BrowserChatThreadRepository(IChatThreadRepository inner, Bro
 
         approvals.RevokeSessionPermission(threadId, null);
         await inner.DeleteThreadAsync(userId, threadId, ct).ConfigureAwait(false);
+        notifyChatsDeleted(userId, threadId);
+
         // Remove goals after the authoritative thread, excluding overlapping goal creation.
         if (thread is not null) { await goals.DeleteAsync(userId, thread, CancellationToken.None).ConfigureAwait(false); }
 
@@ -35,6 +40,8 @@ public sealed class BrowserChatThreadRepository(IChatThreadRepository inner, Bro
         foreach (var thread in threads.Concat(privateThreads)) { approvals.RevokeSessionPermission(thread.Id, null); }
 
         var count = await inner.DeleteAllThreadsAsync(userId, ct).ConfigureAwait(false);
+        notifyChatsDeleted(userId, null);
+
         await goals.DeleteAllAsync(userId, CancellationToken.None).ConfigureAwait(false);
         attachments.DeleteAllThreadFolders(userId);
         await browser.RemoveChatsAsync(threads.Concat(privateThreads).Select(thread => thread.Id).ToArray(), ct).ConfigureAwait(false);
@@ -55,6 +62,8 @@ public sealed class BrowserChatThreadRepository(IChatThreadRepository inner, Bro
         }
 
         var count = await inner.DeleteThreadsByAgentAsync(userId, agentId, ct).ConfigureAwait(false);
+        foreach (var thread in removed) { notifyChatsDeleted(userId, thread.Id); }
+
         foreach (var thread in removed) { await goals.DeleteAsync(userId, thread, CancellationToken.None).ConfigureAwait(false); }
 
         foreach (var thread in removed) { attachments.DeleteThreadFolder(userId, thread.Id, thread.IsIncognito); }
@@ -68,7 +77,18 @@ public sealed class BrowserChatThreadRepository(IChatThreadRepository inner, Bro
     /// <inheritdoc />
     public Task<IReadOnlyList<ChatThread>> GetThreadsAsync(string userId, CancellationToken ct = default) => inner.GetThreadsAsync(userId, ct);
     /// <inheritdoc />
-    public Task<IReadOnlyList<ChatThread>> GetThreadsWithMessagesAsync(string userId, CancellationToken ct = default) => inner.GetThreadsWithMessagesAsync(userId, ct);
+    public Task<IReadOnlyList<ChatThread>> GetThreadsWithMessagesAsync(string userId, CancellationToken ct = default, IReadOnlySet<string>? threadIds = null) => inner.GetThreadsWithMessagesAsync(userId, ct, threadIds);
+
+    /// <summary>Checks archive membership without reading conversation content.</summary>
+    public Task<bool> IsArchivedAsync(string userId, string threadId, CancellationToken ct = default) => inner.IsArchivedAsync(userId, threadId, ct);
+
+    /// <summary>Sets archive membership for an existing saved conversation without changing activity time.</summary>
+    public Task<bool> TrySetArchivedAsync(string userId, string threadId, bool archived, CancellationToken ct = default) => inner.TrySetArchivedAsync(userId, threadId, archived, ct);
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<string>> ArchiveInactiveAsync(string userId, IReadOnlySet<string> threadIds, DateTimeOffset cutoff, DateTimeOffset now,
+        Func<bool> canCommit, CancellationToken ct = default) =>
+        inner.ArchiveInactiveAsync(userId, threadIds, cutoff, now, canCommit, ct);
     /// <inheritdoc />
     public Task<ChatThread?> GetThreadAsync(string userId, string threadId, CancellationToken ct = default,
         int? messageLimit = null, string? beforeMessageId = null, string? firstMessageId = null) =>

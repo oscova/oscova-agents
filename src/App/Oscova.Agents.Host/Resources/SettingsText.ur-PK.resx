@@ -114,6 +114,8 @@
 	<data name="Settings.Section.Avatar.Description"><value>معاون کے بصری اواتار کی ظاہری شکل کو اپنی مرضی کے مطابق بنائیں۔</value></data>
 	<data name="Settings.Section.Speech.Label"><value>آواز</value></data>
 	<data name="Settings.Section.Speech.Description"><value>ٹیکسٹ ٹو اسپیچ اور آواز کی شناخت کے اختیارات تشکیل دیں۔</value></data>
+	<data name="Settings.Section.ImageGeneration.Label"><value>تصویر سازی</value></data>
+	<data name="Settings.Section.ImageGeneration.Description"><value>وہ فراہم کنندہ، API کلید اور ماڈل منتخب کریں جو ایجنٹ تصاویر بنانے کے لیے استعمال کرتے ہیں۔</value></data>
 	<data name="Settings.Section.Providers.Label"><value>ماڈل فراہم کنندگان</value></data>
 	<data name="Settings.Section.Providers.Description"><value>ماڈل فراہم کنندہ کنکشنز اور API کیز کا نظم کریں۔</value></data>
 	<data name="Settings.Section.Agent.Label"><value>مرکزی ایجنٹ</value></data>
@@ -127,7 +129,7 @@
 	<data name="Settings.Section.Tools.Label"><value>ٹولز</value></data>
 	<data name="Settings.Section.Tools.Description"><value>AI معاون کے لیے دستیاب ٹولز کو فعال یا غیر فعال کریں۔</value></data>
 	<data name="Settings.Section.Plugins.Label"><value>پلگ انز</value></data>
-	<data name="Settings.Section.Plugins.Description"><value>دوبارہ شروع ہونے کے بعد چلنے کی مجاز انسٹال کردہ توسیعات کا نظم کریں۔</value></data>
+	<data name="Settings.Section.Plugins.Description"><value>ایجنٹ پلگ انز کا انتظام کریں اور، منتظمین کے لیے، سرور پلگ انز کا بھی۔</value></data>
 	<data name="Settings.Section.Mcp.Label"><value>MCP سرورز</value></data>
 	<data name="Settings.Section.Mcp.Description"><value>ماڈل سیاق و سباق پروٹوکول (Model Context Protocol) استعمال کرنے والے بیرونی ٹول سرورز منسلک کریں۔</value></data>
 	<data name="Settings.Section.Network.Label"><value>نیٹ ورک</value></data>
@@ -201,21 +203,15 @@
 	<data name="Settings.Files.AllowedExtensionsHint"><value>مجاز: {0}</value></data>
 	<data name="Settings.Files.BackupHistoryButton"><value>تاریخچہ</value></data>
 	<data name="Settings.Files.BackupHistoryTitle"><value>تاریخچہ: {0}</value></data>
-	<data name="Settings.Files.BackupCurrentVersionLabel"><value>موجودہ</value></data>
 	<data name="Settings.Files.BackupNoVersions"><value>اس فائل کے لیے ابھی تک کوئی بحالی پوائنٹس دستیاب نہیں ہیں۔</value></data>
 	<data name="Settings.Files.BackupRestoreButton"><value>بحال کریں</value></data>
 	<data name="Settings.Files.BackupRestoreConfirmTitle"><value>ورژن بحال کریں</value></data>
-	<data name="Settings.Files.BackupRestoreConfirmMessage"><value>کیا یہ ورژن بحال کریں؟ موجودہ فائل کا پہلے بیک اپ لیا جائے گا۔</value></data>
 	<data name="Settings.Files.BackupRestoreSuccessToast"><value>ورژن بحال کر دیا گیا۔</value></data>
 	<data name="Settings.Files.BackupVersionSize"><value>{0}</value></data>
 	<data name="Settings.Files.BackupLoadError"><value>بیک اپ تاریخچہ لوڈ نہیں کیا جا سکا۔</value></data>
-	<data name="Settings.Files.BackupRestoreError"><value>ورژن بحال نہیں کیا جا سکا۔</value></data>
 	<data name="Settings.Files.FolderCreatedToast"><value>فولڈر '{0}' بنا دیا گیا۔</value></data>
 	<data name="Settings.Files.FileCreatedToast"><value>فائل '{0}' بنا دی گئی۔</value></data>
 	<data name="Settings.Files.DeleteConfirmTitle"><value>حذف کرنے کی تصدیق کریں</value></data>
-	<data name="Settings.Files.DeleteConfirmMessage"><value>کیا آپ واقعی "{0}" کو حذف کرنا چاہتے ہیں؟{1}</value></data>
-	<data name="Settings.Files.DeleteDirectoryWarning"><value> یہ تمام مواد حذف کر دے گا۔</value></data>
-	<data name="Settings.Files.DeletedToast"><value>'{0}' حذف کر دیا گیا۔</value></data>
 	<data name="Settings.Files.FileTooLargeToast"><value>'{0}' حد {1} سے تجاوز کرتا ہے۔</value></data>
 	<data name="Settings.Files.UploadFailedToast"><value>'{0}' اپ لوڈ کرنے میں ناکامی: {1}</value></data>
 	<data name="Settings.Files.UploadCompleteToast"><value>اپ لوڈ مکمل ہو گیا۔</value></data>
@@ -258,7 +254,7 @@
 	<data name="Settings.Files.TaskRunsFolderTitle"><value>ٹاسک رن تاریخچہ</value></data>
 	<data name="Settings.Files.TaskRunsFolderDescription"><value>اس ٹاسک کے زیر انتظام رن انڈیکسز، ٹرانسکرپٹس اور سیشن آرٹفیکٹس اسٹور کرتا ہے۔</value></data>
 	<data name="Settings.Files.MemoryFolderTitle"><value>صارف کی میموری</value></data>
-	<data name="Settings.Files.MemoryFolderDescription"><value>طویل مدتی، موضوعاتی، روزانہ اور گفتگو کی میموری کا ڈیٹا اسٹور کرتا ہے۔</value></data>
+	<data name="Settings.Files.MemoryFolderDescription"><value>طویل مدتی، موضوعاتی اور روزانہ میموری کا ڈیٹا اسٹور کرتا ہے۔</value></data>
 	<data name="Settings.Files.DailyMemoryFolderTitle"><value>روزانہ کی میموری</value></data>
 	<data name="Settings.Files.DailyMemoryFolderDescription"><value>میموری معمولات کے زیر استعمال تاریخ وار Markdown میموری لاگز کو محفوظ کرتا ہے۔</value></data>
 	<data name="Settings.Files.ChatFolderTitle"><value>محفوظ شدہ بات چیت</value></data>
@@ -758,7 +754,7 @@
 	<data name="Settings.Agents.EnableCompactionLabel"><value>کمپیکشن فعال کریں</value></data>
 	<data name="Settings.Agents.EnableCompactionDescription"><value>سیاق و سباق کی ونڈو کی حد ختم ہونے پر گفتگو کی سرگزشت کا خود بخود خلاصہ بنائیں۔</value></data>
 	<data name="Settings.Agents.EnableMemoryLabel"><value>میموری فعال کریں</value></data>
-	<data name="Settings.Agents.EnableMemoryDescription"><value>محفوظ شدہ یادداشتوں کو سیاق و سباق میں لوڈ کریں اور ایجنٹ کو مختلف سیشنز میں میموری محفوظ کرنے اور بازیافت کرنے کی اجازت دیں۔</value></data>
+	<data name="Settings.Agents.EnableMemoryDescription"><value>اس ایجنٹ کی چیٹس کو انڈیکس کریں تاکہ یہ پچھلی گفتگو تلاش کر کے پڑھ سکے۔</value></data>
 	<data name="Settings.Agents.EnableTodoLabel"><value>کام کی فہرست فعال کریں</value></data>
 	<data name="Settings.Agents.EnableTodoDescription"><value>اس ایجنٹ کو سیشن ٹاسک لسٹ میں کثیر مرحلہ کام کو ٹریک کرنے دیں۔ پیچیدہ، طویل عرصے تک چلنے والے کاموں کے لیے بہترین ہے۔</value></data>
 	<data name="Settings.Agents.SubagentDelegationLabel"><value>ذیلی ایجنٹس استعمال کریں</value></data>
@@ -820,9 +816,6 @@
 	<data name="Settings.Prompts.StoredAsLabel"><value>بطور محفوظ</value></data>
 	<data name="Settings.Prompts.OpenInFileEditorLink"><value>فائل ایڈیٹر میں کھولیں</value></data>
 	<data name="Settings.Prompts.CompactionPlaceholder"><value>گفتگو کی سرگزشت کا خلاصہ کرنے کے لیے ہدایات درج کریں...</value></data>
-	<data name="Settings.Prompts.MemorySystemPromptLabel"><value>میموری سسٹم پرامپٹ</value></data>
-	<data name="Settings.Prompts.MemorySystemDescription"><value>اس بات کا تعین کرتا ہے کہ محفوظ شدہ یادیں کس طرح ایجنٹ کو سیاق و سباق کے طور پر پیش کی جاتی ہیں۔</value></data>
-	<data name="Settings.Prompts.MemorySystemPlaceholder"><value>میموری سیاق و سباق فراہم کنندہ کے لیے سسٹم پرامپٹ درج کریں...</value></data>
 	<data name="Settings.Prompts.EnvironmentPromptLabel"><value>ماحولیاتی پرامپٹ</value></data>
 	<data name="Settings.Prompts.EnvironmentPromptDescription"><value>ایجنٹ کی ہدایات میں شامل رن ٹائم ماحول کا سیاق و سباق تشکیل دیتا ہے۔</value></data>
 	<data name="Settings.Prompts.EnvironmentPromptPlaceholder"><value>رن ٹائم ماحولیاتی سیاق و سباق کے لیے پرامپٹ سانچہ درج کریں...</value></data>
@@ -851,7 +844,20 @@
 	<data name="Settings.Skills.InstalledSkillsTitle"><value>انسٹال شدہ مہارتیں</value></data>
 	<data name="Settings.Skills.InstalledSkillsDescription"><value>اپنے ایجنٹس کو تفویض کرنے کے لیے دستیاب مہارت کے پیکجز کا نظم کریں۔</value></data>
 	<data name="Settings.Skills.ImportSkillButton"><value>مہارت درآمد کریں</value></data>
-	<data name="Settings.Skills.NoSkillsInstalledMessage"><value>ابھی تک کوئی مہارت انسٹال نہیں ہوئی۔ اپنے ایجنٹس کے لیے دستیاب کرنے کے لیے SKILL&#x2066;.md&#x2069; فائل یا پیکج شدہ &#x2066;.zip&#x2069; درآمد کریں۔</value></data>
+	<data name="Settings.Skills.CreateTitle"><value>مہارت بنائیں</value></data>
+	<data name="Settings.Skills.CreateNameHint"><value>1 سے 64 چھوٹے حروف یا ہندسے استعمال کریں۔ الفاظ کے درمیان ایک ہائفن لگائیں۔</value></data>
+	<data name="Settings.Skills.CreateDescriptionHint"><value>بتائیں کہ مہارت کیا کرتی ہے اور اسے کب استعمال کرنا ہے۔</value></data>
+	<data name="Settings.Skills.CreateDescriptionError"><value>1 سے 1,024 حروف کی تفصیل درج کریں۔</value></data>
+	<data name="Settings.Skills.CreateInstructions"><value>ہدایات</value></data>
+	<data name="Settings.Skills.CreateProperties"><value>اضافی خصوصیات (YAML)</value></data>
+	<data name="Settings.Skills.CreateYamlHint"><value>license، compatibility، allowed-tools یا metadata استعمال کریں۔ حسب ضرورت خصوصیات metadata کے تحت رکھیں۔</value></data>
+	<data name="Settings.Skills.CreateMappingError"><value>منفرد کلیدوں کے ساتھ ایک YAML میپنگ درج کریں۔</value></data>
+	<data name="Settings.Skills.CreateTextError"><value>license اور allowed-tools کے لیے متن درج کریں۔</value></data>
+	<data name="Settings.Skills.CreateCompatibilityError"><value>compatibility کے لیے 1 سے 500 حروف درج کریں۔</value></data>
+	<data name="Settings.Skills.CreateMetadataError"><value>metadata میں متنی کلیدیں اور اقدار استعمال کریں۔ oscova- سے شروع ہونے والی کلیدیں محفوظ ہیں۔</value></data>
+	<data name="Settings.Skills.CreateConflict"><value>اس نام کی مہارت پہلے سے موجود ہے۔ دوسرا نام منتخب کریں۔</value></data>
+	<data name="Settings.Skills.CreatedToast"><value>مہارت ’{0}‘ بن گئی ہے۔ ایجنٹ ایڈیٹر میں اسے کسی ایجنٹ کو تفویض کریں۔</value></data>
+	<data name="Settings.Skills.NoSkillsInstalledMessage"><value>اپنے ایجنٹوں کے لیے مہارت بنائیں یا درآمد کریں۔</value></data>
 	<data name="Settings.Skills.InstalledBadge"><value>انسٹال شدہ</value></data>
 	<data name="Settings.Skills.DeleteButton"><value>مہارت ان انسٹال کریں</value></data>
 	<data name="Settings.Skills.DeleteConfirmTitle"><value>مہارت ان انسٹال کریں</value></data>
@@ -878,6 +884,8 @@
 	<data name="Settings.Tools.AvailableToolsTitle"><value>دستیاب ٹولز</value></data>
 	<data name="Settings.Tools.AvailableToolsDescription"><value>یہ آپ کے ایجنٹس کے لیے دستیاب ٹولز ہیں، بشمول بلٹ ان ٹول سیٹس اور MCP سرور ٹولز۔</value></data>
 	<data name="Settings.Tools.NoToolsAvailableMessage"><value>کوئی ٹولز دستیاب نہیں ہیں۔ بیرونی ٹولز شامل کرنے کے لیے ترتیبات -> MCP سرورز میں MCP سرورز ترتیب دیں۔</value></data>
+	<data name="Settings.Prompts.InsertVariable"><value>متغیر شامل کریں</value></data>
+	<data name="Settings.Prompts.VariablesLabel"><value>متغیرات</value></data>
 	<data name="Settings.Tools.SearchPlaceholder"><value>ٹولز تلاش کریں</value></data>
 	<data name="Settings.Tools.SearchLabel"><value>ٹولز تلاش کریں</value></data>
 	<data name="Settings.Tools.SelectedCountLabel"><value>{1} میں سے {0} منتخب شدہ</value></data>
@@ -1246,6 +1254,10 @@ NODE_ENV=production</value></data>
 	<data name="Settings.Speech.ModelLabel"><value>ماڈل</value></data>
 	<data name="Settings.Speech.SaveProviderButton"><value>صوتی ترتیبات محفوظ کریں</value></data>
 	<data name="Settings.Speech.SettingsSavedToast"><value>صوتی ترتیبات محفوظ ہو گئیں۔</value></data>
+	<data name="Settings.ImageGeneration.ProviderDescription"><value>وہ فراہم کنندہ منتخب کریں جو ایجنٹ تصاویر بنانے کے لیے استعمال کرتے ہیں۔ ایجنٹوں کے لیے تصویر کا ٹول بھی فعال ہونا چاہیے۔</value></data>
+	<data name="Settings.ImageGeneration.OffOption"><value>بند</value></data>
+	<data name="Settings.ImageGeneration.SaveButton"><value>تصویر سازی کی ترتیبات محفوظ کریں</value></data>
+	<data name="Settings.ImageGeneration.SavedToast"><value>تصویر سازی کی ترتیبات محفوظ ہو گئیں۔</value></data>
 	<data name="Settings.Credentials.ConfiguredStatus"><value>ترتیب دیا گیا</value></data>
 	<data name="Settings.Credentials.MissingStatus"><value>غائب قدر</value></data>
 	<data name="Settings.Section.Privacy.Label"><value>رازداری</value></data>
@@ -1463,9 +1475,6 @@ NODE_ENV=production</value></data>
   </data>
   <data name="Settings.Agents.ContextUsage.Runtime" xml:space="preserve">
     <value>رن ٹائم اور ورک اسپیس</value>
-  </data>
-  <data name="Settings.Agents.ContextUsage.Memory" xml:space="preserve">
-    <value>میموری</value>
   </data>
   <data name="Settings.Agents.ContextUsage.Todo" xml:space="preserve">
     <value>کاموں کی فہرست</value>
@@ -1708,10 +1717,142 @@ NODE_ENV=production</value></data>
   <data name="Settings.ModelProviders.TestRuntime" xml:space="preserve"><value>مشاہدہ شدہ بیک اینڈ: {0}۔ آلہ: {1}۔ منتقل کردہ تہیں: {2}۔</value></data>
   <data name="Settings.ModelProviders.TestPlacementUnknown" xml:space="preserve"><value>ہارڈویئر پر عمل کی تقسیم کی تصدیق نہیں ہو سکی۔</value></data>
   <data name="Settings.ModelProviders.TestModelUnavailable" xml:space="preserve"><value>دستیاب GGUF ماڈل فائل منتخب کریں، فراہم کنندہ محفوظ کریں اور دوبارہ جانچیں۔</value></data>
+  <data name="Settings.ModelProviders.WebSearch" xml:space="preserve">
+    <value>ویب تلاش فعال کریں</value>
+  </data>
+  <data name="Settings.ModelProviders.WebSearchHelp" xml:space="preserve">
+    <value>اس ماڈل کو جواب دیتے وقت ویب پر تلاش کرنے دیں۔ ویب تلاش کے چارجز لاگو ہو سکتے ہیں۔</value>
+  </data>
   <data name="Settings.ModelProviders.GoogleSearch" xml:space="preserve">
     <value>Google تلاش فعال کریں</value>
   </data>
   <data name="Settings.ModelProviders.GoogleSearchHelp" xml:space="preserve">
     <value>جواب دیتے وقت Gemini کو Google پر تلاش کرنے دیں۔ Google تلاش کے چارجز لاگو ہو سکتے ہیں۔</value>
   </data>
+  <data name="Settings.General.AutoArchiveLabel" xml:space="preserve"><value>غیر فعال چیٹس اتنے دن بعد خودکار طور پر محفوظ کریں</value></data>
+  <data name="Settings.General.AutoArchiveHelp" xml:space="preserve"><value>بند کرنے کے لیے 0 درج کریں۔ اگلی جانچ میں موجودہ چیٹس بھی شامل ہوں گی جو اتنے دن سے غیر فعال ہیں۔</value></data>
+  <data name="Settings.General.AutoArchiveInvalid" xml:space="preserve"><value>دنوں کی تعداد 0 یا اس سے زیادہ صحیح عدد میں درج کریں۔</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortMax" xml:space="preserve">
+    <value>زیادہ سے زیادہ</value>
+  </data>
+  <data name="Settings.ModelProviders.DeepSeekWebSearchHelp" xml:space="preserve">
+    <value>DeepSeek کو ویب پر تلاش کی اجازت دیں۔ ایجنٹ ٹولز کے ساتھ تلاش کے لیے Flash میں سوچ فعال کریں۔ تلاش کی فیس لگ سکتی ہے۔</value>
+  </data>
+	<data name="Settings.AgentPlugins.Title"><value>ایجنٹ پلگ انز</value></data>
+	<data name="Settings.AgentPlugins.Description"><value>ایک ایجنٹ کے لیے مہارتیں اور ہُکس۔ تبدیلیاں ایجنٹ کی اگلی باری میں لاگو ہوتی ہیں۔</value></data>
+	<data name="Settings.AgentPlugins.Empty"><value>کوئی ایجنٹ پلگ ان انسٹال نہیں ہے۔</value></data>
+	<data name="Settings.AgentPlugins.EnableLabel"><value>{0} فعال کریں</value></data>
+	<data name="Settings.AgentPlugins.ReviewCount"><value>ہُکس کا جائزہ لیں ({0})</value></data>
+	<data name="Settings.AgentPlugins.Update"><value>اپ ڈیٹ کریں</value></data>
+	<data name="Settings.AgentPlugins.UpdateLabel"><value>{0} اپ ڈیٹ کریں</value></data>
+	<data name="Settings.AgentPlugins.CurrentToast"><value>پہلے سے تازہ ترین ہے۔</value></data>
+	<data name="Settings.AgentPlugins.UpdatedToast"><value>{0} پر اپ ڈیٹ ہو گیا۔ تبدیل شدہ ہُکس جائزے کے منتظر ہیں۔</value></data>
+	<data name="Settings.AgentPlugins.UninstallConfirm"><value>{0} ان انسٹال کریں؟ اس کی مہارتیں اور ہُکس اگلی باری میں رک جاتی ہیں۔ اس کا پلگ ان ڈیٹا باقی رہتا ہے۔</value></data>
+	<data name="Settings.AgentPlugins.ReviewTitle"><value>ہُکس کا جائزہ لیں</value></data>
+	<data name="Settings.AgentPlugins.ReviewSubtitle"><value>منظور شدہ ہُکس اپنا واقعہ ہونے پر یہ کمانڈز چلاتے ہیں۔ صرف قابلِ اعتماد کوڈ منظور کریں۔</value></data>
+	<data name="Settings.AgentPlugins.HookChanged"><value>تبدیل شدہ</value></data>
+	<data name="Settings.AgentPlugins.HookNew"><value>نیا</value></data>
+	<data name="Settings.AgentPlugins.HookReceivesPrompt"><value>آپ کا بھیجا گیا پیغام وصول کرتا ہے</value></data>
+	<data name="Settings.AgentPlugins.HookShowDetails"><value>کمانڈ دکھائیں</value></data>
+	<data name="Settings.AgentPlugins.ManageLink"><value>پلگ انز کا انتظام کریں</value></data>
+	<data name="Settings.AgentPlugins.NotNow"><value>ابھی نہیں</value></data>
+	<data name="Settings.AgentPlugins.AllowSelected"><value>منتخب کی اجازت دیں</value></data>
+	<data name="Settings.AgentPlugins.AllowAll"><value>سب کی اجازت دیں</value></data>
+	<data name="Settings.AgentPlugins.HookSource"><value>ماخذ</value></data>
+	<data name="Settings.AgentPlugins.HookEvent"><value>واقعہ</value></data>
+	<data name="Settings.AgentPlugins.HookMatcher"><value>میچر</value></data>
+	<data name="Settings.AgentPlugins.HookTimeout"><value>ٹائم آؤٹ</value></data>
+	<data name="Settings.AgentPlugins.HookTimeoutValue"><value>{0} سیکنڈ</value></data>
+	<data name="Settings.AgentPlugins.HookScope"><value>دائرہ</value></data>
+	<data name="Settings.AgentPlugins.HookDevice"><value>یہاں چلتا ہے</value></data>
+	<data name="Settings.AgentPlugins.HookDataAccess"><value>ڈیٹا تک رسائی</value></data>
+	<data name="Settings.AgentPlugins.HookDataAccessValue"><value>اپنے پلگ ان ڈیٹا فولڈر اور پروجیکٹ فولڈر کو پڑھتا اور لکھتا ہے۔</value></data>
+	<data name="Settings.AgentPlugins.Publisher"><value>ناشر</value></data>
+	<data name="Settings.AgentPlugins.Website"><value>ویب سائٹ</value></data>
+	<data name="Settings.AgentPlugins.Marketplace"><value>مارکیٹ پلیس</value></data>
+	<data name="Settings.AgentPlugins.Profile"><value>فارمیٹ</value></data>
+	<data name="Settings.AgentPlugins.UninstallCommand"><value>ان انسٹال کمانڈ</value></data>
+	<data name="Settings.AgentPlugins.Unsupported"><value>معاون نہیں</value></data>
+	<data name="Settings.AgentPlugins.Revoke"><value>منظوری واپس لیں</value></data>
+	<data name="Settings.AgentPlugins.RevokeConfirm"><value>{0} ہُکس ({1}) کی منظوری واپس لیں؟ چلتے ہوئے ہُک پروسیس ابھی رک جاتے ہیں، اور ہُکس دوبارہ جائزے کے منتظر رہتے ہیں۔</value></data>
+	<data name="Settings.AgentPlugins.StateApproved"><value>منظور شدہ</value></data>
+	<data name="Settings.AgentPlugins.StateDisabled"><value>بند</value></data>
+	<data name="Settings.AgentPlugins.StatePending"><value>جائزے کا منتظر</value></data>
+	<data name="Settings.AgentPlugins.StatusText"><value>چلتے وقت "{0}" دکھاتا ہے</value></data>
+	<data name="Settings.Skills.FromPlugin"><value>{0} سے</value></data>
+  <data name="Settings.Memory.Label" xml:space="preserve">
+    <value>یادداشت</value>
+  </data>
+  <data name="Settings.Memory.Recall" xml:space="preserve">
+    <value>معلومات کی خودکار بازیافت</value>
+  </data>
+  <data name="Settings.Memory.RecallHelp" xml:space="preserve">
+    <value>نجی چیٹس کے لیے متعلقہ حقائق تلاش کرنے کی خاطر آپ کے ایمبیڈنگ فراہم کنندہ کو علمی اقتباسات اور پیغامات بھیجے جاتے ہیں۔</value>
+  </data>
+  <data name="Settings.Memory.Minimum" xml:space="preserve">
+    <value>کم از کم مماثلت</value>
+  </data>
+  <data name="Settings.Memory.Try" xml:space="preserve">
+    <value>ایک پیغام آزمائیں</value>
+  </data>
+  <data name="Settings.Memory.Preview" xml:space="preserve">
+    <value>پیش منظر</value>
+  </data>
+  <data name="Settings.Memory.Included" xml:space="preserve">
+    <value>شامل</value>
+  </data>
+  <data name="Settings.Memory.Omitted" xml:space="preserve">
+    <value>کم از کم مماثلت سے کم</value>
+  </data>
+  <data name="Settings.Section.Memory.Description" xml:space="preserve">
+    <value>نجی چیٹس میں اپنی علمی فائلوں سے متعلقہ اقتباسات استعمال کریں۔</value>
+  </data>
+  <data name="Settings.Memory.Locked" xml:space="preserve"><value>علم کی بازیافت کے لیے اپنی تجوری کا تالا کھولیں۔</value></data>
+  <data name="Settings.Memory.NoProvider" xml:space="preserve"><value>ماڈل فراہم کنندگان میں ایمبیڈنگ فراہم کنندہ منتخب کریں۔</value></data>
+  <data name="Settings.Memory.LocalOnly" xml:space="preserve"><value>صرف مقامی رسائی کے لیے مقامی ایمبیڈنگ فراہم کنندہ منتخب کریں۔</value></data>
+  <data name="Settings.Memory.Budget" xml:space="preserve"><value>ایمبیڈنگ کا بجٹ ختم ہو گیا ہے۔ ماڈل فراہم کنندگان میں بجٹ دیکھیں۔</value></data>
+  <data name="Settings.Memory.Connection" xml:space="preserve"><value>ماڈل فراہم کنندگان میں ایمبیڈنگ فراہم کنندہ کا کنکشن اور اسناد دیکھیں۔</value></data>
+  <data name="Settings.Avatar.CachedFiles" xml:space="preserve"><value>کیش میں محفوظ تقریری فائلیں</value></data>
+  <data name="Settings.Avatar.ConnectForCount" xml:space="preserve"><value>فائلیں گننے کے لیے اوتار انجن سے جڑیں۔</value></data>
+  <data name="Settings.Avatar.CountUnavailable" xml:space="preserve"><value>فائلوں کی تعداد دستیاب نہیں۔</value></data>
+  <data name="Settings.Avatar.OneFile" xml:space="preserve"><value>اس انجن پر ایک فائل</value></data>
+  <data name="Settings.Avatar.FileCount" xml:space="preserve"><value>اس انجن پر {0} فائلیں</value></data>
+  <data name="Settings.Avatar.ClearFiles" xml:space="preserve"><value>فائلیں حذف کریں…</value></data>
+  <data name="Settings.Avatar.ClearFilesTitle" xml:space="preserve"><value>کیش میں محفوظ تقریری فائلیں حذف کریں؟</value></data>
+  <data name="Settings.Avatar.ClearFilesWarning" xml:space="preserve"><value>اس انجن کے تمام کلائنٹس کی ڈاؤن لوڈ کردہ تقریری فائلیں حذف ہو جائیں گی۔ قطار میں موجود آواز چھوٹ سکتی ہے۔ اگر آپ اسے سننا چاہتے ہیں تو پلے بیک مکمل ہونے کا انتظار کریں۔</value></data>
+  <data name="Settings.Avatar.FilesCleared" xml:space="preserve"><value>حذف کردہ فائلیں: {0}۔ جو فائلیں حذف نہ ہو سکیں: {1}۔</value></data>
+  <data name="Settings.Avatar.ScanIncomplete" xml:space="preserve"><value>انجن فائلوں کی جانچ مکمل نہیں کر سکا۔</value></data>
+  <data name="Settings.Avatar.ClearUnknown" xml:space="preserve"><value>حذف کرنے کا نتیجہ معلوم نہیں۔ دوبارہ کوشش سے پہلے فائلوں کی تعداد تازہ کریں۔</value></data>
+  <data name="Settings.Avatar.CacheTargetChanged" xml:space="preserve"><value>کنکشن تبدیل ہو گیا ہے۔ اوتار کی ترتیبات دوبارہ لوڈ کریں۔</value></data>
+  <data name="Settings.Files.ActionsFor" xml:space="preserve"><value>{0} کے لیے کارروائیاں</value></data>
+  <data name="Settings.Files.ClearHistory" xml:space="preserve"><value>فائلوں کی تمام سرگزشت صاف کریں…</value></data>
+  <data name="Settings.Files.ClearWarning" xml:space="preserve"><value>کیا آپ کے تمام ذاتی فولڈروں میں محفوظ نسخے مستقل طور پر حذف کر دیے جائیں؟ موجودہ فائلیں برقرار رہیں گی۔</value></data>
+  <data name="Settings.Files.Copied" xml:space="preserve"><value>نقل کر لیا گیا۔</value></data>
+  <data name="Settings.Files.CopyHere" xml:space="preserve"><value>یہاں نقل کریں</value></data>
+  <data name="Settings.Files.CopyTo" xml:space="preserve"><value>نقل کرنے کی جگہ…</value></data>
+  <data name="Settings.Files.CurrentFile" xml:space="preserve"><value>موجودہ فائل</value></data>
+  <data name="Settings.Files.Deleted" xml:space="preserve"><value>حذف کر دیا گیا۔</value></data>
+  <data name="Settings.Files.DeleteItems" xml:space="preserve"><value>{0} حذف کریں؟ منتخب فولڈر اور ان کا مواد حذف ہو جائے گا۔</value></data>
+  <data name="Settings.Files.DestinationOccupied" xml:space="preserve"><value>اس جگہ پہلے ہی کچھ موجود ہے۔ اسے دیکھیں یا دوسرا نام منتخب کریں۔</value></data>
+  <data name="Settings.Files.History" xml:space="preserve"><value>فائلوں کی سرگزشت</value></data>
+  <data name="Settings.Files.HistoryCleared" xml:space="preserve"><value>فائلوں کی سرگزشت صاف کر دی گئی۔</value></data>
+  <data name="Settings.Files.Latest" xml:space="preserve"><value>تازہ ترین دستیاب نسخہ</value></data>
+  <data name="Settings.Files.MatchesCurrent" xml:space="preserve"><value>موجودہ فائل سے مماثل ہے</value></data>
+  <data name="Settings.Files.Missing" xml:space="preserve"><value>غائب فائلیں</value></data>
+  <data name="Settings.Files.MissingAtPath" xml:space="preserve"><value>اس راستے پر فائل موجود نہیں</value></data>
+  <data name="Settings.Files.Moved" xml:space="preserve"><value>منتقل کر دیا گیا۔</value></data>
+  <data name="Settings.Files.MoveHere" xml:space="preserve"><value>یہاں منتقل کریں</value></data>
+  <data name="Settings.Files.MoveTo" xml:space="preserve"><value>منتقل کرنے کی جگہ…</value></data>
+  <data name="Settings.Files.NoHistoryHere" xml:space="preserve"><value>یہاں کوئی مماثل فائل نہیں ہے۔</value></data>
+  <data name="Settings.Files.RecreateFolder" xml:space="preserve"><value>غائب فولڈر دوبارہ بنائے جائیں گے۔</value></data>
+  <data name="Settings.Files.Rename" xml:space="preserve"><value>نام بدلیں</value></data>
+  <data name="Settings.Files.Renamed" xml:space="preserve"><value>نام تبدیل ہو گیا۔</value></data>
+  <data name="Settings.Files.ReplaceExisting" xml:space="preserve"><value>موجودہ فائل تبدیل کریں</value></data>
+  <data name="Settings.Files.ReplaceFiles" xml:space="preserve"><value>موجودہ فائلیں تبدیل کریں</value></data>
+  <data name="Settings.Files.RestoreAs" xml:space="preserve"><value>دوسرے نام سے بحال کریں…</value></data>
+  <data name="Settings.Files.RestoreVersionAt" xml:space="preserve"><value>کیا {0} کا نسخہ {1} پر بحال کریں؟</value></data>
+  <data name="Settings.Files.SavedVersions" xml:space="preserve"><value>محفوظ نسخے</value></data>
+  <data name="Settings.Files.Selected" xml:space="preserve"><value>{0} منتخب ہیں</value></data>
+  <data name="Settings.Files.SelectItem" xml:space="preserve"><value>{0} منتخب کریں</value></data>
+  <data name="Settings.Files.WithHistory" xml:space="preserve"><value>سرگزشت والی تمام فائلیں</value></data>
 </root>

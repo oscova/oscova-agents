@@ -207,6 +207,7 @@ namespace Oscova.Agents.Infrastructure.Tasks
                         runDirectories),
                     validationCatalog);
                 var effectiveAgentDefinition = runSurface.EffectiveAgent;
+                var templateContext = userScope.CrewService.TemplateContext with { AllowedDirectories = () => runSurface.Directories };
 
                 // The task context is the app-owned execution identity used by
                 // sandbox/container lookup and task-only tools such as notification__notify.
@@ -240,6 +241,13 @@ namespace Oscova.Agents.Infrastructure.Tasks
                     {
                         if (userScope.TaskContributions.TryGetValue(seedKey, out var registration))
                         {
+                            // Prepare handlers with the selected text so their evidence budgets include custom instructions.
+                            if (registration.Contribution.UsesTaskInstruction)
+                            {
+                                var defaultInstruction = registration.Contribution.DefinitionFactory(registration.Context).Instruction;
+                                task = task.WithInstruction(InstructionSelection.Select(task.InstructionMode, task.Instruction, defaultInstruction));
+                            }
+
                             deterministicHandler = registration.Contribution.DeterministicHandlerFactory?.Invoke(registration.Context);
                             agentTaskHandler = registration.Contribution.AgentHandlerFactory?.Invoke(registration.Context);
                         }
@@ -281,13 +289,6 @@ namespace Oscova.Agents.Infrastructure.Tasks
                     }
 
                     AgentRunPlan? agentPlan = null;
-                    // Resolve before handler preparation so evidence budgeting uses the selected template.
-                    if (task.InstructionSource is not null)
-                    {
-                        task = task.WithInstruction(InstructionSelection.Select(
-                            task.InstructionMode, task.Instruction, userScope.GetTaskInstructionDefault(task)));
-                    }
-
                     if (agentTaskHandler is not null)
                     {
                         agentPlan = await agentTaskHandler.PrepareAsync(task, ct).ConfigureAwait(false);
@@ -300,9 +301,10 @@ namespace Oscova.Agents.Infrastructure.Tasks
                         }
                     }
 
+                    var toolVariables = PromptToolVariables.ForRun(validationCatalog.ToolNames ?? Enumerable.Empty<string>(), PromptToolVariables.Common);
                     instruction = TaskInstructionRenderer.Render(
                         agentPlan?.Instruction ?? task.Instruction,
-                        new Dictionary<string, JsonElement>(agentTaskRun.TriggerParameters, StringComparer.OrdinalIgnoreCase));
+                        new Dictionary<string, JsonElement>(agentTaskRun.TriggerParameters, StringComparer.OrdinalIgnoreCase), templateContext, toolVariables);
 
                     // Task scopes are task-local runtime settings; never save the effective view back to agent.md.
                     // Task instructions are run-specific, so always build a fresh agent instead of
@@ -367,20 +369,28 @@ namespace Oscova.Agents.Infrastructure.Tasks
                                     ? Math.Min(output, providerOutput) : taskChatOptions.MaxOutputTokens ?? provider.ChatOptions.MaxOutputTokens));
                         agentPlan = await finalize(allowance, ct).ConfigureAwait(false);
                         instruction = TaskInstructionRenderer.Render(agentPlan.Instruction,
-                            new Dictionary<string, JsonElement>(agentTaskRun.TriggerParameters, StringComparer.OrdinalIgnoreCase));
+                            new Dictionary<string, JsonElement>(agentTaskRun.TriggerParameters, StringComparer.OrdinalIgnoreCase), templateContext, toolVariables);
                     }
 
-                    taskContext.SerializeLiveSessionAsync = async (handoffMessage, cancellationToken) =>
+                    taskContext.SerializeLiveSessionAsync = async (toolResult, cancellationToken) =>
                     {
                         var serialized = await chatAgent.SerializeSessionAsync(agentSession, cancellationToken: cancellationToken).ConfigureAwait(false);
-                        if (handoffMessage is null) { return serialized; }
+                        if (toolResult is null) { return serialized; }
 
                         // Handoffs must be resumable before the notifying tool finishes, without changing its live session.
                         var copy = await chatAgent.DeserializeSessionAsync(serialized, cancellationToken: cancellationToken).ConfigureAwait(false);
                         if (copy.TryGetInMemoryChatHistory(out var handoffHistory))
                         {
                             var completedHistory = InterruptedHistory.RemoveUnfinishedToolExchanges(handoffHistory);
-                            completedHistory.Add(new ChatMessage(ChatRole.Assistant, handoffMessage));
+
+                            // The copy ends with the notifying call and the result the tool returns, so the agent in the handed-off chat sees the user was notified.
+                            // The call is appended because a subagent's call is not in this session.
+                            if (FunctionInvokingChatClient.CurrentContext?.CallContent is { } call)
+                            {
+                                completedHistory.Add(new ChatMessage(ChatRole.Assistant, [call]));
+                                completedHistory.Add(new ChatMessage(ChatRole.Tool, [new FunctionResultContent(call.CallId, toolResult)]));
+                            }
+
                             InterruptedHistory.Restore(copy, completedHistory);
                         }
 

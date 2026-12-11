@@ -152,14 +152,10 @@ public sealed class AgentDefinitionRepository(
                 ToolNaming.BuildToolsetQualifiedName<ReadLogsTool>(nameof(ReadLogsTool.ReadAsync)),
                 ToolNaming.BuildToolsetQualifiedName<ChatHistoryToolset>(nameof(ChatHistoryToolset.ListChatsAsync)),
                 ToolNaming.BuildToolsetQualifiedName<ChatHistoryToolset>(nameof(ChatHistoryToolset.ReadChatAsync)),
-                ToolNaming.BuildToolsetQualifiedName<NotesToolset>(nameof(NotesToolset.FindNotesAsync)),
-                ToolNaming.BuildToolsetQualifiedName<NotesToolset>(nameof(NotesToolset.ReadNotesAsync)),
-                ToolNaming.BuildToolsetQualifiedName<NotesToolset>(nameof(NotesToolset.SaveNotesAsync)),
-                ToolNaming.BuildToolsetQualifiedName<NotesToolset>(nameof(NotesToolset.ForgetNotesAsync)),
-                ToolNaming.BuildToolsetQualifiedName<BacklogToolset>(nameof(BacklogToolset.ListAsync)),
-                ToolNaming.BuildToolsetQualifiedName<BacklogToolset>(nameof(BacklogToolset.SaveAsync)),
-                ToolNaming.BuildToolsetQualifiedName<BacklogToolset>(nameof(BacklogToolset.CompleteAsync)),
-                ToolNaming.BuildToolsetQualifiedName<BacklogToolset>(nameof(BacklogToolset.RemoveAsync))
+                ToolNaming.BuildToolsetQualifiedName<KnowledgeToolset>(nameof(KnowledgeToolset.FindAsync)),
+                ToolNaming.BuildToolsetQualifiedName<KnowledgeToolset>(nameof(KnowledgeToolset.ReadAsync)),
+                ToolNaming.BuildToolsetQualifiedName<KnowledgeToolset>(nameof(KnowledgeToolset.SaveAsync)),
+                ToolNaming.BuildToolsetQualifiedName<KnowledgeToolset>(nameof(KnowledgeToolset.DeleteAsync))
             ],
             PinnedToolNames =
             [
@@ -185,17 +181,13 @@ public sealed class AgentDefinitionRepository(
                 ToolNaming.BuildToolsetQualifiedName<AgentTaskToolset>(nameof(AgentTaskToolset.UpdateTaskAsync)),
                 ToolNaming.BuildToolsetQualifiedName<AgentTaskToolset>(nameof(AgentTaskToolset.DeleteTaskAsync)),
                 ToolNaming.BuildToolsetQualifiedName<AgentTaskToolset>(nameof(AgentTaskToolset.RunTaskAsync)),
-                ToolNaming.BuildToolsetQualifiedName<NotesToolset>(nameof(NotesToolset.FindNotesAsync)),
-                ToolNaming.BuildToolsetQualifiedName<NotesToolset>(nameof(NotesToolset.ReadNotesAsync)),
-                ToolNaming.BuildToolsetQualifiedName<NotesToolset>(nameof(NotesToolset.SaveNotesAsync)),
-                ToolNaming.BuildToolsetQualifiedName<NotesToolset>(nameof(NotesToolset.ForgetNotesAsync)),
-                ToolNaming.BuildToolsetQualifiedName<BacklogToolset>(nameof(BacklogToolset.ListAsync)),
-                ToolNaming.BuildToolsetQualifiedName<BacklogToolset>(nameof(BacklogToolset.SaveAsync)),
-                ToolNaming.BuildToolsetQualifiedName<BacklogToolset>(nameof(BacklogToolset.CompleteAsync)),
-                ToolNaming.BuildToolsetQualifiedName<BacklogToolset>(nameof(BacklogToolset.RemoveAsync))
+                ToolNaming.BuildToolsetQualifiedName<KnowledgeToolset>(nameof(KnowledgeToolset.FindAsync)),
+                ToolNaming.BuildToolsetQualifiedName<KnowledgeToolset>(nameof(KnowledgeToolset.ReadAsync)),
+                ToolNaming.BuildToolsetQualifiedName<KnowledgeToolset>(nameof(KnowledgeToolset.SaveAsync)),
+                ToolNaming.BuildToolsetQualifiedName<KnowledgeToolset>(nameof(KnowledgeToolset.DeleteAsync))
             ],
             // Reusable tools are shared within this user's account through a managed workspace.
-            AllowedWorkspaces = [UserFileNames.DefaultWorkspaceDirectory, UserFileNames.ToolsWorkspaceDirectory],
+            AllowedWorkspaces = [UserFileNames.DefaultWorkspaceDirectory, UserFileNames.ToolsWorkspaceDirectory, UserFileNames.KnowledgeWorkspaceDirectory],
             IsSharedFolderEnabled = true,
             AllowedSkillNames = [ProductGuideSkillSeed.SkillName, ProductGuideSkillSeed.VisualizeSkillName, ProductGuideSkillSeed.ResearchSkillName]
         };

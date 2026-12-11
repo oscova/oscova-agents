@@ -1,36 +1,18 @@
 # Connected Accounts
 
-Connect Google or Microsoft so approved agent tools can use those services with your permission.
-
-> **In plain terms:** OAuth lets an external provider ask you to approve selected access.
+Connect Google or Microsoft so approved agent tools can use the services you authorize. OAuth asks you to approve selected access.
 
 ## Connect a provider
 
-- Click **Connect** beside an available provider.
-- Google and Microsoft require their active, optionally installed account plugins.
-- **Connect** is enabled only when the card shows **Available**.
-- Finish consent for the same provider in the signed-in Oscova session that started it.
-- The callback returns to the currently open app address.
-- A connected card shows the email when the provider returns one.
-
-> **Note:** **Unavailable** means the operator has not configured that provider's OAuth app. The operator sees **Manage providers** on the card to add it.
-
-- The operator registers `<app address>/api/oauth/google/callback` or `<app address>/api/oauth/microsoft/callback` as the OAuth app's redirect URI.
-
-- Each connection belongs to the signed-in user.
-- Tokens are encrypted, managed automatically, and hidden from the Credentials page.
-- Tokens use the connecting user's Vault Password protection. After a restart, they remain unavailable until that user unlocks.
-- Account tools use external services and are blocked in air-gapped runs.
-- Reselect older Microsoft tools in custom agents after the plugin becomes active.
-- Oscova refreshes expiring access when the provider supplied a usable refresh token.
-
-> **Note:** stored shared provider secrets use the operator's Vault Password protection. The operator must unlock them after a restart.
+- Install and activate the optional account plugin. **Connect** requires **Available**. **Unavailable** means the operator must configure the OAuth app using **Manage providers**.
+- The operator registers `<app address>/api/oauth/google/callback` or `<app address>/api/oauth/microsoft/callback` as the redirect URI. Shared provider secrets require the operator's Vault Password after restart.
+- Select **Connect** and finish consent for the same provider in the signed-in session that started it. The callback returns to the open app address. The card shows the email if supplied.
+- Connections belong to the signed-in user. Oscova encrypts and manages tokens, hides them from Credentials and refreshes expiring access with a usable refresh token. After restart, the connecting user must unlock their vault.
+- Air-gapped runs block account tools because they use external services. Reselect older Microsoft tools in custom agents after activating the plugin.
 
 ## Disconnect
 
-- Click **Disconnect** to remove Oscova's saved provider token.
-- Provider consent is not revoked, so use the provider's security dashboard if needed.
-- Reconnect if tools report that an expired or rejected token cannot refresh.
+**Disconnect** removes the saved token. Revoke provider consent separately from the provider's security dashboard. Reconnect if tools report an expired or rejected token cannot refresh.
 
 ## Related
 

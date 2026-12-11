@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Oscova.Agents.Core.ApiContracts.Audit;
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using Oscova.Agents.Conversations;
@@ -11,6 +12,7 @@ public sealed class ChatParticipantSessions
     private const string StateKey = "Oscova.Chat.Participants";
 
     public IReadOnlyList<Participant> Participants { get; set; } = [];
+    public IReadOnlyList<KnowledgeDelivery> KnowledgeRecall { get; set; } = [];
     public string? LastRecipientId { get; set; }
     public JsonElement? TurnStartSession { get; set; }
     public string? TurnStartMessageId { get; set; }

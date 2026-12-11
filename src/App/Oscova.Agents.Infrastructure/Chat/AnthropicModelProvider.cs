@@ -1,4 +1,8 @@
 using Anthropic;
+using Anthropic.Exceptions;
+using Anthropic.Models.Beta;
+using Anthropic.Models.Beta.Messages;
+using Anthropic.Models.Models;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
 using Oscova.Agents.Core.Settings;
@@ -25,7 +29,7 @@ public sealed class AnthropicModelProvider(ILogger<AnthropicModelProvider> logge
 
     public bool SupportsEmbedding => false;
 
-    public ValueTask<IChatClient> CreateClientAsync(
+    public async ValueTask<IChatClient> CreateClientAsync(
         ModelProviderConfig config,
         string? apiKey = null,
         CancellationToken cancellationToken = default)
@@ -37,7 +41,8 @@ public sealed class AnthropicModelProvider(ILogger<AnthropicModelProvider> logge
 
         var client = BuildClient(config, apiKey);
         var modelId = ResolveModelId(config);
-        var configured = client.AsIChatClient(modelId).AsBuilder()
+        var thinkingTypes = await GetThinkingTypesAsync(client, modelId, cancellationToken).ConfigureAwait(false);
+        return client.Beta.AsIChatClient(modelId).AsBuilder()
             .ConfigureOptions(options =>
             {
                 // Keep blank limits predictable instead of inheriting the adapter's 1024-token cap.
@@ -50,9 +55,75 @@ public sealed class AnthropicModelProvider(ILogger<AnthropicModelProvider> logge
                     options.Reasoning ??= new ReasoningOptions();
                     options.Reasoning.Output ??= ReasoningOutput.Full;
                 }
+
+                if (thinkingTypes is not null && CreateThinkingRequest(thinkingTypes, options.ModelId ?? modelId, options) is { } request)
+                {
+                    options.RawRepresentationFactory ??= _ => request;
+                }
             })
+            // Disabled and between-tools thinking cannot drop invalidated signatures, so omit earlier thinking blocks.
+            .Use((messages, options, next, ct) => next(ProviderReasoningHistory.Filter(messages, item =>
+                options?.Reasoning?.Effort != ReasoningEffort.None && !ProviderReasoningHistory.IsOpenAiItem(item)), options, ct))
+            .UseProviderRejection(ex => ex is AnthropicBadRequestException)
             .Build();
-        return ValueTask.FromResult(configured);
+    }
+
+    // Each model lists the thinking types it accepts; gateways that do not serve the lookup keep the adapter's default request.
+    // Outages and rate limits throw instead, so the cached client is not built without the binding fix.
+    private async Task<ThinkingTypes?> GetThinkingTypesAsync(AnthropicClient client, string modelId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var model = await client.Models.Retrieve(modelId, cancellationToken: cancellationToken).ConfigureAwait(false);
+            return model.Capabilities?.Thinking.Types;
+        }
+        catch (Exception ex) when (ex is Anthropic4xxException and not AnthropicRateLimitException or AnthropicInvalidDataException)
+        {
+            _logger.LogWarning(ex, "Could not read thinking capabilities for Anthropic model {ModelId}", modelId);
+            return null;
+        }
+    }
+
+    private static MessageCreateParams? CreateThinkingRequest(ThinkingTypes types, string modelId, ChatOptions options)
+    {
+        var reasoning = options.Reasoning;
+        if (reasoning?.Effort is ReasoningEffort.None)
+        {
+            // Sonnet 5.5 rejects disabled, the adapter's default for None.
+            return types.Disabled.Supported || !types.BetweenTools.Supported
+                ? null
+                : new MessageCreateParams { Model = modelId, MaxTokens = options.MaxOutputTokens!.Value, Messages = [], Thinking = new BetaThinkingConfigBetweenTools() };
+        }
+
+        if (!types.Adaptive.Supported)
+        {
+            return null;
+        }
+
+        // Saving a memory or toggling a tool changes the system prompt or tool list, which voids earlier thinking signatures.
+        // These models think even when thinking is unticked, so every request asks the API to drop stale blocks instead of failing.
+        var thinking = new BetaThinkingConfigAdaptive
+        {
+            Display = reasoning?.Output is ReasoningOutput.Summary or ReasoningOutput.Full ? Display.Summarized : Display.Omitted,
+            BlockBinding = new BetaThinkingBlockBinding { PrefixMismatchBehavior = BetaThinkingPrefixMismatchBehavior.DropBlock }
+        };
+        Effort? effort = reasoning?.Effort switch
+        {
+            ReasoningEffort.Low => Effort.Low,
+            ReasoningEffort.Medium => Effort.Medium,
+            ReasoningEffort.High => Effort.High,
+            ReasoningEffort.ExtraHigh => Effort.Xhigh,
+            _ => null
+        };
+        return new MessageCreateParams
+        {
+            Model = modelId,
+            MaxTokens = options.MaxOutputTokens!.Value,
+            Messages = [],
+            Thinking = thinking,
+            OutputConfig = effort is { } value ? new BetaOutputConfig { Effort = value } : null,
+            Betas = [AnthropicBeta.ThinkingBindingControls2026_08_01]
+        };
     }
 
     public ValueTask<IEmbeddingGenerator<string, Embedding<float>>> CreateEmbeddingGeneratorAsync(

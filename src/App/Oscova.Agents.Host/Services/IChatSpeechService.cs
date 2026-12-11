@@ -9,8 +9,8 @@ public interface IChatSpeechService
     Task<bool> StartSessionAsync(string sessionId, string? voiceId);
     Task StopSessionAsync(string sessionId);
     Task ClearCacheAsync(string sessionId);
-    Task<SpeechSynthesisResponse?> SynthesizeAsync(string sessionId, SpeechSynthesisRequest request);
-    Task<SpeechTranscription?> TranscribeAsync(string base64Wav, string language);
+    Task<SpeechSynthesisResponse?> SynthesizeAsync(string sessionId, SpeechSynthesisRequest request, CancellationToken ct = default);
+    Task<SpeechTranscription?> TranscribeAsync(string base64Wav, string language, CancellationToken ct = default);
     Task<bool> IsTtsAvailableAsync();
     Task<bool> IsAsrAvailableAsync();
     Task StartTtsModelDownloadAsync();

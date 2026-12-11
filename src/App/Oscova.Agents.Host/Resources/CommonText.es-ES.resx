@@ -440,7 +440,7 @@
 	<data name="Common.Task.RunningNow"><value>Ejecutándose ahora</value></data>
 	<data name="Common.Task.ScheduleAfterTask"><value>Después de otra tarea</value></data>
 	<data name="Common.Task.ScheduleCron"><value>Cron</value></data>
-	<data name="Common.Task.ScheduleExamples"><value>Ejemplos: 30 9 * * 1-5 para días laborables a las 09:30, 0 */6 * * * para cada 6 horas.</value></data>
+	<data name="Common.Task.ScheduleExamples"><value>Lun–vie 09:30: 30 9 * * 1-5 · Cada 6 h: 0 */6 * * *</value></data>
 	<data name="Common.Task.ScheduleInterval"><value>Intervalo</value></data>
 	<data name="Common.Task.ScheduleOneShot"><value>Una vez</value></data>
 	<data name="Common.Task.ScheduleTimeZoneHint"><value>Se evalúa usando tu zona horaria de usuario actual cuando se guarda esta tarea.</value></data>
@@ -762,7 +762,7 @@
   <data name="ModelBudgetReset" xml:space="preserve"><value>Presupuesto agotado. Se restablece el {0:g}.</value></data>
   <data name="ModelBudgetSharedReset" xml:space="preserve"><value>Presupuesto agotado. Se restablece el {0:g}. Elige otro proveedor o contacta con tu operador.</value></data>
   <data name="Common.Task.WaitForOwnerProviderIdle" xml:space="preserve"><value>Esperar mientras uso el proveedor</value></data>
-  <data name="Common.Task.WaitForOwnerProviderIdleHint" xml:space="preserve"><value>Los inicios programados esperan a que terminen tus solicitudes activas al proveedor de la tarea. Ejecutar ahora, los webhooks y las tareas encadenadas se inician inmediatamente.</value></data>
+  <data name="Common.Task.WaitForOwnerProviderIdleHint" xml:space="preserve"><value>Los inicios programados esperan a que terminen tus solicitudes activas al proveedor de la tarea.</value></data>
   <data name="Common.Task.InstructionDefaultUnavailable" xml:space="preserve"><value>La instrucción predeterminada de la tarea no está disponible. Activa su complemento y reinicia.</value></data>
   <data name="Notifications.Channels.SavedNotApplied" xml:space="preserve"><value>La configuración se guardó, pero no se pudo aplicar. La conexión existente sigue activa. Revise la configuración e inténtelo de nuevo.</value></data>
   <data name="Common.ReleaseNotes" xml:space="preserve"><value>Notas de versión</value></data>
@@ -786,4 +786,20 @@
 	<data name="Common.Task.ApprovalModeHint"><value>Las tareas en segundo plano no tienen un usuario interactivo. La aprobación de herramientas debe decidirse automáticamente.</value></data>
   <data name="Common.Task.ExternalTrigger.EndpointLabel" xml:space="preserve"><value>Endpoint del webhook</value></data>
   <data name="Common.Task.ExternalTrigger.ParameterKindLabel" xml:space="preserve"><value>Tipo de parámetro</value></data>
+	<data name="Dialog.SessionInspectorPluginContextTitle"><value>Contexto del complemento</value></data>
+  <data name="Common.SystemActivity.Busy" xml:space="preserve"><value>Sistema ocupado</value></data>
+  <data name="Common.SystemActivity.Idle" xml:space="preserve"><value>Sistema inactivo</value></data>
+  <data name="Common.SystemActivity.Checking" xml:space="preserve"><value>Comprobando actividad</value></data>
+  <data name="Common.SystemActivity.Unavailable" xml:space="preserve"><value>Actividad no disponible</value></data>
+  <data name="Common.SystemActivity.Title" xml:space="preserve"><value>Actividad del sistema</value></data>
+  <data name="Common.SystemActivity.Scope" xml:space="preserve"><value>Todos los usuarios de este servidor</value></data>
+  <data name="Common.SystemActivity.View" xml:space="preserve"><value>Ver actividad del sistema</value></data>
+  <data name="Common.SystemActivity.Empty" xml:space="preserve"><value>No hay actividad registrada en este momento</value></data>
+  <data name="Common.SystemActivity.CheckedAt" xml:space="preserve"><value>Última comprobación a las {0}</value></data>
+  <data name="Common.SystemActivity.WebChats" xml:space="preserve"><value>Chats web</value></data>
+  <data name="Common.SystemActivity.QueuedChatMessages" xml:space="preserve"><value>Mensajes de chat en cola</value></data>
+  <data name="Common.SystemActivity.ChannelMessages" xml:space="preserve"><value>Mensajes de canales</value></data>
+  <data name="Common.SystemActivity.LibrariesIndexing" xml:space="preserve"><value>Bibliotecas en indexación</value></data>
+  <data name="Common.SystemActivity.ManagedDownloads" xml:space="preserve"><value>Descargas administradas</value></data>
+  <data name="Common.SystemActivity.BackgroundCommands" xml:space="preserve"><value>Comandos en segundo plano</value></data>
 </root>

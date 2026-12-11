@@ -143,7 +143,7 @@
 
 	</data>
 	<data name="Chat.DeleteThreadConfirmMessage">
-		<value>Hapus percakapan ini? Tidak dapat dibatalkan. Lampiran sementara dan berkas hasil alat juga dihapus meskipun perubahan disimpan terlebih dahulu. Berkas ruang kerja dan proyek biasa tetap ada.</value>
+		<value>Hapus percakapan ini? Tidak dapat dibatalkan. Lampiran sementara, gambar yang dibuat, dan berkas hasil alat juga dihapus meskipun perubahan disimpan terlebih dahulu. Berkas ruang kerja dan proyek biasa tetap ada.</value>
 
 	</data>
 	<data name="Chat.DeleteThreadConfirmTitle">
@@ -166,8 +166,15 @@
 		<value>Respons obrolan tidak dapat diselesaikan.</value>
 
 	</data>
+	<data name="Chat.ProviderRejected">
+		<value>Penyedia model menolak permintaan ini. Periksa model dan Upaya penalaran penyedia ini di Penyedia Model. Log berisi alasan dari penyedia.</value>
+	</data>
 	<data name="Chat.ImageAttachmentKind">
 		<value>Gambar</value>
+
+	</data>
+	<data name="Chat.AudioAttachmentKind">
+		<value>Audio</value>
 
 	</data>
 	<data name="Chat.InspectSessionTitle">
@@ -274,16 +281,13 @@
 		<value>Tampilkan obrolan</value>
 
 	</data>
-	<data name="Chat.SpeakingPlaceholder">
-		<value>Berbicara...</value>
 
-	</data>
 	<data name="Chat.StartListeningLabel">
 		<value>Mulai mendengarkan</value>
 
 	</data>
 	<data name="Chat.StartVoiceModeLabel">
-		<value>Mulai mode suara</value>
+		<value>Mulai suara langsung</value>
 
 	</data>
 	<data name="Chat.StopLabel">
@@ -295,7 +299,7 @@
 
 	</data>
 	<data name="Chat.StopVoiceModeLabel">
-		<value>Hentikan mode suara</value>
+		<value>Hentikan suara langsung</value>
 
 	</data>
 	<data name="Chat.Start.Card.Agenda.Action">
@@ -690,6 +694,9 @@
 		<value>Tidak dapat mentranskripsikan audio.</value>
 
 	</data>
+	<data name="Chat.MicrophoneStartFailed">
+		<value>Tidak dapat memulai mikrofon. Buka Oscova melalui HTTPS, atau gunakan localhost di komputer yang menjalankan Oscova, lalu izinkan akses mikrofon.</value>
+	</data>
 	<data name="Chat.UnsupportedFileType">
 		<value>'{0}' belum merupakan jenis berkas yang didukung.</value>
 
@@ -702,14 +709,8 @@
 		<value>Mendengarkan...</value>
 
 	</data>
-	<data name="Chat.VoiceModeMissingServices">
-		<value>Mode suara memerlukan layanan pengenalan dan sintesis suara.</value>
 
-	</data>
-	<data name="Chat.VoiceModeStartFailed">
-		<value>Gagal memulai mode suara.</value>
 
-	</data>
 	<data name="Chat.VoiceModeWaitingPlaceholder">
 		<value>Menunggu ucapan...</value>
 
@@ -857,7 +858,7 @@
 	<data name="Chat.Artifacts.PreviewUnavailable"><value>Pratinjau ini tidak lagi tersedia.</value></data>
 	<data name="Chat.Artifacts.DownloadOnly"><value>Pratinjau tidak tersedia untuk jenis berkas ini.</value></data>
 	<data name="Chat.Artifacts.FileType"><value>Berkas</value></data>
-	<data name="Chat.IncognitoChatDisclosure"><value>Obrolan ini tidak disimpan atau ditambahkan ke memori. Ini akan dihapus saat Anda keluar, setelah sekitar 30 menit tidak aktif, atau saat Oscova dimulai ulang. Lampiran akan dihapus bersamanya. Model dan alat eksternal mungkin masih menerima apa yang Anda kirimkan.</value></data>
+	<data name="Chat.IncognitoChatDisclosure"><value>Obrolan ini tidak disimpan. Ini akan dihapus saat Anda keluar, setelah sekitar 30 menit tidak aktif, atau saat Oscova dimulai ulang. Lampiran akan dihapus bersamanya. Model dan alat eksternal mungkin masih menerima apa yang Anda kirimkan.</value></data>
 	<data name="Chat.IncognitoChatDisclosureSummary"><value>Tidak disimpan · Dihapus setelah ~30 mnt</value></data>
 	<data name="Chat.IncognitoChatExpiredToast"><value>Obrolan penyamaran kedaluwarsa dan dihapus.</value></data>
 	<data name="Chat.IncognitoChatLabel"><value>Penyamaran</value></data>
@@ -962,6 +963,7 @@
 <data name="Chat.Branch.Failed" xml:space="preserve"><value>Cabang chat tidak dapat dibuat. Coba lagi.</value></data>
 <data name="Chat.Branch.ContinuedFrom" xml:space="preserve"><value>Dilanjutkan dari chat</value></data>
 <data name="Chat.Branch.SourceUnavailable" xml:space="preserve"><value>Chat asal tidak tersedia</value></data>
+<data name="Chat.NoLongerAvailable" xml:space="preserve"><value>Chat ini sudah tidak tersedia.</value></data>
 <data name="Chat.Project.Device" xml:space="preserve"><value>Perangkat</value></data><data name="Chat.Project.ServerDevice" xml:space="preserve"><value>Server ini</value></data><data name="Chat.Project.SelectDevice" xml:space="preserve"><value>Pilih perangkat</value></data><data name="Chat.Project.DeviceUnavailable" xml:space="preserve"><value>Tidak tersedia</value></data><data name="Chat.Project.PermissionDisabled" xml:space="preserve"><value>Minta operator mengaktifkan Proyek untuk akun Anda.</value></data><data name="Chat.Project.NodeRequired" xml:space="preserve"><value>Jalankan Oscova node di komputer Anda untuk menambahkan proyek.</value></data><data name="Chat.Artifacts.NodeUnavailable" xml:space="preserve"><value>File tidak tersedia. Jalankan perangkat proyek, periksa akses dan keberadaan file, lalu buka kembali pratinjau ini.</value></data>
   <data name="Chat.ToolApprovalProjectWarning" xml:space="preserve"><value>Berjalan di perangkat proyek yang dipilih dengan izin sistem operasi akun perangkat tersebut.</value></data>
   <data name="Chat.Project.NodeOffline" xml:space="preserve"><value>Node yang dipilih sedang offline. Jalankan Oscova node di perangkat tersebut dan coba lagi.</value></data>
@@ -1099,6 +1101,7 @@
   </data>
   <data name="VisualizationTitle" xml:space="preserve"><value>Visualisasi interaktif</value></data>
   <data name="VisualizationGenerating" xml:space="preserve"><value>Membuat visualisasi</value></data>
+  <data name="ImageGenerating" xml:space="preserve"><value>Membuat gambar</value></data>
   <data name="VisualizationUnavailable" xml:space="preserve"><value>Visualisasi tidak tersedia</value></data>
   <data name="VisualizationLocalOnly" xml:space="preserve"><value>Visualisasi dinonaktifkan dalam mode lokal saja.</value></data>
   <data name="Chat.ComposerOptions" xml:space="preserve"><value>Opsi obrolan</value></data>
@@ -1201,4 +1204,49 @@
   <data name="Chat.AgentConversation.Status.AwaitingApproval" xml:space="preserve"><value>Menunggu persetujuan</value></data>
   <data name="Chat.AgentConversation.Status.Interrupted" xml:space="preserve"><value>Terputus</value></data>
   <data name="Chat.Browser.TextInput" xml:space="preserve"><value>Input teks halaman browser</value></data>
+  <data name="Chat.ArchivedChats" xml:space="preserve">
+    <value>Chat yang diarsipkan</value>
+  </data>
+  <data name="Chat.ArchiveChat" xml:space="preserve">
+    <value>Arsipkan</value>
+  </data>
+  <data name="Chat.SearchArchive" xml:space="preserve">
+    <value>Cari chat yang diarsipkan</value>
+  </data>
+  <data name="Chat.RestoreChat" xml:space="preserve">
+    <value>Pulihkan</value>
+  </data>
+  <data name="Chat.AllProjects" xml:space="preserve">
+    <value>Semua proyek</value>
+  </data>
+  <data name="Chat.EmptyArchive" xml:space="preserve">
+    <value>Belum ada chat yang diarsipkan.</value>
+  </data>
+  <data name="Chat.ArchiveQueryMinimum" xml:space="preserve">
+    <value>Masukkan setidaknya dua karakter untuk mencari.</value>
+  </data>
+  <data name="Chat.ChatArchived" xml:space="preserve">
+    <value>Chat diarsipkan</value>
+  </data>
+  <data name="Chat.ChatRestored" xml:space="preserve">
+    <value>Chat dipulihkan</value>
+  </data>
+  <data name="Chat.UndoArchive" xml:space="preserve">
+    <value>Urungkan</value>
+  </data>
+  <data name="Chat.OpenRestoredChat" xml:space="preserve">
+    <value>Buka chat</value>
+  </data>
+  <data name="Chat.AutoArchiveOff" xml:space="preserve"><value>Pengarsipan otomatis nonaktif.</value></data>
+  <data name="Chat.AutoArchivePolicy" xml:space="preserve"><value>Jeda pengarsipan otomatis (hari): {0}</value></data>
+  <data name="Chat.AutoArchiveSettings" xml:space="preserve"><value>Ubah di pengaturan umum</value></data>
+  <data name="Chat.AutoArchived" xml:space="preserve"><value>Diarsipkan otomatis</value></data>
+	<data name="Chat.ReviewHooks"><value>Tinjau hook ({0})</value></data>
+  <data name="Chat.LiveVoiceSetup" xml:space="preserve"><value>Pilih pengenalan ucapan, sintesis, dan keluaran browser di pengaturan ucapan.</value></data>
+  <data name="Chat.LiveVoiceStarting" xml:space="preserve"><value>Memulai mikrofon…</value></data>
+  <data name="Chat.LiveVoiceEnded" xml:space="preserve"><value>Suara langsung terputus. Mulai lagi untuk mendengarkan.</value></data>
+  <data name="Chat.LiveVoiceWaiting" xml:space="preserve"><value>Menunggu “{0}”</value></data>
+  <data name="Chat.LiveVoiceHearing" xml:space="preserve"><value>Ucapan terdeteksi…</value></data>
+  <data name="Chat.LiveVoiceSpeaking" xml:space="preserve"><value>Berbicara sambil mendengarkan Anda</value></data>
+  <data name="Chat.Workspace.HistoryIncomplete" xml:space="preserve"><value>Berkas disimpan. Riwayatnya tidak dapat diperbarui.</value></data>
 </root>

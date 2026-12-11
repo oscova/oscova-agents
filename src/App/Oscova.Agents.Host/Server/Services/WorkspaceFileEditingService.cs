@@ -7,6 +7,7 @@ using Oscova.Agents.Core.Nodes;
 using Oscova.Agents.Core.Projects;
 using Oscova.Agents.Core.Settings;
 using Oscova.Agents.Infrastructure.Users;
+using Oscova.Agents.Infrastructure.Memory;
 using Oscova.Agents.Secrets;
 using Oscova.Agents.Workspace;
 
@@ -17,7 +18,8 @@ public sealed record WorkspaceFileTarget(string Path, IReadOnlyList<AllowedDirec
     ProjectDefinition? NodeProject = null);
 
 /// <summary>Opens and protects editable text while keeping node vault keys on the server.</summary>
-public sealed class WorkspaceFileEditingService(NodeProjectExecutor nodes, IContentProtector protector, OperatorVaultAccess vault)
+public sealed class WorkspaceFileEditingService(NodeProjectExecutor nodes, IContentProtector protector, OperatorVaultAccess vault,
+    PersonalKnowledgeFiles knowledge)
 {
     /// <summary>Returns how the target is protected. Node projects never hold the server-owned shared folder.</summary>
     public async Task<FileProtection> GetProtectionAsync(string userId, WorkspaceFileTarget target, CancellationToken ct) =>
@@ -48,11 +50,14 @@ public sealed class WorkspaceFileEditingService(NodeProjectExecutor nodes, ICont
         if (!string.Equals(stored.Revision, request.ExpectedRevision, StringComparison.OrdinalIgnoreCase))
         { return new(stored.Revision!, Conflict: true); }
 
+        var tracked = target.NodeProject is null && await knowledge.ContainsAsync(userId, target.Path, request.Text, ct).ConfigureAwait(false);
         var bytes = StoredFileEditing.Encode(request.Text, baseline);
         if (EncryptedFileContent.IsEncryptedPath(target.Path))
         {
             var text = new UTF8Encoding(false, true).GetString(bytes);
-            bytes = Encoding.UTF8.GetBytes(protector.Protect(protection.KeyOwner, protection.Purpose, text));
+            bytes = tracked && request.Text == baseline.Text
+                ? stored.Bytes
+                : Encoding.UTF8.GetBytes(protector.Protect(protection.KeyOwner, protection.Purpose, text));
         }
 
         if (target.NodeProject is { } project)
@@ -71,8 +76,12 @@ public sealed class WorkspaceFileEditingService(NodeProjectExecutor nodes, ICont
             return new(current.Revision!, Conflict: true);
         }
 
+        // The stored editor invokes this after its final revision check, so conflicts never enter history.
+        Task<bool> Record(Action write) => knowledge.RecordAsync(userId, target.Path, Encoding.UTF8.GetString(bytes),
+            () => { write(); return Task.CompletedTask; }, ct);
+
         return await StoredFileEditing.SaveAsync(target.Directories, target.Path, bytes,
-            request.ExpectedRevision, ct).ConfigureAwait(false);
+            request.ExpectedRevision, ct, tracked ? Record : null).ConfigureAwait(false);
     }
 
     private async Task<StoredFileSnapshot> ReadStoredAsync(string userId, WorkspaceFileTarget target, CancellationToken ct)

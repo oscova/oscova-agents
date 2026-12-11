@@ -215,21 +215,9 @@ public sealed class GmailToolset : IAgentToolset
         }
 
         var ccRecipients = ParseRecipients(cc);
-        // Header values are written raw into the MIME message, so line breaks must never reach them.
-        var cleanSubject = string.Join(' ', subject.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
-
-        var mime = new StringBuilder()
-            .Append("To: ").Append(string.Join(", ", toRecipients)).Append("\r\n");
-        if (ccRecipients.Count > 0)
-        {
-            mime.Append("Cc: ").Append(string.Join(", ", ccRecipients)).Append("\r\n");
-        }
-
-        mime.Append("Subject: ").Append(EncodeHeaderWords(cleanSubject)).Append("\r\n")
-            .Append("MIME-Version: 1.0\r\n")
-            .Append("Content-Type: ").Append(isHtml ? "text/html" : "text/plain").Append("; charset=UTF-8\r\n")
-            .Append("Content-Transfer-Encoding: base64\r\n\r\n")
-            .Append(Convert.ToBase64String(Encoding.UTF8.GetBytes(body), Base64FormattingOptions.InsertLineBreaks));
+        var cleanSubject = OneLine(subject);
+        var raw = BuildRawMessage(string.Join(", ", toRecipients), ccRecipients.Count > 0 ? string.Join(", ", ccRecipients) : null,
+            cleanSubject, body, isHtml);
 
         return await GoogleWorkspaceExecution.ExecuteAsync(async () =>
         {
@@ -240,7 +228,7 @@ public sealed class GmailToolset : IAgentToolset
                 throw new ToolFailureException(NotConnectedMessage);
             }
 
-            var message = new Message { Raw = Base64Url.EncodeToString(Encoding.UTF8.GetBytes(mime.ToString())) };
+            var message = new Message { Raw = raw };
             await service.Users.Messages.Send(message, "me").ExecuteAsync(ct).ConfigureAwait(false);
 
             var builder = new StringBuilder();
@@ -256,6 +244,35 @@ public sealed class GmailToolset : IAgentToolset
             return builder.ToString().TrimEnd();
         }, _logger, "Gmail", NotConnectedMessage).ConfigureAwait(false);
     }
+
+    /// <summary>Builds a base64url MIME message for the Gmail send API, threaded under a Message-ID when one is given.</summary>
+    internal static string BuildRawMessage(string to, string? cc, string subject, string body, bool isHtml,
+        string? inReplyTo = null, string? references = null)
+    {
+        var mime = new StringBuilder().Append("To: ").Append(to).Append("\r\n");
+        if (cc is not null)
+        {
+            mime.Append("Cc: ").Append(cc).Append("\r\n");
+        }
+
+        mime.Append("Subject: ").Append(EncodeHeaderWords(OneLine(subject))).Append("\r\n");
+        if (inReplyTo is not null)
+        {
+            // Both headers keep a reply in the sender's thread in their own mail app as well.
+            mime.Append("In-Reply-To: ").Append(OneLine(inReplyTo)).Append("\r\n")
+                .Append("References: ").Append(OneLine($"{references} {inReplyTo}")).Append("\r\n");
+        }
+
+        mime.Append("MIME-Version: 1.0\r\n")
+            .Append("Content-Type: ").Append(isHtml ? "text/html" : "text/plain").Append("; charset=UTF-8\r\n")
+            .Append("Content-Transfer-Encoding: base64\r\n\r\n")
+            .Append(Convert.ToBase64String(Encoding.UTF8.GetBytes(body), Base64FormattingOptions.InsertLineBreaks));
+        return Base64Url.EncodeToString(Encoding.UTF8.GetBytes(mime.ToString()));
+    }
+
+    // Header values are written raw into the MIME message, so line breaks must never reach them.
+    private static string OneLine(string value) =>
+        string.Join(' ', value.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
 
     // Encoded words may not exceed 75 characters, so the value folds into 45-byte chunks that never split a character.
     private static string EncodeHeaderWords(string value)
@@ -400,7 +417,7 @@ public sealed class GmailToolset : IAgentToolset
 
     // Gmail encodes message bodies using base64url rather than standard base64,
     // so the alphabet and padding need to be normalized before decoding.
-    private static string DecodeBody(string? data)
+    internal static string DecodeBody(string? data)
     {
         if (string.IsNullOrWhiteSpace(data))
         {

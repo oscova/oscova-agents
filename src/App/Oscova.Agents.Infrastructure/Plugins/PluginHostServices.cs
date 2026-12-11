@@ -67,10 +67,11 @@ internal sealed class PluginHostServices(
             throw new ArgumentException("Download destination must be under model storage.", nameof(request));
         }
 
-        return downloads.EnsureDownloadAsync(request.Id, request.Url, destination, cancellationToken);
+        // Speech settings return 202 while transferring. Only installers that open the archive wait for it.
+        return downloads.EnsureDownloadAsync(request.Id, request.Url, destination, cancellationToken, request.WaitForFile);
     }
 
-    public Task<string?> ResolveAccessTokenAsync(string providerId, CancellationToken cancellationToken = default)
+    public Task<string?> ResolveAccessTokenAsync(string providerId, string? account = null, CancellationToken cancellationToken = default)
     {
         var entry = providers.Get(providerId);
         if (!string.Equals(entry.PluginId, pluginId, StringComparison.OrdinalIgnoreCase))
@@ -79,6 +80,6 @@ internal sealed class PluginHostServices(
         }
 
         return tokens is null ? Task.FromResult<string?>(null)
-            : tokens.GetValidAccessTokenAsync(entry.Definition.Id, cancellationToken);
+            : tokens.GetValidAccessTokenAsync(entry.Definition.Id, account, cancellationToken);
     }
 }

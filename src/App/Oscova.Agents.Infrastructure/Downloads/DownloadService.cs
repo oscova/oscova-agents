@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Oscova.Agents.Core.Interfaces;
 using System.Collections.Concurrent;
+using System.Runtime.ExceptionServices;
 
 namespace Oscova.Agents.Infrastructure.Downloads;
 
@@ -10,7 +11,7 @@ public sealed class DownloadService(IHttpClientFactory httpClientFactory, ILogge
     private readonly ILogger<DownloadService> _logger = logger;
 
     private readonly ConcurrentDictionary<string, DownloadProgressInfo> _active = new(StringComparer.OrdinalIgnoreCase);
-    private readonly ConcurrentDictionary<string, CancellationTokenSource> _cts = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, Transfer> _transfers = new(StringComparer.OrdinalIgnoreCase);
     private readonly ProgressNotificationThrottle _notifications = new();
 
     public event EventHandler? DownloadsChanged;
@@ -24,14 +25,14 @@ public sealed class DownloadService(IHttpClientFactory httpClientFactory, ILogge
 
     public bool TryCancel(string destinationPath)
     {
-        if (!_cts.TryGetValue(destinationPath, out var cts))
+        if (!_transfers.TryGetValue(destinationPath, out var transfer))
         {
             return false;
         }
 
         try
         {
-            cts.Cancel();
+            transfer.Cancellation.Cancel();
         }
         catch (ObjectDisposedException)
         {
@@ -41,7 +42,7 @@ public sealed class DownloadService(IHttpClientFactory httpClientFactory, ILogge
         return true;
     }
 
-    public Task EnsureDownloadAsync(string id, string url, string destinationPath, CancellationToken ct = default)
+    public Task EnsureDownloadAsync(string id, string url, string destinationPath, CancellationToken ct = default, bool waitForFile = false)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
         ArgumentException.ThrowIfNullOrWhiteSpace(url);
@@ -56,10 +57,13 @@ public sealed class DownloadService(IHttpClientFactory httpClientFactory, ILogge
 
         // Reserve cancellation and writer ownership before any worker can start.
         var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        if (!_cts.TryAdd(destinationPath, linkedCts))
+        var candidate = new Transfer(linkedCts);
+        var transfer = _transfers.GetOrAdd(destinationPath, candidate);
+        // A second installer must wait for the first writer to publish the completed file.
+        if (transfer != candidate)
         {
             linkedCts.Dispose();
-            return Task.CompletedTask;
+            return waitForFile ? transfer.WaitAsync(ct) : Task.CompletedTask;
         }
 
         // Each admitted attempt reports its own transfer from zero, never a failed attempt's bytes or error.
@@ -90,6 +94,7 @@ public sealed class DownloadService(IHttpClientFactory httpClientFactory, ILogge
 
         _ = Task.Run(async () =>
         {
+            Exception? error = null;
             try
             {
                 var http = _httpFactory.CreateClient("downloads");
@@ -127,8 +132,9 @@ public sealed class DownloadService(IHttpClientFactory httpClientFactory, ILogge
                 NotifyStatusChange();
                 }
             }
-            catch (OperationCanceledException)
+            catch (OperationCanceledException ex)
             {
+                error = ex;
                 _active.TryRemove(destinationPath, out _);
                 try
                 {
@@ -146,6 +152,7 @@ public sealed class DownloadService(IHttpClientFactory httpClientFactory, ILogge
             }
             catch (Exception ex)
             {
+                error = ex;
                 info.Status = DownloadStatus.Failed;
                 info.Error = ex;
                 _logger.LogError(ex, "Download failed for {Path} from {Url}", destinationPath, url);
@@ -165,13 +172,24 @@ public sealed class DownloadService(IHttpClientFactory httpClientFactory, ILogge
             }
             finally
             {
-                if (_cts.TryRemove(destinationPath, out var cts))
-                {
-                    cts.Dispose();
-                }
+                _transfers.TryRemove(destinationPath, out _);
+                linkedCts.Dispose();
+                transfer.Finished.SetResult(error);
             }
         }); // Even an already-canceled admission must enter its cleanup.
 
-        return Task.CompletedTask;
+        return waitForFile ? transfer.WaitAsync(ct) : Task.CompletedTask;
+    }
+
+    // Settings installers need the published file. Progress-only callers can return as soon as it is queued.
+    private sealed class Transfer(CancellationTokenSource cancellation)
+    {
+        internal CancellationTokenSource Cancellation { get; } = cancellation;
+        internal TaskCompletionSource<Exception?> Finished { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        internal async Task WaitAsync(CancellationToken ct)
+        {
+            if (await Finished.Task.WaitAsync(ct).ConfigureAwait(false) is { } error) { ExceptionDispatchInfo.Throw(error); }
+        }
     }
 }

@@ -12,17 +12,17 @@
 
 <div class="space-y-6">
     <div class="card custom-settings-catalog-card">
-        <div class="card-body gap-4">
+        <div class="card-body space-y-4">
             <div class="flex flex-wrap items-start justify-between gap-3">
-                <div class="space-y-1">
-                    <h4 class="text-base font-semibold">@Loc.GetOrDefault(SettingsTextKeys.SkillsInstalledSkillsTitle, "Installed Skills")</h4>
+                <div class="min-w-0" style="flex: 1 1 16rem">
+                    <h4 class="card-title">@Loc.GetOrDefault(SettingsTextKeys.SkillsInstalledSkillsTitle, "Installed Skills")</h4>
                     <p class="text-sm opacity-70">
                         @Loc.GetOrDefault(SettingsTextKeys.SkillsInstalledSkillsDescription, "Manage the skill packages available for assignment to your agents.")
                     </p>
                 </div>
-                <div class="flex flex-wrap items-center gap-2">
+                <div class="ms-auto flex max-w-full flex-wrap justify-end gap-2">
                     <button type="button"
-                            class="btn btn-primary btn-sm"
+                            class="btn btn-ghost btn-sm grow sm:grow-0"
                             disabled="@(_isLoadingSkills || !_canInstallSkills)"
                             @onclick="OpenFindOnlineDialogAsync">
                         <span class="iconify lucide--globe-2 size-4" aria-hidden="true"></span>
@@ -31,18 +31,25 @@
                     @if (UserScope.IsInRole("Admin"))
                     {
                         <button type="button"
-                                class="btn btn-ghost btn-sm"
+                                class="btn btn-ghost btn-sm grow sm:grow-0"
                                 @onclick="OpenManageSourcesAsync">
                             <span class="iconify lucide--settings-2 size-4" aria-hidden="true"></span>
                             @Loc.GetOrDefault(SettingsTextKeys.SkillsManageSourcesButton, "Manage sources")
                         </button>
                     }
                     <button type="button"
-                            class="btn btn-outline btn-sm"
+                            class="btn btn-ghost btn-sm grow sm:grow-0"
                             disabled="@(_isLoadingSkills || !_canManageSkills)"
-                            @onclick="OpenImportDialogAsync">
+                            @onclick="() => OpenSkillDialogAsync<SkillImportDialog>()">
                         <span class="iconify lucide--file-up size-4" aria-hidden="true"></span>
                         @Loc.GetOrDefault(SettingsTextKeys.SkillsImportSkillButton, "Import Skill")
+                    </button>
+                    <button type="button"
+                            class="btn btn-primary btn-sm grow sm:grow-0"
+                            disabled="@(_isLoadingSkills || !_canManageSkills)"
+                            @onclick="() => OpenSkillDialogAsync<SkillCreateDialog>()">
+                        <span class="iconify lucide--plus size-4" aria-hidden="true"></span>
+                        @Loc[SettingsTextKeys.SkillsCreateTitle]
                     </button>
                 </div>
             </div>
@@ -56,7 +63,7 @@
             else if (_installedSkills.Count == 0)
             {
                 <div class="rounded-box border border-base-300 border-dashed p-5 text-sm opacity-70">
-                    @Loc.GetOrDefault(SettingsTextKeys.SkillsNoSkillsInstalledMessage, "No skills installed yet. Import a SKILL.md file or packaged .zip to make it available to your agents.")
+                    @Loc.GetOrDefault(SettingsTextKeys.SkillsNoSkillsInstalledMessage, "Create or import a skill to make it available to your agents.")
                 </div>
             }
             else
@@ -85,11 +92,13 @@
                                         }
                                     </td>
                                     <td data-label="@CommonLoc.GetOrDefault(CommonTextKeys.Status, "Status")">
-                                        <span class="badge badge-soft whitespace-nowrap">@Loc[skill.IsBundled ? SettingsTextKeys.SkillsIncludedForAll :
-                                            skill.IsShared && !UserScope.IsInRole("Admin") ? SettingsTextKeys.SkillsManagedByOperator : SettingsTextKeys.SkillsInstalledBadge]</span>
+                                        <span class="badge badge-soft whitespace-nowrap">@(skill.PluginName is { } plugin ? Loc[SettingsTextKeys.SkillsFromPlugin, plugin]
+                                            : Loc[skill.IsBundled ? SettingsTextKeys.SkillsIncludedForAll :
+                                            skill.IsShared && !UserScope.IsInRole("Admin") ? SettingsTextKeys.SkillsManagedByOperator : SettingsTextKeys.SkillsInstalledBadge])</span>
                                     </td>
                                     <td class="custom-settings-actions text-right whitespace-nowrap" data-label="@CommonLoc.GetOrDefault(CommonTextKeys.Actions, "Actions")">
-                                        @if (UserScope.IsInRole("Admin") && !skill.IsBundled)
+                                        @* Plugins manage their own skills, so those rows have no share or delete. *@
+                                        @if (UserScope.IsInRole("Admin") && !skill.IsBundled && skill.PluginName is null)
                                         {
                                             <label class="inline-flex items-center gap-2 text-sm">
                                                 <input type="checkbox" class="toggle toggle-sm" checked="@skill.IsShared" disabled="@_isLoadingSkills"
@@ -104,7 +113,7 @@
                                                 </button>
                                             }
                                         }
-                                        @if (!skill.IsBundled)
+                                        @if (!skill.IsBundled && skill.PluginName is null)
                                         {
                                             <button type="button"
                                                     class="btn btn-ghost btn-square btn-sm text-error"
@@ -164,9 +173,9 @@
         });
     }
 
-    private async Task OpenImportDialogAsync()
+    private async Task OpenSkillDialogAsync<TDialog>() where TDialog : IComponent
     {
-        var dialogResult = await DialogService.ShowAsync<SkillImportDialog, ImportedSkillResult>();
+        var dialogResult = await DialogService.ShowAsync<TDialog, ImportedSkillResult>();
         if (!dialogResult.IsOk || dialogResult.Data is null)
         {
             return;

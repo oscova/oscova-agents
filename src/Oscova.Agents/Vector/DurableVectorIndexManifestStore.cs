@@ -81,6 +81,10 @@ internal sealed class DurableVectorIndexManifestStore(
         Interlocked.Exchange(ref _malformedWarningReported, 0);
     }
 
+    /// <summary>Re-encrypts a manifest written under an earlier purpose with the standard file purpose.</summary>
+    public Task ReprotectAsync(string earlierPurpose, CancellationToken cancellationToken) =>
+        EncryptedFileContent.ReprotectAsync(userId, manifestPath, earlierPurpose, protector, cancellationToken);
+
     private static bool IsValid(DurableVectorIndexManifest manifest)
     {
         if (string.IsNullOrWhiteSpace(manifest.Fingerprint) || manifest.VectorDimensions <= 0)

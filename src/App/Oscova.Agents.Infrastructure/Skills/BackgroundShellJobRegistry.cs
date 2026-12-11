@@ -56,7 +56,7 @@ public sealed class BackgroundShellJobRegistry(ShellExecutorFactory shellExecuto
 
                 var session = await shellExecutorFactory.GetSessionAsync(configurationAdmission.Token).ConfigureAwait(false);
                 var buffer = new BoundedOutputBuffer();
-                var backend = await session.StartBackgroundAsync(command, buffer, configurationAdmission.Token).ConfigureAwait(false);
+                var backend = await session.StartBackgroundAsync(command, buffer, null, configurationAdmission.Token).ConfigureAwait(false);
                 job = new("shell-" + Guid.NewGuid().ToString("N")[..12], run.UserId, run.ExecutionId, backend, buffer, permission, configuration);
                 lock (_gate) { _jobs.Add(job.Id, job); }
 
@@ -107,6 +107,13 @@ public sealed class BackgroundShellJobRegistry(ShellExecutorFactory shellExecuto
     public Task? FindCompletion(string jobId) => Find(jobId)?.Backend.Completion;
     public bool HasLiveJobs(string executionId)
     { lock (_gate) { return _jobs.Values.Any(job => job.ExecutionId == executionId && !job.Backend.HasExited); } }
+
+    /// <summary>Counts registered commands whose processes are still running.</summary>
+    public int RunningCount
+    {
+        get { lock (_gate) { return _jobs.Values.Count(job => !job.Backend.HasExited); } }
+    }
+
     public async ValueTask DisposeAsync() { await RemoveAsync(_ => true, CancellationToken.None).ConfigureAwait(false); _startGate.Dispose(); }
     private Job? Find(string id)
     {

@@ -1,0 +1,26 @@
+@inject IStringLocalizer<ChatText> Loc
+
+@* The caller supplies the authorized URL for its workspace file or thread artifact. *@
+@if (_unavailable)
+{
+    <p role="status">@Loc[ChatTextKeys.ArtifactsPreviewUnavailable]</p>
+}
+else
+{
+    <div class="flex h-full min-h-0 overflow-auto p-4">
+        <img src="@Src" alt="@FileName" class="m-auto h-auto max-w-full" loading="lazy" @onerror="ImageFailedAsync" />
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Src { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string FileName { get; set; } = string.Empty;
+    [Parameter] public EventCallback OnError { get; set; }
+    private bool _unavailable;
+
+    private async Task ImageFailedAsync()
+    {
+        _unavailable = true;
+        await OnError.InvokeAsync();
+    }
+}

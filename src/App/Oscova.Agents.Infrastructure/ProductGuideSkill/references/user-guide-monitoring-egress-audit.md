@@ -1,34 +1,48 @@
 # Egress audit
 
-The Egress Audit shows what left your machine: provider calls classified as cloud, tools classified as Internet, connected-channel replies and cloud embedding activity. Use it to answer which external service was used, when, and which chat, task, agent, provider, model or tool was involved.
+Use the Egress Audit to identify the external service, time, and chat, task, agent, provider, model, or tool involved in outbound activity. It lists cloud-classified provider calls, Internet-classified tools, connected-channel replies, and cloud embedding activity.
 
 > **Note:**
 > **Egress** describes outbound activity recorded by these integrations. An entry can describe an attempted call and does not by itself prove successful delivery.
 
 ## Open the audit
 
-Open **Dashboard**, then select the **Egress** card. The dialog starts on **Last 30 days**, matching the dashboard window. Choose **All time** to browse the stored audit log beyond that window.
+1. Open **Dashboard** and select the **Egress** card.
+2. Start with **Last 30 days**, the same period as the dashboard.
+3. Choose **All time** to browse older stored events.
 
 
 
-Admins opening the audit from a system-wide dashboard can see rows across users. In that mode, the table includes a **User** column. Other users' rows show the time, type, source and user. They name a provider and model only when the operator shares that provider, otherwise the destination reads **Own destination**. A tool is named only when it is built in or comes from an installed plugin.
+On the system-wide dashboard, admins can see rows across users. The table adds a **User** column.
+
+| Other users' rows | What you can see |
+| --- | --- |
+| Event metadata | Time, type, source, and user. |
+| Provider destination | Provider and model if the operator shares that provider. Otherwise the row says **Own destination**. |
+| Tool destination | Tool name only for a built-in tool or a tool from an installed plugin. |
 
 ## Read the summary
 
-- **Total events:** all matching egress rows for the active filters.
-- **Provider events:** chat or task model provider calls.
-- **Tool events:** internet-connected tool calls.
-- **Embedding events:** conversation-memory or Library indexing and search calls that used a cloud embedding provider.
+| Summary | What it counts |
+| --- | --- |
+| **Total events** | All egress rows matching the active filters. |
+| **Provider events** | Model-provider calls from chats or tasks. |
+| **Tool events** | Internet-connected tool calls. |
+| **Embedding events** | Conversation-memory or Library indexing and search calls that used a cloud embedding provider. |
 
 > **Note:**
 > Providers classified as local do not create provider egress rows. Local includes trusted LAN endpoints, so an empty audit does not prove that every operation stayed on this machine.
 
 ## Filter events
 
-- **Range:** **Last 30 days** or **All time**.
-- **Kind:** all kinds, provider, tool or embedding.
-- **Source:** all sources, chat, task, memory indexing or memory search.
-- **Search egress:** matches event metadata such as thread, run, task, agent, provider, model, tool, kind and source. In admin system scope, it matches only what other users' rows show, plus owner information. Press **Enter** or select **Search**.
+| Filter | Choices or matching fields |
+| --- | --- |
+| **Range** | **Last 30 days** or **All time** |
+| **Kind** | All kinds, provider, tool, or embedding |
+| **Source** | All sources, chat, task, memory indexing, or memory search |
+| **Search egress** | Thread, run, task, agent, provider, model, tool, kind, and source metadata. In admin system scope, search matches only the visible metadata for other users, plus owner information. |
+
+Press **Enter** or select **Search** to search the audit.
 
 **Refresh** reloads the current page and filters. The dialog shows 50 rows per page.
 
@@ -51,9 +65,12 @@ Rows show current names, so a renamed agent or provider appears under its new na
 
 ## Inspect a related session
 
-Rows tied to a chat thread or task run can open the session inspector directly from the audit table. Use **Inspect** to move from the egress event to the saved conversation, tool calls, system instruction and evidence JSON behind it.
+Select **Inspect** on a chat-thread or task-run row to open the session inspector. You can read the saved conversation, tool calls, system instruction, and evidence JSON behind the event.
 
-Embedding rows have no chat or task session to inspect. In system-wide admin scope, you can inspect only sessions owned by your current account. Other users' rows remain visible for audit, but their private session transcript is not opened from this dialog.
+| Row | Session access |
+| --- | --- |
+| Embedding | No chat or task session to inspect. |
+| System-wide admin view | You can open only sessions your current account owns. Other users' rows remain visible for audit, with their transcripts private. |
 
 ## What appears here
 
@@ -62,9 +79,10 @@ The audit records provider, tool and embedding egress events, for example:
 - A chat or task using a hosted model provider.
 - A task using an internet-connected tool.
 - A Discord or Telegram run sending its outbound reply.
+- An agent sending a file to Telegram, Discord or Slack, recorded as the channel name followed by `_file`, such as `slack_file`. Each upload attempt appears once.
 - Conversation-memory or Library indexing and search using a cloud embedding model.
 
-Keep these boundaries in mind when reading the ledger:
+When tracing an event, account for what each integration records:
 
 - Inbound Discord and Telegram gateway, polling and attachment traffic does not appear. Only the outbound reply carries run output to the channel service.
 - Local provider activity can appear in dashboard token totals without creating a provider egress event. Connected-channel replies appear even when the agent uses a local model.
@@ -77,13 +95,15 @@ Keep these boundaries in mind when reading the ledger:
 
 ## Troubleshooting
 
-- **No audit entries match the current filters:** switch to **All time**, clear search text or choose **All kinds** and **All sources**.
-- **Inspect is not shown:** the row may be an embedding entry, may not have a saved thread or run ID or may belong to another user in system-wide admin scope.
-- **Inspect says the session is unavailable:** the related chat thread or task run may have been deleted after the audit event was recorded.
-- **Expected local work is missing:** local-only model work is intentionally excluded from egress.
-- **Expected cloud work is missing:** clear the filters, refresh the audit and check application logs for egress audit warnings.
-- **Destination says unknown:** the event was recorded without a provider, model or tool label. Expand the row and use the available IDs to continue tracing.
-- **The audit cannot load:** refresh the dialog. If it still fails, check application logs for egress audit errors.
+| What you see | What to check |
+| --- | --- |
+| No matching entries | Choose **All time**, clear the search text, or select **All kinds** and **All sources**. |
+| **Inspect** is missing | The row may represent embedding, lack a saved thread or run ID, or belong to another user in system-wide admin scope. |
+| **Inspect** reports an unavailable session | Someone may have deleted the chat thread or task run after the audit recorded the event. |
+| Local work is missing | The audit excludes local-only model work. |
+| Cloud work is missing | Clear filters, refresh, and check application logs for egress audit warnings. |
+| Destination is unknown | The event lacks a provider, model, or tool label. Expand the row and trace the available IDs. |
+| Audit cannot load | Refresh the dialog. If it still fails, check application logs for egress audit errors. |
 
 ## Related articles
 

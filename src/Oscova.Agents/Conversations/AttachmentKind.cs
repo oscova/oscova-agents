@@ -8,5 +8,7 @@ public enum AttachmentKind
     /// <summary>Identifies a text attachment.</summary>
     Text,
     /// <summary>Identifies a PDF attachment.</summary>
-    Pdf
+    Pdf,
+    /// <summary>Identifies a WAV audio attachment.</summary>
+    Audio
 }

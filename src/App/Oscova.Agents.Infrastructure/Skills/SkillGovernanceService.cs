@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Oscova.Agents.Core.Auth;
+using Oscova.Agents.Core.Conversation;
 using Oscova.Agents.Core.Interfaces;
 using Oscova.Agents.Core.Settings;
 using Oscova.Agents.Infrastructure.Data;
@@ -102,7 +103,7 @@ public sealed class SkillGovernanceService(
             foreach (var (name, package) in catalog.Packages)
             {
                 catalog.Recipients.TryGetValue(name, out var ids);
-                if (Directory.Exists(Path.Combine(skillsRoot(userId), name)))
+                if (SkillImportService.FindInstalledDirectory(skillsRoot(userId), name) is not null)
                 {
                     // Existing personal skills retain their contents and ownership.
                     continue;
@@ -135,10 +136,28 @@ public sealed class SkillGovernanceService(
     public async Task<(string Key, long Version)?> GetDependencyAsync(string userId, string name, CancellationToken ct)
     {
         var catalog = await GetCatalogAsync(ct).ConfigureAwait(false);
-        if (userId == _operatorId || !IsRecipient(catalog, userId, name)) { return null; }
+        if (userId == _operatorId) { return null; }
 
-        var key = ResourceKey(name);
+        var publication = catalog.Recipients.FirstOrDefault(pair =>
+            SkillDiscoverer.NameComparer.Equals(pair.Key, name) && pair.Value.Contains(userId, StringComparer.Ordinal));
+        if (publication.Key is null) { return null; }
+
+        var key = ResourceKey(publication.Key);
         return (key, executions.GetConfigurationVersion(key));
+    }
+
+    /// <summary>Bind delayed skill use to the publication version captured when the agent was built.</summary>
+    public async Task<Func<CancellationToken, ExecutionPermissionRegistry.Registration>?> CaptureUseAsync(
+        string userId, string name, RunContextAccessor runs, CancellationToken ct)
+    {
+        var dependency = await GetDependencyAsync(userId, name, ct).ConfigureAwait(false);
+        if (dependency is not { } publication) { return null; }
+
+        return token =>
+        {
+            runs.Current?.ConfigurationScope?.Track(executions, publication.Key, publication.Version);
+            return executions.RegisterConfiguration(publication.Key, publication.Version, userId, token);
+        };
     }
 
     /// <summary>Publishes, updates or removes recipient copies after affected work has stopped.</summary>
@@ -150,6 +169,9 @@ public sealed class SkillGovernanceService(
         }
 
         var catalog = await GetCatalogAsync(ct).ConfigureAwait(false);
+        // Keep the stored publication key for versioning, recipient folders and withdrawal.
+        name = catalog.Packages.Keys.FirstOrDefault(n => SkillDiscoverer.NameComparer.Equals(n, name)) ?? name;
+
         // Export only this selected package. Later private edits do not alter the published bytes.
         var package = enabled ? await importer.ExportPackageAsync(callerId, name, ct).ConfigureAwait(false) : null;
         await using var db = await contexts.CreateDbContextAsync(ct).ConfigureAwait(false);
@@ -187,7 +209,7 @@ public sealed class SkillGovernanceService(
                     }
                     else
                     {
-                        if (!owned && Directory.Exists(Path.Combine(skillsRoot(user.Id), name)))
+                        if (!owned && SkillImportService.FindInstalledDirectory(skillsRoot(user.Id), name) is not null)
                         {
                             preserved++;
                             continue;
@@ -227,7 +249,7 @@ public sealed class SkillGovernanceService(
                         {
                             using var content = new MemoryStream(previousPackage, writable: false);
                             await importer.ImportTrustedPackageAsync(userId, name, content,
-                                Directory.Exists(Path.Combine(skillsRoot(userId), name)), CancellationToken.None).ConfigureAwait(false);
+                                SkillImportService.FindInstalledDirectory(skillsRoot(userId), name) is not null, CancellationToken.None).ConfigureAwait(false);
                         }
                     }
                     catch (Exception rollback) { errors.Add(rollback); }

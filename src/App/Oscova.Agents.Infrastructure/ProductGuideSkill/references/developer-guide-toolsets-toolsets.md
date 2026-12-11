@@ -1,11 +1,11 @@
 # Toolsets
 
-Oscova exposes callable operations as `AIFunction` instances in one synchronized tool catalogue. Built-in toolsets, plugin toolsets, and connected MCP servers all contribute to that catalogue, but a tool reaches a model only when the agent's allowed-tool and governance settings permit it.
+Oscova publishes `AIFunction` instances from built-in toolsets, plugin toolsets, and connected MCP servers in one synchronized tool catalogue. The agent's allowed-tool list and governance settings determine which tools reach the model.
 
 
 
 > **Note:**
-> A **toolset** is a class whose marked public methods can be reflected into tools. A **qualified tool name** is the stable wire name used by agent definitions and policies, such as `file__read`.
+> A toolset is a class with marked public methods that reflection can expose as tools. Agent definitions and policies use a stable wire name (the qualified tool name), such as `file__read`.
 
 ## Know the three tool sources
 
@@ -15,7 +15,9 @@ Oscova exposes callable operations as `AIFunction` instances in one synchronized
 | Plugin toolset | An enabled plugin registers a user-scoped factory with `AgentPluginBuilder.AddToolset`. | `<plugin-id>__<owner>__<tool>` | One instance is created while assembling each user scope and can serve multiple runs in that scope. Plugin activation changes require a host restart. |
 | MCP tool | A connected server publishes existing `AIFunction` instances and their source metadata. | `<server-name>__<tool>` | Tools remain available while the server is connected. A disconnected server or exited STDIO process loses its tools. Reconnect operations update the catalogue live. |
 
-`IAgentOrchestrator.SyncTools` is the public runtime synchronization boundary. It accepts reflected `ToolsetRegistration` entries, existing external `AIFunction` instances, and `ExternalToolMetadata`. Plugin authors normally use `AddToolset`. Users connect MCP servers through Settings rather than calling this boundary directly.
+Use `IAgentOrchestrator.SyncTools` to synchronize tools in a runtime. It accepts reflected `ToolsetRegistration` entries, existing external `AIFunction` instances, and `ExternalToolMetadata`.
+
+Plugin authors usually call `AddToolset`. Users connect MCP servers in **Settings**.
 
 ## Create a reflected toolset
 
@@ -42,14 +44,16 @@ public sealed class GreetingToolset : IAgentToolset
 
 The reflected function has the qualified name `greeting__say_hello`. Reflection applies this contract:
 
-- `[DisplayName]` supplies the base tool name. Otherwise the .NET method name is used.
-- `[AgentTool]` marks a public method for tool registration.
-- `[Description]` supplies tool and parameter descriptions shown to the model.
-- Optional .NET parameters use their declared default when the model omits them.
-- A `CancellationToken` parameter is supplied by the invocation runtime and omitted from the model-visible schema.
-- `[ToolPolicy]` sets the default approval behavior. Without it, the default is `ToolApprovalMode.Default`.
-- `[ToolNetworkScope]` classifies network use. Without it, the default is `NetworkScope.None`.
-- `[WorkspacePath]` marks a path parameter for containment checks. Its default access is `WorkspacePathAccess.Read`. Mutating paths must specify `Write`.
+| Method or parameter metadata | Reflected behavior |
+| --- | --- |
+| `[DisplayName]` | Sets the base tool name. The default is the .NET method name. |
+| `[AgentTool]` | Marks a public method for registration. |
+| `[Description]` | Supplies the tool and parameter descriptions the model sees. |
+| Optional .NET parameter | Uses its declared default when the model omits it. |
+| `CancellationToken` parameter | The runtime supplies it during invocation and omits it from the model-visible schema. |
+| `[ToolPolicy]` | Sets approval behavior (default `ToolApprovalMode.Default`). |
+| `[ToolNetworkScope]` | Classifies network use (default `NetworkScope.None`). |
+| `[WorkspacePath]` | Marks a path parameter for containment checks (default `WorkspacePathAccess.Read`). Mutating paths must specify `Write`. |
 
 Keep helpers private or move shared work into a normal service injected into the toolset. Public helper methods without `[AgentTool]` stay unavailable to the model.
 
@@ -87,9 +91,14 @@ The runtime passes the same token through reflected and MCP tool invocation. Hon
 var hostShell = new HostShellToolset(createHostExecutorAsync);
 ```
 
-The tool creates one executor per call and disposes it when the call completes, times out, or is cancelled. It declares `ToolApprovalMode.RequireApproval` and `NetworkScope.Incidental`. The surrounding harness still decides when the tool enters its catalogue and which run types may invoke it.
+The tool creates one executor per call. It disposes the executor on completion, timeout, or cancellation.
 
-Do not treat approval as operating-system elevation. The executor runs with the host process user's permissions unless the harness provides a separately secured executor. Keep unattended-run exclusion, offline enforcement, workspace selection, and any native sandbox policy in the harness that creates the executor.
+It declares `ToolApprovalMode.RequireApproval` and `NetworkScope.Incidental`. The surrounding harness still decides when the tool enters its catalogue and which run types may invoke it.
+
+> **Caution:**
+> Approval does not elevate operating-system permissions. The executor runs as the host process user unless the harness supplies a separately secured executor.
+
+The harness that creates the executor must enforce unattended-run exclusion, offline rules, workspace selection, and any native sandbox policy.
 
 ## Register plugin toolsets
 
@@ -102,18 +111,21 @@ public void Configure(AgentPluginBuilder builder)
 }
 ```
 
-Use the supplied `AgentPluginContext` when the toolset needs the current user's credentials, HTTP client, logger, or time zone. Do not store user or run state in static fields. See [Plugin Builder](references/developer-guide-plugins-plugin-builder.md) for the complete factory and failure contract.
+Use the supplied `AgentPluginContext` for the current user's credentials, HTTP client, logger, or time zone. Keep user and run state out of static fields.
+
+See [Plugin Builder](references/developer-guide-plugins-plugin-builder.md) for factory and failure behavior.
 
 ## Follow the naming contract
 
 `ToolNaming` normalizes each qualifier and tool segment before joining them with `__`:
 
-- letters are lowercased.
-- letters, digits, `_`, and `-` are preserved.
-- each run of other characters becomes `_`.
-- `/`, `\`, and `__` split qualifier segments.
-- empty segments are discarded.
-- names longer than 64 characters are truncated and end with `__` plus the first eight lowercase hexadecimal characters of a SHA-256 hash.
+| Input | Normalization |
+| --- | --- |
+| Letters | Convert to lowercase. |
+| Letters, digits, `_`, and `-` | Preserve these characters. |
+| Runs of other characters | Replace each run with `_`. |
+| `/`, `\`, and `__` | Split qualifier segments. Discard empty segments. |
+| Name over 64 characters | Truncate and end with `__` plus the first eight lowercase hexadecimal characters of a SHA-256 hash. |
 
 The toolset owner uses a nonblank class-level `[DisplayName]` when present. Otherwise it uses the class name with an exact trailing `Toolset` suffix removed. The selected name is then normalized. For example, `[DisplayName("Host Shell")]` on `HostShellToolset` produces the owner `host_shell`. Use `ToolNaming.GetToolsetOwner(typeof(YourToolset))` to derive that segment.
 
@@ -125,15 +137,24 @@ The toolset owner uses a nonblank class-level `[DisplayName]` when present. Othe
 
 Agent allowed-tool lists and policies use the qualified name, not the .NET method name or an MCP server's unqualified tool name. Catalogue lookup is case-insensitive, while the originally published function name remains unchanged.
 
-Qualified names must be unique across all sources. Publishing `GitHub` and `github` tools with the same normalized remote name is therefore a collision. Synchronization rejects a duplicate instead of silently replacing a function or its governance metadata, and a failed complete synchronization does not publish a partial replacement. Rename the tool, toolset, plugin ID, or MCP server so the qualified names differ.
+Qualified names must be unique across all sources. For example, publishing `GitHub` and `github` tools with the same normalized remote name creates a collision.
+
+Synchronization rejects the duplicate and preserves the existing function and governance metadata. A failed complete synchronization publishes no partial replacement. Rename the tool, toolset, plugin ID, or MCP server to distinguish the qualified names.
 
 ## Understand metadata and filtering
 
 Agent tool exposure applies the selected tools, saved approval policy and Offline mode. Encrypted file tools are available to any agent when explicitly selected and permitted by its folder grants.
 
-Each catalogue entry retains its qualified name and effective governance metadata. Reflected tools derive owner, original name, approval mode, and network scope from the toolset and attributes. External functions use `ExternalToolMetadata` for server name, original name, and network scope. MCP descriptions and argument schemas come from the remote server.
+Each catalogue entry keeps its qualified name and effective governance metadata.
 
-MCP tools use the server's saved `NetworkScope`, which defaults to `Incidental` for both HTTP and STDIO connections. A per-tool governance override can change the effective value. Classify tools whose purpose is external network access as **Internet** (`Egress`) so offline tool filtering can hide them. Endpoint transport guards remain separate from tool classification. A STDIO process can still reach the network even when its tools are classified as local work.
+| Source | Metadata |
+| --- | --- |
+| Reflected tool | The toolset and attributes supply the owner, original name, approval mode, and network scope. |
+| External function | `ExternalToolMetadata` supplies the server name, original name, and network scope. The remote MCP server supplies descriptions and argument schemas. |
+
+MCP tools use the server's saved `NetworkScope` (default `Incidental` for HTTP and STDIO). A per-tool governance override can change the effective value.
+
+Classify a tool whose purpose is external network access as **Internet** (`Egress`) so offline filtering can hide it. Endpoint transport guards operate separately. A STDIO process can still reach the network even when its tools are classified as local work.
 
 Catalogue membership does not grant execution. When building an agent, `AgentToolResolver` starts with the agent's allowed qualified names and then:
 
@@ -153,13 +174,26 @@ With tool search enabled, an agent receives a smaller initial tool list:
 - tools the current thread has already called.
 - tools that searches loaded earlier in the current turn.
 
-`search_tools` returns at most five lexical matches across qualified names, descriptions, and argument names. Matching tools are added to the current run and stay available until the next user message, including when a tool approval resumes the turn. Pinned tools are excluded from search results because they are already present. The same eligibility and resolver rules still omit missing, denied, or disallowed network tools.
+`search_tools` returns up to five lexical matches across qualified names, descriptions, and argument names.
+
+- Matching tools remain callable until the next user message, including when approval resumes the turn.
+- Search excludes pinned tools because the agent already has them.
+- The resolver still omits missing, denied, and disallowed network tools.
+
+`ToolSearchProvider` accepts optional `disabledToolNames` for tools the user could enable. It ranks these together with callable tools. A disabled tool among the top five appears under `Disabled for this agent (not callable):` as `- <original name> (<group>)`. The result includes at most two such lines and never loads these tools.
+
+The host passes these names only to the agent's owner and only for tools that would work once selected.
 
 Write distinct display names and concrete descriptions. For example, `search_customer_orders` with a description that names its `customer_id` argument is easier to discover than a generic `search` tool.
 
 ## Handle results, cancellation, and errors
 
-Large text results show their beginning, true size or result count, and a path to saved output. Command output shows its beginning and end. Saved output is encrypted at rest and lasts until its chat, incognito conversation or task is deleted. Select an encrypted reader or search tool explicitly to inspect the saved content.
+| Result | What the model receives |
+| --- | --- |
+| Large text | The beginning, true size or result count, and a path to the saved output. |
+| Command output | The beginning and end. |
+
+Oscova encrypts saved output at rest and keeps it until deletion of the chat, incognito conversation, or task. Explicitly select an encrypted reader or search tool to inspect it.
 
 - Throw `ToolFailureException` for invalid arguments and operations the tool could not complete. Write its reason and optional fix for the agent to act on.
 - Return empty or domain-specific results normally when the operation itself completed.

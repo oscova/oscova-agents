@@ -33,17 +33,21 @@ public static class ChatRunAccess
         Directory.CreateDirectory(visualizationPath);
         var visualizations = new AllowedDirectory(visualizationPath, ChatVisualizationFiles.DirectoryLabel,
             DirectorySourceKind.LocalPath, WorkspaceAccessMode.ReadWrite);
+        var imagePath = chatAttachmentService.ResolveGeneratedImageFolderPath(userId, thread.Id, thread.IsIncognito);
+        Directory.CreateDirectory(imagePath);
+        var images = ChatGeneratedImageFiles.CreateDirectory(imagePath, WorkspaceAccessMode.ReadWrite);
         var attachmentDirectory = GetAttachmentDirectory(chatAttachmentService, userId, thread, currentTurnMessage);
         if (attachmentDirectory is null)
         {
-            return [output, visualizations];
+            return [output, visualizations, images];
         }
 
         return
         [
             attachmentDirectory,
             output,
-            visualizations
+            visualizations,
+            images
         ];
     }
 

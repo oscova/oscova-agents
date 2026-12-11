@@ -1,12 +1,10 @@
 # Rename conversation
 
-Change the title of this conversation so you can find it later.
+Give this conversation a title you can find later.
 
-- Enter a **Conversation title** containing 1 to 120 characters.
-- **Save** becomes available when the trimmed title differs from the current title.
-- Click **Save** to apply it.
-- **Cancel** keeps the current title.
+1. Enter a **Conversation title** of 1 to 120 characters. **Save** becomes available when the trimmed title differs from the current title.
+2. Select **Save** to apply it or **Cancel** to keep the current title.
 
 ## Related
 
-- [Dashboard](dashboard.md) - return to the parent screen's help.
+- [Chat](dashboard.md)

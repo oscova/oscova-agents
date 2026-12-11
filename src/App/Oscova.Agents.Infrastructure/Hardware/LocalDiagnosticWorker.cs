@@ -234,7 +234,7 @@ public static class LocalDiagnosticWorker
         public HttpClient CreateHttpClient() => throw new NotSupportedException("Diagnostic networking is unavailable.");
         public HttpMessageHandler CreateHttpMessageHandler() => throw new NotSupportedException("Diagnostic networking is unavailable.");
         public Task EnsureDownloadAsync(PluginDownloadRequest request, CancellationToken cancellationToken = default) => throw new NotSupportedException("Diagnostic downloads are unavailable.");
-        public Task<string?> ResolveAccessTokenAsync(string providerId, CancellationToken cancellationToken = default) => throw new NotSupportedException("Diagnostic credentials are unavailable.");
+        public Task<string?> ResolveAccessTokenAsync(string providerId, string? account = null, CancellationToken cancellationToken = default) => throw new NotSupportedException("Diagnostic credentials are unavailable.");
         public Task<string?> ResolveAsync(string credentialKey, CancellationToken ct = default) => throw new NotSupportedException("Diagnostic credentials are unavailable.");
         public Task<string?> ResolveAsync(string credentialKey, string fieldName, CancellationToken ct = default) => throw new NotSupportedException("Diagnostic credentials are unavailable.");
     }

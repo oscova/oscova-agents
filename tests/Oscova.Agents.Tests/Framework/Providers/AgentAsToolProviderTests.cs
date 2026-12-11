@@ -175,7 +175,8 @@ public sealed class AgentAsToolProviderTests
         // Custom agent functions come first, before the lifecycle tools.
         var started = await InvokeToolAsync(tools, tools[0].Name, new() { ["query"] = "check facts" });
         var handle = started.Split('\'')[1];
-        await work.WaitAsync(child, parentSession, [handle], TimeSpan.FromSeconds(30), CancellationToken.None);
+        var result = await work.WaitAsync(child, parentSession, [handle], TimeSpan.FromSeconds(30), CancellationToken.None);
+        Assert.Contains($"{AgentAsToolProvider.ContinueToolName} with handle '{handle}'", result, StringComparison.Ordinal);
 
         var status = await InvokeToolAsync(tools, AgentAsToolProvider.StatusToolName, new());
         Assert.StartsWith($"{handle}: completed", status, StringComparison.Ordinal);
@@ -258,7 +259,7 @@ public sealed class AgentAsToolProviderTests
     }
 
     [Fact]
-    public async Task CustomAgent_WithSameConversationNameWhileRunning_KeepsOneWorker()
+    public async Task CustomAgent_KeysConcurrentWorkByConversationName()
     {
         var chatClient = new HeldChatClient();
         await using var work = new DelegatedWorkState(CancellationToken.None);
@@ -273,7 +274,155 @@ public sealed class AgentAsToolProviderTests
 
         Assert.Contains("is still running", repeated.Message, StringComparison.Ordinal);
         Assert.Single(work.GetWorkers(parentSession));
+        await InvokeToolAsync(tools, tools[0].Name, new() { ["query"] = "first", ["conversation"] = "independent" });
+        var workers = work.GetWorkers(parentSession);
+        Assert.Equal(2, workers.Select(worker => worker.Handle).Distinct().Count());
+        Assert.All(workers, worker => Assert.Equal(child.Id, worker.AgentId));
         chatClient.Release("first", "done");
+    }
+
+    [Theory]
+    [InlineData("News roundup.")]
+    [InlineData("")]
+    public async Task CustomAgent_ReturnsProviderSourcesWithOrWithoutAnswerText(string answer)
+    {
+        const string sourceUrl = "https://publisher.example/story";
+        var source = new UriContent(new Uri(sourceUrl), "text/html");
+        var labeled = new UriContent(new Uri(sourceUrl), "text/html") { AdditionalProperties = new() { ["title"] = "Publisher" } };
+        var untitled = new UriContent(new Uri("https://another.example/story"), "text/html");
+        var client = new RecordingChatClient
+        {
+            Reply = new ChatMessage(ChatRole.Assistant, [new TextContent(answer),
+                new WebSearchToolResultContent("search") { Outputs = [source, labeled, untitled] }])
+        };
+        var child = CreateAgent("child", "Researcher", client);
+        var provider = new AgentAsToolProvider([child.Id], new AIAgentCollection { child });
+        var session = await child.CreateSessionAsync();
+
+        var result = Assert.IsType<JsonElement>(await InvokeAsync(provider, child, session, "collect sources", null));
+
+        var expectedText = answer.Length == 0 ? "No text answer was returned." : answer;
+        Assert.Equal($"{expectedText}\n\nSearch sources:\nPublisher - {sourceUrl}\nhttps://another.example/story", result.GetString());
+    }
+
+    [Fact]
+    public async Task CustomAgent_WithReasoningOnly_ReturnsExistingHandleForFollowUp()
+    {
+        var client = new RecordingChatClient
+        {
+            Reply = new ChatMessage(ChatRole.Assistant, [new TextReasoningContent("Internal reasoning")])
+        };
+        await using var work = new DelegatedWorkState(CancellationToken.None);
+        var child = CreateAgent("child", "Researcher", client);
+        var provider = new AgentAsToolProvider([child.Id], new AIAgentCollection { child }, () => work);
+        var session = await child.CreateSessionAsync();
+        var tools = await GetToolsAsync(provider, child, session);
+        var started = await InvokeToolAsync(tools, tools[0].Name, new() { ["query"] = "collect sources" });
+        var handle = started.Split('\'')[1];
+
+        var result = await work.WaitAsync(child, session, [handle], TimeSpan.FromSeconds(30), CancellationToken.None);
+
+        Assert.Contains($"{AgentAsToolProvider.ContinueToolName} with handle '{handle}'", result, StringComparison.Ordinal);
+        Assert.DoesNotContain("Internal reasoning", result, StringComparison.Ordinal);
+        Assert.Single(work.GetWorkers(session));
+    }
+
+    [Theory]
+    [InlineData("Verified answer.")]
+    [InlineData("")]
+    public async Task CustomAgent_AfterLocalTool_ReturnsOnlyFinalAnswerAndAllSearchSources(string answer)
+    {
+        const string url = "https://publisher.example/preliminary";
+        var tool = AIFunctionFactory.Create(() => "local result", "consult");
+        var client = new RecordingChatClient
+        {
+            FirstReply = new ChatMessage(ChatRole.Assistant, [new TextContent("Checking."),
+                new WebSearchToolResultContent("search") { Outputs = [new UriContent(new Uri(url), "text/html")] },
+                new FunctionCallContent("call", tool.Name)]),
+            Reply = new ChatMessage(ChatRole.Assistant, [new TextReasoningContent("private"), new TextContent(answer)])
+        };
+        var child = new ChatClientAgent(client, new ChatClientAgentOptions
+        {
+            Id = "child", Name = "Researcher", ChatOptions = new ChatOptions { Tools = [tool] }
+        });
+        var provider = new AgentAsToolProvider([child.Id], new AIAgentCollection { child });
+        var session = await child.CreateSessionAsync();
+
+        var result = Assert.IsType<JsonElement>(await InvokeAsync(provider, child, session, "collect sources"));
+
+        Assert.Equal(2, client.Calls.Count);
+        var expectedText = answer.Length == 0 ? "No text answer was returned." : answer;
+        Assert.Equal($"{expectedText}\n\nSearch sources:\n{url}", result.GetString());
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    public async Task SteeredCustomAgent_ReturnsEarlierSourcesWithItsFinalAnswer(bool afterModelCall, bool reasoningOnly)
+    {
+        var client = new HeldChatClient();
+        await using var work = new DelegatedWorkState(CancellationToken.None);
+        var child = client.AsBuilder().UseMessageInjection().UsePerServiceCallChatHistoryPersistence()
+            .BuildAIAgent(new ChatClientAgentOptions
+            {
+                Id = "child", Name = "Researcher", UseProvidedChatClientAsIs = true,
+                RequirePerServiceCallChatHistoryPersistence = true, ChatHistoryProvider = new InMemoryChatHistoryProvider()
+            });
+        var firstPassFinished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var resume = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var provider = new RecordingProvider(child.Id, new AIAgentCollection { child }, () => work, !afterModelCall ? null : () =>
+        {
+            firstPassFinished.SetResult();
+            return resume.Task;
+        });
+        var session = await child.CreateSessionAsync();
+        var tools = await GetToolsAsync(provider, child, session);
+        var started = await InvokeToolAsync(tools, tools[0].Name, new() { ["query"] = "collect sources" });
+        var handle = started.Split('\'')[1];
+
+        const string url = "https://publisher.example/steered";
+        var firstAnswer = new ChatMessage(ChatRole.Assistant, [new TextContent("first draft"),
+            new WebSearchToolResultContent("search") { Outputs = [new UriContent(new Uri(url), "text/html")] }]);
+        await client.EnteredAsync("collect sources");
+        if (afterModelCall)
+        {
+            client.Release("collect sources", firstAnswer);
+            await firstPassFinished.Task.WaitAsync(TimeSpan.FromSeconds(30));
+        }
+
+        await InvokeToolAsync(tools, AgentAsToolProvider.MessageToolName,
+            new() { ["handle"] = handle, ["message"] = "summarize" });
+        if (!afterModelCall)
+        {
+            client.Release("collect sources", firstAnswer);
+        }
+
+        resume.SetResult();
+        var lastReply = reasoningOnly ? new ChatMessage(ChatRole.Assistant, [new TextReasoningContent("private")])
+            : new ChatMessage(ChatRole.Assistant, "Final answer.");
+        client.Release("summarize", lastReply);
+        var result = await work.WaitAsync(child, session, [handle], TimeSpan.FromSeconds(30), CancellationToken.None);
+
+        var expectedAnswer = reasoningOnly ? "No text answer was returned." : "Final answer.";
+        Assert.Contains(expectedAnswer + "\n\nSearch sources:\n" + url, result, StringComparison.Ordinal);
+        Assert.DoesNotContain("first draft", result, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task SelfWorker_WithReasoningOnly_ReportsMissingAnswer()
+    {
+        var client = new RecordingChatClient { Reply = new ChatMessage(ChatRole.Assistant, [new TextReasoningContent("private")]) };
+        await using var work = new DelegatedWorkState(CancellationToken.None);
+        var (parent, session, provider) = await CreateSelfDelegationAsync(client, work);
+        var tools = await GetToolsAsync(provider, parent, session);
+        var handle = await StartAsync(tools, "research");
+
+        var result = await work.WaitAsync(parent, session, [handle], TimeSpan.FromSeconds(30), CancellationToken.None);
+
+        Assert.Contains("No text answer was returned.", result, StringComparison.Ordinal);
+        Assert.DoesNotContain("private", result, StringComparison.Ordinal);
+        Assert.DoesNotContain("call this agent", result, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -367,16 +516,23 @@ public sealed class AgentAsToolProviderTests
         return result.GetString()!;
     }
 
-    private sealed class RecordingProvider(string childId, AIAgentCollection agents) : AgentAsToolProvider([childId], agents)
+    private sealed class RecordingProvider(string childId, AIAgentCollection agents,
+        Func<DelegatedWorkState?>? work = null, Func<Task>? afterFirstRun = null) : AgentAsToolProvider([childId], agents, work)
     {
         public List<AgentSession> Sessions { get; } = [];
 
-        protected override Task<AgentResponse> RunAgentAsync(ChatClientAgent agent, IEnumerable<ChatMessage> messages,
+        protected override async Task<AgentResponse> RunAgentAsync(ChatClientAgent agent, IEnumerable<ChatMessage> messages,
             AgentSession session, AgentRunOptions? options, Action<AgentResponseUpdate>? onUpdate, CancellationToken cancellationToken)
         {
             Assert.NotNull(session);
             Sessions.Add(session);
-            return base.RunAgentAsync(agent, messages, session, options, onUpdate, cancellationToken);
+            var response = await base.RunAgentAsync(agent, messages, session, options, onUpdate, cancellationToken);
+            if (Sessions.Count == 1 && afterFirstRun is not null)
+            {
+                await afterFirstRun();
+            }
+
+            return response;
         }
     }
 
@@ -513,14 +669,16 @@ public sealed class AgentAsToolProviderTests
     private sealed class HeldChatClient : IChatClient
     {
         private readonly ConcurrentDictionary<string, TaskCompletionSource> _entered = new();
-        private readonly ConcurrentDictionary<string, TaskCompletionSource<string>> _replies = new();
+        private readonly ConcurrentDictionary<string, TaskCompletionSource<ChatMessage>> _replies = new();
 
         public ConcurrentQueue<IReadOnlyList<string>> OfferedTools { get; } = new();
         public List<IReadOnlyList<ChatMessage>> Calls { get; } = [];
 
         public Task EnteredAsync(string text) => Gate(_entered, text).Task.WaitAsync(TimeSpan.FromSeconds(30));
 
-        public void Release(string text, string reply) => Gate(_replies, text).SetResult(reply);
+        public void Release(string text, string reply) => Release(text, new ChatMessage(ChatRole.Assistant, reply));
+
+        public void Release(string text, ChatMessage reply) => Gate(_replies, text).SetResult(reply);
 
         public void Dispose()
         {
@@ -543,7 +701,7 @@ public sealed class AgentAsToolProviderTests
             OfferedTools.Enqueue([.. options?.Tools?.Select(tool => tool.Name) ?? []]);
             Gate(_entered, key).TrySetResult();
             var reply = await Gate(_replies, key).Task.WaitAsync(cancellationToken).ConfigureAwait(false);
-            return new ChatResponse(new ChatMessage(ChatRole.Assistant, reply));
+            return new ChatResponse(reply);
         }
 
         public async IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(
@@ -567,6 +725,8 @@ public sealed class AgentAsToolProviderTests
 
     private sealed class RecordingChatClient : IChatClient
     {
+        public ChatMessage? FirstReply { get; init; }
+        public ChatMessage? Reply { get; init; }
         public List<IReadOnlyList<ChatMessage>> Calls { get; } = [];
         public bool FailNext { get; set; }
 
@@ -589,8 +749,8 @@ public sealed class AgentAsToolProviderTests
                 throw new InvalidOperationException("Child failed.");
             }
 
-            return Task.FromResult(new ChatResponse(
-                new ChatMessage(ChatRole.Assistant, $"reply {Calls.Count}")));
+            var reply = (Calls.Count == 1 ? FirstReply : null) ?? Reply;
+            return Task.FromResult(new ChatResponse(reply ?? new ChatMessage(ChatRole.Assistant, $"reply {Calls.Count}")));
         }
 
         public async IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(

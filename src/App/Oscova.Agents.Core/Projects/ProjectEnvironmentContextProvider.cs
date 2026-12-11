@@ -44,6 +44,7 @@ public sealed class ProjectEnvironmentContextProvider(EnvironmentContextProvider
             ShellDirectories = [descriptions[0]],
             HostEnvironment = server.HostEnvironment,
             NotificationChannels = server.NotificationChannels,
+            ToolVariables = server.ToolVariables,
             SystemPrompt = server.SystemPrompt + """
 
 

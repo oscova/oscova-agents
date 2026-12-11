@@ -1,20 +1,14 @@
 # Context usage
 
-Review how much space your conversation or agent instructions need in the selected model.
+The selected model can consider only so much material at once. Check how much of that space your conversation or agent instructions use.
 
-> **In plain terms:** context is the text and other material the model can consider at once.
+- **Used** estimates how much input already occupies the model's context window. **Free space** estimates the room left for input.
+- **Reserved output** shows the space set aside for the answer. **Context window** shows the model's configured capacity.
+- The agent preview shows how much its instructions and context contribute. Expand instructions and tools for details, including skill discovery and loader tools.
+- The initial total excludes unpinned searchable tools. Full skill contents load later.
 
-- **Used** estimates input already occupying the context window.
-- **Free space** estimates room for more input.
-- **Reserved output** leaves space for the model's answer.
-- **Context window** is the configured model capacity.
-- An agent preview shows its instruction and context contributions.
-- Expand instructions and tools to inspect their contributions, including skill discovery and loader tools.
-- Unpinned searchable tools are excluded from the initial total, and full skill contents load later.
-- Configure a context-window size in Model Providers if usage is unavailable.
-
-> **Note:** These are estimates, not the provider's final token counts. Viewing them does not change the conversation.
+If usage is unavailable, set the context-window size in Model Providers. Viewing the estimates leaves the conversation unchanged. The provider determines the final token counts.
 
 ## Related
 
-- [Dashboard](dashboard.md) - return to the parent screen's help.
+- [Chat](dashboard.md)

@@ -1,4 +1,4 @@
-﻿using Oscova.Agents.Infrastructure.Tasks;
+using Oscova.Agents.Infrastructure.Tasks;
 using Oscova.Agents.Templating;
 using Oscova.Agents.Conversations;
 using System.Collections.Concurrent;
@@ -11,6 +11,7 @@ using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using Oscova.Agents.Avatar;
 using Oscova.Agents.Core;
+using Oscova.Agents.Core.AgentPlugins;
 using Oscova.Agents.Core.Avatar;
 using Oscova.Agents.Core.Speech;
 using Oscova.Agents.Definitions;
@@ -31,6 +32,7 @@ using Oscova.Agents.Infrastructure.Conversations;
 using Oscova.Agents.Infrastructure.Hooks;
 using Oscova.Agents.Infrastructure.Users;
 using Oscova.Agents.Infrastructure.Metrics;
+using Oscova.Agents.Infrastructure.Memory;
 using Oscova.Agents.Infrastructure.Toolsets;
 using Oscova.Agents.Middleware;
 using Oscova.Agents.Notifications;
@@ -47,8 +49,10 @@ namespace Oscova.Agents.Host.Server.Agents;
 internal sealed class ChatDispatchRunOptions : AgentRunOptions
 {
     public bool AllowUserQuestions { get; init; }
-    public bool ContinueSession { get; init; }
+    public ChatRunOutcome InterruptedOutcome { get; init; }
+    public bool ContinueSession => InterruptedOutcome != ChatRunOutcome.None;
     public bool SessionRewound { get; init; }
+    public ProvisionalVoiceTurn? Replaces { get; init; }
     public UserQuestionAnswer? QuestionAnswer { get; init; }
     public ChatGoal? Goal { get; init; }
     public Func<bool>? HasQueuedWork { get; init; }
@@ -95,6 +99,8 @@ public sealed class ChatDispatchAgent(
 
     public override string? Name => "default";
 
+    private const string SkillCommandStateKey = "Oscova.Chat.SkillCommand";
+
     // Session lifecycle is owned by ChatThreadAgentSessionStore, which resolves the actual
     // owning ChatClientAgent from thread.AgentId. AG-UI never invokes these on the dispatch
     // agent; they exist only because AIAgent declares them abstract.
@@ -127,18 +133,13 @@ public sealed class ChatDispatchAgent(
         AgentRunOptions? options = null,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
-        var prep = await PrepareRunAsync(messages, options, cancellationToken).ConfigureAwait(false);
         var ownerSession = session ?? throw new InvalidOperationException("The owning chat session is unavailable.");
         using var todoReader = new TodoProvider();
         var participants = ChatParticipantSessions.Load(ownerSession);
+        var prep = await PrepareRunAsync(messages, options, ownerSession, participants, cancellationToken).ConfigureAwait(false);
+        session = prep.Session;
         participants.Join(prep.OwnerDefinition.Id);
         var participant = participants.Join(prep.AgentDefinition.Id);
-        if (prep.AgentDefinition.Id != prep.OwnerDefinition.Id)
-        {
-            session = participant.Session is { } saved
-                ? await prep.InnerAgent.DeserializeSessionAsync(saved, cancellationToken: cancellationToken).ConfigureAwait(false)
-                : await prep.InnerAgent.CreateSessionAsync(cancellationToken).ConfigureAwait(false);
-        }
 
         participants.LastRecipientId = prep.AgentDefinition.Id;
         participants.Save(ownerSession);
@@ -166,6 +167,7 @@ public sealed class ChatDispatchAgent(
             "started");
 
         var regeneration = ResolveLatestRegeneration(prep, session, ((ChatDispatchRunOptions)options!).SessionRewound);
+        var voiceTurn = ((ChatDispatchRunOptions)options!).Replaces;
         var runMessageStartIndex = 0;
         var userMessage = prep.ContinueSession || prep.Goal is not null ? null : regeneration?.UserMessage ?? new ChatDisplayMessage
         {
@@ -179,6 +181,13 @@ public sealed class ChatDispatchAgent(
         };
         lock (prep.Thread.DisplayMessages)
         {
+            // Commit the combined question in the same save as the admitted user message.
+            if (voiceTurn is not null)
+            {
+                prep.Thread.DisplayMessages = prep.Thread.DisplayMessages.TakeWhile(item => item.MessageId != voiceTurn.MessageId).ToList();
+                prep.Thread.SessionElement = voiceTurn.PreviousSession;
+            }
+
             if (regeneration is { } replacement)
             {
                 while (prep.Thread.DisplayMessages.Count > replacement.DisplayStartIndex)
@@ -215,14 +224,21 @@ public sealed class ChatDispatchAgent(
         standardRunDirectories = standardRunDirectories.Concat(prep.UserScope.ProjectAccess.ResolveRunDirectories(
             prep.Thread.ProjectId, prep.ExecutionProviderId)).ToArray();
         await prep.UserScope.ChatThreadRepository.SaveThreadAsync(prep.UserScope.UserId, prep.Thread, ct: cancellationToken).ConfigureAwait(false);
-        // Regeneration replaces existing messages, so append-only recall must rebuild this conversation.
-        if (regeneration is not null)
+        // Replacing a saved turn invalidates append-only recall for this conversation.
+        if (regeneration is not null || voiceTurn is not null)
         {
             await prep.UserScope.ChatMemoryService.DeleteThreadAsync(prep.UserScope.UserId, prep.Thread.Id,
                 CancellationToken.None).ConfigureAwait(false);
         }
 
         await NotifyThreadChangedAsync(prep.UserScope.UserId).ConfigureAwait(false);
+        // Only an admitted turn replaces its skill. A steer or Retry keeps the original command.
+        if (!prep.ContinueSession)
+        {
+            if (prep.Goal is null && prep.SkillCommand is { } command) { ownerSession.StateBag.SetValue(SkillCommandStateKey, command); }
+            else { ownerSession.StateBag.TryRemoveValue(SkillCommandStateKey); }
+        }
+
         prep.Projection.Publish(
             userMessage is null ? [] : [userMessage],
             ChatRunProjectionPhase.Starting,
@@ -266,7 +282,7 @@ public sealed class ChatDispatchAgent(
                 ?? SeedContentProvider.GetInstruction(PromptFileNames.ChatContinuationPrompt);
         }
 
-        var inputMessage = new ChatMessage(ChatRole.User, inputText);
+        var inputMessage = new ChatMessage(ChatRole.User, inputText) { MessageId = userMessage?.MessageId };
         if (prep.ContinueSession || prep.Goal is not null)
         {
             // Regeneration distinguishes internal control turns from the visible user's request.
@@ -574,6 +590,13 @@ public sealed class ChatDispatchAgent(
         ChatConsultation? consultation = null;
         consultation = new ChatConsultation
         {
+            CanConsultInChat = agentId =>
+            {
+                lock (activeParticipants)
+                {
+                    return participants.Find(agentId) is not null && !activeParticipants.Contains(agentId);
+                }
+            },
             InvokeAsync = async (agent, query, includeChatHistory, invoke, ct) =>
             {
                 var guest = participants.Find(agent.Id)
@@ -657,11 +680,18 @@ public sealed class ChatDispatchAgent(
                 }
             }
         };
+        var recallTurn = userMessage is not null && prep.AgentDefinition.IsMemoryEnabled &&
+            !prep.Thread.IsIncognito && prep.Thread.ChannelId is null && participants.Participants.Count == 1
+            ? new KnowledgeRecallTurn(prep.UserScope.KnowledgeRecall, participants, userMessage.MessageId,
+                prep.UserText, runContextAccessor, () => participants.Save(ownerSession)) : null;
+
         var runContext = new RunContext
         {
             UserId = prep.UserScope.UserId,
             ExecutionKind = RunExecutionKind.WebChat,
             ExecutionId = prep.Thread.Id,
+            ProjectKnowledge = recallTurn is null ? null : recallTurn.PrepareAsync,
+            KnowledgeRead = recallTurn is null ? null : recallTurn.RecordRead,
             Elicitation = elicitationContext,
             ProjectId = prep.Thread.ProjectId,
             IsIncognito = prep.Thread.IsIncognito,
@@ -685,7 +715,8 @@ public sealed class ChatDispatchAgent(
             HistorySummarizedSignal = historySummarizedSignal,
             CurrentAgentName = prep.AgentDefinition.Name,
             CurrentAgentId = prep.AgentDefinition.Id,
-            QuestionAgentId = prep.AllowUserQuestions ? prep.AgentDefinition.Id : null
+            QuestionAgentId = prep.AllowUserQuestions ? prep.AgentDefinition.Id : null,
+            HookStatus = prep.Projection.SetHookStatus
         };
 
         async Task FinalizeTelemetryAsync()
@@ -1170,23 +1201,10 @@ public sealed class ChatDispatchAgent(
                             InterruptedHistory.Restore(session, InterruptedHistory.Build(goalLifecycle.HistoryBeforeCycle,
                                 goalLifecycle.CycleInputs, goalLifecycle.CycleUpdates));
                         }
-                        else if (runCancelled || runCt.IsCancellationRequested)
-                        {
-                            InterruptedHistory.Restore(session, InterruptedHistory.Build(
-                                historyBeforeRun,
-                                [inputMessage],
-                                interruptedUpdates));
-                        }
                         else
                         {
-                            var partialHistory = new List<ChatMessage>(historyBeforeRun);
-                            if (!prep.ContinueSession)
-                            {
-                                partialHistory.Add(new ChatMessage(ChatRole.User, prep.RuntimeUserText));
-                            }
-
-                            partialHistory.AddRange(steering.AppliedTexts.Select(text => new ChatMessage(ChatRole.User, text)));
-                            InterruptedHistory.Restore(session, partialHistory);
+                            // Retry and Resume both need completed native tool exchanges.
+                            InterruptedHistory.Restore(session, InterruptedHistory.Build(historyBeforeRun, [inputMessage], interruptedUpdates));
                         }
                     }
 
@@ -1216,6 +1234,8 @@ public sealed class ChatDispatchAgent(
     private async Task<RunPreparation> PrepareRunAsync(
         IEnumerable<ChatMessage> messages,
         AgentRunOptions? options,
+        AgentSession ownerSession,
+        ChatParticipantSessions participants,
         CancellationToken ct)
     {
         var runOptions = options as ChatDispatchRunOptions
@@ -1313,7 +1333,8 @@ public sealed class ChatDispatchAgent(
             ExecutionDevice = executionDevice,
             CurrentAgentName = agentDefinition.Name,
             CurrentAgentId = agentDefinition.Id,
-            QuestionAgentId = runOptions.AllowUserQuestions ? agentDefinition.Id : null
+            QuestionAgentId = runOptions.AllowUserQuestions ? agentDefinition.Id : null,
+            HookStatus = runOptions.Projection.SetHookStatus
         });
         userScope.AppService.SyncTools();
         var selectedProvider = userScope.AppService.ResolveChatModelProvider(agentDefinition, modelProviderId);
@@ -1344,29 +1365,27 @@ public sealed class ChatDispatchAgent(
         var observerAccessor = new AgentRunObserverAccessor();
         var toolObserverAccessor = new ToolTrackingObserverAccessor();
 
-        if (!runOptions.ContinueSession)
+        var extraProviders = new List<AIContextProvider>();
+        var command = ChatSlashCommands.LeadingCommand(userText);
+        // Retry has no new user text. Resolve the failed turn's skill against the current assignments.
+        if (runOptions.InterruptedOutcome == ChatRunOutcome.Failed && runOptions.Goal is null)
         {
-            var promptDecision = await runtimeHookService.DispatchUserPromptSubmitAsync(new PromptHookContext
-            {
-                UserId = userId,
-                AgentId = agentDefinition.Id,
-                ChatThreadId = thread.Id,
-                ExecutionKind = HookExecutionKinds.WebChat,
-                PromptText = ChatDisplayMessageFormatter.ComposeFiles(userText, workspaceFiles),
-                Attachments = MapAttachments(attachments)
-            }, ct).ConfigureAwait(false);
+            ownerSession.StateBag.TryGetValue(SkillCommandStateKey, out command);
+        }
 
-            if (!promptDecision.IsAllowed)
+        string? skillCommand = null;
+        if (command is not null)
+        {
+            var assigned = await userScope.CrewService.ResolveSkillsAsync(userId, agentDefinition, thread.ProjectId, ct).ConfigureAwait(false);
+            if (ChatSlashCommands.ForSkills(assigned).TryGetValue(command, out var skill))
             {
-                throw new HookDeniedException(
-                    HookEventKind.UserPromptSubmit,
-                    toolName: null,
-                    promptDecision.Message ?? "User prompt was denied by a hook.",
-                    promptDecision.Reason);
+                // Keep command resolution in this turn's model context. Hooks and chat history receive the literal draft.
+                skillCommand = command;
+                extraProviders.Add(new AgentPersonalContextProvider("The user invoked {{ command }}. Call load_skill with skillName {{ name }} before answering.",
+                    _ => Task.FromResult<object>(new { command, name = skill.Name })));
             }
         }
 
-        var extraProviders = new List<AIContextProvider>();
         if (runOptions.Goal is { } goal)
         {
             extraProviders.Add(new GoalContextProvider(userScope.ConversationGoals, userId, thread, goal.Id,
@@ -1388,6 +1407,57 @@ public sealed class ChatDispatchAgent(
 
         var innerAgent = await CreateObservedAgentAsync(userScope, agentDefinition, modelProviderId,
             observerAccessor, toolObserverAccessor, extraProviders, runOptions.Goal is not null).ConfigureAwait(false);
+
+        // A shared chat starts each addressed agent's own session before its first prompt.
+        var session = ownerSession;
+        if (agentDefinition.Id != ownerDefinition.Id)
+        {
+            session = participants.Find(agentDefinition.Id)?.Session is { } saved
+                ? await innerAgent.DeserializeSessionAsync(saved, cancellationToken: ct).ConfigureAwait(false)
+                : await innerAgent.CreateSessionAsync(ct).ConfigureAwait(false);
+        }
+
+        // A correction resumes the addressed participant's startup context before submitting the revised prompt.
+        if (runOptions.Replaces is not null)
+        {
+            var saved = agentDefinition.Id == ownerDefinition.Id ? thread.SessionElement :
+                ChatParticipantSessions.Read(thread.SessionElement).Find(agentDefinition.Id)?.Session;
+            PluginContextState.RestoreStartup(session, saved);
+        }
+
+        // Only resuming a stopped chat dispatches SessionStart with source "resume".
+        await PluginContextState.StartSessionAsync(runtimeHookService, new SessionHookContext
+        {
+            UserId = userId,
+            AgentId = agentDefinition.Id,
+            ChatThreadId = thread.Id,
+            ExecutionKind = HookExecutionKinds.WebChat
+        }, session, runOptions.InterruptedOutcome == ChatRunOutcome.Stopped && runOptions.Goal is null, ct).ConfigureAwait(false);
+
+        if (!runOptions.ContinueSession)
+        {
+            var promptDecision = await runtimeHookService.DispatchUserPromptSubmitAsync(new PromptHookContext
+            {
+                UserId = userId,
+                AgentId = agentDefinition.Id,
+                ChatThreadId = thread.Id,
+                ExecutionKind = HookExecutionKinds.WebChat,
+                PromptText = ChatDisplayMessageFormatter.ComposeFiles(userText, workspaceFiles),
+                RawPromptText = userText,
+                Attachments = MapAttachments(attachments)
+            }, ct).ConfigureAwait(false);
+
+            if (!promptDecision.IsAllowed)
+            {
+                throw new HookDeniedException(
+                    HookEventKind.UserPromptSubmit,
+                    toolName: null,
+                    promptDecision.Message ?? "User prompt was denied by a hook.",
+                    promptDecision.Reason);
+            }
+
+            PluginContextState.Append(session, promptDecision.Context);
+        }
 
         var resolvedChatOptions = ResolveChatOptions(selectedProvider);
         var innerRunOptions = new ChatClientAgentRunOptions
@@ -1415,7 +1485,9 @@ public sealed class ChatDispatchAgent(
             ChatModelProviderId = chatModelProviderId,
             Thread = thread,
             UserText = userText,
+            SkillCommand = skillCommand,
             RuntimeUserText = runtimeUserText,
+            Session = session,
             Attachments = attachments,
             WorkspaceFiles = workspaceFiles,
             RunOptions = innerRunOptions,
@@ -1721,6 +1793,7 @@ public sealed class ChatDispatchAgent(
 
         var userScope = prep.UserScope;
         var chatClient = prep.ChatClient;
+        var chatOptions = prep.RunOptions.ChatOptions?.Clone();
         var previousMessages = BuildTitleConversationText(prep.Thread);
 
         _ = Task.Run(async () =>
@@ -1740,6 +1813,7 @@ public sealed class ChatDispatchAgent(
                 await using var titleScope = runContextAccessor.SetContext(titleContext);
                 var title = await GenerateTitleAsync(
                     chatClient,
+                    chatOptions,
                     userId,
                     previousMessages,
                     CancellationToken.None).ConfigureAwait(false);
@@ -2031,6 +2105,7 @@ public sealed class ChatDispatchAgent(
 
     private async Task<string> GenerateTitleAsync(
         IChatClient chatClient,
+        ChatOptions? chatOptions,
         string userId,
         string previousMessages,
         CancellationToken ct)
@@ -2048,31 +2123,19 @@ public sealed class ChatDispatchAgent(
         var titleAgent = chatClient.AsBuilder().BuildAIAgent(titleAgentOptions);
         var titleSession = await titleAgent.CreateSessionAsync(ct).ConfigureAwait(false);
 
-        var titleRunOptions = new ChatClientAgentRunOptions
-        {
-            ChatOptions = new ChatOptions
-            {
-                MaxOutputTokens = 24,
-                Reasoning = new ReasoningOptions
-                {
-                    Effort = ReasoningEffort.None
-                },
-                AdditionalProperties = new AdditionalPropertiesDictionary
-                {
-                    ["think"] = false
-                }
-            }
-        };
-
+        // The title request uses the turn's saved chat options, which the selected model accepts.
         var result = await titleAgent.RunAsync(
             new ChatMessage(ChatRole.User, instructions),
             titleSession,
-            titleRunOptions,
+            new ChatClientAgentRunOptions { ChatOptions = chatOptions },
             ct).ConfigureAwait(false);
 
         // Models often wrap the title in quotes or end it like a sentence.
         var title = result.Text.Trim().TrimEnd('.').Trim('"', '\'', '“', '”').TrimEnd('.').Trim();
-        return title.Length == 0 ? "New Chat" : title;
+        var length = Math.Min(title.Length, RenameThreadRequest.MaxTitleLength);
+        if (length > 0 && char.IsHighSurrogate(title[length - 1])) { length--; }
+
+        return length == 0 ? "New Chat" : title[..length].TrimEnd();
     }
 
     /// <summary>Forwards invocation timing while stream results retain terminal status ownership.</summary>
@@ -2100,7 +2163,9 @@ public sealed class ChatDispatchAgent(
         public string? RequestedModelProviderId { get; init; }
         public string? ChatModelProviderId { get; init; }
         public required ChatThread Thread { get; init; }
+        public required AgentSession Session { get; init; }
         public required string UserText { get; init; }
+        public string? SkillCommand { get; init; }
         public required string RuntimeUserText { get; init; }
         public required IReadOnlyList<ChatAttachment> Attachments { get; init; }
         public required IReadOnlyList<WorkspaceFileReference> WorkspaceFiles { get; init; }

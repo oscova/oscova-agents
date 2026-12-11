@@ -1,7 +1,7 @@
 namespace Oscova.Agents.Core.Conversation;
 
 /// <summary>
-/// Provides the editable default prompt for the Microsoft Agent Framework skills provider.
+/// Provides the editable default prompt for the assigned skills provider.
 /// </summary>
 public static class SkillsPromptDefaults
 {

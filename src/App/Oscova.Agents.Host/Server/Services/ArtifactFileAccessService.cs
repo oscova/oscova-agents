@@ -71,13 +71,28 @@ public sealed class ArtifactFileAccessService(
             .FirstOrDefault(candidate => string.Equals(candidate.Id, artifactId, StringComparison.Ordinal));
         if (artifact is null) { return null; }
 
+        var path = artifact.CanonicalPath ?? artifact.AgentPath;
+        // Generated images belong to the thread alone, so they stay viewable without the agent, project or workspace.
+        var images = ChatGeneratedImageFiles.CreateDirectory(
+            chatAttachmentService.ResolveGeneratedImageFolderPath(userId, thread.Id, thread.IsIncognito), WorkspaceAccessMode.ReadOnly);
+        if (path.StartsWith(images.AgentPath + "/", StringComparison.Ordinal))
+        {
+            try
+            {
+                return new(artifact, new(PathHelper.ResolveAuthorizedHostPath(path, [images], WorkspacePathAccess.Read), [images]));
+            }
+            catch (Exception exception) when (exception is ArgumentException or IOException or UnauthorizedAccessException)
+            {
+                return null;
+            }
+        }
+
         var artifactAgentId = string.IsNullOrWhiteSpace(artifact.AgentId) ? thread.AgentId : artifact.AgentId;
         AgentDefinition? agent = string.IsNullOrWhiteSpace(artifactAgentId)
             ? await agentDefinitionRepository.GetMainAgentAsync(userId, cancellationToken).ConfigureAwait(false)
             : await agentDefinitionRepository.GetAgentAsync(userId, artifactAgentId, cancellationToken).ConfigureAwait(false);
         if (agent is null) { return null; }
 
-        var path = artifact.CanonicalPath ?? artifact.AgentPath;
         try
         {
             if (artifact.Environment == "project")

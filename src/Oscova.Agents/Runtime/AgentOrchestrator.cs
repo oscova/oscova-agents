@@ -222,6 +222,9 @@ public sealed class AgentOrchestrator(IAgentRunScopeFactory? runScopeFactory = n
             }
         };
         var builder = chatClient.AsBuilder()
+            // An agent with no local functions may still use its provider's configured tools.
+            // The invocation loop can clear tools on its final call, and compaction uses the raw client.
+            .ConfigureOptions(static options => options.Tools ??= [])
             .Use((innerClient, services) =>
             {
                 var loggerFactory = services.GetService(typeof(ILoggerFactory)) as ILoggerFactory;

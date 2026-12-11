@@ -74,6 +74,8 @@ public static class ApiRoutes
             public const string QueueFile = $"{Base}/queue-file";
             public const string Stop = $"{Base}/stop";
             public const string Volume = $"{Base}/volume";
+            public const string FileCount = $"{Base}/files/count";
+            public const string ClearFiles = $"{Base}/files/clear";
         }
 
         /// <summary>Provides avatar background routes.</summary>
@@ -247,6 +249,26 @@ public static class ApiRoutes
     public static class PluginSettings
     {
         public const string Configuration = "api/plugin-settings";
+
+        public static string Uninstall(string pluginId) => $"{Configuration}/{Uri.EscapeDataString(pluginId)}";
+    }
+
+    public static class AgentPlugins
+    {
+        public const string Base = "api/agent-plugins";
+        public const string Install = $"{Base}/install";
+        public const string InstallLocal = $"{Base}/install-local";
+        public const string ApproveHooks = $"{Base}/hooks/approve";
+        /// <summary>The signed-in web page where a person reviews and approves hooks.</summary>
+        public const string ReviewPage = "settings/agents-ai/plugins";
+
+        public static string Plugin(string id) => $"{Base}/{Uri.EscapeDataString(id)}";
+        public static string Update(string id, bool apply) => $"{Plugin(id)}/update?apply={apply.ToString().ToLowerInvariant()}";
+        public static string Enabled(string id, bool enabled) => $"{Plugin(id)}/enabled?enabled={enabled.ToString().ToLowerInvariant()}";
+        public static string Components(string id) => $"{Plugin(id)}/components";
+        public static string Hooks(string id) => $"{Plugin(id)}/hooks";
+        public static string PendingHooks(string agentId, string? projectId) =>
+            $"{Base}/hooks/pending?agentId={Uri.EscapeDataString(agentId)}" + (projectId is null ? "" : $"&projectId={Uri.EscapeDataString(projectId)}");
     }
 
     public static class Credentials
@@ -270,6 +292,11 @@ public static class ApiRoutes
 
         public const string Directories = $"{Base}/directories";
         public const string Documents = $"{Base}/documents";
+        public const string Rename = $"{Base}/rename";
+        public const string Copy = $"{Base}/copy";
+        public const string Move = $"{Base}/move";
+        public const string DeleteSelection = $"{Base}/delete";
+        public const string History = $"{Base}/backups";
         public const string Upload = $"{Base}/upload";
         public const string TextWrite = $"{Base}/text";
         public const string LibraryIndex = $"{Base}/library-index";
@@ -285,13 +312,16 @@ public static class ApiRoutes
         public static string Text(string path) => $"{Base}/text?path={Uri.EscapeDataString(path)}";
 
         public static string Backups(string path) =>
-            $"{Base}/backups?path={Uri.EscapeDataString(path)}";
+            $"{History}?path={Uri.EscapeDataString(path)}";
+
+        public static string HistoryDirectory(string path) => $"{History}/directory?path={Uri.EscapeDataString(path)}";
 
         public static string BackupText(string path, string backupId) =>
             $"{Base}/backups/text?path={Uri.EscapeDataString(path)}&backupId={Uri.EscapeDataString(backupId)}";
 
-        public static string RestoreBackup(string path, string backupId) =>
-            $"{Base}/backups/restore?path={Uri.EscapeDataString(path)}&backupId={Uri.EscapeDataString(backupId)}";
+        public static string RestoreBackup(string path, string backupId, string? destination, bool replace) =>
+            $"{History}/restore?path={Uri.EscapeDataString(path)}&backupId={Uri.EscapeDataString(backupId)}" +
+            (destination is null ? "" : $"&destination={Uri.EscapeDataString(destination)}") + (replace ? "&replace=true" : "");
     }
 
     public static class Prompts
@@ -558,6 +588,7 @@ public static class ApiRoutes
         public const string Threads = $"{Base}/threads";
         public const string EphemeralThreads = $"{Threads}/ephemeral";
         public const string RecentCurrentThread = $"{Threads}/recent-current";
+        public const string ArchivedThreads = $"{Base}/archived-threads";
         public const string ThreadSearch = $"{Threads}/search";
 
         /// <summary>Builds the conversation-search route for one query.</summary>

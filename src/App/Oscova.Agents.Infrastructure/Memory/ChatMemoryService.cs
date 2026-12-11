@@ -60,6 +60,9 @@ public sealed class ChatMemoryService : IChatMemoryService, IDisposable
             logger);
     }
 
+    /// <summary>Re-encrypts the index manifest written under the purpose of earlier versions.</summary>
+    internal Task MigrateManifestPurposeAsync(CancellationToken ct) => _index.MigrateManifestPurposeAsync(ct);
+
     public async Task StoreThreadAsync(string userId, string agentId, string threadId, CancellationToken ct = default)
     {
         EnsureUser(userId);

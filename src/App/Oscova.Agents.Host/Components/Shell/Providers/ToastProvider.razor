@@ -32,6 +32,12 @@
             var toastId = Guid.NewGuid();
             lock (_childrenLock)
             {
+                if (args.Key is not null)
+                {
+                    var previous = Children.FirstOrDefault(pair => pair.Value.Key == args.Key);
+                    if (previous.Value is not null) { Children.Remove(previous.Key); }
+                }
+
                 Children.Add(toastId, args);
             }
             _ = InvokeAsync(StateHasChanged);
@@ -53,13 +59,27 @@
         builder.AddContent(5, args.Message);
         builder.CloseElement();
 
-        builder.OpenElement(6, "button");
-        builder.AddAttribute(7, "type", "button");
-        builder.AddAttribute(8, "class", "btn btn-ghost btn-xs btn-circle");
-        builder.AddAttribute(9, "style", "color: inherit;");
-        builder.AddAttribute(10, "aria-label", CommonLoc.GetOrDefault(CommonTextKeys.Close, "Close"));
-        builder.AddAttribute(11, "onclick", EventCallback.Factory.Create(this, () => DismissToast(toastId)));
-        builder.AddMarkupContent(12, "<span class=\"iconify lucide--x size-4\" aria-hidden=\"true\"></span>");
+        if (args.Action is { } action)
+        {
+            builder.OpenElement(6, "button");
+            builder.AddAttribute(7, "type", "button");
+            builder.AddAttribute(8, "class", "btn btn-ghost btn-sm custom-toast-action");
+            builder.AddAttribute(9, "onclick", EventCallback.Factory.Create(this, async () =>
+            {
+                DismissToast(toastId);
+                await action();
+            }));
+            builder.AddContent(10, args.ActionLabel);
+            builder.CloseElement();
+        }
+
+        builder.OpenElement(11, "button");
+        builder.AddAttribute(12, "type", "button");
+        builder.AddAttribute(13, "class", "btn btn-ghost btn-xs btn-circle");
+        builder.AddAttribute(14, "style", "color: inherit;");
+        builder.AddAttribute(15, "aria-label", CommonLoc.GetOrDefault(CommonTextKeys.Close, "Close"));
+        builder.AddAttribute(16, "onclick", EventCallback.Factory.Create(this, () => DismissToast(toastId)));
+        builder.AddMarkupContent(17, "<span class=\"iconify lucide--x size-4\" aria-hidden=\"true\"></span>");
         builder.CloseElement();
 
         builder.CloseElement();

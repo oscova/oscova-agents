@@ -38,6 +38,10 @@
 }
 
 @media (min-width: 1024px) {
+    .chat-column ::deep .chat-resume-button {
+        display: none;
+    }
+
     .chat-dashboard-root {
         grid-template-columns: clamp(240px, var(--dashboard-thread-width, 22vw), 30%) minmax(0, 1fr);
     }

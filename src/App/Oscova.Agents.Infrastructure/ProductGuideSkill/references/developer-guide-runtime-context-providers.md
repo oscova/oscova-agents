@@ -1,8 +1,16 @@
 # Context providers
 
-A Microsoft Agent Framework `AIContextProvider` adds invocation-specific instructions, messages, or tools without changing the agent definition. Use a provider when context must be assembled at run time. Use a tool when the model should decide whether to perform an action during the conversation.
+Use a Microsoft Agent Framework `AIContextProvider` for instructions, messages, or tools that depend on the invocation. A provider assembles this context at run time without changing the agent definition. Use a tool for actions the model chooses during the conversation.
 
-Oscova's public providers include EnvironmentContextProvider, AgentPersonalContextProvider, AgentToolProvider, ToolSearchProvider, AgentAsToolProvider, VisionToolProvider, and MemoryContextProvider.
+Oscova's public providers include:
+
+- EnvironmentContextProvider
+- AgentPersonalContextProvider
+- AgentToolProvider
+- ToolSearchProvider
+- AgentAsToolProvider
+- VisionToolProvider
+- MemoryContextProvider
 
 > **Important:**
 > Provider output is trusted model input. Microsoft Agent Framework does not sanitize instructions or messages returned by a provider. Treat files, memory, search results, remote data, and tool output as untrusted data rather than instruction authority.
@@ -23,10 +31,12 @@ When a run continues an existing model response through `ChatOptions.Continuatio
 
 When `ProvideAIContextAsync` returns, the base implementation:
 
-- joins existing and new instructions with one newline.
-- appends provider messages and stamps them with the provider type as their source.
-- appends provider tools.
-- preserves the previous value when the returned property is null.
+| Returned value | How the framework merges it |
+| --- | --- |
+| Instructions | Joins existing and additional instructions with one newline. |
+| Messages | Appends messages and stamps them with the provider type as their source. |
+| Tools | Appends provider tools. |
+| Null property | Keeps the previous value. |
 
 The merge does not deduplicate tools or messages. Order providers deliberately and avoid contributing the same tool twice.
 
@@ -41,7 +51,12 @@ At the end of a successful invocation, the default `InvokedCoreAsync` filters re
 - Return empty message or tool collections only when an empty sequence is meaningful to your own code. The default merge treats them as no additions.
 - Do not return null and do not include null provider entries in an `AgentBuildRequest` provider list.
 
-A provider exception or cancellation stops the pre-run pipeline. Later providers and the model are not invoked. A post-run provider exception also propagates and prevents later post-run providers from running. Honor the supplied cancellation token in file, database, HTTP, and other asynchronous work.
+| Failure stage | What happens next |
+| --- | --- |
+| Pre-run exception or cancellation | The pipeline stops before calling later providers or the model. |
+| Post-run provider exception | The exception propagates. Later post-run providers do not run. |
+
+Honor the supplied cancellation token in file, database, HTTP, and other asynchronous work.
 
 ## Create a provider
 
@@ -68,7 +83,8 @@ public sealed class RuntimeNoteProvider(string? trustedNote) : AIContextProvider
 }
 ```
 
-Add the instance at the intended position in the ordered list returned by `AgentBuildRequest.ContextProviderFactory`. For asynchronously loaded context, await the source with `cancellationToken` and use `ConfigureAwait(false)` in library code.
+1. Add the provider at its intended position in the ordered list from `AgentBuildRequest.ContextProviderFactory`.
+2. When loading context asynchronously, await the source with `cancellationToken`. Use `ConfigureAwait(false)` in library code.
 
 Do not put raw retrieved text into `Instructions`. If untrusted data must be model-visible, bound its size, label and delimit it as data, validate its origin, and keep authorization in application or tool boundaries.
 
@@ -76,7 +92,7 @@ Do not put raw retrieved text into `Instructions`. If untrusted data must be mod
 
 One provider instance can serve many invocations and sessions. Do not store current-user, current-message, or per-session state in ordinary provider fields.
 
-Use `AgentSession.StateBag` when state must follow an agent session. Every provider has `StateKeys`. The default key is the concrete type name. Agent construction throws `InvalidOperationException` when:
+Store session state in `AgentSession.StateBag`. Each provider has `StateKeys`, which defaults to its concrete type name. Agent construction throws `InvalidOperationException` in either case:
 
 - two context providers share a state key.
 - a context provider shares a state key with the chat-history provider.
@@ -87,7 +103,7 @@ Override `StateKeys` with stable, unique values when attaching multiple instance
 
 ## Understand Oscova's default order
 
-The configured Oscova host assembles providers in this order. Conditions are evaluated separately for the requested agent and any exposed agent-tool dependency.
+Oscova evaluates each provider condition separately for the requested agent and each exposed agent-tool dependency. It adds eligible providers in this order:
 
 | Order | Context source | Contribution | Condition |
 | --- | --- | --- | --- |
@@ -130,9 +146,16 @@ The public `AgentBuildRequest.ContextProviderFactory` is more general than the c
 - `host_shell`
 - `host_path_separator`
 
-Use `EnvironmentContextProvider.FromWorkspaceResolver` when grants can change between invocations. The resolver is called once per render. With no directories, `workspace_directories` renders `- none configured` and the default host-derived `working_directory` is `not available`. Otherwise the working directory uses the preferred writable grant, falling back to the first supplied directory.
+Use `EnvironmentContextProvider.FromWorkspaceResolver` when grants can change between invocations. The provider calls the resolver once per render.
 
-The canonical `/self` grant renders through `private_directories`, separately from `workspace_directories`. The default template includes **Your Private Folder** and its ownership guidance only when `has_private_directory` is true. Both lists use canonical aliases. `shell_root_variables` pairs each named environment variable with its alias. The host exports actual native or mounted values through the execution-session environment. `ShellDirectories` restricts these variables to the executing device, so node shells receive no server-root variables.
+| Grants | Rendered values |
+| --- | --- |
+| No directories | `workspace_directories` renders `- none configured`. The default host-derived `working_directory` is `not available`. |
+| Available directories | The working directory uses the preferred writable grant, then falls back to the first supplied directory. |
+
+The canonical `/self` grant appears in `private_directories`, separately from `workspace_directories`. Both lists use canonical aliases. The default template includes **Your Private Folder** and its ownership guidance only when `has_private_directory` is true.
+
+`shell_root_variables` pairs each named environment variable with its alias. The host exports native or mounted values in the execution-session environment. `ShellDirectories` restricts variables to the executing device, so node shells receive no server-root variables.
 
 `RuntimeEnvironment` describes the normal shell target, and `HostEnvironment` describes explicit host execution. Oscova supplies Linux/container facts in Docker execution and the actual host shell facts for Host mode. The `host_*` values are for an explicitly available host command, while normal shell commands use the runtime values.
 
@@ -156,15 +179,20 @@ The agent editor intentionally does not offer `current_time`. A minute-changing 
 
 `user_context` contains file-backed personal context only for a shared agent. The instruction must reference `{{ user_context }}` for that value to appear.
 
-The `ISharedAgentPersonalContextRepository` contract keeps persistence independent from the host's root topology and authorization. `SharedAgentPersonalContextRepository` encrypts `agent_id`, `owner_user_id` frontmatter and content as `<slug>/context.md.enc` beneath the exact per-user root supplied by the host. The host supplies the content protector and maximum plaintext and stored text sizes. Access-revocation cleanup waits until the consumer unlocks, and a temporarily locked owner does not count as revoked access.
+| Shared-agent personal context | Contract |
+| --- | --- |
+| Persistence | `ISharedAgentPersonalContextRepository` keeps persistence independent of the host's root layout and authorization. |
+| Encrypted file | `SharedAgentPersonalContextRepository` encrypts `agent_id`, `owner_user_id` frontmatter and content as `<slug>/context.md.enc` beneath the exact per-user root the host supplies. |
+| Host configuration | The host supplies the content protector and maximum sizes for plaintext and stored text. |
+| Revocation | Cleanup waits until the consumer unlocks. A temporarily locked owner does not count as revoked access. |
 
 ### Tools and agent tools
 
-`AgentToolProvider` resolves the currently allowed qualified tool names on each invocation. It omits missing, denied, and disallowed egress tools, wraps approval-required tools, and can suppress tools that require an unavailable approval channel.
+`AgentToolProvider` resolves allowed qualified tool names on each invocation. It omits missing, denied, and disallowed egress tools. It wraps tools that require approval and can suppress them when no approval channel is available.
 
 `ToolSearchProvider` contributes its instructions, `search_tools`, pinned tools, tools the current thread has called, and tools that searches loaded in the current turn. Its allowed and pinned name lists are constructor snapshots. Actual tool resolution uses the current tool catalogue.
 
-`AgentAsToolProvider` snapshots successfully resolved child agents when the provider is constructed, then creates a function for each child and the current parent session. Calls resume the child's named conversation from that parent session and save it only after success. Missing IDs are skipped.
+`AgentAsToolProvider` captures resolved child agents at construction and skips missing IDs. It creates a function for each child and the current parent session. Calls resume that child's named conversation in the parent session and save it only after success.
 
 `VisionToolProvider` contributes one `analyze_image` tool and creates its `AnalyzeImageTool` wrapper for each invocation.
 
@@ -176,14 +204,16 @@ If `SystemPrompt` omits `{{ agent_memory }}`, the provider appends the generated
 
 ## Troubleshoot providers
 
-- **The agent fails during construction:** check provider list entries and duplicate `StateKeys`.
-- **The model is never called:** inspect the first provider exception or cancellation. The pre-run chain stops immediately.
-- **A later provider cannot see an earlier message:** the default input-message filter exposes only external messages to `ProvideAIContextAsync`.
-- **Instructions appear in the wrong order:** provider instructions are appended in configured list order.
-- **A tool appears twice:** the framework concatenates provider tools without deduplication.
-- **A changed child agent is still callable:** rebuild the parent because `AgentAsToolProvider` snapshots child agents at construction.
-- **A changed workspace is missing:** use the environment provider's run-time resolver and rebuild any provider whose constructor captured old grants.
-- **Post-run storage does not run after an error:** the default `InvokedCoreAsync` skips `StoreAIContextAsync` on failure.
+| Symptom | What to check |
+| --- | --- |
+| Agent construction fails | Look for invalid provider list entries and duplicate `StateKeys`. |
+| The model never runs | Inspect the first provider exception or cancellation. The pre-run chain stops immediately. |
+| A later provider cannot see an earlier message | The default input-message filter exposes only external messages to `ProvideAIContextAsync`. |
+| Instructions appear out of order | The framework appends instructions in configured provider order. |
+| A tool appears twice | The framework concatenates provider tools without deduplication. |
+| A changed child agent is still callable | Rebuild the parent. `AgentAsToolProvider` captures child agents at construction. |
+| A changed workspace is missing | Use the environment provider's runtime resolver. Rebuild any provider whose constructor captured old grants. |
+| Post-run storage after an error | The default `InvokedCoreAsync` skips `StoreAIContextAsync` after failure. |
 
 ## Related articles
 

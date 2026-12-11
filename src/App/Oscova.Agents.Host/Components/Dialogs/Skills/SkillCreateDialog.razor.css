@@ -1,0 +1,16 @@
+/* Keep a short summary compact while the Markdown editor grows with the draft. */
+textarea {
+    field-sizing: content;
+    resize: none;
+    max-height: 8rem;
+}
+
+#skill-description {
+    min-height: 2.5rem;
+    max-height: 5rem;
+}
+
+#skill-instructions {
+    min-height: 12rem;
+    max-height: min(32rem, 55vh);
+}

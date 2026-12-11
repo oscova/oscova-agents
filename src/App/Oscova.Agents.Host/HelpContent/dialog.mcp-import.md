@@ -1,15 +1,12 @@
 # Import MCP configuration
 
-Paste a server configuration instead of entering each connection by hand.
+Paste a JSON server configuration in VS Code, Cursor or Claude Desktop format to import its connections.
 
-- Paste JSON in VS Code, Cursor, or Claude Desktop format.
-- Click **Import** to read the servers.
-- Regular users choose an enrolled **Device** in the editor for each imported STDIO server before saving.
-- Correct invalid JSON or an empty server list before retrying.
-- **Cancel** discards the pasted configuration.
+1. Select **Import** to read the servers. Correct invalid JSON or an empty server list before trying again.
+2. Regular users must select an enrolled **Device** in the editor for each imported STDIO server before saving.
 
-> **Note:** Imported configurations still need valid endpoints or commands and a successful connection before their tools are usable.
+Usable tools require a valid endpoint or command and a successful connection. **Cancel** discards the pasted configuration.
 
 ## Related
 
-- [MCP Servers](settings.mcp.md) - return to the parent screen's help.
+- [MCP Servers](settings.mcp.md)

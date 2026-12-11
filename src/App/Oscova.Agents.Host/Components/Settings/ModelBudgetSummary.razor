@@ -24,7 +24,7 @@
         }
         @if (!Status.AccountingAvailable || Status.HasUnpricedUsage)
         {
-            <span>@Loc.GetOrDefault(CommonTextKeys.ModelBudgetIncomplete, "Estimate incomplete. Some usage could not be priced or read.")</span>
+            <span class="block">@Loc.GetOrDefault(CommonTextKeys.ModelBudgetIncomplete, "Estimate incomplete. Some usage could not be priced or read.")</span>
         }
     }
 </div>

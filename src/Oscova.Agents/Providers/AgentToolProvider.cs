@@ -29,6 +29,9 @@ public class AgentToolProvider(
         airGapped,
         suppressApprovalRequiredTools);
 
+    /// <summary>Returns no state keys because tool resolution is stateless, so one run can hold several tool providers.</summary>
+    public override IReadOnlyList<string> StateKeys => [];
+
     /// <inheritdoc />
     protected override ValueTask<AIContext> ProvideAIContextAsync(
         InvokingContext context,

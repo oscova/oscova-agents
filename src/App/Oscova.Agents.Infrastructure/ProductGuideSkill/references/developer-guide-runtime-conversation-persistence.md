@@ -1,12 +1,12 @@
 # Conversation persistence
 
-Use IChatThreadRepository as the conversation persistence boundary. Its file-backed ChatThreadRepository implementation stores thread summaries, display transcripts, and serialized framework session state beneath a users root selected by your host.
+Use IChatThreadRepository to persist conversations. Its file-backed implementation, ChatThreadRepository, stores thread summaries, display transcripts, and serialized framework sessions under the users root your host selects.
 
 The repository belongs to the reusable `Oscova.Agents` package. Your host remains responsible for user identity, authorization, path policy, dependency lifetimes, and choosing the users root.
 
 ## Construct the repository
 
-Supply a root resolver, one shared FileSessionIndexCoordinator, an IRedactionService, an IContentProtector, and a logger. The resolver is evaluated when an operation derives a path, so a host can change its active root without rebuilding the repository.
+Supply a root resolver, one shared FileSessionIndexCoordinator, an IRedactionService, an IContentProtector, and a logger. The repository calls the resolver when it derives a path. Your host can change the active root without rebuilding the repository.
 
 ```csharp
 using Microsoft.Extensions.Logging;
@@ -36,7 +36,16 @@ Use one coordinator for repositories that can update the same users root. The re
 - update indexing, summary, and reflection watermarks.
 - delete all threads for a user or agent.
 
-`GetThreadAsync` returns complete display history by default. Supply a positive `messageLimit` for a display page, optionally with `beforeMessageId` to read an older page or `firstMessageId` to refresh an existing window. The cursors require a limit and cannot be combined. Pages preserve complete exchanges, so their message count can exceed the target. Display paging does not trim the serialized model session. `HasOlderDisplayMessages` reports whether earlier display history remains. A missing cursor is an error requiring the caller to reopen the conversation.
+`GetThreadAsync` returns complete display history by default. For paging, use these options:
+
+| Input or result | Behavior |
+| --- | --- |
+| `messageLimit` | A positive value requests a display page. Pages keep complete exchanges, so the message count can exceed the target. |
+| `beforeMessageId` | Requests an older page. |
+| `firstMessageId` | Refreshes an existing window. |
+| `HasOlderDisplayMessages` | Reports whether earlier display history remains. |
+
+Either cursor requires a limit. Supply only one cursor per call. A cursor message that no longer exists is an error, and the caller must reopen the conversation. Display paging leaves the serialized model session intact.
 
 Pass the caller's cancellation token to repository methods. Asynchronous mutations pass it through index coordination, redaction, and file writes. Local file reads are synchronous, so the token does not interrupt every individual read.
 
@@ -44,15 +53,30 @@ Pass the caller's cancellation token to repository methods. Asynchronous mutatio
 
 ## Keep incognito state in memory
 
-Creating a `ChatThread` with `IsIncognito = true` retains it in this repository instance and never writes its transcript, index row, or session sidecar. It is never marked current. While the vault is unlocked, `GetThreadAsync` checks this in-memory state first. A complete read returns the retained instance, while a paged read returns a display-window copy. `GetThreadsAsync` lists persisted threads only. Use `GetIncognitoThreadsAsync` for the separate incognito list.
+Create a `ChatThread` with `IsIncognito = true` to keep it in the repository instance. The repository never writes its transcript, index row, or session sidecar, or marks it current.
+
+| Read operation | Incognito behavior |
+| --- | --- |
+| `GetThreadAsync` | While the vault is unlocked, checks in-memory state first. A complete read returns the retained instance. A paged read returns a display-window copy. |
+| `GetThreadsAsync` | Lists persisted threads only. |
+| `GetIncognitoThreadsAsync` | Lists incognito threads separately. |
 
 Thread deletion and user- or agent-wide deletion remove matching incognito state too. Keep the repository alive for the intended session lifetime. A restart or a new repository instance loses its in-memory incognito threads.
 
 ## Coordinate conversation runs
 
-Use ThreadRunGuard when every transport must share one active run for an exact user and case-insensitive thread identity. `Acquire` admits immediately or returns `null`, while `AcquireAsync` waits until the current run or user-wide block releases. Dispose the returned run lease to release the slot.
+Use ThreadRunGuard to share one active run across transports for an exact user and case-insensitive thread identity.
 
-`Cancel` stops the current run, `CancelExact` stops only the matching run, and `CancelOrDefer` preserves an exact cancellation that arrives before admission. `CancelAndAcquireUserAsync` cancels and drains all active runs for one user, then blocks new admissions until its user lease is disposed.
+- `Acquire` admits immediately or returns `null`.
+- `AcquireAsync` waits for the current run or user-wide block to release.
+- Dispose the returned run lease to free the slot.
+
+| Cancellation method | Effect |
+| --- | --- |
+| `Cancel` | Stops the current run. |
+| `CancelExact` | Stops only the matching run. |
+| `CancelOrDefer` | Preserves an exact cancellation that arrives before admission. |
+| `CancelAndAcquireUserAsync` | Cancels and drains all active runs for one user, then blocks admissions until disposal of the user lease. |
 
 ```csharp
 using Oscova.Agents.Conversations;
@@ -82,9 +106,25 @@ For a users root such as `/app/users`, the repository uses this stable layout:
       <thread id>.session.json.enc
 ```
 
-`index.jsonl` contains thread summaries. Each `<thread id>.jsonl` file contains the display transcript, while the optional `.session.json.enc` sidecar contains serialized framework session state.
+| File | Contents |
+| --- | --- |
+| `index.jsonl` | Thread summaries |
+| `<thread id>.jsonl` | Display transcript |
+| `.session.json.enc` (optional sidecar) | Serialized framework session state |
 
-Every persisted conversation uses encrypted index rows, transcript records and sessions. Complete records are protected under the owner and storage purpose. GetThreadsAsync(userId, ct) returns no persisted summaries while locked. CreateThreadAsync creates a new thread. SaveThreadAsync updates an existing thread without recreating deleted state. Hosts keep a draft unpersisted until its project and incognito state are selected.
+`ArchivedAt` is the nullable UTC time a chat entered the archive. `AutoArchived` identifies automatic archiving. `LastRestoredAt` starts a new inactivity interval without changing history order.
+
+The host checks the account's policy after vault preparation and then daily. It commits eligible chats in one encrypted index update. `TrySetArchivedAsync` sets or clears archive membership and preserves the activity date, transcript, and model session. Archiving clears the current selection. History enumeration includes archived conversations for discovery and deletion.
+
+Oscova encrypts index rows, transcript records, and sessions for every persisted conversation. Index rows and transcript records use the owner's identity and their storage purpose. Session files use the standard encrypted-file purpose, so the owner can open them in **Files**.
+
+| Operation | Persistence behavior |
+| --- | --- |
+| GetThreadsAsync(userId, ct) | Returns no persisted summaries while locked. |
+| CreateThreadAsync | Creates a thread. |
+| SaveThreadAsync | Updates an existing thread without recreating deleted state. |
+
+Keep a host draft unpersisted until you select its project and incognito state.
 
 Persist channel values with ChatChannels: `web_chat` for the built-in web surface and `channel` for plugin channels. The plugin channel ID is recorded separately as `channel_id` in channel hook payloads. These values are stable runtime identifiers rather than product UI labels.
 
@@ -94,7 +134,14 @@ The repository requires user and thread IDs to be single nonempty path segments.
 
 These checks do not authenticate callers. Authorize each operation and apply your product's identity and root-selection policy before calling the repository. User identity is exact, while thread lookup uses case-insensitive identity and retains the stored spelling for its sidecars.
 
-A null root resolver fails at construction. Invalid thread paths, file-system failures, redaction failures, protection failures, and cancellation propagate to the caller. Malformed decrypted index and transcript records are logged and skipped. Unreadable encrypted envelopes and corrupt session payloads fail the read. Use the supplied logger to diagnose those records.
+| Failure | Repository behavior |
+| --- | --- |
+| Null root resolver | Construction fails. |
+| Invalid thread path, file-system, redaction or protection failure, or cancellation | Propagates to the caller. |
+| Malformed decrypted index or transcript record | Logs and skips the record. |
+| Unreadable encrypted envelope or corrupt session payload | The read fails. |
+
+Use the supplied logger to diagnose these records.
 
 ## Related API
 

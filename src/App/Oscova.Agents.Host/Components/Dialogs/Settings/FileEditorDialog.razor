@@ -173,17 +173,11 @@
             return;
         }
 
-        if (_editor is not null)
-        {
-            _content = await _editor.GetValueAsync();
-        }
-
         var result = await DialogService.ShowAsync<FileBackupHistoryDialog>(
             new Dictionary<string, object?>
             {
                 ["RelativePath"] = _relativePath,
-                ["FileName"] = _fileName,
-                ["CurrentContent"] = _content
+                ["FileName"] = _fileName
             });
 
         if (result == DialogResult.Ok)

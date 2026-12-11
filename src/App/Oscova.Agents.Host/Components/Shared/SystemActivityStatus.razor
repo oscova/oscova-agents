@@ -1,0 +1,119 @@
+@using Oscova.Agents.Host.Server.Services
+@implements IDisposable
+@inject SystemActivityService Activity
+@inject IDialogService DialogService
+@inject UserServiceScope UserScope
+@inject IStringLocalizer<CommonText> Loc
+@inject IStringLocalizer<NavigationText> NavigationLoc
+@inject ILogger<SystemActivityStatus> Logger
+
+@if (!DetailsOnly)
+{
+    <button type="button" class="btn btn-sm btn-soft @StatusColor whitespace-nowrap" aria-live="polite"
+            aria-expanded="@(Inline ? _expanded.ToString().ToLowerInvariant() : null)" @onclick="OpenAsync">
+        <iconify-icon icon="@StatusIcon" aria-hidden="true"></iconify-icon>
+        @Loc[StatusKey]
+    </button>
+}
+
+@if (DetailsOnly || _expanded)
+{
+    <div class="w-full min-w-0 space-y-3 text-start text-sm text-base-content">
+        @if (Inline)
+        {
+            <div class="font-semibold">@Loc[CommonTextKeys.SystemActivityTitle]</div>
+            <p class="text-xs text-base-content/70">@Loc[CommonTextKeys.SystemActivityScope]</p>
+        }
+        <div aria-live="polite">
+            @if (_snapshot is null || !_snapshot.IsBusy)
+            {
+                <p>@Loc[_snapshot is null ? StatusKey : CommonTextKeys.SystemActivityEmpty]</p>
+            }
+            else
+            {
+                <dl class="divide-y divide-base-200">
+                    @Row(Loc[CommonTextKeys.SystemActivityWebChats], _snapshot.WebChats)
+                    @Row(Loc[CommonTextKeys.SystemActivityQueuedChatMessages], _snapshot.QueuedChatMessages)
+                    @Row(Loc[CommonTextKeys.SystemActivityChannelMessages], _snapshot.ChannelMessages)
+                    @Row(NavigationLoc[NavigationTextKeys.Tasks], _snapshot.Tasks)
+                    @Row(Loc[CommonTextKeys.SystemActivityLibrariesIndexing], _snapshot.LibrariesIndexing)
+                    @Row(Loc[CommonTextKeys.SystemActivityManagedDownloads], _snapshot.ManagedDownloads)
+                    @Row(Loc[CommonTextKeys.SystemActivityBackgroundCommands], _snapshot.BackgroundCommands)
+                </dl>
+            }
+        </div>
+        @if (_snapshot is not null)
+        {
+            <p class="text-xs text-base-content/70">@Loc[CommonTextKeys.SystemActivityCheckedAt, TimeZoneInfo.ConvertTime(_snapshot.CheckedAt, UserScope.UiSettings.GetTimeZone()).ToString("T", CultureInfo.CurrentCulture)]</p>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public bool Inline { get; set; }
+    [Parameter] public bool DetailsOnly { get; set; }
+
+    private readonly PeriodicTimer _timer = new(TimeSpan.FromSeconds(5));
+    private SystemActivitySnapshot? _snapshot;
+    private bool _failed;
+    private bool _expanded;
+
+    private string StatusKey => _snapshot is null
+        ? _failed ? CommonTextKeys.SystemActivityUnavailable : CommonTextKeys.SystemActivityChecking
+        : _snapshot.IsBusy ? CommonTextKeys.SystemActivityBusy : CommonTextKeys.SystemActivityIdle;
+    private string StatusIcon => _snapshot is null ? "lucide:circle-help" : _snapshot.IsBusy ? "lucide:activity" : "lucide:circle-check";
+    private string StatusColor => _snapshot is null ? "btn-ghost" : _snapshot.IsBusy ? "btn-warning" : "btn-success";
+
+    private static RenderFragment Row(string label, int count) => @<text>
+        @if (count > 0)
+        {
+            <div class="flex items-center justify-between gap-3 py-2">
+                <dt>@label</dt>
+                <dd class="badge badge-soft tabular-nums">@count.ToString("N0", CultureInfo.CurrentCulture)</dd>
+            </div>
+        }
+    </text>;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await ReadAsync();
+        _ = PollAsync();
+    }
+
+    private async Task OpenAsync()
+    {
+        if (!Inline)
+        {
+            await DialogService.ShowAsync<SystemActivityDialog>();
+            return;
+        }
+
+        _expanded = !_expanded;
+        if (_expanded) { await ReadAsync(); }
+    }
+
+    private async Task ReadAsync()
+    {
+        try
+        {
+            _snapshot = await Activity.ReadAsync();
+            _failed = false;
+        }
+        catch (Exception ex)
+        {
+            _snapshot = null;
+            _failed = true;
+            Logger.LogWarning(ex, "Could not read system activity.");
+        }
+    }
+
+    private async Task PollAsync()
+    {
+        while (await _timer.WaitForNextTickAsync())
+        {
+            await InvokeAsync(async () => { await ReadAsync(); StateHasChanged(); });
+        }
+    }
+
+    public void Dispose() => _timer.Dispose();
+}

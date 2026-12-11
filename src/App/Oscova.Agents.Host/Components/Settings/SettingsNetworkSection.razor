@@ -118,6 +118,9 @@ else
             <div class="alert alert-warning">
                 <iconify-icon icon="lucide:triangle-alert"></iconify-icon>
                 <span>@Loc.GetOrDefault(SettingsTextKeys.NetworkRestartRequiredAlert, "Restart Oscova for network access and port changes to take effect.")</span>
+                <button type="button" class="link justify-self-start text-start" @onclick="() => DialogService.ShowAsync<SystemActivityDialog>()">
+                    @CommonLoc[CommonTextKeys.SystemActivityView]
+                </button>
             </div>
         }
 

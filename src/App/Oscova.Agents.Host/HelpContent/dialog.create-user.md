@@ -1,15 +1,13 @@
 # Create user
 
-Create a regular account and set its initial sign-in password.
+Set up a regular account with an initial Account Password. The user creates their own Vault Password at first sign-in.
 
-- Enter **Full name**, **Username**, and **Email**.
-- Full name cannot be empty. Usernames use lowercase and need at least 3 characters.
-- Enter **Password** with at least 6 characters and a matching **Confirm password**.
-- Click **Create user** and correct any reported account validation error.
-- **Cancel** returns without creating the account.
+1. Fill in **Full name**, **Username** and **Email**. A full name is required. Usernames must use lowercase and have at least 3 characters.
+2. Enter at least 6 characters for **Password** and repeat them in **Confirm password**.
+3. Select **Create user** and correct any account validation error it reports.
 
-> **Note:** This sets the Account Password. The user creates their own Vault Password at first sign-in.
+Select **Cancel** to leave without creating the account.
 
 ## Related
 
-- [Administration](admin.md) - return to the parent screen's help.
+- [Administration](admin.md)

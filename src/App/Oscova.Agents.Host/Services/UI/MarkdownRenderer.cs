@@ -1,4 +1,6 @@
+using System.Xml.Linq;
 using Markdig;
+using Markdig.Extensions.Mathematics;
 using Markdig.Extensions.Tables;
 using Markdig.Renderers;
 using Markdig.Renderers.Html;
@@ -7,6 +9,7 @@ using Markdig.Syntax.Inlines;
 using Oscova.Agents.Conversations;
 using Oscova.Agents.Host.Artifacts;
 using Oscova.Agents.Host.Constants;
+using SharpEquations;
 
 namespace Oscova.Agents.Host.Services.UI;
 
@@ -19,7 +22,7 @@ public static class MarkdownRenderer
 
     // Chat replies keep single line breaks so poems, addresses and short lists render as written.
     private static readonly MarkdownPipeline ChatPipeline =
-        ApplyBaseline(new MarkdownPipelineBuilder()).UseSoftlineBreakAsHardlineBreak().Build();
+        ApplyBaseline(new MarkdownPipelineBuilder()).UseSoftlineBreakAsHardlineBreak().UseMathematics().Build();
 
     // Applies the shared baseline: raw HTML disabled, unsafe link schemes stripped,
     // external links forced to open in a new tab. Callers that need extra link
@@ -43,11 +46,18 @@ public static class MarkdownRenderer
         string.IsNullOrEmpty(markdown) ? string.Empty : Markdown.ToHtml(markdown, pipeline ?? Pipeline);
 
     /// <summary>Renders file Markdown without automatically fetching images from another origin.</summary>
-    internal static string ToFilePreviewHtml(string markdown, Uri pageUri)
+    internal static string ToFilePreviewHtml(string markdown, Uri pageUri, Func<string, string?>? fileImageUrl = null)
     {
         var document = Markdown.Parse(markdown, Pipeline);
         foreach (var image in document.Descendants<LinkInline>().Where(link => link.IsImage))
         {
+            // Image paths are relative to the Markdown file, not the page, so the file's owner maps them to its file route.
+            if (fileImageUrl?.Invoke(image.Url ?? string.Empty) is { } fileUrl)
+            {
+                image.Url = fileUrl;
+                continue;
+            }
+
             if (Uri.TryCreate(pageUri, image.Url ?? string.Empty, out var target) && target.Scheme == pageUri.Scheme &&
                 string.Equals(target.Authority, pageUri.Authority, StringComparison.OrdinalIgnoreCase)) { continue; }
 
@@ -60,7 +70,7 @@ public static class MarkdownRenderer
 
     /// <summary>Routes assistant file links and images through the owning chat's authorized file endpoints.</summary>
     public static string ToChatHtml(string markdown, ChatThread? thread, string? agentId,
-        IReadOnlyList<ThreadArtifact> artifacts, bool isRunActive, int? tableIndex = null)
+        IReadOnlyList<ThreadArtifact> artifacts, bool isRunActive, int? tableIndex = null, bool inlineBlockControls = false)
     {
         var document = Markdown.Parse(markdown, ChatPipeline);
         foreach (var link in document.Descendants<LinkInline>().ToArray())
@@ -75,36 +85,107 @@ public static class MarkdownRenderer
             }
 
             var downloadUrl = "/" + ApiRoutes.Chat.ArtifactDownload(thread.Id, artifact.Id);
+            var anchor = link;
             if (link.IsImage)
             {
                 // Completion changes the URL after the server saves a newly streamed file reference.
                 link.Url = "/" + ApiRoutes.Chat.ArtifactContent(thread.Id, artifact.Id) + "?streaming=" + isRunActive;
                 link.GetAttributes().AddPropertyIfNotExist("loading", "lazy");
                 if (link.Parent is LinkInline) { continue; }
-                // A native anchor keeps image previews keyboard-accessible and modified clicks usable.
-                var previewLink = new LinkInline(downloadUrl, string.Empty);
-                previewLink.GetAttributes().AddPropertyIfNotExist("data-chat-artifact", artifact.Id);
-                link.ReplaceBy(previewLink, false);
-                previewLink.AppendChild(link);
+
+                anchor = new LinkInline(downloadUrl, string.Empty);
+                link.ReplaceBy(anchor, false);
+                anchor.AppendChild(link);
+            }
+
+            anchor.Url = downloadUrl;
+            if (!thread.ArchivedAt.HasValue)
+            {
+                anchor.GetAttributes().AddPropertyIfNotExist("data-chat-artifact", artifact.Id);
+            }
+            else if (artifact.PreviewKind == ArtifactPreviewKind.DownloadOnly)
+            {
+                anchor.GetAttributes().AddPropertyIfNotExist("download", artifact.FileName);
             }
             else
             {
-                link.Url = downloadUrl;
-                link.GetAttributes().AddPropertyIfNotExist("data-chat-artifact", artifact.Id);
+                anchor.Url = "/" + ApiRoutes.Chat.ArtifactContent(thread.Id, artifact.Id);
+                anchor.GetAttributes().AddPropertyIfNotExist("target", "_blank");
+                anchor.GetAttributes().AddPropertyIfNotExist("rel", "noopener");
             }
         }
 
-        if (tableIndex is null) { return Markdown.ToHtml(document, ChatPipeline); }
-
         // Expanded tables use the same sanitized tree and authorized links as the reply.
-        var table = document.Descendants<Table>().ElementAtOrDefault(tableIndex.Value);
-        if (table is null) { return string.Empty; }
+        MarkdownObject content = document;
+        if (tableIndex is { } index)
+        {
+            var table = document.Descendants<Table>().ElementAtOrDefault(index);
+            if (table is null) { return string.Empty; }
+
+            content = table;
+        }
 
         using var writer = new StringWriter();
         var renderer = new HtmlRenderer(writer);
         ChatPipeline.Setup(renderer);
-        renderer.Render(table);
+        renderer.ObjectRenderers.FindExact<HtmlMathInlineRenderer>()!.TryWriters.Add(
+            (output, math) => output.EnableHtmlForInline && WriteMath(output, math.Content.ToString(),
+                new string(math.Delimiter, math.DelimiterCount)));
+        renderer.ObjectRenderers.FindExact<HtmlMathBlockRenderer>()!.TryWriters.Add(
+            (output, math) => math.ClosingFencedCharCount > 0 && WriteMath(output, math.Lines.ToString()));
+
+        if (tableIndex is null && inlineBlockControls)
+        {
+            // Reserve the controls and scroll region in the same render as the block.
+            renderer.ObjectWriteBefore += (_, block) =>
+            {
+                if (block is Table or (CodeBlock and not MathBlock))
+                {
+                    // An appended chunk keeps the opening source position of an existing block.
+                    var kind = block is Table ? "table" : "code";
+                    renderer.Write(FormattableString.Invariant($"<div class=\"custom-chat-block\" data-chat-block=\"{kind}-{block.Span.Start}\"><div class=\"custom-chat-block-toolbar\"></div><div class=\"custom-chat-block-scroll\">"));
+                }
+            };
+            renderer.ObjectWriteAfter += (_, block) =>
+            {
+                if (block is Table or (CodeBlock and not MathBlock)) { renderer.Write("</div></div>"); }
+            };
+        }
+
+        renderer.Render(content);
         return writer.ToString();
+    }
+
+    private static bool WriteMath(HtmlRenderer renderer, string latex, string? inlineDelimiter = null)
+    {
+        var options = new EquationOptions { Display = inlineDelimiter is null, Strict = true };
+        var inlineSource = inlineDelimiter is null ? null : inlineDelimiter + latex + inlineDelimiter;
+        if (!Equation.TryParse(latex, EquationFormat.LaTeX, options, out var equation))
+        {
+            if (inlineSource is null) { return false; }
+
+            renderer.WriteEscape(inlineSource);
+            return true;
+        }
+
+        // Keep equation layout while leaving links and styling under the chat renderer's control.
+        var math = equation.ToMathML();
+        math.DescendantsAndSelf().Attributes().Where(attribute => attribute.Name.LocalName is "href" or "style" or "src").Remove();
+
+        if (inlineSource is not null)
+        {
+            // Table copy uses the source so fractions and exponents survive as plain text.
+            math.SetAttributeValue("data-tex", inlineSource);
+        }
+        else
+        {
+            renderer.Write("<div class=\"custom-chat-block-scroll\">");
+        }
+
+        renderer.Write(math.ToString(SaveOptions.DisableFormatting));
+        if (inlineDelimiter is null) { renderer.WriteLine("</div>"); }
+
+        return true;
     }
 
     // A browser image fetch bypasses the Egress Audit, which records only server calls,

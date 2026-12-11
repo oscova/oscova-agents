@@ -71,7 +71,7 @@ public sealed class ToolApprovalRouter(
         }
 
         cancellationToken.ThrowIfCancellationRequested();
-        if (webToolApprovalService.TryAutoApprove(request, metadata.ChatThread, metadata.OnStateChanged, context.RunMode) is { } automatic)
+        if (webToolApprovalService.TryAutoApprove(request, metadata.ChatThread, metadata.OnStateChanged, context.RunMode, context.RecordsAutomaticApprovals) is { } automatic)
         {
             return automatic;
         }

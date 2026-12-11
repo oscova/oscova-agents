@@ -1,5 +1,4 @@
 using Oscova.Agents.Infrastructure.Avatar;
-using ModelContextProtocol.Protocol;
 using Microsoft.Extensions.Logging;
 using Oscova.Agents.Avatar;
 using Oscova.Agents.Avatar.Contracts;
@@ -8,9 +7,9 @@ using Oscova.Agents.Core.Interfaces;
 using Oscova.Agents.Core.Conversation;
 using Oscova.Agents.Core.Settings;
 using Oscova.Agents.Harness;
+using Oscova.Agents.Policies;
 using System.ComponentModel;
 using System.Text.Json;
-using static ModelContextProtocol.Protocol.ElicitRequestParams;
 
 namespace Oscova.Agents.Infrastructure.Toolsets;
 
@@ -20,7 +19,6 @@ namespace Oscova.Agents.Infrastructure.Toolsets;
 public class AvatarToolset : IAgentToolset
 {
     private readonly IAvatarBridgeService _avatarBridgeService;
-    private readonly IElicitationRouter _elicitationRouter;
     private readonly RunContextAccessor _runContextAccessor;
     private readonly IAvatarRuntimeSettingsService _avatarRuntimeSettingsService;
     private readonly AvatarSpeechService _avatarSpeech;
@@ -29,7 +27,6 @@ public class AvatarToolset : IAgentToolset
 
     public AvatarToolset(
         IAvatarBridgeService avatarBridgeService,
-        IElicitationRouter elicitationRouter,
         RunContextAccessor runContextAccessor,
         IAvatarRuntimeSettingsService avatarRuntimeSettingsService,
         AvatarSpeechService avatarSpeech,
@@ -37,7 +34,6 @@ public class AvatarToolset : IAgentToolset
         IUserPermissionService permissions)
     {
         _avatarBridgeService = avatarBridgeService;
-        _elicitationRouter = elicitationRouter;
         _runContextAccessor = runContextAccessor;
         _avatarRuntimeSettingsService = avatarRuntimeSettingsService;
         _avatarSpeech = avatarSpeech;
@@ -461,6 +457,7 @@ public class AvatarToolset : IAgentToolset
     [DisplayName("shutdown")]
     [AgentTool]
     [Description("Shuts down the avatar engine.\nRequires an authenticated operator run.")]
+    [ToolPolicy(ApprovalMode = ToolApprovalMode.RequireApproval)]
     public async Task<string> ShutdownAsync(
         [Description("Force immediate shutdown without cleanup")] bool forceShutdown = false,
         CancellationToken token = default)
@@ -468,61 +465,13 @@ public class AvatarToolset : IAgentToolset
         await RequireOperatorAsync().ConfigureAwait(false);
         try
         {
-            var context = _runContextAccessor.Current?.Elicitation;
-            if (context is null)
+            var target = _avatarBridgeService.ConnectedBaseUrl;
+            if (string.IsNullOrWhiteSpace(target))
             {
-                throw new ToolFailureException("Avatar shutdown requires an active user context.");
+                throw new ToolFailureException("No Avatar Engine is connected.", "Connect to the Avatar Engine first.");
             }
 
-            // Ask the user if they want to shutdown the avatar engine
-            var confirmedTarget = _avatarBridgeService.ConnectedBaseUrl;
-            var shutdownSchema = new RequestSchema
-            {
-                Properties =
-                {
-                    ["Answer"] = new BooleanSchema()
-                }
-            };
-
-            var shutdownResponse = await _elicitationRouter.RouteElicitationAsync(
-                new ElicitRequestParams
-                {
-                    Message = "Please confirm you want to shutdown the avatar engine.",
-                    RequestedSchema = shutdownSchema,
-                },
-                context,
-                token).ConfigureAwait(false);
-
-            // Check if user wants to shutdown
-            if (shutdownResponse.Action != "accept")
-            {
-                return "Operation cancelled: User did not confirm avatar engine shutdown.";
-            }
-
-            // Safely read the "Answer" value from the response content
-            if (shutdownResponse.Content is null ||
-                !shutdownResponse.Content.TryGetValue("Answer", out var answerElement))
-            {
-                throw new ToolFailureException("The avatar shutdown confirmation response was invalid.");
-            }
-
-            if (answerElement.ValueKind == JsonValueKind.False)
-            {
-                return "Operation declined: User chose not to shutdown the avatar engine.";
-            }
-
-            if (answerElement.ValueKind != JsonValueKind.True)
-            {
-                throw new ToolFailureException("The avatar shutdown confirmation response was invalid.");
-            }
-
-            // Approval belongs to the connection shown before elicitation.
-            if (string.IsNullOrWhiteSpace(confirmedTarget) || !string.Equals(confirmedTarget, _avatarBridgeService.ConnectedBaseUrl, StringComparison.OrdinalIgnoreCase))
-            {
-                throw new ToolFailureException("The connected Avatar Engine changed. Confirm shutdown for the current Engine.");
-            }
-
-            var result = await _avatarBridgeService.ShutdownAsync(confirmedTarget, forceShutdown, token).ConfigureAwait(false);
+            var result = await _avatarBridgeService.ShutdownAsync(target, forceShutdown, token).ConfigureAwait(false);
 
             if (!result.Success)
             {

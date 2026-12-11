@@ -15,6 +15,7 @@ using Oscova.Agents.Infrastructure.Auth;
 using Oscova.Agents.Infrastructure.Users;
 using Oscova.Agents.Tasks;
 using Oscova.Agents.Host.Server.Nodes;
+using Oscova.Agents.Host.Server.Services;
 
 namespace Oscova.Agents.Host.Server.Controllers;
 
@@ -39,6 +40,7 @@ public sealed class ProfileController(
     IUserDirectoryService userDirectoryService,
     NodePluginDeploymentService nodePlugins,
     RecordFormatMigration recordFormatMigration,
+    ChatMaintenanceService maintenance,
     ILogger<ProfileController> logger) : ControllerBase
 {
 #if DEBUG
@@ -193,8 +195,11 @@ public sealed class ProfileController(
 
         await vaultDataProtector.SetPasswordAsync(user.Id, request.Password, ct);
         await userServiceManager.ProvisionUserAsync(user.Id, ct);
-        await recordFormatMigration.RunAsync(await userServiceManager.GetOrCreateScopeAsync(user.Id, ct), ct);
+        var scope = await userServiceManager.GetOrCreateScopeAsync(user.Id, ct);
+        var migrated = await recordFormatMigration.RunAsync(scope, ct);
         await chatSessionService.CleanupAgentReferencesAfterUnlockAsync(user.Id, ct);
+        if (migrated) { maintenance.VaultPrepared(scope); }
+
         return Ok(await ReadVaultStatusAsync(user.Id, ct));
     }
 
@@ -251,7 +256,7 @@ public sealed class ProfileController(
             var userScope = await userServiceManager.GetOrCreateScopeAsync(user.Id, ct);
 
             // Converting old records needs the decrypted catalogs, and must finish before bots and tasks write new ones.
-            await recordFormatMigration.RunAsync(userScope, ct);
+            var migrated = await recordFormatMigration.RunAsync(userScope, ct);
             await chatSessionService.CleanupAgentReferencesAfterUnlockAsync(user.Id, ct);
             await userScope.AppService.RefreshThreadSummariesAsync();
             await userScope.LibraryIndexingService.QueueReconciliationAsync(CancellationToken.None);
@@ -267,6 +272,8 @@ public sealed class ProfileController(
             {
                 logger.LogWarning(ex, "The vault was unlocked, but enabled bots could not be retried for user {UserId}.", user.Id);
             }
+
+            if (migrated) { maintenance.VaultPrepared(userScope); }
 
             return Ok(await ReadVaultStatusAsync(user.Id, ct));
 

@@ -40,30 +40,34 @@
         }
         else
         {
-            <div class="grid min-h-0 flex-1 gap-4 lg:grid-cols-[15rem_minmax(0,1fr)]">
+            <div class="grid min-h-0 flex-1 gap-4 grid-rows-[minmax(4rem,25%)_minmax(0,1fr)] lg:grid-cols-[15rem_minmax(0,1fr)] lg:grid-rows-1">
                 <div class="min-h-0 overflow-y-auto rounded-box border border-base-300">
-                    <div class="divide-y divide-base-300">
+                    <ul aria-label="@Loc[SettingsTextKeys.FilesSavedVersions]" class="divide-y divide-base-300">
                         @foreach (var backup in _backups)
                         {
                             var isSelected = string.Equals(_selectedBackupId, backup.Id, StringComparison.Ordinal);
-                            <button type="button"
-                                    class="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm @(isSelected ? "cursor-default bg-base-200" : "cursor-pointer hover:bg-base-200/70")"
-                                    aria-pressed="@(isSelected ? "true" : "false")"
-                                    disabled="@(_isLoadingSelected || _isRestoring)"
-                                    @onclick="() => SelectBackupAsync(backup)">
-                                <span class="whitespace-nowrap font-medium leading-tight">@FormatBackupTitle(backup.CreatedUtc)</span>
-                                <span class="shrink-0 text-xs opacity-70">
-                                    @string.Format(
-                                        CultureInfo.CurrentCulture,
-                                        Loc.GetOrDefault(SettingsTextKeys.FilesBackupVersionSize, "{0}"),
-                                        ByteSize.Format(backup.SizeBytes))
-                                </span>
-                            </button>
+                            <li>
+                                <button type="button"
+                                        class="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm @(isSelected ? "cursor-default bg-base-200" : "cursor-pointer hover:bg-base-200/70")"
+                                        aria-pressed="@(isSelected ? "true" : "false")"
+                                        disabled="@(_isLoadingSelected || _isRestoring)"
+                                        @onclick="() => SelectBackupAsync(backup)">
+                                    <span class="whitespace-nowrap font-medium leading-tight">@FormatBackupTitle(backup.CreatedUtc)
+                                        @if (backup == _backups[0]) { <small class="block">@Loc[SettingsTextKeys.FilesLatest]</small> }
+                                    </span>
+                                    <span class="shrink-0 text-xs opacity-70">
+                                        @string.Format(
+                                            CultureInfo.CurrentCulture,
+                                            Loc.GetOrDefault(SettingsTextKeys.FilesBackupVersionSize, "{0}"),
+                                            ByteSize.Format(backup.SizeBytes))
+                                    </span>
+                                </button>
+                            </li>
                         }
-                    </div>
+                    </ul>
                 </div>
 
-                <div class="min-h-0 min-w-0 overflow-hidden">
+                <div class="flex min-h-0 min-w-0 flex-col gap-2 overflow-hidden">
                     @if (_isLoadingSelected)
                     {
                         <div class="flex h-full min-h-80 items-center justify-center rounded-box border border-base-300">
@@ -72,10 +76,29 @@
                     }
                     else if (_selectedBackup is not null)
                     {
-                        <FileDiffView OldText="@_selectedBackup.Content"
-                                      NewText="@_currentContent"
-                                      OldTitle="@FormatBackupTitle(_selectedBackup.Backup.CreatedUtc)"
-                                      NewTitle="@CurrentVersionTitle" />
+                        @if (_currentContent is null)
+                        {
+                            <p class="text-sm">@Loc[SettingsTextKeys.FilesMissingAtPath]</p>
+                            <div tabindex="0" class="min-h-0 overflow-auto rounded-box border border-base-300">
+                                <table class="table table-xs w-max min-w-full"><tbody>
+                                    @{ var number = 0; }
+                                    @foreach (var line in _selectedBackup.Content.ReplaceLineEndings("\n").Split('\n'))
+                                    {
+                                        <tr><td class="w-px select-none text-end opacity-60">@(++number)</td><td><code class="whitespace-pre">@line</code></td></tr>
+                                    }
+                                </tbody></table>
+                            </div>
+                        }
+                        else
+                        {
+                            @if (string.Equals(_currentContent, _selectedBackup.Content, StringComparison.Ordinal))
+                            {
+                                <p class="text-sm">@Loc[SettingsTextKeys.FilesMatchesCurrent]</p>
+                            }
+                            <FileDiffView OldText="@_selectedBackup.Content" NewText="@_currentContent"
+                                          OldTitle="@FormatBackupTitle(_selectedBackup.Backup.CreatedUtc)"
+                                          NewTitle="@Loc[SettingsTextKeys.FilesCurrentFile]" />
+                        }
                     }
                 </div>
             </div>
@@ -93,7 +116,11 @@
         <button type="button" class="btn btn-ghost btn-sm" disabled="@_isRestoring" @onclick="Cancel">
             @CommonLoc.GetOrDefault(CommonTextKeys.Close, "Close")
         </button>
-        <button type="button" class="btn btn-primary btn-sm" disabled="@(_selectedBackup is null || _isRestoring)" @onclick="RestoreAsync">
+        @if (_selectedBackup is not null)
+        {
+            <button type="button" class="btn btn-ghost btn-sm" disabled="@_isRestoring" @onclick="RestoreAsAsync">@Loc[SettingsTextKeys.FilesRestoreAs]</button>
+        }
+        <button type="button" class="btn btn-primary btn-sm" disabled="@(_selectedBackup is null || _isRestoring || !CanRestoreHere)" @onclick="RestoreAsync">
             @if (_isRestoring)
             {
                 <span class="loading loading-spinner loading-xs"></span>
@@ -113,7 +140,9 @@
 
     private string _relativePath = string.Empty;
     private string _fileName = string.Empty;
-    private string _currentContent = string.Empty;
+    private string? _currentContent;
+    private string Parent => PathHelper.ToSlashSeparatedRelativePath(Path.GetDirectoryName(_relativePath) ?? string.Empty);
+    private bool CanRestoreHere => _currentContent is not null || FileExplorerPolicy.CanReceiveFiles(FileRoot.Home, Parent);
     private List<FileBackupSummary> _backups = [];
     private FileBackupTextDocument? _selectedBackup;
     private string? _selectedBackupId;
@@ -129,14 +158,10 @@
             Loc.GetOrDefault(SettingsTextKeys.FilesBackupHistoryTitle, "History: {0}"),
             _fileName);
 
-    private string CurrentVersionTitle =>
-        Loc.GetOrDefault(SettingsTextKeys.FilesBackupCurrentVersionLabel, "Current");
-
     protected override async Task OnInitializedAsync()
     {
         _relativePath = DialogInstance.Get<string>("RelativePath", string.Empty);
         _fileName = DialogInstance.Get<string>("FileName", string.Empty);
-        _currentContent = DialogInstance.Get<string>("CurrentContent", string.Empty);
 
         await LoadBackupsAsync();
     }
@@ -148,6 +173,8 @@
 
         try
         {
+            if (!DialogInstance.Get("IsMissing", false)) { await LoadCurrentAsync(); }
+
             _backups = (await SettingsApiClient.ListFileBackupsAsync(_relativePath)).ToList();
             if (_backups.Count > 0)
             {
@@ -192,44 +219,72 @@
         _isLoadingSelected = false;
     }
 
+    private async Task LoadCurrentAsync()
+    {
+        try { _currentContent = (await SettingsApiClient.ReadFileTextAsync(_relativePath)).Content; }
+        catch (FileNotFoundException) { _currentContent = null; }
+    }
+
+    private async Task RestoreAsAsync()
+    {
+        if (_selectedBackup is null || _isRestoring) { return; }
+
+        var id = _selectedBackup.Backup.Id;
+        var result = await DialogService.ShowAsync<FileDestinationDialog>(new Dictionary<string, object?>
+        {
+            ["Paths"] = new[] { _relativePath },
+            ["VersionTitle"] = FormatBackupTitle(_selectedBackup.Backup.CreatedUtc),
+            ["SavedContent"] = _selectedBackup.Content,
+            ["Directory"] = DialogInstance.Get("LiveFolderExists", true) ? Parent : string.Empty,
+            ["Restore"] = (Func<string, bool, Task>)((destination, replace) =>
+                SettingsApiClient.RestoreFileBackupAsync(_relativePath, id, destination, replace))
+        });
+
+        if (result == DialogResult.Ok) { Restored(); }
+    }
+
     private async Task RestoreAsync()
     {
-        if (_selectedBackup is null)
-        {
-            return;
-        }
+        if (_selectedBackup is null || _isRestoring || !CanRestoreHere) { return; }
 
-        var result = await DialogService.ShowAsync<ConfirmDialog>(
-            Loc.GetOrDefault(SettingsTextKeys.FilesBackupRestoreConfirmTitle, "Restore version"),
-            Loc.GetOrDefault(SettingsTextKeys.FilesBackupRestoreConfirmMessage, "Restore this version? The current file will be backed up first."));
-        if (result != DialogResult.Ok)
+        var version = _selectedBackup.Backup;
+        var replace = _currentContent is not null;
+        var message = Loc[SettingsTextKeys.FilesRestoreVersionAt, FormatBackupTitle(version.CreatedUtc), _relativePath].Value;
+        if (!DialogInstance.Get("LiveFolderExists", true)) { message += " " + Loc[SettingsTextKeys.FilesRecreateFolder]; }
+
+        var result = await DialogService.ShowAsync<ConfirmDialog>(new Dictionary<string, object?>
         {
-            return;
-        }
+            ["Title"] = Loc[SettingsTextKeys.FilesBackupRestoreConfirmTitle].Value,
+            ["Message"] = message,
+            ["ConfirmLabel"] = Loc[replace ? SettingsTextKeys.FilesReplaceExisting : SettingsTextKeys.FilesBackupRestoreButton].Value,
+            ["Destructive"] = replace
+        });
+        if (result != DialogResult.Ok) { return; }
 
         _isRestoring = true;
         _restoreError = null;
-
         try
         {
-            await SettingsApiClient.RestoreFileBackupAsync(_relativePath, _selectedBackup.Backup.Id);
-            ToastService.Show(
-                Loc.GetOrDefault(SettingsTextKeys.FilesBackupRestoreSuccessToast, "Version restored."),
-                ToastType.Success);
-            DialogInstance.Close(DialogResult.Ok);
+            await SettingsApiClient.RestoreFileBackupAsync(_relativePath, version.Id, replace: replace);
+            Restored();
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.Conflict)
+        {
+            _restoreError = Loc[SettingsTextKeys.FilesDestinationOccupied];
+            await LoadCurrentAsync();
         }
         catch (Exception ex)
         {
-            Logger.LogError(
-                ex,
-                "Failed to restore file backup {BackupId} for {RelativePath}",
-                _selectedBackup.Backup.Id,
-                _relativePath);
-            _restoreError = Loc.GetOrDefault(SettingsTextKeys.FilesBackupRestoreError, "The version could not be restored.");
-            ToastService.Show(_restoreError, ToastType.Error);
+            Logger.LogError(ex, "Could not restore {BackupId} at {Path}", version.Id, _relativePath);
+            _restoreError = ex.Message;
         }
+        finally { _isRestoring = false; }
+    }
 
-        _isRestoring = false;
+    private void Restored()
+    {
+        ToastService.Show(Loc[SettingsTextKeys.FilesBackupRestoreSuccessToast], ToastType.Success);
+        DialogInstance.Close(DialogResult.Ok);
     }
 
     private void Cancel()

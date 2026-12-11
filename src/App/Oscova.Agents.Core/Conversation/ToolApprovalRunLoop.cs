@@ -30,6 +30,7 @@ public sealed class ToolApprovalRunLoop(IToolApprovalRouter router)
         Action<AgentResponseUpdate>? onUpdate = null)
     {
         IEnumerable<ChatMessage> nextMessages = initialMessages;
+        var earlierSources = new List<WebSearchToolResultContent>();
 
         while (true)
         {
@@ -64,21 +65,30 @@ public sealed class ToolApprovalRunLoop(IToolApprovalRouter router)
                     : null;
                 if (settled is null)
                 {
+                    if (earlierSources.Count > 0)
+                    {
+                        // Keep source records in the returned response without editing session-owned messages.
+                        response.Messages = [new ChatMessage(ChatRole.Assistant, [.. earlierSources]), .. response.Messages];
+                    }
+
                     return response;
                 }
 
                 nextMessages = settled;
-                continue;
             }
-
-            var responseContents = new List<AIContent>(pendingApprovals.Count);
-            foreach (var request in pendingApprovals)
+            else
             {
-                var submission = await router.RouteAsync(request, context, cancellationToken).ConfigureAwait(false);
-                responseContents.Add(submission.Response);
+                var responseContents = new List<AIContent>(pendingApprovals.Count);
+                foreach (var request in pendingApprovals)
+                {
+                    var submission = await router.RouteAsync(request, context, cancellationToken).ConfigureAwait(false);
+                    responseContents.Add(submission.Response);
+                }
+
+                nextMessages = [new ChatMessage(ChatRole.User, responseContents)];
             }
 
-            nextMessages = [new ChatMessage(ChatRole.User, responseContents)];
+            earlierSources.AddRange(response.Messages.SelectMany(message => message.Contents).OfType<WebSearchToolResultContent>());
         }
     }
 

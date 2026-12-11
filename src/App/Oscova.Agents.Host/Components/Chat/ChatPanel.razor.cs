@@ -1,16 +1,18 @@
-using Oscova.Agents.Host.Server.Security;
+using static Oscova.Agents.Host.Server.Chat.ChatSlashCommands;
 using System.Globalization;
 using Oscova.Agents.Conversations;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
+using Microsoft.Extensions.Caching.Memory;
 using Oscova.Agents.Core.Settings;
 using Oscova.Agents.Core.Avatar;
 using Oscova.Agents.Core.Conversation;
 using Oscova.Agents.Core.Hooks;
 using Oscova.Agents.Core.Interfaces;
 using Oscova.Agents.Core.Utils;
+using Oscova.Agents.Core.ApiContracts.AgentPlugins;
 using Oscova.Agents.Core.ApiContracts.Chat;
 using Oscova.Agents.Definitions;
 using Oscova.Agents.Llm;
@@ -22,6 +24,7 @@ using Oscova.Agents.Host.Components.Settings;
 using Oscova.Agents.Host.Services.UI;
 using Oscova.Agents.Host.Components.Prompts;
 using Oscova.Agents.Host.Components.Dialogs;
+using Oscova.Agents.Host.Components.Dialogs.Settings;
 using Oscova.Agents.Host.Localization;
 using Oscova.Agents.Host.Server.Chat;
 using Oscova.Agents.Host.Server.Agents;
@@ -56,7 +59,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         ToolApprovalRunMode ApprovalRunMode,
         bool ContinueSession = false,
         string? RecipientAgentId = null,
-        IReadOnlyList<WorkspaceFileReference>? Files = null);
+        IReadOnlyList<WorkspaceFileReference>? Files = null, bool Spoken = false, ProvisionalVoiceTurn? Replaces = null);
 
     private sealed record OptimisticRunRollback(
         ChatThread Thread,
@@ -196,18 +199,6 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         new("Night.QuietHours", HasQuestion: true)
     ];
 
-    private const string ResearchCommand = "/research";
-
-    private static readonly (string Name, string Icon, string DescriptionKey, string Fallback)[] SlashCommands =
-    [
-        ("/goal", "lucide:target", ChatTextKeys.SlashGoalDescription, "Keep working toward a goal"),
-        (ResearchCommand, "lucide:telescope", ChatTextKeys.SlashResearchDescription, "Research a topic and save a sourced report"),
-        ("/compact", "lucide:shrink", ChatTextKeys.SlashCompactDescription, "Summarize older context now"),
-        ("/context", "lucide:gauge", ChatTextKeys.SlashContextDescription, "Show estimated context usage"),
-        ("/new", "lucide:plus", ChatTextKeys.SlashNewDescription, "Start a new chat"),
-        ("/rename", "lucide:pencil", ChatTextKeys.SlashRenameDescription, "Rename this chat")
-    ];
-
     [Parameter, EditorRequired] public ChatThread ChatThread { get; set; } = default!;
     [Parameter] public ChatThreadViewResponse? ThreadView { get; set; }
     [Parameter] public bool IsConversationLoading { get; set; }
@@ -228,6 +219,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
     [Parameter] public EventCallback<ChatThread> OnCurrentThreadChanged { get; set; }
     [Parameter] public EventCallback OnToolActivityChanged { get; set; }
     [Parameter] public EventCallback<string> OnOpenArtifact { get; set; }
+    [Parameter] public EventCallback<string> OnOpenBrowser { get; set; }
     [Parameter] public EventCallback OnRunFinished { get; set; }
     [Parameter] public ProjectDefinition? Project { get; set; }
     [Parameter] public EventCallback OnStartNewChat { get; set; }
@@ -238,12 +230,13 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
     [Parameter] public EventCallback OnRetryServiceCheck { get; set; }
     [Parameter] public string? ThreadDrawerToggleId { get; set; }
     [Parameter] public EventCallback OnShowChats { get; set; }
+    [Parameter] public ChatThread? LastChat { get; set; }
+    [Parameter] public EventCallback<string> OnOpenChat { get; set; }
     /// <summary>Gets or sets whether the user has no chats yet, which switches the start screen to its welcome.</summary>
     [Parameter] public bool IsFirstChat { get; set; }
 
     [Inject] private UserServiceScope UserScope { get; set; } = default!;
     [Inject] private IToastService ToastService { get; set; } = default!;
-    [Inject] private BrowserViewerAccess BrowserAccess { get; set; } = default!;
     [Inject] private SoundCuePlayer Sound { get; set; } = default!;
     [Inject] private ILogger<ChatPanel> Logger { get; set; } = default!;
     [Inject] private NavigationManager NavigationManager { get; set; } = default!;
@@ -254,6 +247,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
     [Inject] private IAvatarRuntimeSettingsService AvatarRuntimeSettings { get; set; } = default!;
     [Inject] private IWebHostInfoProvider WebHostInfo { get; set; } = default!;
     [Inject] private IDialogService DialogService { get; set; } = default!;
+    [Inject] private SettingsApiClient SettingsApiClient { get; set; } = default!;
     [Inject] private ChatApiClient ChatApiClient { get; set; } = default!;
     [Inject] private ChatRunProjectionStore RunProjections { get; set; } = default!;
     [Inject] private ThreadRunGuard RunGuard { get; set; } = default!;
@@ -274,6 +268,72 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
     private bool _isSubmitting;
     private bool _slashMenuDismissed;
     private int _selectedSlashCommandIndex;
+    private Dictionary<string, string> _skillCommands = new(StringComparer.OrdinalIgnoreCase);
+
+    private string? _selectedCommand;
+    private ComposerPrefix? _commandFilter;
+
+    private sealed class ComposerPrefix(string text)
+    {
+        public string Text => text;
+        public bool Removed { get; set; }
+        public string Without(string value) => value.StartsWith(text, StringComparison.Ordinal) ? value[text.Length..] : value;
+    }
+
+    private async Task RemoveComposerPrefixAsync(string inputId, ComposerPrefix prefix)
+    {
+        _utilsModule ??= await JS.InvokeAsync<IJSObjectReference>("import", "/js/utils.js");
+        await _utilsModule.InvokeVoidAsync("removeLeadingText", inputId, prefix.Text);
+        prefix.Removed = true;
+    }
+
+    // The first input after the browser removes the prefix carries the user's actual text.
+    private static void ForgetRemovedPrefix(ref ComposerPrefix? prefix, string value)
+    {
+        if (prefix is not null && (prefix.Removed || !value.StartsWith(prefix.Text, StringComparison.Ordinal)))
+        {
+            prefix = null;
+        }
+    }
+
+    // Only an explicit selection splits the draft. Rewriting the textarea while the user types can lose in-flight keystrokes.
+    private string? DraftCommand => _selectedCommand is { } command && _inputText.StartsWith(command + " ", StringComparison.Ordinal)
+        ? command : null;
+
+    private async Task SelectDraftCommandAsync(string command)
+    {
+        _commandFilter = new ComposerPrefix(_inputText);
+        _selectedCommand = command;
+        _inputText = command + " ";
+        await RemoveComposerPrefixAsync(ShouldShowStartScreen ? "chat-start-input" : "chat-input", _commandFilter);
+    }
+
+    private string ComposerText
+    {
+        get
+        {
+            // An empty disabled editor displays the voice placeholder while the draft stays in _inputText.
+            if (ShowLiveVoiceStatus) { return string.Empty; }
+
+            return DraftCommand is { } command ? _commandFilter?.Text + _inputText[(command.Length + 1)..] : _inputText;
+        }
+
+        set
+        {
+            _selectedCommand = DraftCommand;
+            ForgetRemovedPrefix(ref _commandFilter, value);
+            _inputText = _selectedCommand is { } command ? $"{command} {_commandFilter?.Without(value) ?? value}" : value;
+        }
+    }
+
+    private async Task ClearDraftCommandAsync()
+    {
+        if (DraftCommand is { } command) { _inputText = _inputText[(command.Length + 1)..]; }
+
+        _commandFilter = null;
+        _selectedCommand = null;
+        await _composerInput.FocusAsync();
+    }
     private bool _isIncognitoDisclosureExpanded;
     private bool _followLatest = true;
     private bool _shouldScrollToLatest;
@@ -306,6 +366,11 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
     private ChatRunState _runState = ChatRunState.Idle;
     [Inject] private NodesApiClient NodesApiClient { get; set; } = default!;
     private ChatPermissions? _chatPermissions;
+    private IReadOnlyList<AgentPluginHookSummary> _pendingHooks = [];
+    private (string AgentId, string? ProjectId) _pendingHookScope;
+    private (string AgentId, string? ProjectId) ComposerPluginScope => (SelectedRecipientId ?? ActiveAgentDefinition.Id, ChatThread.ProjectId);
+    private IReadOnlyList<AgentPluginHookSummary> PendingHooks => _pendingHookScope == ComposerPluginScope ? _pendingHooks : [];
+    private string? _hookStatus;
     private string? _permissionsThreadId;
     private ToolApprovalRunMode _toolApprovalRunMode = ToolApprovalRunMode.UseAgentPolicy;
     private string? _activeOperationId;
@@ -331,6 +396,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
     private bool _loadingAttachments;
     private IReadOnlyList<ChatTodoItem> _todos = [];
     private string? _hydratedTodoKey;
+    private string? _archivedConversationThreadId;
     private ChatContextPreflightResponse? _contextUsage;
     private string? _contextUsageKey;
     private long _contextUsageRequestVersion;
@@ -351,11 +417,14 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
     private bool _showFailedRunNotice;
     private bool _nodeUnavailableFailure;
     private bool _projectFolderFailure;
+    private bool _providerRejected;
     private Oscova.Agents.Core.Mcp.McpConnectionException? _mcpFailure;
     private string FailedRunMessage => _nodeUnavailableFailure
         ? Loc.GetOrDefault(ChatTextKeys.ProjectNodeOffline, "The selected node is offline. Start Oscova node on that device and try again.")
         : _projectFolderFailure
             ? Loc.GetOrDefault(ChatTextKeys.ProjectFolderMissing, "The project folder is missing. Restore it, then try again.")
+        : _providerRejected
+            ? Loc.GetOrDefault(ChatTextKeys.ProviderRejected, "The model provider rejected this request. Check this provider's model and Reasoning effort in Model Providers. The log has the provider's reason.")
         : _mcpFailure is { } failure
             ? failure.DockerMissing
                 ? FormatChatText(ChatTextKeys.McpDockerMissing, "MCP connection '{0}' could not start. Install Docker or select native MCP execution on the execution device.", McpServerLabel(failure.ServerId))
@@ -385,7 +454,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
                 "/compact" => ThreadView?.HasSession == true || ChatThread.SessionElement is not null,
                 "/context" => SelectedProvider is not null,
                 _ => true
-            })];
+            }), .. _skillCommands.Select(skill => (skill.Key, "lucide:puzzle", string.Empty, skill.Value))];
 
     private IReadOnlyList<(string Name, string Icon, string DescriptionKey, string Fallback)> FilteredSlashCommands =>
         [.. AvailableSlashCommands.Where(command => command.Name.StartsWith(_inputText, StringComparison.OrdinalIgnoreCase))];
@@ -437,6 +506,20 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
 
     protected override async Task OnParametersSetAsync()
     {
+        // Moving chats also cancels startup while the detector is still loading and has no capture yet.
+        if ((_isStartingVoiceMode || _capture is not null) && _selectedProjectionThreadId != ChatThread.Id) { await StopVoiceModeAsync(); }
+
+        if (ChatThread.ArchivedAt.HasValue)
+        {
+            if (!IsConversationLoading && _archivedConversationThreadId != ChatThread.Id && MainAgent.IsMain)
+            {
+                _archivedConversationThreadId = ChatThread.Id;
+                await RefreshAgentConversationsAsync();
+            }
+
+            return;
+        }
+
         if (!string.Equals(
                 Volatile.Read(ref _selectedProjectionThreadId),
                 ChatThread.Id,
@@ -509,13 +592,9 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
 
     /// <summary>Opens an ordinary chat hyperlink in its owning browser workspace.</summary>
     [JSInvokable]
-    public async Task OpenBrowserLink(string chatId, string url)
-    {
-        if (_isDisposed || chatId != ChatThread.Id || UserScope.BrowserWorkspace is not { IsAvailable: true } browser) { return; }
-
-        try { await BrowserAccess.RequireAsync(); await browser.ExecuteAsync(chatId, new("open", Text: url)); }
-        catch (Exception exception) { ToastService.Show(exception.Message, ToastType.Error); }
-    }
+    public Task OpenBrowserLink(string chatId, string url) =>
+        _isDisposed || ChatThread.ArchivedAt.HasValue || chatId != ChatThread.Id || UserScope.BrowserWorkspace?.IsAvailable != true
+            ? Task.CompletedTask : OnOpenBrowser.InvokeAsync(url);
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -531,7 +610,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
                 _audioQueueModule ??= await JS.InvokeAsync<IJSObjectReference>("import", "/js/audioQueue.js");
                 await _audioQueueModule.InvokeVoidAsync("init", _audioElementId);
                 _utilsModule ??= await JS.InvokeAsync<IJSObjectReference>("import", "/js/utils.js");
-                await _utilsModule.InvokeVoidAsync("initializeChatComposerEnterGuard");
+                await _utilsModule.InvokeVoidAsync("initializeChatComposerEvents");
 
                 if (_dotNetRef is not null && !_isDisposed)
                 {
@@ -540,6 +619,10 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
                 }
 
                 await UpdateSpeechAvailabilityAsync();
+
+                // Reopening Chat resumes the person's Read aloud choice with a new speech session.
+                if (Drafts.ReadAloud && _isTtsAvailable && !_isDisposed) { await EnsureSpeechSynthesisStateAsync(true); }
+
                 RequestAutoScroll();
                 await InvokeAsync(StateHasChanged);
                 // Loaded last because an unreachable Engine can take seconds to refuse the connection.
@@ -573,7 +656,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
 
         try
         {
-            // Preflight disables the opener, so return to the draft once it is editable again.
+            // Pasting and preflight can both temporarily disable the focused composer.
             if (_restoreComposerFocus && !IsInputLocked)
             {
                 _restoreComposerFocus = false;
@@ -626,6 +709,14 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         if (_optimisticRunRollback is { AdmissionStarted: false }) { RollbackOptimisticRun(); }
 
         SaveComposerDraft();
+
+        // Live Voice belongs to this chat. Leaving releases its microphone and playback while retaining Read Aloud.
+        if (_capture is not null || _isStartingVoiceMode)
+        {
+            try { await StopVoiceModeAsync(); }
+            catch (JSDisconnectedException) { }
+        }
+
         _isDisposed = true;
         _runProjectionSubscription?.Dispose();
         CancelPendingRunStart();
@@ -663,14 +754,6 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
 
         ProfilePictureRefreshState.Changed -= OnProfilePictureChanged;
         DownloadService.DownloadsChanged -= OnDownloadsChangedForSpeech;
-
-        // Stop VAD before disposing the module to release the microphone, including a start still waiting for it
-        if (_voiceModeModule is not null)
-        {
-            _ = _voiceModeModule.InvokeVoidAsync("stop").AsTask();
-        }
-
-        _voiceModeState = VoiceModeState.Inactive;
 
         if (_audioRecorderModule is not null)
         {
@@ -798,6 +881,11 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         !IsCheckingService &&
         IsServiceRunning &&
         !IsModelProviderSetupRequired;
+
+    private bool CanOpenLastChat =>
+        ThreadView is null && ChatThread.Id.Length > 0 && !ChatThread.IsIncognito &&
+        !CanSend && !IsInputLocked && !IsPushToTalkActive && !_isStartingVoiceMode &&
+        !IsVoiceModeActive && _goalEditing is null;
 
     private string StartScreenClass => _isStartScreenTransitioning ? "chat-start-screen-leaving" : string.Empty;
 
@@ -1205,8 +1293,23 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
             }
 
             if (ReferenceEquals(ChatThread, thread)) { ApplyPermissions(permissions); }
+
+            await RefreshComposerPluginsAsync();
         }
         catch (Exception ex) { ToastService.Show(ex.Message, ToastType.Error); }
+    }
+
+    /// <summary>Opens the hook review. Approving never sends the draft, and focus returns to the composer.</summary>
+    private async Task ReviewHooksAsync()
+    {
+        if (PendingHooks is not { Count: > 0 } hooks) { return; }
+
+        if (await DialogService.ShowAsync<AgentPluginHooksDialog>(new Dictionary<string, object?> { ["Hooks"] = hooks }) == DialogResult.Ok)
+        {
+            await RefreshComposerPluginsAsync();
+        }
+
+        await _composerInput.FocusAsync();
     }
 
     private async Task RevokePermissionAsync(string? grantId)
@@ -1237,6 +1340,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
 
         await CloseDropdownsAsync();
         await OnSelectAgent.InvokeAsync(agentId);
+        await RefreshComposerPluginsAsync();
     }
 
     private async Task CloseDropdownsAsync()
@@ -1289,10 +1393,20 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
 
     private async Task HandleToolApprovalResponse(ToolApprovalChoice choice)
     {
+        // Clear first so a repeated identical decision still changes the live region text.
+        _liveAnnouncement = null;
         try
         {
             await ChatApiClient.SubmitToolApprovalAsync(choice.RequestId, choice.Decision);
             await RefreshPermissionsAsync();
+
+            // The answered card folds into its closed tool group, so screen readers hear the decision here.
+            _liveAnnouncement = Loc[choice.Decision switch
+            {
+                ToolApprovalDecision.AllowOnce => ChatTextKeys.AllowedOnce,
+                ToolApprovalDecision.AllowForSession => ChatTextKeys.AllowedForSession,
+                _ => ChatTextKeys.Denied
+            }];
         }
         catch
         {
@@ -1311,8 +1425,13 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
 
         var threadId = ChatThread.Id;
         _loadingAttachments = true;
+        // Render the lock even for a rejected selection so Blazor re-enables the input when this handler finishes.
+        StateHasChanged();
         try
         {
+            var pasted = _utilsModule is not null && await _utilsModule.InvokeAsync<bool>("takeClipboardSelection", _attachmentInputId);
+            if (pasted && ChatThread.Id == threadId) { _restoreComposerFocus = true; }
+
             // The loop enforces the combined pending-file cap, so inspect the full picker selection here.
             foreach (var file in args.GetMultipleFiles(maximumFileCount: args.FileCount))
             {
@@ -1322,22 +1441,32 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
                     break;
                 }
 
-                var extension = Path.GetExtension(file.Name);
+                var name = file.Name;
+                var extension = Path.GetExtension(name);
+                if (pasted && string.IsNullOrEmpty(extension))
+                {
+                    extension = ChatAttachmentLimits.ExtensionForContentType(file.ContentType);
+                    name = $"pasted-image{extension}";
+                }
+
                 if (string.IsNullOrEmpty(extension) || !ChatAttachmentLimits.AllowedExtensions.ContainsKey(extension))
                 {
                     ToastService.Show(FormatChatText(ChatTextKeys.UnsupportedFileType, "'{0}' isn't a supported file type yet.", file.Name), ToastType.Warning);
                     continue;
                 }
 
-                if (file.Size > ChatAttachmentLimits.MaxFileBytes)
+                var maxBytes = ChatAttachmentLimits.MaxFileBytesFor(extension);
+                if (file.Size > maxBytes)
                 {
-                    ToastService.Show(FormatChatText(ChatTextKeys.FileSizeExceeded, "'{0}' is over the {1} size limit.", file.Name, ByteSize.Format(ChatAttachmentLimits.MaxFileBytes)), ToastType.Warning);
+                    ToastService.Show(FormatChatText(ChatTextKeys.FileSizeExceeded, "'{0}' is over the {1} size limit.", file.Name, ByteSize.Format(maxBytes)), ToastType.Warning);
                     continue;
                 }
 
                 try
                 {
-                    var buffered = await ChatDraftState.BufferAttachmentAsync(file, ChatAttachmentLimits.MaxFileBytes);
+                    if (pasted) { name = AvailableAttachmentName(name, _pendingAttachments.Select(item => item.File.Name)); }
+
+                    var buffered = await ChatDraftState.BufferAttachmentAsync(file, name, maxBytes);
                     var id = Guid.NewGuid().ToString("N");
                     if (_isDisposed || ChatThread.Id != threadId) { return; }
 
@@ -1354,6 +1483,19 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
             }
         }
         finally { _loadingAttachments = false; }
+    }
+
+    // Only accepted files occupy names, including earlier files from this paste and files selected with the picker.
+    private static string AvailableAttachmentName(string name, IEnumerable<string> occupiedNames)
+    {
+        var occupied = occupiedNames.Select(item => ChatAttachmentName.ForStorage(item)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var candidate = ChatAttachmentName.ForStorage(name);
+        for (var suffix = 2; occupied.Contains(candidate); suffix++)
+        {
+            candidate = ChatAttachmentName.ForStorage(name, $" ({suffix})");
+        }
+
+        return candidate;
     }
 
     private void RemovePendingAttachment(string id)
@@ -1457,13 +1599,29 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
 
     private void OnComposerInputChanged()
     {
-        ForgetStrippedMention();
+        ForgetRemovedPrefix(ref _pendingMention, _inputText);
         _recipientMenuDismissed = false;
         _slashMenuDismissed = false;
         _selectedSlashCommandIndex = 0;
     }
 
-    private void MoveSlashCommandSelection(int delta)
+    /// <summary>Refreshes plugin hooks and commands for the composer.</summary>
+    private async Task RefreshComposerPluginsAsync()
+    {
+        var scope = ComposerPluginScope;
+
+        // Hooks and commands follow the recipient so the user can review what their next message will run.
+        var hooks = await SettingsApiClient.GetPendingAgentPluginHooksAsync(scope.AgentId, scope.ProjectId);
+        var skills = await SettingsApiClient.GetAssignedSkillsAsync(scope.AgentId, scope.ProjectId);
+
+        if (scope != ComposerPluginScope) { return; }
+
+        _pendingHooks = hooks;
+        _pendingHookScope = scope;
+        _skillCommands = skills.ToDictionary(skill => skill.Name, skill => skill.Description, StringComparer.OrdinalIgnoreCase);
+    }
+
+    private async Task MoveSlashCommandSelectionAsync(int delta)
     {
         var count = FilteredSlashCommands.Count;
         if (count == 0)
@@ -1472,9 +1630,15 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         }
 
         _selectedSlashCommandIndex = (_selectedSlashCommandIndex + delta + count) % count;
+
+        if (_utilsModule is not null)
+        {
+            var prefix = ShouldShowStartScreen ? "chat-start-command" : "chat-command";
+            await _utilsModule.InvokeVoidAsync("scrollElementIntoView", $"{prefix}-{_selectedSlashCommandIndex}");
+        }
     }
 
-    private void CompleteSelectedSlashCommand()
+    private async Task CompleteSelectedSlashCommandAsync()
     {
         var commands = FilteredSlashCommands;
         if (commands.Count == 0)
@@ -1483,7 +1647,9 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         }
 
         _selectedSlashCommandIndex = Math.Min(_selectedSlashCommandIndex, commands.Count - 1);
-        _inputText = commands[_selectedSlashCommandIndex].Name;
+        var name = commands[_selectedSlashCommandIndex].Name;
+        if (_skillCommands.ContainsKey(name)) { await SelectDraftCommandAsync(name); }
+        else { _inputText = name; }
     }
 
     private async Task ExecuteSelectedSlashCommandAsync()
@@ -1506,6 +1672,8 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         }
 
         var input = _inputText.Trim();
+        if (LeadingCommand(input) is { } name && _skillCommands.ContainsKey(name)) { return false; }
+
         // The topic form is sent to the agent as an ordinary message; the bundled research skill explains it.
         if (input.Length > ResearchCommand.Length && input.StartsWith(ResearchCommand, StringComparison.OrdinalIgnoreCase)
             && char.IsWhiteSpace(input[ResearchCommand.Length]))
@@ -1558,6 +1726,14 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
 
     private async Task ExecuteSlashCommandAsync(string command)
     {
+        if (_skillCommands.ContainsKey(command))
+        {
+            _slashMenuDismissed = true;
+            await SelectDraftCommandAsync(command);
+            await _composerInput.FocusAsync();
+            return;
+        }
+
         _inputText = string.Empty;
         _slashMenuDismissed = true;
         _isSubmitting = true;
@@ -1762,27 +1938,13 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         }
     }
 
-    private async Task RetryFailedRunAsync()
+    private Task RetryFailedRunAsync()
     {
-        if (!CanRetryFailedRun || FailedUserMessage is not { } message)
-        {
-            return;
-        }
+        if (!CanRetryFailedRun) { return Task.CompletedTask; }
 
-        var agent = ActiveAgentDefinition;
-        await ProcessPendingSendAsync(new PendingSend(
-            ChatThread,
-            ChatThread.Id,
-            ChatThread.ProjectId,
-            agent.Id,
-            agent.Name,
-            SelectedModelProviderId?.ToString(),
-            message.Text,
-            TextWithoutPendingMention,
-            ClearComposer: false,
-            Attachments: [],
-            ApprovalRunMode: _toolApprovalRunMode,
-            RecipientAgentId: message.RecipientAgentId));
+        // The browser can strip a selected recipient before the server receives the updated draft.
+        RemovePendingMention();
+        return ContinueInterruptedRunAsync();
     }
 
     private bool _isBranching;
@@ -1817,7 +1979,8 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
             var child = await ChatApiClient.BranchThreadAsync(source.Id, response.MessageId);
             if (_isDisposed || !ReferenceEquals(ChatThread, source)) { return; }
 
-            NavigationManager.NavigateTo(NavigationManager.GetUriWithQueryParameter("threadId", child.Id));
+            // Use sidebar selection so branching does not put the child ID in the address bar.
+            await OnOpenChat.InvokeAsync(child.Id);
         }
         catch (Exception ex)
         {
@@ -1966,6 +2129,18 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         // Continuation uses a fresh request identity without adding its envelope to the transcript.
         var userMessageId = $"msg_{Guid.NewGuid():N}";
         var runId = $"run_{Guid.NewGuid():N}";
+        if (send.Spoken && _capture is { } capture)
+        {
+            // Corrections reuse the session from before the original question, even when that question opened the chat.
+            var previousSession = send.Replaces is { } previous
+                ? previous.PreviousSession
+                : (await UserScope.ChatThreadRepository.GetThreadAsync(UserScope.UserId, send.ThreadId))?.SessionElement?.Clone();
+
+            if (_capture != capture) { return; }
+
+            _provisionalVoiceTurn = new(runId, userMessageId, userText, previousSession);
+        }
+
         if (!send.ContinueSession)
         {
             var userMessage = new ChatDisplayMessage
@@ -2017,7 +2192,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
                         ContentType = string.IsNullOrWhiteSpace(attachment.File.ContentType)
                             ? "application/octet-stream"
                             : attachment.File.ContentType,
-                        Content = attachment.File.OpenReadStream(maxAllowedSize: ChatAttachmentLimits.MaxFileBytes)
+                        Content = attachment.File.OpenReadStream(maxAllowedSize: ChatAttachmentLimits.MaxFileBytesFor(Path.GetExtension(attachment.File.Name)))
                     })
                     .ToList();
 
@@ -2032,6 +2207,9 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
             {
                 _optimisticRunRollback = pendingRollback with { AdmissionStarted = true };
             }
+
+            // The pending request exposes its checkpoint only to the admitted run.
+            if (send.Replaces is { } prior) { VoiceConnections.Set(ProvisionalVoiceTurn.Key(UserScope.UserId, send.ThreadId, runId), prior); }
 
             var started = await ChatApiClient.TryStartRunAsync(
                 send.ThreadId,
@@ -2066,7 +2244,9 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
             }
 
             accepted = true;
-            if (SelectedRecipientId == send.RecipientAgentId) { await RemoveRecipientAsync(); }
+            if (send.Spoken && _capture is { } current && current.ThreadId == send.ThreadId) { current.SavedThread = true; }
+
+            if (!send.ContinueSession && SelectedRecipientId == send.RecipientAgentId) { await RemoveRecipientAsync(); }
             // Keep the submitted bubble until publication without restoring an admitted send as a draft.
             if (_optimisticRunRollback is { } rollback) { _optimisticRunRollback = rollback with { IsAdmitted = true }; }
 
@@ -2106,6 +2286,8 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
             {
                 _runStartCts = null;
             }
+
+            if (send.Replaces is not null) { VoiceConnections.Remove(ProvisionalVoiceTurn.Key(UserScope.UserId, send.ThreadId, runId)); }
 
             startCts.Dispose();
         }
@@ -2267,17 +2449,19 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
                 _slashMenuDismissed = true;
                 return true;
             case "ArrowUp":
-                MoveSlashCommandSelection(-1);
+                await MoveSlashCommandSelectionAsync(-1);
                 return true;
             case "ArrowDown":
-                MoveSlashCommandSelection(1);
+                await MoveSlashCommandSelectionAsync(1);
                 return true;
             case "Tab":
-                CompleteSelectedSlashCommand();
+                await CompleteSelectedSlashCommandAsync();
                 return true;
             case "Enter" when !e.ShiftKey:
+                if (FilteredSlashCommands.Count == 0) { return false; }
+
                 await ExecuteSelectedSlashCommandAsync();
-                return FilteredSlashCommands.Count > 0;
+                return true;
             default:
                 return false;
         }
@@ -2348,10 +2532,12 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
             .SkipWhile(message => message.MessageId != snapshot.UserMessageId).Skip(1);
         if (!ChatThread.DisplayMessages.Any(message => message.MessageId == snapshot.UserMessageId))
         {
-            var projectedUser = snapshot.RunMessages?.FirstOrDefault(message => message.MessageId == snapshot.UserMessageId);
-            if (projectedUser is null) { return false; }
+            // A continuation has a hidden request, so date later turns from the start of the retry.
+            var startedAt = snapshot.RunMessages?.FirstOrDefault(message => message.MessageId == snapshot.UserMessageId)?.CreatedAt
+                ?? snapshot.ContinuationStartedAt;
+            if (startedAt is null) { return false; }
 
-            laterMessages = ChatThread.DisplayMessages.Where(message => message.CreatedAt > projectedUser.CreatedAt);
+            laterMessages = ChatThread.DisplayMessages.Where(message => message.CreatedAt > startedAt.Value);
         }
 
         return laterMessages.Any(message =>
@@ -2456,40 +2642,45 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         }
     }
 
-    /// <summary>Continues the selected stopped session through ordinary server admission.</summary>
-    private Task ContinueStoppedRunAsync() => CanContinueSession
-        ? ProcessPendingSendAsync(CapturePendingSend() with
-        {
-            ContinueSession = true, ClearComposer = false,
-            RecipientAgentId = ThreadView?.ContinuationRecipientAgentId ?? ChatParticipantSessions.Read(ChatThread.SessionElement).LastRecipientId
-        })
-        : Task.CompletedTask;
+    // The continuation carries its own instruction and leaves the entire composer draft in place.
+    private Task ContinueInterruptedRunAsync() => ProcessPendingSendAsync(CapturePendingSend() with
+    {
+        UserText = string.Empty, Attachments = [], Files = [], ContinueSession = true, ClearComposer = false,
+        RecipientAgentId = ThreadView?.ContinuationRecipientAgentId ?? ChatParticipantSessions.Read(ChatThread.SessionElement).LastRecipientId
+    });
 
     private async Task SubmitComposerAsync()
     {
         if (!RemovePendingMention() || await TryExecuteGoalCommandAsync() || await TryCompleteBareResearchCommandAsync()) { return; }
 
         if (HasLiveRun) { await SendFollowUpAsync(UserScope.UiSettings.ChatFollowUpMode); }
-        else if (CanContinueSession) { await ContinueStoppedRunAsync(); }
+        else if (CanContinueSession) { await ContinueInterruptedRunAsync(); }
         else { await ProcessInput(); }
     }
 
     // Registers ownership before awaiting, because the run may finish before the HTTP response arrives.
-    private async Task SendFollowUpAsync(ChatFollowUpMode mode)
+    private async Task SendFollowUpAsync(ChatFollowUpMode mode, string? spoken = null)
     {
-        var text = _inputText.Trim();
+        var text = spoken ?? _inputText.Trim();
         if (string.IsNullOrWhiteSpace(text) && _pendingFiles.Count == 0 || IsPushToTalkActive)
         {
             return;
         }
 
         var thread = ChatThread;
-        var followUp = new ChatFollowUpView { MessageId = $"msg_{Guid.NewGuid():N}", Text = text, RecipientAgentId = SelectedRecipientId, WorkspaceFiles = _pendingFiles.ToArray() };
+        var followUp = new ChatFollowUpView { MessageId = $"msg_{Guid.NewGuid():N}", Text = text, RecipientAgentId = SelectedRecipientId, WorkspaceFiles = spoken is null ? _pendingFiles.ToArray() : [] };
         var recipientId = SelectedRecipientId;
+        // Playback resumes when the server publishes this exact spoken follow-up.
+        if (spoken is not null) { _spokenFollowUpId = followUp.MessageId; }
+
         var pending = new PendingFollowUp(thread.Id, followUp);
         _pendingFollowUps.Add(pending);
-        _inputText = string.Empty;
-        _pendingFiles.Clear();
+        if (spoken is null)
+        {
+            _inputText = string.Empty;
+            _pendingFiles.Clear();
+        }
+
         ChatFollowUpResult result;
         try
         {
@@ -2510,7 +2701,8 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         catch (Exception ex)
         {
             _pendingFollowUps.Remove(pending);
-            ReturnFollowUpText(thread.Id, text, followUp.WorkspaceFiles);
+            if (spoken is null) { ReturnFollowUpText(thread.Id, text, followUp.WorkspaceFiles); }
+
             ToastService.Show(ex.Message, ToastType.Error);
             return;
         }
@@ -2701,6 +2893,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
 
     private async Task SwitchProjectionThreadAsync(string threadId)
     {
+        _agentConversations = [];
         RestoreGoalComposer();
         _goal = null;
         _goalThreadId = null;
@@ -2731,6 +2924,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         _lastProjectedToolActivity = false;
         _showFailedRunNotice = false;
         _failedUserMessageId = null;
+        _selectedCommand = null;
         _inputText = Drafts.GetText(threadId);
         _selectedRecipient = Drafts.GetRecipient(threadId);
         _recipientAgentId = _selectedRecipient?.Id;
@@ -2967,6 +3161,12 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         var changedAssistantMessages = new List<ChatDisplayMessage>();
         if (snapshot.RunMessages is not null)
         {
+            // Other open tabs can receive the run's starting signal before the combined question is saved.
+            if (snapshot.ReplacedUserMessageId is { } previous && !_projectionMessageIds.Contains(snapshot.UserMessageId))
+            {
+                ChatThread.DisplayMessages = ChatThread.DisplayMessages.TakeWhile(item => item.MessageId != previous).ToList();
+            }
+
             ReconcileProjectionMessages(snapshot.RunMessages, changedAssistantMessages);
             ClearClosedQuestionAttempt();
             _optimisticRunRollback = null;
@@ -3032,8 +3232,16 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         _showFailedRunNotice = snapshot.Outcome == ChatRunOutcome.Failed;
         _nodeUnavailableFailure = snapshot.NodeUnavailable;
         _projectFolderFailure = snapshot.ProjectFolderUnavailable;
+        _providerRejected = snapshot.ProviderRejected;
+        _hookStatus = snapshot.Phase == ChatRunProjectionPhase.Terminal ? null : snapshot.HookStatus;
         _mcpFailure = snapshot.McpFailure;
         _failedUserMessageId = _showFailedRunNotice ? snapshot.UserMessageId : null;
+        if (_showFailedRunNotice && snapshot.ContinuationStartedAt.HasValue)
+        {
+            // Retry belongs to the last visible user turn even when the continuation fails before preparing input.
+            _failedUserMessageId = ChatThread.DisplayMessages.LastOrDefault(message => message.From == MessageOwner.User && !message.IsInteractionResponse)?.MessageId;
+        }
+
         _lastProjectionSequence = snapshot.Sequence;
         _observedRunId = snapshot.RunId;
 
@@ -3069,6 +3277,9 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
             StateHasChanged();
         }
 
+        // A queued spoken correction starts a new run on behalf of the listening panel.
+        if (_spokenFollowUpId is not null && snapshot.UserMessageId == _spokenFollowUpId) { _locallyStartedEffectRunId = snapshot.RunId; }
+
         var ownsEffects = string.Equals(
             snapshot.RunId,
             _locallyStartedEffectRunId,
@@ -3084,11 +3295,18 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
             }
         }
         // Explicit tool speech is independent of automatic reply reading.
-        _ = ownsEffects && snapshot.RunMessages is not null &&
-            await QueueExplicitSpeechAsync(snapshot.RunId, snapshot.RunMessages);
-        if (ownsEffects && snapshot.RunMessages is not null && IsSpeechSynthesisEnabled)
+        IReadOnlyList<ChatDisplayMessage>? speechMessages = ownsEffects ? snapshot.RunMessages : null;
+        // Steer continues in the interrupted run. Resume speech after the correction reaches the model.
+        if (speechMessages is not null && snapshot.RunId == _interruptedPlaybackRun)
         {
-            foreach (var message in snapshot.RunMessages.Where(message => message.From == MessageOwner.Bot))
+            speechMessages = _spokenFollowUpId is null ? null : speechMessages
+                .SkipWhile(message => message.MessageId != _spokenFollowUpId).Skip(1).ToArray();
+        }
+
+        _ = speechMessages is { Count: > 0 } && await QueueExplicitSpeechAsync(snapshot.RunId, speechMessages);
+        if (speechMessages is not null && IsSpeechSynthesisEnabled)
+        {
+            foreach (var message in speechMessages.Where(message => message.From == MessageOwner.Bot))
             {
                 await QueueSpeechForMessageAsync(
                     message,
@@ -3101,6 +3319,9 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         {
             return;
         }
+
+        // Silence in an observing tab gets a fresh idle interval when the other tab's run finishes.
+        if (!hydration && !ownsEffects && _voiceModeState == VoiceModeState.Listening && _voiceIdleTimer is not null) { ArmVoiceIdle(); }
 
         var completedThread = ChatThread;
         await OnRunFinished.InvokeAsync();
@@ -3118,6 +3339,8 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         await RefreshSessionInspectorMetadataAsync();
         // Child sessions reach storage when the parent run saves, so the read-only views refresh once per completed turn.
         await RefreshAgentConversationsAsync();
+        // An agent can install a plugin during the turn, so its hooks reach review without a reload.
+        await RefreshComposerPluginsAsync();
         StateHasChanged();
         if (!hydration && CurrentContextUsageKey is { } contextKey)
         {
@@ -3159,7 +3382,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
                         ResetVoiceModeTurnState();
                         _voiceModeState = VoiceModeState.Listening;
                         InputPlaceholder = GetListeningPlaceholder();
-                        await ResumeVadAsync();
+                        ArmVoiceIdle();
                     }
 
                     break;
@@ -3379,7 +3602,9 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
             {
                 ["Messages"] = snapshot.Messages,
                 ["SystemInstruction"] = snapshot.SystemInstruction,
+                ["KnowledgeRecall"] = snapshot.KnowledgeRecall,
                 ["EgressEntries"] = snapshot.EgressEntries,
+                ["PluginContext"] = snapshot.PluginContext,
                 ["ThreadId"] = thread.Id
             });
     }
@@ -3469,6 +3694,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
     {
         AttachmentKind.Image => "lucide:image",
         AttachmentKind.Pdf => "lucide:file-text",
+        AttachmentKind.Audio => "lucide:file-audio",
         _ => "lucide:file-text"
     };
 
@@ -3476,6 +3702,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
     {
         AttachmentKind.Image => Loc.GetOrDefault(ChatTextKeys.ImageAttachmentKind, "Image"),
         AttachmentKind.Pdf => "PDF",
+        AttachmentKind.Audio => Loc.GetOrDefault(ChatTextKeys.AudioAttachmentKind, "Audio"),
         _ => Loc.GetOrDefault(ChatTextKeys.TextAttachmentKind, "Text")
     };
 

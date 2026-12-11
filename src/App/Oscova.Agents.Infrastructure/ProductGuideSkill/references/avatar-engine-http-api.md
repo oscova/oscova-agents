@@ -1,9 +1,8 @@
 # Engine HTTP API
 
-The Oscova Avatar Engine exposes an HTTP server, usually at `http://127.0.0.1:11318`. Oscova Agents calls this server to select avatars, queue speech, show message-panel text, and apply visual settings.
+Oscova Agents calls the Avatar Engine's HTTP server to select avatars, queue speech, show message-panel text and apply visual settings. The usual address is `http://127.0.0.1:11318`.
 
-> **Note:**
-> An HTTP API is a set of callable web addresses. The engine API is owned by the Avatar Engine binary. Oscova's internal host proxy is documented in [Bridge Service](references/avatar-engine-bridge-service.md).
+An HTTP API is a set of callable web addresses. The Avatar Engine binary provides this API. For Oscova's internal host proxy, see [Bridge Service](references/avatar-engine-bridge-service.md).
 
 All engine routes use the `/avatarbridge` prefix. JSON responses use the engine's standard lower-camel field names. The complete presentation request requires the PascalCase field names shown in its example.
 
@@ -21,7 +20,7 @@ An engine endpoint is the base URL plus the route. For example:
 http://127.0.0.1:11318/avatarbridge/health
 ```
 
-Oscova's host proxy routes start with `api/avatarbridge`. Those are not the engine's public route names.
+The `api/avatarbridge` prefix identifies Oscova's host proxy. Direct engine requests use the public routes.
 
 ## Pairing and authorization
 
@@ -58,13 +57,28 @@ An authenticated client can call `health` before activation. Before sending any 
 { "accessMode": "Shared" }
 ```
 
-Shared mode lets multiple paired clients activate during the same engine run. Exclusive mode admits one client. The selected mode cannot change until the engine restarts. Activation is memory-only and resets on restart, while paired credentials remain valid.
+The access mode lasts until the engine restarts. A restart clears activation from memory and keeps paired credentials.
 
-There is one pending pairing code for the engine. Calling `pairing/start` again while it is valid redisplays that code and returns its remaining `expiresInSeconds`, without extending its lifetime. A successful completion consumes it. Another client must then start pairing again.
+| Access mode | Who can activate during one engine run |
+| --- | --- |
+| Shared | Multiple paired clients |
+| Exclusive | One client |
 
-The public `identity`, `pairing/start`, and `pairing/complete` routes are independently rate limited by client IP address to 60, 3, and 10 requests per minute. A rejected request returns `429 Too Many Requests` with `Retry-After`.
+The engine keeps one pending code. Calling `pairing/start` again redisplays the valid code and returns the remaining `expiresInSeconds` without extending its lifetime. Successful pairing consumes the code. The next client must start pairing again.
 
-Missing, malformed, or unknown credentials return the same `401 Unauthorized` response with `errorCode` set to `pairing_required` and `WWW-Authenticate: Bearer realm="AvatarBridge"`. A valid client that has not activated receives `409 Conflict` with `activation_required` when it calls a command route, unless another client owns Exclusive access, which returns `403 Forbidden` with `exclusive_access_denied`.
+Each public route has its own limit. The engine rejects excess requests with `429 Too Many Requests` and `Retry-After`.
+
+| Public route | Requests per minute per client IP |
+| --- | --- |
+| `identity` | 60 |
+| `pairing/start` | 3 |
+| `pairing/complete` | 10 |
+
+| Credential or command state | Response |
+| --- | --- |
+| Missing, malformed or unknown credential | `401 Unauthorized` with `errorCode` set to `pairing_required` and `WWW-Authenticate: Bearer realm="AvatarBridge"`. |
+| Valid client calls a command before activation | `409 Conflict` with `activation_required`. |
+| Another client has Exclusive access | `403 Forbidden` with `exclusive_access_denied` takes precedence. |
 
 Pairing and activation failures use these status codes:
 
@@ -92,20 +106,26 @@ Pairing and activation failures use these status codes:
 | `503` | `peer_address_unavailable` | The public route could not determine a client IP. |
 | `503` | `crypto_unavailable` | Secure random generation or hashing failed. |
 
-The engine stores only token verifiers in `Saved/AvatarBridge/pairings.json`. There is no reset endpoint or UI. To invalidate every credential, stop the engine, delete that file, and restart. The engine creates a new identity and all clients must pair again.
+The engine stores only token verifiers in `Saved/AvatarBridge/pairings.json`. There is no reset endpoint or UI. To invalidate every credential:
+
+1. Stop the engine.
+2. Delete the file.
+3. Restart the engine. It creates a new identity. All clients must pair again.
 
 > **Warning:**
 > The engine uses ordinary HTTP. Treat non-loopback access as trusted-network only because bearer tokens are not protected from network observers.
 
 ## Naming rules
 
-Engine paths follow these rules:
+Use the route for the kind of state you want to read or change.
 
-- Enumerable named state uses `{domain}/list` to read and `{domain}/select` to choose.
-- Scalar or structured properties use `{domain}/{property}` with `POST`.
-- Lifecycle actions use imperative names, such as `activate`, `speech/stop`, `message/clear`, or `shutdown`.
-- The complete visual presentation is configured atomically through `presentation/settings`.
-- Status reads use `health`.
+| Operation | Route |
+| --- | --- |
+| Read or choose a named value | `{domain}/list` to read, `{domain}/select` to choose. |
+| Set a scalar or structured property | `{domain}/{property}` with `POST`. |
+| Run a lifecycle action | Imperative name such as `activate`, `speech/stop`, `message/clear` or `shutdown`. |
+| Apply the entire visual presentation atomically | `presentation/settings`. |
+| Read status | `health`. |
 
 Speech uses a queue model. `speech/queue` enqueues an audio URL, and `speech/queue-file` enqueues a file already available to the engine.
 
@@ -125,28 +145,35 @@ Some responses add the applied value, such as `selectedAvatar`, `selectedEmotion
 { "success": false, "errorCode": "pairing_required", "description": "A valid Avatar Bridge credential is required." }
 ```
 
-`health`, `avatar/list`, `hair/list`, `clothing/list`, and `emotion/list` return status or catalog data instead of a single applied setting.
+`health`, `avatar/list`, `hair/list`, `clothing/list`, and `emotion/list` return status or catalog data. These reads have no single applied setting.
 
 Check both the HTTP status and `success`. Runtime command handlers can report validation, download, or asset-loading failure in their JSON response without a protocol-level HTTP error. Their failures generally contain `description`, rather than the pairing protocol's `errorCode`.
 
-A successful `hair/select` response means the avatar and hair IDs were validated, the configured runtime assets loaded, and the runtime event was dispatched. A successful `clothing/select` response similarly means the avatar, slot, and clothing ID were validated and dispatched. These responses do not provide a visual completion acknowledgement. Direct selections last for the current Engine session. Oscova settings can save and restore hair and outfit choices. Individual garment APIs remain native-only and are absent from the C# bridge and MCP server.
+| Successful selection | What it confirms |
+| --- | --- |
+| `hair/select` | The engine validated the avatar and hair IDs, loaded the configured runtime assets and dispatched the runtime event. |
+| `clothing/select` | The engine validated the avatar, slot and clothing ID and dispatched the selection. |
+
+Check visual completion separately. Direct selections last for the current Engine session. Oscova settings can save and restore hair and outfit choices. Only the native API exposes individual garments. The C# bridge and MCP server omit those APIs.
 
 ## Message panel behavior
 
-The message panel is a general text surface. It can be used for subtitles, captions, persistent announcements, or settings previews.
+Use the message panel for subtitles, captions, persistent announcements or settings previews.
 
-- `message/text` replaces the current panel text without audio.
-- `message/display` replaces the current panel text for the request's one-shot `durationSeconds` without changing the global display duration.
-- `message/clear` hides the panel.
-- A queued speech clip with a non-empty `message` replaces the panel text while that clip plays.
-- Speech text stays visible during playback. The configured display delay starts when the queue finishes. New speech cancels that delay; expiry restores Auto layout and gesture framing together.
-- A queued speech clip with an empty `message` leaves the current panel text alone.
-- `presentation/settings` sets Auto, Subtitle, or Side mode, both layouts, and the shared display duration used by ordinary message text and speech messages.
-- `pairing/start` displays the engine-generated code through this same configured panel for its remaining lifetime. Successful pairing replaces it with `Paired` for five seconds. Neither action changes the panel position, style, opacity, or global duration.
+| Action | Panel behavior |
+| --- | --- |
+| `message/text` | Replaces the text without audio. |
+| `message/display` | Replaces the text for this request's `durationSeconds`. The global display duration stays the same. |
+| `message/clear` | Hides the panel. |
+| Queue speech with a non-empty `message` | Replaces the panel text while the clip plays. |
+| Queue finishes | The display delay starts after playback. New speech cancels the delay. On expiry, Auto layout and gesture framing reset together. |
+| Queue speech with an empty `message` | Keeps the current text. |
+| `presentation/settings` | Sets Auto, Subtitle or Side mode, both layouts and the display duration shared by ordinary text and speech messages. |
+| `pairing/start` | Shows the engine-generated code for its remaining lifetime. Successful pairing shows `Paired` for five seconds. Both preserve panel position, style, opacity and global duration. |
 
 ## Validation
 
-The engine returns a non-success response for invalid input instead of silently fixing the value.
+The engine rejects invalid input and leaves the supplied value uncorrected.
 
 | Setting | Accepted values |
 | --- | --- |
@@ -155,7 +182,7 @@ The engine returns a non-success response for invalid input instead of silently 
 | `speech/volume` | `0.0` through `1.0` |
 | `message/text` | Non-empty `message` after trimming |
 | `message/display` | Non-empty `message` after trimming and finite `durationSeconds > 0` |
-| `presentation/settings` | `mode` is `Auto`, `Subtitle`, or `Side`; duration is finite and `>= 0`; each layout yaw is `-5` through `5`; font size is `8` through `120`; position and RGBA values are finite `0` through `1`; width and height are finite `(0, 1]`; each rectangle must fit within the screen |
+| `presentation/settings` | `mode` is `Auto`, `Subtitle` or `Side`. Duration must be finite and `>= 0`. Each layout accepts yaw `-5` through `5` and font size `8` through `120`. Position and RGBA values must be finite and in the range `0` through `1`. Width and height must be finite and in `(0, 1]`. Each rectangle must fit within the screen. |
 | `background/color` | RGB components `0` through `255` |
 | `resolution` | width `1` through `7680`, height `1` through `4320` |
 | `emotion/select` | case-sensitive emotion name, `blendSpeed > 0`, and finite `intensity` from `0` to `1` inclusive (default `1`) |
@@ -171,6 +198,11 @@ The engine returns a non-success response for invalid input instead of silently 
 
 `speech/queue` requires a non-empty URL beginning with `http://` or `https://`. The download must succeed with a 2xx response and non-empty content. The engine recognizes MP3, WAV, FLAC, Ogg Vorbis, Opus, and Bink audio from the URL extension or response content type. An unsupported type, failed download, or failed local save returns `success: false`.
 
+- An activated client can count cached speech downloads or clear them for all clients.
+- Both file routes take an empty body and a fixed path with no query.
+- Partial deletion returns HTTP 500 with `speech_file_delete_failed` and both totals.
+- An incomplete scan returns `speech_file_access_failed`. A clear can still report progress.
+
 Downloaded clips are saved under the engine's `Saved/AvatarBridge/SpeechFiles/` directory. A successful response means the file was saved and dispatched to the runtime, not that playback or lip sync has finished. `speech/queue-file` dispatches an engine-local `fileName` and does not download or verify the file in the HTTP handler. Oscova normally uses `/tts/` URLs generated by its speech synthesis service.
 
 > **Important:**
@@ -178,7 +210,7 @@ Downloaded clips are saved under the engine's `Saved/AvatarBridge/SpeechFiles/` 
 
 ## Host proxy differences
 
-Direct engine integrations should use the endpoint table below. The Oscova host proxy uses its own route names for the Blazor UI:
+Use engine routes for direct integrations. The Blazor UI calls the Oscova host proxy.
 
 | Host proxy route | Engine route |
 | --- | --- |
@@ -218,6 +250,8 @@ The host proxy also rejects `speech/queue` requests unless `url` is an absolute 
 | `POST` | `/avatarbridge/speech/queue` | `AvatarSpeechQueueRequest` | `AvatarSpeechQueueResponse` |
 | `POST` | `/avatarbridge/speech/queue-file` | `AvatarSpeechQueueFileRequest` | `AvatarSpeechQueueFileResponse` |
 | `POST` | `/avatarbridge/speech/stop` | `AvatarSpeechStopRequest` | `AvatarSpeechStopResponse` |
+| `GET` | `/avatarbridge/speech/files/count` | Empty | `fileCount` (64-bit integer) |
+| `DELETE` | `/avatarbridge/speech/files/clear` | Empty | `deletedCount`, `failedCount` |
 | `POST` | `/avatarbridge/speech/volume` | `AvatarSpeechVolumeRequest` | `AvatarSpeechVolumeResponse` |
 | `POST` | `/avatarbridge/message/text` | `AvatarMessageTextRequest` | `AvatarMessageTextResponse` |
 | `POST` | `/avatarbridge/message/display` | `AvatarMessageDisplayRequest` | `AvatarMessageDisplayResponse` |
@@ -233,15 +267,17 @@ The host proxy also rejects `speech/queue` requests unless `url` is an absolute 
 
 ## Stationary gestures
 
-`gesture/list` returns `success`, `description`, and `gestures`, including `None`. Use those names rather than assuming a particular animation pack is installed. `gesture/select` accepts `{ "GestureName": "<catalog name>" }` and returns `success`, `description`, `selectedGesture`, and `durationSeconds`.
+Read `gesture/list` for the installed gesture names instead of assuming a particular animation pack. Its response contains `success`, `description` and `gestures`, including `None`. Send a listed name to `gesture/select` as `{ "GestureName": "<catalog name>" }`. The response contains `success`, `description`, `selectedGesture` and `durationSeconds`.
 
-A successful selection plays once on the body, blends in and out over 0.25 seconds, and returns to its relaxed idle. A new selection replaces the previous gesture. Facial expression and lip sync remain independently controlled. `None`, a forced speech stop, avatar selection, and server shutdown stop the active gesture. A normal speech stop allows the current gesture to finish.
+- A successful gesture plays once on the body, blends in and out over 0.25 seconds and returns to relaxed idle.
+- Selecting another gesture replaces the previous one. Facial expression and lip sync have independent controls.
+- `None`, a forced speech stop, avatar selection or server shutdown stops the gesture. A normal speech stop lets it finish.
 
 Unknown names, malformed payloads, unavailable animation assets, or an incompatible body return `success: false` with a description, an empty `selectedGesture`, and zero duration. These handler failures use HTTP 200, matching the setting endpoints. Pairing and activation authorization apply to both gesture endpoints.
 
 ## Request examples
 
-The following examples show JSON field names used by the engine. Most responses include `success` and `description`.
+Use the engine's JSON field names as shown. Most responses include `success` and `description`.
 
 Queue an audio URL:
 
@@ -263,7 +299,7 @@ Stop speech:
 
 Keep `forcedStop` set to `false` for the recommended graceful stop. Set it to `true` to interrupt immediately.
 
-The response's `stopped` field echoes `forcedStop`. A successful graceful request therefore returns `stopped: false`. Use `success` to check whether the request was accepted, rather than treating `stopped` as a playback-completion signal.
+The response field `stopped` echoes `forcedStop`. A successful graceful stop returns `stopped: false`. Check `success` for request acceptance. The echoed `stopped` value does not confirm playback completion.
 
 Set speech volume:
 
@@ -289,9 +325,11 @@ List that avatar's clothing options with `GET /avatarbridge/clothing/list?Avatar
 { "avatarName": "Oliver", "slot": "top", "clothingId": "t-shirt-and-jacket" }
 ```
 
-Separate tops and bottoms preserve the other separate clothing choice and hair. A configured full outfit is listed in the `top` slot and replaces both visible garments. Selecting a separate top or bottom clears the full outfit. Selecting `default` for both slots restores the avatar's original clothing and body.
-Select hair and clothing from the options returned for the target avatar. Unavailable or incompatible options leave the current appearance unchanged. Selection responses report `success: true` when validation, asset loading, and runtime event dispatch succeed. Check the visible result separately. On failure, `description` gives the reason.
-Clothing IDs identify garment options, not their current colors. Changing a garment's material color does not change its clothing ID.
+- Selecting a separate top or bottom keeps the other separate garment and hair. Selecting a separate garment also clears any full outfit.
+- A full outfit appears in the `top` slot and replaces both visible garments. Select `default` for both slots to restore the original clothing and body.
+- Select hair and clothing from the target avatar's list. Unavailable or incompatible options leave its appearance unchanged.
+- A response of `success: true` confirms validation, asset loading and runtime event dispatch. Check the visible result separately. On failure, `description` gives the reason.
+- A clothing ID identifies a garment option. Changing its material color preserves that ID.
 
 For a complete clothing combination, list `GET /avatarbridge/outfit/list?AvatarName=Olivia` and send one returned ID to `POST /avatarbridge/outfit/select`:
 
@@ -299,7 +337,12 @@ For a complete clothing combination, list `GET /avatarbridge/outfit/list?AvatarN
 { "avatarName": "Olivia", "outfitId": "altena-jeans" }
 ```
 
-Outfits are curated separately for each avatar. The engine resolves the internal top and bottom together and validates both before changing the visible clothing. A dress or combined outfit hides the separate bottom. Invalid IDs, missing garments or incompatible fitted meshes return `success: false` and preserve the current appearance. Selection does not activate a different avatar or change hair, and lasts only for the current engine session. A successful response confirms application, but does not certify that every animation is free of garment intersections. An avatar without configured outfits returns an empty list.
+Each avatar has its own curated outfits. An avatar without configured outfits returns an empty list.
+
+- The engine resolves and validates the internal top and bottom together before changing the clothing. A dress or combined outfit hides the separate bottom.
+- Invalid IDs, missing garments or incompatible fitted meshes return `success: false` and preserve the current appearance.
+- Selection lasts for this engine session and preserves hair and the active avatar.
+- Success confirms application. Garments may still intersect during an animation.
 
 Select an emotion:
 
@@ -307,9 +350,15 @@ Select an emotion:
 { "EmotionName": "<name returned by emotion/list>", "BlendSpeed": 0.25, "Intensity": 0.5 }
 ```
 
-`BlendSpeed` is the transition duration in seconds. `Intensity` is normalized emotion strength from `0` to `1`. Omit `Intensity` to use `1`, including after a previous request used zero. Explicit `0` removes emotion influence while speech and blinking continue. `0.5` applies half the configured influence, which may not look like half an expression.
+`BlendSpeed` is the transition duration in seconds. `Intensity` is normalized emotion strength from `0` to `1`.
 
-Each successful selection applies the supplied intensity, including repeated selection of the same emotion. Success echoes the accepted value as `intensity` in the response. Negative, above-one or non-finite intensity fails before changing the emotion or its strength, with description `Intensity must be a finite number between 0 and 1.` A failure response's `intensity` is `0`, not a report of current scene state. Intensity is scoped to the request and is not persisted as a setting.
+| Input | Effect |
+| --- | --- |
+| Omit `Intensity` | Uses `1` even after a request with zero strength. |
+| `0` | Removes emotion influence while speech and blinking continue. |
+| `0.5` | Applies half the configured influence. The visible expression may differ from half strength. |
+
+Each successful selection applies the supplied intensity, including repeated selection of the same emotion. Success echoes the accepted value as `intensity` in the response. Negative, above-one or non-finite intensity fails before the emotion or its strength changes. The description reads `Intensity must be a finite number between 0 and 1.` The failure response uses `intensity` of `0` regardless of current scene state. Intensity is scoped to the request and is not persisted as a setting.
 
 Show text without audio:
 
@@ -374,7 +423,13 @@ Every field shown above is required, using the exact field casing. `Mode` must b
 
 To select another mode, submit the complete configuration with `Mode` changed. The Side example requires visual calibration for your avatar and window size. A valid rectangle does not prove that the avatar is within the camera frame.
 
-In Auto, the engine measures the full incoming message against the Subtitle layout's available inner height before revealing its characters. The first overflowing message selects Side. Later messages, including short speech sentences, keep Side until the panel clears explicitly or its display timer expires. Clearing resets Auto to Subtitle. Each new message restarts the existing display timer. Forced Subtitle and Side retain their selected layout after the panel clears. Camera yaw and box position and size animate toward the selected layout.
+In Auto, the engine chooses the layout before revealing the message characters:
+
+1. It measures the full message against the Subtitle layout's available inner height.
+2. The first message that overflows selects Side. Later messages (even short speech sentences) keep Side. Each new message restarts the existing display timer.
+3. Explicitly clearing the panel or letting the timer expire resets Auto to Subtitle.
+
+Forced Subtitle and Side keep the selected layout after the panel clears. Camera yaw, box position and box size animate toward the selected layout.
 
 Successful requests return HTTP `200` with `success: true`, `description: "Presentation settings accepted successfully."`, and `settings` containing the accepted complete configuration. Invalid settings return HTTP `200` with `success: false` and a field-specific `description`, before any presentation update is delivered. Failure `settings` contain neutral defaults and do not report current scene state. The endpoint requires the existing paired bearer token and activation.
 
@@ -409,7 +464,10 @@ The response reports the effective state:
 }
 ```
 
-Ray tracing defaults to Off, requires supported hardware and rendering configuration, and is independent of `level`. Omitting `rayTracingEnabled` requests Off. If the requested ray-tracing state is unavailable or cannot be applied, the request fails before the quality preset is dispatched. Enabling the master runtime switch does not automatically enable Lumen or another ray-traced effect.
+Ray tracing is independent of `level` and defaults to Off. Omitting `rayTracingEnabled` requests Off.
+
+- Ray tracing requires supported hardware and rendering configuration. If the engine cannot apply the requested state, the request fails before it dispatches the quality preset.
+- Enabling the master runtime switch does not automatically enable Lumen or another ray-traced effect.
 
 Request shutdown:
 
@@ -419,7 +477,7 @@ Request shutdown:
 
 ## Health and catalog examples
 
-Catalog values depend on the running engine. The names and IDs below illustrate the response shape. Always select from the actual lists returned for your avatar. A successful hair or clothing list can be empty when that avatar has no configured options.
+Select names and IDs from the running engine's lists for your avatar. The examples illustrate the response shape. A successful hair or clothing list can be empty if the avatar has no configured options.
 
 Successful responses expose these fields. Commands include `success` and `description` unless listed otherwise:
 

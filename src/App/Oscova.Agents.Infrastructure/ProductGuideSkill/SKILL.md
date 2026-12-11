@@ -62,8 +62,10 @@ Use this when the user is new, wants to get to know Oscova, or asks what you or 
 
 #### Chat And Agents
 
-- [Chat memory](references/user-guide-chat-and-agents-chat-memory.md): How AI agent memory works in Oscova Agents. Encrypted conversation recall, daily and long-term memory notes and private agent lessons, all protected by your Vault Password, and why searching old chats needs an embedding provider.
+- [Archived chats](references/user-guide-chat-and-agents-archived-chats.md): Archive, search, restore and delete saved General and project chats in Oscova Agents.
+- [Chat memory](references/user-guide-chat-and-agents-chat-memory.md): How AI agent memory works in Oscova Agents. Encrypted conversation recall and saved knowledge such as facts, daily notes, to-dos and private agent lessons, all protected by your Vault Password, and why searching old chats needs an embedding provider.
 - [Custom agents](references/user-guide-chat-and-agents-custom-agents.md): Create custom AI agents with their own instructions, model, tools, skills and file access, or install a prebuilt starter agent.
+- [Image generation](references/user-guide-chat-and-agents-image-generation.md): Let an agent create pictures in browser chat with your OpenAI or Google Gemini account, then view, download or reuse each image file.
 - [Main agent chat](references/user-guide-chat-and-agents-main-agent-chat.md): Chat with a private AI agent in Oscova Agents, with chats encrypted on disk. Send messages and files, approve tools, work in a project folder and inspect what the agent did.
 - [Main agent settings](references/user-guide-chat-and-agents-main-agent-settings.md): Configure the main AI agent. Set its name, system instruction, model provider, memory, compaction, tools, skills and workspace folders.
 - [Shared agents](references/user-guide-chat-and-agents-shared-agents.md): Share one configured AI agent with other users. Admins and moderators restrict the audience while each user keeps private personal context.
@@ -81,24 +83,39 @@ Use this when the user is new, wants to get to know Oscova, or asks what you or 
 
 - [Connected accounts](references/user-guide-connections-connected-accounts.md): Connect Google and Microsoft accounts through OAuth so AI agent tools can read mail, calendars and to-do lists with your permission.
 - [Discord](references/user-guide-connections-discord.md): Chat with your AI agent from Discord. Connect a bot, authorize one user ID, pick the agent that replies and approve tools from the channel.
+- [Email channels](references/user-guide-connections-email-channels.md): Let your AI agent answer email. Connect a Gmail or Outlook mailbox, authorize one sender, and get private replies in the same email thread.
 - [MCP servers](references/user-guide-connections-mcp-servers.md): Connect an MCP server to Oscova Agents so agents can call tools from other programs and services, on the server or on your own device.
+- [Set up the Google and Microsoft OAuth apps](references/user-guide-connections-oauth-app-setup.md): Step-by-step creation of the Google OAuth client and the Microsoft app registration that Oscova uses to connect Gmail, Outlook, Calendar and To Do.
+- [Send files to Telegram, Discord or Slack](references/user-guide-connections-send-files.md): Let your AI agent send a workspace file such as a spreadsheet or document to you on Telegram, Discord or Slack, in the chat you wrote from or on a channel you name.
 - [Slack](references/user-guide-connections-slack.md): Chat with your AI agent from Slack. Connect an app through Socket Mode, authorize one member in one workspace and pick the agent that replies.
 - [Telegram](references/user-guide-connections-telegram.md): Chat with your AI agent from Telegram. Connect a bot, authorize one numeric user ID, pick the agent that replies and approve tools from the private chat.
 
 #### Getting Started
 
+- [Run the Avatar Engine from a terminal](references/user-guide-getting-started-cli-avatar.md): Install the Oscova Avatar Engine on Windows, start the renderer and connect a local MCP client.
+- [Chat from the command line](references/user-guide-getting-started-cli-chat.md): Use the Oscova interactive gateway, approve tools and continue an agent conversation from a terminal.
+- [Manage agent capabilities from a terminal](references/user-guide-getting-started-cli-components.md): List agents, test model providers, install plugins and manage skills from the Oscova CLI.
+- [Manage the Oscova environment](references/user-guide-getting-started-cli-environment.md): Move an existing Oscova environment, back it up, recover an interrupted activation, reset the Host or erase local data.
+- [Command-line examples](references/user-guide-getting-started-cli-examples.md): Use Oscova command examples to start a Host, continue a chat, run a task and pipe JSON into another tool.
+- [Control the Oscova Host](references/user-guide-getting-started-cli-host.md): Start or stop the Oscova Host, check readiness, diagnose startup failures and connect a device node.
+- [Install the command-line tool](references/user-guide-getting-started-cli-install.md): Install Oscova Agents with PowerShell or Bash, choose optional plugins and open the app on your computer.
+- [Sign in from the command line](references/user-guide-getting-started-cli-login.md): Authorize an Oscova terminal, check the CLI login and restore access after a Host restart.
+- [Oscova CLI options](references/user-guide-getting-started-cli-options.md): Choose the target Host, save CLI settings, read exit codes and confirm commands that change data.
+- [Manage Host services from a terminal](references/user-guide-getting-started-cli-services.md): Run scheduled tasks, connect MCP servers and inspect Oscova logs, notifications and tool activity.
+- [Update Oscova Agents](references/user-guide-getting-started-cli-update.md): Install an Oscova release or plugin update, follow its progress and recover from a failed update.
 - [Command line](references/user-guide-getting-started-command-line.md): Install, start, update and control Oscova Agents from a terminal with the oscova command-line tool.
 - [Run projects on another computer](references/user-guide-getting-started-device-nodes.md): Connect a device node so AI agents can run project file and shell tools on another computer from any signed-in browser.
 - [First-time setup](references/user-guide-getting-started-first-time-setup.md): Set up Oscova Agents for the first time. Create the operator, choose a local or hosted model, set a Vault Password and prepare the main agent.
 - [Get to know Oscova](references/user-guide-getting-started-get-to-know-oscova.md): What Oscova Agents does for you, and the four places to start after setup. Help right now, tasks that run on their own, one box for a household or team, and confidential files.
+- [Live Voice](references/user-guide-getting-started-live-voice.md): Set up hands-free conversations with a local wake phrase and interrupt spoken replies in Oscova Agents.
 - [Local or cloud models](references/user-guide-getting-started-local-or-cloud-models.md): Run a private, local AI model on your own hardware or choose a hosted provider. Compare Ollama, Local GGUF, OpenAI, DeepSeek and more in Oscova Agents.
-- [Voice](references/user-guide-getting-started-voice.md): Talk to your AI agent by voice. Set up local speech models on your own hardware, or OpenAI and ElevenLabs speech, for dictation and spoken replies.
+- [Voice](references/user-guide-getting-started-voice.md): Talk to your AI agent by voice. Set up local speech models on your own hardware, or OpenAI, DeepSeek and ElevenLabs speech, for dictation and spoken replies.
 
 #### Knowledge And Files
 
 - [Backup, restore and reset](references/user-guide-knowledge-and-files-backup-and-restore.md): Export an encrypted Oscova Agents backup, restore it on a fresh install, or reset the environment while keeping the old data.
-- [Files](references/user-guide-knowledge-and-files-files.md): Browse, upload, edit and delete files in your agent workspace. Add Library documents for semantic search and grant an agent access to folders.
-- [Instructions](references/user-guide-knowledge-and-files-instructions.md): Edit the runtime instruction templates sent to every AI agent run in Oscova Agents, from compaction and memory prompts to goal judging and skills.
+- [Files](references/user-guide-knowledge-and-files-files.md): Organize workspace files, recover saved knowledge versions, add Library documents for search and grant an agent folder access.
+- [Instructions](references/user-guide-knowledge-and-files-instructions.md): Edit the runtime instruction templates sent to every AI agent run in Oscova Agents, from compaction and environment prompts to goal judging and skills.
 - [Library search](references/user-guide-knowledge-and-files-library-search.md): Index reference files so AI agents can find passages by meaning across text, Markdown and PDF files with Library Search.
 - [Shared folder](references/user-guide-knowledge-and-files-shared-folder.md): Share files between users on one Oscova Agents server. Use the shared folder on the Files screen, in chat and from agents, including encrypted files every member can open.
 - [Skills](references/user-guide-knowledge-and-files-skills.md): Give AI agents reusable skills. Import a SKILL.md package, share it with users, find skills online or let an agent write one in Oscova Agents.
@@ -119,7 +136,7 @@ Use this when the user is new, wants to get to know Oscova, or asks what you or 
 - [Network](references/user-guide-settings-and-admin-network.md): Open Oscova Agents to other devices, add HTTPS with Tailscale Serve, allow private web fetches, set the public app URL and share a QR code.
 - [Notifications](references/user-guide-settings-and-admin-notifications.md): Control which events reach the notification bell and inbox, including AI agent task updates, log warnings, system errors and UI sound cues.
 - [Operator setup](references/user-guide-settings-and-admin-operator-setup.md): Create the single operator account on a fresh Oscova Agents installation with no users, or restore an encrypted backup instead.
-- [Plugins](references/user-guide-settings-and-admin-plugins.md): Install, update, enable and uninstall Oscova Agents plugins that add local speech, model providers, channels and tools.
+- [Plugins](references/user-guide-settings-and-admin-plugins.md): Install agent plugins (skills, hooks and MCP servers for one agent, including installing one for yourself) and .NET plugins that add local speech, model providers, channels and tools. Review hooks, update, enable and uninstall.
 - [Privacy](references/user-guide-settings-and-admin-privacy.md): Private AI agent settings. Keep agent runs offline with local models on your own hardware, sign out idle browsers automatically and see what an agent run can send out.
 - [Profile](references/user-guide-settings-and-admin-profile.md): Update your Oscova Agents account, including name, email and password, the Vault Password that encrypts your data, duress credentials and your profile picture.
 - [Users, roles and PIN](references/user-guide-settings-and-admin-users-roles-pin.md): Create users, choose Standard or Home sign-in, set PINs, manage OAuth providers and the GitHub token, and delete accounts in Oscova Agents.
@@ -143,12 +160,15 @@ Use this when the user is new, wants to get to know Oscova, or asks what you or 
 
 #### Plugins
 
+- [Agent plugin manifest](references/developer-guide-plugins-agent-plugin-manifest.md): Package skills, hooks or MCP servers for Oscova Agents and add a skill to the chat command menu.
 - [Compiled plugin settings](references/developer-guide-plugins-compiled-settings.md): Register plugin-owned settings pages and compiled components in host-defined slots.
 - [Plugin context](references/developer-guide-plugins-context.md): Use the narrow host services supplied to Oscova Agents plugin contributions.
 - [Plugin credentials](references/developer-guide-plugins-credentials.md): Declare and resolve user-scoped API-key credentials from Oscova Agents plugins.
+- [.NET plugin manifest](references/developer-guide-plugins-dotnet-plugin-manifest.md): Declare a .NET plugin's entry point, framework range and platform requirements, then inspect loading diagnostics.
 - [Build your first plugin](references/developer-guide-plugins-first-plugin.md): Create a first trusted plugin for the Oscova Agents agent framework.
 - [IAgentPlugin](references/developer-guide-plugins-iagent-plugin.md): Implement the entry point used by Oscova Agents plugins.
 - [Plugin manifest](references/developer-guide-plugins-manifest.md): Define the discovery, loading, and package contract for an Oscova Agents plugin.
+- [NuGet plugin packages](references/developer-guide-plugins-nuget-plugin-package.md): Publish a .NET plugin for online installation, declare its dependency files and manage updates.
 - [Plugin builder](references/developer-guide-plugins-plugin-builder.md): Register supported toolset, model, speech, channel, and credential contributions from an Oscova Agents plugin.
 
 #### Runtime

@@ -63,11 +63,11 @@ public class ChatSpeechService(HttpClient http, ILogger<ChatSpeechService> logge
         }
     }
 
-    public async Task<SpeechSynthesisResponse?> SynthesizeAsync(string sessionId, SpeechSynthesisRequest request)
+    public async Task<SpeechSynthesisResponse?> SynthesizeAsync(string sessionId, SpeechSynthesisRequest request, CancellationToken ct = default)
     {
         try
         {
-            using var response = await http.PostAsJsonAsync(ApiRoutes.SpeechSynthesis.Synthesize(sessionId), request).ConfigureAwait(false);
+            using var response = await http.PostAsJsonAsync(ApiRoutes.SpeechSynthesis.Synthesize(sessionId), request, ct).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode)
             {
                 var reason = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
@@ -75,8 +75,9 @@ public class ChatSpeechService(HttpClient http, ILogger<ChatSpeechService> logge
                 return null;
             }
 
-            return await response.Content.ReadFromJsonAsync<SpeechSynthesisResponse>().ConfigureAwait(false);
+            return await response.Content.ReadFromJsonAsync<SpeechSynthesisResponse>(ct).ConfigureAwait(false);
         }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
         catch (Exception ex)
         {
             logger.LogError(ex, "Failed to synthesize speech for session {SessionId}.", sessionId);
@@ -84,7 +85,7 @@ public class ChatSpeechService(HttpClient http, ILogger<ChatSpeechService> logge
         }
     }
 
-    public async Task<SpeechTranscription?> TranscribeAsync(string base64Wav, string language)
+    public async Task<SpeechTranscription?> TranscribeAsync(string base64Wav, string language, CancellationToken ct = default)
     {
         try
         {
@@ -92,7 +93,7 @@ public class ChatSpeechService(HttpClient http, ILogger<ChatSpeechService> logge
             {
                 Base64Wav = base64Wav,
                 Language = language
-            }).ConfigureAwait(false);
+            }, ct).ConfigureAwait(false);
 
             if (!response.IsSuccessStatusCode)
             {
@@ -101,8 +102,9 @@ public class ChatSpeechService(HttpClient http, ILogger<ChatSpeechService> logge
                 return null;
             }
 
-            return await response.Content.ReadFromJsonAsync<SpeechTranscription>().ConfigureAwait(false);
+            return await response.Content.ReadFromJsonAsync<SpeechTranscription>(ct).ConfigureAwait(false);
         }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
         catch (Exception ex)
         {
             logger.LogError(ex, "Failed to transcribe audio.");

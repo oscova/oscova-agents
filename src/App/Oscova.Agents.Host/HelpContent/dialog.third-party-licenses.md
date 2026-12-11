@@ -1,12 +1,9 @@
 # Credits and licenses
 
-Read license notices for third-party software included with Oscova.
+Expand a third-party software entry to read its full license notice. Oscova bundles these notices locally, so you can read them offline.
 
-- Expand a software entry to read its full notice.
-- Notices are bundled locally and available offline.
-
-> **Note:** If the bundled notices cannot load, the dialog reports that failure.
+If the notices cannot load, the dialog reports the failure.
 
 ## Related
 
-- [General](settings.general.md) - return to the parent screen's help.
+- [General](settings.general.md)

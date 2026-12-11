@@ -1,3 +1,5 @@
+export { scrollElementIntoView } from "./ui-services.js";
+
 // Utilities shared across Blazor components (ES module)
 // - scroll helpers: preserve follow-latest behavior in scrollable timelines
 // - isDesktop: returns true when viewport width >= 1024px
@@ -14,10 +16,10 @@
 // - insertTextAtCursor: inserts text into a textarea by id at the current caret or selection
 // - removeLeadingText: strips a leading token from a textarea by id
 
-let chatComposerEnterGuardInitialized = false;
+let chatComposerEventsInitialized = false;
 
-export function initializeChatComposerEnterGuard() {
-    if (chatComposerEnterGuardInitialized) {
+export function initializeChatComposerEvents() {
+    if (chatComposerEventsInitialized) {
         return;
     }
 
@@ -39,7 +41,39 @@ export function initializeChatComposerEnterGuard() {
             event.preventDefault();
         }
     }, true);
-    chatComposerEnterGuardInitialized = true;
+    document.addEventListener("paste", event => {
+        const composer = event.target;
+        if (!composer.matches?.("textarea[data-chat-composer]:enabled")) { return; }
+
+        const input = document.getElementById(composer.dataset.chatComposer);
+        if (!input || input.disabled) { return; }
+
+        const images = Array.from(event.clipboardData.files).filter(file => file.type.startsWith("image/"));
+        if (!images.length) { return; }
+
+        // Consume alternate text/HTML representations only when the files go to the picker.
+        event.preventDefault();
+        const transfer = new DataTransfer();
+        for (const file of images) { transfer.items.add(file); }
+
+        input.dataset.clipboardSelection = "true";
+        input.files = transfer.files;
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+
+    // Blazor replaces file references on change. Close the picker before another paste can replace unread bytes.
+    document.addEventListener("change", event => {
+        if (event.target.matches?.("[data-chat-attachment-input]")) { event.target.disabled = true; }
+    }, true);
+    chatComposerEventsInitialized = true;
+}
+
+export function takeClipboardSelection(inputId) {
+    const input = document.getElementById(inputId);
+    if (!input?.dataset.clipboardSelection) { return false; }
+
+    delete input.dataset.clipboardSelection;
+    return true;
 }
 
 export function showModal(element) { element.showModal(); }
@@ -493,6 +527,18 @@ export async function copyToClipboard(text) {
         return false;
     }
 }
+// Workspace previews open relative Markdown links as Workspace files. Anchors, schemes and modified clicks keep native behavior.
+// The listener lives on the panel element, so it ends with that element.
+export function initializeWorkspaceLinks(root, dotNet) {
+    root.addEventListener('click', event => {
+        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) { return; }
+        const href = event.target.closest('.markdown-content a[href]')?.getAttribute('href');
+        if (!href || href.startsWith('#') || href.startsWith('//') || /^[a-z][a-z\d+.-]*:/i.test(href)) { return; }
+        event.preventDefault();
+        dotNet.invokeMethodAsync('OpenMarkdownLink', href);
+    });
+}
+
 // Chat owns this routing. Modified clicks and other Markdown surfaces retain native hyperlink behavior.
 export function initializeBrowserLinks(root, dotNet) {
     const stopped = new AbortController();

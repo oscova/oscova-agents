@@ -114,6 +114,8 @@
 	<data name="Settings.Section.Avatar.Description"><value>সহকারীর ভিজ্যুয়াল অ্যাভাটারের চেহারা কাস্টমাইজ করুন।</value></data>
 	<data name="Settings.Section.Speech.Label"><value>ভয়েস</value></data>
 	<data name="Settings.Section.Speech.Description"><value>টেক্সট-টু-স্পিচ এবং ভয়েস রিকগনিশন বিকল্পগুলি কনফিগার করুন।</value></data>
+	<data name="Settings.Section.ImageGeneration.Label"><value>ছবি তৈরি</value></data>
+	<data name="Settings.Section.ImageGeneration.Description"><value>এজেন্টরা ছবি তৈরিতে যে প্রদানকারী, API কী এবং মডেল ব্যবহার করে তা বেছে নিন।</value></data>
 	<data name="Settings.Section.Providers.Label"><value>মডেল প্রদানকারী</value></data>
 	<data name="Settings.Section.Providers.Description"><value>মডেল প্রদানকারী সংযোগ এবং API কী পরিচালনা করুন।</value></data>
 	<data name="Settings.Section.Agent.Label"><value>মূল এজেন্ট</value></data>
@@ -127,7 +129,7 @@
 	<data name="Settings.Section.Tools.Label"><value>টুলস</value></data>
 	<data name="Settings.Section.Tools.Description"><value>AI সহকারীর জন্য উপলব্ধ টুলস সক্ষম বা নিষ্ক্রিয় করুন।</value></data>
 	<data name="Settings.Section.Plugins.Label"><value>প্লাগইন</value></data>
-	<data name="Settings.Section.Plugins.Description"><value>পুনরায় চালু করার পরে চালানোর অনুমতিপ্রাপ্ত ইনস্টল করা এক্সটেনশনগুলি পরিচালনা করুন।</value></data>
+	<data name="Settings.Section.Plugins.Description"><value>এজেন্ট প্লাগইন পরিচালনা করুন এবং প্রশাসকদের জন্য সার্ভার প্লাগইনও।</value></data>
 	<data name="Settings.Section.Mcp.Label"><value>MCP সার্ভার</value></data>
 	<data name="Settings.Section.Mcp.Description"><value>মডেল কনটেক্সট প্রোটোকল (Model Context Protocol) ব্যবহারকারী বহিরাগত টুল সার্ভার সংযুক্ত করুন।</value></data>
 	<data name="Settings.Section.Network.Label"><value>নেটওয়ার্ক</value></data>
@@ -201,21 +203,15 @@
 	<data name="Settings.Files.AllowedExtensionsHint"><value>অনুমোদিত: {0}</value></data>
 	<data name="Settings.Files.BackupHistoryButton"><value>ইতিহাস</value></data>
 	<data name="Settings.Files.BackupHistoryTitle"><value>ইতিহাস: {0}</value></data>
-	<data name="Settings.Files.BackupCurrentVersionLabel"><value>বর্তমান</value></data>
 	<data name="Settings.Files.BackupNoVersions"><value>এই ফাইলের জন্য এখনও কোনো পুনরুদ্ধার পয়েন্ট উপলব্ধ নেই।</value></data>
 	<data name="Settings.Files.BackupRestoreButton"><value>পুনরুদ্ধার করুন</value></data>
 	<data name="Settings.Files.BackupRestoreConfirmTitle"><value>সংস্করণ পুনরুদ্ধার করুন</value></data>
-	<data name="Settings.Files.BackupRestoreConfirmMessage"><value>এই সংস্করণটি পুনরুদ্ধার করবেন? বর্তমান ফাইলটি প্রথমে ব্যাকআপ করা হবে।</value></data>
 	<data name="Settings.Files.BackupRestoreSuccessToast"><value>সংস্করণ পুনরুদ্ধার করা হয়েছে।</value></data>
 	<data name="Settings.Files.BackupVersionSize"><value>{0}</value></data>
 	<data name="Settings.Files.BackupLoadError"><value>ব্যাকআপ ইতিহাস লোড করা যায়নি।</value></data>
-	<data name="Settings.Files.BackupRestoreError"><value>সংস্করণটি পুনরুদ্ধার করা যায়নি।</value></data>
 	<data name="Settings.Files.FolderCreatedToast"><value>ফোল্ডার '{0}' তৈরি হয়েছে।</value></data>
 	<data name="Settings.Files.FileCreatedToast"><value>ফাইল '{0}' তৈরি হয়েছে।</value></data>
 	<data name="Settings.Files.DeleteConfirmTitle"><value>মুছে ফেলা নিশ্চিত করুন</value></data>
-	<data name="Settings.Files.DeleteConfirmMessage"><value>আপনি কি নিশ্চিতভাবে "{0}" মুছে ফেলতে চান?{1}</value></data>
-	<data name="Settings.Files.DeleteDirectoryWarning"><value> এটি সমস্ত বিষয়বস্তু মুছে ফেলবে।</value></data>
-	<data name="Settings.Files.DeletedToast"><value>'{0}' মুছে ফেলা হয়েছে।</value></data>
 	<data name="Settings.Files.FileTooLargeToast"><value>'{0}' {1} সীমা অতিক্রম করেছে।</value></data>
 	<data name="Settings.Files.UploadFailedToast"><value>'{0}' আপলোড করতে ব্যর্থ: {1}</value></data>
 	<data name="Settings.Files.UploadCompleteToast"><value>আপলোড সম্পন্ন হয়েছে।</value></data>
@@ -258,7 +254,7 @@
 	<data name="Settings.Files.TaskRunsFolderTitle"><value>কাজ চালানোর ইতিহাস</value></data>
 	<data name="Settings.Files.TaskRunsFolderDescription"><value>এই কাজের জন্য পরিচালিত রান ইনডেক্স, ট্রান্সক্রিপ্ট এবং সেশন আর্টিফ্যাক্ট সংরক্ষণ করে।</value></data>
 	<data name="Settings.Files.MemoryFolderTitle"><value>ব্যবহারকারী মেমরি</value></data>
-	<data name="Settings.Files.MemoryFolderDescription"><value>দীর্ঘমেয়াদী, বিষয়ভিত্তিক, দৈনিক এবং কথোপকথন মেমরি ডেটা সংরক্ষণ করে।</value></data>
+	<data name="Settings.Files.MemoryFolderDescription"><value>দীর্ঘমেয়াদী, বিষয়ভিত্তিক এবং দৈনিক মেমরি ডেটা সংরক্ষণ করে।</value></data>
 	<data name="Settings.Files.DailyMemoryFolderTitle"><value>দৈনিক মেমরি</value></data>
 	<data name="Settings.Files.DailyMemoryFolderDescription"><value>মেমরি রুটিন দ্বারা ব্যবহৃত তারিখযুক্ত Markdown মেমরি লগ সংরক্ষণ করে।</value></data>
 	<data name="Settings.Files.ChatFolderTitle"><value>সংরক্ষিত কথোপকথন</value></data>
@@ -758,7 +754,7 @@
 	<data name="Settings.Agents.EnableCompactionLabel"><value>কম্প্যাকশন সক্ষম করুন</value></data>
 	<data name="Settings.Agents.EnableCompactionDescription"><value>প্রসঙ্গ উইন্ডোর সীমাতে পৌঁছালে কথোপকথনের ইতিহাস স্বয়ংক্রিয়ভাবে সংক্ষিপ্ত করুন।</value></data>
 	<data name="Settings.Agents.EnableMemoryLabel"><value>মেমরি সক্ষম করুন</value></data>
-	<data name="Settings.Agents.EnableMemoryDescription"><value>সংরক্ষিত মেমরি প্রসঙ্গে লোড করুন এবং এজেন্টকে একাধিক সেশন জুড়ে মেমরি সংরক্ষণ এবং পুনরুদ্ধার করার অনুমতি দিন।</value></data>
+	<data name="Settings.Agents.EnableMemoryDescription"><value>এই এজেন্টের চ্যাটগুলি ইনডেক্স করুন যাতে এটি আগের কথোপকথন খুঁজে পড়তে পারে।</value></data>
 	<data name="Settings.Agents.EnableTodoLabel"><value>টাস্ক তালিকা সক্ষম করুন</value></data>
 	<data name="Settings.Agents.EnableTodoDescription"><value>এই এজেন্টকে একটি সেশন টাস্ক তালিকায় বহু-পদক্ষেপের কাজ ট্র্যাক করতে দিন। জটিল, দীর্ঘমেয়াদী কাজের জন্য সবচেয়ে উপযুক্ত।</value></data>
 	<data name="Settings.Agents.SubagentDelegationLabel"><value>সাবএজেন্ট ব্যবহার করুন</value></data>
@@ -820,9 +816,6 @@
 	<data name="Settings.Prompts.StoredAsLabel"><value>সংরক্ষণ করা হয়েছে</value></data>
 	<data name="Settings.Prompts.OpenInFileEditorLink"><value>ফাইল এডিটর-এ খুলুন</value></data>
 	<data name="Settings.Prompts.CompactionPlaceholder"><value>কথোপকথনের ইতিহাস সংক্ষিপ্ত করার জন্য একটি নির্দেশিকা লিখুন...</value></data>
-	<data name="Settings.Prompts.MemorySystemPromptLabel"><value>মেমরি সিস্টেম প্রম্পট</value></data>
-	<data name="Settings.Prompts.MemorySystemDescription"><value>সংরক্ষিত মেমরি কীভাবে এজেন্টের কাছে কনটেক্সট হিসেবে উপস্থাপন করা হয় তা নির্ধারণ করে।</value></data>
-	<data name="Settings.Prompts.MemorySystemPlaceholder"><value>মেমরি কনটেক্সট প্রদানকারীর জন্য সিস্টেম প্রম্পট লিখুন...</value></data>
 	<data name="Settings.Prompts.EnvironmentPromptLabel"><value>পরিবেশ প্রম্পট</value></data>
 	<data name="Settings.Prompts.EnvironmentPromptDescription"><value>এজেন্টের নির্দেশিকায় যুক্ত রানটাইম পরিবেশের কনটেক্সট তৈরি করে।</value></data>
 	<data name="Settings.Prompts.EnvironmentPromptPlaceholder"><value>রানটাইম পরিবেশ কনটেক্সটের জন্য প্রম্পট টেমপ্লেট লিখুন...</value></data>
@@ -851,7 +844,20 @@
 	<data name="Settings.Skills.InstalledSkillsTitle"><value>ইনস্টল করা স্কিলস</value></data>
 	<data name="Settings.Skills.InstalledSkillsDescription"><value>আপনার এজেন্টদের জন্য বরাদ্দ করার উপলব্ধ স্কিল প্যাকেজ পরিচালনা করুন।</value></data>
 	<data name="Settings.Skills.ImportSkillButton"><value>স্কিল আমদানি করুন</value></data>
-	<data name="Settings.Skills.NoSkillsInstalledMessage"><value>এখনও কোনো স্কিল ইনস্টল করা হয়নি। আপনার এজেন্টদের জন্য উপলব্ধ করতে একটি SKILL.md ফাইল বা প্যাকেজ করা .zip আমদানি করুন।</value></data>
+	<data name="Settings.Skills.CreateTitle"><value>দক্ষতা তৈরি করুন</value></data>
+	<data name="Settings.Skills.CreateNameHint"><value>১–৬৪টি ছোট হাতের অক্ষর বা সংখ্যা ব্যবহার করুন। শব্দগুলোর মাঝে একটি হাইফেন দিন।</value></data>
+	<data name="Settings.Skills.CreateDescriptionHint"><value>দক্ষতাটি কী করে এবং কখন ব্যবহার করতে হয় তা লিখুন।</value></data>
+	<data name="Settings.Skills.CreateDescriptionError"><value>১–১,০২৪ অক্ষরের বিবরণ লিখুন।</value></data>
+	<data name="Settings.Skills.CreateInstructions"><value>নির্দেশনা</value></data>
+	<data name="Settings.Skills.CreateProperties"><value>অতিরিক্ত বৈশিষ্ট্য (YAML)</value></data>
+	<data name="Settings.Skills.CreateYamlHint"><value>license, compatibility, allowed-tools বা metadata ব্যবহার করুন। নিজস্ব বৈশিষ্ট্য metadata-এর অধীনে রাখুন।</value></data>
+	<data name="Settings.Skills.CreateMappingError"><value>স্বতন্ত্র কীসহ একটি YAML ম্যাপিং লিখুন।</value></data>
+	<data name="Settings.Skills.CreateTextError"><value>license ও allowed-tools-এর জন্য পাঠ্য লিখুন।</value></data>
+	<data name="Settings.Skills.CreateCompatibilityError"><value>compatibility-এর জন্য ১–৫০০ অক্ষর লিখুন।</value></data>
+	<data name="Settings.Skills.CreateMetadataError"><value>metadata-তে পাঠ্য কী ও মান ব্যবহার করুন। oscova- দিয়ে শুরু হওয়া কী সংরক্ষিত।</value></data>
+	<data name="Settings.Skills.CreateConflict"><value>এই নামে একটি দক্ষতা রয়েছে। অন্য নাম বেছে নিন।</value></data>
+	<data name="Settings.Skills.CreatedToast"><value>‘{0}’ দক্ষতা তৈরি হয়েছে। এজেন্ট সম্পাদকে এটি কোনো এজেন্টকে বরাদ্দ করুন।</value></data>
+	<data name="Settings.Skills.NoSkillsInstalledMessage"><value>এজেন্টদের জন্য একটি দক্ষতা তৈরি বা আমদানি করুন।</value></data>
 	<data name="Settings.Skills.InstalledBadge"><value>ইনস্টল করা হয়েছে</value></data>
 	<data name="Settings.Skills.DeleteButton"><value>স্কিল আনইনস্টল করুন</value></data>
 	<data name="Settings.Skills.DeleteConfirmTitle"><value>স্কিল আনইনস্টল করুন</value></data>
@@ -878,6 +884,8 @@
 	<data name="Settings.Tools.AvailableToolsTitle"><value>উপলব্ধ সরঞ্জাম</value></data>
 	<data name="Settings.Tools.AvailableToolsDescription"><value>এগুলি আপনার এজেন্টদের জন্য উপলব্ধ টুল, যার মধ্যে অন্তর্নির্মিত টুলসেট এবং MCP সার্ভার টুল অন্তর্ভুক্ত রয়েছে।</value></data>
 	<data name="Settings.Tools.NoToolsAvailableMessage"><value>কোনো টুল উপলব্ধ নেই। বাহ্যিক টুল যোগ করতে সেটিংস -> MCP সার্ভার-এ MCP সার্ভার কনফিগার করুন।</value></data>
+	<data name="Settings.Prompts.InsertVariable"><value>ভেরিয়েবল যোগ করুন</value></data>
+	<data name="Settings.Prompts.VariablesLabel"><value>ভেরিয়েবল</value></data>
 	<data name="Settings.Tools.SearchPlaceholder"><value>টুল অনুসন্ধান করুন</value></data>
 	<data name="Settings.Tools.SearchLabel"><value>টুল অনুসন্ধান করুন</value></data>
 	<data name="Settings.Tools.SelectedCountLabel"><value>{1}টির মধ্যে {0}টি নির্বাচিত</value></data>
@@ -1246,6 +1254,10 @@ NODE_ENV=production</value></data>
 	<data name="Settings.Speech.ModelLabel"><value>মডেল</value></data>
 	<data name="Settings.Speech.SaveProviderButton"><value>ভয়েস সেটিংস সংরক্ষণ করুন</value></data>
 	<data name="Settings.Speech.SettingsSavedToast"><value>ভয়েস সেটিংস সংরক্ষিত হয়েছে।</value></data>
+	<data name="Settings.ImageGeneration.ProviderDescription"><value>এজেন্টরা ছবি তৈরিতে যে প্রদানকারী ব্যবহার করে তা বেছে নিন। এজেন্টদের জন্য ছবি টুলও চালু থাকতে হবে।</value></data>
+	<data name="Settings.ImageGeneration.OffOption"><value>বন্ধ</value></data>
+	<data name="Settings.ImageGeneration.SaveButton"><value>ছবি তৈরির সেটিংস সংরক্ষণ করুন</value></data>
+	<data name="Settings.ImageGeneration.SavedToast"><value>ছবি তৈরির সেটিংস সংরক্ষিত হয়েছে।</value></data>
 	<data name="Settings.Credentials.ConfiguredStatus"><value>কনফিগার করা হয়েছে</value></data>
 	<data name="Settings.Credentials.MissingStatus"><value>অনুপস্থিত মান</value></data>
 	<data name="Settings.Section.Privacy.Label"><value>গোপনীয়তা</value></data>
@@ -1463,9 +1475,6 @@ NODE_ENV=production</value></data>
   </data>
   <data name="Settings.Agents.ContextUsage.Runtime" xml:space="preserve">
     <value>রানটাইম ও কর্মক্ষেত্র</value>
-  </data>
-  <data name="Settings.Agents.ContextUsage.Memory" xml:space="preserve">
-    <value>মেমরি</value>
   </data>
   <data name="Settings.Agents.ContextUsage.Todo" xml:space="preserve">
     <value>কাজের তালিকা</value>
@@ -1708,10 +1717,142 @@ NODE_ENV=production</value></data>
   <data name="Settings.ModelProviders.TestRuntime" xml:space="preserve"><value>পর্যবেক্ষিত ব্যাকএন্ড: {0}। ডিভাইস: {1}। অফলোড করা স্তর: {2}।</value></data>
   <data name="Settings.ModelProviders.TestPlacementUnknown" xml:space="preserve"><value>হার্ডওয়্যারে কাজের বণ্টন যাচাই করা যায়নি।</value></data>
   <data name="Settings.ModelProviders.TestModelUnavailable" xml:space="preserve"><value>একটি উপলব্ধ GGUF মডেল ফাইল বেছে নিন, প্রোভাইডারটি সংরক্ষণ করুন এবং আবার পরীক্ষা করুন।</value></data>
+  <data name="Settings.ModelProviders.WebSearch" xml:space="preserve">
+    <value>ওয়েব অনুসন্ধান চালু করুন</value>
+  </data>
+  <data name="Settings.ModelProviders.WebSearchHelp" xml:space="preserve">
+    <value>উত্তর দেওয়ার সময় এই মডেলকে ওয়েবে অনুসন্ধান করতে দিন। ওয়েব অনুসন্ধানের জন্য চার্জ প্রযোজ্য হতে পারে।</value>
+  </data>
   <data name="Settings.ModelProviders.GoogleSearch" xml:space="preserve">
     <value>Google সার্চ চালু করুন</value>
   </data>
   <data name="Settings.ModelProviders.GoogleSearchHelp" xml:space="preserve">
     <value>উত্তর দেওয়ার সময় Gemini-কে Google-এ সার্চ করতে দিন। Google সার্চের জন্য চার্জ প্রযোজ্য হতে পারে।</value>
   </data>
+  <data name="Settings.General.AutoArchiveLabel" xml:space="preserve"><value>নিষ্ক্রিয় চ্যাট যত দিন পর স্বয়ংক্রিয়ভাবে আর্কাইভ হবে</value></data>
+  <data name="Settings.General.AutoArchiveHelp" xml:space="preserve"><value>বন্ধ করতে 0 দিন। পরবর্তী পরীক্ষায় এত দিন ধরে নিষ্ক্রিয় থাকা বর্তমান চ্যাটগুলোও অন্তর্ভুক্ত হবে।</value></data>
+  <data name="Settings.General.AutoArchiveInvalid" xml:space="preserve"><value>দিনের সংখ্যা 0 বা তার চেয়ে বড় পূর্ণসংখ্যায় লিখুন।</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortMax" xml:space="preserve">
+    <value>সর্বোচ্চ</value>
+  </data>
+  <data name="Settings.ModelProviders.DeepSeekWebSearchHelp" xml:space="preserve">
+    <value>DeepSeek-কে ওয়েবে অনুসন্ধান করতে দিন। এজেন্ট টুলের সঙ্গে অনুসন্ধানের জন্য Flash-এর চিন্তা চালু করুন। অনুসন্ধানে খরচ হতে পারে।</value>
+  </data>
+	<data name="Settings.AgentPlugins.Title"><value>এজেন্ট প্লাগইন</value></data>
+	<data name="Settings.AgentPlugins.Description"><value>একটি এজেন্টের জন্য দক্ষতা ও হুক। পরিবর্তন এজেন্টের পরের পালায় প্রযোজ্য হয়।</value></data>
+	<data name="Settings.AgentPlugins.Empty"><value>কোনো এজেন্ট প্লাগইন ইনস্টল করা নেই।</value></data>
+	<data name="Settings.AgentPlugins.EnableLabel"><value>{0} চালু করুন</value></data>
+	<data name="Settings.AgentPlugins.ReviewCount"><value>হুক পর্যালোচনা করুন ({0})</value></data>
+	<data name="Settings.AgentPlugins.Update"><value>হালনাগাদ করুন</value></data>
+	<data name="Settings.AgentPlugins.UpdateLabel"><value>{0} হালনাগাদ করুন</value></data>
+	<data name="Settings.AgentPlugins.CurrentToast"><value>ইতিমধ্যে হালনাগাদ।</value></data>
+	<data name="Settings.AgentPlugins.UpdatedToast"><value>{0}-এ হালনাগাদ হয়েছে। পরিবর্তিত হুক পর্যালোচনার অপেক্ষায়।</value></data>
+	<data name="Settings.AgentPlugins.UninstallConfirm"><value>{0} আনইনস্টল করবেন? এর দক্ষতা ও হুক পরের পালায় বন্ধ হবে। এর প্লাগইন ডেটা থেকে যাবে।</value></data>
+	<data name="Settings.AgentPlugins.ReviewTitle"><value>হুক পর্যালোচনা করুন</value></data>
+	<data name="Settings.AgentPlugins.ReviewSubtitle"><value>অনুমোদিত হুক তাদের ইভেন্ট ঘটলে এই কমান্ড চালায়। কেবল বিশ্বস্ত কোড অনুমোদন করুন।</value></data>
+	<data name="Settings.AgentPlugins.HookChanged"><value>পরিবর্তিত</value></data>
+	<data name="Settings.AgentPlugins.HookNew"><value>নতুন</value></data>
+	<data name="Settings.AgentPlugins.HookReceivesPrompt"><value>আপনার পাঠানো বার্তা গ্রহণ করে</value></data>
+	<data name="Settings.AgentPlugins.HookShowDetails"><value>কমান্ড দেখান</value></data>
+	<data name="Settings.AgentPlugins.ManageLink"><value>প্লাগইন পরিচালনা করুন</value></data>
+	<data name="Settings.AgentPlugins.NotNow"><value>এখন নয়</value></data>
+	<data name="Settings.AgentPlugins.AllowSelected"><value>নির্বাচিতগুলোর অনুমতি দিন</value></data>
+	<data name="Settings.AgentPlugins.AllowAll"><value>সবগুলোর অনুমতি দিন</value></data>
+	<data name="Settings.AgentPlugins.HookSource"><value>উৎস</value></data>
+	<data name="Settings.AgentPlugins.HookEvent"><value>ইভেন্ট</value></data>
+	<data name="Settings.AgentPlugins.HookMatcher"><value>মিলকারী</value></data>
+	<data name="Settings.AgentPlugins.HookTimeout"><value>সময়সীমা</value></data>
+	<data name="Settings.AgentPlugins.HookTimeoutValue"><value>{0} সেকেন্ড</value></data>
+	<data name="Settings.AgentPlugins.HookScope"><value>পরিসর</value></data>
+	<data name="Settings.AgentPlugins.HookDevice"><value>যেখানে চলে</value></data>
+	<data name="Settings.AgentPlugins.HookDataAccess"><value>ডেটা অ্যাক্সেস</value></data>
+	<data name="Settings.AgentPlugins.HookDataAccessValue"><value>নিজের প্লাগইন ডেটা ফোল্ডার ও প্রকল্প ফোল্ডার পড়ে ও লেখে।</value></data>
+	<data name="Settings.AgentPlugins.Publisher"><value>প্রকাশক</value></data>
+	<data name="Settings.AgentPlugins.Website"><value>ওয়েবসাইট</value></data>
+	<data name="Settings.AgentPlugins.Marketplace"><value>মার্কেটপ্লেস</value></data>
+	<data name="Settings.AgentPlugins.Profile"><value>ফরম্যাট</value></data>
+	<data name="Settings.AgentPlugins.UninstallCommand"><value>আনইনস্টল কমান্ড</value></data>
+	<data name="Settings.AgentPlugins.Unsupported"><value>সমর্থিত নয়</value></data>
+	<data name="Settings.AgentPlugins.Revoke"><value>অনুমোদন প্রত্যাহার করুন</value></data>
+	<data name="Settings.AgentPlugins.RevokeConfirm"><value>{0} হুকের ({1}) অনুমোদন প্রত্যাহার করবেন? চলমান হুক প্রক্রিয়া এখনই থামবে এবং হুক আবার পর্যালোচনার অপেক্ষায় থাকবে।</value></data>
+	<data name="Settings.AgentPlugins.StateApproved"><value>অনুমোদিত</value></data>
+	<data name="Settings.AgentPlugins.StateDisabled"><value>বন্ধ</value></data>
+	<data name="Settings.AgentPlugins.StatePending"><value>পর্যালোচনার অপেক্ষায়</value></data>
+	<data name="Settings.AgentPlugins.StatusText"><value>চলার সময় "{0}" দেখায়</value></data>
+	<data name="Settings.Skills.FromPlugin"><value>{0} থেকে</value></data>
+  <data name="Settings.Memory.Label" xml:space="preserve">
+    <value>স্মৃতি</value>
+  </data>
+  <data name="Settings.Memory.Recall" xml:space="preserve">
+    <value>স্বয়ংক্রিয়ভাবে জ্ঞান পুনরুদ্ধার</value>
+  </data>
+  <data name="Settings.Memory.RecallHelp" xml:space="preserve">
+    <value>ব্যক্তিগত চ্যাটের জন্য প্রাসঙ্গিক তথ্য খুঁজতে আপনার এমবেডিং প্রদানকারী জ্ঞানের অংশ ও বার্তা পায়।</value>
+  </data>
+  <data name="Settings.Memory.Minimum" xml:space="preserve">
+    <value>ন্যূনতম সাদৃশ্য</value>
+  </data>
+  <data name="Settings.Memory.Try" xml:space="preserve">
+    <value>একটি বার্তা দিয়ে চেষ্টা করুন</value>
+  </data>
+  <data name="Settings.Memory.Preview" xml:space="preserve">
+    <value>পূর্বরূপ</value>
+  </data>
+  <data name="Settings.Memory.Included" xml:space="preserve">
+    <value>অন্তর্ভুক্ত</value>
+  </data>
+  <data name="Settings.Memory.Omitted" xml:space="preserve">
+    <value>ন্যূনতম সাদৃশ্যের নিচে</value>
+  </data>
+  <data name="Settings.Section.Memory.Description" xml:space="preserve">
+    <value>ব্যক্তিগত চ্যাটে আপনার জ্ঞানের ফাইল থেকে প্রাসঙ্গিক অংশ ব্যবহার করুন।</value>
+  </data>
+  <data name="Settings.Memory.Locked" xml:space="preserve"><value>জ্ঞান পুনরুদ্ধার করতে আপনার ভল্ট আনলক করুন।</value></data>
+  <data name="Settings.Memory.NoProvider" xml:space="preserve"><value>মডেল প্রদানকারী থেকে একটি এমবেডিং প্রদানকারী বেছে নিন।</value></data>
+  <data name="Settings.Memory.LocalOnly" xml:space="preserve"><value>শুধু স্থানীয় ব্যবহারের জন্য একটি স্থানীয় এমবেডিং প্রদানকারী বেছে নিন।</value></data>
+  <data name="Settings.Memory.Budget" xml:space="preserve"><value>এমবেডিং বাজেট শেষ হয়েছে। মডেল প্রদানকারী থেকে বাজেট দেখুন।</value></data>
+  <data name="Settings.Memory.Connection" xml:space="preserve"><value>মডেল প্রদানকারী থেকে এমবেডিং প্রদানকারীর সংযোগ ও পরিচয়পত্র যাচাই করুন।</value></data>
+  <data name="Settings.Avatar.CachedFiles" xml:space="preserve"><value>ক্যাশে রাখা কথার ফাইল</value></data>
+  <data name="Settings.Avatar.ConnectForCount" xml:space="preserve"><value>ফাইলের সংখ্যা দেখতে অ্যাভাটার ইঞ্জিনের সঙ্গে সংযোগ করুন।</value></data>
+  <data name="Settings.Avatar.CountUnavailable" xml:space="preserve"><value>ফাইলের সংখ্যা পাওয়া যাচ্ছে না।</value></data>
+  <data name="Settings.Avatar.OneFile" xml:space="preserve"><value>এই ইঞ্জিনে ১টি ফাইল</value></data>
+  <data name="Settings.Avatar.FileCount" xml:space="preserve"><value>এই ইঞ্জিনে {0}টি ফাইল</value></data>
+  <data name="Settings.Avatar.ClearFiles" xml:space="preserve"><value>ফাইল মুছুন…</value></data>
+  <data name="Settings.Avatar.ClearFilesTitle" xml:space="preserve"><value>ক্যাশে রাখা কথার ফাইল মুছবেন?</value></data>
+  <data name="Settings.Avatar.ClearFilesWarning" xml:space="preserve"><value>এই ইঞ্জিনের সব ক্লায়েন্টের ডাউনলোড করা কথার ফাইল মুছে যাবে। সারিতে থাকা কথা বাদ পড়তে পারে। শুনতে চাইলে প্লেব্যাক শেষ হওয়া পর্যন্ত অপেক্ষা করুন।</value></data>
+  <data name="Settings.Avatar.FilesCleared" xml:space="preserve"><value>মুছে ফেলা হয়েছে {0}টি। মোছা যায়নি {1}টি।</value></data>
+  <data name="Settings.Avatar.ScanIncomplete" xml:space="preserve"><value>ইঞ্জিন ফাইল স্ক্যান শেষ করতে পারেনি।</value></data>
+  <data name="Settings.Avatar.ClearUnknown" xml:space="preserve"><value>মোছার ফলাফল অজানা। আবার চেষ্টা করার আগে ফাইলের সংখ্যা রিফ্রেশ করুন।</value></data>
+  <data name="Settings.Avatar.CacheTargetChanged" xml:space="preserve"><value>সংযোগ বদলেছে। অ্যাভাটার সেটিংস আবার লোড করুন।</value></data>
+  <data name="Settings.Files.ActionsFor" xml:space="preserve"><value>{0}-এর জন্য পদক্ষেপ</value></data>
+  <data name="Settings.Files.ClearHistory" xml:space="preserve"><value>সব ফাইলের ইতিহাস মুছুন…</value></data>
+  <data name="Settings.Files.ClearWarning" xml:space="preserve"><value>আপনার সব ব্যক্তিগত ফোল্ডারের সংরক্ষিত সংস্করণ স্থায়ীভাবে মুছবেন? বর্তমান ফাইলগুলো রাখা হবে।</value></data>
+  <data name="Settings.Files.Copied" xml:space="preserve"><value>কপি করা হয়েছে।</value></data>
+  <data name="Settings.Files.CopyHere" xml:space="preserve"><value>এখানে কপি করুন</value></data>
+  <data name="Settings.Files.CopyTo" xml:space="preserve"><value>কপি করার স্থান…</value></data>
+  <data name="Settings.Files.CurrentFile" xml:space="preserve"><value>বর্তমান ফাইল</value></data>
+  <data name="Settings.Files.Deleted" xml:space="preserve"><value>মুছে ফেলা হয়েছে।</value></data>
+  <data name="Settings.Files.DeleteItems" xml:space="preserve"><value>{0} মুছবেন? নির্বাচিত ফোল্ডার ও সেগুলোর বিষয়বস্তু মুছে যাবে।</value></data>
+  <data name="Settings.Files.DestinationOccupied" xml:space="preserve"><value>এই গন্তব্যে কিছু রয়েছে। সেটি দেখুন বা অন্য নাম বেছে নিন।</value></data>
+  <data name="Settings.Files.History" xml:space="preserve"><value>ফাইলের ইতিহাস</value></data>
+  <data name="Settings.Files.HistoryCleared" xml:space="preserve"><value>ফাইলের ইতিহাস মুছে ফেলা হয়েছে।</value></data>
+  <data name="Settings.Files.Latest" xml:space="preserve"><value>সর্বশেষ উপলভ্য সংস্করণ</value></data>
+  <data name="Settings.Files.MatchesCurrent" xml:space="preserve"><value>বর্তমান ফাইলের সঙ্গে মেলে</value></data>
+  <data name="Settings.Files.Missing" xml:space="preserve"><value>অনুপস্থিত ফাইল</value></data>
+  <data name="Settings.Files.MissingAtPath" xml:space="preserve"><value>এই পাথে ফাইলটি নেই</value></data>
+  <data name="Settings.Files.Moved" xml:space="preserve"><value>সরানো হয়েছে।</value></data>
+  <data name="Settings.Files.MoveHere" xml:space="preserve"><value>এখানে সরান</value></data>
+  <data name="Settings.Files.MoveTo" xml:space="preserve"><value>সরানোর স্থান…</value></data>
+  <data name="Settings.Files.NoHistoryHere" xml:space="preserve"><value>এখানে কোনো ফাইল মেলেনি।</value></data>
+  <data name="Settings.Files.RecreateFolder" xml:space="preserve"><value>অনুপস্থিত ফোল্ডারগুলো আবার তৈরি হবে।</value></data>
+  <data name="Settings.Files.Rename" xml:space="preserve"><value>নাম বদলান</value></data>
+  <data name="Settings.Files.Renamed" xml:space="preserve"><value>নাম বদলানো হয়েছে।</value></data>
+  <data name="Settings.Files.ReplaceExisting" xml:space="preserve"><value>বর্তমান ফাইল প্রতিস্থাপন করুন</value></data>
+  <data name="Settings.Files.ReplaceFiles" xml:space="preserve"><value>বর্তমান ফাইলগুলো প্রতিস্থাপন করুন</value></data>
+  <data name="Settings.Files.RestoreAs" xml:space="preserve"><value>অন্য নামে পুনরুদ্ধার…</value></data>
+  <data name="Settings.Files.RestoreVersionAt" xml:space="preserve"><value>{0}-এর সংস্করণটি {1}-এ পুনরুদ্ধার করবেন?</value></data>
+  <data name="Settings.Files.SavedVersions" xml:space="preserve"><value>সংরক্ষিত সংস্করণ</value></data>
+  <data name="Settings.Files.Selected" xml:space="preserve"><value>{0}টি নির্বাচিত</value></data>
+  <data name="Settings.Files.SelectItem" xml:space="preserve"><value>{0} নির্বাচন করুন</value></data>
+  <data name="Settings.Files.WithHistory" xml:space="preserve"><value>ইতিহাসসহ সব ফাইল</value></data>
 </root>

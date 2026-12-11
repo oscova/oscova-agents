@@ -40,7 +40,7 @@
                                         }
                                     </button>
                                     <button type="button" class="custom-workspace-document-close" title="@CommonLoc[CommonTextKeys.Close]"
-                                            aria-label="@($"{CommonLoc[CommonTextKeys.Close]} {document.Name}")" disabled="@(_openingBrowser && document.Key == BrowserLoadingKey)" @onclick="document.Close">
+                                            aria-label="@($"{CommonLoc[CommonTextKeys.Close]} {document.Name}")" disabled="@(document.Key == BrowserLoadingKey)" @onclick="document.Close">
                                         <span class="iconify lucide--x size-4" aria-hidden="true"></span>
                                     </button>
                                 </div>
@@ -61,7 +61,7 @@
                                         </button></li>
                                         @if (UserScope.BrowserWorkspace?.IsAvailable == true)
                                         {
-                                            <li><button type="button" disabled="@(_openingBrowser || string.IsNullOrEmpty(Thread.Id))" @onclick="OpenBrowserAsync">
+                                            <li><button type="button" disabled="@(_openingBrowsers > 0 || string.IsNullOrEmpty(Thread.Id))" @onclick="() => OpenBrowserAsync()">
                                                 <span class="iconify lucide--globe size-4" aria-hidden="true"></span>@Loc[ChatTextKeys.BrowserNewTab]
                                             </button></li>
                                         }
@@ -203,10 +203,17 @@
     // Reconcile projected files on chat updates and when an editor resolves a retained draft.
     private async Task RefreshDocumentsAsync()
     {
+        if (Thread.ArchivedAt.HasValue) { return; }
+
         _hasOpened |= IsOpen;
         if (_editing is null || _threadId != Thread.Id)
         {
-            _editing = new(EditingLogger) { Changed = EventCallback.Factory.Create(this, RefreshDocumentsAsync) };
+            _openingBrowsers = 0;
+            _editing = new(EditingLogger)
+            {
+                Changed = EventCallback.Factory.Create(this, RefreshDocumentsAsync),
+                HistoryWarning = () => ToastService.Show(Loc[ChatTextKeys.WorkspaceHistoryIncomplete], ToastType.Warning)
+            };
             _documentButtons.Clear();
             _selectedArtifactId = null;
             _artifactInitialized = false;
@@ -258,8 +265,12 @@
         await RefreshBrowserDocumentsAsync(restoreBrowserSelection);
     }
 
+    internal bool HasUnsavedFiles(string threadId) => !_disposed && _threadId == threadId && _editing.IsDirty;
+
+    internal Task CaptureFileDraftsAsync() => _disposed ? Task.CompletedTask : _editing.CaptureAsync();
+
     /// <summary>Resolves hidden and visible drafts while their original chat still exists.</summary>
-    public Task<bool> ConfirmScopeAsync() => _editing.ConfirmAsync(Dialogs);
+    public Task<bool> ConfirmScopeAsync() => _disposed ? Task.FromResult(true) : _editing.ConfirmAsync(Dialogs);
 
     /// <summary>Selects a referenced file in the existing workspace tabs while retaining editor drafts.</summary>
     public async Task OpenArtifactAsync(string artifactId)

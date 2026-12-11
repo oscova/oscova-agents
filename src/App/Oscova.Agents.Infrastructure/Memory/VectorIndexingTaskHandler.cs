@@ -40,6 +40,8 @@ public sealed class VectorIndexingTaskHandler(
 
         if (runs.Current is { } context) { context.AdmittedEmbeddingProviderId = config.Id; }
 
+        await userScope.KnowledgeRecall.ReconcileAsync(ct).ConfigureAwait(false);
+
         // The encrypted index owns progress, so lost vectors can replay already-watermarked threads.
         var threadSummaries = await userScope.ChatThreadRepository
             .GetThreadsAsync(userId, ct: ct)

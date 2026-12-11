@@ -440,7 +440,7 @@
 	<data name="Common.Task.RunningNow"><value>Running now</value></data>
 	<data name="Common.Task.ScheduleAfterTask"><value>After another task</value></data>
 	<data name="Common.Task.ScheduleCron"><value>Cron</value></data>
-	<data name="Common.Task.ScheduleExamples"><value>Examples: 30 9 * * 1-5 for weekdays at 09:30, 0 */6 * * * for every 6 hours.</value></data>
+	<data name="Common.Task.ScheduleExamples"><value>Weekdays 09:30: 30 9 * * 1-5 · Every 6h: 0 */6 * * *</value></data>
 	<data name="Common.Task.ScheduleInterval"><value>Interval</value></data>
 	<data name="Common.Task.ScheduleOneShot"><value>One-shot</value></data>
 	<data name="Common.Task.ScheduleTimeZoneHint"><value>Evaluated using your current user time zone when this task is saved.</value></data>
@@ -762,7 +762,7 @@
   <data name="ModelBudgetReset" xml:space="preserve"><value>Budget reached. Resets {0:g}.</value></data>
   <data name="ModelBudgetSharedReset" xml:space="preserve"><value>Budget reached. Resets {0:g}. Choose another provider or contact your operator.</value></data>
   <data name="Common.Task.WaitForOwnerProviderIdle" xml:space="preserve"><value>Wait while I&apos;m using the provider</value></data>
-  <data name="Common.Task.WaitForOwnerProviderIdleHint" xml:space="preserve"><value>Scheduled starts wait for your active requests on the task&apos;s provider. Run now, webhooks and chained tasks start immediately.</value></data>
+  <data name="Common.Task.WaitForOwnerProviderIdleHint" xml:space="preserve"><value>Scheduled starts wait for your active requests on the task&apos;s provider.</value></data>
   <data name="Common.Task.InstructionDefaultUnavailable" xml:space="preserve"><value>The task&apos;s default instruction is unavailable. Enable its plugin and restart.</value></data>
   <data name="Notifications.Channels.SavedNotApplied" xml:space="preserve"><value>Settings were saved, but could not be applied. The existing connection is still running. Check the settings and try again.</value></data>
   <data name="Common.ReleaseNotes" xml:space="preserve"><value>Release notes</value></data>
@@ -786,4 +786,20 @@
 	<data name="Common.Task.ApprovalModeHint"><value>Background tasks have no interactive user. Tools that require approval must be decided automatically.</value></data>
   <data name="Common.Task.ExternalTrigger.EndpointLabel" xml:space="preserve"><value>Webhook endpoint</value></data>
   <data name="Common.Task.ExternalTrigger.ParameterKindLabel" xml:space="preserve"><value>Parameter kind</value></data>
+	<data name="Dialog.SessionInspectorPluginContextTitle"><value>Plugin context</value></data>
+  <data name="Common.SystemActivity.Busy" xml:space="preserve"><value>System busy</value></data>
+  <data name="Common.SystemActivity.Idle" xml:space="preserve"><value>System idle</value></data>
+  <data name="Common.SystemActivity.Checking" xml:space="preserve"><value>Checking activity</value></data>
+  <data name="Common.SystemActivity.Unavailable" xml:space="preserve"><value>Activity unavailable</value></data>
+  <data name="Common.SystemActivity.Title" xml:space="preserve"><value>System activity</value></data>
+  <data name="Common.SystemActivity.Scope" xml:space="preserve"><value>All users on this host</value></data>
+  <data name="Common.SystemActivity.View" xml:space="preserve"><value>View system activity</value></data>
+  <data name="Common.SystemActivity.Empty" xml:space="preserve"><value>No tracked activity right now</value></data>
+  <data name="Common.SystemActivity.CheckedAt" xml:space="preserve"><value>Checked at {0}</value></data>
+  <data name="Common.SystemActivity.WebChats" xml:space="preserve"><value>Web chats</value></data>
+  <data name="Common.SystemActivity.QueuedChatMessages" xml:space="preserve"><value>Queued chat messages</value></data>
+  <data name="Common.SystemActivity.ChannelMessages" xml:space="preserve"><value>Channel messages</value></data>
+  <data name="Common.SystemActivity.LibrariesIndexing" xml:space="preserve"><value>Libraries indexing</value></data>
+  <data name="Common.SystemActivity.ManagedDownloads" xml:space="preserve"><value>Managed downloads</value></data>
+  <data name="Common.SystemActivity.BackgroundCommands" xml:space="preserve"><value>Background commands</value></data>
 </root>

@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿using Oscova.Agents.Host.Server.Security;
+using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Oscova.Agents.Conversations;
@@ -145,6 +146,7 @@ public sealed class ProjectsController(UserServiceManager users, ProjectGitServi
 
     /// <summary>Replaces existing owned text on its original device after an expected-revision check.</summary>
     [HttpPut("{projectId}/file")]
+    [ChatWrite]
     [HttpPut("{projectId}/threads/{threadId}/file")]
     public async Task<IActionResult> SaveFile(string projectId, string? threadId, string? rootId, string path,
         SaveProjectFileRequest request, CancellationToken ct)

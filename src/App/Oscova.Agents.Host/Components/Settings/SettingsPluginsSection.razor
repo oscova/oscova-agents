@@ -30,6 +30,9 @@ else
             <div class="alert alert-warning">
                 <iconify-icon icon="lucide:triangle-alert"></iconify-icon>
                 <span>@Loc.GetOrDefault(SettingsTextKeys.PluginsRestartRequiredAlert, "Restart Oscova Agents for plugin activation changes to take effect.")</span>
+                <button type="button" class="link justify-self-start text-start" @onclick="() => DialogService.ShowAsync<SystemActivityDialog>()">
+                    @CommonLoc[CommonTextKeys.SystemActivityView]
+                </button>
             </div>
         }
 
@@ -181,7 +184,9 @@ else
                                                                 ? "Disable, save, and restart first."
                                                                 : "Disable and save first.")
                                                         : null;
-                                                    <span title="@uninstallTooltip">
+                                                    <span title="@uninstallTooltip" class="custom-plugin-uninstall"
+                                                          tabindex="@(uninstallDisabled ? "0" : null)" role="@(uninstallDisabled ? "group" : null)"
+                                                          aria-label="@(uninstallDisabled ? uninstallLabel : null)" aria-description="@uninstallTooltip">
                                                         <button type="button"
                                                                 class="btn btn-ghost btn-square btn-sm text-error"
                                                                 disabled="@(uninstallDisabled || _isSaving)"

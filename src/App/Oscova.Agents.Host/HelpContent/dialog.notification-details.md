@@ -1,11 +1,7 @@
 # Notification details
 
-Read the full title, status, time, and message of one notification.
-
-- Review the notification's message and status.
-
-> **Note:** This view does not change notification settings or repeat the reported operation.
+Read a notification's full title, status, time and message. Opening it leaves notification settings unchanged and does not repeat the reported operation.
 
 ## Related
 
-- [Notifications](settings.notifications.md) - return to the parent screen's help.
+- [Notifications](settings.notifications.md)

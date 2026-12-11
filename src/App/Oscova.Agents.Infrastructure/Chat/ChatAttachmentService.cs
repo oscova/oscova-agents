@@ -2,14 +2,13 @@ using Oscova.Agents.Conversations;
 using Microsoft.Extensions.Logging;
 using Oscova.Agents.Core.Conversation;
 using Oscova.Agents.Core.Interfaces;
+using Oscova.Agents.Core.Utils;
 using Oscova.Agents.Infrastructure.Toolsets;
 using Oscova.Agents.Utils;
 using Oscova.Agents.Workspace;
 using System.Diagnostics;
 using System.Globalization;
 using System.Security.Cryptography;
-using System.Text;
-using System.Text.RegularExpressions;
 
 namespace Oscova.Agents.Infrastructure.Chat;
 
@@ -17,7 +16,7 @@ namespace Oscova.Agents.Infrastructure.Chat;
 /// Disk-backed implementation of <see cref="IChatAttachmentService"/>.
 /// Stages files under <c>app_data/users/{userId}/chat/attachments/{threadId}/</c>.
 /// </summary>
-public sealed partial class ChatAttachmentService(
+public sealed class ChatAttachmentService(
     IUserDirectoryService userDirectoryService,
     ILogger<ChatAttachmentService> logger) : IChatAttachmentService
 {
@@ -32,9 +31,6 @@ public sealed partial class ChatAttachmentService(
         Path.GetTempPath(),
         IncognitoRootFolder,
         Environment.ProcessId.ToString(CultureInfo.InvariantCulture));
-
-    // Explicit set (not Path.GetInvalidFileNameChars) so the sanitizer behaves the same on every OS.
-    private static readonly HashSet<char> InvalidFileNameChars = ['/', '\\', ':', '*', '?', '"', '<', '>', '|'];
 
     public async Task<ChatAttachment> StageAsync(
         string userId,
@@ -77,10 +73,11 @@ public sealed partial class ChatAttachmentService(
                 $"Content type '{contentType}' does not match extension '{extension}' for '{originalFileName}'.");
         }
 
-        if (contentLength > ChatAttachmentLimits.MaxFileBytes)
+        var maxBytes = ChatAttachmentLimits.MaxFileBytesFor(extension);
+        var limitMessage = $"Attachment '{originalFileName}' exceeds the {ByteSize.Format(maxBytes)} size limit.";
+        if (contentLength > maxBytes)
         {
-            throw new ChatAttachmentValidationException(
-                $"Attachment '{originalFileName}' exceeds the 10 MB size limit.");
+            throw new ChatAttachmentValidationException(limitMessage);
         }
 
         if (!incognito)
@@ -92,7 +89,7 @@ public sealed partial class ChatAttachmentService(
         var threadFolderRelative = BuildThreadFolderRelative(threadId, incognito);
         Directory.CreateDirectory(threadFolderAbsolute);
 
-        var safeName = BuildSafeFileName(originalFileName);
+        var safeName = ChatAttachmentName.ForStorage(originalFileName);
         var (attachmentId, tempPath, output) = ReserveAttachmentId(threadFolderAbsolute);
         string storedFileName;
         string finalPath;
@@ -108,10 +105,9 @@ public sealed partial class ChatAttachmentService(
                 while ((read = await content.ReadAsync(buffer, ct).ConfigureAwait(false)) > 0)
                 {
                     written += read;
-                    if (written > ChatAttachmentLimits.MaxFileBytes)
+                    if (written > maxBytes)
                     {
-                        throw new ChatAttachmentValidationException(
-                            $"Attachment '{originalFileName}' exceeds the 10 MB size limit.");
+                        throw new ChatAttachmentValidationException(limitMessage);
                     }
 
                     await output.WriteAsync(buffer.AsMemory(0, read), ct).ConfigureAwait(false);
@@ -197,7 +193,8 @@ public sealed partial class ChatAttachmentService(
                  {
                      ResolveThreadFolderPath(userId, threadId, incognito),
                      ResolveToolOutputFolderPath(userId, threadId, incognito),
-                     this.ResolveVisualizationFolderPath(userId, threadId, incognito)
+                     this.ResolveVisualizationFolderPath(userId, threadId, incognito),
+                     this.ResolveGeneratedImageFolderPath(userId, threadId, incognito)
                  })
         {
             try
@@ -333,6 +330,28 @@ public sealed partial class ChatAttachmentService(
             await input.CopyToAsync(output, ct).ConfigureAwait(false);
         }
 
+        // Image paths use the thread-relative mount alias, so a copied folder keeps every reference valid.
+        var sourceImages = this.ResolveGeneratedImageFolderPath(userId, sourceThreadId, child.IsIncognito);
+        if (Directory.Exists(sourceImages))
+        {
+            var childImages = this.ResolveGeneratedImageFolderPath(userId, child.Id, child.IsIncognito);
+            Directory.CreateDirectory(childImages);
+            // Agents can write this folder, so reads go through the grant and never follow a link outside it.
+            var images = new WorkspaceFileAccess(() => [ChatGeneratedImageFiles.CreateDirectory(sourceImages, WorkspaceAccessMode.ReadOnly)]);
+            // Agents may sort images into subfolders, so the copy keeps relative paths and skips links.
+            var contained = new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint };
+            foreach (var image in Directory.EnumerateFiles(sourceImages, "*", contained))
+            {
+                var copy = Path.Join(childImages, Path.GetRelativePath(sourceImages, image));
+                Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
+                using var input = images.OpenRead(image);
+                using var output = new FileStream(copy, FileMode.CreateNew);
+                await input.CopyToAsync(output, ct).ConfigureAwait(false);
+            }
+
+            MapPath(sourceImages, childImages);
+        }
+
         foreach (var message in child.DisplayMessages)
         {
             var attachments = new List<ChatAttachment>();
@@ -444,7 +463,8 @@ public sealed partial class ChatAttachmentService(
         foreach (var incognito in new[] { false, true })
         {
             foreach (string root in new[] { ResolveAttachmentsRoot(userId, incognito), ResolveToolOutputRoot(userId, incognito),
-                         Path.GetDirectoryName(this.ResolveVisualizationFolderPath(userId, "root", incognito))! })
+                         Path.GetDirectoryName(this.ResolveVisualizationFolderPath(userId, "root", incognito))!,
+                         Path.GetDirectoryName(this.ResolveGeneratedImageFolderPath(userId, "root", incognito))! })
             {
                 try
                 {
@@ -615,38 +635,6 @@ public sealed partial class ChatAttachmentService(
         }
     }
 
-    private static string BuildSafeFileName(string originalFileName)
-    {
-        var fileName = Path.GetFileName(originalFileName);
-        var builder = new StringBuilder(fileName.Length);
-        foreach (var ch in fileName)
-        {
-            if (char.IsControl(ch) || InvalidFileNameChars.Contains(ch))
-            {
-                continue;
-            }
-
-            builder.Append(ch);
-        }
-
-        var cleaned = WhitespaceRegex().Replace(builder.ToString().Normalize(NormalizationForm.FormC), " ").Trim();
-        if (string.IsNullOrEmpty(cleaned))
-        {
-            cleaned = "attachment";
-        }
-
-        const int maxLength = 128;
-        if (cleaned.Length <= maxLength)
-        {
-            return cleaned;
-        }
-
-        var ext = Path.GetExtension(cleaned);
-        var stem = Path.GetFileNameWithoutExtension(cleaned);
-        var room = Math.Max(1, maxLength - ext.Length);
-        return stem[..Math.Min(stem.Length, room)] + ext;
-    }
-
     private void TryDelete(string path)
     {
         try
@@ -662,7 +650,4 @@ public sealed partial class ChatAttachmentService(
             logger.LogWarning(ex, "Failed to delete staged attachment file '{Path}' during cleanup.", path);
         }
     }
-
-    [GeneratedRegex(@"\s+", RegexOptions.None, 100)]
-    private static partial Regex WhitespaceRegex();
 }

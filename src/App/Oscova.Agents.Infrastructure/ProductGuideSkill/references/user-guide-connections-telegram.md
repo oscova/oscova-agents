@@ -1,15 +1,15 @@
 # Telegram
 
-The optional Telegram plugin lets a selected Oscova Agents agent answer private Telegram messages through a bot. An active plugin adds its fields and icon to **Settings > Channels**. Disabling or uninstalling it removes that panel after restart and preserves saved settings.
+Connect the optional Telegram plugin to have your selected agent answer private messages through a bot. The active plugin adds its fields and icon under **Settings > Channels**. Disabling or uninstalling it removes the panel after restart and keeps your settings.
 
 > **Note:**
 > A Telegram bot is created with BotFather. Oscova uses the saved bot token to long-poll Telegram and accepts only private messages from the saved numeric user ID.
 
 ## What you need first
 
-- Create the bot in Telegram with BotFather and save its token in the **Telegram Bot** credential slot. The Telegram settings page does not store the token itself, and stored tokens need your vault unlocked.
-- Find the numeric Telegram user ID of the one private user allowed to chat with the bot. This is not an `@username`. Tools such as `@userinfobot` can show the number.
-- Start a conversation with the bot in Telegram before expecting replies. Telegram bots cannot initiate the first private conversation with a user.
+1. Create the bot in Telegram with BotFather and save its token in the **Telegram Bot** credential slot. The Telegram settings page does not store the token itself, and stored tokens need your vault unlocked.
+2. Find the numeric Telegram user ID of the one private user allowed to chat with the bot. This is a number such as `123456789`, not an `@username`. In Telegram, search for `@userinfobot`, open it and select **Start**. It replies with your ID.
+3. Start a conversation with the bot in Telegram before expecting replies. Telegram bots cannot initiate the first private conversation with a user.
 
 ## Configure the page
 
@@ -22,51 +22,74 @@ The optional Telegram plugin lets a selected Oscova Agents agent answer private 
 
 
 
-- Saving writes your settings first, then restarts the bot if it was running. A stopped bot stays stopped.
-- If the file cannot be saved, the current connection is left alone. If reconnection fails after a successful save, your saved values remain intact. Correct the reported issue and select **Start Bot**.
-- If saved settings cannot be read, the page still shows connection status and **Stop Bot** for a running connection. Correct the reported settings problem before saving or starting again.
-- The plugin saves its configuration encrypted under your Vault Password in `app_data/users/{userId}/settings/oscova.telegram.channel.yaml.enc`. The bot token stays in **Credentials**.
+| Save or connection state | What happens |
+|---|---|
+| Running or stopped | Saving writes your settings first, then restarts the bot if it was running. A stopped bot stays stopped. |
+| Write or restart failure | If the file cannot be saved, the current connection is left alone. If reconnection fails after a successful save, your saved values remain intact. Correct the reported issue and select **Start Bot**. |
+| Unreadable settings | If saved settings cannot be read, the page still shows connection status and **Stop Bot** for a running connection. Correct the reported settings problem before saving or starting again. |
+| Configuration and token | The plugin saves its configuration encrypted under your Vault Password in `app_data/users/{userId}/settings/oscova.telegram.channel.yaml.enc`. The bot token stays in **Credentials**. |
 
-To disconnect now, select **Stop Bot**. If the bot should remain stopped after the next host restart, also turn off **Connect at startup** and save. After a host restart, sign in and enter your Vault Password before expecting an enabled bot to connect or process messages.
+To disconnect now, select **Stop Bot**. If the bot should remain stopped after the next host restart, also turn off **Connect at startup** and save.
+
+After a host restart, sign in and enter your Vault Password before expecting an enabled bot to connect or process messages.
 
 ## Runtime behavior
 
-While the bot runs, Oscova listens for private Telegram messages from the authorized user. Group chats and messages from other users are ignored. Telegram supports private chat only.
+Oscova accepts only private Telegram messages from the authorized user while the bot runs. It ignores group chats and messages from other users.
 
-An agent can message you on Telegram from a web chat or an agent task. Your reply continues the notified conversation with its agent and project for your chat resume window. The latest notification replaces that destination. Send `/new` to start your next message in a fresh conversation with the selected agent. If an approval or tool question is waiting, `/new` cancels that run and its prompt first. Other text still answers the prompt. See [Notifications and agent messages](references/user-guide-automation-agent-tasks.md) for expiry and restart behavior.
+An agent can message you on Telegram from a web chat or an agent task. Your reply continues the notified conversation with its agent and project for your chat resume window. The latest notification replaces that destination.
 
-- Telegram runs use the selected agent and its current provider, tools, skills, memory, privacy and file access. Hooks and tool approvals still apply: if a hook denies a prompt or tool call, the bot replies with the denial message instead of continuing silently. Tool approval prompts can be answered through Telegram when the selected tool policy requires confirmation.
-- When a tool or MCP server asks a follow-up question through text elicitation, the next matching reply from the same private chat is consumed as that answer instead of starting a new run.
-- Agent replies longer than Telegram's 4,096-character message limit are split into multiple messages.
-- If the saved agent is deleted or no longer shared with you, the next message uses your main agent. The stale selection cannot enter or continue the former agent's conversation.
-- Runs are saved into the selected agent's current chat thread and recorded in metrics. A new session started from Telegram gets the thread title **Telegram**. Outbound replies appear in the run's Egress Audit, while inbound polling and attachment downloads stay outside that ledger.
-- Telegram polling and replies always use Telegram's external network service. A local-only user or agent does not download message attachments, but it does not make the Telegram channel itself offline.
+Send `/new` to start your next message in a fresh conversation with the selected agent. If an approval or tool question is waiting, `/new` cancels that run and its prompt first. Other text still answers the prompt.
+
+See [Notifications and agent messages](references/user-guide-automation-agent-tasks.md) for expiry and restart behavior.
+
+| Telegram message | Run behavior |
+|---|---|
+| Agent | The selected agent uses its current provider, tools, skills, memory, privacy and file access. |
+| Approvals and denials | Answer policy-required tool approvals in Telegram. If a hook denies a prompt or tool call, the bot replies with the denial message. |
+| Tool questions | When a tool or MCP server asks a follow-up question through text elicitation, the next matching reply from the same private chat is consumed as that answer instead of starting a new run. |
+| Long replies | Agent replies longer than Telegram's 4,096-character message limit are split into multiple messages. |
+| Workspace files | An agent with `notification__send_file` can send you a workspace file in your private chat with the bot. See [Send files to Telegram, Discord or Slack](references/user-guide-connections-send-files.md). |
+| Unavailable agent | If the saved agent is deleted or no longer shared with you, the next message uses your main agent. The stale selection cannot enter or continue the former agent's conversation. |
+| History and metrics | Runs appear in the selected agent's current chat and in metrics. A session started from Telegram has the title **Telegram**. |
+| Egress Audit | Records outbound replies. Inbound polling and attachment downloads stay outside the ledger. |
+| External traffic | Telegram polling and replies always use Telegram's external network service. A local-only user or agent does not download message attachments, but it does not make the Telegram channel itself offline. |
 
 ### Attachments
 
-- Text, captions, documents and photos can become agent input when they pass the same attachment validation used by web chat.
-- Limits match web chat: up to 50 usable attachments per message and 10 MB per attachment. Supported files include images, PDFs and common text formats such as Markdown, TXT, JSON, CSV, XML, YAML and logs.
+Text, captions, documents and photos can become agent input when they pass the same attachment validation used by web chat.
+
+| Attachment limit | What Telegram accepts |
+|---|---|
+| Count and size | As in web chat, up to 50 usable attachments per message, 10 MB each (20 MB for a WAV recording). |
+| Types | Images, PDFs, WAV recordings sent as files, and common text formats including Markdown, TXT, JSON, CSV, XML, YAML and logs. |
+
 - Before downloading an attachment, Oscova gives `UserPromptSubmit` hooks its Telegram-supplied file name, media type and size. A denied prompt downloads and stages nothing.
 - Unsupported files and files reported over the limit are skipped before download. When Telegram omits the size, the download stops if the actual bytes exceed the limit, and the temporary file is removed.
 - Deleting the conversation cancels its pending attachment transfers.
 
 ### Follow-up messages
 
-Text sent while the agent is working joins that response at its next model call, without a separate acknowledgement. Messages with attachments wait for the current run to finish and then run as their own turn. The web Follow-up behavior setting does not change channel messages, and live steering also works when the Resume recent chats window is zero or has expired.
+Text you send during a response reaches the agent at its next model call, without a separate acknowledgement. A message with attachments waits for the current run to finish, then starts its own turn.
+
+The web Follow-up behavior setting applies only to web messages. Live steering works even when the Resume recent chats window is zero or has expired.
 
 ## Troubleshooting
 
-- **The Telegram panel is missing:** enable the Telegram plugin in **Plugins** and restart Oscova.
-- **Start Bot asks you to save the bot token in Credentials:** create or update the **Telegram Bot** credential.
-- **Start Bot warns about the user ID:** save a positive numeric **Authorized Telegram User ID** first.
-- **The bot ignores messages:** make sure you are messaging it privately from the saved user ID.
-- **A reply answered a tool prompt instead of starting a new chat:** finish the pending approval or elicitation first, then send a new message.
-- **No first reply arrives:** open the bot conversation in Telegram before using it from Oscova.
-- **Startup does not connect:** confirm the startup toggle and user ID were saved, then restart Oscova Agents.
-- **The status changes to an error:** check that the token is valid and the Oscova host can reach Telegram. After a temporary polling failure, the next Telegram update restores the connected status.
+| Problem | Action |
+|---|---|
+| The Telegram panel is missing | Enable the Telegram plugin in **Plugins** and restart Oscova. |
+| Start Bot asks you to save the bot token in Credentials | Create or update the **Telegram Bot** credential. |
+| Start Bot warns about the user ID | Save a positive numeric **Authorized Telegram User ID** first. |
+| The bot ignores messages | Make sure you are messaging it privately from the saved user ID. |
+| A reply answered a tool prompt instead of starting a new chat | Finish the pending approval or elicitation first, then send a new message. |
+| No first reply arrives | Open the bot conversation in Telegram before using it from Oscova. |
+| Startup does not connect | Confirm the startup toggle and user ID were saved, then restart Oscova Agents. |
+| The status changes to an error | Check that the token is valid and the Oscova host can reach Telegram. After a temporary polling failure, the next Telegram update restores the connected status. |
 
 ## Related articles
 
 - [Credentials](references/user-guide-settings-and-admin-credentials.md)
 - [Discord](references/user-guide-connections-discord.md)
 - [Hooks](references/user-guide-settings-and-admin-hooks.md)
+- [Send files to Telegram, Discord or Slack](references/user-guide-connections-send-files.md)

@@ -46,6 +46,9 @@ public sealed class LoadedAgentPlugin(
     /// <summary>Gets the speech recognition provider contributions registered by the plugin entry point.</summary>
     public IReadOnlyList<AgentProviderContribution<ISpeechRecognitionProvider>> SpeechRecognitionProviders { get; } = contributions.SpeechRecognitionProviders.ToArray();
 
+    /// <summary>Gets the live voice processors registered by the plugin entry point.</summary>
+    public IReadOnlyList<AgentProviderContribution<ILiveVoiceProvider>> LiveVoiceProviders { get; } = contributions.LiveVoiceProviders.ToArray();
+
     /// <summary>Gets the speech synthesis provider contributions registered by the plugin entry point.</summary>
     public IReadOnlyList<AgentProviderContribution<ISpeechSynthesisProvider>> SpeechSynthesisProviders { get; } = contributions.SpeechSynthesisProviders.ToArray();
 

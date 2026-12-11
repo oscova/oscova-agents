@@ -7,6 +7,14 @@ namespace Oscova.Agents.Infrastructure.Avatar;
 
 public partial class AvatarBridgeService
 {
+    /// <summary>Counts downloaded speech files on the activated Engine.</summary>
+    public Task<AvatarBridgeEndpointResult> CountSpeechFilesAsync(string baseUrl, AvatarAccessMode mode, CancellationToken ct) =>
+        SendEndpointAsync(baseUrl, mode, HttpMethod.Get, "/avatarbridge/speech/files/count", null, true, ct);
+
+    /// <summary>Clears downloaded speech files and preserves partial deletion counts.</summary>
+    public Task<AvatarBridgeEndpointResult> ClearSpeechFilesAsync(string baseUrl, AvatarAccessMode mode, CancellationToken ct) =>
+        SendEndpointAsync(baseUrl, mode, HttpMethod.Delete, "/avatarbridge/speech/files/clear", null, true, ct);
+
     /// <summary>Reads the Engine identity without requiring pairing.</summary>
     public Task<AvatarBridgeEndpointResult> ReadIdentityAsync(string baseUrl, CancellationToken cancellationToken) =>
         SendEndpointAsync(baseUrl, AvatarAccessMode.Shared, HttpMethod.Get, "/avatarbridge/identity", null, false, cancellationToken);

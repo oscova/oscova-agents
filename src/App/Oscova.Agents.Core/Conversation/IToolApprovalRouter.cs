@@ -14,10 +14,12 @@ public interface IToolApprovalRouter
         CancellationToken cancellationToken);
 }
 
-public sealed class ToolApprovalContext
+public sealed record ToolApprovalContext
 {
     public required string UserId { get; init; }
     public required ToolApprovalChannel Channel { get; init; }
     public required ToolApprovalRunMode RunMode { get; init; }
     public object? ChannelMetadata { get; init; }
+    /// <summary>False when the calls run in a conversation this chat does not show, such as a delegated worker.</summary>
+    public bool RecordsAutomaticApprovals { get; init; } = true;
 }

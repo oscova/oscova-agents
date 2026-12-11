@@ -19,6 +19,7 @@ public sealed class BrowserController(UserServiceManager users, IServiceScopeFac
     ILogger<BrowserController> logger, IMemoryCache cache) : UserScopeControllerBase(users)
 {
     /// <summary>Executes manual browser input after resolving the authenticated chat owner.</summary>
+    [ChatWrite]
     [HttpPost("command"), ValidateAntiForgeryToken, RequestSizeLimit(46_000_000)]
     public async Task<IActionResult> Command(string threadId, BrowserCommand command, CancellationToken ct)
     {

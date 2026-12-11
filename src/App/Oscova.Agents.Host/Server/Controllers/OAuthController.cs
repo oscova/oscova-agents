@@ -32,14 +32,14 @@ public sealed class OAuthController(
         foreach (var entry in providerCatalog.Providers)
         {
             var definition = entry.Definition;
-            var status = await userScope.OAuthTokenService.GetStatusAsync(definition.Id, ct);
+            var status = await userScope.OAuthTokenService.GetStatusAsync(definition.Id, ct: ct);
             providers.Add(new OAuthProviderStatus
             {
                 Id = definition.Id,
                 DisplayName = definition.DisplayName,
                 Services = definition.Services,
                 Description = definition.Description,
-                IsConfigured = await IsProviderConfiguredAsync(userScope.OAuthTokenService, definition.Id, ct),
+                IsConfigured = await userScope.OAuthTokenService.IsProviderConfiguredAsync(definition.Id, ct),
                 IsConnected = status.IsConnected,
                 ConnectedEmail = status.ConnectedEmail
             });
@@ -48,8 +48,9 @@ public sealed class OAuthController(
         return Ok(new OAuthStatusResponse { Providers = providers });
     }
 
+    /// <summary>Starts consent for the personal account, or for a plugin's named account that returns to a local page.</summary>
     [HttpGet("{provider}/authorize")]
-    public async Task<IActionResult> AuthorizeProvider(string provider, CancellationToken ct)
+    public async Task<IActionResult> AuthorizeProvider(string provider, [FromQuery] string? account, [FromQuery] string? returnUrl, CancellationToken ct)
     {
         var normalizedProvider = TryNormalizeProvider(provider);
         if (normalizedProvider is null)
@@ -57,15 +58,22 @@ public sealed class OAuthController(
             return BadRequest("Unsupported provider.");
         }
 
+        if (account is not null && !PluginCredentialKeys.IsAccountName(account))
+        {
+            return BadRequest("Use an account name of 1 to 64 lowercase letters, digits or hyphens.");
+        }
+
         var userScope = await GetUserScopeAsync(ct);
-        if (!await IsProviderConfiguredAsync(userScope.OAuthTokenService, normalizedProvider, ct))
+        if (!await userScope.OAuthTokenService.IsProviderConfiguredAsync(normalizedProvider, ct))
         {
             return BadRequest("Provider not configured.");
         }
 
         // The state value ties the callback to the authenticated user who started the flow
         // and gives us a CSRF check before exchanging the authorization code.
-        var state = stateStore.Generate(GetUserId(), normalizedProvider, out var codeChallenge);
+        // A return path that is not local is dropped, so the callback falls back to Connected Accounts.
+        var state = stateStore.Generate(GetUserId(), normalizedProvider, account,
+            Url.IsLocalUrl(returnUrl) ? returnUrl : null, out var codeChallenge);
         var redirectUri = BuildRedirectUri(Request, normalizedProvider);
         var clientId = await userScope.OAuthTokenService.GetProviderClientIdAsync(normalizedProvider, ct);
         var authorizationUrl = BuildAuthorizationUrl(
@@ -92,12 +100,14 @@ public sealed class OAuthController(
             return Redirect(BuildAppRedirect(Request, "unknown_provider", provider));
         }
 
+        // Consume first so a provider error also returns to the page that started consent.
+        var consumed = stateStore.TryConsume(state ?? string.Empty, out var initiated);
         if (!string.IsNullOrWhiteSpace(error))
         {
-            return Redirect(BuildAppRedirect(Request, error, normalizedProvider));
+            return Redirect(BuildAppRedirect(Request, error, normalizedProvider, initiated.ReturnPath));
         }
 
-        if (!stateStore.TryConsume(state ?? string.Empty, out var initiated))
+        if (!consumed)
         {
             return Redirect(BuildAppRedirect(Request, "invalid_state", normalizedProvider));
         }
@@ -113,18 +123,18 @@ public sealed class OAuthController(
                 normalizedProvider,
                 initiated.UserId,
                 currentUserId);
-            return Redirect(BuildAppRedirect(Request, "invalid_state", normalizedProvider));
+            return Redirect(BuildAppRedirect(Request, "invalid_state", normalizedProvider, initiated.ReturnPath));
         }
 
         if (string.IsNullOrWhiteSpace(code))
         {
-            return Redirect(BuildAppRedirect(Request, "missing_code", normalizedProvider));
+            return Redirect(BuildAppRedirect(Request, "missing_code", normalizedProvider, initiated.ReturnPath));
         }
 
         var userScope = await GetUserScopeAsync(ct);
-        if (!await IsProviderConfiguredAsync(userScope.OAuthTokenService, normalizedProvider, ct))
+        if (!await userScope.OAuthTokenService.IsProviderConfiguredAsync(normalizedProvider, ct))
         {
-            return Redirect(BuildAppRedirect(Request, "provider_not_configured", normalizedProvider));
+            return Redirect(BuildAppRedirect(Request, "provider_not_configured", normalizedProvider, initiated.ReturnPath));
         }
 
         var redirectUri = BuildRedirectUri(Request, normalizedProvider);
@@ -132,20 +142,20 @@ public sealed class OAuthController(
             normalizedProvider, code, redirectUri, initiated.CodeVerifier, ct);
         if (tokenData is null)
         {
-            return Redirect(BuildAppRedirect(Request, "token_exchange_failed", normalizedProvider));
+            return Redirect(BuildAppRedirect(Request, "token_exchange_failed", normalizedProvider, initiated.ReturnPath));
         }
 
         try
         {
             // Connect is offered only while disconnected, and Disconnect waits for in-flight refreshes.
-            await userScope.OAuthTokenService.StoreTokenAsync(normalizedProvider, tokenData, ct);
+            await userScope.OAuthTokenService.StoreTokenAsync(normalizedProvider, tokenData, initiated.Account, ct);
         }
         catch (ConfidentialDataLockedException)
         {
-            return Redirect(BuildAppRedirect(Request, "confidential_data_locked", normalizedProvider));
+            return Redirect(BuildAppRedirect(Request, "confidential_data_locked", normalizedProvider, initiated.ReturnPath));
         }
 
-        return Redirect(BuildAppRedirect(Request, null, normalizedProvider));
+        return Redirect(BuildAppRedirect(Request, null, normalizedProvider, initiated.ReturnPath));
     }
 
     [HttpPost("{provider}/disconnect")]
@@ -158,7 +168,7 @@ public sealed class OAuthController(
         }
 
         var userScope = await GetUserScopeAsync(ct);
-        await userScope.OAuthTokenService.DisconnectAsync(normalizedProvider, ct);
+        await userScope.OAuthTokenService.DisconnectAsync(normalizedProvider, ct: ct);
         return NoContent();
     }
 
@@ -297,14 +307,16 @@ public sealed class OAuthController(
         return QueryHelpers.AddQueryString(definition.AuthorizationEndpoint.AbsoluteUri, parameters);
     }
 
-    private static string BuildAppRedirect(HttpRequest request, string? error, string provider)
+    // Without a return path the result lands on Connected Accounts through the app root.
+    private static string BuildAppRedirect(HttpRequest request, string? error, string provider, string? returnPath = null)
     {
-        var appPath = request.PathBase.HasValue ? request.PathBase.Value! : "/";
-        var parameters = new Dictionary<string, string?>
+        var appPath = returnPath is not null ? $"{request.PathBase}{returnPath}"
+            : request.PathBase.HasValue ? request.PathBase.Value! : "/";
+        var parameters = new Dictionary<string, string?> { ["oauth_provider"] = provider };
+        if (returnPath is null)
         {
-            ["settings"] = "connectedaccounts",
-            ["oauth_provider"] = provider
-        };
+            parameters["settings"] = "connectedaccounts";
+        }
 
         if (string.IsNullOrWhiteSpace(error))
         {
@@ -316,17 +328,6 @@ public sealed class OAuthController(
         }
 
         return QueryHelpers.AddQueryString(appPath, parameters);
-    }
-
-    private static async Task<bool> IsProviderConfiguredAsync(IOAuthTokenService oAuthTokenService, string provider, CancellationToken ct)
-    {
-        var clientId = await oAuthTokenService.GetProviderClientIdAsync(provider, ct);
-        if (string.IsNullOrWhiteSpace(clientId))
-        {
-            return false;
-        }
-
-        return await oAuthTokenService.HasProviderClientSecretAsync(provider, ct);
     }
 
     private string ProviderCredentialKey(string provider)

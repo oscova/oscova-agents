@@ -30,9 +30,9 @@ public sealed class PromptsController(
 
         return Ok(new PromptCollection
         {
+            ToolGroups = GetToolGroups(userScope.AppService),
             BrowserUse = await ReadPromptDocumentAsync(userScope.UserId, PromptFileNames.BrowserUsePrompt, defaults.GetValueOrDefault(PromptFileNames.BrowserUsePrompt)),
             Compaction = await ReadPromptDocumentAsync(userScope.UserId, PromptFileNames.CompactionPrompt, defaults.GetValueOrDefault(PromptFileNames.CompactionPrompt)),
-            Memory = await ReadPromptDocumentAsync(userScope.UserId, PromptFileNames.MemorySystemPrompt, defaults.GetValueOrDefault(PromptFileNames.MemorySystemPrompt)),
             Environment = await ReadPromptDocumentAsync(userScope.UserId, PromptFileNames.EnvironmentPrompt, defaults.GetValueOrDefault(PromptFileNames.EnvironmentPrompt)),
             Library = await ReadPromptDocumentAsync(userScope.UserId, PromptFileNames.LibraryPrompt, defaults.GetValueOrDefault(PromptFileNames.LibraryPrompt)),
             ToolSearch = await ReadPromptDocumentAsync(userScope.UserId, PromptFileNames.ToolSearchPrompt, defaults.GetValueOrDefault(PromptFileNames.ToolSearchPrompt)),
@@ -56,7 +56,6 @@ public sealed class PromptsController(
         {
             "browser-use" => PromptFileNames.BrowserUsePrompt,
             "compaction" => PromptFileNames.CompactionPrompt,
-            "memory" => PromptFileNames.MemorySystemPrompt,
             "environment" => PromptFileNames.EnvironmentPrompt,
             "library" => PromptFileNames.LibraryPrompt,
             "tool-search" => PromptFileNames.ToolSearchPrompt,

@@ -1,10 +1,8 @@
 ﻿using Oscova.Agents.Core.Auth;
 using System.Text;
 using System.Text.Json;
-using Microsoft.Agents.AI;
 using Microsoft.Agents.AI.Tools.Shell;
 using Oscova.Agents.Core.Conversation;
-using Oscova.Agents.Core.Interfaces;
 using Oscova.Agents.Core.Nodes;
 using Oscova.Agents.Core.Projects;
 using Oscova.Agents.Core.Settings;
@@ -19,10 +17,9 @@ using Oscova.Agents.Utils;
 namespace Oscova.Agents.Infrastructure.Skills;
 
 /// <summary>
-/// Bridges Microsoft Agent Framework file skills into the app-owned shell execution pipeline.
+/// Bridges assigned file skills into the app-owned shell execution pipeline.
 /// </summary>
 public sealed class FileSkillScriptRunner(
-    IUserDirectoryService userDirectoryService,
     RunContextAccessor runContextAccessor,
     IShellExecutorProvider executorProvider,
     IToolOutputStore outputStore,
@@ -32,14 +29,9 @@ public sealed class FileSkillScriptRunner(
     INodePluginExecutor pluginNodes,
     SkillImportService packages)
 {
-    /// <summary>
-    /// Exposes this runner in the delegate shape required by Microsoft Agent Framework file skills.
-    /// </summary>
-    public AgentFileSkillScriptRunner AsFrameworkRunner() => RunAsync;
-
     /// <summary>Runs a discovered skill script with the selected surface's live shell permission.</summary>
-    public async Task<object?> RunAsync(AgentFileSkill skill, AgentFileSkillScript script,
-        JsonElement? arguments, IServiceProvider? serviceProvider, CancellationToken cancellationToken)
+    public async Task<object?> RunAsync(DiscoveredSkill skill, string scriptFile,
+        JsonElement? arguments, CancellationToken cancellationToken)
     {
         var run = runContextAccessor.Current
             ?? throw new InvalidOperationException("Skill scripts require an active run context.");
@@ -61,15 +53,15 @@ public sealed class FileSkillScriptRunner(
                     throw new ToolFailureException("Shell execution is disabled or its execution environment changed. Start a new run after selecting the intended environment.");
                 }
 
-                return await RunOnNodeAsync(run, project, skill, script, arguments, ct).ConfigureAwait(false);
+                return await RunOnNodeAsync(run, project, skill, scriptFile, arguments, ct).ConfigureAwait(false);
             }
         }
 
         ShellExecutor executor = await executorProvider.GetOrCreateAsync(ct).ConfigureAwait(false);
         ct.ThrowIfCancellationRequested();
-        TryEnsureExecutableOnUnix(script.FullPath);
+        TryEnsureExecutableOnUnix(scriptFile);
         var session = await executorProvider.GetSessionAsync(ct).ConfigureAwait(false);
-        string scriptPath = session.ResolveScriptPath(script.FullPath);
+        string scriptPath = session.ResolveScriptPath(scriptFile);
         string? shellBinary = session.ShellBinary;
         string command = BuildCommand(scriptPath, ParseArguments(arguments), shellBinary);
         command = await executorProvider.PrepareCommandAsync(command, null, ct).ConfigureAwait(false);
@@ -92,20 +84,20 @@ public sealed class FileSkillScriptRunner(
         return ShellToolset.FormatResult(result, outputStore);
     }
 
-    // Transfer only the invoking account's selected package, never a server directory or operator workspace.
-    private async Task<object?> RunOnNodeAsync(RunContext run, ProjectDefinition project, AgentFileSkill skill,
-        AgentFileSkillScript script, JsonElement? arguments, CancellationToken ct)
+    // Transfer only the invoking account's selected skill folder, standalone or plugin-bundled, never a server directory or operator workspace.
+    private async Task<object?> RunOnNodeAsync(RunContext run, ProjectDefinition project, DiscoveredSkill skill,
+        string scriptFile, JsonElement? arguments, CancellationToken ct)
     {
-        var name = skill.Frontmatter.Name;
-        var root = Path.Combine(userDirectoryService.GetSkillsDirectoryPath(run.UserId), name);
-        if (!PathHelper.ArePathsEqual(root, skill.Path) || !PathHelper.IsPathWithinDirectory(script.FullPath, root))
+        var root = skill.DirectoryPath;
+        if (!PathHelper.IsPathWithinDirectory(scriptFile, root))
         {
             throw new UnauthorizedAccessException("The script must belong to the selected account's installed skill.");
         }
 
-        var package = await packages.ExportPackageAsync(run.UserId, name, ct).ConfigureAwait(false);
+        // The node stages each run in its own folder, so the folder name identifies the package.
+        var package = await packages.ExportDirectoryAsync(run.UserId, root, ct).ConfigureAwait(false);
         var result = await nodes.InvokeAsync(run.UserId, project, ProjectCapability.RunSkill,
-            new { skillName = name, scriptPath = PathHelper.ToSlashSeparatedRelativePath(Path.GetRelativePath(root, script.FullPath)),
+            new { skillName = Path.GetFileName(root), scriptPath = PathHelper.ToSlashSeparatedRelativePath(Path.GetRelativePath(root, scriptFile)),
                 arguments = ParseArguments(arguments), packageSize = package.Length },
             UserPermissionKeys.ForShell(project: true), run, ct, ReadChunkAsync).ConfigureAwait(false);
         return result.ValueKind == JsonValueKind.String ? result.GetString() : result;

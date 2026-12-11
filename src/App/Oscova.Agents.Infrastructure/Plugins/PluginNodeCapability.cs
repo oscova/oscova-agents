@@ -211,7 +211,7 @@ public sealed class PluginNodeCapability(string userId, IReadOnlyList<string> pr
         public HttpMessageHandler CreateHttpMessageHandler() => throw new NotSupportedException("This node does not supply plugin HTTP services.");
         public Task EnsureDownloadAsync(PluginDownloadRequest request, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException("Asset downloads are available on the server.");
-        public Task<string?> ResolveAccessTokenAsync(string providerId, CancellationToken cancellationToken = default) => Task.FromResult<string?>(null);
+        public Task<string?> ResolveAccessTokenAsync(string providerId, string? account = null, CancellationToken cancellationToken = default) => Task.FromResult<string?>(null);
         public Task<string?> ResolveAsync(string credentialKey, string fieldName, CancellationToken ct = default) => Task.FromResult<string?>(null);
         public Task<string?> ResolveAsync(string credentialKey, CancellationToken ct = default) => Task.FromResult<string?>(null);
     }

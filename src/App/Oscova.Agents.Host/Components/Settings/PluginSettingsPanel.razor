@@ -1,5 +1,6 @@
 @using Oscova.Agents.Plugins
 @using Oscova.Agents.Infrastructure.Plugins
+@inject IDownloadService Downloads
 @inject PluginContextFactory Contexts
 @inject PluginSettingsUi Ui
 @inject UserServiceScope UserScope
@@ -9,6 +10,7 @@
 @inject PluginPresentationService Presentation
 @inject IChannelManager Channels
 @inject NotificationHub<ChannelStatus> ChannelNotifications
+@inject NavigationManager Navigation
 @implements IAsyncDisposable
 
 @if (_initializationError is not null)
@@ -63,12 +65,14 @@
         try
         {
             var bound = await Contexts.CreateSettingsAsync(Entry.Plugin, Entry.Panel, UserScope, Ui, CancellationToken.None,
-                (channelId, require) => new BoundPluginChannelControl(Channels, ChannelNotifications, UserScope.UserId, channelId, require));
+                (channelId, require) => new BoundPluginChannelControl(Channels, ChannelNotifications, UserScope.UserId, channelId, require),
+                (providerId, account, require) => new BoundPluginAccountControl(UserScope.OAuthTokenService, Navigation, providerId, account, require));
             // Admission can finish after navigation has removed this panel.
             if (_disposed) { return; }
             // The speech page retains its draft and save boundary while the plugin owns its controls.
             _context = Entry.Panel.ContextFactory(bound with
             {
+                CreateModelDownload = (path, ready, install) => Downloads.ForPluginModel(bound, path, ready, install),
                 GetSpeechSettings = GetSpeechSettings,
                 GetModelProviderSettings = GetModelProviderSettings
             });

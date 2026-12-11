@@ -5,6 +5,9 @@ namespace Oscova.Agents.Skills;
 /// </summary>
 public sealed class DiscoveredSkill
 {
+    /// <summary>Gets the physical directory containing this skill document.</summary>
+    public string DirectoryPath { get; init; } = string.Empty;
+
     /// <summary>
     /// Gets the skill name declared in frontmatter or derived from the skill folder.
     /// </summary>

@@ -1,15 +1,12 @@
 # File history
 
-Compare the current file with a saved restore point before restoring it.
+Compare a file with a dated restore point. Each eligible file keeps up to 30 restore points.
 
-- Select a dated restore point to load its comparison.
-- Each eligible file retains up to 30 restore points.
-- **Current** shows the text from the editor when you opened History.
-- **Restore** becomes available after a restore point loads.
-- Confirm restoration to replace the saved file and reload the editor.
+1. Select a timestamp to read that version. **Current file** shows the contents on disk when you opened History. A missing file shows only its saved text.
+2. Select **Restore** and confirm the destination, or select **Restore as…** to choose a different name or folder.
 
-> **Note:** Restoration backs up the current file when possible. Unsaved editor text is replaced after a successful restore.
+> A successful restore replaces unsaved editor text. Oscova backs up the current file before restoring when possible.
 
 ## Related
 
-- [Files](settings.files.md) - return to the parent screen's help.
+- [Files](settings.files.md)

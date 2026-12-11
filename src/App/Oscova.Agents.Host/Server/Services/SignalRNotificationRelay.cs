@@ -118,7 +118,7 @@ public sealed class SignalRNotificationRelay(
 
         // The current thread-change notification is a cache invalidation signal, not a full thread delta.
         return systemHubContext.Clients.Group(HubGroupNames.ForUser(userId))
-            .SendAsync(SystemHubEvents.ThreadChanged, new ChatThreadChangedEvent(DateTimeOffset.UtcNow));
+            .SendAsync(SystemHubEvents.ThreadChanged, new ChatThreadChangedEvent(DateTimeOffset.UtcNow, payload.ThreadId, payload.ArchivedThreadIds));
     }
 
     public void Dispose()

@@ -221,4 +221,7 @@
 		<value>O que merece uma forma mais nítida?</value>
 
 	</data>
+	<data name="Chat.Start.ContinueLastChat">
+		<value>Continuar a última conversa</value>
+	</data>
 </root>

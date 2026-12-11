@@ -177,4 +177,7 @@
 	<data name="Chat.Start.Dynamic.Night.QuietHours.Question">
 		<value>What deserves a sharper shape?</value>
 	</data>
+	<data name="Chat.Start.ContinueLastChat">
+		<value>Continue last chat</value>
+	</data>
 </root>

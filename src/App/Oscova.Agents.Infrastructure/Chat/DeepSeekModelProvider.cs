@@ -1,6 +1,8 @@
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
 using Oscova.Agents.Credentials;
+using Oscova.Agents.Core.Conversation;
+using OpenAI.Responses;
 using Oscova.Agents.Llm;
 using System.ClientModel;
 using System.ClientModel.Primitives;
@@ -11,12 +13,22 @@ using SdkChatClient = OpenAI.Chat.ChatClient;
 namespace Oscova.Agents.Infrastructure.Chat;
 
 /// <summary>Connects DeepSeek chat models through its OpenAI-compatible API.</summary>
-[CredentialSlot(Key = "deepseek", Label = "DeepSeek API Key", Description = "API key used by DeepSeek model providers.")]
+[CredentialSlot(Key = "deepseek", Label = "DeepSeek API Key", Description = "API key used by DeepSeek chat and speech providers.")]
 public sealed class DeepSeekModelProvider(
     ILogger<DeepSeekModelProvider> logger,
-    IHttpClientFactory httpClientFactory) : OpenAiCompatibleModelProviderBase(logger, httpClientFactory)
+    IHttpClientFactory httpClientFactory,
+    RunContextAccessor runs) : OpenAiCompatibleModelProviderBase(logger, httpClientFactory), IModelProvider
 {
     private static readonly Uri DefaultEndpointUriValue = new("https://api.deepseek.com/");
+
+    public static ModelProviderBooleanOption WebSearchOption { get; } = new("deepSeekWebSearch",
+        "Settings.ModelProviders.WebSearch", "Settings.ModelProviders.DeepSeekWebSearchHelp");
+
+    public IReadOnlyList<ModelProviderBooleanOption> BooleanOptions { get; } = [WebSearchOption];
+
+    /// <summary>Reports documented effort levels for models entered without running discovery.</summary>
+    public static IReadOnlyList<string> GetDefaultEffortLevels(string? modelId) =>
+        modelId is "deepseek-flash" or "deepseek-v4-pro" ? ["low", "high", "max"] : [];
 
     public override string Type => ModelProviderKeys.DeepSeek;
 
@@ -34,19 +46,29 @@ public sealed class DeepSeekModelProvider(
     {
         var model = ResolveModelId(config);
         var credential = new ApiKeyCredential(ResolveApiKeyOrThrow(apiKey));
-        IChatClient CreateClient(IReadOnlyList<ChatMessage>? history = null)
+        IChatClient CreateClient(IReadOnlyList<ChatMessage> history, ChatOptions? call)
         {
-            var options = BuildClientOptions(config);
-            if (history is not null)
+            var search = WebSearchOption.IsEnabled(config) && runs.Current?.AirGapped != true &&
+                call?.Tools is not null && call.ToolMode is null or AutoChatToolMode;
+            var effort = call?.Reasoning?.Effort ?? config.ChatOptions.Reasoning?.Effort;
+
+            if (search && model == "deepseek-v4-pro")
             {
-                // A call-local policy prevents concurrent requests from sharing reasoning history.
-                options.AddPolicy(new DeepSeekReasoningChatClient.RequestPolicy(history, config.SupportsThinking), PipelinePosition.PerCall);
+#pragma warning disable OPENAI001
+                var native = new ResponsesClientOptions { Endpoint = ResolveEndpoint(config) };
+                native.AddPolicy(new DeepSeekReasoningChatClient.RequestPolicy(history, config.SupportsThinking, effort, search, true), PipelinePosition.PerCall);
+                return new ResponsesFailureChatClient(new ResponsesClient(credential, native).AsIChatClient(model));
+#pragma warning restore OPENAI001
             }
 
-            return ConfigureChatClient(new SdkChatClient(model, credential, options).AsIChatClient(), config);
+            // Flash permits local functions alongside search only in thinking mode.
+            search = search && model == "deepseek-flash" && (config.SupportsThinking || !call!.Tools!.OfType<AIFunctionDeclaration>().Any());
+            var options = BuildClientOptions(config);
+            options.AddPolicy(new DeepSeekReasoningChatClient.RequestPolicy(history, config.SupportsThinking, effort, search, false), PipelinePosition.PerCall);
+            return new SdkChatClient(model, credential, options).AsIChatClient();
         }
 
-        return ValueTask.FromResult<IChatClient>(new DeepSeekReasoningChatClient(CreateClient(), history => CreateClient(history)));
+        return ValueTask.FromResult<IChatClient>(new DeepSeekReasoningChatClient(BuildChatCompletionsClient(model, credential, config), CreateClient));
     }
 
     /// <inheritdoc />
@@ -89,6 +111,10 @@ public sealed class DeepSeekModelProvider(
                     continue;
                 }
 
+                var effortLevels = model.TryGetProperty("effort", out var effort) && effort.ValueKind == JsonValueKind.Object
+                    && effort.TryGetProperty("supported_levels", out var levels) && levels.ValueKind == JsonValueKind.Array
+                    ? levels.EnumerateArray().Where(level => level.ValueKind == JsonValueKind.String).Select(level => level.GetString()!).ToArray() : null;
+
                 // Existing model selection applies these fields to the provider configuration.
                 models.Add(new ModelDescriptor
                 {
@@ -97,9 +123,8 @@ public sealed class DeepSeekModelProvider(
                         && context.TryGetInt32(out var size) ? size : null,
                     SupportsImages = model.TryGetProperty("input_modalities", out var modalities) && modalities.ValueKind == JsonValueKind.Array
                         ? modalities.EnumerateArray().Any(item => item.ValueKind == JsonValueKind.String && item.GetString() == "image") : null,
-                    SupportsThinking = model.TryGetProperty("effort", out var effort) && effort.ValueKind == JsonValueKind.Object
-                        && effort.TryGetProperty("supported_levels", out var levels) && levels.ValueKind == JsonValueKind.Array
-                        ? levels.GetArrayLength() > 0 : null
+                    ReasoningEffortLevels = effortLevels,
+                    SupportsThinking = effortLevels is null ? null : effortLevels.Length > 0
                 });
             }
 

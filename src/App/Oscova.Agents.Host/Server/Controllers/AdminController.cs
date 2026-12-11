@@ -555,14 +555,9 @@ public sealed class AdminController(
         projectionStore.RemoveUser(userId);
         try
         {
-            // Account deletion never opens the target vault or creates its runtime services.
-            if (userServiceManager.TryGetExistingScope(userId, out var userScope))
-            {
-                await userScope.LibraryIndexingService.DisposeAsync();
-            }
-
-            vaultDataProtector.Forget(userId);
+            // Drain existing indexing workers before releasing their vault key and deleting the user's files.
             await userServiceManager.RemoveScopeAsync(userId);
+            vaultDataProtector.Forget(userId);
             var filesRemoved = await userDirectoryService.DeleteUserRootAsync(userId, HttpContext.RequestAborted);
             await taskCatalog.ReloadAsync(HttpContext.RequestAborted);
             logger.LogInformation(

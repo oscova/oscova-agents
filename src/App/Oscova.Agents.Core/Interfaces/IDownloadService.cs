@@ -25,7 +25,7 @@ public sealed class DownloadProgressInfo
 
 public interface IDownloadService
 {
-    Task EnsureDownloadAsync(string id, string url, string destinationPath, CancellationToken ct = default);
+    Task EnsureDownloadAsync(string id, string url, string destinationPath, CancellationToken ct = default, bool waitForFile = false);
 
     IReadOnlyCollection<DownloadProgressInfo> ActiveDownloads { get; }
 

@@ -114,6 +114,8 @@
 	<data name="Settings.Section.Avatar.Description"><value>Customize the assistant's visual avatar appearance.</value></data>
 	<data name="Settings.Section.Speech.Label"><value>Speech</value></data>
 	<data name="Settings.Section.Speech.Description"><value>Configure text-to-speech and speech recognition options.</value></data>
+	<data name="Settings.Section.ImageGeneration.Label"><value>Image generation</value></data>
+	<data name="Settings.Section.ImageGeneration.Description"><value>Choose the provider, API key and model agents use to create images.</value></data>
 	<data name="Settings.Section.Providers.Label"><value>Model Providers</value></data>
 	<data name="Settings.Section.Providers.Description"><value>Manage model provider connections and API keys.</value></data>
 	<data name="Settings.Section.Agent.Label"><value>Main Agent</value></data>
@@ -127,7 +129,7 @@
 	<data name="Settings.Section.Tools.Label"><value>Tools</value></data>
 	<data name="Settings.Section.Tools.Description"><value>Enable or disable tools available to the AI assistant.</value></data>
 	<data name="Settings.Section.Plugins.Label"><value>Plugins</value></data>
-	<data name="Settings.Section.Plugins.Description"><value>Manage installed extensions permitted to run after restart.</value></data>
+	<data name="Settings.Section.Plugins.Description"><value>Manage agent plugins and, for admins, server plugins.</value></data>
 	<data name="Settings.Section.Mcp.Label"><value>MCP Servers</value></data>
 	<data name="Settings.Section.Mcp.Description"><value>Connect external tool servers that use the Model Context Protocol.</value></data>
 	<data name="Settings.Section.Network.Label"><value>Network</value></data>
@@ -201,21 +203,15 @@
 	<data name="Settings.Files.AllowedExtensionsHint"><value>Allowed: {0}</value></data>
 	<data name="Settings.Files.BackupHistoryButton"><value>History</value></data>
 	<data name="Settings.Files.BackupHistoryTitle"><value>History: {0}</value></data>
-	<data name="Settings.Files.BackupCurrentVersionLabel"><value>Current</value></data>
 	<data name="Settings.Files.BackupNoVersions"><value>No restore points are available for this file yet.</value></data>
 	<data name="Settings.Files.BackupRestoreButton"><value>Restore</value></data>
 	<data name="Settings.Files.BackupRestoreConfirmTitle"><value>Restore version</value></data>
-	<data name="Settings.Files.BackupRestoreConfirmMessage"><value>Restore this version? The current file will be backed up first.</value></data>
 	<data name="Settings.Files.BackupRestoreSuccessToast"><value>Version restored.</value></data>
 	<data name="Settings.Files.BackupVersionSize"><value>{0}</value></data>
 	<data name="Settings.Files.BackupLoadError"><value>Backup history could not be loaded.</value></data>
-	<data name="Settings.Files.BackupRestoreError"><value>The version could not be restored.</value></data>
 	<data name="Settings.Files.FolderCreatedToast"><value>Folder '{0}' created.</value></data>
 	<data name="Settings.Files.FileCreatedToast"><value>File '{0}' created.</value></data>
 	<data name="Settings.Files.DeleteConfirmTitle"><value>Confirm Delete</value></data>
-	<data name="Settings.Files.DeleteConfirmMessage"><value>Are you sure you want to delete "{0}"?{1}</value></data>
-	<data name="Settings.Files.DeleteDirectoryWarning"><value> This will delete all contents.</value></data>
-	<data name="Settings.Files.DeletedToast"><value>'{0}' deleted.</value></data>
 	<data name="Settings.Files.FileTooLargeToast"><value>'{0}' exceeds the {1} limit.</value></data>
 	<data name="Settings.Files.UploadFailedToast"><value>Failed to upload '{0}': {1}</value></data>
 	<data name="Settings.Files.UploadCompleteToast"><value>Upload complete.</value></data>
@@ -258,7 +254,7 @@
 	<data name="Settings.Files.TaskRunsFolderTitle"><value>Task run history</value></data>
 	<data name="Settings.Files.TaskRunsFolderDescription"><value>Stores managed run indexes, transcripts, and session artifacts for this task.</value></data>
 	<data name="Settings.Files.MemoryFolderTitle"><value>User memory</value></data>
-	<data name="Settings.Files.MemoryFolderDescription"><value>Stores long-term, topic, daily, and conversation memory data.</value></data>
+	<data name="Settings.Files.MemoryFolderDescription"><value>Stores long-term, topic, and daily memory data.</value></data>
 	<data name="Settings.Files.DailyMemoryFolderTitle"><value>Daily memory</value></data>
 	<data name="Settings.Files.DailyMemoryFolderDescription"><value>Stores dated Markdown memory logs used by memory routines.</value></data>
 	<data name="Settings.Files.ChatFolderTitle"><value>Saved conversations</value></data>
@@ -758,7 +754,7 @@
 	<data name="Settings.Agents.EnableCompactionLabel"><value>Enable Compaction</value></data>
 	<data name="Settings.Agents.EnableCompactionDescription"><value>Automatically summarize conversation history when the context window limit is reached.</value></data>
 	<data name="Settings.Agents.EnableMemoryLabel"><value>Enable Memory</value></data>
-	<data name="Settings.Agents.EnableMemoryDescription"><value>Load saved memories into context and allow the agent to save and retrieve memory across sessions.</value></data>
+	<data name="Settings.Agents.EnableMemoryDescription"><value>Index this agent's chats so it can search and read past conversations.</value></data>
 	<data name="Settings.Agents.EnableTodoLabel"><value>Enable Task List</value></data>
 	<data name="Settings.Agents.EnableTodoDescription"><value>Let this agent track multi-step work in a session task list. Best for complex, long-running tasks.</value></data>
 	<data name="Settings.Agents.SubagentDelegationLabel"><value>Use subagents</value></data>
@@ -820,9 +816,6 @@
 	<data name="Settings.Prompts.StoredAsLabel"><value>Stored as</value></data>
 	<data name="Settings.Prompts.OpenInFileEditorLink"><value>Open in file editor</value></data>
 	<data name="Settings.Prompts.CompactionPlaceholder"><value>Enter an instruction for summarizing conversation history...</value></data>
-	<data name="Settings.Prompts.MemorySystemPromptLabel"><value>Memory System Prompt</value></data>
-	<data name="Settings.Prompts.MemorySystemDescription"><value>Shapes how saved memories are presented to the agent as context.</value></data>
-	<data name="Settings.Prompts.MemorySystemPlaceholder"><value>Enter the system prompt for the memory context provider...</value></data>
 	<data name="Settings.Prompts.EnvironmentPromptLabel"><value>Environment Prompt</value></data>
 	<data name="Settings.Prompts.EnvironmentPromptDescription"><value>Builds the runtime environment context added to agent instructions.</value></data>
 	<data name="Settings.Prompts.EnvironmentPromptPlaceholder"><value>Enter the prompt template for runtime environment context...</value></data>
@@ -851,7 +844,20 @@
 	<data name="Settings.Skills.InstalledSkillsTitle"><value>Installed Skills</value></data>
 	<data name="Settings.Skills.InstalledSkillsDescription"><value>Manage the skill packages available for assignment to your agents.</value></data>
 	<data name="Settings.Skills.ImportSkillButton"><value>Import Skill</value></data>
-	<data name="Settings.Skills.NoSkillsInstalledMessage"><value>No skills installed yet. Import a SKILL.md file or packaged .zip to make it available to your agents.</value></data>
+	<data name="Settings.Skills.CreateTitle"><value>Create Skill</value></data>
+	<data name="Settings.Skills.CreateNameHint"><value>Use 1–64 lowercase letters or numbers. Separate words with single hyphens.</value></data>
+	<data name="Settings.Skills.CreateDescriptionHint"><value>Describe what the skill does and when to use it.</value></data>
+	<data name="Settings.Skills.CreateDescriptionError"><value>Enter a description of 1–1,024 characters.</value></data>
+	<data name="Settings.Skills.CreateInstructions"><value>Instructions</value></data>
+	<data name="Settings.Skills.CreateProperties"><value>Additional properties (YAML)</value></data>
+	<data name="Settings.Skills.CreateYamlHint"><value>Use license, compatibility, allowed-tools or metadata. Put custom properties under metadata.</value></data>
+	<data name="Settings.Skills.CreateMappingError"><value>Enter one YAML mapping with unique keys.</value></data>
+	<data name="Settings.Skills.CreateTextError"><value>Enter text for license and allowed-tools.</value></data>
+	<data name="Settings.Skills.CreateCompatibilityError"><value>Enter 1–500 characters for compatibility.</value></data>
+	<data name="Settings.Skills.CreateMetadataError"><value>Use text keys and values under metadata. Keys starting with oscova- are reserved.</value></data>
+	<data name="Settings.Skills.CreateConflict"><value>A skill with this name already exists. Choose another name.</value></data>
+	<data name="Settings.Skills.CreatedToast"><value>Skill ‘{0}’ created. Assign it to an agent in the agent editor.</value></data>
+	<data name="Settings.Skills.NoSkillsInstalledMessage"><value>Create or import a skill to make it available to your agents.</value></data>
 	<data name="Settings.Skills.InstalledBadge"><value>Installed</value></data>
 	<data name="Settings.Skills.DeleteButton"><value>Uninstall skill</value></data>
 	<data name="Settings.Skills.DeleteConfirmTitle"><value>Uninstall Skill</value></data>
@@ -878,6 +884,8 @@
 	<data name="Settings.Tools.AvailableToolsTitle"><value>Available Tools</value></data>
 	<data name="Settings.Tools.AvailableToolsDescription"><value>These are the tools available to your agents, including built-in toolsets and MCP server tools.</value></data>
 	<data name="Settings.Tools.NoToolsAvailableMessage"><value>No tools available. Configure MCP servers in Settings -> MCP Servers to add external tools.</value></data>
+	<data name="Settings.Prompts.InsertVariable"><value>Insert variable</value></data>
+	<data name="Settings.Prompts.VariablesLabel"><value>Variables</value></data>
 	<data name="Settings.Tools.SearchPlaceholder"><value>Search tools</value></data>
 	<data name="Settings.Tools.SearchLabel"><value>Search tools</value></data>
 	<data name="Settings.Tools.SelectedCountLabel"><value>{0} of {1} selected</value></data>
@@ -1151,7 +1159,7 @@ NODE_ENV=production</value></data>
 	<data name="Settings.General.LanguageLabel"><value>Language</value></data>
 	<data name="Settings.General.LanguageReloadHint"><value>Changes apply after the page reloads.</value></data>
 	<data name="Settings.General.DeleteConversationsLabel"><value>Delete Conversations</value></data>
-	<data name="Settings.General.DeleteConversationsDescription"><value>Permanently deletes every chat conversation in the app. This cannot be undone.</value></data>
+	<data name="Settings.General.DeleteConversationsDescription"><value>Permanently deletes your chats, their attachments and chat memory. It also stops your background shell jobs on the host.</value></data>
 	<data name="Settings.General.DeleteConversationsConfirmTitle"><value>Confirm Deletion</value></data>
 	<data name="Settings.General.DeleteConversationsConfirmMessage"><value>Permanently delete all {0} conversations? This cannot be undone.</value></data>
 	<data name="Settings.Shared.SaveSettingsToast"><value>Settings saved successfully.</value></data>
@@ -1246,6 +1254,10 @@ NODE_ENV=production</value></data>
 	<data name="Settings.Speech.ModelLabel"><value>Model</value></data>
 	<data name="Settings.Speech.SaveProviderButton"><value>Save speech settings</value></data>
 	<data name="Settings.Speech.SettingsSavedToast"><value>Speech settings saved.</value></data>
+	<data name="Settings.ImageGeneration.ProviderDescription"><value>Choose the provider agents use to create pictures. Agents also need the Image tool enabled.</value></data>
+	<data name="Settings.ImageGeneration.OffOption"><value>Off</value></data>
+	<data name="Settings.ImageGeneration.SaveButton"><value>Save image generation settings</value></data>
+	<data name="Settings.ImageGeneration.SavedToast"><value>Image generation settings saved.</value></data>
 	<data name="Settings.Credentials.ConfiguredStatus"><value>Configured</value></data>
 	<data name="Settings.Credentials.MissingStatus"><value>Missing value</value></data>
 	<data name="Settings.Section.Privacy.Label"><value>Privacy</value></data>
@@ -1469,9 +1481,6 @@ NODE_ENV=production</value></data>
   </data>
   <data name="Settings.Agents.ContextUsage.Runtime" xml:space="preserve">
     <value>Runtime and workspace</value>
-  </data>
-  <data name="Settings.Agents.ContextUsage.Memory" xml:space="preserve">
-    <value>Memory</value>
   </data>
   <data name="Settings.Agents.ContextUsage.Todo" xml:space="preserve">
     <value>Task list</value>
@@ -1708,10 +1717,142 @@ NODE_ENV=production</value></data>
   <data name="Settings.ModelProviders.TestRuntime" xml:space="preserve"><value>Observed backend: {0}. Device: {1}. Offloaded layers: {2}.</value></data>
   <data name="Settings.ModelProviders.TestPlacementUnknown" xml:space="preserve"><value>Hardware placement could not be verified.</value></data>
   <data name="Settings.ModelProviders.TestModelUnavailable" xml:space="preserve"><value>Select an available GGUF model file, save the provider, and test again.</value></data>
+  <data name="Settings.ModelProviders.WebSearch" xml:space="preserve">
+    <value>Enable web search</value>
+  </data>
+  <data name="Settings.ModelProviders.WebSearchHelp" xml:space="preserve">
+    <value>Allow this model to search the web when answering. Web search charges may apply.</value>
+  </data>
   <data name="Settings.ModelProviders.GoogleSearch" xml:space="preserve">
     <value>Enable Google Search</value>
   </data>
   <data name="Settings.ModelProviders.GoogleSearchHelp" xml:space="preserve">
     <value>Allow Gemini to search Google when answering. Google Search charges may apply.</value>
   </data>
+  <data name="Settings.General.AutoArchiveLabel" xml:space="preserve"><value>Auto-archive inactive chats after (days)</value></data>
+  <data name="Settings.General.AutoArchiveHelp" xml:space="preserve"><value>Use 0 to turn this off. The next check includes existing chats that have been inactive this many days.</value></data>
+  <data name="Settings.General.AutoArchiveInvalid" xml:space="preserve"><value>Enter a whole number of days, 0 or more.</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortMax" xml:space="preserve">
+    <value>Max</value>
+  </data>
+  <data name="Settings.ModelProviders.DeepSeekWebSearchHelp" xml:space="preserve">
+    <value>Allow DeepSeek to search the web. Flash needs thinking enabled to search alongside agent tools. Search charges may apply.</value>
+  </data>
+	<data name="Settings.AgentPlugins.Title"><value>Agent plugins</value></data>
+	<data name="Settings.AgentPlugins.Description"><value>Skills and hooks for one agent. Changes apply on the agent's next turn.</value></data>
+	<data name="Settings.AgentPlugins.Empty"><value>No agent plugins are installed.</value></data>
+	<data name="Settings.AgentPlugins.EnableLabel"><value>Enable {0}</value></data>
+	<data name="Settings.AgentPlugins.ReviewCount"><value>Review hooks ({0})</value></data>
+	<data name="Settings.AgentPlugins.Update"><value>Update</value></data>
+	<data name="Settings.AgentPlugins.UpdateLabel"><value>Update {0}</value></data>
+	<data name="Settings.AgentPlugins.CurrentToast"><value>Already up to date.</value></data>
+	<data name="Settings.AgentPlugins.UpdatedToast"><value>Updated to {0}. Changed hooks wait for review.</value></data>
+	<data name="Settings.AgentPlugins.UninstallConfirm"><value>Uninstall {0}? Its skills and hooks stop on the next turn. Its plugin data stays.</value></data>
+	<data name="Settings.AgentPlugins.ReviewTitle"><value>Review hooks</value></data>
+	<data name="Settings.AgentPlugins.ReviewSubtitle"><value>Approved hooks run these commands when their event happens. Approve only code you trust.</value></data>
+	<data name="Settings.AgentPlugins.HookChanged"><value>Changed</value></data>
+	<data name="Settings.AgentPlugins.HookNew"><value>New</value></data>
+	<data name="Settings.AgentPlugins.HookReceivesPrompt"><value>Receives the message you submit</value></data>
+	<data name="Settings.AgentPlugins.HookShowDetails"><value>Show command</value></data>
+	<data name="Settings.AgentPlugins.ManageLink"><value>Manage plugins</value></data>
+	<data name="Settings.AgentPlugins.NotNow"><value>Not now</value></data>
+	<data name="Settings.AgentPlugins.AllowSelected"><value>Allow selected</value></data>
+	<data name="Settings.AgentPlugins.AllowAll"><value>Allow all</value></data>
+	<data name="Settings.AgentPlugins.HookSource"><value>Source</value></data>
+	<data name="Settings.AgentPlugins.HookEvent"><value>Event</value></data>
+	<data name="Settings.AgentPlugins.HookMatcher"><value>Matcher</value></data>
+	<data name="Settings.AgentPlugins.HookTimeout"><value>Timeout</value></data>
+	<data name="Settings.AgentPlugins.HookTimeoutValue"><value>{0} seconds</value></data>
+	<data name="Settings.AgentPlugins.HookScope"><value>Scope</value></data>
+	<data name="Settings.AgentPlugins.HookDevice"><value>Runs on</value></data>
+	<data name="Settings.AgentPlugins.HookDataAccess"><value>Data access</value></data>
+	<data name="Settings.AgentPlugins.HookDataAccessValue"><value>Reads and writes its own plugin data folder and the project folder.</value></data>
+	<data name="Settings.AgentPlugins.Publisher"><value>Publisher</value></data>
+	<data name="Settings.AgentPlugins.Website"><value>Website</value></data>
+	<data name="Settings.AgentPlugins.Marketplace"><value>Marketplace</value></data>
+	<data name="Settings.AgentPlugins.Profile"><value>Format</value></data>
+	<data name="Settings.AgentPlugins.UninstallCommand"><value>Uninstall command</value></data>
+	<data name="Settings.AgentPlugins.Unsupported"><value>Not supported</value></data>
+	<data name="Settings.AgentPlugins.Revoke"><value>Revoke approval</value></data>
+	<data name="Settings.AgentPlugins.RevokeConfirm"><value>Revoke approval for {0} hooks ({1})? Running hook processes stop now, and the hooks wait for review again.</value></data>
+	<data name="Settings.AgentPlugins.StateApproved"><value>Approved</value></data>
+	<data name="Settings.AgentPlugins.StateDisabled"><value>Off</value></data>
+	<data name="Settings.AgentPlugins.StatePending"><value>Awaiting review</value></data>
+	<data name="Settings.AgentPlugins.StatusText"><value>Shows "{0}" while it runs</value></data>
+	<data name="Settings.Skills.FromPlugin"><value>From {0}</value></data>
+  <data name="Settings.Memory.Label" xml:space="preserve">
+    <value>Memory</value>
+  </data>
+  <data name="Settings.Memory.Recall" xml:space="preserve">
+    <value>Automatic Knowledge recall</value>
+  </data>
+  <data name="Settings.Memory.RecallHelp" xml:space="preserve">
+    <value>Your embedding provider receives Knowledge passages and messages to find relevant facts for private chats.</value>
+  </data>
+  <data name="Settings.Memory.Minimum" xml:space="preserve">
+    <value>Minimum similarity</value>
+  </data>
+  <data name="Settings.Memory.Try" xml:space="preserve">
+    <value>Try a message</value>
+  </data>
+  <data name="Settings.Memory.Preview" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="Settings.Memory.Included" xml:space="preserve">
+    <value>Included</value>
+  </data>
+  <data name="Settings.Memory.Omitted" xml:space="preserve">
+    <value>Below minimum similarity</value>
+  </data>
+  <data name="Settings.Section.Memory.Description" xml:space="preserve">
+    <value>Use relevant passages from your Knowledge files in private chats.</value>
+  </data>
+  <data name="Settings.Memory.Locked" xml:space="preserve"><value>Unlock your vault to use Knowledge recall.</value></data>
+  <data name="Settings.Memory.NoProvider" xml:space="preserve"><value>Select an embedding provider in Model Providers.</value></data>
+  <data name="Settings.Memory.LocalOnly" xml:space="preserve"><value>Select a local embedding provider for local-only access.</value></data>
+  <data name="Settings.Memory.Budget" xml:space="preserve"><value>The embedding budget has been reached. Check the budget in Model Providers.</value></data>
+  <data name="Settings.Memory.Connection" xml:space="preserve"><value>Check the embedding provider connection and credential in Model Providers.</value></data>
+  <data name="Settings.Avatar.CachedFiles" xml:space="preserve"><value>Cached speech files</value></data>
+  <data name="Settings.Avatar.ConnectForCount" xml:space="preserve"><value>Connect to the Avatar Engine to count files.</value></data>
+  <data name="Settings.Avatar.CountUnavailable" xml:space="preserve"><value>Count unavailable.</value></data>
+  <data name="Settings.Avatar.OneFile" xml:space="preserve"><value>1 file on this Engine</value></data>
+  <data name="Settings.Avatar.FileCount" xml:space="preserve"><value>{0} files on this Engine</value></data>
+  <data name="Settings.Avatar.ClearFiles" xml:space="preserve"><value>Clear files…</value></data>
+  <data name="Settings.Avatar.ClearFilesTitle" xml:space="preserve"><value>Clear cached speech files?</value></data>
+  <data name="Settings.Avatar.ClearFilesWarning" xml:space="preserve"><value>This clears downloaded speech files for all clients on this Engine. Queued speech may be skipped. Wait for playback to finish if you need to hear it.</value></data>
+  <data name="Settings.Avatar.FilesCleared" xml:space="preserve"><value>{0} deleted. {1} could not be deleted.</value></data>
+  <data name="Settings.Avatar.ScanIncomplete" xml:space="preserve"><value>The Engine could not finish scanning the files.</value></data>
+  <data name="Settings.Avatar.ClearUnknown" xml:space="preserve"><value>Clear outcome unknown. Refresh the count before trying again.</value></data>
+  <data name="Settings.Avatar.CacheTargetChanged" xml:space="preserve"><value>The connection changed. Reload Avatar settings.</value></data>
+  <data name="Settings.Files.ActionsFor" xml:space="preserve"><value>Actions for {0}</value></data>
+  <data name="Settings.Files.ClearHistory" xml:space="preserve"><value>Clear all file history…</value></data>
+  <data name="Settings.Files.ClearWarning" xml:space="preserve"><value>Permanently clear saved versions in all your personal folders? Your live files will be kept.</value></data>
+  <data name="Settings.Files.Copied" xml:space="preserve"><value>Copied.</value></data>
+  <data name="Settings.Files.CopyHere" xml:space="preserve"><value>Copy here</value></data>
+  <data name="Settings.Files.CopyTo" xml:space="preserve"><value>Copy to…</value></data>
+  <data name="Settings.Files.CurrentFile" xml:space="preserve"><value>Current file</value></data>
+  <data name="Settings.Files.Deleted" xml:space="preserve"><value>Deleted.</value></data>
+  <data name="Settings.Files.DeleteItems" xml:space="preserve"><value>Delete {0}? Selected folders and their contents will be removed.</value></data>
+  <data name="Settings.Files.DestinationOccupied" xml:space="preserve"><value>This destination is occupied. Review it or choose another name.</value></data>
+  <data name="Settings.Files.History" xml:space="preserve"><value>File history</value></data>
+  <data name="Settings.Files.HistoryCleared" xml:space="preserve"><value>File history cleared.</value></data>
+  <data name="Settings.Files.Latest" xml:space="preserve"><value>Latest available</value></data>
+  <data name="Settings.Files.MatchesCurrent" xml:space="preserve"><value>Matches current file</value></data>
+  <data name="Settings.Files.Missing" xml:space="preserve"><value>Missing files</value></data>
+  <data name="Settings.Files.MissingAtPath" xml:space="preserve"><value>File missing at this path</value></data>
+  <data name="Settings.Files.Moved" xml:space="preserve"><value>Moved.</value></data>
+  <data name="Settings.Files.MoveHere" xml:space="preserve"><value>Move here</value></data>
+  <data name="Settings.Files.MoveTo" xml:space="preserve"><value>Move to…</value></data>
+  <data name="Settings.Files.NoHistoryHere" xml:space="preserve"><value>No matching files here.</value></data>
+  <data name="Settings.Files.RecreateFolder" xml:space="preserve"><value>The missing folders will be recreated.</value></data>
+  <data name="Settings.Files.Rename" xml:space="preserve"><value>Rename</value></data>
+  <data name="Settings.Files.Renamed" xml:space="preserve"><value>Renamed.</value></data>
+  <data name="Settings.Files.ReplaceExisting" xml:space="preserve"><value>Replace existing file</value></data>
+  <data name="Settings.Files.ReplaceFiles" xml:space="preserve"><value>Replace existing files</value></data>
+  <data name="Settings.Files.RestoreAs" xml:space="preserve"><value>Restore as…</value></data>
+  <data name="Settings.Files.RestoreVersionAt" xml:space="preserve"><value>Restore the version from {0} to {1}?</value></data>
+  <data name="Settings.Files.SavedVersions" xml:space="preserve"><value>Saved versions</value></data>
+  <data name="Settings.Files.Selected" xml:space="preserve"><value>{0} selected</value></data>
+  <data name="Settings.Files.SelectItem" xml:space="preserve"><value>Select {0}</value></data>
+  <data name="Settings.Files.WithHistory" xml:space="preserve"><value>All files with history</value></data>
 </root>

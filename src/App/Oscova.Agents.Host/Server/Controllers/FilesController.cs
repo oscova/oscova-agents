@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Oscova.Agents.Infrastructure.Skills;
+using Oscova.Agents.Infrastructure.Memory;
 using Oscova.Agents.Core.Settings;
 using Oscova.Agents.Core;
 using Oscova.Agents.Core.ApiContracts.Files;
@@ -15,7 +16,6 @@ using Oscova.Agents.Infrastructure.Users;
 using Oscova.Agents.Secrets;
 using Oscova.Agents.Utils;
 using Oscova.Agents.Core.Conversation;
-using Oscova.Agents.Memory;
 
 namespace Oscova.Agents.Host.Server.Controllers;
 
@@ -23,10 +23,11 @@ namespace Oscova.Agents.Host.Server.Controllers;
 [Authorize]
 [Route("api/files")]
 [IgnoreAntiforgeryToken]
-public sealed class FilesController(
+public sealed partial class FilesController(
     UserServiceManager userServiceManager,
     IUserDirectoryService userDirectoryService,
-    IUserFileBackupService userFileBackupService,
+    UserFileBackupService userFileBackupService,
+    PersonalKnowledgeFiles personalKnowledge,
     IContentProtector protector,
     Oscova.Agents.Infrastructure.Agents.AgentDefinitionRepository agentFiles,
     IAgentCatalog agentCatalog,
@@ -73,7 +74,7 @@ public sealed class FilesController(
             try
             {
                 var userId = GetUserId();
-                var normalized = CanonicalFilePath(userId, path);
+                var normalized = CanonicalPath(userId, FileRoot.Home, path);
                 var settingsPrefix = UserFileNames.SettingsDirectory + "/";
                 if (normalized.StartsWith(settingsPrefix, StringComparison.OrdinalIgnoreCase))
                 {
@@ -104,7 +105,6 @@ public sealed class FilesController(
         PromptFileNames.GoalJudgePrompt,
         PromptFileNames.GoalContinuationPrompt,
         PromptFileNames.CompactionPrompt,
-        PromptFileNames.MemorySystemPrompt,
         PromptFileNames.EnvironmentPrompt,
         PromptFileNames.LibraryPrompt,
         PromptFileNames.ToolSearchPrompt,
@@ -125,7 +125,8 @@ public sealed class FilesController(
         try
         {
             var entries = await userDirectoryService.ListDirectoryAsync(userScope.UserId, path ?? string.Empty, root);
-            return Ok(entries);
+            var folder = CanonicalPath(userScope.UserId, root, path ?? string.Empty);
+            return Ok(new FileDirectoryListing(entries, FileExplorerPolicy.CanCreateFolder(root, folder), FileExplorerPolicy.CanReceiveFiles(root, folder)));
         }
         catch (Exception ex) when (TryCreateProblem(ex, out var result))
         {
@@ -141,6 +142,7 @@ public sealed class FilesController(
 
         try
         {
+            RequireDestination(userScope.UserId, root, request.Path, createFolder: true);
             await userDirectoryService.CreateDirectoryAsync(userScope.UserId, request.Path ?? string.Empty, request.Name, root);
             return NoContent();
         }
@@ -158,6 +160,7 @@ public sealed class FilesController(
 
         try
         {
+            RequireDestination(userScope.UserId, root, request.Path);
             FileNameValidator.ThrowIfInvalid(request.Name);
             if (root == FileRoot.Shared)
             {
@@ -165,9 +168,8 @@ public sealed class FilesController(
                 return NoContent();
             }
 
-            var normalized = CanonicalFilePath(userScope.UserId, CombineRelativePath(request.Path, request.Name));
-            if (GetKnowledgeStore(userScope.UserId, normalized) is not null || IsRuntimePromptPath(normalized) ||
-                !string.IsNullOrEmpty(request.Content) && UserFileNames.IsEncryptedConfigurationPath(normalized))
+            var normalized = CanonicalPath(userScope.UserId, root, CombineRelativePath(request.Path, request.Name));
+            if (await personalKnowledge.ContainsAsync(userScope.UserId, Path.Combine(userDirectoryService.GetUserDirectoryPath(userScope.UserId), normalized), request.Content, ct))
             {
                 if (System.IO.File.Exists(Path.Combine(userDirectoryService.GetUserDirectoryPath(userScope.UserId), normalized)))
                 {
@@ -202,6 +204,11 @@ public sealed class FilesController(
 
         try
         {
+            if (!FileExplorerPolicy.GetActions(root, CanonicalPath(userScope.UserId, root, path), isDirectory).CanRenameAndDelete)
+            {
+                throw new InvalidOperationException("This item has a fixed location and cannot be deleted.");
+            }
+
             if (isDirectory)
             {
                 await userDirectoryService.DeleteDirectoryAsync(userScope.UserId, path, root);
@@ -213,7 +220,7 @@ public sealed class FilesController(
 
             if (root == FileRoot.Home)
             {
-                await HandleFileMutationAsync(userScope, path, isDirectory);
+                await HandleFileMutationAsync(userScope, path);
             }
 
             return NoContent();
@@ -238,6 +245,7 @@ public sealed class FilesController(
 
         try
         {
+            RequireDestination(userScope.UserId, root, request.Path);
             FileNameValidator.ThrowIfInvalid(request.File.FileName);
             if (root == FileRoot.Shared)
             {
@@ -246,33 +254,31 @@ public sealed class FilesController(
                 return NoContent();
             }
 
-            var normalized = CanonicalFilePath(userScope.UserId, CombineRelativePath(request.Path, request.File.FileName));
-            if (GetKnowledgeStore(userScope.UserId, normalized) is not null || UserFileNames.IsEncryptedConfigurationPath(normalized))
-            {
-                await using var input = request.File.OpenReadStream();
-                using var buffered = new MemoryStream();
-                var buffer = new byte[81920];
-                int count;
-                while ((count = await input.ReadAsync(buffer, ct)) > 0)
-                {
-                    if (buffered.Length + count > UserFileLimits.MaxUploadSizeBytes)
-                    {
-                        throw new InvalidOperationException("File exceeds the maximum upload size.");
-                    }
+            var normalized = CanonicalPath(userScope.UserId, root, CombineRelativePath(request.Path, request.File.FileName));
+            var fullPath = Path.Combine(userDirectoryService.GetUserDirectoryPath(userScope.UserId), normalized);
+            var managed = await personalKnowledge.ContainsAsync(userScope.UserId, fullPath, null, ct);
 
-                    await buffered.WriteAsync(buffer.AsMemory(0, count), ct);
+            // An imported bundle's first index can identify itself only from the uploaded contents.
+            if (managed || PersonalKnowledgeFiles.IsIndex(fullPath) && request.File.Length <= UserFileLimits.MaxEncryptedEditSizeBytes)
+            {
+                if (request.File.Length > UserFileLimits.MaxUploadSizeBytes)
+                {
+                    throw new InvalidOperationException("File exceeds the maximum upload size.");
                 }
 
-                buffered.Position = 0;
-                using var reader = new StreamReader(buffered);
+                using var reader = new StreamReader(request.File.OpenReadStream());
                 var incoming = await reader.ReadToEndAsync(ct);
                 var plaintext = protector.Unprotect(userScope.UserId, EncryptedFileContent.ProtectionPurpose, incoming) ?? incoming;
-                return await SaveFileEditorTextAsync(userScope, new WriteFileTextRequest
+                if (managed || Encoding.UTF8.GetByteCount(plaintext) <= UserFileLimits.MaxEditSizeBytes &&
+                    await personalKnowledge.ContainsAsync(userScope.UserId, fullPath, plaintext, ct))
                 {
-                    Path = normalized,
-                    Content = plaintext,
-                    Encrypt = true
-                }, ct);
+                    return await SaveFileEditorTextAsync(userScope, new WriteFileTextRequest
+                    {
+                        Path = normalized,
+                        Content = plaintext,
+                        Encrypt = true
+                    }, ct);
+                }
             }
 
             await using var stream = request.File.OpenReadStream();
@@ -389,71 +395,6 @@ public sealed class FilesController(
             ? userDirectoryService.GetSharedDirectoryPath()
             : userDirectoryService.GetUserDirectoryPath(userId), path), ct);
 
-    [HttpGet("backups")]
-    public async Task<IActionResult> ListBackups(
-        [FromQuery] string path,
-        CancellationToken ct)
-    {
-        var userScope = await GetUserScopeAsync(ct);
-
-        try
-        {
-            var backups = await userFileBackupService.ListBackupsAsync(userScope.UserId, path, ct);
-            return Ok(backups.Select(ToSummary).ToList());
-        }
-        catch (Exception ex) when (TryCreateProblem(ex, out var result))
-        {
-            return result;
-        }
-    }
-
-    [HttpGet("backups/text")]
-    public async Task<IActionResult> ReadBackupText(
-        [FromQuery] string path,
-        [FromQuery] string backupId,
-        CancellationToken ct)
-    {
-        var userScope = await GetUserScopeAsync(ct);
-
-        try
-        {
-            var backup = await userFileBackupService.ReadBackupAsync(userScope.UserId, path, backupId, ct);
-
-            // Decrypt only the preview so stored snapshots and restoration retain the original ciphertext.
-            EncryptedFileContent.TryDecrypt(userScope.UserId, backup.Entry.RelativePath, backup.Content, protector, out var visibleContent);
-
-            return Ok(new FileBackupTextDocument
-            {
-                Backup = ToSummary(backup.Entry),
-                Content = visibleContent
-            });
-        }
-        catch (Exception ex) when (TryCreateProblem(ex, out var result))
-        {
-            return result;
-        }
-    }
-
-    [HttpPost("backups/restore")]
-    public async Task<IActionResult> RestoreBackup(
-        [FromQuery] string path,
-        [FromQuery] string backupId,
-        CancellationToken ct)
-    {
-        var userScope = await GetUserScopeAsync(ct);
-
-        try
-        {
-            var restored = await userFileBackupService.RestoreBackupAsync(userScope.UserId, path, backupId, ct);
-            await HandleFileMutationAsync(userScope, restored.RelativePath);
-            return NoContent();
-        }
-        catch (Exception ex) when (TryCreateProblem(ex, out var result))
-        {
-            return result;
-        }
-    }
-
     /// <summary>Returns safe provider and per-file state for the current user's Library index.</summary>
     [HttpGet("library-index")]
     public async Task<ActionResult<LibraryIndexView>> GetLibraryIndex(CancellationToken ct)
@@ -466,17 +407,10 @@ public sealed class FilesController(
 
     private async ValueTask HandleFileMutationAsync(
         UserServiceScope userScope,
-        string userRelativePath,
-        bool isDirectory = false)
+        string userRelativePath)
     {
         InvalidatePromptCacheIfNeeded(userScope, userRelativePath);
-        var normalized = CanonicalFilePath(userScope.UserId, userRelativePath);
-        // Restores and deletion reconcile through the same index owner as concept edits.
-        if (GetKnowledgeStore(userScope.UserId, normalized, isDirectory) is { } knowledge)
-        {
-            await knowledge.Store.RebuildIndexesAsync(knowledge.Document);
-        }
-
+        var normalized = CanonicalPath(userScope.UserId, FileRoot.Home, userRelativePath);
         if (normalized.StartsWith(UserFileNames.AgentsDirectory + "/", StringComparison.OrdinalIgnoreCase))
         {
             await agentCatalog.ReloadUserAsync(userScope.UserId);
@@ -490,8 +424,13 @@ public sealed class FilesController(
         else if (normalized.StartsWith(UserFileNames.SettingsDirectory + "/", StringComparison.OrdinalIgnoreCase))
         {
             await userScope.AppService.ReloadUserSettingsAsync();
+            if (normalized.Equals($"{UserFileNames.SettingsDirectory}/{MemorySettings.Key}.yaml.enc", StringComparison.OrdinalIgnoreCase))
+            {
+                await userScope.KnowledgeRecall.ReloadSettingsAsync();
+            }
         }
 
+        userScope.KnowledgeRecall.Invalidate(Path.Combine(userDirectoryService.GetUserDirectoryPath(userScope.UserId), normalized));
         string? libraryRelativePath = GetLibraryRelativePath(userRelativePath);
         if (libraryRelativePath is null)
         {
@@ -582,42 +521,16 @@ public sealed class FilesController(
         public string? Path { get; set; }
         public IFormFile? File { get; set; }
     }
-    private string CanonicalFilePath(string userId, string relativePath)
-    {
-        var root = userDirectoryService.GetUserDirectoryPath(userId);
-        var fullPath = Path.GetFullPath(Path.Combine(root, relativePath));
-        if (!PathHelper.IsPathWithinDirectory(fullPath, root) || PathHelper.HasSymlinkInPath(fullPath, root))
-        {
-            throw new UnauthorizedAccessException("Access denied.");
-        }
-
-        return PathHelper.ToSlashSeparatedRelativePath(Path.GetRelativePath(root, fullPath));
-    }
-    /// <summary>Recognizes user memory, the backlog and private notes using their existing directory owners.</summary>
-    private (EncryptedKnowledgeStore Store, string Document)? GetKnowledgeStore(string userId, string path, bool isDirectory = false)
-    {
-        if (!isDirectory && !path.EndsWith(".md.enc", StringComparison.OrdinalIgnoreCase)) { return null; }
-
-        var parts = path.Split('/');
-        // Native path equality keeps format validation on Windows casing aliases of the same file.
-        string? root = PathHelper.ArePathsEqual(parts[0], UserFileNames.MemoryDirectory) ||
-            PathHelper.ArePathsEqual(parts[0], UserFileNames.BacklogDirectory) ? parts[0] :
-            parts.Length >= (isDirectory ? 4 : 5) && PathHelper.ArePathsEqual(parts[0], UserFileNames.AgentsDirectory) &&
-            PathHelper.ArePathsEqual(parts[2], UserFileNames.AgentPrivateDirectory) && PathHelper.ArePathsEqual(parts[3], AgentNotesFile.NotesDirectory)
-                ? string.Join('/', parts.Take(4)) : null;
-        if (root is null || path.Length <= root.Length) { return null; }
-        // Deleted directories rebuild surviving ancestors without recreating the removed directory.
-        var document = path[(root.Length + 1)..];
-        if (!isDirectory) { document = document[..^4]; }
-        // Tool saves and Files edits share format validation, encryption, backups and derived indexes.
-        return (new EncryptedKnowledgeStore(userId, userDirectoryService.GetUserDirectoryPath(userId), root,
-            UserFileLimits.MaxEditSizeBytes, userFileBackupService, protector), document);
-    }
     private async Task<IActionResult> SaveFileEditorTextAsync(UserServiceScope userScope, WriteFileTextRequest request, CancellationToken ct)
     {
         try
         {
-            var normalized = CanonicalFilePath(userScope.UserId, request.Path);
+            var normalized = CanonicalPath(userScope.UserId, FileRoot.Home, request.Path);
+            if (!System.IO.File.Exists(Path.Combine(userDirectoryService.GetUserDirectoryPath(userScope.UserId), normalized)))
+            {
+                RequireDestination(userScope.UserId, FileRoot.Home, Path.GetDirectoryName(normalized));
+            }
+
             var segments = normalized.Split('/');
             if (segments.Length == 3 && string.Equals(segments[0], UserFileNames.AgentsDirectory, StringComparison.OrdinalIgnoreCase) &&
                 (string.Equals(segments[2], UserFileNames.AgentFile, StringComparison.OrdinalIgnoreCase) || string.Equals(segments[2], UserFileNames.AgentToolPoliciesFile, StringComparison.OrdinalIgnoreCase)))
@@ -666,16 +579,21 @@ public sealed class FilesController(
             {
                 await settingsRepository.SaveSettingsAsync(userScope.UserId, segments[1][..^9], request.Content, ct);
             }
+            else if (await personalKnowledge.ContainsAsync(userScope.UserId,
+                Path.Combine(userDirectoryService.GetUserDirectoryPath(userScope.UserId), normalized), request.Content, ct))
+            {
+                var fullPath = Path.Combine(userDirectoryService.GetUserDirectoryPath(userScope.UserId), normalized);
+                var archived = await personalKnowledge.SaveAsync(userScope.UserId, fullPath, request.Content,
+                    stored => userDirectoryService.WriteFileTextAsync(userScope.UserId, normalized, stored), ct);
+                if (!archived)
+                {
+                    await HandleFileMutationAsync(userScope, normalized);
+                    return Problem("File saved, but its history could not be updated.");
+                }
+            }
             else
             {
                 if (IsRuntimePromptPath(normalized)) { PromptInstructionRecord.Parse(request.Content); }
-
-                var knowledge = GetKnowledgeStore(userScope.UserId, normalized);
-                if (knowledge is { } bundle)
-                {
-                    await bundle.Store.EditDocumentAsync(bundle.Document, request.Content, ct);
-                    return NoContent();
-                }
 
                 // The path determines protection even when the editor opened a plaintext .enc file.
                 var content = EncryptedFileContent.IsEncryptedPath(normalized)

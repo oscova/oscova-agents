@@ -1,24 +1,33 @@
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
 using OpenAI.Responses;
+using Oscova.Agents.Core.Conversation;
 using Oscova.Agents.Credentials;
 using Oscova.Agents.Llm;
 using System.ClientModel;
-using System.Runtime.CompilerServices;
 
 namespace Oscova.Agents.Infrastructure.Chat;
 
 /// <summary>
 /// OpenAI model provider that uses the Responses API for chat and OpenAI embeddings.
 /// </summary>
+/// <remarks>Reimplementing <see cref="IModelProvider"/> exposes this provider’s options through the catalog.</remarks>
 [CredentialSlot(Key = "openai", Label = "OpenAI API Key", Description = "API key used by OpenAI model and speech providers.")]
 public sealed class OpenAiModelProvider(
     ILogger<OpenAiModelProvider> logger,
-    IHttpClientFactory httpClientFactory) : OpenAiCompatibleModelProviderBase(logger, httpClientFactory)
+    IHttpClientFactory httpClientFactory,
+    RunContextAccessor runs) : OpenAiCompatibleModelProviderBase(logger, httpClientFactory), IModelProvider
 {
     private static readonly Uri DefaultEndpointUriValue = new("https://api.openai.com/v1/");
 
     public override string Type => ModelProviderKeys.OpenAI;
+
+    /// <summary>Declares the optional web search tool for OpenAI Responses requests.</summary>
+    public static ModelProviderBooleanOption WebSearchOption { get; } = new("openAiWebSearch",
+        "Settings.ModelProviders.WebSearch", "Settings.ModelProviders.WebSearchHelp");
+
+    /// <inheritdoc />
+    public IReadOnlyList<ModelProviderBooleanOption> BooleanOptions { get; } = [WebSearchOption];
 
     protected override Uri? DefaultEndpointUri => DefaultEndpointUriValue;
 
@@ -32,7 +41,10 @@ public sealed class OpenAiModelProvider(
         var credential = new ApiKeyCredential(ResolveApiKeyOrThrow(apiKey));
         var inner = new ResponsesFailureChatClient(BuildResponsesClient(model, credential, config));
         var configured = inner.AsBuilder()
+            // Responses can replay only its own reasoning items.
+            .Use((messages, options, next, ct) => next(ProviderReasoningHistory.Filter(messages, ProviderReasoningHistory.IsOpenAiItem), options, ct))
             .ConfigureOptions(options => ApplyResponsesRequestDefaults(options, config))
+            .UseProviderRejection(ex => ex is ClientResultException { Status: 400 })
             .Build();
 
         return ValueTask.FromResult(configured);
@@ -50,29 +62,6 @@ public sealed class OpenAiModelProvider(
         }
 
         return new ResponsesClient(credential, options).AsIChatClient(model);
-    }
-
-    /// <summary>Propagates failed Responses events through the shared fallback and run-failure paths.</summary>
-    private sealed class ResponsesFailureChatClient(IChatClient inner) : DelegatingChatClient(inner)
-    {
-        public override async IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(
-            IEnumerable<ChatMessage> messages, ChatOptions? options = null,
-            [EnumeratorCancellation] CancellationToken cancellationToken = default)
-        {
-            await foreach (var update in base.GetStreamingResponseAsync(messages, options, cancellationToken).ConfigureAwait(false))
-            {
-                // Refusals and incomplete responses have distinct event types and retain their existing behavior.
-                if (update.RawRepresentation is StreamingResponseFailedUpdate or StreamingResponseErrorUpdate)
-                {
-                    var message = update.RawRepresentation is StreamingResponseFailedUpdate failed
-                        ? failed.Response.Error?.Message
-                        : update.Contents.OfType<ErrorContent>().FirstOrDefault()?.Message;
-                    throw new ClientResultException(message ?? "The model provider reported an error in its response stream.");
-                }
-
-                yield return update;
-            }
-        }
     }
 
     private void ApplyResponsesRequestDefaults(ChatOptions options, ModelProviderConfig config)
@@ -98,6 +87,28 @@ public sealed class OpenAiModelProvider(
         // The Responses API stores conversation state server-side by default. The agent owns
         // chat history locally, so disable stored output on every provider-created client.
         options.RawRepresentationFactory ??= _ => new CreateResponseOptions { StoredOutputEnabled = false };
+
+        if (WebSearchOption.IsEnabled(config) && runs.Current?.AirGapped != true && options.Tools is { } tools &&
+            options.ToolMode is null or AutoChatToolMode)
+        {
+            if (!tools.Any(tool => tool is HostedWebSearchTool))
+            {
+                options.Tools = [.. tools, new HostedWebSearchTool()];
+            }
+
+            // Responses returns the URLs used by a search only when the request includes its sources.
+            var previousFactory = options.RawRepresentationFactory;
+            options.RawRepresentationFactory = client =>
+            {
+                var native = previousFactory(client) as CreateResponseOptions ?? new() { StoredOutputEnabled = false };
+                if (!native.IncludedProperties.Contains(IncludedResponseProperty.WebSearchCallActionSources))
+                {
+                    native.IncludedProperties.Add(IncludedResponseProperty.WebSearchCallActionSources);
+                }
+
+                return native;
+            };
+        }
     }
 #pragma warning restore OPENAI001
 }

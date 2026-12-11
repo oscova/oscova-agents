@@ -1,15 +1,13 @@
 # Find MCP servers online
 
-Find a server in the official MCP Registry and choose how to configure it.
+Search the official MCP Registry for a server and choose a setup method.
 
-- Enter a search and click **Search**, or press Enter.
-- Review the server description, **Website**, and **Repository**.
-- Choose an available setup method.
-- **Add** opens that configuration in the server editor for review.
-- A manual-only result requires setup outside this picker.
+1. Enter a search and select **Search** or press Enter.
+2. Read the server description and check **Website** and **Repository**.
+3. Choose an available setup method. Select **Add** to review its configuration in the server editor. Manual-only results require setup outside the picker.
 
-> **Note:** A registry listing does not establish trust. Review the endpoint or program before saving.
+> A registry listing does not establish trust. Check the endpoint or program before saving.
 
 ## Related
 
-- [MCP Servers](settings.mcp.md) - return to the parent screen's help.
+- [MCP Servers](settings.mcp.md)

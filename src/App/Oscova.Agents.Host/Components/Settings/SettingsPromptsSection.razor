@@ -1,6 +1,5 @@
 @using Oscova.Agents.Core
 @using Oscova.Agents.Core.ApiContracts.Prompts
-@using Oscova.Agents.Memory
 @inject SettingsApiClient SettingsApiClient
 @inject IDialogService DialogService
 @inject IStringLocalizer<SettingsText> Loc
@@ -45,7 +44,7 @@
                                     <iconify-icon icon="@prompt.Icon" width="18" height="18" class="shrink-0 text-primary" aria-hidden="true"></iconify-icon>
                                     <div class="min-w-0">
                                         <span class="font-medium">@prompt.Title</span>
-                                        <p class="mt-1 text-sm">@FormatVariablesBadge(prompt.Variables.Count)</p>
+                                        <p class="mt-1 text-sm">@FormatVariablesBadge(prompt.Variables.Count + _toolVariables.Count)</p>
                                     </div>
                                 </div>
                             </td>
@@ -82,7 +81,7 @@
                         <div class="list-col-grow min-w-0">
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="font-medium">@prompt.Title</span>
-                                <span class="badge badge-ghost badge-sm">@FormatVariablesBadge(prompt.Variables.Count)</span>
+                                <span class="badge badge-ghost badge-sm">@FormatVariablesBadge(prompt.Variables.Count + _toolVariables.Count)</span>
                             </div>
                             <p class="mt-1 text-sm opacity-70">@prompt.Description</p>
                             <p class="mt-2 text-xs opacity-70">
@@ -114,17 +113,12 @@
         new("{{ chat_history }}", "The formatted conversation history.")
     ];
 
-    private static readonly IReadOnlyList<PromptVariableOption> MemoryVariables =
-    [
-        new("{{ agent_memory }}", "The assembled memory XML block.")
-    ];
-
     private IReadOnlyList<PromptVariableOption> EnvironmentVariables =>
     [
         new("{{ os }}", "The current operating system name."),
-        new("{{ architecture }}", "The current process architecture."),
         new("{{ shell }}", "The active shell name."),
         new("{{ working_directory }}", "The current working directory."),
+        new("{{ architecture }}", "The current process architecture."),
         new("{{ path_separator }}", "The platform path separator."),
         new("{{ home_directory }}", "The current home directory."),
         new("{{ temp_directory }}", "The temporary directory path."),
@@ -136,6 +130,8 @@
         new("{{ private_directories }}", Loc.GetOrDefault(SettingsTextKeys.PromptsPrivateDirectoriesVariableDescription, "The agent's private folder list.")),
         new("{{ has_private_directory }}", Loc.GetOrDefault(SettingsTextKeys.PromptsHasPrivateDirectoryVariableDescription, "True when the agent has a private folder.")),
         new("{{ shell_root_variables }}", Loc.GetOrDefault(SettingsTextKeys.PromptsShellRootVariablesVariableDescription, "Shell environment variable names and their folder aliases.")),
+        new("{{ notification_channels }}", string.Empty),
+        new("{{ has_notification_channels }}", string.Empty),
         new("{{ has_shell_roots }}", Loc.GetOrDefault(SettingsTextKeys.PromptsHasShellRootsVariableDescription, "True when shell root variables are available.")),
         new("{{ workspace_has_aliases }}", Loc.GetOrDefault(SettingsTextKeys.PromptsWorkspaceHasAliasesVariableDescription, "True when a workspace has a file-tool alias.")),
         new("{{ uses_host_paths }}", Loc.GetOrDefault(SettingsTextKeys.PromptsUsesHostPathsVariableDescription, "True when shell commands use host paths."))
@@ -157,6 +153,7 @@
     ];
 
     private PromptCollection _prompts = new();
+    private IReadOnlyList<PromptVariableOption> _toolVariables = [];
     private bool _isLoading = true;
 
     private IReadOnlyList<PromptDefinition> PromptDefinitions =>
@@ -170,13 +167,6 @@
             "lucide:archive",
             CompactionVariables,
             prompts => prompts.Compaction),
-        new(
-            "memory",
-            Loc.GetOrDefault(SettingsTextKeys.PromptsMemorySystemPromptLabel, "Memory System Prompt"),
-            Loc.GetOrDefault(SettingsTextKeys.PromptsMemorySystemDescription, "Shapes how saved memories are presented to the agent as context."),
-            "lucide:brain",
-            MemoryVariables,
-            prompts => prompts.Memory),
         new(
             "environment",
             Loc.GetOrDefault(SettingsTextKeys.PromptsEnvironmentPromptLabel, "Environment Prompt"),
@@ -275,6 +265,7 @@
             ["DefaultContent"] = document.DefaultContent,
             ["InstructionMode"] = document.Mode,
             ["Variables"] = prompt.Variables,
+            ["ToolVariables"] = _toolVariables,
             ["SaveContentAsync"] = (Func<SavePromptRequest, Task>)(request => SettingsApiClient.SavePromptAsync(prompt.Key, request))
         };
 
@@ -291,6 +282,7 @@
         try
         {
             _prompts = await SettingsApiClient.GetPromptsAsync();
+            _toolVariables = PromptVariableOption.FromTools(_prompts.ToolGroups);
         }
         catch (HttpRequestException ex)
         {

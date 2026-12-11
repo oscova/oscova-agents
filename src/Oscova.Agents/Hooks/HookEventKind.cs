@@ -38,5 +38,17 @@ public enum HookEventKind
     /// <summary>
     /// An agent has finished calling a tool.
     /// </summary>
-    PostToolUse = 6
+    PostToolUse = 6,
+    /// <summary>
+    /// A delegated child agent is about to make its first model request.
+    /// </summary>
+    SubagentStart = 7,
+    /// <summary>
+    /// Conversation history is about to be compacted.
+    /// </summary>
+    PreCompact = 8,
+    /// <summary>
+    /// Compacted conversation history was installed.
+    /// </summary>
+    PostCompact = 9
 }

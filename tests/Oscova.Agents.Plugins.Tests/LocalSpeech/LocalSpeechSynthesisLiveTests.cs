@@ -96,7 +96,7 @@ public sealed class LocalSpeechSynthesisLiveTests
             if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("OSCOVA_KOKORO_MODEL_DIRECTORY")) ||
                 string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("OSCOVA_KOKORO_PLUGIN_DIRECTORY")))
             {
-                Skip = "Set OSCOVA_KOKORO_MODEL_DIRECTORY to a folder containing kokoro.onnx and OSCOVA_KOKORO_PLUGIN_DIRECTORY to a root containing packages/kokorosharp/0.8.4/content.";
+                Skip = "Set OSCOVA_KOKORO_MODEL_DIRECTORY to a folder containing kokoro.onnx and OSCOVA_KOKORO_PLUGIN_DIRECTORY to a root containing packages/kokorosharp/0.8.5/content.";
             }
         }
     }

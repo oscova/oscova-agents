@@ -19,6 +19,7 @@ using Oscova.Agents.Infrastructure.Plugins;
 using Oscova.Agents.Infrastructure.Tasks;
 using Oscova.Agents.Secrets;
 using Oscova.Agents.Tasks;
+using Oscova.Agents.Speech;
 using Oscova.Agents.Plugins;
 
 namespace Oscova.Agents.Infrastructure.Users;
@@ -26,9 +27,11 @@ namespace Oscova.Agents.Infrastructure.Users;
 public sealed class UserServiceScope
 {
     /// <summary>Resolves a provisioned task's instruction from its active contribution.</summary>
-    public string? GetTaskInstructionDefault(AgentTaskDefinition task) =>
+    public string? GetTaskInstructionDefault(AgentTaskDefinition task) => GetTaskInstruction(task)?.DefaultInstruction;
+
+    internal (string DefaultInstruction, bool UsesTaskInstruction)? GetTaskInstruction(AgentTaskDefinition task) =>
         task.InstructionSource is not null && TaskContributions.TryGetValue(task.InstructionSource, out var registration)
-            ? registration.Contribution.DefinitionFactory(registration.Context).Instruction
+            ? (registration.Contribution.DefinitionFactory(registration.Context).Instruction, registration.Contribution.UsesTaskInstruction)
             : null;
 
     private readonly IServiceScope _serviceScope;
@@ -51,6 +54,7 @@ public sealed class UserServiceScope
         McpToolSettings mcpToolSettings,
         ToolGovernanceSettings toolGovernanceSettings,
         SpeechSettings speechSettings,
+        ImageGenerationSettings imageGenerationSettings,
         PrivacySettings privacySettings,
         OnboardingSettings onboardingSettings,
         ExecutionSettings skillScriptExecutionSettings,
@@ -93,6 +97,7 @@ public sealed class UserServiceScope
         McpToolSettings = mcpToolSettings;
         ToolGovernanceSettings = toolGovernanceSettings;
         SpeechSettings = speechSettings;
+        ImageGenerationSettings = imageGenerationSettings;
         PrivacySettings = privacySettings;
         OnboardingSettings = onboardingSettings;
         ExecutionSettings = skillScriptExecutionSettings;
@@ -128,6 +133,10 @@ public sealed class UserServiceScope
         = new Dictionary<string, (AgentTaskContribution, AgentPluginContext, LoadedAgentPlugin?)>(StringComparer.Ordinal);
 
     internal PluginContributionLifetime? PluginContributions { get; init; }
+    internal Func<ILiveVoiceProvider?>? ResolveLiveVoice { get; init; }
+
+    /// <summary>Gets the enabled Live Voice provider bound to this user's plugin context.</summary>
+    public ILiveVoiceProvider? LiveVoice => ResolveLiveVoice?.Invoke();
 
     /// <summary>Gets the host's binding to this user's contributed browser runtime.</summary>
     public BrowserWorkspaceService? BrowserWorkspace { get; init; }
@@ -153,6 +162,8 @@ public sealed class UserServiceScope
     public ToolGovernanceSettings ToolGovernanceSettings { get; }
 
     public SpeechSettings SpeechSettings { get; }
+
+    public ImageGenerationSettings ImageGenerationSettings { get; }
 
     public PrivacySettings PrivacySettings { get; }
 
@@ -202,6 +213,8 @@ public sealed class UserServiceScope
 
     public ReferenceCleanupService ReferenceCleanupService { get; }
 
+    public KnowledgeRecallService KnowledgeRecall { get; init; } = null!;
+
     public ILibraryIndexingService LibraryIndexingService { get; }
 
     public IReadOnlyList<IChannelNotificationService> ChannelNotificationServices { get; }
@@ -225,6 +238,8 @@ public sealed class UserServiceScope
             if (!wasInitialized)
             {
                 // Budget checks resolve this scope, so indexing starts only after its settings are loaded.
+                await KnowledgeRecall.Settings.LoadAsync().ConfigureAwait(false);
+                KnowledgeRecall.Invalidate();
                 await LibraryIndexingService.QueueReconciliationAsync().ConfigureAwait(false);
             }
         }
@@ -271,7 +286,8 @@ public sealed class UserServiceScope
         {
         try
         {
-            // Stop the retained Library worker before disposing the services it uses.
+            // Drain both indexing workers while their per-user services are available.
+            await KnowledgeRecall.DisposeAsync().ConfigureAwait(false);
             await LibraryIndexingService.DisposeAsync().ConfigureAwait(false);
         }
         finally

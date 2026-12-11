@@ -30,6 +30,10 @@ public sealed class PluginChannelNotificationService(string channelId, IChannelM
         await SendAndBindAsync(userId, thread.Id, message, ct).ConfigureAwait(false);
     }
 
+    /// <summary>Uploads a file to the configured recipient without binding channel replies.</summary>
+    public Task SendFileAsync(string userId, string fileName, Stream content, CancellationToken ct = default) =>
+        manager.SendFileAsync(userId, channelId, fileName, content, ct);
+
     private async Task SendAndBindAsync(string userId, string threadId, string message, CancellationToken ct)
     {
         await manager.SendNotificationAsync(userId, channelId, message, ct).ConfigureAwait(false);
@@ -41,7 +45,7 @@ public sealed class PluginChannelNotificationService(string channelId, IChannelM
         var configuration = await manager.GetAsync(userId, channelId, ct).ConfigureAwait(false);
         if (!configuration.Status.IsRunning)
         {
-            throw new ToolFailureException("The channel is not running. Start it in channel settings before sending notifications.");
+            throw new ToolFailureException("The channel is not running. Start it in channel settings, then try again.");
         }
     }
 }

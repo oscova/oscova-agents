@@ -1,27 +1,25 @@
+using Oscova.Agents.Skills;
 using System.Net;
 using System.Net.Http.Headers;
-using Microsoft.AspNetCore.Components.Forms;
+using Oscova.Agents.Core.ApiContracts.AgentPlugins;
 using Oscova.Agents.Core.ApiContracts.Agents;
 using Oscova.Agents.Core.ApiContracts.Common;
 using Oscova.Agents.Core.ApiContracts.Credentials;
-using Oscova.Agents.Core.ApiContracts.Files;
 using Oscova.Agents.Core.ApiContracts.Prompts;
 using Oscova.Agents.Core.ApiContracts.Settings;
 using Oscova.Agents.Core.ApiContracts.Skills;
 using Oscova.Agents.Core.ApiContracts.Plugins.Registry;
 using Oscova.Agents.Core.ApiContracts.Privacy;
 using Oscova.Agents.Core.ApiContracts.Skills.Registry;
-using Oscova.Agents.Core.Interfaces;
 using Oscova.Agents.Core.Secrets;
 using Oscova.Agents.Core.Settings;
 using Oscova.Agents.Core.Plugins.Registry;
 using Oscova.Agents.Core.Skills.Registry;
-using Oscova.Agents.Core.Users;
 using Oscova.Agents.Host.Constants;
 
 namespace Oscova.Agents.Host.Services.Api;
 
-public sealed class SettingsApiClient(HttpClient httpClient) : ApiClientBase
+public sealed partial class SettingsApiClient(HttpClient httpClient) : ApiClientBase
 {
     public async Task<UiSettingsSummary> GetUiSettingsAsync(CancellationToken ct = default)
     {
@@ -152,99 +150,6 @@ public sealed class SettingsApiClient(HttpClient httpClient) : ApiClientBase
         return null;
     }
 
-    public async Task<IReadOnlyList<FileSystemEntry>> ListFilesAsync(string? path, FileRoot root = FileRoot.Home, CancellationToken ct = default)
-    {
-        return await httpClient.GetFromJsonAsync<List<FileSystemEntry>>(ApiRoutes.Files.WithRoot(ApiRoutes.Files.List(path), root), ct).ConfigureAwait(false) ?? [];
-    }
-
-    public async Task CreateDirectoryAsync(string? path, string name, FileRoot root = FileRoot.Home, CancellationToken ct = default)
-    {
-        using var response = await httpClient.PostAsJsonAsync(
-            ApiRoutes.Files.WithRoot(ApiRoutes.Files.Directories, root),
-            new CreateFileRequest { Path = path, Name = name },
-            ct).ConfigureAwait(false);
-        await EnsureSuccessAsync(response).ConfigureAwait(false);
-    }
-
-    public async Task CreateFileAsync(string? path, string name, string? content = null, FileRoot root = FileRoot.Home, CancellationToken ct = default)
-    {
-        using var response = await httpClient.PostAsJsonAsync(
-            ApiRoutes.Files.WithRoot(ApiRoutes.Files.Documents, root),
-            new CreateFileRequest { Path = path, Name = name, Content = content },
-            ct).ConfigureAwait(false);
-        await EnsureSuccessAsync(response).ConfigureAwait(false);
-    }
-
-    public async Task DeleteFileSystemEntryAsync(string path, bool isDirectory, FileRoot root = FileRoot.Home, CancellationToken ct = default)
-    {
-        using var response = await httpClient.DeleteAsync(ApiRoutes.Files.WithRoot(ApiRoutes.Files.Delete(path, isDirectory), root), ct).ConfigureAwait(false);
-        await EnsureSuccessAsync(response).ConfigureAwait(false);
-    }
-
-    public async Task UploadFileAsync(string? path, IBrowserFile file, FileRoot root = FileRoot.Home, CancellationToken ct = default)
-    {
-        using var form = new MultipartFormDataContent();
-        if (!string.IsNullOrWhiteSpace(path))
-        {
-            form.Add(new StringContent(path), "Path");
-        }
-
-        var stream = file.OpenReadStream(UserFileLimits.MaxUploadSizeBytes, ct);
-        await using (stream.ConfigureAwait(false))
-        {
-            using var fileContent = new StreamContent(stream);
-        form.Add(fileContent, "File", file.Name);
-
-        using var response = await httpClient.PostAsync(ApiRoutes.Files.WithRoot(ApiRoutes.Files.Upload, root), form, ct).ConfigureAwait(false);
-        await EnsureSuccessAsync(response).ConfigureAwait(false);
-        }
-    }
-
-    public Task<Stream> DownloadFileAsync(string path, FileRoot root = FileRoot.Home, CancellationToken ct = default)
-    {
-        return httpClient.GetStreamAsync(ApiRoutes.Files.WithRoot(ApiRoutes.Files.Download(path), root), ct);
-    }
-
-    public async Task<FileTextDocument> ReadFileTextAsync(string path, FileRoot root = FileRoot.Home, CancellationToken ct = default)
-    {
-        using var response = await httpClient.GetAsync(ApiRoutes.Files.WithRoot(ApiRoutes.Files.Text(path), root), ct).ConfigureAwait(false);
-        await EnsureSuccessAsync(response).ConfigureAwait(false);
-        return await response.Content.ReadFromJsonAsync<FileTextDocument>(ct).ConfigureAwait(false) ?? new FileTextDocument();
-    }
-
-    public async Task WriteFileTextAsync(string path, string content, bool encrypt, FileRoot root = FileRoot.Home, CancellationToken ct = default)
-    {
-        using var response = await httpClient.PutAsJsonAsync(
-            ApiRoutes.Files.WithRoot(ApiRoutes.Files.TextWrite, root),
-            new WriteFileTextRequest { Path = path, Content = content, Encrypt = encrypt },
-            ct).ConfigureAwait(false);
-        await EnsureSuccessAsync(response).ConfigureAwait(false);
-    }
-
-    public async Task<IReadOnlyList<FileBackupSummary>> ListFileBackupsAsync(string path, CancellationToken ct = default)
-    {
-        return await httpClient.GetFromJsonAsync<List<FileBackupSummary>>(ApiRoutes.Files.Backups(path), ct).ConfigureAwait(false) ?? [];
-    }
-
-    public async Task<FileBackupTextDocument> ReadFileBackupTextAsync(string path, string backupId, CancellationToken ct = default)
-    {
-        return await httpClient.GetFromJsonAsync<FileBackupTextDocument>(ApiRoutes.Files.BackupText(path, backupId), ct)
-.ConfigureAwait(false) ?? throw new InvalidOperationException("Backup response was empty.");
-    }
-
-    public async Task RestoreFileBackupAsync(string path, string backupId, CancellationToken ct = default)
-    {
-        using var response = await httpClient.PostAsync(ApiRoutes.Files.RestoreBackup(path, backupId), content: null, ct).ConfigureAwait(false);
-        await EnsureSuccessAsync(response).ConfigureAwait(false);
-    }
-
-    /// <summary>Gets safe provider and per-file status for the current user's Library index.</summary>
-    public async Task<LibraryIndexView> GetLibraryIndexAsync(CancellationToken ct = default)
-    {
-        return await httpClient.GetFromJsonAsync<LibraryIndexView>(ApiRoutes.Files.LibraryIndex, ct)
-            .ConfigureAwait(false) ?? throw new InvalidOperationException("Library index response was empty.");
-    }
-
     public async Task<PromptCollection> GetPromptsAsync(CancellationToken ct = default)
     {
         return await httpClient.GetFromJsonAsync<PromptCollection>(ApiRoutes.Prompts.Base, ct)
@@ -258,6 +163,20 @@ public sealed class SettingsApiClient(HttpClient httpClient) : ApiClientBase
             request,
             ct).ConfigureAwait(false);
         await EnsureSuccessAsync(response).ConfigureAwait(false);
+    }
+
+    /// <summary>Lists the skills available to the addressed agent in this chat's project.</summary>
+    public async Task<IReadOnlyList<SkillDefinition>> GetAssignedSkillsAsync(string agentId, string? projectId, CancellationToken ct = default)
+    {
+        var url = $"{ApiRoutes.Skills.Base}/assigned?agentId={Uri.EscapeDataString(agentId)}";
+        if (projectId is not null) { url += $"&projectId={Uri.EscapeDataString(projectId)}"; }
+
+        using var response = await httpClient.GetAsync(url, ct).ConfigureAwait(false);
+        // A saved chat can outlive its project or folder. It still opens without project skill suggestions.
+        if (projectId is not null && response.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.NotFound) { return []; }
+
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<List<SkillDefinition>>(ct).ConfigureAwait(false) ?? [];
     }
 
     public async Task<IReadOnlyList<SkillDefinition>> GetInstalledSkillsAsync(CancellationToken ct = default)
@@ -300,6 +219,11 @@ public sealed class SettingsApiClient(HttpClient httpClient) : ApiClientBase
         {
             var error = await ReadProblemMessageAsync(response, "The skill file could not be imported.", ct).ConfigureAwait(false);
             throw new SkillImportValidationException(error);
+        }
+
+        if (response.StatusCode == HttpStatusCode.Conflict)
+        {
+            throw new SkillImportConflictException(await ReadProblemMessageAsync(response, "A skill with this name already exists.", ct).ConfigureAwait(false));
         }
 
         await EnsureSuccessAsync(response).ConfigureAwait(false);
@@ -365,6 +289,45 @@ public sealed class SettingsApiClient(HttpClient httpClient) : ApiClientBase
     {
         var response = await httpClient.GetFromJsonAsync<PluginRegistryMetadataResponse>(ApiRoutes.PluginRegistry.Metadata(packageId), ct).ConfigureAwait(false);
         return response?.Entry;
+    }
+
+    public async Task<IReadOnlyList<AgentPluginSummary>> GetAgentPluginsAsync(CancellationToken ct = default) =>
+        await httpClient.GetFromJsonAsync<List<AgentPluginSummary>>(ApiRoutes.AgentPlugins.Base, ct).ConfigureAwait(false) ?? [];
+
+    public async Task<IReadOnlyList<AgentPluginHookSummary>> GetPendingAgentPluginHooksAsync(string agentId, string? projectId, CancellationToken ct = default) =>
+        await httpClient.GetFromJsonAsync<List<AgentPluginHookSummary>>(ApiRoutes.AgentPlugins.PendingHooks(agentId, projectId), ct).ConfigureAwait(false) ?? [];
+
+    public Task ApproveAgentPluginHooksAsync(IReadOnlyList<string> keys, CancellationToken ct = default) =>
+        SendAgentPluginAsync(httpClient.PostAsJsonAsync(ApiRoutes.AgentPlugins.ApproveHooks, new ApproveAgentPluginHooksRequest { Keys = keys }, ct));
+
+    public Task<AgentPluginSummary> SetAgentPluginEnabledAsync(string id, bool enabled, CancellationToken ct = default) =>
+        ReadAgentPluginAsync<AgentPluginSummary>(httpClient.PutAsync(ApiRoutes.AgentPlugins.Enabled(id, enabled), null, ct), ct);
+
+    public Task<AgentPluginSummary> SetAgentPluginComponentAsync(string id, string component, bool enabled, CancellationToken ct = default) =>
+        ReadAgentPluginAsync<AgentPluginSummary>(httpClient.PutAsJsonAsync(ApiRoutes.AgentPlugins.Components(id),
+            new SetAgentPluginComponentRequest { Component = component, Enabled = enabled }, ct), ct);
+
+    public Task<AgentPluginUpdateResult> UpdateAgentPluginAsync(string id, bool apply, CancellationToken ct = default) =>
+        ReadAgentPluginAsync<AgentPluginUpdateResult>(httpClient.PostAsync(ApiRoutes.AgentPlugins.Update(id, apply), null, ct), ct);
+
+    public Task RevokeAgentPluginHooksAsync(string id, CancellationToken ct = default) =>
+        SendAgentPluginAsync(httpClient.DeleteAsync(ApiRoutes.AgentPlugins.Hooks(id), ct));
+
+    public Task UninstallAgentPluginAsync(string id, CancellationToken ct = default) =>
+        SendAgentPluginAsync(httpClient.DeleteAsync(ApiRoutes.AgentPlugins.Plugin(id), ct));
+
+    private static async Task SendAgentPluginAsync(Task<HttpResponseMessage> request)
+    {
+        using var response = await request.ConfigureAwait(false);
+        await EnsureSuccessAsync(response).ConfigureAwait(false);
+    }
+
+    private static async Task<T> ReadAgentPluginAsync<T>(Task<HttpResponseMessage> request, CancellationToken ct)
+    {
+        using var response = await request.ConfigureAwait(false);
+        await EnsureSuccessAsync(response).ConfigureAwait(false);
+        return await response.Content.ReadFromJsonAsync<T>(ct).ConfigureAwait(false)
+            ?? throw new InvalidDataException("The server returned no agent plugin result.");
     }
 
     /// <summary>Installs a remote plugin and returns a typed failure when replacement needs confirmation.</summary>

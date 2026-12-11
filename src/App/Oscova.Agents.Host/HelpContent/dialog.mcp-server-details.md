@@ -1,15 +1,13 @@
 # MCP server details
 
-Inspect one server's saved configuration.
+Review a server's saved **Name**, **Transport** and **Network use**.
 
-- Review **Name**, **Transport**, and **Network use**.
 - HTTP details show the endpoint and saved headers.
-- STDIO details show the execution environment, command, arguments, working directory, and environment entries.
-- **Configured** means required fields exist.
-- **Incomplete** means configuration still needs correction.
+- STDIO details show the execution environment, command, arguments, working directory and environment entries.
+- **Configured** means the required fields exist. It does not confirm a connection. **Incomplete** means you still need to correct the configuration.
 
-> **Note:** Configured is not a connection test. Saved literal secrets may be visible here, while resolved environment values are not shown.
+> Saved literal secrets may be visible here. The dialog hides resolved environment values.
 
 ## Related
 
-- [MCP Servers](settings.mcp.md) - return to the parent screen's help.
+- [MCP Servers](settings.mcp.md)

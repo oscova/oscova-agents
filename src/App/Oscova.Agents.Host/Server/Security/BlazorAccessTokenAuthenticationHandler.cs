@@ -15,6 +15,9 @@ public sealed class BlazorAccessTokenAuthenticationHandler(
     UserManager<ApplicationUser> userManager)
     : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
 {
+    /// <summary>Marks a principal authenticated with a CLI token rather than a web session.</summary>
+    public const string CliTokenClaim = "oscova:cli-token";
+
     protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
     {
         var authorizationHeader = Request.Headers.Authorization.ToString();
@@ -72,6 +75,8 @@ public sealed class BlazorAccessTokenAuthenticationHandler(
         }
 
         claims.AddRange(payload.Roles.Select(role => new Claim(ClaimTypes.Role, role)));
+        // Operations a human must confirm in the signed-in web session, such as hook approval, reject CLI tokens.
+        if (payload.CliTokenVersion is not null) { claims.Add(new Claim(CliTokenClaim, "true")); }
 
         var identity = new ClaimsIdentity(claims, Scheme.Name);
         var principal = new ClaimsPrincipal(identity);

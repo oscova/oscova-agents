@@ -7,6 +7,9 @@ namespace Oscova.Agents.Core.Channels;
 /// <summary>Coordinates private per-user settings and plugin connection lifetimes.</summary>
 public interface IChannelManager
 {
+    /// <summary>Counts admitted messages, including connections that are draining.</summary>
+    int ActiveMessageCount { get; }
+
     /// <summary>Returns saved configuration and observed status for an active channel.</summary>
     Task<ChannelConfiguration> GetAsync(string userId, string channelId, CancellationToken ct = default);
     /// <summary>Returns observed state without reading configuration.</summary>
@@ -29,4 +32,6 @@ public interface IChannelManager
     Task StopUserAsync(string userId, CancellationToken ct = default);
     /// <summary>Sends through an existing channel connection or reports delivery failure.</summary>
     Task SendNotificationAsync(string userId, string channelId, string message, CancellationToken ct = default);
+    /// <summary>Uploads a file through an existing channel connection to its configured recipient or reports delivery failure.</summary>
+    Task SendFileAsync(string userId, string channelId, string fileName, Stream content, CancellationToken ct = default);
 }

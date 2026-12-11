@@ -1,0 +1,201 @@
+@using System.Text
+@using Oscova.Agents.Core.ApiContracts.Skills
+@using Oscova.Agents.Persistence
+@using Oscova.Agents.Skills
+@using YamlDotNet.Core
+@using YamlDotNet.Serialization
+@inject SettingsApiClient SettingsApiClient
+@inject ILogger<SkillCreateDialog> Logger
+@inject IToastService ToastService
+@inject IStringLocalizer<SettingsText> Loc
+@inject IStringLocalizer<CommonText> CommonLoc
+
+<AppDialogShell Title="@Loc[SettingsTextKeys.SkillsCreateTitle]" Icon="lucide:plus" HelpTopic="@HelpTopics.SkillCreate" MaxWidthClass="max-w-3xl"
+                BodyClass="min-h-0 overflow-y-auto px-5 py-4" OnClose="Close" CanClose="@(!_saving)" ShowBackdropClose="true">
+    <ChildContent>
+        @if (_saved is null)
+        {
+            <fieldset disabled="@_saving" class="min-w-0 space-y-4">
+                <div>
+                    <label for="skill-name" class="label">@CommonLoc[CommonTextKeys.Name]</label>
+                    <input id="skill-name" class="input w-full" dir="ltr" autofocus required spellcheck="false" @ref="_nameInput"
+                           aria-invalid="@Invalid("name")" aria-describedby="skill-name-hint @ErrorId("name")" @bind="_name" />
+                    <p id="skill-name-hint" class="mt-1 text-xs text-base-content/70">@Loc[SettingsTextKeys.SkillsCreateNameHint]</p>
+                    @FieldError("name")
+                </div>
+                <div>
+                    <label for="skill-description" class="label">@CommonLoc[CommonTextKeys.Description]</label>
+                    <textarea id="skill-description" class="textarea w-full" rows="1" dir="auto" required @ref="_descriptionInput"
+                              aria-invalid="@Invalid("description")" aria-describedby="skill-description-hint @ErrorId("description")" @bind="_description"></textarea>
+                    <p id="skill-description-hint" class="mt-1 text-xs text-base-content/70">@Loc[SettingsTextKeys.SkillsCreateDescriptionHint]</p>
+                    @FieldError("description")
+                </div>
+                <div>
+                    <label for="skill-instructions" class="label">@Loc[SettingsTextKeys.SkillsCreateInstructions]</label>
+                    <textarea id="skill-instructions" class="textarea w-full" rows="9" dir="auto" required @ref="_instructionsInput"
+                              aria-invalid="@Invalid("instructions")" aria-describedby="@ErrorId("instructions")" @bind="_instructions"></textarea>
+                    @FieldError("instructions")
+                </div>
+                <div>
+                    <button type="button" class="flex items-center gap-2 text-sm font-medium" aria-expanded="@(_yamlOpen ? "true" : "false")"
+                            aria-controls="skill-properties" @onclick="() => _yamlOpen = !_yamlOpen">
+                        <span class="iconify @(_yamlOpen ? "lucide--chevron-down" : "lucide--chevron-right") size-4" aria-hidden="true"></span>
+                        <span id="skill-properties-label">@Loc[SettingsTextKeys.SkillsCreateProperties]</span>
+                    </button>
+                    <div id="skill-properties" hidden="@(!_yamlOpen)">
+                        <textarea id="skill-yaml" aria-labelledby="skill-properties-label" class="textarea mt-2 w-full font-mono" rows="2" dir="ltr" spellcheck="false" @ref="_yamlInput"
+                                  aria-invalid="@Invalid("yaml")" aria-describedby="skill-yaml-example @ErrorId("yaml")" @bind="_yaml"></textarea>
+                        <code id="skill-yaml-example" class="block text-xs text-base-content/70" dir="ltr">metadata: { department: "ops" }</code>
+                        @FieldError("yaml")
+                    </div>
+                </div>
+            </fieldset>
+        }
+        else
+        {
+            <div role="alert" class="alert alert-warning alert-soft">
+                <iconify-icon icon="lucide:triangle-alert"></iconify-icon>
+                <div class="space-y-1 text-sm">
+                    <strong>@Loc[SettingsTextKeys.SkillsImportWarningsTitle]</strong>
+                    @foreach (var warning in _saved.Warnings)
+                    {
+                        <p>@warning</p>
+                    }
+                </div>
+            </div>
+        }
+        @FieldError("save")
+    </ChildContent>
+    <FooterContent>
+        @if (_saved is null)
+        {
+            <button type="button" class="btn btn-ghost btn-sm" disabled="@_saving" @onclick="Close">@CommonLoc[CommonTextKeys.Cancel]</button>
+            <button type="button" class="btn btn-primary btn-sm" disabled="@_saving" @onclick="CreateAsync">@CommonLoc[CommonTextKeys.Create]</button>
+        }
+        else
+        {
+            <button type="button" class="btn btn-primary btn-sm" @onclick="Close">@CommonLoc[CommonTextKeys.Close]</button>
+        }
+    </FooterContent>
+</AppDialogShell>
+
+@code {
+    [CascadingParameter] public DialogInstance DialogInstance { get; set; } = default!;
+
+    private static readonly IDeserializer PropertiesReader = new DeserializerBuilder()
+        .WithDuplicateKeyChecking().WithAttemptingUnquotedStringTypeDeserialization().Build();
+    // Readers use different YAML schemas. Quoting strings keeps dates and words such as "on" as text.
+    private static readonly ISerializer Yaml = new SerializerBuilder().WithDefaultScalarStyle(ScalarStyle.DoubleQuoted).Build();
+    private string _name = "", _description = "", _instructions = "", _yaml = "";
+    private string? _errorField, _error;
+    private ElementReference _nameInput, _descriptionInput, _instructionsInput, _yamlInput;
+    private bool _focusError;
+    private bool _yamlOpen, _saving;
+    private ImportedSkillResult? _saved;
+
+    private string? Invalid(string field) => _errorField == field ? "true" : null;
+    private string? ErrorId(string field) => _errorField == field ? "skill-create-error" : null;
+
+    private RenderFragment FieldError(string field) => @<text>
+        @if (_errorField == field)
+        {
+            <p id="skill-create-error" role="alert" class="mt-1 text-sm text-error">@_error</p>
+        }
+    </text>;
+
+    private void Close() => DialogInstance.Close(_saved is null ? DialogResult.Cancel : DialogResult.Ok, _saved);
+
+    private void Reject(string field, string error)
+    {
+        _errorField = field;
+        _focusError = true;
+        _error = error;
+        _yamlOpen |= field == "yaml";
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusError)
+        {
+            _focusError = false;
+            ElementReference? target = _errorField switch
+            {
+                "name" => _nameInput, "description" => _descriptionInput,
+                "instructions" => _instructionsInput, "yaml" => _yamlInput, _ => null
+            };
+            if (target is { } field) { await field.FocusAsync(); }
+        }
+    }
+
+    private async Task CreateAsync()
+    {
+        if (_saving || _saved is not null) { return; }
+
+        _errorField = null;
+        var name = _name.Trim().Normalize(NormalizationForm.FormKC);
+        if (!SkillDiscoverer.IsValidName(name)) { Reject("name", Loc[SettingsTextKeys.SkillsCreateNameHint]); return; }
+        if (!SkillDiscoverer.IsValidDescription(_description)) { Reject("description", Loc[SettingsTextKeys.SkillsCreateDescriptionError]); return; }
+        if (string.IsNullOrWhiteSpace(_instructions)) { Reject("instructions", CommonLoc[CommonTextKeys.ValidationInstructionRequired]); return; }
+
+        // Serialize the required scalars with the optional mapping so punctuation and Markdown survive the round trip.
+        var fields = new Dictionary<string, object?> { ["name"] = name, ["description"] = _description };
+        if (!string.IsNullOrWhiteSpace(_yaml) && !AddProperties(fields)) { return; }
+
+        _saving = true;
+        try
+        {
+            var document = MarkdownFrontmatter.Combine(Yaml.Serialize(fields), _instructions);
+            using var stream = new MemoryStream(Encoding.UTF8.GetBytes(document));
+
+            // Import owns authorization, conflict-safe writes and discovery for personally created skills too.
+            _saved = await SettingsApiClient.ImportSkillAsync("SKILL.md", stream);
+            ToastService.Show(Loc[SettingsTextKeys.SkillsCreatedToast, _saved.Name], ToastType.Success);
+            if (_saved.Warnings.Count == 0) { Close(); }
+        }
+        catch (SkillImportConflictException)
+        {
+            Reject("name", Loc[SettingsTextKeys.SkillsCreateConflict]);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Failed to create skill '{SkillName}'.", name);
+            Reject("save", ex.Message);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private bool AddProperties(Dictionary<string, object?> fields)
+    {
+        try
+        {
+            var properties = PropertiesReader.Deserialize<Dictionary<string, object?>>(_yaml);
+            if (properties is null) { Reject("yaml", Loc[SettingsTextKeys.SkillsCreateMappingError]); return false; }
+
+            foreach (var (key, value) in properties)
+            {
+                var error = key switch
+                {
+                    "license" or "allowed-tools" => value is string ? null : SettingsTextKeys.SkillsCreateTextError,
+                    "compatibility" => value is string text && text.EnumerateRunes().Count() is >= 1 and <= 500
+                        ? null : SettingsTextKeys.SkillsCreateCompatibilityError,
+                    "metadata" => value is Dictionary<object, object> metadata && metadata.All(pair =>
+                        pair.Key is string k && !k.StartsWith("oscova-", StringComparison.OrdinalIgnoreCase) && pair.Value is string)
+                        ? null : SettingsTextKeys.SkillsCreateMetadataError,
+                    _ => SettingsTextKeys.SkillsCreateYamlHint
+                };
+                if (error is not null) { Reject("yaml", Loc[error]); return false; }
+
+                fields.Add(key, value);
+            }
+            return true;
+        }
+        catch (YamlException)
+        {
+            Reject("yaml", Loc[SettingsTextKeys.SkillsCreateMappingError]);
+            return false;
+        }
+    }
+}

@@ -442,16 +442,15 @@
                         <span class="text-sm text-base-content/70">%</span>
                     </div>
                 </div>
+                <div class="mt-4 flex">
+                    <button type="button" class="btn btn-primary btn-sm" disabled="@(!IsEngineReachable)" @onclick="ApplyAudioAsync">
+                        <span class="iconify lucide--check size-4" aria-hidden="true"></span>
+                        <span>@Loc.GetOrDefault(SettingsTextKeys.AvatarApplyAudioButton, "Apply Audio")</span>
+                    </button>
+                </div>
             </div>
-        </div>
-        <div class="mt-4 flex">
-            <button type="button"
-                    class="btn btn-primary btn-sm"
-                    disabled="@(!IsEngineReachable)"
-                    @onclick="ApplyAudioAsync">
-                <span class="iconify lucide--check size-4" aria-hidden="true"></span>
-                <span>@Loc.GetOrDefault(SettingsTextKeys.AvatarApplyAudioButton, "Apply Audio")</span>
-            </button>
+            <AvatarSpeechFiles @key="(_engineRefreshVersion, IsEngineReachable)"
+                              EngineUrl="@(IsEngineReachable ? _saved.BridgeUrl : null)" CheckingConnection="IsEngineChecking" />
         </div>
     </fieldset>
 

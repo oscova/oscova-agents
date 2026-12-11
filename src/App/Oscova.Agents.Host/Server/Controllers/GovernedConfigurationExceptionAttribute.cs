@@ -16,7 +16,8 @@ public sealed class GovernedConfigurationExceptionAttribute : ExceptionFilterAtt
         {
             ExecutionPermissionRegistry.ConfirmationRequiredException or SkillImportConflictException => StatusCodes.Status409Conflict,
             UnauthorizedAccessException => StatusCodes.Status403Forbidden,
-            ArgumentException or InvalidOperationException => StatusCodes.Status400BadRequest,
+            KeyNotFoundException => StatusCodes.Status404NotFound,
+            ArgumentException or InvalidOperationException or InvalidDataException => StatusCodes.Status400BadRequest,
             _ => 0
         };
         if (status == 0) { return; }

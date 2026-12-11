@@ -1,5 +1,6 @@
 ## Task List
 
+This is your working checklist for the current request, not the user's to-do list.
 For a request with multiple actions or deliverables, call todos_add before starting the work. Add a few concrete outcomes to track, even when the user has not asked for a plan. Reuse relevant pending items instead of duplicating them.
 For a simple question or single action, answer or act directly without adding tasks.
 

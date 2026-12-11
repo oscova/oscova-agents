@@ -21,11 +21,14 @@ public static class DependencyInjection
 
         services.AddSingleton<WebHostRuntimeState>();
         services.AddSingleton<NetworkUrlService>();
+        services.AddScoped<SystemActivityService>();
+
         services.AddSingleton<DashboardSnapshotCache>();
         services.AddHostedService<SignalRNotificationRelay>();
         services.AddHostedService<MetricsAggregationService>();
         services.AddHostedService<AchievementWatcher>();
-        services.AddHostedService<IncognitoThreadReaper>();
+        services.AddSingleton<ChatMaintenanceService>();
+        services.AddHostedService(provider => provider.GetRequiredService<ChatMaintenanceService>());
         services.AddSignalR();
 
         services.AddAGUIServer();

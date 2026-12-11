@@ -91,6 +91,9 @@ public class SpeechSettings : SettingsBase
             ? _recognitionProviders.FirstOrDefault(provider => provider.Id == _selectedRecognitionProviderId.Value)
             : null;
 
+    /// <summary>The recognition provider transcription uses: the selected one, else the first configured one.</summary>
+    public SpeechProviderConfig? ActiveRecognitionProvider => SelectedRecognitionProvider ?? _recognitionProviders.FirstOrDefault();
+
     public SpeechProviderConfig? SelectedSynthesisProvider =>
         _selectedSynthesisProviderId.HasValue
             ? _synthesisProviders.FirstOrDefault(provider => provider.Id == _selectedSynthesisProviderId.Value)

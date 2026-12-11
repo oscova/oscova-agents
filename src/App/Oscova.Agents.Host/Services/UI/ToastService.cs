@@ -14,9 +14,9 @@ public class ToastService : IToastService
         ToastShowing?.Invoke(this, new ToastEventArgs { Message = message, Type = toastType, Duration = DefaultToastTimeout });
     }
 
-    public void Show(string message, ToastType toastType, TimeSpan duration)
+    public void Show(string message, ToastType toastType, TimeSpan duration, string? actionLabel = null, Func<Task>? action = null, string? key = null)
     {
-        ToastShowing?.Invoke(this, new ToastEventArgs { Message = message, Type = toastType, Duration = duration });
+        ToastShowing?.Invoke(this, new ToastEventArgs { Message = message, Type = toastType, Duration = duration, ActionLabel = actionLabel, Action = action, Key = key });
     }
 
     public event EventHandler<ToastEventArgs>? ToastShowing;

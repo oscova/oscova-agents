@@ -8,6 +8,7 @@ public enum ToolCardKind
     Generic,
     Visualization,
     ToolSearch,
+    AgentConversation,
     Approval,
     Shell,
     FileRead,
@@ -25,5 +26,6 @@ public enum ToolCardKind
     External,
     Avatar,
     Notification,
-    Diagnostics
+    Diagnostics,
+    Image
 }

@@ -175,7 +175,7 @@ public sealed class MxcExecutionProvider : IExecutionEnvironmentProvider
             return true;
         }
 
-        public async Task<IExecutionBackgroundJob> StartBackgroundAsync(string command, BoundedOutputBuffer buffer, CancellationToken ct)
+        public async Task<IExecutionBackgroundJob> StartBackgroundAsync(string command, BoundedOutputBuffer buffer, ExecutionCommandInput? input, CancellationToken ct)
         {
             var decision = request.Policy.Evaluate(new ShellRequest(command, request.WorkingDirectory));
             if (!decision.Allowed) { throw new ShellCommandRejectedException($"Command rejected by policy: {decision.Reason}"); }
@@ -189,7 +189,7 @@ public sealed class MxcExecutionProvider : IExecutionEnvironmentProvider
                 try { job = new MxcBackgroundJob(process, buffer); }
                 catch { process.Dispose(); throw; }
                 _jobs.Add(job);
-                try { await job.StartAsync(command, linked.Token).ConfigureAwait(false); }
+                try { await job.StartAsync(command, input, linked.Token).ConfigureAwait(false); }
                 catch { await job.DisposeAsync().ConfigureAwait(false); throw; }
                 return job;
             }

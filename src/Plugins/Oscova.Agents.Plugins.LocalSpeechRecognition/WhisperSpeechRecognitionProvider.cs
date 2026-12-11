@@ -13,6 +13,7 @@ namespace Oscova.Agents.Plugins.LocalSpeechRecognition;
 /// <summary>Runs local speech recognition through the packaged Whisper runtime.</summary>
 internal sealed class WhisperSpeechRecognitionProvider : ISpeechRecognitionProvider, IDisposable
 {
+    private const int MinSampleRate = 8000;
     private const string DefaultModelUrl = "https://huggingface.co/sandrohanea/whisper.net/resolve/v3/classic/ggml-base.bin";
     private readonly Func<string, string, string, CancellationToken, Task> _ensureDownloadAsync;
     private readonly ILogger<WhisperSpeechRecognitionProvider> _logger;
@@ -58,6 +59,7 @@ internal sealed class WhisperSpeechRecognitionProvider : ISpeechRecognitionProvi
             throw new ArgumentException("Audio payload is empty.", nameof(wavBytes));
         }
 
+        ValidateAudio(wavBytes);
         await EnsureFactoryAsync(ct).ConfigureAwait(false);
         await _runGate.WaitAsync(ct).ConfigureAwait(false);
         try
@@ -82,9 +84,11 @@ internal sealed class WhisperSpeechRecognitionProvider : ISpeechRecognitionProvi
                 Segments = []
             };
 
-            using var processor = _factory!.CreateBuilder()
+            var processor = _factory!.CreateBuilder()
                 .WithLanguage(language)
                 .Build();
+            // Cancellation can return before native inference finishes. Wait before releasing the model to another request.
+            await using var lifetime = processor.ConfigureAwait(false);
 
             await foreach (var result in processor.ProcessAsync(wav16k, ct).ConfigureAwait(false))
             {
@@ -129,6 +133,33 @@ internal sealed class WhisperSpeechRecognitionProvider : ISpeechRecognitionProvi
         _factory?.Dispose();
         _initGate.Dispose();
         _runGate.Dispose();
+    }
+
+    // Rejects audio the resampler cannot read, before the model loads. A tiny declared sample rate
+    // would expand a small file enormously when resampled to 16 kHz, so rates below telephony are refused.
+    private static void ValidateAudio(byte[] wavBytes)
+    {
+        WaveFormat format;
+        try
+        {
+            using var reader = new WaveFileReader(new MemoryStream(wavBytes, writable: false));
+            format = reader.ToSampleProvider().WaveFormat;
+        }
+        catch (Exception exception)
+        {
+            throw new ArgumentException("Audio is not an uncompressed PCM or float WAV file.", nameof(wavBytes), exception);
+        }
+
+        if (format.SampleRate < MinSampleRate)
+        {
+            throw new ArgumentException($"Audio must be recorded at {MinSampleRate} Hz or higher.", nameof(wavBytes));
+        }
+
+        // The stereo downmix used before resampling accepts only one or two channels.
+        if (format.Channels > 2)
+        {
+            throw new ArgumentException("Audio must be mono or stereo.", nameof(wavBytes));
+        }
     }
 
     private async Task EnsureFactoryAsync(CancellationToken ct)

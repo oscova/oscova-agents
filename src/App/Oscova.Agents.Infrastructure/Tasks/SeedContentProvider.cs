@@ -2,7 +2,6 @@ using System.Reflection;
 using Oscova.Agents.Core;
 using Oscova.Agents.Core.Conversation;
 using Microsoft.Agents.AI;
-using Oscova.Agents.Memory;
 using Oscova.Agents.Providers;
 using Oscova.Agents.Reducers;
 
@@ -22,7 +21,6 @@ public static class SeedContentProvider
     public static IReadOnlyDictionary<string, string> GetPromptDefaults() => new Dictionary<string, string>(StringComparer.Ordinal)
     {
         [PromptFileNames.CompactionPrompt] = SummarizingChatReducer.DefaultSummarizationPrompt,
-        [PromptFileNames.MemorySystemPrompt] = MemoryContextProvider.DefaultMemoryPrompt,
         // The host seed includes guidance for its named workspaces.
         [PromptFileNames.EnvironmentPrompt] = GetInstruction(PromptFileNames.EnvironmentPrompt),
         [PromptFileNames.LibraryPrompt] = LibraryContextProvider.DefaultInstructions,

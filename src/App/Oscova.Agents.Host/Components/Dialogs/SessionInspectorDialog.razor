@@ -58,6 +58,26 @@
                             </section>
                         }
 
+                        @if (_pluginContext.Count > 0)
+                        {
+                            <section class="rounded-box border border-base-200 bg-base-100 p-3">
+                                <h4 class="mb-2 text-sm font-medium">@CommonLoc.GetOrDefault(CommonTextKeys.DialogPluginContextTitle, "Plugin context")</h4>
+                                <div class="space-y-3">
+                                    @foreach (var entry in _pluginContext)
+                                    {
+                                        <div>
+                                            <div class="mb-1 flex flex-wrap items-center gap-2 text-xs opacity-70">
+                                                <bdi dir="ltr">@entry.PackageId</bdi>
+                                                <span class="badge badge-ghost badge-sm"><bdi dir="ltr">@entry.Event</bdi></span>
+                                                <bdi dir="ltr">@entry.Revision</bdi>
+                                            </div>
+                                            <pre dir="auto" class="max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-box bg-base-200 p-3 font-mono text-xs">@entry.Text</pre>
+                                        </div>
+                                    }
+                                </div>
+                            </section>
+                        }
+
                         @foreach (var message in _messages)
                         {
                             @RenderMessage(message)
@@ -119,6 +139,7 @@
     private string? _systemInstruction;
     private string? _threadId;
     private IReadOnlyList<EgressAuditEntry> _egressEntries = [];
+    private IReadOnlyList<HookContextEntry> _pluginContext = [];
     private string? _egressLoadError;
     private string _sessionJson = string.Empty;
     private string _activeTab = ConversationTab;
@@ -151,6 +172,7 @@
         _systemInstruction = DialogInstance.Get<string>("SystemInstruction");
         _threadId = DialogInstance.Get<string>("ThreadId");
         _egressEntries = DialogInstance.Get<IReadOnlyList<EgressAuditEntry>>("EgressEntries") ?? [];
+        _pluginContext = DialogInstance.Get<IReadOnlyList<HookContextEntry>>("PluginContext") ?? [];
         RefreshSessionJson();
     }
 
@@ -231,7 +253,8 @@
     {
         var export = _run is not null
             ? SessionEvidenceExport.ForTaskRun(_run.TaskId, _run.Id, _systemInstruction, [.. _messages], _egressEntries)
-            : SessionEvidenceExport.ForChatThread(_threadId ?? string.Empty, _systemInstruction, [.. _messages], _egressEntries);
+            : SessionEvidenceExport.ForChatThread(_threadId ?? string.Empty, _systemInstruction, [.. _messages], _egressEntries,
+                DialogInstance.Get<IReadOnlyList<KnowledgeDelivery>>("KnowledgeRecall") ?? []);
         return JsonSerializer.Serialize(export, IndentedJsonOptions);
     }
 

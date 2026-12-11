@@ -1,21 +1,16 @@
 # Configure outbound hook
 
-Choose an event and the command or HTTP endpoint it should call.
+An outbound hook runs a command or calls an HTTP endpoint when an Oscova event occurs.
 
-> **In plain terms:** a hook runs an action when an Oscova event occurs.
-
-- Enter **Name**, choose **Handler type**, and select **Events**.
-- **Enable this hook** controls whether it participates.
+- Enter **Name**, choose **Handler type** and select **Events**. Use **Enable this hook** to turn it on.
 - Set **Timeout seconds** between 1 and 300.
-- For **Command**, enter the command, optional working directory, and arguments one per line.
+- For **Command**, enter the command, an optional working directory and one argument per line.
 - For **HTTP**, enter the URL and any static or saved-secret headers.
-- **Fail open** allows work after transport or execution failure.
-- Explicit denial still blocks a blocking event.
-- **Save hook** returns the edits to the parent page.
-- Click **Save hooks** on that page to persist them.
+- **Fail open** continues work after a transport or execution failure. An explicit denial still blocks a blocking event.
+- Select **Save hook** to return your edits to the parent page, then **Save hooks** there to keep them.
 
-> **Note:** Command hooks require the operator and run with the server's permissions. Trust the command and destination.
+> Command hooks require the operator. They run with the server's permissions. Check that you trust the command and destination.
 
 ## Related
 
-- [Hooks](settings.hooks.md) - return to the parent screen's help.
+- [Hooks](settings.hooks.md)

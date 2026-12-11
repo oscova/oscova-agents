@@ -1,14 +1,13 @@
 # Context window warning
 
-Decide whether to send a draft estimated to exceed the selected model's context window.
+Your draft may exceed the amount of input the selected model can consider. Check the estimate before you send it.
 
-- Review **Estimated input**, **Reserved output**, and **Estimated overage**.
-- Use **Estimate breakdown** to identify instructions, history, attachments, tools, or draft text consuming space.
-- **Cancel** returns to the composer so you can shorten the input.
-- **Continue anyway** sends the draft despite the warning.
+- Compare **Estimated input**, **Reserved output** and **Estimated overage**.
+- **Estimate breakdown** shows how much space instructions, history, attachments, tools and the draft use.
+- Select **Cancel** to shorten your input in the composer. **Continue anyway** sends the draft.
 
-> **Note:** Continuing may fail, truncate context, or lose earlier details.
+> Sending an oversized draft may fail. The model may receive truncated context or lose earlier details.
 
 ## Related
 
-- [Dashboard](dashboard.md) - return to the parent screen's help.
+- [Chat](dashboard.md)

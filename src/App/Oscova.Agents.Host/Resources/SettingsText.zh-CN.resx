@@ -114,6 +114,8 @@
 	<data name="Settings.Section.Avatar.Description"><value>自定义助手的虚拟形象外观。</value></data>
 	<data name="Settings.Section.Speech.Label"><value>语音</value></data>
 	<data name="Settings.Section.Speech.Description"><value>配置文本转语音与语音识别选项。</value></data>
+	<data name="Settings.Section.ImageGeneration.Label"><value>图像生成</value></data>
+	<data name="Settings.Section.ImageGeneration.Description"><value>选择智能体用于创建图像的提供商、API 密钥和模型。</value></data>
 	<data name="Settings.Section.Providers.Label"><value>模型提供商</value></data>
 	<data name="Settings.Section.Providers.Description"><value>管理模型提供商连接与 API 密钥。</value></data>
 	<data name="Settings.Section.Agent.Label"><value>主智能体</value></data>
@@ -127,7 +129,7 @@
 	<data name="Settings.Section.Tools.Label"><value>工具</value></data>
 	<data name="Settings.Section.Tools.Description"><value>启用或禁用 AI 助手可用的工具。</value></data>
 	<data name="Settings.Section.Plugins.Label"><value>插件</value></data>
-	<data name="Settings.Section.Plugins.Description"><value>管理允许在重启后运行的已安装扩展。</value></data>
+	<data name="Settings.Section.Plugins.Description"><value>管理智能体插件，管理员还可管理服务器插件。</value></data>
 	<data name="Settings.Section.Mcp.Label"><value>MCP 服务器</value></data>
 	<data name="Settings.Section.Mcp.Description"><value>连接使用模型上下文协议 (Model Context Protocol) 的外部工具服务器。</value></data>
 	<data name="Settings.Section.Network.Label"><value>网络</value></data>
@@ -201,21 +203,15 @@
 	<data name="Settings.Files.AllowedExtensionsHint"><value>允许：{0}</value></data>
 	<data name="Settings.Files.BackupHistoryButton"><value>历史记录</value></data>
 	<data name="Settings.Files.BackupHistoryTitle"><value>历史记录：{0}</value></data>
-	<data name="Settings.Files.BackupCurrentVersionLabel"><value>当前版本</value></data>
 	<data name="Settings.Files.BackupNoVersions"><value>此文件尚无可用的还原点。</value></data>
 	<data name="Settings.Files.BackupRestoreButton"><value>恢复</value></data>
 	<data name="Settings.Files.BackupRestoreConfirmTitle"><value>恢复版本</value></data>
-	<data name="Settings.Files.BackupRestoreConfirmMessage"><value>是否恢复此版本？当前文件将先被备份。</value></data>
 	<data name="Settings.Files.BackupRestoreSuccessToast"><value>版本已恢复。</value></data>
 	<data name="Settings.Files.BackupVersionSize"><value>{0}</value></data>
 	<data name="Settings.Files.BackupLoadError"><value>无法加载备份历史记录。</value></data>
-	<data name="Settings.Files.BackupRestoreError"><value>无法恢复该版本。</value></data>
 	<data name="Settings.Files.FolderCreatedToast"><value>文件夹“{0}”已创建。</value></data>
 	<data name="Settings.Files.FileCreatedToast"><value>文件“{0}”已创建。</value></data>
 	<data name="Settings.Files.DeleteConfirmTitle"><value>确认删除</value></data>
-	<data name="Settings.Files.DeleteConfirmMessage"><value>确定要删除“{0}”吗？{1}</value></data>
-	<data name="Settings.Files.DeleteDirectoryWarning"><value> 这将删除所有内容。</value></data>
-	<data name="Settings.Files.DeletedToast"><value>“{0}”已删除。</value></data>
 	<data name="Settings.Files.FileTooLargeToast"><value>“{0}”超过了 {1} 的限制。</value></data>
 	<data name="Settings.Files.UploadFailedToast"><value>上传“{0}”失败：{1}</value></data>
 	<data name="Settings.Files.UploadCompleteToast"><value>上传完成。</value></data>
@@ -258,7 +254,7 @@
 	<data name="Settings.Files.TaskRunsFolderTitle"><value>任务运行历史记录</value></data>
 	<data name="Settings.Files.TaskRunsFolderDescription"><value>存储此任务的托管运行索引、转录记录和会话工件。</value></data>
 	<data name="Settings.Files.MemoryFolderTitle"><value>用户记忆</value></data>
-	<data name="Settings.Files.MemoryFolderDescription"><value>存储长期、主题、每日与会话记忆数据。</value></data>
+	<data name="Settings.Files.MemoryFolderDescription"><value>存储长期、主题与每日记忆数据。</value></data>
 	<data name="Settings.Files.DailyMemoryFolderTitle"><value>每日记忆</value></data>
 	<data name="Settings.Files.DailyMemoryFolderDescription"><value>存储记忆例程使用的带日期的 Markdown 记忆日志。</value></data>
 	<data name="Settings.Files.ChatFolderTitle"><value>已保存的对话</value></data>
@@ -758,7 +754,7 @@
 	<data name="Settings.Agents.EnableCompactionLabel"><value>启用压缩</value></data>
 	<data name="Settings.Agents.EnableCompactionDescription"><value>达到上下文窗口限制时自动总结对话历史。</value></data>
 	<data name="Settings.Agents.EnableMemoryLabel"><value>启用记忆</value></data>
-	<data name="Settings.Agents.EnableMemoryDescription"><value>将保存的记忆加载到上下文中，并允许智能体跨会话保存和检索记忆。</value></data>
+	<data name="Settings.Agents.EnableMemoryDescription"><value>为此智能体的对话建立索引，使其可以搜索和阅读过去的对话。</value></data>
 	<data name="Settings.Agents.EnableTodoLabel"><value>启用任务列表</value></data>
 	<data name="Settings.Agents.EnableTodoDescription"><value>让此智能体在会话任务列表中跟踪多步工作。最适合复杂、长时间运行的任务。</value></data>
 	<data name="Settings.Agents.SubagentDelegationLabel"><value>使用子智能体</value></data>
@@ -820,9 +816,6 @@
 	<data name="Settings.Prompts.StoredAsLabel"><value>存储为</value></data>
 	<data name="Settings.Prompts.OpenInFileEditorLink"><value>在文件编辑器中打开</value></data>
 	<data name="Settings.Prompts.CompactionPlaceholder"><value>输入用于总结会话历史记录的指令...</value></data>
-	<data name="Settings.Prompts.MemorySystemPromptLabel"><value>记忆系统提示词</value></data>
-	<data name="Settings.Prompts.MemorySystemDescription"><value>决定如何将保存的记忆作为上下文呈现给智能体。</value></data>
-	<data name="Settings.Prompts.MemorySystemPlaceholder"><value>输入记忆上下文提供者的系统提示词...</value></data>
 	<data name="Settings.Prompts.EnvironmentPromptLabel"><value>环境提示词</value></data>
 	<data name="Settings.Prompts.EnvironmentPromptDescription"><value>构建添加到智能体指令中的运行时环境上下文。</value></data>
 	<data name="Settings.Prompts.EnvironmentPromptPlaceholder"><value>输入运行时环境上下文的提示词模板...</value></data>
@@ -851,7 +844,20 @@
 	<data name="Settings.Skills.InstalledSkillsTitle"><value>已安装的技能</value></data>
 	<data name="Settings.Skills.InstalledSkillsDescription"><value>管理可分配给智能体的技能包。</value></data>
 	<data name="Settings.Skills.ImportSkillButton"><value>导入技能</value></data>
-	<data name="Settings.Skills.NoSkillsInstalledMessage"><value>尚未安装任何技能。导入 SKILL.md 文件或打包的 .zip 文件以使其可用于你的智能体。</value></data>
+	<data name="Settings.Skills.CreateTitle"><value>创建技能</value></data>
+	<data name="Settings.Skills.CreateNameHint"><value>使用 1–64 个小写字母或数字。词之间用一个连字符分隔。</value></data>
+	<data name="Settings.Skills.CreateDescriptionHint"><value>描述技能的作用以及何时使用它。</value></data>
+	<data name="Settings.Skills.CreateDescriptionError"><value>请输入 1–1024 个字符的描述。</value></data>
+	<data name="Settings.Skills.CreateInstructions"><value>指令</value></data>
+	<data name="Settings.Skills.CreateProperties"><value>附加属性 (YAML)</value></data>
+	<data name="Settings.Skills.CreateYamlHint"><value>可使用 license、compatibility、allowed-tools 或 metadata。自定义属性放在 metadata 下。</value></data>
+	<data name="Settings.Skills.CreateMappingError"><value>请输入一个键名不重复的 YAML 映射。</value></data>
+	<data name="Settings.Skills.CreateTextError"><value>license 和 allowed-tools 的值须为文本。</value></data>
+	<data name="Settings.Skills.CreateCompatibilityError"><value>compatibility 的长度须为 1–500 个字符。</value></data>
+	<data name="Settings.Skills.CreateMetadataError"><value>metadata 的键和值须为文本。以 oscova- 开头的键是保留键。</value></data>
+	<data name="Settings.Skills.CreateConflict"><value>已存在同名技能。请选择其他名称。</value></data>
+	<data name="Settings.Skills.CreatedToast"><value>已创建技能“{0}”。请在智能体编辑器中将其分配给智能体。</value></data>
+	<data name="Settings.Skills.NoSkillsInstalledMessage"><value>创建或导入技能，以便智能体使用。</value></data>
 	<data name="Settings.Skills.InstalledBadge"><value>已安装</value></data>
 	<data name="Settings.Skills.DeleteButton"><value>卸载技能</value></data>
 	<data name="Settings.Skills.DeleteConfirmTitle"><value>卸载技能</value></data>
@@ -878,6 +884,8 @@
 	<data name="Settings.Tools.AvailableToolsTitle"><value>可用工具</value></data>
 	<data name="Settings.Tools.AvailableToolsDescription"><value>这些是可供你的智能体使用的工具，包括内置工具集和 MCP 服务器工具。</value></data>
 	<data name="Settings.Tools.NoToolsAvailableMessage"><value>没有可用的工具。在“设置 -> MCP 服务器”中配置 MCP 服务器以添加外部工具。</value></data>
+	<data name="Settings.Prompts.InsertVariable"><value>插入变量</value></data>
+	<data name="Settings.Prompts.VariablesLabel"><value>变量</value></data>
 	<data name="Settings.Tools.SearchPlaceholder"><value>搜索工具</value></data>
 	<data name="Settings.Tools.SearchLabel"><value>搜索工具</value></data>
 	<data name="Settings.Tools.SelectedCountLabel"><value>已选择 {0} / {1} 个</value></data>
@@ -1246,6 +1254,10 @@ NODE_ENV=production</value></data>
 	<data name="Settings.Speech.ModelLabel"><value>模型</value></data>
 	<data name="Settings.Speech.SaveProviderButton"><value>保存语音设置</value></data>
 	<data name="Settings.Speech.SettingsSavedToast"><value>语音设置已保存。</value></data>
+	<data name="Settings.ImageGeneration.ProviderDescription"><value>选择智能体用于创建图片的提供商。智能体还需要启用图像工具。</value></data>
+	<data name="Settings.ImageGeneration.OffOption"><value>关闭</value></data>
+	<data name="Settings.ImageGeneration.SaveButton"><value>保存图像生成设置</value></data>
+	<data name="Settings.ImageGeneration.SavedToast"><value>图像生成设置已保存。</value></data>
 	<data name="Settings.Credentials.ConfiguredStatus"><value>已配置</value></data>
 	<data name="Settings.Credentials.MissingStatus"><value>缺少值</value></data>
 	<data name="Settings.Section.Privacy.Label"><value>隐私</value></data>
@@ -1463,9 +1475,6 @@ NODE_ENV=production</value></data>
   </data>
   <data name="Settings.Agents.ContextUsage.Runtime" xml:space="preserve">
     <value>运行环境和工作区</value>
-  </data>
-  <data name="Settings.Agents.ContextUsage.Memory" xml:space="preserve">
-    <value>记忆</value>
   </data>
   <data name="Settings.Agents.ContextUsage.Todo" xml:space="preserve">
     <value>任务列表</value>
@@ -1708,10 +1717,142 @@ NODE_ENV=production</value></data>
   <data name="Settings.ModelProviders.TestRuntime" xml:space="preserve"><value>已观察到的后端：{0}。设备：{1}。卸载层数：{2}。</value></data>
   <data name="Settings.ModelProviders.TestPlacementUnknown" xml:space="preserve"><value>无法验证硬件分配。</value></data>
   <data name="Settings.ModelProviders.TestModelUnavailable" xml:space="preserve"><value>选择可用的 GGUF 模型文件，保存提供程序，然后重新测试。</value></data>
+  <data name="Settings.ModelProviders.WebSearch" xml:space="preserve">
+    <value>启用网络搜索</value>
+  </data>
+  <data name="Settings.ModelProviders.WebSearchHelp" xml:space="preserve">
+    <value>允许此模型在回答时搜索网络。网络搜索可能会产生费用。</value>
+  </data>
   <data name="Settings.ModelProviders.GoogleSearch" xml:space="preserve">
     <value>启用 Google 搜索</value>
   </data>
   <data name="Settings.ModelProviders.GoogleSearchHelp" xml:space="preserve">
     <value>允许 Gemini 在回答时使用 Google 搜索。Google 搜索可能会产生费用。</value>
   </data>
+  <data name="Settings.General.AutoArchiveLabel" xml:space="preserve"><value>自动归档不活跃聊天的等待天数</value></data>
+  <data name="Settings.General.AutoArchiveHelp" xml:space="preserve"><value>设为 0 可关闭。下次检查将包含已达到此闲置天数的现有聊天。</value></data>
+  <data name="Settings.General.AutoArchiveInvalid" xml:space="preserve"><value>请输入大于或等于 0 的整数天数。</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortMax" xml:space="preserve">
+    <value>最高</value>
+  </data>
+  <data name="Settings.ModelProviders.DeepSeekWebSearchHelp" xml:space="preserve">
+    <value>允许 DeepSeek 搜索网页。Flash 需要开启思考才能同时使用搜索和智能体工具。搜索可能产生费用。</value>
+  </data>
+	<data name="Settings.AgentPlugins.Title"><value>智能体插件</value></data>
+	<data name="Settings.AgentPlugins.Description"><value>为单个智能体提供技能和钩子。更改将在智能体的下一轮生效。</value></data>
+	<data name="Settings.AgentPlugins.Empty"><value>未安装智能体插件。</value></data>
+	<data name="Settings.AgentPlugins.EnableLabel"><value>启用 {0}</value></data>
+	<data name="Settings.AgentPlugins.ReviewCount"><value>审核钩子 ({0})</value></data>
+	<data name="Settings.AgentPlugins.Update"><value>更新</value></data>
+	<data name="Settings.AgentPlugins.UpdateLabel"><value>更新 {0}</value></data>
+	<data name="Settings.AgentPlugins.CurrentToast"><value>已是最新版本。</value></data>
+	<data name="Settings.AgentPlugins.UpdatedToast"><value>已更新到 {0}。已更改的钩子等待审核。</value></data>
+	<data name="Settings.AgentPlugins.UninstallConfirm"><value>卸载 {0}？其技能和钩子将在下一轮停止。其插件数据会保留。</value></data>
+	<data name="Settings.AgentPlugins.ReviewTitle"><value>审核钩子</value></data>
+	<data name="Settings.AgentPlugins.ReviewSubtitle"><value>已批准的钩子会在其事件发生时运行这些命令。请只批准你信任的代码。</value></data>
+	<data name="Settings.AgentPlugins.HookChanged"><value>已更改</value></data>
+	<data name="Settings.AgentPlugins.HookNew"><value>新</value></data>
+	<data name="Settings.AgentPlugins.HookReceivesPrompt"><value>接收你提交的消息</value></data>
+	<data name="Settings.AgentPlugins.HookShowDetails"><value>显示命令</value></data>
+	<data name="Settings.AgentPlugins.ManageLink"><value>管理插件</value></data>
+	<data name="Settings.AgentPlugins.NotNow"><value>暂不</value></data>
+	<data name="Settings.AgentPlugins.AllowSelected"><value>允许所选</value></data>
+	<data name="Settings.AgentPlugins.AllowAll"><value>全部允许</value></data>
+	<data name="Settings.AgentPlugins.HookSource"><value>来源</value></data>
+	<data name="Settings.AgentPlugins.HookEvent"><value>事件</value></data>
+	<data name="Settings.AgentPlugins.HookMatcher"><value>匹配器</value></data>
+	<data name="Settings.AgentPlugins.HookTimeout"><value>超时</value></data>
+	<data name="Settings.AgentPlugins.HookTimeoutValue"><value>{0} 秒</value></data>
+	<data name="Settings.AgentPlugins.HookScope"><value>范围</value></data>
+	<data name="Settings.AgentPlugins.HookDevice"><value>运行于</value></data>
+	<data name="Settings.AgentPlugins.HookDataAccess"><value>数据访问</value></data>
+	<data name="Settings.AgentPlugins.HookDataAccessValue"><value>读写其自身的插件数据文件夹和项目文件夹。</value></data>
+	<data name="Settings.AgentPlugins.Publisher"><value>发布者</value></data>
+	<data name="Settings.AgentPlugins.Website"><value>网站</value></data>
+	<data name="Settings.AgentPlugins.Marketplace"><value>市场</value></data>
+	<data name="Settings.AgentPlugins.Profile"><value>格式</value></data>
+	<data name="Settings.AgentPlugins.UninstallCommand"><value>卸载命令</value></data>
+	<data name="Settings.AgentPlugins.Unsupported"><value>不支持</value></data>
+	<data name="Settings.AgentPlugins.Revoke"><value>撤销批准</value></data>
+	<data name="Settings.AgentPlugins.RevokeConfirm"><value>撤销 {0} 钩子 ({1}) 的批准？正在运行的钩子进程会立即停止，钩子将重新等待审核。</value></data>
+	<data name="Settings.AgentPlugins.StateApproved"><value>已批准</value></data>
+	<data name="Settings.AgentPlugins.StateDisabled"><value>关闭</value></data>
+	<data name="Settings.AgentPlugins.StatePending"><value>等待审核</value></data>
+	<data name="Settings.AgentPlugins.StatusText"><value>运行时显示"{0}"</value></data>
+	<data name="Settings.Skills.FromPlugin"><value>来自 {0}</value></data>
+  <data name="Settings.Memory.Label" xml:space="preserve">
+    <value>记忆</value>
+  </data>
+  <data name="Settings.Memory.Recall" xml:space="preserve">
+    <value>自动检索知识</value>
+  </data>
+  <data name="Settings.Memory.RecallHelp" xml:space="preserve">
+    <value>嵌入模型提供方会接收知识片段和消息，以便为私人聊天查找相关信息。</value>
+  </data>
+  <data name="Settings.Memory.Minimum" xml:space="preserve">
+    <value>最低相似度</value>
+  </data>
+  <data name="Settings.Memory.Try" xml:space="preserve">
+    <value>试一条消息</value>
+  </data>
+  <data name="Settings.Memory.Preview" xml:space="preserve">
+    <value>预览</value>
+  </data>
+  <data name="Settings.Memory.Included" xml:space="preserve">
+    <value>已纳入</value>
+  </data>
+  <data name="Settings.Memory.Omitted" xml:space="preserve">
+    <value>低于最低相似度</value>
+  </data>
+  <data name="Settings.Section.Memory.Description" xml:space="preserve">
+    <value>在私人聊天中使用知识文件中的相关片段。</value>
+  </data>
+  <data name="Settings.Memory.Locked" xml:space="preserve"><value>解锁保险库以使用知识召回。</value></data>
+  <data name="Settings.Memory.NoProvider" xml:space="preserve"><value>请在“模型提供商”中选择嵌入提供商。</value></data>
+  <data name="Settings.Memory.LocalOnly" xml:space="preserve"><value>仅限本地访问时，请选择本地嵌入提供商。</value></data>
+  <data name="Settings.Memory.Budget" xml:space="preserve"><value>嵌入预算已用尽。请在“模型提供商”中查看预算。</value></data>
+  <data name="Settings.Memory.Connection" xml:space="preserve"><value>请在“模型提供商”中检查嵌入提供商的连接和凭据。</value></data>
+  <data name="Settings.Avatar.CachedFiles" xml:space="preserve"><value>缓存的语音文件</value></data>
+  <data name="Settings.Avatar.ConnectForCount" xml:space="preserve"><value>连接到虚拟形象引擎以查看文件数量。</value></data>
+  <data name="Settings.Avatar.CountUnavailable" xml:space="preserve"><value>无法获取文件数量。</value></data>
+  <data name="Settings.Avatar.OneFile" xml:space="preserve"><value>此引擎上有 1 个文件</value></data>
+  <data name="Settings.Avatar.FileCount" xml:space="preserve"><value>此引擎上有 {0} 个文件</value></data>
+  <data name="Settings.Avatar.ClearFiles" xml:space="preserve"><value>清除文件…</value></data>
+  <data name="Settings.Avatar.ClearFilesTitle" xml:space="preserve"><value>清除缓存的语音文件？</value></data>
+  <data name="Settings.Avatar.ClearFilesWarning" xml:space="preserve"><value>这将清除此引擎上所有客户端已下载的语音文件。排队中的语音可能会被跳过。如需收听，请等待播放结束。</value></data>
+  <data name="Settings.Avatar.FilesCleared" xml:space="preserve"><value>已删除 {0} 个文件，{1} 个文件未能删除。</value></data>
+  <data name="Settings.Avatar.ScanIncomplete" xml:space="preserve"><value>引擎未能完成文件扫描。</value></data>
+  <data name="Settings.Avatar.ClearUnknown" xml:space="preserve"><value>清除结果未知。请刷新文件数量后再试。</value></data>
+  <data name="Settings.Avatar.CacheTargetChanged" xml:space="preserve"><value>连接已更改。请重新加载虚拟形象设置。</value></data>
+  <data name="Settings.Files.ActionsFor" xml:space="preserve"><value>{0} 的操作</value></data>
+  <data name="Settings.Files.ClearHistory" xml:space="preserve"><value>清除所有文件历史记录…</value></data>
+  <data name="Settings.Files.ClearWarning" xml:space="preserve"><value>永久清除所有个人文件夹中保存的版本？当前文件将保留。</value></data>
+  <data name="Settings.Files.Copied" xml:space="preserve"><value>已复制。</value></data>
+  <data name="Settings.Files.CopyHere" xml:space="preserve"><value>复制到此处</value></data>
+  <data name="Settings.Files.CopyTo" xml:space="preserve"><value>复制到…</value></data>
+  <data name="Settings.Files.CurrentFile" xml:space="preserve"><value>当前文件</value></data>
+  <data name="Settings.Files.Deleted" xml:space="preserve"><value>已删除。</value></data>
+  <data name="Settings.Files.DeleteItems" xml:space="preserve"><value>删除 {0}？选中的文件夹及其内容将被删除。</value></data>
+  <data name="Settings.Files.DestinationOccupied" xml:space="preserve"><value>目标位置已被占用。请检查或选择其他名称。</value></data>
+  <data name="Settings.Files.History" xml:space="preserve"><value>文件历史记录</value></data>
+  <data name="Settings.Files.HistoryCleared" xml:space="preserve"><value>文件历史记录已清除。</value></data>
+  <data name="Settings.Files.Latest" xml:space="preserve"><value>最新可用版本</value></data>
+  <data name="Settings.Files.MatchesCurrent" xml:space="preserve"><value>与当前文件相同</value></data>
+  <data name="Settings.Files.Missing" xml:space="preserve"><value>缺失的文件</value></data>
+  <data name="Settings.Files.MissingAtPath" xml:space="preserve"><value>此路径下缺少文件</value></data>
+  <data name="Settings.Files.Moved" xml:space="preserve"><value>已移动。</value></data>
+  <data name="Settings.Files.MoveHere" xml:space="preserve"><value>移动到此处</value></data>
+  <data name="Settings.Files.MoveTo" xml:space="preserve"><value>移动到…</value></data>
+  <data name="Settings.Files.NoHistoryHere" xml:space="preserve"><value>此处没有匹配的文件。</value></data>
+  <data name="Settings.Files.RecreateFolder" xml:space="preserve"><value>将重新创建缺失的文件夹。</value></data>
+  <data name="Settings.Files.Rename" xml:space="preserve"><value>重命名</value></data>
+  <data name="Settings.Files.Renamed" xml:space="preserve"><value>已重命名。</value></data>
+  <data name="Settings.Files.ReplaceExisting" xml:space="preserve"><value>替换现有文件</value></data>
+  <data name="Settings.Files.ReplaceFiles" xml:space="preserve"><value>替换已有的文件</value></data>
+  <data name="Settings.Files.RestoreAs" xml:space="preserve"><value>还原为…</value></data>
+  <data name="Settings.Files.RestoreVersionAt" xml:space="preserve"><value>将 {0} 的版本还原到 {1}？</value></data>
+  <data name="Settings.Files.SavedVersions" xml:space="preserve"><value>已保存的版本</value></data>
+  <data name="Settings.Files.Selected" xml:space="preserve"><value>已选择 {0} 项</value></data>
+  <data name="Settings.Files.SelectItem" xml:space="preserve"><value>选择 {0}</value></data>
+  <data name="Settings.Files.WithHistory" xml:space="preserve"><value>所有含历史记录的文件</value></data>
 </root>

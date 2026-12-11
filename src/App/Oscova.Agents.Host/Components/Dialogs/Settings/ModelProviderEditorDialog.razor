@@ -3,6 +3,7 @@
 @using Oscova.Agents.Core.ApiContracts.ModelProviders
 @using Oscova.Agents.Core.Secrets
 @using Oscova.Agents.Core.Settings
+@using Oscova.Agents.Infrastructure.Chat
 @using Oscova.Agents.Infrastructure.Utils
 @using System.Globalization
 @using Oscova.Agents.Plugins
@@ -322,18 +323,39 @@
                                     <input type="checkbox" class="checkbox" @bind="_config.SupportsThinking" />
                                     <span class="label-text">@Loc.GetOrDefault(SettingsTextKeys.ModelProvidersSupportsThinkingLabel, "Supports thinking outputs")</span>
                                 </label>
-                                @if (_config.Type is ModelProviderKeys.Anthropic or ModelProviderKeys.OpenAI or ModelProviderKeys.Google)
+                                @if (_config.Type is ModelProviderKeys.Anthropic or ModelProviderKeys.OpenAI or ModelProviderKeys.Google || DeepSeekEfforts.Count > 0)
                                 {
                                     <label class="label" for="reasoning-effort">@Loc.GetOrDefault(SettingsTextKeys.ModelProvidersReasoningEffortLabel, "Reasoning effort")</label>
-                                    <select id="reasoning-effort" class="select select-bordered w-full" @bind="ReasoningEffortValue">
+                                    <select id="reasoning-effort" class="select select-bordered w-full" @bind="ReasoningEffortValue" disabled="@(_config.Type == ModelProviderKeys.DeepSeek && !_config.SupportsThinking)">
                                         <option value="">@Loc.GetOrDefault(SettingsTextKeys.ModelProvidersDefaultBadge, "Default")</option>
-                                        <option value="None">@Loc.GetOrDefault(SettingsTextKeys.ModelProvidersFallbackNoneOption, "None")</option>
-                                        <option value="Low">@Loc.GetOrDefault(SettingsTextKeys.ModelProvidersReasoningEffortLow, "Low")</option>
-                                        <option value="Medium">@Loc.GetOrDefault(SettingsTextKeys.ModelProvidersReasoningEffortMedium, "Medium")</option>
-                                        <option value="High">@Loc.GetOrDefault(SettingsTextKeys.ModelProvidersReasoningEffortHigh, "High")</option>
-                                        @if (_config.Type != ModelProviderKeys.Google)
+                                        @if (_config.Type == ModelProviderKeys.DeepSeek)
                                         {
-                                            <option value="ExtraHigh">@Loc.GetOrDefault(SettingsTextKeys.ModelProvidersReasoningEffortExtraHigh, "Extra high")</option>
+                                            @foreach (var level in DeepSeekEfforts)
+                                            {
+                                                @switch (level)
+                                                {
+                                                    case "low":
+                                                        <option value="Low">@Loc[SettingsTextKeys.ModelProvidersReasoningEffortLow]</option>
+                                                        break;
+                                                    case "high":
+                                                        <option value="High">@Loc[SettingsTextKeys.ModelProvidersReasoningEffortHigh]</option>
+                                                        break;
+                                                    case "max":
+                                                        <option value="ExtraHigh">@Loc[SettingsTextKeys.ModelProvidersReasoningEffortMax]</option>
+                                                        break;
+                                                }
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <option value="None">@Loc.GetOrDefault(SettingsTextKeys.ModelProvidersFallbackNoneOption, "None")</option>
+                                            <option value="Low">@Loc.GetOrDefault(SettingsTextKeys.ModelProvidersReasoningEffortLow, "Low")</option>
+                                            <option value="Medium">@Loc.GetOrDefault(SettingsTextKeys.ModelProvidersReasoningEffortMedium, "Medium")</option>
+                                            <option value="High">@Loc.GetOrDefault(SettingsTextKeys.ModelProvidersReasoningEffortHigh, "High")</option>
+                                            @if (_config.Type != ModelProviderKeys.Google)
+                                            {
+                                                <option value="ExtraHigh">@Loc.GetOrDefault(SettingsTextKeys.ModelProvidersReasoningEffortExtraHigh, "Extra high")</option>
+                                            }
                                         }
                                     </select>
                                     <p class="text-xs mt-2 opacity-60">@Loc.GetOrDefault(SettingsTextKeys.ModelProvidersReasoningEffortHelp, "Default uses Medium for OpenAI with thinking outputs enabled and the model default otherwise. The selected model must support the chosen effort.")</p>
@@ -775,6 +797,11 @@
     private bool _isEditing;
     private int _activeTab;
     private bool _managingCredentials;
+
+    private IReadOnlyList<string> DeepSeekEfforts => _config.Type == ModelProviderKeys.DeepSeek
+        ? _availableRemoteModels.FirstOrDefault(model => model.Id == _config.ModelId)?.ReasoningEffortLevels
+            ?? DeepSeekModelProvider.GetDefaultEffortLevels(_config.ModelId)
+        : [];
 
     private string ReasoningEffortValue
     {

@@ -5,8 +5,16 @@
         <p class="py-4">@Message</p>
     </ChildContent>
     <FooterContent>
-        <button class="btn" @onclick="() => DialogInstance.Close(DialogResult.Ok)">@CommonLoc.GetOrDefault(CommonTextKeys.Yes, "Yes")</button>
-        <button class="btn" @onclick="() => DialogInstance.Close(DialogResult.Cancel)">@CommonLoc.GetOrDefault(CommonTextKeys.No, "No")</button>
+        @if (ConfirmLabel is not null)
+        {
+            <button type="button" autofocus class="btn btn-ghost btn-sm" @onclick="() => DialogInstance.Close(DialogResult.Cancel)">@CommonLoc[CommonTextKeys.Cancel]</button>
+            <button type="button" class="btn btn-sm @(Destructive ? "btn-outline btn-error" : "btn-primary")" @onclick="() => DialogInstance.Close(DialogResult.Ok)">@ConfirmLabel</button>
+        }
+        else
+        {
+            <button class="btn" @onclick="() => DialogInstance.Close(DialogResult.Ok)">@CommonLoc.GetOrDefault(CommonTextKeys.Yes, "Yes")</button>
+            <button class="btn" @onclick="() => DialogInstance.Close(DialogResult.Cancel)">@CommonLoc.GetOrDefault(CommonTextKeys.No, "No")</button>
+        }
     </FooterContent>
 </AppDialogShell>
 
@@ -16,6 +24,9 @@
 
     [Parameter] public string? Title { get; set; }
     [Parameter] public string? Message { get; set; }
+
+    private string? ConfirmLabel => DialogInstance.Get<string>("ConfirmLabel");
+    private bool Destructive => DialogInstance.Get("Destructive", false);
 
     protected override void OnInitialized()
     {

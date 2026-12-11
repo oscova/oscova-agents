@@ -1,93 +1,87 @@
-// Voice Mode — continuous voice conversation using @ricky0123/vad-web (ES module)
-// VAD detects speech segments and streams WAV audio to .NET for transcription.
-// Usage from Blazor: const mod = await import('/js/voiceMode.js'); await mod.start(dotNetRef); mod.pause(); mod.resume(); await mod.stop();
-import { encodeWav } from '/js/audioRecorder.js';
+import { clear, livePlayback } from "./audioQueue.js";
 
-const VadAssetPath = '/lib/vad/';
+let current;
+let loadedContext;
 
-let dotNetRef = null;
-let micVad = null;
-let vadLibraryLoaded = false;
-let startGeneration = 0;
-
-// Dynamically loads the VAD bundle (ort.min.js + vad bundle.min.js) on first use.
-// After loading, window.vad.MicVAD is available.
-async function loadVadLibrary() {
-    if (vadLibraryLoaded) return;
-
-    await loadScript(VadAssetPath + 'ort.min.js');
-    await loadScript(VadAssetPath + 'bundle.min.js');
-    vadLibraryLoaded = true;
+// A cough dips the current sentence. Only locally confirmed words discard playback.
+function duck(session) {
+    const gain = session.gain.gain, now = session.context.currentTime;
+    gain.cancelScheduledValues(now);
+    gain.setValueAtTime(gain.value, now);
+    gain.linearRampToValueAtTime(0.22, now + 0.09);
+    gain.setValueAtTime(0.22, now + 0.55);
+    gain.linearRampToValueAtTime(1, now + 0.85);
 }
 
-function loadScript(src) {
-    return new Promise((resolve, reject) => {
-        // Avoid duplicate script tags
-        if (document.querySelector(`script[src="${src}"]`)) {
-            resolve();
-            return;
+export async function start(reference, id) {
+    stop();
+    const session = current = { id, reference };
+    try {
+        const { context, gain } = await livePlayback();
+        if (current !== session) { return false; }
+        Object.assign(session, { context, gain });
+        if (loadedContext !== context) {
+            await context.audioWorklet.addModule("/js/liveVoiceCapture.js");
+            loadedContext = context;
         }
-        const script = document.createElement('script');
-        script.src = src;
-        script.onload = resolve;
-        script.onerror = () => reject(new Error(`Failed to load ${src}`));
-        document.head.appendChild(script);
-    });
-}
 
-// Creates and starts the MicVAD instance. Calls dotNetRef.OnVadSpeechEnd with a WAV stream on each utterance.
-// Returns false when a stop or a newer start superseded this one while it waited for the microphone.
-export async function start(ref) {
-    if (micVad) return true;
-    const generation = ++startGeneration;
-    dotNetRef = ref;
+        if (current !== session) { return false; }
+        const socket = session.socket = new WebSocket(new URL("/api/live-voice/" + id, location.href.replace(/^http/, "ws")));
+        socket.binaryType = "arraybuffer";
+        await new Promise((resolve, reject) => {
+            socket.onopen = resolve;
+            socket.onerror = socket.onclose = () => reject(new Error("The Live Voice connection could not open."));
+        });
 
-    await loadVadLibrary();
+        socket.onclose = () => {
+            if (current !== session) { return; }
+            stop();
+            reference.invokeMethodAsync("OnLiveVoiceDisconnected", id).catch(console.warn);
+        };
+        socket.onmessage = event => {
+            if (current !== session) { return; }
+            if (new Uint8Array(event.data)[0] === 1) { duck(session); }
+            else { clear(); }
+        };
 
-    const vad = await window.vad.MicVAD.new({
-        baseAssetPath: VadAssetPath,
-        onnxWASMBasePath: VadAssetPath,
-        startOnLoad: true,
-
-
-        onSpeechStart: () => {
-            dotNetRef?.invokeMethodAsync('OnVadSpeechStart');
-        },
-
-        onSpeechEnd: (audio) => {
-            // Stream 16kHz mono audio so long utterances do not exceed the circuit's message limit.
-            if (dotNetRef) {
-                const stream = DotNet.createJSStreamReference(new Blob([encodeWav(audio, 16000, 1)], { type: 'audio/wav' }));
-                dotNetRef.invokeMethodAsync('OnVadSpeechEnd', stream);
-            }
-        }
-    });
-
-    // A stop during startup wins, so a microphone granted after leaving Chat never keeps listening.
-    if (generation !== startGeneration) {
-        await vad.destroy();
-        return false;
+        const mic = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+        // Permission can arrive after Stop or navigation. Release the newly granted microphone immediately.
+        if (current !== session) { mic.getTracks().forEach(track => track.stop()); return false; }
+        session.mic = mic;
+        const worklet = session.worklet = new AudioWorkletNode(context, "live-voice-capture",
+            { numberOfInputs: 2, numberOfOutputs: 1, outputChannelCount: [1] });
+        session.input = context.createMediaStreamSource(mic);
+        session.input.connect(worklet, 0, 0);
+        gain.connect(worklet, 0, 1);
+        worklet.connect(context.destination);
+        worklet.port.onmessage = event => {
+            if (socket.readyState !== WebSocket.OPEN) { return; }
+            // Once a second of capture is queued, its timing is too old for a live interruption.
+            if (socket.bufferedAmount > 1280 * 50) { socket.close(); return; }
+            socket.send(event.data);
+        };
+        return true;
+    } catch (error) {
+        if (current !== session) { return false; }
+        stop();
+        throw error;
     }
-
-    micVad = vad;
-    return true;
 }
 
-// Pauses VAD listening (used during TTS playback to prevent echo loops).
-export function pause() {
-    micVad?.pause();
-}
-
-// Resumes VAD listening after TTS playback finishes.
-export function resume() {
-    micVad?.start();
-}
-
-// Destroys the VAD instance and releases microphone resources.
-export async function stop() {
-    startGeneration++;
-    if (!micVad) return;
-    micVad.destroy();
-    micVad = null;
-    dotNetRef = null;
+export function stop() {
+    const session = current;
+    current = null;
+    if (!session) { return; }
+    session.mic?.getTracks().forEach(track => track.stop());
+    session.input?.disconnect();
+    if (session.worklet) {
+        session.gain.disconnect(session.worklet);
+        session.worklet.port.close();
+        session.worklet.disconnect();
+    }
+    if (session.gain) {
+        session.gain.gain.cancelScheduledValues(session.context.currentTime);
+        session.gain.gain.value = 1;
+    }
+    session.socket?.close();
 }

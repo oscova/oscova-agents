@@ -1,0 +1,116 @@
+@using Oscova.Agents.Core.Secrets.Credentials
+@using Oscova.Agents.Core.Settings
+@using Oscova.Agents.Host.Services
+@using Oscova.Agents.Host.Services.Api
+@using Oscova.Agents.Llm
+@inject UserServiceScope UserScope
+@inject ILogger<SettingsImageGenerationSection> Logger
+@inject IStringLocalizer<SettingsText> Loc
+@inject SettingsApiClient SettingsApiClient
+@inject IToastService ToastService
+
+<section class="custom-settings-group custom-settings-form space-y-4">
+    <div>
+        <h2 class="text-base font-semibold">@Loc.GetOrDefault(SettingsTextKeys.ImageGenerationLabel, "Image generation")</h2>
+        <p class="text-sm opacity-70">@Loc.GetOrDefault(SettingsTextKeys.ImageGenerationProviderDescription, "Choose the provider agents use to create pictures. Agents also need the Image tool enabled.")</p>
+    </div>
+
+    <div class="form-control max-w-sm">
+        <label class="label pl-0" for="image-generation-provider">
+            <span class="label-text font-medium">@Loc.GetOrDefault(SettingsTextKeys.SpeechProviderLabel, "Provider")</span>
+        </label>
+        <select id="image-generation-provider" class="select select-bordered w-full" value="@(_provider ?? string.Empty)" @onchange="OnProviderChanged">
+            <option value="">@Loc.GetOrDefault(SettingsTextKeys.ImageGenerationOffOption, "Off")</option>
+            @foreach (var providerType in ImageGenerationSettings.ProviderTypes)
+            {
+                <option value="@providerType">@ProviderLabel(providerType)</option>
+            }
+        </select>
+    </div>
+
+    @if (_provider is not null)
+    {
+        <div class="grid gap-4 md:grid-cols-2">
+            <div class="form-control">
+                <label class="label pl-0" for="image-generation-credential"><span class="label-text font-medium">@Loc.GetOrDefault(SettingsTextKeys.SpeechCredentialLabel, "Credential")</span></label>
+                <select id="image-generation-credential" class="select select-bordered w-full" value="@(_credentialKey ?? string.Empty)" @onchange="args => _credentialKey = Normalize(args.Value)">
+                    <option value="">@Loc.GetOrDefault(SettingsTextKeys.SpeechCredentialPlaceholder, "Select saved credential")</option>
+                    @foreach (var credential in _credentials)
+                    {
+                        <option value="@credential.CredentialKey">@CredentialLabel(credential)</option>
+                    }
+                </select>
+                <span class="label-text-alt text-xs opacity-70">@Loc.GetOrDefault(SettingsTextKeys.SpeechCredentialHelp, "Credentials are managed in Settings > Credentials.")</span>
+            </div>
+            <div class="form-control">
+                <label class="label pl-0" for="image-generation-model"><span class="label-text font-medium">@Loc.GetOrDefault(SettingsTextKeys.SpeechModelLabel, "Model")</span></label>
+                <input id="image-generation-model" class="input input-bordered w-full" placeholder="@ImageGenerationSettings.DefaultModel(_provider)" value="@_modelId" @onchange="args => _modelId = Normalize(args.Value)" />
+            </div>
+        </div>
+    }
+
+    <button id="save-image-generation-settings" type="button" class="btn btn-primary btn-sm" @onclick="SaveAsync" disabled="@(!HasChanges)">
+        <span class="iconify lucide--save size-4" aria-hidden="true"></span>
+        @Loc.GetOrDefault(SettingsTextKeys.ImageGenerationSaveButton, "Save image generation settings")
+    </button>
+</section>
+
+@code {
+    private List<CredentialListItem> _credentials = [];
+    private string? _provider;
+    private string? _credentialKey;
+    private string? _modelId;
+    private ImageGenerationSettings Settings => UserScope.ImageGenerationSettings;
+    private string? SavedModel => Settings.Provider is null ? null : Settings.EffectiveModel;
+    private bool HasChanges => _provider != Settings.Provider || _credentialKey != Settings.CredentialKey || _modelId != SavedModel;
+
+    protected override async Task OnInitializedAsync()
+    {
+        ResetDraft();
+        try
+        {
+            _credentials = [.. await SettingsApiClient.GetCredentialsAsync()];
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning(ex, "Failed to load credentials for image generation settings.");
+            _credentials = [];
+        }
+    }
+
+    private void OnProviderChanged(ChangeEventArgs args)
+    {
+        _provider = Normalize(args.Value);
+
+        // Like the Speech presets, a newly chosen provider starts with its default model filled in.
+        _modelId = _provider is null ? null
+            : _provider == Settings.Provider ? Settings.EffectiveModel : ImageGenerationSettings.DefaultModel(_provider);
+    }
+
+    private async Task SaveAsync()
+    {
+        Settings.Provider = _provider;
+        Settings.CredentialKey = _credentialKey;
+        Settings.ModelId = _modelId;
+        await Settings.SaveAsync();
+        ResetDraft();
+        ToastService.Show(Loc.GetOrDefault(SettingsTextKeys.ImageGenerationSavedToast, "Image generation settings saved."), ToastType.Success);
+    }
+
+    private void ResetDraft()
+    {
+        _provider = Settings.Provider;
+        _credentialKey = Settings.CredentialKey;
+        _modelId = SavedModel;
+    }
+
+    private string CredentialLabel(CredentialListItem credential)
+    {
+        var label = $"{credential.Alias} [{credential.CredentialKey}]";
+        return credential.IsSet ? label : $"{label} - {Loc.GetOrDefault(SettingsTextKeys.CredentialsMissingStatus, "Missing value")}";
+    }
+
+    private static string ProviderLabel(string providerType) => providerType == ModelProviderKeys.Google ? "Google Gemini" : "OpenAI";
+
+    private static string? Normalize(object? value) => value?.ToString() is { } text && !string.IsNullOrWhiteSpace(text) ? text.Trim() : null;
+}

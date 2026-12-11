@@ -1,15 +1,12 @@
 # GitHub skill search token
 
-Set the optional shared GitHub token used for authenticated skill repository access.
+Save an optional shared GitHub token for authenticated access to skill repositories.
 
-- Enter a **Personal Access Token**.
-- Leave the token blank to preserve an existing token.
-- Click **Save** to apply it.
-- **Clear** asks for confirmation before removing the token.
-- **Cancel** returns without saving edits.
+- Enter a **Personal Access Token** and select **Save**. Leave the field blank to keep the existing token.
+- **Clear** asks you to confirm removal. **Cancel** discards edits.
 
-> **Note:** The stored token is never shown again and needs the protecting operator's vault unlocked after restart.
+You cannot view the saved token again. After a restart, the operator whose vault protects it must unlock the vault.
 
 ## Related
 
-- [Administration](admin.md) - return to the parent screen's help.
+- [Administration](admin.md)

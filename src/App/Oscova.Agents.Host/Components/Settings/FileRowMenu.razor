@@ -1,0 +1,45 @@
+@inject IStringLocalizer<SettingsText> Loc
+@inject IStringLocalizer<CommonText> CommonLoc
+
+<DropdownMenu Placement="dropdown-end" TriggerClass="btn btn-ghost btn-square btn-xs" Disabled="@Disabled"
+              AriaLabel="@Loc[SettingsTextKeys.FilesActionsFor, Entry.Name]" CloseOnContentClick="true"
+              ContentClass="bg-base-100 rounded-box p-2 shadow-sm w-48">
+    <TriggerContent><iconify-icon icon="lucide:ellipsis-vertical"></iconify-icon></TriggerContent>
+    <ChildContent>
+        <ul class="menu p-0">
+            @if (!Entry.IsDirectory)
+            {
+                @if (Editable)
+                {
+                    <li><button type="button" @onclick="Edit"><iconify-icon icon="lucide:square-pen"></iconify-icon>@CommonLoc[CommonTextKeys.Edit]</button></li>
+                }
+                <li><button type="button" @onclick="Download"><iconify-icon icon="lucide:download"></iconify-icon>@CommonLoc[CommonTextKeys.Download]</button></li>
+            }
+            @if (Entry.CanRenameAndDelete)
+            {
+                <li><button type="button" @onclick="Rename"><iconify-icon icon="lucide:pencil"></iconify-icon>@Loc[SettingsTextKeys.FilesRename]</button></li>
+            }
+            @if (Entry.CanTransfer)
+            {
+                <li><button type="button" @onclick="Copy"><iconify-icon icon="lucide:copy"></iconify-icon>@Loc[SettingsTextKeys.FilesCopyTo]</button></li>
+                <li><button type="button" @onclick="Move"><iconify-icon icon="lucide:folder-input"></iconify-icon>@Loc[SettingsTextKeys.FilesMoveTo]</button></li>
+            }
+            @if (Entry.CanRenameAndDelete)
+            {
+                <li class="mt-1 border-t border-base-300 pt-1"><button type="button" class="text-error" @onclick="Delete"><iconify-icon icon="lucide:trash-2"></iconify-icon>@CommonLoc[CommonTextKeys.Delete]</button></li>
+            }
+        </ul>
+    </ChildContent>
+</DropdownMenu>
+
+@code {
+    [Parameter, EditorRequired] public FileSystemEntry Entry { get; set; } = default!;
+    [Parameter] public bool Editable { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public EventCallback Edit { get; set; }
+    [Parameter] public EventCallback Download { get; set; }
+    [Parameter] public EventCallback Rename { get; set; }
+    [Parameter] public EventCallback Copy { get; set; }
+    [Parameter] public EventCallback Move { get; set; }
+    [Parameter] public EventCallback Delete { get; set; }
+}

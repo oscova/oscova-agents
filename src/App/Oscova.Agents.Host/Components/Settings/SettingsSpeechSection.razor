@@ -168,6 +168,7 @@
 
 @code {
     private List<SpeechVoiceSummary> _voices = new();
+    private Task _voiceCatalogLoad = Task.CompletedTask;
     private List<CredentialListItem> _credentials = new();
     private bool _isTesting;
     private IJSObjectReference? _audioQueueModule;
@@ -222,7 +223,9 @@
         }
     }
 
-    private async Task RefreshVoicesAsync()
+    private Task RefreshVoicesAsync() => _voiceCatalogLoad = LoadVoicesAsync();
+
+    private async Task LoadVoicesAsync()
     {
         var draft = _synthesisProviderDraft;
         var snapshot = draft.Clone();
@@ -374,6 +377,9 @@
 
     private async Task SaveDraftSpeechSettingsAsync()
     {
+        // The credential's account voice is selected when its catalogue arrives, even if Save was clicked first.
+        await _voiceCatalogLoad;
+
         if (RecognitionDraftProvider is not null)
         {
             SpeechSettings.SelectedRecognitionProviderId = ApplyProviderDraft(SpeechSettings.RecognitionProviderConfigs, _recognitionProviderDraft);
@@ -558,37 +564,22 @@
         var modelPath = synthesis ? SynthesisDraftProvider?.ModelPath : RecognitionDraftProvider?.ModelPath;
         var selected = synthesis ? SpeechSettings.SelectedSynthesisProviderId : SpeechSettings.SelectedRecognitionProviderId;
         if (modelPath is null || selected != draft.Id) { return null; }
-        // Downloads target saved settings. A retained panel must not act on a different selection.
-        void RequireSelection()
+        // A retained card may only operate on the provider that is still selected in saved settings.
+        Task RequireSelection()
         {
             var current = synthesis ? SpeechSettings.SelectedSynthesisProviderId : SpeechSettings.SelectedRecognitionProviderId;
             if (current != draft.Id) { throw new InvalidOperationException("Save this provider before downloading its model."); }
+
+            return Task.CompletedTask;
         }
-        return new(GetDownloadTitle(draft), async () =>
+
+        return DownloadService.ForModel(GetDownloadTitle(draft), RequireSelection, async () =>
         {
-            RequireSelection();
             var ready = synthesis ? await SpeechService.IsTtsAvailableAsync() : await SpeechService.IsAsrAvailableAsync();
             var progress = synthesis ? await SpeechService.GetTtsModelProgressAsync() : await SpeechService.GetAsrModelProgressAsync();
             return new(ready, progress is { Status: DownloadStatus.Pending or DownloadStatus.Downloading }, progress?.Percent);
-        }, () =>
-        {
-            RequireSelection();
-            return synthesis ? SpeechService.StartTtsModelDownloadAsync() : SpeechService.StartAsrModelDownloadAsync();
-        }, () =>
-        {
-            RequireSelection();
-            return synthesis ? SpeechService.CancelTtsModelDownloadAsync() : SpeechService.CancelAsrModelDownloadAsync();
-        }, callback =>
-        {
-            EventHandler handler = (_, _) => callback();
-            DownloadService.DownloadsChanged += handler;
-            return new DownloadSubscription(() => DownloadService.DownloadsChanged -= handler);
-        });
-    }
-    /// <summary>Detaches a plugin panel from host download notifications when it closes.</summary>
-    private sealed class DownloadSubscription(Action unsubscribe) : IDisposable
-    {
-        public void Dispose() => unsubscribe();
+        }, synthesis ? SpeechService.StartTtsModelDownloadAsync : SpeechService.StartAsrModelDownloadAsync,
+            synthesis ? SpeechService.CancelTtsModelDownloadAsync : SpeechService.CancelAsrModelDownloadAsync);
     }
 
     private static string? GetDownloadTitle(SpeechProviderConfig provider)

@@ -1,30 +1,45 @@
 @inject IStringLocalizer<SettingsText> Loc
+@inject IDialogService DialogService
 
-<div class="relative z-20 mt-2 shrink-0 min-w-0 max-w-full overflow-visible space-y-2">
-    <p class="text-xs opacity-60">@ResolvedHelperText</p>
-
-    <div class="relative z-20 flex max-w-full flex-wrap gap-2 overflow-visible">
-        @foreach (PromptVariableOption variable in Variables)
+<div class="mt-2 min-w-0 shrink-0 space-y-2">
+    <p class="text-xs opacity-60">@Loc[SettingsTextKeys.PromptsVariablePickerHelperText]</p>
+    <div class="flex min-w-0 items-center gap-2">
+        @foreach (var option in Variables.Concat(Tools).Take(ShortcutCount))
         {
-            <button type="button"
-                    class="btn btn-xs btn-outline h-auto min-h-0 rounded-full px-2.5 py-1 font-mono normal-case"
-                    @onclick="() => InsertVariableAsync(variable)">
-                @variable.Token
+            <button type="button" class="btn btn-xs btn-outline min-w-0 rounded-full font-mono normal-case @(HasMore ? "hidden sm:inline-flex" : null)"
+                    title="@option.Token" @onclick="() => InsertRequested.InvokeAsync(option.Token)">
+                <span dir="ltr" class="truncate">@option.Token</span>
+            </button>
+        }
+        @if (HasMore)
+        {
+            <button type="button" class="btn btn-xs btn-ghost shrink-0" @onclick="BrowseAsync">
+                <iconify-icon icon="lucide:search" aria-hidden="true"></iconify-icon>
+                @(Loc[SettingsTextKeys.PromptsInsertVariable].Value + "…")
             </button>
         }
     </div>
 </div>
 
 @code {
+    private const int ShortcutCount = 3;
     [Parameter, EditorRequired] public IReadOnlyList<PromptVariableOption> Variables { get; set; } = [];
+    [Parameter] public IReadOnlyList<PromptVariableOption> Tools { get; set; } = [];
     [Parameter, EditorRequired] public EventCallback<string> InsertRequested { get; set; }
-    [Parameter] public string? HelperText { get; set; }
 
-    private async Task InsertVariableAsync(PromptVariableOption variable)
+    private bool HasMore => Variables.Count + Tools.Count > ShortcutCount;
+
+    private async Task BrowseAsync()
     {
-        await InsertRequested.InvokeAsync(variable.Token);
-    }
+        var result = await DialogService.ShowAsync<PromptVariableDialog, string>(new Dictionary<string, object?>
+        {
+            [nameof(Variables)] = Variables,
+            [nameof(Tools)] = Tools
+        });
 
-    private string ResolvedHelperText =>
-        HelperText ?? Loc.GetOrDefault(SettingsTextKeys.PromptsVariablePickerHelperText, "Click a variable to insert it at the cursor.");
+        if (result.IsOk && result.Data is { } token)
+        {
+            await InsertRequested.InvokeAsync(token);
+        }
+    }
 }

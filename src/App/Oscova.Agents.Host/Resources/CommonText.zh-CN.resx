@@ -471,7 +471,7 @@
 	<data name="Common.Task.RunningNow"><value>正在运行</value></data>
 	<data name="Common.Task.ScheduleAfterTask"><value>在另一任务之后</value></data>
 	<data name="Common.Task.ScheduleCron"><value>Cron</value></data>
-	<data name="Common.Task.ScheduleExamples"><value>示例：工作日 09:30 使用 30 9 * * 1-5，每 6 小时使用 0 */6 * * *。</value></data>
+	<data name="Common.Task.ScheduleExamples"><value>周一至周五 09:30：30 9 * * 1-5 · 每 6 小时：0 */6 * * *</value></data>
 	<data name="Common.Task.ScheduleInterval"><value>间隔</value></data>
 	<data name="Common.Task.ScheduleOneShot"><value>一次性</value></data>
 	<data name="Common.Task.ScheduleTimeZoneHint"><value>保存此任务时，按您当前的用户时区计算计划时间。</value></data>
@@ -793,7 +793,7 @@
   <data name="ModelBudgetReset" xml:space="preserve"><value>预算已用完。重置时间：{0:g}。</value></data>
   <data name="ModelBudgetSharedReset" xml:space="preserve"><value>预算已用完。重置时间：{0:g}。请选择其他提供商或联系管理员。</value></data>
   <data name="Common.Task.WaitForOwnerProviderIdle" xml:space="preserve"><value>我使用提供商时等待</value></data>
-  <data name="Common.Task.WaitForOwnerProviderIdleHint" xml:space="preserve"><value>计划启动会等待你对任务提供商的活动请求结束。立即运行、Webhook 和链式任务会立即启动。</value></data>
+  <data name="Common.Task.WaitForOwnerProviderIdleHint" xml:space="preserve"><value>计划启动会等待你对任务提供商的活动请求结束。</value></data>
   <data name="Common.Task.InstructionDefaultUnavailable" xml:space="preserve"><value>任务的默认指令不可用。请启用其插件并重新启动。</value></data>
   <data name="Notifications.Channels.SavedNotApplied" xml:space="preserve"><value>设置已保存，但无法应用。现有连接仍在运行。请检查设置并重试。</value></data>
   <data name="Common.ReleaseNotes" xml:space="preserve"><value>发行说明</value></data>
@@ -817,4 +817,20 @@
 	<data name="Common.Task.ApprovalModeHint"><value>后台任务没有可交互的用户。需要审批的工具必须自动决定是否执行。</value></data>
   <data name="Common.Task.ExternalTrigger.EndpointLabel" xml:space="preserve"><value>Webhook 端点</value></data>
   <data name="Common.Task.ExternalTrigger.ParameterKindLabel" xml:space="preserve"><value>参数类型</value></data>
+	<data name="Dialog.SessionInspectorPluginContextTitle"><value>插件上下文</value></data>
+  <data name="Common.SystemActivity.Busy" xml:space="preserve"><value>系统繁忙</value></data>
+  <data name="Common.SystemActivity.Idle" xml:space="preserve"><value>系统空闲</value></data>
+  <data name="Common.SystemActivity.Checking" xml:space="preserve"><value>正在检查活动</value></data>
+  <data name="Common.SystemActivity.Unavailable" xml:space="preserve"><value>无法获取活动状态</value></data>
+  <data name="Common.SystemActivity.Title" xml:space="preserve"><value>系统活动</value></data>
+  <data name="Common.SystemActivity.Scope" xml:space="preserve"><value>此主机上的所有用户</value></data>
+  <data name="Common.SystemActivity.View" xml:space="preserve"><value>查看系统活动</value></data>
+  <data name="Common.SystemActivity.Empty" xml:space="preserve"><value>目前没有监测到活动</value></data>
+  <data name="Common.SystemActivity.CheckedAt" xml:space="preserve"><value>上次检查时间：{0}</value></data>
+  <data name="Common.SystemActivity.WebChats" xml:space="preserve"><value>网页聊天</value></data>
+  <data name="Common.SystemActivity.QueuedChatMessages" xml:space="preserve"><value>排队的聊天消息</value></data>
+  <data name="Common.SystemActivity.ChannelMessages" xml:space="preserve"><value>频道消息</value></data>
+  <data name="Common.SystemActivity.LibrariesIndexing" xml:space="preserve"><value>正在编制索引的文库</value></data>
+  <data name="Common.SystemActivity.ManagedDownloads" xml:space="preserve"><value>托管下载</value></data>
+  <data name="Common.SystemActivity.BackgroundCommands" xml:space="preserve"><value>后台命令</value></data>
 </root>

@@ -8,7 +8,7 @@ internal static class GoogleWorkspaceClientFactory
 {
     internal static async Task<BaseClientService.Initializer?> CreateInitializerAsync(AgentPluginContext context, CancellationToken ct)
     {
-        var token = await context.ResolveAccessTokenAsync(GoogleWorkspaceProvider.Id, ct).ConfigureAwait(false);
+        var token = await context.ResolveAccessTokenAsync(GoogleWorkspaceProvider.Id, ct: ct).ConfigureAwait(false);
         return string.IsNullOrWhiteSpace(token) ? null : new BaseClientService.Initializer
         {
             HttpClientInitializer = GoogleCredential.FromAccessToken(token),

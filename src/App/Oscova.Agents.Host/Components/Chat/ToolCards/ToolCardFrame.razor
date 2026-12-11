@@ -11,6 +11,7 @@
         <span class="shrink-0 text-xs">@StatusLabel</span>
         <span class="iconify lucide--chevron-down size-4 shrink-0 @(_expanded ? "rotate-180" : null)" aria-hidden="true"></span>
     </button>
+    @ChildContent
 </div>
 @if (_expanded)
 {
@@ -66,6 +67,7 @@
 @code {
     [Parameter, EditorRequired]
     public ToolCardContext Context { get; set; } = default!;
+    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private Timer? _elapsedTimer;
     private bool _isDisposed;

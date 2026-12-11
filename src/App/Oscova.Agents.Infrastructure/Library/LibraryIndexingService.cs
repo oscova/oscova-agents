@@ -61,6 +61,9 @@ public sealed partial class LibraryIndexingService : ILibraryIndexingService
     private bool _invalidateAll;
     private int _disposed;
 
+    /// <inheritdoc />
+    public bool IsIndexing => _mutationGate.CurrentCount == 0;
+
     public LibraryIndexingService(
         string userId,
         IEmbeddingGeneratorFactory embeddingGeneratorFactory,
@@ -93,6 +96,9 @@ public sealed partial class LibraryIndexingService : ILibraryIndexingService
             logger);
         _workerTask = ProcessQueueAsync(_lifetimeCts.Token);
     }
+
+    /// <summary>Re-encrypts the index manifest written under the purpose of earlier versions.</summary>
+    internal Task MigrateManifestPurposeAsync(CancellationToken ct) => _index.MigrateManifestPurposeAsync(ct);
 
     /// <inheritdoc />
     public ValueTask QueueReconciliationAsync(

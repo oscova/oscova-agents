@@ -1,5 +1,6 @@
 using System.Text;
 using Markdig;
+using Markdig.Helpers;
 using Markdig.Syntax;
 using Markdig.Syntax.Inlines;
 using Oscova.Agents.Host.Services.UI;
@@ -32,7 +33,26 @@ public sealed class HelpContentService(PluginPresentationService presentation,
         MarkdownRenderer.ApplyBaseline(builder);
         builder.DocumentProcessed += document => RewriteTopicLinks(document, resolveLink);
         builder.DocumentProcessed += RemoveLeadingTitle;
+        builder.DocumentProcessed += FormatHelpBlocks;
         return builder.Build();
+    }
+
+    // Wrap sections here because chat shares the Markdown styles and agents read the original files.
+    private static void FormatHelpBlocks(MarkdownDocument document)
+    {
+        var end = document.Count;
+        for (var index = end - 1; index >= 0; index--)
+        {
+            if (document[index] is not HeadingBlock { Level: 2 } heading) { continue; }
+
+            var related = heading.Inline?.FirstChild is LiteralInline { NextSibling: null } title
+                && string.Equals(title.Content.ToString(), "Related", StringComparison.OrdinalIgnoreCase);
+            document.Insert(end, Tag("</section>"));
+            document.Insert(index, Tag(related ? "<section class=\"help-related\">" : "<section>"));
+            end = index;
+        }
+
+        static HtmlBlock Tag(string tag) => new(null) { Lines = new StringLineGroup(tag) };
     }
 
     public bool TopicExists(string topicKey)

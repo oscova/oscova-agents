@@ -27,7 +27,7 @@ public sealed class HostExecutionProvider : IExecutionEnvironmentProvider
     {
         var executor = new LocalShellExecutor(new LocalShellExecutorOptions
         {
-            Mode = ShellMode.Persistent, WorkingDirectory = request.WorkingDirectory, ConfineWorkingDirectory = true,
+            Mode = ShellMode.Persistent, WorkingDirectory = request.WorkingDirectory,
             CleanEnvironment = true, Environment = request.Environment, Policy = request.Policy,
             MaxOutputBytes = request.MaxOutputBytes, Timeout = request.Timeout
         });
@@ -44,8 +44,8 @@ public sealed class HostExecutionProvider : IExecutionEnvironmentProvider
         public string? ShellBinary => executor.ResolvedShellBinary;
         public string ResolveScriptPath(string hostPath) => Path.GetFullPath(hostPath);
         public Task<bool> RecoverForegroundAsync(CancellationToken ct) => Task.FromResult(false);
-        public Task<IExecutionBackgroundJob> StartBackgroundAsync(string command, BoundedOutputBuffer buffer, CancellationToken ct)
-        { ct.ThrowIfCancellationRequested(); return Task.FromResult<IExecutionBackgroundJob>(new Job(BuildLocalStartInfo(command, request.WorkingDirectory, ShellBinary, request.Environment), buffer)); }
+        public Task<IExecutionBackgroundJob> StartBackgroundAsync(string command, BoundedOutputBuffer buffer, ExecutionCommandInput? input, CancellationToken ct)
+        { ct.ThrowIfCancellationRequested(); return Task.FromResult<IExecutionBackgroundJob>(new Job(BuildLocalStartInfo(command, request.WorkingDirectory, ShellBinary, request.Environment, input), buffer, input?.StandardInput)); }
         public ValueTask DisposeAsync() => executor.DisposeAsync();
     }
     private sealed class Job : IExecutionBackgroundJob
@@ -55,11 +55,17 @@ public sealed class HostExecutionProvider : IExecutionEnvironmentProvider
         public bool HasExited { get; private set; }
         public int? ExitCode { get; private set; }
         public Task Completion { get; }
-        public Job(ProcessStartInfo info, BoundedOutputBuffer buffer)
+        public Job(ProcessStartInfo info, BoundedOutputBuffer buffer, string? standardInput)
         {
             _process = new() { StartInfo = info };
             try { _process.Start(); }
             catch { _process.Dispose(); throw; }
+
+            if (standardInput is not null)
+            {
+                // The payload is written once and closed so readers see end of input.
+                _ = WriteInputAsync(_process.StandardInput, standardInput);
+            }
 
             if (!OperatingSystem.IsWindows() && Path.GetFileName(info.FileName) is "setsid" or "perl")
             {
@@ -69,6 +75,12 @@ public sealed class HostExecutionProvider : IExecutionEnvironmentProvider
             Completion = CompleteAsync(Task.WhenAll(
                 PumpAsync(_process.StandardOutput, buffer),
                 PumpAsync(_process.StandardError, buffer)));
+        }
+        private static async Task WriteInputAsync(StreamWriter writer, string text)
+        {
+            try { await writer.WriteAsync(text).ConfigureAwait(false); }
+            catch (IOException) { } // A command may exit without reading its input.
+            finally { writer.Dispose(); }
         }
         private static async Task PumpAsync(StreamReader reader, BoundedOutputBuffer buffer)
         {
@@ -147,10 +159,12 @@ public sealed class HostExecutionProvider : IExecutionEnvironmentProvider
         [DllImport("libc", EntryPoint = "kill", SetLastError = true)]
         private static extern int Kill(int pid, int signal);
     }
-    private static ProcessStartInfo BuildLocalStartInfo(string command, string workingDirectory, string? shellBinary, IReadOnlyDictionary<string, string?> environment)
+    private static ProcessStartInfo BuildLocalStartInfo(string command, string workingDirectory, string? shellBinary, IReadOnlyDictionary<string, string?> environment, ExecutionCommandInput? input = null)
     {
         var startInfo = new ProcessStartInfo
         {
+            RedirectStandardInput = input?.StandardInput is not null,
+            StandardInputEncoding = input?.StandardInput is null ? null : new UTF8Encoding(false),
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false,
@@ -164,6 +178,11 @@ public sealed class HostExecutionProvider : IExecutionEnvironmentProvider
             {
                 startInfo.Environment[entry.Key] = entry.Value;
             }
+        }
+
+        foreach (var entry in input?.Environment ?? new Dictionary<string, string>())
+        {
+            startInfo.Environment[entry.Key] = entry.Value;
         }
 
         if (OperatingSystem.IsWindows())

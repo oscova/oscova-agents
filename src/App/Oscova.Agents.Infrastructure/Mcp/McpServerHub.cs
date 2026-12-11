@@ -166,6 +166,9 @@ public sealed class McpServerHub : IMcpServerHub
         await _connectionGate.WaitAsync(ct).ConfigureAwait(false);
         try
         {
+            // A replaced plugin revision's idle connection goes first, so its tool names never collide with the new one.
+            await ReleaseIdleAsync(Retired(), ct).ConfigureAwait(false);
+
             // Discovery callbacks replace the baseline, so retain selected tools' supplying identities first.
             var requiredTools = requiredToolNames?.Select(name => (
                 Name: name,
@@ -187,7 +190,9 @@ public sealed class McpServerHub : IMcpServerHub
 
             foreach (var server in _settings.GetAvailable().Where(server => server.IsEnabled))
             {
-                if (!hub.IsServerTracked(server.Id) && hub.CanUse(server))
+                // A plugin's server connects only for runs of the agent and project it is installed for.
+                var scoped = _settings.PluginServers.All(plugin => plugin.Id != server.Id) || run?.PluginMcpServerIds?.Contains(server.Id.ToString()) == true;
+                if (scoped && !hub.IsServerTracked(server.Id) && hub.CanUse(server))
                 {
                     var result = await hub.ConnectServerInternalAsync(server, ct).ConfigureAwait(false);
                     // Optional connections can fail without preventing an unrelated agent from starting.
@@ -273,28 +278,22 @@ public sealed class McpServerHub : IMcpServerHub
 
     private async Task ConfigurationChangedAsync(string key)
     {
+        var removed = false;
         foreach (var hub in _projectHubs.Values.Prepend(this))
         {
-            Guid[] containerConnections;
-            lock (hub._clientLock) { containerConnections = hub._calls.Where(entry => entry.Value.ContainerKey == key).Select(entry => entry.Key).ToArray(); }
-
-            foreach (var id in containerConnections) { await hub.RemoveServerAsync(id, CancellationToken.None).ConfigureAwait(false); }
-        }
-
-        if (_settings?.GetAvailable().Any(server => _settings.GetResourceKey(server.Id) == key) != true) { return; }
-
-        await _connectionGate.WaitAsync().ConfigureAwait(false);
-        try
-        {
-            foreach (var server in _settings.GetAvailable().Where(server => _settings.GetResourceKey(server.Id) == key))
+            // Matching tracked connections closes a revoked server even after it has left the catalog.
+            Guid[] connections;
+            lock (hub._clientLock)
             {
-                await RemoveServerAsync(server.Id, CancellationToken.None).ConfigureAwait(false);
-                foreach (var hub in _projectHubs.Values) { await hub.RemoveServerAsync(server.Id, CancellationToken.None).ConfigureAwait(false); }
+                connections = hub._calls.Where(entry => entry.Value.ContainerKey == key || entry.Value.ResourceKey == key).Select(entry => entry.Key).ToArray();
             }
-        }
-        finally { _connectionGate.Release(); }
 
-        ToolCollectionChanged?.Invoke();
+            foreach (var id in connections) { await hub.RemoveServerAsync(id, CancellationToken.None).ConfigureAwait(false); }
+
+            removed |= connections.Length > 0;
+        }
+
+        if (removed) { ToolCollectionChanged?.Invoke(); }
     }
 
     private async Task PermissionsChangedAsync(string userId, IReadOnlyList<string> granted)
@@ -322,25 +321,9 @@ public sealed class McpServerHub : IMcpServerHub
                 await _connectionGate.WaitAsync(_stopping.Token).ConfigureAwait(false);
                 try
                 {
-                    foreach (var hub in _projectHubs.Values.Prepend(this))
-                    {
-                        KeyValuePair<Guid, ConnectionCalls>[] calls;
-                        lock (hub._clientLock) { calls = hub._calls.ToArray(); }
-
-                        foreach (var pair in calls)
-                        {
-                            if (!await pair.Value.Gate.WaitAsync(0, _stopping.Token).ConfigureAwait(false)) { continue; }
-
-                            try
-                            {
-                                if (DateTimeOffset.UtcNow - pair.Value.LastUsed >= TimeSpan.FromMinutes(30))
-                                {
-                                    await hub.RemoveServerAsync(pair.Key, _stopping.Token).ConfigureAwait(false);
-                                }
-                            }
-                            finally { pair.Value.Gate.Release(); }
-                        }
-                    }
+                    var retired = Retired();
+                    await ReleaseIdleAsync(calls => DateTimeOffset.UtcNow - calls.LastUsed >= TimeSpan.FromMinutes(30) || retired(calls),
+                        _stopping.Token).ConfigureAwait(false);
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
@@ -350,6 +333,36 @@ public sealed class McpServerHub : IMcpServerHub
             }
         }
         catch (OperationCanceledException) when (_stopping.IsCancellationRequested) { }
+    }
+
+    /// <summary>Removes every tracked connection the predicate selects while no call holds it. Callers hold <see cref="_connectionGate"/>.</summary>
+    private async Task ReleaseIdleAsync(Func<ConnectionCalls, bool> release, CancellationToken ct)
+    {
+        foreach (var hub in _projectHubs.Values.Prepend(this))
+        {
+            KeyValuePair<Guid, ConnectionCalls>[] calls;
+            lock (hub._clientLock) { calls = hub._calls.ToArray(); }
+
+            foreach (var pair in calls)
+            {
+                if (!await pair.Value.Gate.WaitAsync(0, ct).ConfigureAwait(false)) { continue; }
+
+                try
+                {
+                    if (release(pair.Value)) { await hub.RemoveServerAsync(pair.Key, ct).ConfigureAwait(false); }
+                }
+                finally { pair.Value.Gate.Release(); }
+            }
+        }
+    }
+
+    // A connection is retired once no available server has the definition it connected with, such as an updated or disabled plugin.
+    private Func<ConnectionCalls, bool> Retired()
+    {
+        if (_settings is null) { return _ => false; }
+
+        var available = _settings.GetAvailable().Select(server => JsonSerializer.Serialize(server)).ToHashSet(StringComparer.Ordinal);
+        return calls => !available.Contains(calls.Definition);
     }
 
     public async Task LoadToolsAsync(IEnumerable<McpServerConfig> servers, CancellationToken cancellationToken)
@@ -431,7 +444,7 @@ public sealed class McpServerHub : IMcpServerHub
             var transport = await CreateTransportAsync(server, cancellationToken, setup).ConfigureAwait(false);
             var calls = new ConnectionCalls
             {
-                ResourceKey = resourceKey, Version = version,
+                ResourceKey = resourceKey, Version = version, Definition = JsonSerializer.Serialize(server),
                 ContainerKey = containerKey, ContainerVersion = containerVersion,
                 Destination = server.NodeId is not null
                     ? $"Device {server.NodeId}" : "Server"
@@ -720,6 +733,7 @@ public sealed class McpServerHub : IMcpServerHub
         public long ContainerVersion;
         public long Version;
         public string Destination = "Server";
+        public string Definition = "";
     }
 
     /// <summary>Retains the exact input route until this call finishes or is cancelled.</summary>

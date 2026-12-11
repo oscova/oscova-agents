@@ -1,6 +1,6 @@
 # Developer guide
 
-Use this guide to build trusted .NET plugins or extend the reusable `Oscova.Agents` framework. If you want to configure and operate the application instead, start with the [User Guide](references/user-guide-overview.md).
+Build trusted .NET plugins or extend the reusable `Oscova.Agents` framework. For application configuration and operation, start with the [User Guide](references/user-guide-overview.md).
 
 > **Note:**
 > A plugin runs inside the Oscova application process and is not sandboxed. Install and develop only code you trust.
@@ -20,10 +20,13 @@ Use this guide to build trusted .NET plugins or extend the reusable `Oscova.Agen
 
 ## Know the supported boundary
 
-The supported reusable surface lives in the `Oscova.Agents` project. The generated API reference covers that assembly and its public contracts.
+The `Oscova.Agents` project defines the supported reusable contracts. Its assembly is the scope of the generated API reference.
 
-`Oscova.Agents.Core`, `Oscova.Agents.Infrastructure`, and `Oscova.Agents.Host` contain product-specific contracts, persistence, services, UI, authentication, and transport. They are not included in the generated public API reference. This guide mentions host behavior only when it explains an observable boundary of a supported reusable contract.
+Product-specific contracts, persistence, services, UI, authentication, and transport belong to `Oscova.Agents.Core`, `Oscova.Agents.Infrastructure`, and `Oscova.Agents.Host`. The public API reference excludes these projects. The guide describes host behavior where it explains an observable boundary of a reusable contract.
 
 ## Work source-first
 
-Start with the conceptual article for the extension point, then use the generated API reference for exact signatures. Verify behavior against the live public source and focused tests before relying on implementation details. For Microsoft Agent Framework types, use the dependency version and source that match the Oscova build.
+1. Start with the conceptual article for the extension point.
+2. Use the generated API reference for exact signatures.
+3. Check implementation details against live public source and focused tests before relying on them.
+4. For Microsoft Agent Framework types, use the dependency version and source matching your Oscova build.

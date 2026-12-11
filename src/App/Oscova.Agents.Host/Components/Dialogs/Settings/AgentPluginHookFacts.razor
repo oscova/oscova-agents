@@ -1,0 +1,28 @@
+@inject IStringLocalizer<SettingsText> Loc
+
+@* Discloses everything a person needs to trust one hook: what runs, when, where and with what access. *@
+<dl class="grid grid-cols-1 gap-x-3 gap-y-1 pt-2 sm:grid-cols-[8rem_1fr]">
+    <dt class="opacity-70">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsHookSource, "Source")</dt>
+    <dd><bdi dir="ltr" class="[overflow-wrap:anywhere]">@Hook.Source</bdi></dd>
+    <dt class="opacity-70">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsHookEvent, "Event")</dt>
+    <dd><bdi dir="ltr">@Hook.Event</bdi></dd>
+    <dt class="opacity-70">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsHookMatcher, "Matcher")</dt>
+    <dd><bdi dir="ltr">@(Hook.Matcher ?? "*")</bdi></dd>
+    @if (Hook.TimeoutSeconds > 0)
+    {
+        <dt class="opacity-70">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsHookTimeout, "Timeout")</dt>
+        <dd>@string.Format(Loc.GetOrDefault(SettingsTextKeys.AgentPluginsHookTimeoutValue, "{0} seconds"), Hook.TimeoutSeconds)</dd>
+    }
+    <dt class="opacity-70">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsHookScope, "Scope")</dt>
+    <dd>@Hook.Scope</dd>
+    <dt class="opacity-70">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsHookDevice, "Runs on")</dt>
+    <dd>@Hook.Device</dd>
+    <dt class="opacity-70">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsHookDataAccess, "Data access")</dt>
+    <dd>@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsHookDataAccessValue, "Reads and writes its own plugin data folder and the project folder.")</dd>
+    <dt class="opacity-70">@Loc.GetOrDefault(SettingsTextKeys.HooksHandlerCommand, "Command")</dt>
+    <dd><code dir="ltr" class="block whitespace-pre-wrap break-all">@Hook.Command</code></dd>
+</dl>
+
+@code {
+    [Parameter, EditorRequired] public AgentPluginHookSummary Hook { get; set; } = default!;
+}

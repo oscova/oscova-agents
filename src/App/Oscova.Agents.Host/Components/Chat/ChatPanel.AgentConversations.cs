@@ -16,7 +16,7 @@ public partial class ChatPanel
     private IReadOnlyList<ChatDisplayMessage> _selectedAgentMessages = [];
     private Task? _agentConversationPolling;
 
-    // Same-agent workers share one definition and may share a name, so the worker handle identifies the tab.
+    // Same-agent workers share a definition and may share a name, so selection follows their handle.
     private static string GetAgentConversationKey(AgentConversationView conversation) =>
         string.IsNullOrEmpty(conversation.Handle)
             ? $"{Uri.EscapeDataString(conversation.AgentId)}|{Uri.EscapeDataString(conversation.Name ?? string.Empty)}"
@@ -31,11 +31,39 @@ public partial class ChatPanel
         _ => Loc.GetOrDefault(ChatTextKeys.ToolCardStatusCompleted, "Completed")
     };
 
-    private void SelectAgentConversation(string? key)
+    internal void SelectAgentConversation(string? key)
     {
         _selectedAgentConversationKey = key;
         RefreshSelectedAgentMessages();
         RequestAutoScroll();
+        StateHasChanged();
+    }
+
+    // A call ID identifies one action. Its receipt or lifecycle argument identifies the retained worker.
+    internal AgentConversationView? FindToolConversation(ChatSegment segment)
+    {
+        if (segment.FunctionCall is not { } call) { return null; }
+
+        if (call.Name is AgentAsToolProvider.StatusToolName or AgentAsToolProvider.MessageToolName
+            or AgentAsToolProvider.ContinueToolName or AgentAsToolProvider.InterruptToolName)
+        {
+            return call.Arguments?.TryGetValue("handle", out var handle) == true
+                ? _agentConversations.FirstOrDefault(worker => worker.Handle == handle?.ToString()?.Trim())
+                : null;
+        }
+
+        var started = AgentAsToolProvider.GetStartedHandle(segment.FunctionResult?.Result?.ToString());
+        if (started is null) { return null; }
+
+        return _agentConversations.FirstOrDefault(worker => worker.Handle == started);
+    }
+
+    internal bool ReturnToParentConversation()
+    {
+        if (_selectedAgentConversationKey is null) { return false; }
+
+        SelectAgentConversation(null);
+        return true;
     }
 
     /// <summary>Projects the redacted child transcript through the shared tool-call parser.</summary>
@@ -102,8 +130,8 @@ public partial class ChatPanel
             ? MainAgent
             : CustomAgents.FirstOrDefault(agent => string.Equals(agent.Id, agentId, StringComparison.Ordinal));
 
-    /// <summary>Builds the tab label from the current definition name and the caller-supplied conversation name.</summary>
-    private string GetAgentConversationLabel(AgentConversationView conversation)
+    /// <summary>The agent supplies the task name at delegation time, so child conversations need no title generation.</summary>
+    internal string GetAgentConversationLabel(AgentConversationView conversation)
     {
         var name = FindConversationAgent(conversation.AgentId)?.Name
             ?? Loc.GetOrDefault(ChatTextKeys.AssistantFallbackName, "Assistant");
@@ -124,7 +152,7 @@ public partial class ChatPanel
         _agentConversationPolling = PollAgentConversationsAsync();
     }
 
-    // Workers report progress outside the parent's projection, so their tabs refresh on a timer while the run is live.
+    // Workers report progress outside the parent's projection, so their status refreshes while the run is live.
     private async Task PollAgentConversationsAsync()
     {
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(2));

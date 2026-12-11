@@ -27,6 +27,7 @@ public class AssistantUiSettings : SettingsBase
     private bool _showSystemErrorNotifications = true;
     private string _timeZoneId = string.Empty;
     private string _cultureName = UiCultureCatalog.DefaultCultureName;
+    private int _autoArchiveDays;
     private int _chatResumeWindowMinutes = DefaultChatResumeWindowMinutes;
     private bool _isLowBatteryTaskProtectionEnabled;
     private int _lowBatteryTaskThresholdPercentage = DefaultLowBatteryTaskThresholdPercentage;
@@ -110,6 +111,13 @@ public class AssistantUiSettings : SettingsBase
         set => SetProperty(ref _cultureName, UiCultureCatalog.NormalizeOrDefault(value));
     }
 
+    /// <summary>Whole days of inactivity before archiving. Zero disables the policy.</summary>
+    public int AutoArchiveDays
+    {
+        get => _autoArchiveDays;
+        set => SetProperty(ref _autoArchiveDays, value);
+    }
+
     public int ChatResumeWindowMinutes
     {
         get => _chatResumeWindowMinutes;
@@ -143,6 +151,7 @@ public class AssistantUiSettings : SettingsBase
             ShowSystemErrorNotifications = ShowSystemErrorNotifications,
             TimeZoneId = TimeZoneId,
             CultureName = CultureName,
+            AutoArchiveDays = AutoArchiveDays,
             ChatResumeWindowMinutes = ChatResumeWindowMinutes,
             IsLowBatteryTaskProtectionEnabled = IsLowBatteryTaskProtectionEnabled,
             LowBatteryTaskThresholdPercentage = LowBatteryTaskThresholdPercentage
@@ -167,6 +176,7 @@ public class AssistantUiSettings : SettingsBase
         ShowSystemErrorNotifications = data.ShowSystemErrorNotifications;
         TimeZoneId = data.TimeZoneId ?? string.Empty;
         CultureName = UiCultureCatalog.NormalizeOrDefault(data.CultureName);
+        AutoArchiveDays = data.AutoArchiveDays;
         ChatResumeWindowMinutes = NormalizeChatResumeWindowMinutes(data.ChatResumeWindowMinutes);
         IsLowBatteryTaskProtectionEnabled = data.IsLowBatteryTaskProtectionEnabled;
         LowBatteryTaskThresholdPercentage = data.LowBatteryTaskThresholdPercentage;
@@ -186,6 +196,7 @@ public class AssistantUiSettings : SettingsBase
         public string? TimeZoneId { get; set; }
 
         public string? CultureName { get; set; }
+        public int AutoArchiveDays { get; set; }
         public int ChatResumeWindowMinutes { get; set; } = DefaultChatResumeWindowMinutes;
         public bool IsLowBatteryTaskProtectionEnabled { get; set; }
         public int LowBatteryTaskThresholdPercentage { get; set; } = DefaultLowBatteryTaskThresholdPercentage;

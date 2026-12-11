@@ -221,4 +221,7 @@
 		<value>什么事项需要更精细的打磨？</value>
 
 	</data>
+	<data name="Chat.Start.ContinueLastChat">
+		<value>继续上次聊天</value>
+	</data>
 </root>

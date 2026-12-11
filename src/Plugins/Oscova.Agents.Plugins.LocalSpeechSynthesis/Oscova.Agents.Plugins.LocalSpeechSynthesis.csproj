@@ -13,8 +13,8 @@
     <PackageId>Oscova.Agents.Plugins.LocalSpeechSynthesis</PackageId>
     <PackageId Condition="'$(LocalSpeechEdition)' == 'Cuda'">Oscova.Agents.Plugins.LocalSpeechSynthesis.Cuda</PackageId>
     <Version>$(LocalSpeechSynthesisPluginVersion)</Version>
-    <KokoroVersion>0.8.4</KokoroVersion>
-    <OnnxRuntimeVersion>1.31.0</OnnxRuntimeVersion>
+    <KokoroVersion>0.8.5</KokoroVersion>
+    <OnnxRuntimeVersion>1.32.0</OnnxRuntimeVersion>
     <DefineConstants Condition="'$(LocalSpeechEdition)' == 'Cuda'">$(DefineConstants);LOCAL_SPEECH_CUDA</DefineConstants>
     <NuspecFile Condition="'$(LocalSpeechEdition)' == 'Cuda' and '$(NuspecFile)' == ''">$(MSBuildProjectDirectory)/packaging/LocalSpeechSynthesis.Cuda.nuspec</NuspecFile>
     <NuspecBasePath>$(MSBuildProjectDirectory)</NuspecBasePath>

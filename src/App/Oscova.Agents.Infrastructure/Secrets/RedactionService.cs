@@ -1,5 +1,8 @@
 using System.Collections;
 using System.Text.Json;
+using System.Xml.Linq;
+using Oscova.Agents.Core.ApiContracts.Audit;
+using Oscova.Agents.Core.ApiContracts.Chat;
 using Microsoft.Extensions.AI;
 using Oscova.Agents.Core.Secrets;
 using Oscova.Agents.Core.Secrets.Credentials;
@@ -54,6 +57,51 @@ public sealed class RedactionService(
         }
 
         return redacted;
+    }
+
+    /// <summary>Uses one credential snapshot for the transcript and its provider-visible evidence.</summary>
+    public async Task<ChatSessionInspectorSnapshot> RedactInspectorAsync(ChatSessionInspectorSnapshot snapshot, string userId, CancellationToken ct)
+    {
+        var secrets = await ResolveKnownSecretsAsync(userId, ct).ConfigureAwait(false);
+        return new ChatSessionInspectorSnapshot
+        {
+            Messages = snapshot.Messages.Select(message => RedactMessage(message, secrets)).ToArray(),
+            SystemInstruction = snapshot.SystemInstruction is null ? null : RedactText(snapshot.SystemInstruction, secrets),
+            KnowledgeRecall = snapshot.KnowledgeRecall.Select(item => RedactDelivery(item, secrets)).ToArray(),
+            // Keep hook context inspectable while masking credentials in the text and its attribution.
+            PluginContext = snapshot.PluginContext.Select(entry => entry with
+            {
+                PackageId = RedactText(entry.PackageId, secrets),
+                Origin = RedactText(entry.Origin, secrets),
+                HandlerId = RedactText(entry.HandlerId, secrets),
+                Revision = RedactText(entry.Revision, secrets),
+                Text = RedactText(entry.Text, secrets)
+            }).ToArray(),
+            EgressEntries = snapshot.EgressEntries
+        };
+    }
+
+    private static KnowledgeDelivery RedactDelivery(KnowledgeDelivery item, IReadOnlySet<string> secrets)
+    {
+        if (secrets.Count == 0 || item.Block is null) { return item; }
+
+        // One delivery can contain two sibling passages. Match credential values after decoding XML entities.
+        var root = XElement.Parse("<evidence>" + item.Block + "</evidence>", LoadOptions.PreserveWhitespace);
+        var changed = false;
+        string Mask(string value)
+        {
+            var masked = RedactText(value, secrets);
+            changed |= masked != value;
+            return masked;
+        }
+
+        foreach (var node in root.DescendantNodes().OfType<XText>()) { node.Value = Mask(node.Value); }
+
+        foreach (var source in root.Elements().Attributes("source")) { source.Value = Mask(source.Value); }
+
+        var sources = item.Sources.Select(Mask).ToArray();
+        return changed ? item with { Sources = sources,
+            Block = string.Join("\n", root.Elements().Select(e => e.ToString(SaveOptions.DisableFormatting))) } : item;
     }
 
     private async Task<IReadOnlySet<string>> ResolveKnownSecretsAsync(string? userId, CancellationToken ct)

@@ -1,10 +1,10 @@
 # Give OpenClaw, Hermes Agent or any MCP agent a 3D avatar
 
-Give your OpenClaw, Hermes Agent or other MCP agent a realistic 3D face that speaks, with the free Oscova Avatar Engine. You set it up once. After that, ask your agent in plain words, and it picks an emotion and speaks through the avatar on your screen.
+Connect OpenClaw, Hermes Agent or another MCP agent to the free Oscova Avatar Engine for a realistic, speaking 3D avatar. Set it up once, then ask your agent in plain words to choose an emotion and speak on screen.
 
-Your agent writes the words. Oscova Agents turns them into speech with your chosen voice. The Avatar Engine shows the avatar and moves its lips to the speech.
+Your agent writes the words. Oscova Agents synthesizes them with your chosen voice. The Avatar Engine renders the avatar and moves its lips in time with the speech.
 
-The agent connects through the Avatar MCP server. MCP (Model Context Protocol) is the standard way agents discover and call tools.
+The connection uses the Avatar MCP server. Model Context Protocol (MCP) is the standard agents use to discover and call tools.
 
 ## Watch OpenClaw and Hermes Agent speak through the avatar
 
@@ -18,9 +18,11 @@ Hermes Agent avatar demo:
 
 ## What you need
 
-- A Windows PC to run the Avatar Engine.
-- OpenClaw, Hermes Agent (by Nous Research) or another MCP agent on the same PC.
-- Oscova Agents on the same PC. Step 1 installs it.
+Use the same Windows PC for all three:
+
+- The Avatar Engine, which renders the avatar.
+- OpenClaw, Hermes Agent (by Nous Research) or another MCP agent.
+- Oscova Agents, which you install in step 1.
 
 ## 1. Install Oscova Agents
 
@@ -38,7 +40,7 @@ Hermes Agent avatar demo:
 
 ## 2. Choose a voice
 
-Pick and save a voice as described in [Choose and test a voice](references/user-guide-getting-started-voice.md). The avatar always speaks with your saved voice.
+The avatar uses your saved voice. Follow [Choose and test a voice](references/user-guide-getting-started-voice.md) to pick and save one.
 
 ## 3. Start and pair the Avatar Engine
 
@@ -50,7 +52,7 @@ Pick and save a voice as described in [Choose and test a voice](references/user-
 
 2. In Oscova, pair it once as described in [Connect the Engine](references/avatar-engine-connecting.md). You enter the six-digit code that the Engine window shows.
 
-Oscova saves the pairing. Your agent reuses it, so it never needs the code.
+Your agent reuses the pairing saved by Oscova. You do not need to give the agent a code.
 
 ## 4. Start the Avatar MCP server
 
@@ -59,7 +61,7 @@ oscova login
 oscova avatar mcp start
 ```
 
-`oscova login` lets the MCP server use your Oscova voice. The server listens on `http://127.0.0.1:11319/mcp` and keeps running when you close the terminal.
+Run `oscova login` so the MCP server can use your Oscova voice. The server listens on `http://127.0.0.1:11319/mcp` and stays running after you close the terminal.
 
 ## 5. Connect your agent
 
@@ -100,10 +102,12 @@ Add an HTTP (Streamable HTTP) MCP server with the endpoint `http://127.0.0.1:113
 
 ## Add the avatar skill (optional)
 
-The Oscova avatar skill tells your agent how to use the avatar: speak only when asked, keep your words as given or say a short summary, and change the avatar's emotion only when a message carries clear feeling.
+The optional Oscova avatar skill instructs your agent to speak only when asked. It can keep your words as given or speak a short summary. It changes emotion only when a message carries clear feeling.
 
-- OpenClaw: `openclaw skills install @oscova/oscova-avatar`
-- Hermes Agent: `hermes skills install oscova/oscova-agents/skills/oscova-avatar`
+| Agent | Install command |
+| --- | --- |
+| OpenClaw | `openclaw skills install @oscova/oscova-avatar` |
+| Hermes Agent | `hermes skills install oscova/oscova-agents/skills/oscova-avatar` |
 
 Start a new agent session afterwards.
 
@@ -119,7 +123,7 @@ The agent sets an emotion and calls `avatar_speak`. The avatar speaks the update
 
 ## What the avatar can do
 
-Your agent can make the avatar:
+Use your agent to control speech, expression or appearance.
 
 - Speak text with your saved voice.
 - Show an emotion, such as happy or focused, at a chosen strength.
@@ -131,7 +135,7 @@ The [Avatar MCP server](references/avatar-engine-mcp-server.md) article lists al
 
 ## Give the agent only the tools it needs
 
-To speak with emotions and gestures, an agent needs five tools. Add a filter to the `avatar` entry to offer only these.
+For speech with emotions and gestures, filter the `avatar` entry to the five tools shown in your agent's configuration example.
 
 OpenClaw:
 
@@ -168,10 +172,12 @@ mcp_servers:
 
 ## Let your agent speak on its own
 
-Your agent uses the avatar when you ask. To make it speak without being asked, add a standing instruction:
+By default, the agent speaks through the avatar when you ask. To request speech automatically, add a standing instruction to the file for your agent.
 
-- OpenClaw: `~/.openclaw/workspace/AGENTS.md`
-- Hermes Agent: `~/.hermes/SOUL.md`
+| Agent | Instruction file |
+| --- | --- |
+| OpenClaw | `~/.openclaw/workspace/AGENTS.md` |
+| Hermes Agent | `~/.hermes/SOUL.md` |
 
 For example:
 
@@ -189,7 +195,7 @@ Yes. The Oscova Avatar Engine is a free Windows app. A cloud speech provider or 
 
 ### Does my text leave my PC?
 
-Not for the avatar's speech when you use **Local Speech Synthesis**. Oscova makes the speech on your PC, and the Engine renders the avatar there. Your agent's own model follows that agent's settings.
+With **Local Speech Synthesis**, Oscova makes the avatar's speech on your PC and the Engine renders the avatar there. Your agent's own model follows that agent's settings.
 
 ### Which voice does the avatar use?
 
@@ -207,12 +213,14 @@ See [Get to know Oscova](references/user-guide-getting-started-get-to-know-oscov
 
 ## Troubleshooting
 
-- **The agent shows no avatar tools:** run `oscova avatar mcp status` and check that the URL in your agent's settings matches its endpoint.
-- **Avatar actions fail:** start the Engine with `oscova avatar start`.
-- **Actions report that pairing is required:** pair again in Oscova as in step 3. A reset Engine needs a fresh code.
-- **`avatar_speak` fails:** check that Oscova is running, save a voice in speech settings, then run `oscova login` again. The error message names the missing step.
+| Symptom | What to do |
+| --- | --- |
+| The agent shows no avatar tools | Run `oscova avatar mcp status` and check that the URL in your agent's settings matches its endpoint. |
+| Avatar actions fail | Start the Engine with `oscova avatar start`. |
+| Actions report that pairing is required | Pair again in Oscova as in step 3. A reset Engine needs a fresh code. |
+| `avatar_speak` fails | Check that Oscova is running, save a voice in speech settings, then run `oscova login` again. The error message names the missing step. |
 
-For more detail, see [Avatar MCP server](references/avatar-engine-mcp-server.md).
+See [Avatar MCP server troubleshooting](references/avatar-engine-mcp-server.md) for more detail.
 
 ## Related articles
 

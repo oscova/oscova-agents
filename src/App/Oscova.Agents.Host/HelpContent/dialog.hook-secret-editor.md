@@ -1,15 +1,11 @@
 # Save outbound hook secret
 
-Store the secret used by an outbound HTTP hook header.
+Save a secret for an outbound HTTP header. You can then select it under Secret headers in the hook editor.
 
-- Enter **Secret name**, **Secret reference key**, and an optional **Description**.
-- Enter **Secret value** when creating a secret.
-- Leave the value blank when editing to preserve the stored value.
-- **Save secret** applies the entry.
-- **Cancel** keeps the existing secret.
-
-> **Note:** Select this saved secret from the hook editor's Secret headers.
+1. Enter **Secret name**, **Secret reference key** and an optional **Description**.
+2. Enter **Secret value** for a new secret. When editing, leave it blank to keep the stored value.
+3. Select **Save secret** to apply the entry or **Cancel** to keep the existing secret.
 
 ## Related
 
-- [Hooks](settings.hooks.md) - return to the parent screen's help.
+- [Hooks](settings.hooks.md)

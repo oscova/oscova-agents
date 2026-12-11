@@ -1,0 +1,135 @@
+@inject UserServiceScope UserScope
+@inject IStringLocalizer<SettingsText> Loc
+@inject IStringLocalizer<CommonText> CommonLoc
+@inject IToastService ToastService
+
+<UnsavedChangesGuard IsDirty="@Dirty" />
+
+<section class="custom-settings-group custom-settings-form space-y-4">
+    <SettingsToggleRow @bind-Checked="@_enabled" Label="@Loc.GetOrDefault(SettingsTextKeys.MemoryRecall, "Automatic Knowledge recall")"
+                       Description="@Loc.GetOrDefault(SettingsTextKeys.MemoryRecallHelp, "Your embedding provider receives Knowledge passages and messages to find relevant facts for private chats.")" />
+
+    <div class="grid min-w-0 gap-1">
+        <span class="label-text font-medium">@Loc.GetOrDefault(SettingsTextKeys.ModelProvidersEmbeddingProviderTitle, "Embedding Provider")</span>
+        <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
+            @if (UserScope.ModelProviderSettings.SelectedEmbeddingModelProvider is { } provider)
+            {
+                <bdi class="min-w-0 break-words">@provider.Name (@provider.ModelId)</bdi>
+            }
+            <a class="link link-primary" href="/settings/agents-ai/model-providers">@Loc.GetOrDefault(SettingsTextKeys.ProvidersLabel, "Model Providers")</a>
+        </div>
+        @if (StatusText is { } reason)
+        {
+            <p role="status" class="text-sm opacity-70">@reason</p>
+        }
+    </div>
+
+    @if (_enabled && Recall.Space is not null)
+    {
+        <div class="form-control grid max-w-xs gap-1">
+            <label class="label pl-0" for="memory-threshold"><span class="label-text font-medium">@Loc.GetOrDefault(SettingsTextKeys.MemoryMinimum, "Minimum similarity")</span></label>
+            <input id="memory-threshold" class="input input-bordered w-full" type="number" min="0" max="1" step="any"
+                   @bind="_threshold" @bind:event="oninput" @bind:after="Clear" />
+        </div>
+    }
+
+    <button type="button" class="btn btn-primary btn-sm" disabled="@(!Dirty || _busy || _threshold is < 0 or > 1)"
+            @onclick="SaveAsync">
+        <span class="iconify lucide--save size-4" aria-hidden="true"></span>
+        @CommonLoc.GetOrDefault(CommonTextKeys.Save, "Save")
+    </button>
+</section>
+
+@if (Recall.Settings.Enabled)
+{
+    <section class="custom-settings-group custom-settings-form space-y-4" aria-labelledby="memory-preview-title">
+        <h2 id="memory-preview-title" class="text-base font-semibold">@Loc.GetOrDefault(SettingsTextKeys.MemoryTry, "Try a message")</h2>
+        <div class="form-control grid max-w-sm gap-1">
+            <label class="label pl-0" for="memory-agent"><span class="label-text font-medium">@CommonLoc.GetOrDefault(CommonTextKeys.DialogChatMemoryHeaderAgent, "Agent")</span></label>
+            <select id="memory-agent" class="select select-bordered w-full" @bind="_agentId" @bind:after="Clear">
+                @foreach (var agent in UserScope.AppService.CustomAgentDefinitions.Prepend(UserScope.AppService.MainAgentDefinition).DistinctBy(a => a.Id))
+                {
+                    <option value="@agent.Id">@agent.Name</option>
+                }
+            </select>
+        </div>
+        <div class="form-control grid max-w-2xl gap-1">
+            <label class="label pl-0" for="memory-preview"><span class="label-text font-medium">@CommonLoc.GetOrDefault(CommonTextKeys.DialogLogsHeaderMessage, "Message")</span></label>
+            <textarea id="memory-preview" class="textarea textarea-bordered w-full" rows="3" dir="auto"
+                      @bind="_message" @bind:event="oninput" @bind:after="Clear"></textarea>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" @onclick="PreviewAsync"
+                disabled="@(_busy || string.IsNullOrWhiteSpace(_message) || Dirty)">@Loc.GetOrDefault(SettingsTextKeys.MemoryPreview, "Preview")</button>
+        @if (_matches is not null && _status == KnowledgeRecallStatus.Ready)
+        {
+            <div role="status" class="grid gap-3">
+                @if (_matches.Count == 0) { <p class="text-sm">@CommonLoc.GetOrDefault(CommonTextKeys.NoResults, "No results")</p> }
+                @foreach (var match in _matches)
+                {
+                    <div class="grid min-w-0 gap-2 rounded-box border border-base-300 p-3">
+                        <p class="text-sm font-medium">@(match.Similarity >= _threshold ? Loc.GetOrDefault(SettingsTextKeys.MemoryIncluded, "Included") : Loc.GetOrDefault(SettingsTextKeys.MemoryOmitted, "Below minimum similarity")) &middot; @match.Similarity.ToString("G6")</p>
+                        <pre dir="auto" class="whitespace-pre-wrap break-all text-sm">@match.Render()</pre>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+}
+
+@code {
+    private KnowledgeRecallService Recall => UserScope.KnowledgeRecall;
+    private bool _enabled, _busy;
+    private double _threshold;
+    private string _agentId = string.Empty, _message = string.Empty;
+    private KnowledgeRecallStatus _status;
+    private string? StatusText => _status switch
+    {
+        KnowledgeRecallStatus.Locked => Loc.GetOrDefault(SettingsTextKeys.MemoryLocked, "Unlock your vault to use Knowledge recall."),
+        KnowledgeRecallStatus.NoProvider => Loc.GetOrDefault(SettingsTextKeys.MemoryNoProvider, "Select an embedding provider in Model Providers."),
+        KnowledgeRecallStatus.LocalOnly => Loc.GetOrDefault(SettingsTextKeys.MemoryLocalOnly, "Select a local embedding provider for local-only access."),
+        KnowledgeRecallStatus.Budget => Loc.GetOrDefault(SettingsTextKeys.MemoryBudget, "The embedding budget has been reached. Check the budget in Model Providers."),
+        KnowledgeRecallStatus.Connection => Loc.GetOrDefault(SettingsTextKeys.MemoryConnection, "Check the embedding provider connection and credential in Model Providers."),
+        _ => null
+    };
+    private IReadOnlyList<KnowledgeMatch>? _matches;
+    private bool Dirty => _enabled != Recall.Settings.Enabled || _threshold != Recall.MinimumSimilarity;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _enabled = Recall.Settings.Enabled;
+        _threshold = Recall.MinimumSimilarity;
+        _agentId = UserScope.AppService.MainAgentDefinition.Id;
+        _status = (await Recall.GetStatusAsync(false, CancellationToken.None)).Status;
+    }
+
+    private void Clear() => _matches = null;
+
+    private async Task SaveAsync()
+    {
+        _busy = true;
+        try
+        {
+            await Recall.UpdateSettingsAsync(_enabled, _threshold);
+            Clear();
+            ToastService.Show(CommonLoc.GetOrDefault(CommonTextKeys.GovernanceChangesSaved, "Changes saved."), ToastType.Success);
+        }
+        finally { _busy = false; }
+    }
+
+    private async Task PreviewAsync()
+    {
+        _busy = true;
+        try
+        {
+            var agent = UserScope.AppService.ResolveAgentDefinition(_agentId);
+            var instructions = await UserScope.CrewService.PreviewInstructionsAsync(UserScope.UserId, agent);
+            var result = await Recall.SearchAsync(_message, agent.IsMemoryEnabled, agent.IsLocalOnly,
+                UserScope.CrewService.ResolveAllowedDirectories(UserScope.UserId, agent), new HashSet<string>(),
+                text => instructions.Contains(text, StringComparison.Ordinal), CancellationToken.None);
+            _status = result.Status;
+            var included = result.Included(_threshold);
+            _matches = included.Count > 0 ? included : result.Matches.Take(1).ToArray();
+        }
+        finally { _busy = false; }
+    }
+}

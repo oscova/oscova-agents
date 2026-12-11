@@ -1,3 +1,4 @@
+using Microsoft.Extensions.AI;
 using Oscova.Agents.Core.ApiContracts.Chat;
 using Oscova.Agents.Policies;
 using Oscova.Agents.Providers;
@@ -20,6 +21,12 @@ public sealed class RunContext
     /// <summary>Identifies the messaging channel selected by the host.</summary>
     public string? ChannelId { get; init; }
 
+    /// <summary>Projects optional recall onto a provider request after native history is captured.</summary>
+    public Func<IReadOnlyList<ChatMessage>, ChatOptions?, CancellationToken, Task<IReadOnlyList<ChatMessage>>>? ProjectKnowledge { get; init; }
+
+    /// <summary>Records complete concept reads for the current private human turn.</summary>
+    public Action<string>? KnowledgeRead { get; init; }
+
     /// <summary>Keeps configuration revocation attached to this run and its delegated agents.</summary>
     public Oscova.Agents.Core.Auth.ExecutionPermissionRegistry.ConfigurationScope? ConfigurationScope { get; init; }
 
@@ -39,7 +46,7 @@ public sealed class RunContext
 
     public AgentTaskContext? Task { get; init; }
 
-    /// <summary>When true, the conversation is incognito and must not change saved memory.</summary>
+    /// <summary>When true, the conversation is incognito, so its transcript is neither saved nor indexed.</summary>
     public bool IsIncognito { get; init; }
 
     /// <summary>
@@ -85,6 +92,9 @@ public sealed class RunContext
     /// <summary>Keeps one admitted indexing task eligible while it processes multiple conversations.</summary>
     public Guid? AdmittedEmbeddingProviderId { get; set; }
 
+    /// <summary>Plugin MCP server IDs this run's agent and project may connect. The account's other plugin servers stay closed.</summary>
+    public IReadOnlyList<string>? PluginMcpServerIds { get; set; }
+
     /// <summary>
     /// Per-turn ledger that accumulates tool invocation outcomes.
     /// </summary>
@@ -116,6 +126,9 @@ public sealed class RunContext
     /// <summary>Subagent workers owned by the root invocation. Null where the run cannot start workers.</summary>
     public DelegatedWorkState? DelegatedWork { get; init; }
 
+    /// <summary>Shows a running plugin hook's status text in the run's activity line. Null clears it, and the property is null where no line exists.</summary>
+    public Action<string?>? HookStatus { get; init; }
+
     /// <summary>
     /// Returns a copy with selected run-scoped fields overridden while preserving shared run state.
     /// </summary>
@@ -133,6 +146,8 @@ public sealed class RunContext
         ExecutionKind = ExecutionKind,
         ExecutionId = ExecutionId,
         ChannelId = ChannelId,
+        ProjectKnowledge = delegationAgentIds is null && (currentAgentId is null || currentAgentId == CurrentAgentId) ? ProjectKnowledge : null,
+        KnowledgeRead = delegationAgentIds is null && (currentAgentId is null || currentAgentId == CurrentAgentId) ? KnowledgeRead : null,
         Elicitation = Elicitation,
         ProjectId = ProjectId,
         ToolApproval = ToolApproval,
@@ -151,12 +166,14 @@ public sealed class RunContext
         EgressLedger = EgressLedger,
         UsageLedger = UsageLedger,
         AdmittedEmbeddingProviderId = AdmittedEmbeddingProviderId,
+        PluginMcpServerIds = PluginMcpServerIds,
         ToolInvocationLedger = ToolInvocationLedger,
         FallbackSignal = FallbackSignal,
         HistorySummarizedSignal = HistorySummarizedSignal,
         CurrentAgentName = currentAgentName ?? CurrentAgentName,
         QuestionAgentId = QuestionAgentId,
         DelegatedWork = delegatedWork ?? DelegatedWork,
+        HookStatus = HookStatus,
         CurrentAgentId = currentAgentId ?? CurrentAgentId
     };
 }

@@ -25,6 +25,7 @@ public class AvatarBridgeController(
     IAvatarBridgeService avatarBridgeService,
     IAvatarRuntimeSettingsService avatarRuntimeSettingsService,
     AvatarSpeechService speech,
+    AvatarBridgeService endpoints,
     ILogger<AvatarBridgeController> logger,
     AvatarEngineHostOptions avatarOptions) : ControllerBase
 {
@@ -450,6 +451,34 @@ public class AvatarBridgeController(
             "operator_required" => StatusCode(StatusCodes.Status403Forbidden, result.Payload),
             _ => Ok(result.Payload)
         };
+    }
+
+    /// <summary>Counts cached speech files on the configured Engine.</summary>
+    [HttpGet("speech/files/count")]
+    public Task<IActionResult> CountSpeechFiles([FromQuery] string? expectedBaseUrl, CancellationToken ct) =>
+        SendSpeechFilesAsync(expectedBaseUrl, clear: false, ct);
+
+    /// <summary>Clears the speech cache on the Engine the operator confirmed.</summary>
+    [HttpDelete("speech/files/clear")]
+    public Task<IActionResult> ClearSpeechFiles([FromQuery] string expectedBaseUrl, CancellationToken ct) =>
+        SendSpeechFilesAsync(expectedBaseUrl, clear: true, ct);
+
+    private async Task<IActionResult> SendSpeechFilesAsync(string? expectedBaseUrl, bool clear, CancellationToken ct)
+    {
+        var settings = await _avatarRuntimeSettingsService.GetSettingsAsync();
+
+        // A different settings tab may have connected to another Engine.
+        if (expectedBaseUrl is not null && !string.Equals(expectedBaseUrl, settings.BridgeUrl, StringComparison.Ordinal))
+        {
+            return Conflict(AvatarBridgeEndpointResult.Failure("target_changed", "The Avatar Engine connection changed. Reload Avatar settings.").Payload);
+        }
+
+        var result = clear
+            ? await endpoints.ClearSpeechFilesAsync(settings.BridgeUrl, settings.PreferredAccessMode, ct)
+            : await endpoints.CountSpeechFilesAsync(settings.BridgeUrl, settings.PreferredAccessMode, ct);
+
+        // An Engine error can still carry deletion totals.
+        return StatusCode(result.IsError ? StatusCodes.Status502BadGateway : StatusCodes.Status200OK, result.Payload);
     }
 
     [HttpPost("speech/queue")]

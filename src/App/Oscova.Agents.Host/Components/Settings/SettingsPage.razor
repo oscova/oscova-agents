@@ -45,6 +45,7 @@
 
     private RenderFragment content => ResolvedSection switch
     {
+        "memory" => @<SettingsMemorySection />,
         "providers" => @<SettingsModelProvidersSection />,
         "agent" => @<SettingsMainAgentSection />,
         "agents" => @<SettingsAgentsSection />,
@@ -52,7 +53,8 @@
         "execution" => @<SettingsExecutionSection />,
         "skills" => @<SettingsSkillsSection />,
         "tools" => @<SettingsToolsSection />,
-        "plugins" => @<SettingsPluginsSection />,
+        // Every user manages their own agent plugins. Server-wide .NET plugins stay with admins.
+        "plugins" => @<div class="space-y-6"><SettingsAgentPluginsCard />@if (IsAdmin) { <SettingsPluginsSection /> }</div>,
         "mcp" => @<SettingsMcpServersSection />,
         "network" => @<SettingsNetworkSection />,
         "privacy" => @<SettingsPrivacySection />,
@@ -61,6 +63,7 @@
         "credentials" => @<SettingsCredentialsSection />,
         "notifications" => @<SettingsNotificationsSection />,
         "speech" => @<SettingsSpeechSection />,
+        "image-generation" => @<SettingsImageGenerationSection />,
         "avatar" => @<SettingsAvatarSection />,
         var sectionKey when SettingsRegistry.GetSectionInfo(sectionKey)?.PluginPage is { } entry => @<PluginSettingsPanel Entry="@entry" @key="@sectionKey" />,
         "importexport" => @<SettingsImportExportSection />,
@@ -72,11 +75,13 @@
     {
         var uri = NavigationManager.ToAbsoluteUri(NavigationManager.Uri);
         var query = QueryHelpers.ParseQuery(uri.Query);
+        // OAuth results show their toast on the section that started consent.
+        var oauthReturnRoute = SettingsRegistry.GetSectionRoute(RequestedSection?.Key ?? "connectedaccounts");
 
         if (query.TryGetValue("oauth_connected", out var connectedProvider))
         {
             ToastService.Show(Loc[SettingsTextKeys.OAuthConnected, GetOAuthProviderDisplayName(connectedProvider.ToString())], ToastType.Success);
-            NavigationManager.NavigateTo(SettingsRegistry.GetSectionRoute("connectedaccounts"), replace: true);
+            NavigationManager.NavigateTo(oauthReturnRoute, replace: true);
             return;
         }
 
@@ -87,7 +92,7 @@
                 : null;
 
             ToastService.Show(BuildOAuthErrorMessage(oauthError.ToString(), provider), ToastType.Error);
-            NavigationManager.NavigateTo(SettingsRegistry.GetSectionRoute("connectedaccounts"), replace: true);
+            NavigationManager.NavigateTo(oauthReturnRoute, replace: true);
             return;
         }
 

@@ -2,13 +2,25 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
+using Oscova.Agents.Conversations;
+using Oscova.Agents.Core;
 using Oscova.Agents.Core.ApiContracts.Common;
 using Oscova.Agents.Core.Conversation;
 using Oscova.Agents.Core.Interfaces;
 using Oscova.Agents.Core.Notifications;
 using Oscova.Agents.Core.Settings;
+using Oscova.Agents.Core.Tasks;
 using Oscova.Agents.Core.ToolGovernance;
+using Oscova.Agents.FileBackups;
+using Oscova.Agents.Infrastructure.Conversations;
+using Oscova.Agents.Infrastructure.Library;
+using Oscova.Agents.Infrastructure.Memory;
+using Oscova.Agents.Infrastructure.Tasks;
+using Oscova.Agents.Infrastructure.Toolsets;
+using Oscova.Agents.Policies;
+using Oscova.Agents.Secrets;
 using Oscova.Agents.Settings;
+using Oscova.Agents.Tasks;
 using Oscova.Agents.Utils;
 
 namespace Oscova.Agents.Infrastructure.Users;
@@ -30,14 +42,58 @@ public sealed class RecordFormatMigration(
     INotificationInbox notificationInbox,
     IToolQuotaUsageStore toolQuotaUsageStore,
     IUserPermissionService permissions,
+    IUserDirectoryService userDirectories,
+    IUserFileBackupService fileBackups,
+    IContentProtector protector,
     ILogger<RecordFormatMigration> logger)
 {
     private const int IdsOnlyVersion = 1;
     private const int SharedFolderGrantVersion = 2;
     private const int ModelProviderOptionsVersion = 3;
 
+    private const int ChatArchiveVersion = 4;
+    private const int MergedDreamingVersion = 5;
+    private const int StandardFilePurposeVersion = 6;
+    private const int ChatToolLearningVersion = 7;
+    private const int AutoArchiveVersion = 8;
+    private const int KnowledgeToolsVersion = 9;
+
+    // Folder key of the retired Reflection task, kept only to remove it from older installs.
+    private const string RetiredReflectionTask = "reflection";
+
+    // Retired memory prompt and to-do folder, kept only to move older installs to the knowledge folder.
+    private const string RetiredMemoryPrompt = "prompts/memory-system.md.enc";
+    private const string RetiredBacklogDirectory = "backlog";
+
+    private static readonly string[] KnowledgeTools =
+    [
+        ToolNaming.BuildToolsetQualifiedName<KnowledgeToolset>(nameof(KnowledgeToolset.FindAsync)),
+        ToolNaming.BuildToolsetQualifiedName<KnowledgeToolset>(nameof(KnowledgeToolset.ReadAsync)),
+        ToolNaming.BuildToolsetQualifiedName<KnowledgeToolset>(nameof(KnowledgeToolset.SaveAsync)),
+        ToolNaming.BuildToolsetQualifiedName<KnowledgeToolset>(nameof(KnowledgeToolset.DeleteAsync))
+    ];
+
+    // The 14 retired memory, notes and to-do tools, kept only to map older agents, tasks and policies to the knowledge tools.
+    private static readonly Dictionary<string, string> RetiredKnowledgeTools = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["memory__find"] = KnowledgeTools[0],
+        ["memory__read"] = KnowledgeTools[1],
+        ["memory__read_daily"] = KnowledgeTools[1],
+        ["memory__save"] = KnowledgeTools[2],
+        ["memory__save_daily"] = KnowledgeTools[2],
+        ["memory__forget"] = KnowledgeTools[3],
+        ["notes__find"] = KnowledgeTools[0],
+        ["notes__read"] = KnowledgeTools[1],
+        ["notes__save"] = KnowledgeTools[2],
+        ["notes__forget"] = KnowledgeTools[3],
+        ["backlog__list"] = KnowledgeTools[0],
+        ["backlog__save"] = KnowledgeTools[2],
+        ["backlog__complete"] = KnowledgeTools[2],
+        ["backlog__remove"] = KnowledgeTools[3]
+    };
+
     /// <summary>Runs each pending step once; a failure is logged and retried at the next unlock.</summary>
-    public async Task RunAsync(UserServiceScope scope, CancellationToken ct = default)
+    public async Task<bool> RunAsync(UserServiceScope scope, CancellationToken ct = default)
     {
         var settings = new RecordFormatSettings(settingsRepository, scope.UserId, loggerFactory);
         try
@@ -66,13 +122,249 @@ public sealed class RecordFormatMigration(
                 settings.Version = ModelProviderOptionsVersion;
                 await settings.SaveAsync().ConfigureAwait(false);
             }
+
+            if (settings.Version < ChatArchiveVersion)
+            {
+                // Older encrypted summaries already encode an active chat by omitting its archive date.
+                await scope.ChatThreadRepository.GetThreadsAsync(scope.UserId, ct).ConfigureAwait(false);
+                settings.Version = ChatArchiveVersion;
+                await settings.SaveAsync().ConfigureAwait(false);
+            }
+
+            if (settings.Version < MergedDreamingVersion)
+            {
+                // Dreaming keeps the agent's lessons now, so Reflection goes with its run history.
+                var tasks = await scope.AgentTaskRepository.GetTasksByUserAsync(scope.UserId, ct).ConfigureAwait(false);
+                foreach (var reflection in tasks.Where(task => task.InstructionSource == RetiredReflectionTask))
+                {
+                    await scope.TaskManagementService.DeleteAsync(reflection.Id, ct).ConfigureAwait(false);
+                }
+
+                settings.Version = MergedDreamingVersion;
+                await settings.SaveAsync().ConfigureAwait(false);
+            }
+
+            if (settings.Version < StandardFilePurposeVersion)
+            {
+                // Managed .enc files move to the standard purpose so every encrypted-file reader can open them.
+                await ((AgentTaskRepository)scope.AgentTaskRepository).MigrateSessionPurposeAsync(scope.UserId, ct).ConfigureAwait(false);
+                await ((ChatThreadRepository)((BrowserChatThreadRepository)scope.ChatThreadRepository).Inner)
+                    .MigrateSessionPurposeAsync(scope.UserId, ct).ConfigureAwait(false);
+                if (scope.BrowserWorkspace is { } browser) { await browser.MigrateStatePurposeAsync(ct).ConfigureAwait(false); }
+
+                await ((LibraryIndexingService)scope.LibraryIndexingService).MigrateManifestPurposeAsync(ct).ConfigureAwait(false);
+                await ((ChatMemoryService)scope.ChatMemoryService).MigrateManifestPurposeAsync(ct).ConfigureAwait(false);
+                settings.Version = StandardFilePurposeVersion;
+                await settings.SaveAsync().ConfigureAwait(false);
+            }
+
+            if (settings.Version < ChatToolLearningVersion)
+            {
+                await ResetLearningTasksAsync(scope, ct).ConfigureAwait(false);
+                settings.Version = ChatToolLearningVersion;
+                await settings.SaveAsync().ConfigureAwait(false);
+            }
+
+            if (settings.Version < AutoArchiveVersion)
+            {
+                // Older encrypted rows deserialize as manual with no restore date. Validate them before enabling maintenance.
+                await scope.ChatThreadRepository.GetThreadsAsync(scope.UserId, ct).ConfigureAwait(false);
+                await scope.UiSettings.SaveAsync().ConfigureAwait(false);
+                settings.Version = AutoArchiveVersion;
+                await settings.SaveAsync().ConfigureAwait(false);
+            }
+
+            if (settings.Version < KnowledgeToolsVersion)
+            {
+                await MoveToKnowledgeFolderAsync(scope, ct).ConfigureAwait(false);
+                settings.Version = KnowledgeToolsVersion;
+                await settings.SaveAsync().ConfigureAwait(false);
+            }
+
+            return true;
         }
         catch (Exception ex)
         {
             // Failing here would fail the unlock, so the step logs and stays pending for the next unlock.
             logger.LogError(ex, "Record format upgrade to version {Version} failed for user {UserId}.", settings.Version + 1, scope.UserId);
+            return false;
         }
     }
+
+    // Daily Memory and Dreaming now read chats with tools, so both take the new default instruction and tools.
+    private static async Task ResetLearningTasksAsync(UserServiceScope scope, CancellationToken ct)
+    {
+        foreach (var task in await scope.AgentTaskRepository.GetTasksByUserAsync(scope.UserId, ct).ConfigureAwait(false))
+        {
+            var runScope = task.InstructionSource switch
+            {
+                WellKnownTasks.DailyMemory => ReservedTaskRunScopes.DailyMemory(),
+                WellKnownTasks.Dreaming => ReservedTaskRunScopes.Dreaming(),
+                _ => null
+            };
+            if (runScope is null) { continue; }
+
+            task.InstructionMode = InstructionSelection.Default;
+            task.Instruction = string.Empty;
+
+            // A task that uses its agent's settings keeps them; a task with its own scope keeps its Local-only choice.
+            if (task.RunScope is not null)
+            {
+                runScope.IsLocalOnly = task.RunScope.IsLocalOnly;
+                task.RunScope = runScope;
+            }
+
+            await scope.AgentTaskRepository.SaveTaskAsync(task, ct).ConfigureAwait(false);
+        }
+    }
+
+    // Memory and to-dos move into the knowledge workspace, and agents, tasks and prompts move to the knowledge tools.
+    private async Task MoveToKnowledgeFolderAsync(UserServiceScope scope, CancellationToken ct)
+    {
+        var userRoot = userDirectories.GetUserDirectoryPath(scope.UserId);
+        var knowledge = Path.Combine(UserFileNames.WorkspaceDirectory, UserFileNames.KnowledgeWorkspaceDirectory);
+
+        // The chat and Library search indexes stay. SQLite keeps -wal and -shm files beside vectors.db.
+        MoveFolder(userRoot, UserFileNames.MemoryDirectory, Path.Combine(knowledge, UserFileNames.MemoryDirectory),
+            name => name.StartsWith("vectors.db", StringComparison.OrdinalIgnoreCase) ||
+                name.Equals(UserFileNames.LibraryIndexManifestFile, StringComparison.OrdinalIgnoreCase) ||
+                name.Equals("chat-memory-index.json.enc", StringComparison.OrdinalIgnoreCase));
+        MoveFolder(userRoot, RetiredBacklogDirectory, Path.Combine(knowledge, RetiredBacklogDirectory), _ => false);
+
+        foreach (var agent in await scope.AgentDefinitionStore.GetAllAgentsAsync(scope.UserId, ct).ConfigureAwait(false))
+        {
+            // A shared agent owned by another user is migrated by its owner, and saving it here would throw.
+            if (!string.Equals(agent.OwnerUserId, scope.UserId, StringComparison.OrdinalIgnoreCase)) { continue; }
+
+            var grant = agent.IsMain || agent.IsMemoryEnabled || HasBacklogTool(agent.AllowedToolNames);
+            agent.AllowedToolNames = MapToolNames(agent.AllowedToolNames, grant);
+            agent.PinnedToolNames = MapToolNames(agent.PinnedToolNames, grant);
+            agent.ToolPolicies = MapToolPolicies(agent.ToolPolicies);
+            agent.AllowedWorkspaces = AddKnowledgeWorkspace(agent.AllowedWorkspaces, grant);
+            await scope.AgentDefinitionStore.SaveAgentAsync(scope.UserId, agent, ct).ConfigureAwait(false);
+        }
+
+        foreach (var task in await scope.AgentTaskRepository.GetTasksByUserAsync(scope.UserId, ct).ConfigureAwait(false))
+        {
+            var reserved = task.InstructionSource switch
+            {
+                WellKnownTasks.DailyMemory => ReservedTaskRunScopes.DailyMemory(),
+                WellKnownTasks.Dreaming => ReservedTaskRunScopes.Dreaming(),
+                WellKnownTasks.NightShift => ReservedTaskRunScopes.NightShift(),
+                WellKnownTasks.MorningBrief => ReservedTaskRunScopes.MorningBrief(),
+                _ => null
+            };
+            if (reserved is not null)
+            {
+                // A replaced instruction names the retired tools, so it switches to the default and keeps its text for the user.
+                if (task.InstructionMode == InstructionSelection.Replace) { task.InstructionMode = InstructionSelection.Default; }
+
+                if (task.RunScope is not null)
+                {
+                    reserved.IsLocalOnly = task.RunScope.IsLocalOnly;
+                    task.RunScope = reserved;
+                }
+            }
+            else if (task.RunScope is { } runScope)
+            {
+                var grant = runScope.IsMemoryEnabled || HasBacklogTool(runScope.AllowedToolNames);
+                runScope.AllowedToolNames = MapToolNames(runScope.AllowedToolNames, grant);
+                runScope.PinnedToolNames = MapToolNames(runScope.PinnedToolNames, grant);
+                runScope.ToolPolicies = MapToolPolicies(runScope.ToolPolicies);
+                runScope.AllowedWorkspaces = AddKnowledgeWorkspace(runScope.AllowedWorkspaces, grant);
+            }
+            else
+            {
+                continue;
+            }
+
+            await scope.AgentTaskRepository.SaveTaskAsync(task, ct).ConfigureAwait(false);
+        }
+
+        // A replaced environment prompt lacks the knowledge guidance, so it switches to the default and keeps its text.
+        if (userDirectories.FileExists(scope.UserId, PromptFileNames.EnvironmentPrompt))
+        {
+            var (mode, content) = PromptInstructionRecord.Parse(await userDirectories
+                .ReadFileTextForRuntimeAsync(scope.UserId, PromptFileNames.EnvironmentPrompt, ct).ConfigureAwait(false));
+            if (mode == InstructionSelection.Replace)
+            {
+                await userDirectories.WriteFileTextAsync(scope.UserId, PromptFileNames.EnvironmentPrompt, protector.Protect(scope.UserId,
+                    EncryptedFileContent.ProtectionPurpose, PromptInstructionRecord.Format(InstructionSelection.Default, content))).ConfigureAwait(false);
+            }
+        }
+
+        if (userDirectories.FileExists(scope.UserId, RetiredMemoryPrompt))
+        {
+            await fileBackups.CaptureBeforeMutationAsync(scope.UserId, RetiredMemoryPrompt, ct).ConfigureAwait(false);
+            await userDirectories.DeleteFileAsync(scope.UserId, RetiredMemoryPrompt).ConfigureAwait(false);
+        }
+
+        await scope.AppService.ReloadAgentDefinitionsAsync().ConfigureAwait(false);
+        scope.AppService.InvalidateAllCachedAgents();
+    }
+
+    // Moves each file with its file history, keeping its bytes. Files already moved by an interrupted run are gone from the source.
+    private static void MoveFolder(string userRoot, string from, string to, Func<string, bool> stays)
+    {
+        var source = Path.Combine(userRoot, from);
+        if (!Directory.Exists(source)) { return; }
+
+        foreach (var file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories).ToList())
+        {
+            var name = Path.GetFileName(file);
+            if (stays(name)) { continue; }
+
+            var parent = Path.GetDirectoryName(Path.GetRelativePath(source, file)) ?? string.Empty;
+            MoveFile(file, Path.Combine(userRoot, to, parent, name));
+            var history = Path.Combine(userRoot, UserFileNames.FileHistoryDirectory, from, parent);
+            if (!Directory.Exists(history)) { continue; }
+
+            foreach (var backup in Directory.EnumerateFiles(history, name + ".*.bak").ToList())
+            {
+                MoveFile(backup, Path.Combine(userRoot, UserFileNames.FileHistoryDirectory, to, parent, Path.GetFileName(backup)));
+            }
+        }
+
+        // Folders the move emptied are deleted deepest first, so no empty old folder stays in Files.
+        var folders = Directory.EnumerateDirectories(source, "*", SearchOption.AllDirectories).OrderByDescending(path => path.Length).ToList();
+        foreach (var folder in folders.Append(source))
+        {
+            if (!Directory.EnumerateFileSystemEntries(folder).Any()) { Directory.Delete(folder); }
+        }
+    }
+
+    private static void MoveFile(string from, string to)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+        File.Move(from, to);
+    }
+
+    private static bool HasBacklogTool(IEnumerable<string> toolNames) =>
+        toolNames.Any(name => name.StartsWith("backlog__", StringComparison.OrdinalIgnoreCase));
+
+    private static List<string> MapToolNames(IEnumerable<string> toolNames, bool grant) =>
+        toolNames.Select(name => RetiredKnowledgeTools.GetValueOrDefault(name, name)).Concat(grant ? KnowledgeTools : [])
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+
+    // Where two retired tools map to one knowledge tool, the strictest approval wins.
+    private static List<AgentToolPolicy> MapToolPolicies(IEnumerable<AgentToolPolicy> policies) =>
+        policies.Select(policy => new AgentToolPolicy
+            {
+                ToolName = RetiredKnowledgeTools.GetValueOrDefault(policy.ToolName, policy.ToolName),
+                ApprovalMode = policy.ApprovalMode
+            })
+            .GroupBy(policy => policy.ToolName, StringComparer.OrdinalIgnoreCase)
+            .Select(group => group.MaxBy(policy => policy.ApprovalMode switch
+            {
+                ToolApprovalMode.Deny => 3,
+                ToolApprovalMode.RequireApproval => 2,
+                ToolApprovalMode.Default => 1,
+                _ => 0
+            })!)
+            .ToList();
+
+    private static List<string> AddKnowledgeWorkspace(IEnumerable<string> workspaces, bool grant) =>
+        workspaces.Concat(grant ? [UserFileNames.KnowledgeWorkspaceDirectory] : []).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
     private async Task ConvertNamesToIdsAsync(UserServiceScope scope, CancellationToken ct)
     {
@@ -179,7 +471,9 @@ public sealed class RecordFormatMigration(
                 .Select(config => (config.Name, Id: config.Id.ToString()))
                 .Concat(mcpServers.Select(server => (server.Name, Id: server.Id.ToString()))));
 
-            return new NameIndex(agentsByName, agentsByCallableName, mcpServerPrefixes, replaceNames, scope.CrewService.GetBuiltInToolNames());
+            // Retired knowledge tools were built in when their metrics were written, so their rows keep the name.
+            return new NameIndex(agentsByName, agentsByCallableName, mcpServerPrefixes, replaceNames,
+                scope.CrewService.GetBuiltInToolNames().Concat(RetiredKnowledgeTools.Keys).ToHashSet());
         }
 
         public void RewriteEgress(JsonObject record)

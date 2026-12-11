@@ -1,0 +1,92 @@
+# Install the command-line tool
+
+Run the installer as a normal user, without an elevated terminal or `sudo`.
+
+## Check platform support
+
+Use the terminal listed for your platform.
+
+| System | Requirements |
+| --- | --- |
+| Windows | x64 only. Use PowerShell. |
+| macOS | macOS 15 or newer. Use a native Intel x64 or Apple Silicon terminal. |
+| Linux | x64 with glibc. The installer can set up the SDK on Ubuntu 24.04 and 26.04 x64. |
+| Other glibc x64 distributions | Install the .NET 10 SDK first. Microsoft's Linux instructions |
+
+Oscova does not support ARM Linux or musl Linux.
+
+# Windows
+
+```powershell
+irm https://oscova.ai/install.ps1 | iex
+```
+
+# macOS
+
+```bash
+curl -fsSL https://oscova.ai/install.sh | bash
+```
+
+# Linux
+
+```bash
+curl -fsSL https://oscova.ai/install.sh | bash
+```
+
+***
+
+
+1. The installer checks for a stable .NET 10 SDK and both .NET 10 runtimes. If any are missing, approve SDK setup in an interactive terminal. Only the system SDK installer may request administrator approval.
+2. It installs the newest stable `Oscova.Agents.App` from NuGet.org for your account. Accounts share the system SDK and install the tool separately.
+3. It verifies `--version` and `--help`.
+4. In an interactive terminal, the installer runs `oscova start --detach`. Open the printed address to complete setup. Oscova keeps running after you close the terminal. Non-interactive installation prints `oscova start` for you to run.
+
+Rerunning verifies the installation and reports its version without replacing it. To change versions, follow [Update Oscova Agents](references/user-guide-getting-started-cli-update.md).
+
+## Choose optional plugins
+
+On the first interactive start, Oscova installs Agent Templates, Web, Browser and Microsoft MXC. It then lists the optional plugins with every box unchecked.
+
+1. Move with the arrow keys, toggle with Space and continue with Enter. You can leave every box unchecked.
+2. For each selected speech capability on Windows x64 or Linux x64, choose CPU (default) or NVIDIA CUDA. Recognition and synthesis can use different editions. Install the NVIDIA runtime prerequisites separately. On macOS, Oscova uses CPU without asking.
+3. Windows offers the published Avatar Engine. Declining continues setup. macOS and Linux direct you to run `oscova avatar install` on a Windows renderer computer.
+
+Foreground and detached startup use the same checklist. Unattended, quiet, JSON and redirected-input startup skip the optional choices and preserve installed editions and activation choices.
+
+Cancelling before the final choice records no installation or decline. You can install unchecked plugins later under **Settings** > **Plugins** > **Find plugins online**. Foundry Local is absent from this checklist because its native dependencies can conflict with other local runtimes.
+
+## Install Oscova as a Chrome app
+
+Chrome opens a separate app window with the usual sign-in, vault unlock and logout.
+
+1. Run `oscova start` and open its localhost address in Chrome on the same computer.
+2. When Chrome's install button appears in the address bar, select it and confirm.
+3. Open the installed shortcut and keep the Oscova server running while you use the app.
+
+HTTP localhost needs no certificate. Chrome requires a secure connection for installation on another device, so use HTTPS for a LAN address. [Network](references/user-guide-settings-and-admin-network.md)
+
+Keep the address and port you used for installation. Chrome gives `localhost`, `127.0.0.1` and the Tailscale hostname separate installations and sign-in states. Install again if the address or port changes. After an Oscova update, reopen the app window once the server restarts.
+
+## Recover an incomplete installation
+
+To inspect the installer, save the PowerShell script or the Bash script, read it, then run `powershell -File .\install.ps1` or `bash ./install.sh` from its directory. The scripts accept consent only in an interactive terminal.
+
+After declining SDK setup, cancelling administrator approval or encountering a setup failure:
+
+1. Install the .NET 10 SDK. A runtime alone cannot install a global tool. Microsoft's installation instructions
+2. Rerun the installer or run `dotnet tool install --global Oscova.Agents.App`. For a partial installation, investigate the reported NuGet error before retrying.
+3. If Unix cannot find the installed `oscova`, run `export PATH="$HOME/.dotnet/tools:$PATH"`. Add it to your shell startup file. Opening another terminal alone does not add it.
+
+| Platform | Tool directory | SDK installer |
+| --- | --- | --- |
+| Windows | `%USERPROFILE%\.dotnet\tools` | WinGet, or a pinned official .NET 10 SDK installer with SHA-512 verification before execution. |
+| macOS | `$HOME/.dotnet/tools` | Pinned official .NET 10 SDK installer with SHA-512 verification before execution. |
+| Ubuntu | `$HOME/.dotnet/tools` | The script uses Ubuntu's configured apt sources when available. |
+
+Oscova and the SDK download have separate release schedules. All supported Linux distributions use the Ubuntu tool path.
+
+## Related articles
+
+- [First-time setup](references/user-guide-getting-started-first-time-setup.md)
+- [Control the Oscova Host](references/user-guide-getting-started-cli-host.md)
+- [Command line](references/user-guide-getting-started-command-line.md)

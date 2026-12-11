@@ -143,7 +143,7 @@
 
 	</data>
 	<data name="Chat.DeleteThreadConfirmMessage">
-		<value>یہ چیٹ حذف کریں؟ واپس نہیں ہو سکتی۔ عارضی منسلکات اور ٹول آؤٹ پٹ فائلیں بھی حذف ہوں گی، پہلے تبدیلیاں محفوظ کرنے کے باوجود۔ عام ورک اسپیس اور پروجیکٹ فائلیں باقی رہیں گی۔</value>
+		<value>یہ چیٹ حذف کریں؟ واپس نہیں ہو سکتی۔ عارضی منسلکات، بنائی گئی تصاویر اور ٹول آؤٹ پٹ فائلیں بھی حذف ہوں گی، پہلے تبدیلیاں محفوظ کرنے کے باوجود۔ عام ورک اسپیس اور پروجیکٹ فائلیں باقی رہیں گی۔</value>
 
 	</data>
 	<data name="Chat.DeleteThreadConfirmTitle">
@@ -166,8 +166,15 @@
 		<value>چیٹ کا جواب مکمل نہیں کیا جا سکا۔</value>
 
 	</data>
+	<data name="Chat.ProviderRejected">
+		<value>ماڈل فراہم کنندہ نے یہ درخواست مسترد کر دی۔ ماڈل فراہم کنندگان میں اس فراہم کنندہ کا ماڈل اور استدلال کی کوشش چیک کریں۔ لاگ میں فراہم کنندہ کی وجہ موجود ہے۔</value>
+	</data>
 	<data name="Chat.ImageAttachmentKind">
 		<value>تصویر</value>
+
+	</data>
+	<data name="Chat.AudioAttachmentKind">
+		<value>آڈیو</value>
 
 	</data>
 	<data name="Chat.InspectSessionTitle">
@@ -274,16 +281,13 @@
 		<value>چیٹس دکھائیں</value>
 
 	</data>
-	<data name="Chat.SpeakingPlaceholder">
-		<value>بول رہا ہے...</value>
 
-	</data>
 	<data name="Chat.StartListeningLabel">
 		<value>سننا شروع کریں</value>
 
 	</data>
 	<data name="Chat.StartVoiceModeLabel">
-		<value>وائس موڈ شروع کریں</value>
+		<value>براہِ راست آواز شروع کریں</value>
 
 	</data>
 	<data name="Chat.StopLabel">
@@ -295,7 +299,7 @@
 
 	</data>
 	<data name="Chat.StopVoiceModeLabel">
-		<value>وائس موڈ بند کریں</value>
+		<value>براہِ راست آواز بند کریں</value>
 
 	</data>
 	<data name="Chat.Start.Card.Agenda.Action">
@@ -690,6 +694,9 @@
 		<value>آڈیو ٹرانسکرائب کرنے سے قاصر ہے۔</value>
 
 	</data>
+	<data name="Chat.MicrophoneStartFailed">
+		<value>مائیکروفون شروع نہیں ہو سکا۔ Oscova کو HTTPS پر کھولیں، یا Oscova چلانے والے کمپیوٹر پر localhost استعمال کریں، پھر مائیکروفون تک رسائی کی اجازت دیں۔</value>
+	</data>
 	<data name="Chat.UnsupportedFileType">
 		<value>'{0}' فی الحال معاون فائل فارمیٹ نہیں ہے۔</value>
 
@@ -702,14 +709,8 @@
 		<value>سن رہا ہے...</value>
 
 	</data>
-	<data name="Chat.VoiceModeMissingServices">
-		<value>وائس موڈ کے لیے اسپیچ ریکگنیشن اور سنتھیسس دونوں سروسز درکار ہیں۔</value>
 
-	</data>
-	<data name="Chat.VoiceModeStartFailed">
-		<value>وائس موڈ شروع کرنے میں ناکام رہا۔</value>
 
-	</data>
 	<data name="Chat.VoiceModeWaitingPlaceholder">
 		<value>آواز کا انتظار ہے...</value>
 
@@ -857,7 +858,7 @@
 	<data name="Chat.Artifacts.PreviewUnavailable"><value>یہ پیش نظارہ اب دستیاب نہیں ہے۔</value></data>
 	<data name="Chat.Artifacts.DownloadOnly"><value>اس قسم کی فائل کے لیے پیش نظارہ دستیاب نہیں ہے۔</value></data>
 	<data name="Chat.Artifacts.FileType"><value>فائل</value></data>
-	<data name="Chat.IncognitoChatDisclosure"><value>یہ چیٹ محفوظ نہیں کی جاتی اور نہ ہی میموری میں شامل کی جاتی ہے۔ جب آپ سائن آؤٹ کرتے ہیں، تقریباً 30 منٹ کی غیر سرگرمی کے بعد، یا جب Oscova دوبارہ شروع ہوتا ہے تو اسے حذف کر دیا جاتا ہے۔ منسلکات بھی اس کے ساتھ ہی حذف ہو جاتے ہیں۔ بیرونی ماڈلز اور ٹولز اب بھی آپ کا بھیجا ہوا مواد موصول کر سکتے ہیں۔</value></data>
+	<data name="Chat.IncognitoChatDisclosure"><value>یہ چیٹ محفوظ نہیں کی جاتی۔ جب آپ سائن آؤٹ کرتے ہیں، تقریباً 30 منٹ کی غیر سرگرمی کے بعد، یا جب Oscova دوبارہ شروع ہوتا ہے تو اسے حذف کر دیا جاتا ہے۔ منسلکات بھی اس کے ساتھ ہی حذف ہو جاتے ہیں۔ بیرونی ماڈلز اور ٹولز اب بھی آپ کا بھیجا ہوا مواد موصول کر سکتے ہیں۔</value></data>
 	<data name="Chat.IncognitoChatDisclosureSummary"><value>محفوظ نہیں کیا جاتا · تقریباً 30 منٹ بعد صاف ہو جاتا ہے</value></data>
 	<data name="Chat.IncognitoChatExpiredToast"><value>پوشیدہ چیٹ کی میعاد ختم ہو گئی اور اسے حذف کر دیا گیا۔</value></data>
 	<data name="Chat.IncognitoChatLabel"><value>پوشیدہ</value></data>
@@ -962,6 +963,7 @@
 <data name="Chat.Branch.Failed" xml:space="preserve"><value>چیٹ کی شاخ نہیں بن سکی۔ دوبارہ کوشش کریں۔</value></data>
 <data name="Chat.Branch.ContinuedFrom" xml:space="preserve"><value>اس چیٹ سے جاری</value></data>
 <data name="Chat.Branch.SourceUnavailable" xml:space="preserve"><value>اصل چیٹ دستیاب نہیں</value></data>
+<data name="Chat.NoLongerAvailable" xml:space="preserve"><value>یہ چیٹ اب دستیاب نہیں ہے۔</value></data>
 <data name="Chat.Project.Device" xml:space="preserve"><value>ڈیوائس</value></data><data name="Chat.Project.ServerDevice" xml:space="preserve"><value>یہ سرور</value></data><data name="Chat.Project.SelectDevice" xml:space="preserve"><value>ڈیوائس منتخب کریں</value></data><data name="Chat.Project.DeviceUnavailable" xml:space="preserve"><value>دستیاب نہیں</value></data><data name="Chat.Project.PermissionDisabled" xml:space="preserve"><value>اپنے اکاؤنٹ کے لیے پروجیکٹس فعال کرنے کو آپریٹر سے کہیں۔</value></data><data name="Chat.Project.NodeRequired" xml:space="preserve"><value>پروجیکٹ شامل کرنے کے لیے اپنے کمپیوٹر پر Oscova node چلائیں۔</value></data><data name="Chat.Artifacts.NodeUnavailable" xml:space="preserve"><value>فائل دستیاب نہیں ہے۔ پروجیکٹ کا آلہ شروع کریں، رسائی اور فائل کی موجودگی چیک کریں، پھر یہ پیش منظر دوبارہ کھولیں۔</value></data>
   <data name="Chat.ToolApprovalProjectWarning" xml:space="preserve"><value>منتخب پروجیکٹ کے آلے پر اس آلے کے اکاؤنٹ کی آپریٹنگ سسٹم اجازتوں کے ساتھ چلتا ہے۔</value></data>
   <data name="Chat.Project.NodeOffline" xml:space="preserve"><value>منتخب نوڈ آف لائن ہے۔ اس آلے پر Oscova node شروع کریں اور دوبارہ کوشش کریں۔</value></data>
@@ -1099,6 +1101,7 @@
   </data>
   <data name="VisualizationTitle" xml:space="preserve"><value>انٹرایکٹو تصور</value></data>
   <data name="VisualizationGenerating" xml:space="preserve"><value>تصور بنایا جا رہا ہے</value></data>
+  <data name="ImageGenerating" xml:space="preserve"><value>تصویر بنائی جا رہی ہے</value></data>
   <data name="VisualizationUnavailable" xml:space="preserve"><value>تصور دستیاب نہیں</value></data>
   <data name="VisualizationLocalOnly" xml:space="preserve"><value>صرف مقامی موڈ میں تصورات غیر فعال ہیں۔</value></data>
   <data name="Chat.ComposerOptions" xml:space="preserve"><value>چیٹ کے اختیارات</value></data>
@@ -1201,4 +1204,49 @@
   <data name="Chat.AgentConversation.Status.AwaitingApproval" xml:space="preserve"><value>منظوری کا انتظار</value></data>
   <data name="Chat.AgentConversation.Status.Interrupted" xml:space="preserve"><value>رکا ہوا</value></data>
   <data name="Chat.Browser.TextInput" xml:space="preserve"><value>براؤزر صفحے میں متن کا اندراج</value></data>
+  <data name="Chat.ArchivedChats" xml:space="preserve">
+    <value>محفوظ شدہ چیٹس</value>
+  </data>
+  <data name="Chat.ArchiveChat" xml:space="preserve">
+    <value>آرکائیو کریں</value>
+  </data>
+  <data name="Chat.SearchArchive" xml:space="preserve">
+    <value>آرکائیو شدہ چیٹس تلاش کریں</value>
+  </data>
+  <data name="Chat.RestoreChat" xml:space="preserve">
+    <value>بحال کریں</value>
+  </data>
+  <data name="Chat.AllProjects" xml:space="preserve">
+    <value>تمام پروجیکٹس</value>
+  </data>
+  <data name="Chat.EmptyArchive" xml:space="preserve">
+    <value>ابھی کوئی آرکائیو شدہ چیٹ نہیں ہے۔</value>
+  </data>
+  <data name="Chat.ArchiveQueryMinimum" xml:space="preserve">
+    <value>تلاش کرنے کے لیے کم از کم دو حروف درج کریں۔</value>
+  </data>
+  <data name="Chat.ChatArchived" xml:space="preserve">
+    <value>چیٹ آرکائیو ہو گئی</value>
+  </data>
+  <data name="Chat.ChatRestored" xml:space="preserve">
+    <value>چیٹ بحال ہو گئی</value>
+  </data>
+  <data name="Chat.UndoArchive" xml:space="preserve">
+    <value>کالعدم کریں</value>
+  </data>
+  <data name="Chat.OpenRestoredChat" xml:space="preserve">
+    <value>چیٹ کھولیں</value>
+  </data>
+  <data name="Chat.AutoArchiveOff" xml:space="preserve"><value>خودکار آرکائیونگ بند ہے۔</value></data>
+  <data name="Chat.AutoArchivePolicy" xml:space="preserve"><value>خودکار آرکائیونگ کا وقفہ (دن): {0}</value></data>
+  <data name="Chat.AutoArchiveSettings" xml:space="preserve"><value>عمومی ترتیبات میں تبدیل کریں</value></data>
+  <data name="Chat.AutoArchived" xml:space="preserve"><value>خودکار طور پر آرکائیو کیا گیا</value></data>
+	<data name="Chat.ReviewHooks"><value>ہُکس کا جائزہ لیں ({0})</value></data>
+  <data name="Chat.LiveVoiceSetup" xml:space="preserve"><value>تقریر کی ترتیبات میں شناخت، آواز کی تیاری اور براؤزر آؤٹ پٹ منتخب کریں۔</value></data>
+  <data name="Chat.LiveVoiceStarting" xml:space="preserve"><value>مائیکروفون شروع ہو رہا ہے…</value></data>
+  <data name="Chat.LiveVoiceEnded" xml:space="preserve"><value>براہِ راست آواز کا رابطہ منقطع ہو گیا۔ سننے کے لیے دوبارہ شروع کریں۔</value></data>
+  <data name="Chat.LiveVoiceWaiting" xml:space="preserve"><value>’{0}‘ کا انتظار ہے</value></data>
+  <data name="Chat.LiveVoiceHearing" xml:space="preserve"><value>آواز سنائی دے رہی ہے…</value></data>
+  <data name="Chat.LiveVoiceSpeaking" xml:space="preserve"><value>بولتے ہوئے آپ کو سن رہا ہے</value></data>
+  <data name="Chat.Workspace.HistoryIncomplete" xml:space="preserve"><value>فائل محفوظ ہو گئی۔ اس کی سرگزشت اپ ڈیٹ نہیں ہو سکی۔</value></data>
 </root>

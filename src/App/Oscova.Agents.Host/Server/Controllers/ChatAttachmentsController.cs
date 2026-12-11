@@ -1,3 +1,4 @@
+using Oscova.Agents.Host.Server.Security;
 using Oscova.Agents.Conversations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -22,6 +23,7 @@ public sealed class ChatAttachmentsController(
     ILogger<ChatAttachmentsController> logger)
     : UserScopeControllerBase(userServiceManager)
 {
+    [ChatWrite]
     [HttpPost]
     [RequestSizeLimit(ChatAttachmentLimits.MaxRequestSizeBytes)]
     public async Task<ActionResult<IReadOnlyList<StagedAttachmentResponse>>> Stage(

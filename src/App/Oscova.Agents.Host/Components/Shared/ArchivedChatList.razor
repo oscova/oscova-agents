@@ -1,0 +1,245 @@
+@using Oscova.Agents.Core.Conversation
+@implements IDisposable
+@inject SettingsPageRegistry SettingsRegistry
+@inject ChatApiClient Api
+@inject IDialogService Dialogs
+@inject IStringLocalizer<ChatText> Loc
+@inject IStringLocalizer<CommonText> CommonLoc
+@inject IStringLocalizer<NavigationText> NavigationLoc
+
+<section class="custom-settings-page custom-scrollbar h-full" aria-labelledby="archive-heading">
+    <div class="custom-settings-content space-y-4" aria-busy="@(_loading || _restoringId is not null ? "true" : "false")">
+        <div class="custom-page-heading flex items-center justify-between gap-3">
+            <div>
+                <h2 id="archive-heading" class="text-2xl font-semibold">@Loc[ChatTextKeys.ArchivedChats]</h2>
+                @if (_pageData is not null)
+                {
+                    <p class="mt-1 flex flex-wrap items-baseline gap-x-2 text-sm text-base-content/70">
+                        <span>@(_pageData.AutoArchiveDays == 0 ? Loc[ChatTextKeys.AutoArchiveOff] : Loc[ChatTextKeys.AutoArchivePolicy, _pageData.AutoArchiveDays])</span>
+                        <a class="link" href="@(SettingsRegistry.GetSectionRoute("general") + "#auto-archive-days")">@Loc[ChatTextKeys.AutoArchiveSettings]</a>
+                    </p>
+                }
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm btn-square" aria-label="@CommonLoc[CommonTextKeys.Close]" @onclick="OnClose">
+                <iconify-icon icon="lucide:x" width="18" height="18"></iconify-icon>
+            </button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <label class="input input-sm grow">
+                <iconify-icon icon="lucide:search" width="16" height="16"></iconify-icon>
+                <input @ref="_searchInput" type="search" class="grow" value="@_query" @oninput="SearchAsync" placeholder="@Loc[ChatTextKeys.SearchArchive]" aria-label="@Loc[ChatTextKeys.SearchArchive]" />
+            </label>
+            <select class="select select-sm max-w-full" value="@_filter" @onchange="FilterAsync" aria-label="@Loc[ChatTextKeys.AllProjects]">
+                <option value="">@Loc[ChatTextKeys.AllProjects]</option>
+                <option value="@General">@Loc[ChatTextKeys.ProjectGeneral]</option>
+                @foreach (var id in _projects)
+                {
+                    <option value="@id">@ProjectLabel(id)</option>
+                }
+            </select>
+        </div>
+        @if (_error is not null)
+        {
+            <div class="alert alert-error" role="alert"><span>@_error</span><button type="button" class="btn btn-sm" @onclick="() => ReloadAsync()">@CommonLoc[CommonTextKeys.Retry]</button></div>
+        }
+        else if (_loading && _pageData is null)
+        {
+            <p role="status" class="text-base-content/70">@CommonLoc[CommonTextKeys.Loading]</p>
+        }
+        else if (_pageData?.Threads.Count is not > 0)
+        {
+            <p class="text-base-content/70" role="status">@Loc[_query.Trim().Length == 1 ? ChatTextKeys.ArchiveQueryMinimum :
+                _filter.Length > 0 || _query.Trim().Length > 0 ? ChatTextKeys.NoConversationsMatchSearch : ChatTextKeys.EmptyArchive]</p>
+        }
+        else
+        {
+            <div class="custom-settings-catalog-card custom-settings-table-container">
+                <table role="table" class="table table-sm custom-settings-adaptive-table">
+                    <thead>
+                        <tr>
+                            <th>@NavigationLoc[NavigationTextKeys.Chat]</th>
+                            <th>@Loc[ChatTextKeys.ProjectName]</th>
+                            <th>@NavigationLoc[NavigationTextKeys.DashboardDate]</th>
+                            <th class="custom-settings-actions">@CommonLoc[CommonTextKeys.Actions]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var thread in _pageData.Threads)
+                        {
+                            <tr role="row" @key="thread.Id" class="hover">
+                                <td data-label="@NavigationLoc[NavigationTextKeys.Chat]">
+                                    <button type="button" class="link link-hover text-start" @onclick="() => OnOpen.InvokeAsync(thread.Id)">
+                                        @(string.IsNullOrWhiteSpace(thread.Title) ? Loc[ChatTextKeys.NewChatLabel].Value : thread.Title)
+                                    </button>
+                                </td>
+                                <td data-label="@Loc[ChatTextKeys.ProjectName]">@ProjectLabel(thread.ProjectId)</td>
+                                <td data-label="@NavigationLoc[NavigationTextKeys.DashboardDate]">
+                                    <span>@thread.ArchivedAt?.ToUserTime(UserTimeZone).ToString("g", CultureInfo.CurrentCulture)</span>
+                                    @if (thread.AutoArchived)
+                                    {
+                                        <span class="badge badge-ghost badge-sm">@Loc[ChatTextKeys.AutoArchived]</span>
+                                    }
+                                </td>
+                                <td class="custom-settings-actions">
+                                    <div class="custom-chat-archive-actions inline-flex items-center gap-2">
+                                        <button type="button" class="btn btn-outline btn-sm" disabled="@(_restoringId is not null)"
+                                                @onclick="() => RestoreAsync(thread.Id)">
+                                            @if (_restoringId == thread.Id)
+                                            {
+                                                <span class="loading loading-spinner loading-xs" aria-hidden="true"></span>
+                                            }
+                                            else
+                                            {
+                                                <iconify-icon icon="lucide:archive-restore" width="1em" height="1em" aria-hidden="true"></iconify-icon>
+                                            }
+                                            @Loc[ChatTextKeys.RestoreChat]
+                                        </button>
+                                        <button type="button" class="btn btn-ghost btn-square btn-sm text-error"
+                                                title="@CommonLoc[CommonTextKeys.Delete]" aria-label="@CommonLoc[CommonTextKeys.Delete]"
+                                                disabled="@(_restoringId is not null)" @onclick="() => DeleteAsync(thread.Id)">
+                                            <iconify-icon icon="lucide:trash-2" width="1em" height="1em" aria-hidden="true"></iconify-icon>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (_page > 0 || _pageData.HasMore)
+            {
+                <div class="flex justify-end gap-2">
+                    <button type="button" class="btn btn-sm" disabled="@(_page == 0)" @onclick="() => ChangePageAsync(-1)">@CommonLoc[CommonTextKeys.PreviousPage]</button>
+                    <button type="button" class="btn btn-sm" disabled="@(!_pageData.HasMore)" @onclick="() => ChangePageAsync(1)">@CommonLoc[CommonTextKeys.NextPage]</button>
+                </div>
+            }
+        }
+    </div>
+</section>
+
+@code {
+    private const string General = ":general";
+    [CascadingParameter(Name = "UserTimeZone")] public TimeZoneInfo UserTimeZone { get; set; } = TimeZoneInfo.Local;
+    [Parameter] public string InitialQuery { get; set; } = string.Empty;
+    [Parameter] public IReadOnlyList<ProjectDefinition> Projects { get; set; } = [];
+    [Parameter] public IReadOnlySet<string> AvailableProjects { get; set; } = new HashSet<string>();
+    [Parameter] public bool Visible { get; set; }
+    [Parameter] public int Version { get; set; }
+    [Parameter] public EventCallback<string> OnOpen { get; set; }
+    [Parameter] public EventCallback<string> OnRestore { get; set; }
+    [Parameter] public EventCallback<string> OnDelete { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private ArchivedChatPage? _pageData;
+    private IReadOnlyList<string> _projects = [];
+    private CancellationTokenSource? _request;
+    private string _query = string.Empty;
+    private string _filter = string.Empty;
+    private string? _error;
+    private bool _loading;
+    private string? _restoringId;
+    private ElementReference _searchInput;
+    private int _version = -1;
+    private int _page;
+
+    protected override void OnInitialized() => _query = InitialQuery;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!Visible || _version == Version) { return; }
+        _version = Version;
+        await ReloadAsync();
+    }
+
+    private string ProjectLabel(string? id)
+    {
+        if (id is null) { return Loc[ChatTextKeys.ProjectGeneral]; }
+        var project = Projects.FirstOrDefault(item => item.Id == id);
+        if (project is null) { return $"{Loc[ChatTextKeys.ProjectUnavailable]} ({id})"; }
+        return AvailableProjects.Contains(id) ? project.Name : $"{project.Name} · {Loc[ChatTextKeys.ProjectDeviceUnavailable]}";
+    }
+
+    private Task SearchAsync(ChangeEventArgs args)
+    {
+        _query = args.Value?.ToString() ?? string.Empty;
+        _page = 0;
+        return ReloadAsync(debounce: true);
+    }
+
+    private Task FilterAsync(ChangeEventArgs args)
+    {
+        _filter = args.Value?.ToString() ?? string.Empty;
+        _page = 0;
+        return ReloadAsync();
+    }
+
+    private Task ChangePageAsync(int delta)
+    {
+        _page += delta;
+        return ReloadAsync();
+    }
+
+    private async Task ReloadAsync(bool debounce = false)
+    {
+        _request?.Cancel();
+        using var request = new CancellationTokenSource();
+        _request = request;
+        _loading = true;
+        _error = null;
+        try
+        {
+            if (debounce) { await Task.Delay(250, request.Token); }
+
+            while (true)
+            {
+                var result = await Api.GetArchivedAsync(_query, _filter.Length == 0 || _filter == General ? null : _filter,
+                    _filter == General, _page, request.Token);
+                request.Token.ThrowIfCancellationRequested();
+                _projects = result.ProjectIds;
+                if (_filter.Length > 0 && _filter != General && !_projects.Contains(_filter))
+                {
+                    _filter = string.Empty;
+                    _page = 0;
+                    continue;
+                }
+
+                if (_page > 0 && result.Threads.Count == 0) { _page--; continue; }
+                _pageData = result;
+                break;
+            }
+        }
+        catch (OperationCanceledException) when (request.IsCancellationRequested) { }
+        catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException)
+        {
+            if (!request.IsCancellationRequested) { _error = ex.Message; }
+        }
+        finally
+        {
+            if (ReferenceEquals(_request, request)) { _request = null; _loading = false; }
+        }
+    }
+
+    private async Task RestoreAsync(string id)
+    {
+        if (_restoringId is not null) { return; }
+
+        _restoringId = id;
+        try
+        {
+            await OnRestore.InvokeAsync(id);
+            await _searchInput.FocusAsync(preventScroll: true);
+        }
+        finally { _restoringId = null; }
+    }
+
+    private async Task DeleteAsync(string id)
+    {
+        var confirm = await Dialogs.ShowAsync<ConfirmDialog>(Loc[ChatTextKeys.DeleteThreadConfirmTitle], Loc[ChatTextKeys.DeleteThreadConfirmMessage]);
+        if (confirm != DialogResult.Ok) { return; }
+
+        await OnDelete.InvokeAsync(id);
+        await _searchInput.FocusAsync(preventScroll: true);
+    }
+
+    public void Dispose() => _request?.Cancel();
+}

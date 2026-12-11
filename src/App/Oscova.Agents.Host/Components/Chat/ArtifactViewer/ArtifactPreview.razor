@@ -87,9 +87,7 @@
                     }
                     break;
                 case ArtifactPreviewKind.Image:
-                    <div class="artifact-image-stage">
-                        <img src="@ContentUrl" alt="@Artifact.FileName" loading="lazy" @onerror="() => _fileAvailable = false" />
-                    </div>
+                    <FileImagePreview Src="@ContentUrl" FileName="@Artifact.FileName" OnError="() => _fileAvailable = false" />
                     break;
                 case ArtifactPreviewKind.Pdf:
                     <iframe class="artifact-pdf"

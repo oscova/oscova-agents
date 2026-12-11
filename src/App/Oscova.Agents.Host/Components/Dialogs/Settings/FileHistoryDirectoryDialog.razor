@@ -1,0 +1,92 @@
+@using Oscova.Agents.FileBackups
+@inherits SettingsComponentBase
+@inject SettingsApiClient Api
+@inject IDialogService DialogService
+@inject IStringLocalizer<SettingsText> Loc
+@inject IStringLocalizer<CommonText> CommonLoc
+
+<AppDialogShell Title="@Loc[SettingsTextKeys.FilesHistory]" Icon="lucide:history" CanClose="@(!_busy)"
+                ShowBackdropClose="true" BodyClass="flex min-h-0 flex-col gap-3 px-5 py-4">
+    <ChildContent>
+        <FileBreadcrumbs RootName="@Loc[SettingsTextKeys.FilesHomeBreadcrumb]" Directory="@_directory" Disabled="@_busy" Navigate="LoadAsync" />
+        <div class="tabs tabs-box tabs-sm w-fit" role="tablist">
+            <button type="button" role="tab" class="tab @(_missingOnly ? "tab-active" : null)" aria-selected="@_missingOnly" @onclick="() => _missingOnly = true">@Loc[SettingsTextKeys.FilesMissing]</button>
+            <button type="button" role="tab" class="tab @(!_missingOnly ? "tab-active" : null)" aria-selected="@(!_missingOnly)" @onclick="() => _missingOnly = false">@Loc[SettingsTextKeys.FilesWithHistory]</button>
+        </div>
+        @if (_busy)
+        {
+            <span class="loading loading-spinner loading-sm"></span>
+        }
+        else if (_listing is not null)
+        {
+            <ul class="menu block max-h-80 overflow-y-auto rounded-box border border-base-300">
+                @foreach (var folder in _listing.Folders)
+                {
+                    <li><button type="button" @onclick="() => LoadAsync(ChildPath(folder))"><iconify-icon icon="lucide:folder" class="text-warning"></iconify-icon><bdi>@folder</bdi></button></li>
+                }
+                @foreach (var file in _listing.Files.Where(file => !_missingOnly || file.IsMissing))
+                {
+                    <li><button type="button" @onclick="() => OpenAsync(file)"><iconify-icon icon="lucide:file-text"></iconify-icon><bdi>@file.Name</bdi></button></li>
+                }
+                @if (_listing.Folders.Count == 0 && !_listing.Files.Any(file => !_missingOnly || file.IsMissing))
+                {
+                    <li class="p-3 text-sm opacity-70">@Loc[SettingsTextKeys.FilesNoHistoryHere]</li>
+                }
+            </ul>
+        }
+    </ChildContent>
+    <FooterContent>
+        <button type="button" class="btn btn-outline btn-error btn-sm me-auto" disabled="@_busy" @onclick="ClearAsync">@Loc[SettingsTextKeys.FilesClearHistory]</button>
+        <button type="button" class="btn btn-ghost btn-sm" disabled="@_busy" @onclick="() => DialogInstance.Close(DialogResult.Cancel)">@CommonLoc[CommonTextKeys.Close]</button>
+    </FooterContent>
+</AppDialogShell>
+
+@code {
+    [CascadingParameter] public DialogInstance DialogInstance { get; set; } = default!;
+
+    private string _directory = string.Empty;
+    private FileHistoryDirectory? _listing;
+    private bool _missingOnly = true;
+    private bool _busy;
+
+    protected override Task OnInitializedAsync() => LoadAsync(DialogInstance.Get("Directory", string.Empty));
+
+    private Task LoadAsync(string directory) => RunAsync(value => _busy = value, async () =>
+    {
+        _listing = null;
+        _directory = directory;
+        _listing = await Api.ReadHistoryDirectoryAsync(directory);
+    });
+
+    private string ChildPath(string name) => PathHelper.ToSlashSeparatedRelativePath(Path.Join(_directory, name));
+
+    private async Task OpenAsync(FileHistoryItem file)
+    {
+        var result = await DialogService.ShowAsync<FileBackupHistoryDialog>(new Dictionary<string, object?>
+        {
+            ["RelativePath"] = ChildPath(file.Name),
+            ["FileName"] = file.Name,
+            ["IsMissing"] = file.IsMissing,
+            ["LiveFolderExists"] = _listing!.LiveFolderExists
+        });
+        if (result == DialogResult.Ok) { DialogInstance.Close(DialogResult.Ok); }
+    }
+
+    private async Task ClearAsync()
+    {
+        var confirmed = await DialogService.ShowAsync<ConfirmDialog>(new Dictionary<string, object?>
+        {
+            ["Title"] = Loc[SettingsTextKeys.FilesClearHistory].Value,
+            ["Message"] = Loc[SettingsTextKeys.FilesClearWarning].Value,
+            ["ConfirmLabel"] = CommonLoc[CommonTextKeys.Clear].Value,
+            ["Destructive"] = true
+        });
+        if (confirmed != DialogResult.Ok) { return; }
+
+        await RunAsync(value => _busy = value, async () =>
+        {
+            await Api.ClearFileHistoryAsync();
+            _listing = await Api.ReadHistoryDirectoryAsync(_directory);
+        }, Loc[SettingsTextKeys.FilesHistoryCleared]);
+    }
+}

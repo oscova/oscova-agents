@@ -16,6 +16,7 @@ public sealed class SaveUiSettingsRequest
     public bool ShowLogWarningNotifications { get; set; } = true;
     public bool ShowSystemErrorNotifications { get; set; } = true;
     public string CultureName { get; set; } = UiCultureCatalog.DefaultCultureName;
+    public int AutoArchiveDays { get; set; }
     public int ChatResumeWindowMinutes { get; set; } = AssistantUiSettings.DefaultChatResumeWindowMinutes;
 
     public bool IsLowBatteryTaskProtectionEnabled { get; set; }
@@ -35,6 +36,7 @@ public sealed class SaveUiSettingsRequest
         ShowLogWarningNotifications = current.ShowLogWarningNotifications,
         ShowSystemErrorNotifications = current.ShowSystemErrorNotifications,
         CultureName = UiCultureCatalog.NormalizeOrDefault(current.CultureName),
+        AutoArchiveDays = current.AutoArchiveDays,
         ChatResumeWindowMinutes = current.ChatResumeWindowMinutes,
         IsLowBatteryTaskProtectionEnabled = current.IsLowBatteryTaskProtectionEnabled,
         LowBatteryTaskThresholdPercentage = current.LowBatteryTaskThresholdPercentage
@@ -53,6 +55,7 @@ public sealed class SaveUiSettingsRequest
         ShowLogWarningNotifications = current.ShowLogWarningNotifications,
         ShowSystemErrorNotifications = current.ShowSystemErrorNotifications,
         CultureName = UiCultureCatalog.NormalizeOrDefault(current.CultureName),
+        AutoArchiveDays = current.AutoArchiveDays,
         ChatResumeWindowMinutes = current.ChatResumeWindowMinutes,
         IsLowBatteryTaskProtectionEnabled = current.IsLowBatteryTaskProtectionEnabled,
         LowBatteryTaskThresholdPercentage = current.LowBatteryTaskThresholdPercentage
@@ -71,6 +74,7 @@ public sealed class SaveUiSettingsRequest
         target.ShowLogWarningNotifications = ShowLogWarningNotifications;
         target.ShowSystemErrorNotifications = ShowSystemErrorNotifications;
         target.CultureName = CultureName;
+        target.AutoArchiveDays = AutoArchiveDays;
         target.ChatResumeWindowMinutes = ChatResumeWindowMinutes;
         target.IsLowBatteryTaskProtectionEnabled = IsLowBatteryTaskProtectionEnabled;
         target.LowBatteryTaskThresholdPercentage = LowBatteryTaskThresholdPercentage;

@@ -111,6 +111,8 @@ public class SpeechSynthesisController(
         {
             return Conflict(new { error = ex.Message });
         }
+        // Leaving Chat aborts queued speech requests while a provider may still be synthesizing.
+        catch (OperationCanceledException) when (HttpContext.RequestAborted.IsCancellationRequested) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to synthesize speech for session {SessionId}", sessionId);

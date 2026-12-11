@@ -1,16 +1,13 @@
 # Import skill
 
-Add one skill from a document or packaged archive.
+Import a skill from a document or archive, then assign it to an agent before the agent can use it.
 
-- **Choose Skill File** accepts a `SKILL.md` document or `.zip` package up to 10 MB.
-- Expanded archive contents must fit within 30 MB.
-- Archives may include scripts, references, and assets.
-- Click **Import** after selecting a file.
-- Review any **Import warnings**.
-- Assign the imported skill to an agent before expecting it to use it.
+1. Select **Choose Skill File** and choose a `SKILL.md` document or `.zip` package (up to 10 MB).
+2. For an archive, check that its expanded contents fit within 30 MB. Archives may include scripts, references and assets.
+3. Select **Import** and review any **Import warnings**.
 
-> **Note:** Review bundled scripts before allowing execution.
+> Review bundled scripts before allowing them to run.
 
 ## Related
 
-- [Skills](settings.skills.md) - return to the parent screen's help.
+- [Skills](settings.skills.md)

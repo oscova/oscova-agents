@@ -97,6 +97,22 @@
 		<p class="text-xs mt-2 opacity-60">@Loc.GetOrDefault(SettingsTextKeys.ChatResumeWindowDescription, "Return to the latest current chat when your last message is this many minutes old or newer. Use 0 to always show the start screen.")</p>
 	</div>
 
+	<div class="custom-settings-row">
+		<label for="auto-archive-days" class="label block mb-1 pl-0">
+			<span class="label-text font-medium">@Loc[SettingsTextKeys.AutoArchiveLabel]</span>
+		</label>
+		<input id="auto-archive-days" type="number" min="0" step="1"
+			   class="input input-bordered w-full max-w-xs" value="@(_uiSettings?.AutoArchiveDays ?? 0)"
+			   disabled="@_isSaving" aria-invalid="@(_autoArchiveInvalid ? "true" : null)"
+			   aria-describedby="@(_autoArchiveInvalid ? "auto-archive-help auto-archive-error" : "auto-archive-help")"
+			   @onchange="OnAutoArchiveDaysChangedAsync" />
+		@if (_autoArchiveInvalid)
+		{
+			<p id="auto-archive-error" class="text-error mt-1 text-xs" role="alert">@Loc[SettingsTextKeys.AutoArchiveInvalid]</p>
+		}
+		<p id="auto-archive-help" class="text-xs mt-2 opacity-60">@Loc[SettingsTextKeys.AutoArchiveHelp]</p>
+	</div>
+
 	<div class="custom-settings-row custom-settings-followup-row">
 		<label for="chat-follow-up-mode" class="label block mb-1 pl-0">
 			<span class="label-text font-medium">@Loc.GetOrDefault(SettingsTextKeys.FollowUpModeLabel, "Follow-up behavior")</span>
@@ -168,7 +184,7 @@
 		@Loc.GetOrDefault(SettingsTextKeys.DeleteConversationsLabel, "Delete Conversations")
 	</button>
 	<p class="text-xs mt-2 opacity-60">
-		@Loc.GetOrDefault(SettingsTextKeys.DeleteConversationsDescription, "Removes all saved conversations from settings.")
+		@Loc.GetOrDefault(SettingsTextKeys.DeleteConversationsDescription, "Permanently deletes your chats, their attachments and chat memory. It also stops your background shell jobs on the host.")
 	</p>
 </div>
 
@@ -205,6 +221,7 @@
 	private IReadOnlyList<SearchableSelectOption> _timeZoneOptions = [];
 	private UiSettingsSummary? _uiSettings;
 	private RuntimeVersionSnapshot _runtimeVersions = default!;
+	private bool _autoArchiveInvalid;
 	private string? _chatResumeWindowError;
 	private bool _isSaving;
 	private AssistantUiSettings UiSettings => UserScope.UiSettings;
@@ -272,6 +289,14 @@
 			chatResumeWindowMinutes: minutes);
 	}
 
+	private async Task OnAutoArchiveDaysChangedAsync(ChangeEventArgs e)
+	{
+		_autoArchiveInvalid = !int.TryParse(e.Value?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var days) || days < 0;
+		if (_autoArchiveInvalid) { return; }
+
+		await SaveUiSettingsAsync(autoArchiveDays: days);
+	}
+
 	private Task OnChatFollowUpModeChangedAsync(ChangeEventArgs e) =>
 		SaveUiSettingsAsync(
 			chatFollowUpMode: Enum.TryParse<ChatFollowUpMode>(e.Value?.ToString(), out var mode) ? mode : ChatFollowUpMode.Queue);
@@ -311,6 +336,7 @@
 		bool? isChatTitleGenerationEnabled = null,
 		bool? isGamificationEnabled = null,
 		int? chatResumeWindowMinutes = null,
+		int? autoArchiveDays = null,
 		ChatFollowUpMode? chatFollowUpMode = null,
 		bool? isLowBatteryTaskProtectionEnabled = null,
 		int? lowBatteryTaskThresholdPercentage = null)
@@ -337,6 +363,7 @@
 			request.CultureName = cultureName is null ? request.CultureName : UiCultureCatalog.NormalizeOrDefault(cultureName);
 			request.IsChatTitleGenerationEnabled = isChatTitleGenerationEnabled ?? request.IsChatTitleGenerationEnabled;
 			request.IsGamificationEnabled = isGamificationEnabled ?? request.IsGamificationEnabled;
+			request.AutoArchiveDays = autoArchiveDays ?? request.AutoArchiveDays;
 			request.ChatResumeWindowMinutes = AssistantUiSettings.NormalizeChatResumeWindowMinutes(
 				chatResumeWindowMinutes ?? request.ChatResumeWindowMinutes);
 			request.ChatFollowUpMode = chatFollowUpMode ?? request.ChatFollowUpMode;
@@ -356,6 +383,7 @@
 				ShowLogWarningNotifications = request.ShowLogWarningNotifications,
 				ShowSystemErrorNotifications = request.ShowSystemErrorNotifications,
 				CultureName = request.CultureName,
+				AutoArchiveDays = request.AutoArchiveDays,
 				ChatResumeWindowMinutes = request.ChatResumeWindowMinutes,
 				IsLowBatteryTaskProtectionEnabled = request.IsLowBatteryTaskProtectionEnabled,
 				LowBatteryTaskThresholdPercentage = request.LowBatteryTaskThresholdPercentage,

@@ -1,4 +1,5 @@
-﻿using AGUI.Server;
+using AGUI.Server;
+using Microsoft.Extensions.Caching.Memory;
 using AGUI.Abstractions;
 using Microsoft.Agents.AI;
 using Oscova.Agents.Conversations;
@@ -7,6 +8,7 @@ using Oscova.Agents.Core.Conversation;
 using Oscova.Agents.Core.Nodes;
 using Oscova.Agents.Core.Projects;
 using Oscova.Agents.Hooks;
+using Oscova.Agents.Persistence;
 using Oscova.Agents.Host.Server.Agents;
 using Oscova.Agents.Infrastructure.Users;
 using Oscova.Agents.Infrastructure.Metrics;
@@ -23,6 +25,8 @@ public sealed class ChatRunHost(
     ThreadRunGuard threadRunGuard,
     ChatRunProjectionStore projectionStore,
     ModelBudgetService budgets,
+    FileSessionIndexCoordinator coordinator,
+    IMemoryCache cache,
     ILogger<ChatRunHost> logger) : IHostedService, IDisposable
 {
     private readonly Lock _executionLifetimeGate = new();
@@ -39,8 +43,11 @@ public sealed class ChatRunHost(
     private int _disposed;
 
     /// <inheritdoc />
-    public Task StartAsync(CancellationToken cancellationToken) =>
-        Task.CompletedTask;
+    public Task StartAsync(CancellationToken cancellationToken)
+    {
+        userServiceManager.ChatsDeleted += DiscardFollowUps;
+        return Task.CompletedTask;
+    }
 
     /// <summary>Admits one run and hands its pre-created viewer stream to the endpoint.</summary>
     internal ChatRunStream? TryStartAttached(
@@ -105,6 +112,39 @@ public sealed class ChatRunHost(
 
             items.Insert(atFront ? 0 : items.Count, item);
             return false;
+        }
+    }
+
+    /// <summary>Checks active work while the archive caller holds the thread's write lock and run lease.</summary>
+    internal async Task<string?> GetArchiveConflictAsync(UserServiceScope scope, ChatThread thread, CancellationToken ct)
+    {
+        var goal = await scope.ConversationGoals.GetAsync(scope.UserId, thread, ct).ConfigureAwait(false);
+        if (goal?.Status == ChatGoalStatus.Active) { return "Pause the active goal before archiving this chat."; }
+
+        return GetFollowUps(scope.UserId, thread.Id).Count > 0 ? "Run or remove queued messages before archiving this chat." : null;
+    }
+
+    private void DiscardFollowUps(string userId, string? threadId)
+    {
+        lock (_executionLifetimeGate)
+        {
+            if (threadId is not null) { _followUps.Remove((userId, threadId)); }
+            else
+            {
+                foreach (var key in _followUps.Keys.Where(key => key.UserId == userId).ToArray())
+                {
+                    _followUps.Remove(key);
+                }
+            }
+        }
+    }
+
+    internal (int Executions, int QueuedMessages) GetActivity()
+    {
+        lock (_executionLifetimeGate)
+        {
+            // Queued follow-ups remain in memory between turns and would be lost on restart.
+            return (_ownedExecutions.Count, _followUps.Values.Sum(queue => queue.Count));
         }
     }
 
@@ -189,15 +229,19 @@ public sealed class ChatRunHost(
             }
         }
 
-        await TryStartGoalAsync(userId, threadId).ConfigureAwait(false);
+        await TryStartBackgroundGoalAsync(userId, threadId).ConfigureAwait(false);
     }
+
+    // HTTP goal changes already hold admission through ChatWrite. Background continuations take the same gate here.
+    private Task TryStartBackgroundGoalAsync(string userId, string threadId)
+        => coordinator.RunForThreadAsync(userId, threadId, ct => TryStartGoalAsync(userId, threadId, ct));
 
     /// <summary>Admits goal pursuit only when ordinary queued work and interactions have settled.</summary>
     internal async Task<bool> TryStartGoalAsync(string userId, string threadId, CancellationToken ct = default)
     {
         var scope = await userServiceManager.GetOrCreateScopeAsync(userId, ct).ConfigureAwait(false);
         var thread = await scope.ChatThreadRepository.GetThreadAsync(userId, threadId, ct).ConfigureAwait(false);
-        if (thread is null || threadRunGuard.GetActiveRunId(userId, threadId) is not null) { return false; }
+        if (thread is not { ArchivedAt: null } || threadRunGuard.GetActiveRunId(userId, threadId) is not null) { return false; }
 
         var goal = await scope.ConversationGoals.GetAsync(userId, thread, ct).ConfigureAwait(false);
         if (goal?.Status != ChatGoalStatus.Active || goal.RunId is not null) { return false; }
@@ -275,7 +319,11 @@ public sealed class ChatRunHost(
                 .OfType<AGUI.Abstractions.AGUIUserMessage>()
                 .Select(message => message.Id)
                 .LastOrDefault(id => !string.IsNullOrWhiteSpace(id));
-            var projection = projectionStore.Begin(userId, threadId, runId, userMessageId);
+            var isContinuation = context.Input.ForwardedProperties is { ValueKind: JsonValueKind.Object } forwarded &&
+                forwarded.TryGetProperty("continueSession", out var continuation) && continuation.ValueKind == JsonValueKind.True;
+            // Claim the pending correction under the same thread lease that admits the run.
+            var replaces = cache.Get<ProvisionalVoiceTurn>(ProvisionalVoiceTurn.Key(userId, threadId, runId));
+            var projection = projectionStore.Begin(userId, threadId, runId, userMessageId, isContinuation, replaces?.MessageId);
             stream = createViewer ? new ChatRunStream() : null;
             CancellationTokenRegistration admissionRegistration = default;
             Task executionTask;
@@ -284,7 +332,7 @@ public sealed class ChatRunHost(
                 // Until task tracking completes, a disconnected initiator still cancels this exact admission.
                 admissionRegistration = admissionCancellation.Register(
                     () => threadRunGuard.CancelExact(userId, threadId, runId));
-                var run = new ChatRunExecution(userId, context, guard, projection, stream, requiresExistingThread, answer, budgetAdmitted, goal, followUp);
+                var run = new ChatRunExecution(userId, context, guard, projection, stream, requiresExistingThread, answer, budgetAdmitted, goal, followUp, replaces);
                 executionTask = Task.Run(() => RunAsync(run), CancellationToken.None);
             }
             catch (Exception ex)
@@ -344,6 +392,7 @@ public sealed class ChatRunHost(
             return;
         }
 
+        userServiceManager.ChatsDeleted -= DiscardFollowUps;
         _executionLifetimeCancellation.Cancel();
         _executionLifetimeCancellation.Dispose();
     }
@@ -368,9 +417,7 @@ public sealed class ChatRunHost(
             property.ValueKind == JsonValueKind.String
                 ? property.GetString()
                 : null;
-        var continueSession = forwarded.ValueKind == JsonValueKind.Object &&
-            forwarded.TryGetProperty("continueSession", out var continueProperty) &&
-            continueProperty.ValueKind == JsonValueKind.True;
+        var continueSession = run.Projection.IsContinuation;
         var requestedAgent = forwarded.ValueKind == JsonValueKind.Object && forwarded.TryGetProperty("agentId", out var agentProperty)
             && agentProperty.ValueKind == JsonValueKind.String ? agentProperty.GetString() : null;
         try
@@ -432,15 +479,15 @@ public sealed class ChatRunHost(
                 run.Context.Input.ThreadId,
                 modelProviderId,
                 runToken,
-                requestedAgent).ConfigureAwait(false);
+                requestedAgent, run.Replaces).ConfigureAwait(false);
             previousOutcome = ChatThreadAgentSessionStore.GetRunOutcome(session);
             if (continueSession &&
                 (run.Stream is not null ||
-                 ChatThreadAgentSessionStore.GetRunOutcome(session) != ChatRunOutcome.Stopped ||
+                 previousOutcome is not (ChatRunOutcome.Stopped or ChatRunOutcome.Failed) ||
                  !session.TryGetInMemoryChatHistory(out var savedHistory) ||
                  !savedHistory.Any(message => message.Role == Microsoft.Extensions.AI.ChatRole.User)))
             {
-                throw new InvalidOperationException("The stopped session could not be restored for continuation.");
+                throw new InvalidOperationException("The interrupted session could not be restored for continuation.");
             }
 
             var regenerate = forwarded.ValueKind == JsonValueKind.Object &&
@@ -460,11 +507,13 @@ public sealed class ChatRunHost(
 
             if (ChatThreadAgentSessionStore.GetRunOutcome(session) != ChatRunOutcome.None)
             {
-                // Dispatch reloads the cleared session before any transcript progress is saved.
+                // A spoken correction keeps its saved session intact until dispatch commits the combined question.
                 ChatThreadAgentSessionStore.SetRunOutcome(session, ChatRunOutcome.None);
-                await sessionStore.SaveForUserAsync(
-                    run.UserId, run.Context.Input.ThreadId, session, modelProviderId,
-                    CancellationToken.None).ConfigureAwait(false);
+                if (run.Replaces is null)
+                {
+                    await sessionStore.SaveForUserAsync(run.UserId, run.Context.Input.ThreadId, session, modelProviderId,
+                        CancellationToken.None).ConfigureAwait(false);
+                }
             }
 
             var options = new ChatDispatchRunOptions
@@ -472,8 +521,9 @@ public sealed class ChatRunHost(
                 UserId = run.UserId,
                 ChatOptions = run.Context.ChatOptions,
                 AllowUserQuestions = run.Stream is null,
-                ContinueSession = continueSession,
+                InterruptedOutcome = continueSession ? previousOutcome : ChatRunOutcome.None,
                 SessionRewound = consultationTurn && regenerate,
+                Replaces = run.Replaces,
                 QuestionAnswer = run.QuestionAnswer,
                 Goal = run.Goal,
                 HasQueuedWork = () => GetFollowUps(run.UserId, run.Context.Input.ThreadId).Count > 0,
@@ -563,11 +613,12 @@ public sealed class ChatRunHost(
             var completedReplyId = snapshot?.RunId == run.Context.Input.RunId
                 ? snapshot.RunMessages?.LastOrDefault(message => message.From == MessageOwner.Bot)?.MessageId
                 : null;
-            // An admission stopped before prepared input keeps the preceding saved turn eligible.
-            ChatRunOutcome OutcomeToSave() => outcome == ChatRunOutcome.Stopped && !hasPreparedInput
+            // An interruption before prepared input keeps the preceding saved turn eligible.
+            ChatRunOutcome OutcomeToSave() => outcome is ChatRunOutcome.Stopped or ChatRunOutcome.Failed && !hasPreparedInput
                 ? previousOutcome
                 : outcome;
-            if (session is not null)
+            // An interrupted admission keeps the original question and its model context together.
+            if (session is not null && (run.Replaces is null || hasPreparedInput))
             {
                 try
                 {
@@ -655,7 +706,8 @@ public sealed class ChatRunHost(
 
             // The detached panel receives only the known safe failure category, never raw exception details.
             run.Projection.Complete(outcome, failure is NodeUnavailableException,
-                failure as Oscova.Agents.Core.Mcp.McpConnectionException, failure is ProjectFolderUnavailableException);
+                failure as Oscova.Agents.Core.Mcp.McpConnectionException, failure is ProjectFolderUnavailableException,
+                failure is ModelProviderRequestRejectedException);
             run.Guard.Dispose();
             // Explicit Resume can arrive before a canceled worker releases the thread.
             if ((outcome == ChatRunOutcome.Completed && !StartNextFollowUp(run.UserId, run.Context.Input.ThreadId))
@@ -663,7 +715,7 @@ public sealed class ChatRunHost(
             {
                 try
                 {
-                    await TryStartGoalAsync(run.UserId, run.Context.Input.ThreadId).ConfigureAwait(false);
+                    await TryStartBackgroundGoalAsync(run.UserId, run.Context.Input.ThreadId).ConfigureAwait(false);
                 }
                 catch (Exception ex)
                 {
@@ -711,7 +763,8 @@ public sealed class ChatRunHost(
         UserQuestionAnswer? QuestionAnswer,
         bool BudgetAdmitted,
         ChatGoal? Goal,
-        QueuedFollowUp? FollowUp);
+        QueuedFollowUp? FollowUp,
+        ProvisionalVoiceTurn? Replaces);
 
     /// <summary>A web follow-up waiting to run as its own turn.</summary>
     internal sealed record QueuedFollowUp(string MessageId, string Text, ChatRequestContext Context)

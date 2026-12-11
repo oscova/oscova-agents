@@ -59,21 +59,6 @@
     white-space: pre;
 }
 
-.artifact-image-stage {
-    display: flex;
-    min-height: 100%;
-    align-items: center;
-    justify-content: center;
-    padding: 1rem;
-}
-
-.artifact-image-stage img {
-    max-width: 100%;
-    height: auto;
-    border-radius: 0;
-    box-shadow: none;
-}
-
 .artifact-pdf {
     width: 100%;
     min-height: 32rem;

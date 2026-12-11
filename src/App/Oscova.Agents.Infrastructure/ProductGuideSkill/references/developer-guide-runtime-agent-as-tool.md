@@ -1,20 +1,22 @@
 # Agent as tool
 
-Agent-as-tool lets one agent call another exposed agent as a specialized helper. The caller receives a normal AI function. Invoking that function starts a separate run of the called agent.
+An agent can call an exposed specialist through a normal AI function. Each call starts a separate run of the specialist agent.
 
 
 
 > **Note:**
-> **Agent as tool** means exposing a specialist agent so another agent can call it like a tool for focused work.
+> Expose a specialist as a tool when another agent needs it for focused work.
 
 ## Definition and discovery contract
 
 Two definition properties control delegation:
 
-- `AgentDefinition.IsExposedAsTool` makes a custom agent eligible to be called.
-- `AgentDefinition.AgentToolIds` lists the exposed agent IDs a caller may use.
+| Definition | Delegation setting |
+| --- | --- |
+| Specialist | `AgentDefinition.IsExposedAsTool` makes a custom agent eligible for calls. |
+| Caller | `AgentDefinition.AgentToolIds` lists the exposed agent IDs it may use. |
 
-Both conditions are required. `AgentOrchestrator` resolves IDs only from the definitions supplied by the host and builds a reference only when the target still has `IsExposedAsTool` enabled. Oscova supplies definitions visible to the current user. A missing, hidden, or no-longer-exposed target is omitted, and a stale cached instance is removed.
+Both conditions must hold. `AgentOrchestrator` resolves IDs only from the definitions the host supplies and builds a reference only while the target has `IsExposedAsTool` enabled. Oscova supplies definitions visible to the current user. It omits missing, hidden, or no-longer-exposed targets and removes stale cached instances.
 
 The build walk starts with the requested agent ID in a `HashSet<string>`. Repeated IDs, self-references, and cycles therefore stop at their first visit instead of expanding indefinitely. There is no separate numeric delegation-depth setting: the finite definition graph and this build guard bound construction.
 
@@ -29,21 +31,25 @@ Agent saves reject normalized-name collisions between non-main agents whose user
 
 The reusable provider's function contract is:
 
-- Input: one required `query` string and one optional `conversation` string.
-- Output: the called agent's final `AgentResponse.Text`.
-- Cancellation: the function passes its cancellation token through to the called run.
-- Failure: child-run exceptions are not converted into a success string. They propagate through the caller's function-invocation pipeline.
-- Session: a repeated conversation name resumes that child conversation inside the same parent session. A missing or blank name uses the default conversation for that child.
+| Function contract | Behavior |
+| --- | --- |
+| Input | One required `query` string and one optional `conversation` string. |
+| Synchronous result | The agent's final answer and distinct HTTP or HTTPS URLs from its provider's web search, with titles when available. If the answer has no text, the caller receives an explicit message and any available search URLs. |
+| Cancellation | The function passes its token to the called run. |
+| Failure | Child-run exceptions propagate through the caller's function-invocation pipeline. |
+| Session | Reusing a conversation name resumes the child conversation within the same parent session. A missing or blank name selects that child's default conversation. |
 
 Framework run-option `AdditionalProperties` from the current function-invocation context are copied into the child run. This lets host run metadata continue across the delegation boundary.
 
 ### Oscova web-chat destinations
 
-Oscova adds a web-chat wrapper with `destination`, defaulting to `delegated`, and `includeChatHistory`, defaulting to `true`:
+In Oscova web chat, separate delegated work is the default. An invited agent's tool also offers `destination` and `includeChatHistory` when the agent is available for a shared reply.
 
-- `delegated` runs separate work with the named child conversation described below.
-- `chat` consults an agent the user has already invited to the current discussion. Omit `conversation` for this destination.
-- With `chat`, `includeChatHistory: false` answers in a fresh session while preserving the retained shared session. The consulted agent still receives its configured memory and skills.
+| Destination or option | Effect |
+| --- | --- |
+| `delegated` | Runs separate work with the named child conversation. |
+| `chat` | Consults an agent the user has already invited to the discussion. Omit `conversation`. |
+| `chat` with `includeChatHistory: false` | Answers in a fresh session and preserves the retained shared session. The consulted agent still receives its configured memory and skills. |
 
 Shared-chat consultations use the agent's saved choice of the caller's chat model or its own configured provider. Separate delegated work uses the child's own provider selection. These destinations are application behavior. The reusable `AgentAsToolProvider` exposes only `query` and `conversation`.
 
@@ -51,15 +57,21 @@ Shared-chat consultations use the agent's saved choice of the caller's chat mode
 
 Each parent session stores one child session for every called agent and conversation name. The child agent ID is the stable identity. Conversation names are trimmed and compared without case sensitivity, so `Research` and `research` continue the same line of work.
 
-The child session is saved only after a successful call. A failed or cancelled call leaves the last successful snapshot unchanged. If a framework caller invokes the provider without a parent session, every delegated call remains stateless and starts with a fresh child session.
+| Call outcome or context | Child session |
+| --- | --- |
+| Successful call | Saves the child session. |
+| Failure or cancellation | Keeps the last successful snapshot. |
+| No parent session | Every delegated call starts fresh and remains stateless. |
 
 The child keeps its configured compaction behavior. When compaction reduces its history, the reduced conversation is the history that remains available. Function invocation for this provider must stay serial because two calls must not mutate the same child session concurrently.
 
-The Host presents child messages as read-only chat tabs. While a background call runs, its tab refreshes from live progress. Incognito parent chats keep the same continuity in memory, but their parent and child sessions are not written to disk.
+The Host lists child conversations under the open chat and refreshes their status and read-only transcripts while the parent run is active. Incognito parent and child sessions retain their history in memory.
 
 ## Background work and same-agent subagents
 
-When the provider's `resolveWork` callback returns a `DelegatedWorkState`, agent calls start in the background and return a handle instead of the final text. Without a work state, calls run synchronously as described above.
+With a parent session, the provider calls `resolveWork`. If it returns a `DelegatedWorkState`, the provider starts background work and returns a handle. The parent receives the answer and available search URLs when it waits or before it finishes. Without a work state, calls run synchronously.
+
+To ask the same custom agent a follow-up, pass the handle to `continue_subagent`. To get an independent answer, call the custom agent again with a new conversation name.
 
 With a work state and a `createSelfWorker` factory, the parent also receives same-agent subagent tools. A subagent is a separate instance of the parent definition with a fresh history.
 
@@ -90,11 +102,11 @@ The host prepares an `AgentBuildRequest` with the requested definition, definiti
 4. Builds the requested agent.
 5. Lets `AgentAsToolProvider` capture the already-built child instances and expose them as functions.
 
-That last step is a snapshot. A provider does not perform a new collection lookup on every request. This is also important for public use: populate `AIAgentCollection` before constructing `AgentAsToolProvider`.
+Populate `AIAgentCollection` before constructing `AgentAsToolProvider`. The provider captures the child instances at construction and uses that snapshot on later requests.
 
 ## Called-agent runtime shape
 
-The called agent does not inherit the caller's entire context. Oscova deliberately rebuilds a restricted sub-agent shape:
+The called agent does not inherit the caller's entire context. Oscova rebuilds a restricted sub-agent:
 
 | Concern | Delegated behavior |
 |---|---|
@@ -112,16 +124,18 @@ Calling that same definition directly makes it the active requested agent, so it
 
 ## When to use it
 
-- A support agent delegates billing lookup to a billing specialist.
-- A writing assistant asks a research agent to gather source notes.
-- A project coordinator asks a scheduler agent to prepare task instructions.
+| Caller | Task for the specialist |
+| --- | --- |
+| Support agent | Ask a billing specialist to look up billing information. |
+| Writing assistant | Ask a research agent to gather source notes. |
+| Project coordinator | Ask a scheduler agent to prepare task instructions. |
 
 > **Caution:**
 > Avoid circular delegation patterns. The builder guard prevents infinite construction, but there is no global runtime delegation-depth counter. Each nested agent run receives its own function-loop limits, so do not use the construction guard as a runtime recursion policy.
 
 ## Governance and failure limits
 
-The caller's permission to use an agent tool is not permission to bypass the called agent's policies. `AgentToolProvider` or tool search resolves the called definition's ordinary tools independently:
+Permission to call an agent tool does not bypass the called agent's policies. `AgentToolProvider` or tool search resolves that definition's ordinary tools independently:
 
 - `Deny` tools are omitted.
 - In Oscova web chat, `RequireApproval` calls reach the interactive approval loop with the called agent's identity. Admission rechecks the delegation chain, current access, workspace grants, and policy before continuing after an approval.
@@ -131,11 +145,20 @@ The caller's permission to use an agent tool is not permission to bypass the cal
 
 When the host supplies agent-specific runtime middleware, it is installed on every built agent. Tool hooks, quotas, workspace validation, tool-failure reporting, and accounting therefore record the called agent's identity rather than treating its work as a tool call by the parent.
 
-Every built agent also has the framework function loop capped at 40 iterations per request and three consecutive tool errors, with detailed exception text excluded from model-visible tool results. A nested child invocation is its own request and receives the same per-agent caps.
+| Framework function-loop limit | Per-agent behavior |
+| --- | --- |
+| Iterations | Up to 40 per request. |
+| Consecutive tool errors | Up to three. Tool results omit detailed exception text from the model's view. |
+
+Each nested child invocation is a separate request with the same caps.
 
 ## Caching and lifetimes
 
-Exposed agents normally live in `AgentOrchestrator.AIAgents` and are reused across builds. The requested agent is cached only when it is not itself exposed, has no request customizers, and the request does not bypass the cache.
+Oscova normally caches exposed agents in `AgentOrchestrator.AIAgents` for reuse across builds. It caches the requested agent only when all three conditions hold:
+
+- The agent is not exposed.
+- The request has no customizers.
+- The request permits caching.
 
 Run-specific general builder and options customizers apply only to the requested agent. The per-agent builder customizer applies to exposed agents as well. When present, exposed dependencies are rebuilt and replace their collection entries so host middleware matches the current run. Providers that already captured an earlier child keep that captured instance for their run.
 

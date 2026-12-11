@@ -36,13 +36,19 @@ public sealed class ApprovingAgentAsToolProvider(
     private readonly IReadOnlyDictionary<string, NetworkScope> _builtToolScopes =
         crew.Tools.ToDictionary(tool => tool.Name, tool => crew.Tools.GetNetworkScope(tool.Name), StringComparer.Ordinal);
 
+    private static readonly AIJsonSchemaCreateOptions DelegatedSchema = new()
+    {
+        IncludeParameter = static parameter => parameter.Name is "query" or "conversation"
+    };
+
     protected override AIFunction CreateAgentFunction(ChatClientAgent agent, AgentSession? parentSession)
     {
         var delegated = base.CreateAgentFunction(agent, parentSession);
+        var canConsultInChat = accessor.Current?.Consultation?.CanConsultInChat(agent.Id) == true;
         async Task<string> InvokeAsync(
             [Description("Question or task for this agent.")] string query,
-            [Description("chat: consult this agent here using its retained shared chat history.\nChoose chat when the user asks this agent to join the current discussion.\nchat requires the user to have already invited this agent.\ndelegated: separate work with separate history, the default.\nChoose delegated when the user asks for separate work.")] string destination = "delegated",
-            [Description("Optional delegated conversation name.\nReuse the same name to continue that work.\nOmit when destination is chat.")] string? conversation = null,
+            [Description("chat: consult this agent here using its retained shared chat history.\nChoose chat when the user asks this agent to join the current discussion.\nOmit conversation for chat.\ndelegated: separate work with separate history, the default.\nChoose delegated when the user asks for separate work.")] string destination = "delegated",
+            [Description(ConversationParameterDescription)] string? conversation = null,
             [Description("Applies only when destination is chat.\ntrue: continue this agent's shared chat history, the default.\nfalse: answer only the supplied question in a fresh session.\nfalse preserves the existing shared session and still uses the agent's configured memory and skills.")] bool includeChatHistory = true,
             CancellationToken cancellationToken = default)
         {
@@ -67,13 +73,15 @@ public sealed class ApprovingAgentAsToolProvider(
                 ? new AgentRunOptions { AdditionalProperties = properties } : null;
             var response = await consultation.InvokeAsync(agent, query, includeChatHistory,
                 (recipient, messages, session, ct) => RunAgentAsync(recipient, messages, session, options, null, ct), cancellationToken).ConfigureAwait(false);
-            return response.Text;
+            return GetConsultationResult(response);
         }
 
         return AIFunctionFactory.Create(InvokeAsync, new AIFunctionFactoryOptions
         {
             Name = delegated.Name,
-            Description = $"{delegated.Description}\nConsult this agent in the current chat or delegate separate work.",
+            Description = canConsultInChat ? $"{delegated.Description}\nConsult this agent in the current chat or delegate separate work." : delegated.Description,
+            // Hide unavailable destinations while still validating an explicit call made from earlier context.
+            JsonSchemaCreateOptions = canConsultInChat ? null : DelegatedSchema,
             AdditionalProperties = delegated.AdditionalProperties
         });
     }
@@ -147,11 +155,15 @@ public sealed class ApprovingAgentAsToolProvider(
         var scope = accessor.SetContext(childContext);
         await using (scope.ConfigureAwait(false))
         {
-            return await approvalLoop.RunAsync(agent, messages, session, options, approval,
-                cancellationToken, ValidateAsync,
-                // A worker reports progress to its own state, never to a consultation card.
-                onUpdate ?? (childContext.Consultation?.StreamingAgentId == agent.Id ? childContext.Consultation.OnUpdate : null))
-                .ConfigureAwait(false);
+            // The parent's plugins prime the child. The stored context marks the session so a retry never repeats it.
+            await crew.StartPluginChildAsync(parent.UserId, parentDefinition.Id, child, session, cancellationToken).ConfigureAwait(false);
+            // A worker reports progress to its own state, never to a consultation card.
+            var update = onUpdate ?? (childContext.Consultation?.StreamingAgentId == agent.Id ? childContext.Consultation.OnUpdate : null);
+
+            // Only a consultation streams its calls into the parent chat, so only its automatic approvals belong there.
+            return await approvalLoop.RunAsync(agent, messages, session, options,
+                approval with { RecordsAutomaticApprovals = onUpdate is null && update is not null },
+                cancellationToken, ValidateAsync, update).ConfigureAwait(false);
         }
     }
 

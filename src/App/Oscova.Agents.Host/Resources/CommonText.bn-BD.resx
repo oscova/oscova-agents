@@ -471,7 +471,7 @@
 	<data name="Common.Task.RunningNow"><value>এখন চলছে</value></data>
 	<data name="Common.Task.ScheduleAfterTask"><value>অন্য একটি কাজের পরে</value></data>
 	<data name="Common.Task.ScheduleCron"><value>ক্রন</value></data>
-	<data name="Common.Task.ScheduleExamples"><value>উদাহরণ: কর্মদিবসে ০৯:৩০ এর জন্য 30 9 * * 1-5, প্রতি ৬ ঘণ্টার জন্য 0 */6 * * *।</value></data>
+	<data name="Common.Task.ScheduleExamples"><value>সোম–শুক্র 09:30: 30 9 * * 1-5 · প্রতি ৬ ঘণ্টা: 0 */6 * * *</value></data>
 	<data name="Common.Task.ScheduleInterval"><value>ব্যবধান</value></data>
 	<data name="Common.Task.ScheduleOneShot"><value>এককালীন</value></data>
 	<data name="Common.Task.ScheduleTimeZoneHint"><value>এই টাস্কটি সংরক্ষণ করার সময় আপনার বর্তমান ব্যবহারকারীর সময় অঞ্চল ব্যবহার করে মূল্যায়ন করা হয়।</value></data>
@@ -793,7 +793,7 @@
   <data name="ModelBudgetReset" xml:space="preserve"><value>বাজেট শেষ। পুনরায় শুরু: {0:g}।</value></data>
   <data name="ModelBudgetSharedReset" xml:space="preserve"><value>বাজেট শেষ। পুনরায় শুরু: {0:g}। অন্য প্রদানকারী বেছে নিন বা আপনার অপারেটরের সাথে যোগাযোগ করুন।</value></data>
   <data name="Common.Task.WaitForOwnerProviderIdle" xml:space="preserve"><value>আমি প্রদানকারী ব্যবহার করার সময় অপেক্ষা করুন</value></data>
-  <data name="Common.Task.WaitForOwnerProviderIdleHint" xml:space="preserve"><value>নির্ধারিত কাজ শুরু হওয়ার আগে কাজের প্রদানকারীর কাছে আপনার সক্রিয় অনুরোধ শেষ হওয়ার অপেক্ষা করে। এখন চালান, ওয়েবহুক এবং সংযুক্ত কাজ সঙ্গে সঙ্গে শুরু হয়।</value></data>
+  <data name="Common.Task.WaitForOwnerProviderIdleHint" xml:space="preserve"><value>নির্ধারিত কাজ শুরু হওয়ার আগে কাজের প্রদানকারীর কাছে আপনার সক্রিয় অনুরোধ শেষ হওয়ার অপেক্ষা করে।</value></data>
   <data name="Common.Task.InstructionDefaultUnavailable" xml:space="preserve"><value>টাস্কের ডিফল্ট নির্দেশনা পাওয়া যাচ্ছে না। এর প্লাগইন চালু করে পুনরায় শুরু করুন।</value></data>
   <data name="Notifications.Channels.SavedNotApplied" xml:space="preserve"><value>সেটিংস সংরক্ষিত হয়েছে, কিন্তু প্রয়োগ করা যায়নি। বিদ্যমান সংযোগ এখনও চলছে। সেটিংস পরীক্ষা করে আবার চেষ্টা করুন।</value></data>
   <data name="Common.ReleaseNotes" xml:space="preserve"><value>রিলিজ নোট</value></data>
@@ -817,4 +817,20 @@
 	<data name="Common.Task.ApprovalModeHint"><value>পটভূমির কাজে সরাসরি সাড়া দেওয়ার মতো ব্যবহারকারী নেই। টুলের অনুমোদনের সিদ্ধান্ত স্বয়ংক্রিয়ভাবে নিতে হবে।</value></data>
   <data name="Common.Task.ExternalTrigger.EndpointLabel" xml:space="preserve"><value>ওয়েবহুক এন্ডপয়েন্ট</value></data>
   <data name="Common.Task.ExternalTrigger.ParameterKindLabel" xml:space="preserve"><value>প্যারামিটারের ধরন</value></data>
+	<data name="Dialog.SessionInspectorPluginContextTitle"><value>প্লাগইন প্রসঙ্গ</value></data>
+  <data name="Common.SystemActivity.Busy" xml:space="preserve"><value>সিস্টেম ব্যস্ত</value></data>
+  <data name="Common.SystemActivity.Idle" xml:space="preserve"><value>সিস্টেম নিষ্ক্রিয়</value></data>
+  <data name="Common.SystemActivity.Checking" xml:space="preserve"><value>কার্যকলাপ যাচাই করা হচ্ছে</value></data>
+  <data name="Common.SystemActivity.Unavailable" xml:space="preserve"><value>কার্যকলাপের তথ্য অনুপলব্ধ</value></data>
+  <data name="Common.SystemActivity.Title" xml:space="preserve"><value>সিস্টেমের কার্যকলাপ</value></data>
+  <data name="Common.SystemActivity.Scope" xml:space="preserve"><value>এই হোস্টের সব ব্যবহারকারী</value></data>
+  <data name="Common.SystemActivity.View" xml:space="preserve"><value>সিস্টেমের কার্যকলাপ দেখুন</value></data>
+  <data name="Common.SystemActivity.Empty" xml:space="preserve"><value>এই মুহূর্তে কোনো কার্যকলাপ শনাক্ত হয়নি</value></data>
+  <data name="Common.SystemActivity.CheckedAt" xml:space="preserve"><value>শেষ যাচাই {0}</value></data>
+  <data name="Common.SystemActivity.WebChats" xml:space="preserve"><value>ওয়েব চ্যাট</value></data>
+  <data name="Common.SystemActivity.QueuedChatMessages" xml:space="preserve"><value>সারিতে থাকা চ্যাট বার্তা</value></data>
+  <data name="Common.SystemActivity.ChannelMessages" xml:space="preserve"><value>চ্যানেলের বার্তা</value></data>
+  <data name="Common.SystemActivity.LibrariesIndexing" xml:space="preserve"><value>সূচি তৈরি হচ্ছে এমন লাইব্রেরি</value></data>
+  <data name="Common.SystemActivity.ManagedDownloads" xml:space="preserve"><value>পরিচালিত ডাউনলোড</value></data>
+  <data name="Common.SystemActivity.BackgroundCommands" xml:space="preserve"><value>পটভূমিতে চলা কমান্ড</value></data>
 </root>

@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace Oscova.Agents.Llm;
 
 /// <summary>
@@ -36,6 +38,9 @@ public sealed class ModelDescriptor
     /// Gets whether the model reports reasoning/thinking support, or null when unknown.
     /// </summary>
     public bool? SupportsThinking { get; init; }
+
+    /// <summary>Gets the reasoning effort levels advertised by the provider, or null when unknown.</summary>
+    public IReadOnlyList<string>? ReasoningEffortLevels { get; init; }
 
     /// <summary>
     /// Gets whether the model is present in the provider's local cache, or null when unknown.

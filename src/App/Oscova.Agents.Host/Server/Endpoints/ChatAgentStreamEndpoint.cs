@@ -1,9 +1,12 @@
+using Oscova.Agents.Host.Server.Security;
+using Oscova.Agents.Persistence;
 using System.Runtime.CompilerServices;
 using System.Security.Claims;
 using AGUI.Abstractions;
 using AGUI.Server;
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.Options;
+using Oscova.Agents.Core.Conversation;
 using Oscova.Agents.Core.Interfaces;
 using Oscova.Agents.Core.Nodes;
 using Oscova.Agents.Core.Mcp;
@@ -21,10 +24,11 @@ public static class ChatAgentStreamEndpoint
         this IEndpointRouteBuilder endpoints,
         string pattern)
     {
-        return endpoints.MapPost(pattern, (
+        return endpoints.MapPost(pattern, async Task<IResult> (
             RunAgentInput? input,
             IOptions<Microsoft.AspNetCore.Http.Json.JsonOptions> jsonOptions,
             ChatRunHost runHost,
+            FileSessionIndexCoordinator coordinator,
             Oscova.Agents.Secrets.IContentProtector contentProtector,
             UserServiceManager userServiceManager,
             IAgentCatalog agentCatalog,
@@ -60,7 +64,21 @@ public static class ChatAgentStreamEndpoint
             var context = input.ToChatRequestContext(
                 jsonOptions.Value.SerializerOptions,
                 streamOptions: null);
-            var stream = runHost.TryStartAttached(userId, context, requestAborted);
+            ChatRunStream? stream = null;
+            var archived = false;
+            await coordinator.RunForThreadAsync(userId, input.ThreadId, async ct =>
+            {
+                var scope = await userServiceManager.GetOrCreateScopeAsync(userId, ct).ConfigureAwait(false);
+                archived = await scope.ChatThreadRepository.IsArchivedAsync(userId, input.ThreadId, ct).ConfigureAwait(false);
+                if (!archived) { stream = runHost.TryStartAttached(userId, context, ct); }
+            }, requestAborted).ConfigureAwait(false);
+
+            if (archived)
+            {
+                BaseEvent[] events = [new RunErrorEvent { Code = "ChatArchived", Message = ChatWriteAttribute.RestoreMessage }];
+                return TypedResults.ServerSentEvents(events.ToAsyncEnumerable());
+            }
+
             if (stream is null)
             {
                 return Results.Conflict("That chat thread is already generating a response.");
@@ -109,7 +127,7 @@ public static class ChatAgentStreamEndpoint
                 }
 
                 yield return enumerator.Current is RunErrorEvent error
-                    ? stream.Failure is NodeUnavailableException or McpConnectionException or ProjectFolderUnavailableException
+                    ? stream.Failure is NodeUnavailableException or McpConnectionException or ProjectFolderUnavailableException or ModelProviderRequestRejectedException
                         ? new RunErrorEvent { Code = error.Code, Message = relabelIds(RecoveryMessage(stream.Failure)) }
                         : new RunErrorEvent { Code = error.Code, Message = relabelIds(error.Message) }
                     : enumerator.Current;
@@ -121,7 +139,7 @@ public static class ChatAgentStreamEndpoint
                 {
                     Code = "RunFailed",
                     // Only known recovery exceptions supply text, raw transport errors may contain secrets.
-                    Message = failure is NodeUnavailableException or McpConnectionException or ProjectFolderUnavailableException ? relabelIds(RecoveryMessage(failure)) : "The chat response could not be completed."
+                    Message = failure is NodeUnavailableException or McpConnectionException or ProjectFolderUnavailableException or ModelProviderRequestRejectedException ? relabelIds(RecoveryMessage(failure)) : "The chat response could not be completed."
                 };
             }
         }

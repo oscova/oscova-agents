@@ -77,20 +77,28 @@ public sealed class ChatThreadAgentSessionStore(
     }
 
     /// <summary>Loads or creates the session for one user-owned chat thread.</summary>
-    public async ValueTask<AgentSession> LoadForUserAsync(
+    internal async ValueTask<AgentSession> LoadForUserAsync(
             string userId,
             string threadId,
             string? modelProviderId,
             CancellationToken cancellationToken = default,
-            string? requestedAgentId = null)
+            string? requestedAgentId = null,
+            ProvisionalVoiceTurn? replaces = null)
     {
         var scope = await userServiceManager.GetOrCreateScopeAsync(userId, cancellationToken).ConfigureAwait(false);
         var thread = await scope.ChatThreadRepository.GetThreadAsync(userId, threadId, cancellationToken).ConfigureAwait(false);
 
+        // A reply saved during confirmation makes the original question ineligible for replacement.
+        if (replaces is not null && (thread is null || !replaces.CanReplace(thread)))
+        {
+            throw new InvalidOperationException("The spoken question has already received a reply.");
+        }
+
+        var savedSession = replaces is null ? thread?.SessionElement : replaces.PreviousSession;
         // New sessions honor the requested agent; saved bytes retain their original owner.
-        var ownerId = thread?.SessionElement is null
+        var ownerId = savedSession is null
             ? AgentSelectionResolver.ResolveAgentId(requestedAgentId, thread?.AgentId, thread?.DisplayMessages.Count > 0)
-            : thread.AgentId;
+            : thread!.AgentId;
         var ownerAgent = await ResolveOwnerAgentAsync(
             scope,
             userId,
@@ -99,22 +107,27 @@ public sealed class ChatThreadAgentSessionStore(
             cancellationToken).ConfigureAwait(false);
 
         if (thread?.BranchOrigin is not null &&
-            (thread.SessionElement is null || ownerAgent.AgentId != thread.AgentId))
+            (savedSession is null || ownerAgent.AgentId != thread.AgentId))
         {
             throw new InvalidOperationException("The branched chat's original agent or saved context is unavailable.");
         }
 
-        if (thread?.SessionElement is null)
+        if (savedSession is null)
         {
             var session = await ownerAgent.Agent.CreateSessionAsync(cancellationToken).ConfigureAwait(false);
-            await DispatchSessionStartAsync(userId, threadId, ownerAgent.AgentId, cancellationToken).ConfigureAwait(false);
+            // The original spoken question already triggered the operator's SessionStart for this chat.
+            if (replaces is null)
+            {
+                await DispatchSessionStartAsync(userId, threadId, ownerAgent.AgentId, cancellationToken).ConfigureAwait(false);
+            }
+
             _sessionOwners.Add(session, ownerAgent);
             return session;
         }
 
         try
         {
-            var session = await ownerAgent.Agent.DeserializeSessionAsync(thread.SessionElement.Value, cancellationToken: cancellationToken).ConfigureAwait(false);
+            var session = await ownerAgent.Agent.DeserializeSessionAsync(savedSession.Value, cancellationToken: cancellationToken).ConfigureAwait(false);
             _sessionOwners.Add(session, ownerAgent);
             return session;
         }
@@ -124,7 +137,7 @@ public sealed class ChatThreadAgentSessionStore(
         }
         catch (Exception ex)
         {
-            if (thread.BranchOrigin is not null)
+            if (thread?.BranchOrigin is not null)
             {
                 logger.LogWarning(ex, "Failed to restore branched chat context for thread {ThreadId}.", threadId);
                 throw new InvalidOperationException("The branched chat's saved context could not be restored.", ex);

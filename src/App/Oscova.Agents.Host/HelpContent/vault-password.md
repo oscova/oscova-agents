@@ -1,30 +1,19 @@
 # Vault Password
 
-Your Vault Password is separate from your Account Password. It unlocks saved credentials, agent and task definitions, system prompts, user settings, personal context, encrypted files, memory, private notes, chats and task runs.
-
-> **In plain terms:** your Account Password signs you in, while your Vault Password opens the protected information Oscova keeps for you.
+Your Account Password signs you in. Your Vault Password unlocks credentials, agent and task definitions, system prompts, user settings, personal context, encrypted files, memory, private notes, chats and task runs.
 
 ## Create or unlock
 
-- Enter 12 to 256 characters in **Vault Password**.
-- When creating it, repeat the same value in **Confirm Vault Password**.
-- Select **Create vault** to protect your data and continue.
-- After a restart or restore, enter the saved password and select **Unlock**.
+1. Enter 12 to 256 characters in **Vault Password**. Repeat it in **Confirm Vault Password** for a new vault. Select **Create vault** to protect data and continue.
+2. After restart or restore, sign in and **Unlock** with your saved password to open the dashboard or files. Shared agents require their owner's unlock.
 
-> **Note:** Save this password safely. Oscova cannot recover it if you forget it.
+> Keep your Vault Password safe. Oscova cannot recover it. If Oscova accepts it but protected data stays locked, keep your files and restore a compatible backup or application.
 
-If the password is accepted but protected data cannot open, keep your files and restore a compatible backup or application.
-
-After a Host restart, sign in and enter your Vault Password before the dashboard or your files can open. A shared agent is available only after its owner unlocks their vault.
-
-> **Note:** After two wrong guesses, waits increase from 5 to 10, 20, 40 and at most 60 seconds. Wait for the countdown, then retry manually. Correct passwords also wait. Refreshing, signing in again or restarting does not clear escalation. Blocked retries do not extend it. Correct vault verification or 15 minutes without an evaluated wrong guess resets it. Account sign-in has a separate counter.
+After two wrong guesses, waits rise to 5, 10, 20, 40 and at most 60 seconds. Even correct passwords must wait. Retry manually after the countdown. Blocked retries do not extend it. Refresh, sign-in and restart do not reset it.
 
 ## Change it later
 
-- Open Profile and select **Change Vault Password**.
-- Changing the password keeps your existing protected data available.
-- Wrong current passwords share the same wait as **Unlock**.
-- Logging out ends your browser session but does not lock an already unlocked vault.
+**Change Vault Password** in Profile keeps your protected data available. Wrong current passwords share the **Unlock** wait. Logout ends the browser session. An unlocked vault stays unlocked.
 
 ## Related
 

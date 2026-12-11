@@ -1,0 +1,70 @@
+@inject IStringLocalizer<SettingsText> Loc
+@inject IStringLocalizer<CommonText> CommonLoc
+
+<AppDialogShell Title="@Loc[SettingsTextKeys.PromptsInsertVariable]" Icon="lucide:braces"
+                HelpTopic="@HelpTopics.PromptVariables" MaxWidthClass="max-w-2xl" BoxContentClass="h-[65vh]"
+                BodyClass="flex min-h-0 flex-1 flex-col gap-3 px-5 py-4" CloseResult="DialogResult.Cancel" ShowBackdropClose="true">
+    <ChildContent>
+        @if (_variables.Count > 0 && _tools.Count > 0)
+        {
+            <div class="flex gap-1">
+                <button type="button" class="btn btn-sm @(!_showTools ? "btn-active" : "btn-ghost")"
+                        aria-pressed="@(!_showTools ? "true" : "false")" @onclick="() => SelectGroup(false)">@Loc[SettingsTextKeys.PromptsVariablesLabel]</button>
+                <button type="button" class="btn btn-sm @(_showTools ? "btn-active" : "btn-ghost")"
+                        aria-pressed="@(_showTools ? "true" : "false")" @onclick="() => SelectGroup(true)">@Loc[SettingsTextKeys.ToolsLabel]</button>
+            </div>
+        }
+        <label class="input input-bordered flex w-full shrink-0 items-center gap-2">
+            <iconify-icon icon="lucide:search" aria-hidden="true"></iconify-icon>
+            <input type="search" class="grow" autofocus aria-label="@CommonLoc[CommonTextKeys.Search]"
+                   placeholder="@CommonLoc[CommonTextKeys.Search]" @bind="_query" @bind:event="oninput" />
+        </label>
+        <div class="min-h-0 flex-1 divide-y divide-base-300 overflow-y-auto">
+            @{ var choices = (_showTools ? _tools : _variables).Where(Matches).ToList(); }
+            @foreach (var option in choices)
+            {
+                <button type="button" class="block w-full rounded-lg px-3 py-2 text-start hover:bg-base-200 focus-visible:bg-base-200"
+                        @onclick="() => DialogInstance.Close(DialogResult.Ok, option.Token)">
+                    @if (option.ToolName is not null)
+                    {
+                        <span class="block text-sm font-medium">@option.Description</span>
+                    }
+                    <span dir="ltr" class="block break-all font-mono text-xs">@(option.ToolName ?? option.Token)</span>
+                </button>
+            }
+            @if (choices.Count == 0)
+            {
+                <p class="px-3 py-2 text-sm opacity-70">@CommonLoc[CommonTextKeys.NoResults]</p>
+            }
+        </div>
+    </ChildContent>
+</AppDialogShell>
+
+@code {
+    [CascadingParameter] private DialogInstance DialogInstance { get; set; } = default!;
+    private IReadOnlyList<PromptVariableOption> _variables = [], _tools = [];
+    private string _query = string.Empty;
+    private bool _showTools;
+
+    protected override void OnInitialized()
+    {
+        _variables = DialogInstance.Get<IReadOnlyList<PromptVariableOption>>("Variables", []);
+        _tools = DialogInstance.Get<IReadOnlyList<PromptVariableOption>>("Tools", []);
+        _showTools = _variables.Count == 0;
+    }
+
+    private void SelectGroup(bool tools)
+    {
+        _showTools = tools;
+        _query = string.Empty;
+    }
+
+    private bool Matches(PromptVariableOption option)
+    {
+        var query = _query.Trim();
+        return option.Token.Contains(query, StringComparison.OrdinalIgnoreCase)
+            || option.Description.Contains(query, StringComparison.OrdinalIgnoreCase)
+            || option.ToolName?.Contains(query, StringComparison.OrdinalIgnoreCase) == true
+            || option.Source?.Contains(query, StringComparison.OrdinalIgnoreCase) == true;
+    }
+}

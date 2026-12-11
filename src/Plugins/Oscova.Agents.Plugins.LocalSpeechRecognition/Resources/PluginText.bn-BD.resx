@@ -165,4 +165,7 @@
   <data name="Settings.Credentials.MissingStatus" xml:space="preserve">
     <value>অনুপস্থিত মান</value>
   </data>
+  <data name="Settings.Speech.Installing" xml:space="preserve">
+    <value>ইনস্টল করা হচ্ছে...</value>
+  </data>
 </root>

@@ -67,7 +67,8 @@ public sealed class PluginContextFactory(
     /// <summary>Creates authenticated settings operations with storage scope selected by the admitted panel.</summary>
     public async Task<PluginSettingsContext> CreateSettingsAsync(LoadedAgentPlugin plugin, AgentSettingsContribution panel,
         UserServiceScope user, IPluginSettingsUi ui, CancellationToken ct,
-        Func<string, Func<CancellationToken, Task>, IPluginChannelControl>? channelControl = null)
+        Func<string, Func<CancellationToken, Task>, IPluginChannelControl>? channelControl = null,
+        Func<string, string, Func<CancellationToken, Task>, IPluginAccountControl>? accountControl = null)
     {
         async Task Require(CancellationToken token)
         {
@@ -97,6 +98,14 @@ public sealed class PluginContextFactory(
                 { throw new UnauthorizedAccessException("The requested channel must be admitted for this plugin."); }
 
                 return channelControl(channelId, Require);
+            },
+            ResolveAccountAsync = accountControl is null ? null : async (providerId, account, token) =>
+            {
+                await Require(token).ConfigureAwait(false);
+                if (!string.Equals(providers.Get(providerId).PluginId, plugin.Manifest.Id, StringComparison.OrdinalIgnoreCase))
+                { throw new UnauthorizedAccessException("The requested account provider must be declared by this plugin."); }
+
+                return accountControl(providerId, account, Require);
             },
             RegisterOperation = cancel =>
             {

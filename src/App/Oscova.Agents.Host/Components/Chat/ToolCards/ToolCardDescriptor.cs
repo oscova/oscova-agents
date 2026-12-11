@@ -27,6 +27,11 @@ public sealed partial record ToolCardDescriptor(
     private static readonly Dictionary<string, ToolCardKind> BuiltInKinds = new(StringComparer.Ordinal)
     {
         [ToolSearchProvider.SearchToolName] = ToolCardKind.ToolSearch,
+        [AgentAsToolProvider.StartToolName] = ToolCardKind.AgentConversation,
+        [AgentAsToolProvider.MessageToolName] = ToolCardKind.AgentConversation,
+        [AgentAsToolProvider.ContinueToolName] = ToolCardKind.AgentConversation,
+        [AgentAsToolProvider.InterruptToolName] = ToolCardKind.AgentConversation,
+        [AgentAsToolProvider.StatusToolName] = ToolCardKind.AgentConversation,
         [ToolName<VisualizationToolset>(nameof(VisualizationToolset.ShowAsync))] = ToolCardKind.Visualization,
         [ToolName<VisualizationToolset>(nameof(VisualizationToolset.CreateAsync))] = ToolCardKind.Visualization,
         [ToolName<VisualizationToolset>(nameof(VisualizationToolset.ReadAsync))] = ToolCardKind.FileRead,
@@ -53,21 +58,23 @@ public sealed partial record ToolCardDescriptor(
         [ToolName<PdfToolset>(nameof(PdfToolset.ExtractPdfText))] = ToolCardKind.Document,
         [ToolName<NotificationToolset>(nameof(NotificationToolset.NotifyUserAsync))] = ToolCardKind.Notification,
         [ToolName<ReadLogsTool>(nameof(ReadLogsTool.ReadAsync))] = ToolCardKind.Diagnostics,
+        [ImageToolset.QualifiedToolName] = ToolCardKind.Image,
     };
 
-    public static ToolCardDescriptor For(string? toolName, IStringLocalizer<ChatText> loc)
+    public static ToolCardDescriptor For(string? toolName, IStringLocalizer<ChatText> loc, bool hasWorker = false)
     {
         var (qualifier, tool) = string.IsNullOrWhiteSpace(toolName)
             ? (string.Empty, string.Empty)
             : ToolNaming.SplitQualifiedName(toolName);
 
         var owner = string.IsNullOrEmpty(qualifier) ? string.Empty : ToolNaming.SplitQualifiedName(qualifier).Tool;
-        var family = ResolveFamily(owner, tool);
+        var family = hasWorker ? ToolCardKind.AgentConversation : ResolveFamily(owner, tool);
         var subtitle = toolName ?? "tool";
         var noArgumentsSummary = loc.GetOrDefault(ChatTextKeys.ToolCardNoArgumentsSummary, "No arguments supplied.");
         var argumentsSummaryFormat = loc.GetOrDefault(ChatTextKeys.ToolCardArgumentsSummaryFormat, "{0} argument(s) supplied.");
         return family switch
         {
+            ToolCardKind.AgentConversation => new(family, "lucide--bot", "text-secondary", loc[ChatTextKeys.AgentConversationTabsLabel], subtitle, loc[ChatTextKeys.ToolCardRunning], noArgumentsSummary, argumentsSummaryFormat),
             ToolCardKind.Visualization => new(family, "lucide--sparkles", "text-secondary", loc.GetOrDefault(ChatTextKeys.VisualizationGenerating, "Generating visualization"), subtitle, loc.GetOrDefault(ChatTextKeys.VisualizationGenerating, "Generating visualization"), noArgumentsSummary, argumentsSummaryFormat),
             ToolCardKind.ToolSearch => new(family, "lucide--search", "text-info", loc.GetOrDefault(ChatTextKeys.ToolCardToolSearchTitle, "Loading tools"), subtitle, loc.GetOrDefault(ChatTextKeys.ToolCardSearching, "Searching..."), noArgumentsSummary, argumentsSummaryFormat),
             ToolCardKind.Approval => new(family, "lucide--shield-ellipsis", "text-warning", loc.GetOrDefault(ChatTextKeys.ToolApprovalTitle, "Tool approval required"), subtitle, loc.GetOrDefault(ChatTextKeys.ToolCardRunning, "Working..."), noArgumentsSummary, argumentsSummaryFormat),
@@ -87,6 +94,7 @@ public sealed partial record ToolCardDescriptor(
             ToolCardKind.External => new(family, "lucide--globe", "text-info", loc.GetOrDefault(ChatTextKeys.ToolCardExternalTitle, "Online lookup"), subtitle, loc.GetOrDefault(ChatTextKeys.ToolCardSearching, "Searching..."), noArgumentsSummary, argumentsSummaryFormat),
             ToolCardKind.Avatar => new(family, "lucide--bot", "text-secondary", loc.GetOrDefault(ChatTextKeys.ToolCardAvatarTitle, "Avatar action"), subtitle, loc.GetOrDefault(ChatTextKeys.ToolCardRunning, "Working..."), noArgumentsSummary, argumentsSummaryFormat),
             ToolCardKind.Notification => new(family, "lucide--bell", "text-primary", loc.GetOrDefault(ChatTextKeys.ToolCardNotificationTitle, "Notification"), subtitle, loc.GetOrDefault(ChatTextKeys.ToolCardRunning, "Working..."), noArgumentsSummary, argumentsSummaryFormat),
+            ToolCardKind.Image => new(family, "lucide--image", "text-secondary", loc.GetOrDefault(ChatTextKeys.ImageGenerating, "Generating image"), subtitle, loc.GetOrDefault(ChatTextKeys.ImageGenerating, "Generating image"), noArgumentsSummary, argumentsSummaryFormat),
             ToolCardKind.Diagnostics => new(family, "lucide--scroll-text", "text-warning", loc.GetOrDefault(ChatTextKeys.ToolCardDiagnosticsTitle, "Diagnostics"), subtitle, loc.GetOrDefault(ChatTextKeys.ToolCardReading, "Reading content..."), noArgumentsSummary, argumentsSummaryFormat),
             _ => new(family, "lucide--wrench", "text-base-content/70", string.IsNullOrEmpty(tool) ? loc.GetOrDefault(ChatTextKeys.ToolCallLabel, "Tool Call") : tool, subtitle, loc.GetOrDefault(ChatTextKeys.ToolCardRunning, "Working..."), noArgumentsSummary, argumentsSummaryFormat)
         };
@@ -96,6 +104,7 @@ public sealed partial record ToolCardDescriptor(
     {
         string[] preferredKeys = Kind switch
         {
+            ToolCardKind.AgentConversation => ["name", "conversation", "handle", "query"],
             ToolCardKind.Shell => ["command", "jobId", "job_id"],
             ToolCardKind.FileRead or ToolCardKind.FileWrite => ["file_path", "base_directory"],
             ToolCardKind.SkillSearch => ["query"],
@@ -104,11 +113,12 @@ public sealed partial record ToolCardDescriptor(
             ToolCardKind.SkillAuthoring => ["skillName"],
             ToolCardKind.Search => ["pattern", "query", "path"],
             ToolCardKind.Directory or ToolCardKind.Document => ["path"],
-            ToolCardKind.Memory => ["query", "conceptId", "document", "date", "content"],
+            ToolCardKind.Memory => ["query", "conceptId", "document", "folder", "date", "content"],
             ToolCardKind.Communication => ["query", "subject", "messageId", "to"],
             ToolCardKind.Schedule => ["eventId", "timeMin", "timeMax"],
             ToolCardKind.Avatar => ["avatarName", "emotionName", "message", "text"],
             ToolCardKind.Notification => ["message"],
+            ToolCardKind.Image => ["prompt"],
             _ => ["query", "path", "url", "target", "message", "name", "scriptName"]
         };
 
@@ -147,7 +157,7 @@ public sealed partial record ToolCardDescriptor(
 
         if (tool == "request_approval") { return ToolCardKind.Approval; }
 
-        if (owner == "memory") { return ToolCardKind.Memory; }
+        if (owner == "memory" || owner == ToolNaming.GetToolsetOwner(typeof(KnowledgeToolset))) { return ToolCardKind.Memory; }
 
         if (owner is "gmail" or "outlook") { return ToolCardKind.Communication; }
 

@@ -1,4 +1,5 @@
 @using Oscova.Agents.Core.Conversation
+@using Microsoft.AspNetCore.Components.Sections
 @inject IJSRuntime JS
 @inject IDialogService DialogService
 @inject IStringLocalizer<ChatText> Loc
@@ -34,7 +35,17 @@
                        value="@_searchText"
                        @oninput="SearchAsync" />
             </label>
+            <button type="button" class="btn btn-ghost btn-sm btn-square" title="@ArchiveLabel" aria-label="@ArchiveLabel"
+                    @onclick="() => OnShowArchive.InvokeAsync(_searchText)">
+                <iconify-icon icon="lucide:archive" width="16" height="16"></iconify-icon>
+            </button>
         </div>
+        @if (HasSearch)
+        {
+            <button type="button" class="btn btn-ghost btn-sm justify-start" @onclick="() => OnShowArchive.InvokeAsync(_searchText)">
+                @Loc[ChatTextKeys.SearchArchive]
+            </button>
+        }
         <div class="flex min-w-0 flex-col gap-2">
         <button type="button" class="workspace-new-chat btn btn-ghost btn-sm grow" @onclick="OnAddProject"
                 disabled="@(!CanAddProjects)" aria-describedby="@_projectHelpId">
@@ -95,7 +106,7 @@
                             @if (projectId is null || AvailableProjectIds.Contains(projectId))
                             {
                                 var newChatLabel = $"{Loc.GetOrDefault(ChatTextKeys.NewChatLabel, "New Chat")}: {sectionName}";
-                                <button type="button" class="workspace-row-action btn btn-ghost btn-square btn-sm shrink-0" aria-label="@newChatLabel" title="@newChatLabel" @onclick="() => NewProjectChatAsync(projectId)">
+                                <button type="button" class="btn btn-ghost btn-square btn-sm shrink-0" aria-label="@newChatLabel" title="@newChatLabel" @onclick="() => NewProjectChatAsync(projectId)">
                                     <span class="iconify lucide--plus size-4" aria-hidden="true"></span>
                                 </button>
                             }
@@ -112,7 +123,8 @@
                         </div>
                         @if (expanded)
                         {
-                            <div class="ps-4">
+                            @* Each project owns its worker outlets when the sidebar reorders the groups. *@
+                            <div @key="@(projectId ?? string.Empty)" class="ps-4">
                                 @foreach (var group in visibleThreads.Where(thread => thread.ProjectId == projectId).GroupBy(GetDateBucket).OrderBy(group => group.Key))
                                 {
                                     @if (group.Key is int bucket)
@@ -159,6 +171,13 @@
                                                                 @Loc.GetOrDefault(ChatTextKeys.RenameThread, "Rename")
                                                             </button>
                                                         </li>
+                                                        @if (!item.IsIncognito)
+                                                        {
+                                                            <li><button type="button" @onclick="() => ArchiveAsync(item.Id)">
+                                                                <iconify-icon icon="lucide:archive" width="14" height="14"></iconify-icon>
+                                                                @Loc[ChatTextKeys.ArchiveChat]
+                                                            </button></li>
+                                                        }
                                                         <li>
                                                             <button class="text-error" @onclick="() => DeleteThreadAsync(item.Id)">
                                                                 <iconify-icon icon="lucide:trash" width="14" height="14"></iconify-icon>
@@ -169,6 +188,12 @@
                                                 </ChildContent>
                                             </DropdownMenu>
                                         </div>
+                                        @if (isActive)
+                                        {
+                                            // Switching chats must dispose the previous worker section's subscription.
+                                            var workerSection = WorkerSection(item.Id, IsDrawer);
+                                            <SectionOutlet @key="workerSection" SectionName="@workerSection" />
+                                        }
                                         itemIndex++;
                                     }
                                 }
@@ -205,6 +230,10 @@
     private IEnumerable<string?> ProjectSections => new string?[] { null }
         .Concat(Projects.Select(project => project.Id)).Concat(Threads.Select(thread => thread.ProjectId)).Distinct(StringComparer.Ordinal);
     [Parameter] public string? CurrentThreadId { get; set; }
+    [Parameter] public bool IsDrawer { get; set; }
+
+    // The desktop list and phone drawer each have an outlet for the open chat's workers.
+    internal static string WorkerSection(string threadId, bool drawer) => $"chat-workers-{drawer}-{threadId}";
     [Parameter] public EventCallback<string> OnLoadConversation { get; set; }
     [Parameter] public EventCallback<(string ThreadId, string Title)> OnRenameThread { get; set; }
     [Parameter] public EventCallback<string> OnDeleteThread { get; set; }
@@ -395,6 +424,16 @@
         {
             await OnRenameThread.InvokeAsync((thread.Id, result.Data));
         }
+    }
+
+    [Parameter] public EventCallback<string> OnArchive { get; set; }
+    [Parameter] public EventCallback<string> OnShowArchive { get; set; }
+    private string ArchiveLabel => Loc[ChatTextKeys.ArchivedChats];
+
+    private async Task ArchiveAsync(string id)
+    {
+        await CloseThreadActionsAsync();
+        await OnArchive.InvokeAsync(id);
     }
 
     private async Task DeleteThreadAsync(string threadId)

@@ -1,19 +1,21 @@
 # Workspace path safety
 
-Use Oscova's workspace path contract when a tool reads or changes files. The contract gives the agent a stable path vocabulary, translates those paths for host file operations, and authorizes each marked argument against the active run's directory grants.
+Use Oscova's workspace path contract when a tool reads or changes files. It translates stable agent-facing paths for host file operations. It also checks each marked argument against the active run's directory grants.
 
 This contract is part of the reusable `Oscova.Agents` project. The supported extension points are `AllowedDirectory`, `WorkspacePathAttribute`, `WorkspacePathValidationMiddleware`, `PathHelper`, and `IWorkspaceFileAccess`.
 
 ## Keep translation and authorization separate
 
-Path translation answers, "Which host path does this agent-facing path identify?" Authorization answers, "May this run read or write that path?" A safe file tool needs both:
+Translation identifies the host path behind an agent-facing path. Authorization checks whether the run may read or write it. Apply both checks:
 
 1. Mark every file or directory parameter with `[WorkspacePath]` and the correct access mode.
 2. Let `WorkspacePathValidationMiddleware` authorize the argument at invocation time.
 3. Perform physical file operations through `IWorkspaceFileAccess`.
 4. Apply the tool's own existence, format, size, content, and operation-specific checks.
 
-Oscova wires `UseWorkspacePathValidation` into its agent pipeline. The middleware calls the directory resolver for each invocation, finds marked parameters on the underlying tool method, and authorizes nonblank values before the tool runs. If you build a `ChatClientBuilder` outside Oscova's pipeline, you must call `UseWorkspacePathValidation` yourself.
+Oscova includes `UseWorkspacePathValidation` in its agent pipeline. At each invocation, the middleware calls the directory resolver and finds marked parameters on the underlying tool method. It authorizes nonblank values before the tool runs.
+
+For a `ChatClientBuilder` outside Oscova's pipeline, call `UseWorkspacePathValidation` yourself.
 
 > **Warning:**
 > The middleware denies nonblank `[WorkspacePath]` arguments when the allowed-directory list is empty. A standalone host must supply a current resolver for any permitted file access. Calling a tool method directly still bypasses invocation middleware.
@@ -32,7 +34,7 @@ Oscova wires `UseWorkspacePathValidation` into its agent pipeline. The middlewar
 
 Resolve user-relative directory definitions to trusted host paths before adding them to the active list. Use a live `Func<IReadOnlyList<AllowedDirectory>>` where configuration can change, so prompt context, middleware, and tool resolution use the same grants.
 
-The Oscova host combines the file sources available to the run. These can include selected managed workspaces, the agent's private directory, additional folder grants, and temporary run directories such as chat attachments. Access metadata remains part of each grant. For example, the Library workspace and chat attachments are read-only, while the agent's private folder is read-write.
+The host combines selected managed workspaces, the agent's private directory, additional folder grants, and temporary run directories such as chat attachments. Each grant keeps its access metadata. For example, the Library workspace and chat attachments are read-only. The agent's private folder is read-write.
 
 ## Use the agent-facing path vocabulary
 
@@ -44,9 +46,16 @@ File tools accept stable logical roots in every execution mode:
 | Agent private folder | `/self` |
 | Additional or run-scoped directory | `/mnt/<label>` |
 
-The agent private folder used the root `/private` before `/self`. `private` stays a reserved root, so a relative `private/...` path or an ungranted `/private/...` path is refused, while a native path inside a granted folder under the system `/private` directory on macOS still resolves. Chat threads keep their stored paths: opening a thread artifact maps the retired root to `/self` once, in `ArtifactFileAccessService`. A Markdown link to a native path under `/private` is read the same way, as an agent private folder path. New links should use the canonical aliases.
+The agent private folder used the root `/private` before `/self`.
 
-Workspace names and labels are converted to lowercase mount names. Letters and digits are retained, runs of other characters become one hyphen, leading and trailing hyphens are removed, and an empty result becomes `workspace`. Reject duplicate effective mount paths before starting the run.
+| Path or reference | Resolution |
+| --- | --- |
+| Reserved `private` root | Oscova refuses a relative `private/...` path or an ungranted `/private/...` path. |
+| Native macOS path | A native path inside a granted folder under the system `/private` directory still resolves. |
+| Stored chat artifact | Chat threads keep their stored paths. Opening an artifact maps the retired root to `/self` once, in `ArtifactFileAccessService`. |
+| Markdown link | A native path under `/private` is read as an agent private folder path. Use canonical aliases for new links. |
+
+To form a mount name, convert the workspace name or label to lowercase. Keep letters and digits. Replace runs of other characters with one hyphen and trim leading and trailing hyphens. Use `workspace` for an empty result. Reject duplicate effective mount paths before starting the run.
 
 Assistant assigns the same `AgentPath` in every execution mode. The reusable framework also supports native-only grants without an alias, for which reverse projection returns the native path.
 
@@ -55,11 +64,27 @@ Assistant assigns the same `AgentPath` in every execution mode. The reusable fra
 | Host on Linux | `/home/user/workspaces/research` | `/workspace/research` | `/home/user/workspaces/research` |
 | Docker | `/home/user/workspaces/research` | `/workspace/research` | `/workspace/research` |
 
-`RuntimeEnvironmentInfo.UsesHostPaths` identifies the shell namespace. Prompts and file-tool output use `PathHelper.ResolveToAgentPath` for canonical aliases in every mode. Directory rows include complete paths across pagination. Shell `workdir` resolves an existing granted directory on the executing device. Commands then use relative paths or the root environment variables shown in the environment prompt. Native variables contain physical paths, while mapped variables contain mounted paths. Server roots described beside a node project require server file routing and are excluded from node shell variables.
+`RuntimeEnvironmentInfo.UsesHostPaths` identifies the shell namespace.
 
-In every mode, ordinary relative paths resolve against the operation's writable working directory. In a project chat, the selected project is the default file-tool base. Without a project, the selected `default` workspace wins when it is writable, otherwise the first writable local grant is used. The old `/workspace` working-directory shorthand is not supported. Use a bare relative path or a full named alias.
+| Surface | Path behavior |
+| --- | --- |
+| Prompts and file-tool output | `PathHelper.ResolveToAgentPath` supplies canonical aliases in every mode. Directory rows include complete paths across pagination. |
+| Shell | `workdir` resolves an existing granted directory on the executing device. Commands then use relative paths or root environment variables from the environment prompt. |
+| Root variables | Native variables contain physical paths. Mapped variables contain mounted paths. Server roots beside a node project require server file routing, so node shell variables exclude them. |
 
-Built-in file and directory tools route granted workspace, private and attachment aliases to the server, and `/project` to the selected project's device. Their optional `environment` selects a different base for relative or native paths, and must agree with an alias's owner when supplied. Native paths do not identify a device automatically. Filename globs search their selected directory, and an empty result identifies that directory without expanding the search to other roots.
+Ordinary relative paths resolve against the operation's writable working directory in every mode. Oscova selects the file-tool base in this order:
+
+1. The selected project in a project chat.
+2. Without a project, the selected `default` workspace if writable.
+3. Otherwise, the first writable local grant.
+
+Use a bare relative path or full named alias. Oscova no longer supports the `/workspace` working-directory shorthand.
+
+Built-in file and directory tools route granted workspace, private and attachment aliases to the server. They route `/project` to the selected project's device.
+
+- The optional `environment` selects a different base for relative or native paths. With an alias, it must match the alias's owner.
+- A native path alone cannot identify a device.
+- Filename globs search the selected directory. An empty result identifies that directory without searching other roots.
 
 Logical and mounted roots are matched exactly and case-sensitively. A leading slash is optional for file tools. Redundant separators and `.` segments are normalized before matching. A `..` segment inside a recognized logical route is rejected without falling back to the working directory. Unknown `workspace`, `private`, and `mnt` roots also fail instead of becoming relative subfolders.
 
@@ -86,7 +111,9 @@ When a file operation returns a path to the model, project its authorized physic
 6. Reject existing symlink or reparse-point segments beneath the selected root.
 7. Require `ReadWrite` when the parameter declares write access.
 
-Before context rendering or file IO, the host rejects an allowed-directory set when a rooted logical alias overlaps a different native grant. The check compares both containment directions. An overlap is allowed only when routing through the alias reaches the same physical location. On Linux, `/self` cannot identify agent private files while a separate grant uses a native `/self` folder. The user must remove that grant or move it to an unambiguous physical location.
+Before rendering context or performing file IO, the host checks rooted logical aliases against other native grants in both containment directions. It rejects overlaps unless the alias reaches the same physical location.
+
+On Linux, `/self` cannot identify agent private files while another grant uses a native `/self` folder. Remove that grant or move it to an unambiguous physical location.
 
 Normalization blocks traversal such as `../../outside.txt` when it escapes the grant. Textual prefix checks are not sufficient because separators, `..` segments, rooted paths, and platform-specific path behavior can change the resolved location.
 
@@ -96,9 +123,14 @@ The grant root itself is trusted host configuration. The symlink check applies t
 
 ## Keep physical operations inside the grant
 
-Path authorization alone cannot safely separate checking a path from opening it. A workspace process could replace an approved descendant directory with a link during that interval. `IWorkspaceFileAccess` closes that gap for host file tools by walking from a held granted-root handle and opening every descendant relative to its held parent.
+A workspace process could replace an authorized descendant directory with a link before the tool opens it. `IWorkspaceFileAccess` holds the granted-root handle and opens each descendant relative to its held parent.
 
-The implementation rejects link traversal, keeps the destination parent open while publishing an atomic write, and enumerates directory entries without following links. A returned read stream owns its opened file handle, so later path replacement cannot redirect that stream. Writes still honor the most specific grant, including a read-only grant nested inside a writable one.
+| Operation | Physical containment |
+| --- | --- |
+| Path traversal | The implementation rejects links. |
+| Atomic write | It holds the destination parent open while publishing the write. The most specific grant applies, including a read-only grant inside a writable one. |
+| Enumeration | It lists entries without following links. |
+| Read | The returned stream owns the open file handle. Replacing the path cannot redirect the stream. |
 
 Configured top-level grant roots and their ungranted ancestors remain trusted host configuration. Missing grant roots fail instead of being created. The boundary does not constrain a host process that can modify trusted configuration or access files outside workspace tools.
 
@@ -134,7 +166,9 @@ public sealed class NotesToolset(
 }
 ```
 
-The middleware authorizes `path` before `ReadNote` runs. `WorkspaceFileAccess` snapshots the same live resolver for the operation, repeats authorization, and returns a stream already opened under physical containment. For a write, use `WorkspacePathAccess.Write` and call `IWorkspaceFileAccess.Write`.
+1. Middleware authorizes `path` before `ReadNote` runs.
+2. `WorkspaceFileAccess` snapshots the same live resolver, repeats authorization, and returns a stream already open under physical containment.
+3. For a write, use `WorkspacePathAccess.Write` and call `IWorkspaceFileAccess.Write`.
 
 If your tool embeds more paths inside another argument, such as patch text or a manifest, middleware cannot discover those nested values. Parse them, normalize them, and authorize every target explicitly with `ResolveAuthorizedHostPath` before performing IO.
 
@@ -142,7 +176,7 @@ If your tool embeds more paths inside another argument, such as patch text or a 
 
 ## Handle failures
 
-Workspace failures are surfaced before the tool body runs:
+Workspace checks can report these conditions before the tool body runs:
 
 | Condition | Result |
 | --- | --- |
@@ -162,8 +196,10 @@ Keep errors actionable, but report the agent-facing input rather than a newly di
 
 STDIO MCP servers can run in either environment:
 
-- **Host process** is the default and runs with Oscova's host permissions. Workspace middleware does not confine the server's internal file access.
-- **Docker sandbox** runs the server in the shared sandbox image and mounts the current user's managed workspaces read-write under `/workspace/<name>`. These mounts are server-level access, not the active agent's `AllowedDirectory` list.
+| Environment | File access |
+| --- | --- |
+| **Host process** (default) | The server runs with Oscova's host permissions. Workspace middleware cannot confine its internal file access. |
+| **Docker sandbox** | The shared sandbox image mounts the current user's managed workspaces read-write under `/workspace/<name>`. The mounts grant server-level access independently of the active agent's `AllowedDirectory` list. |
 
 Choose the MCP execution environment and server configuration as an independent trust decision. HTTP MCP servers access files only through whatever capabilities their remote endpoint provides.
 

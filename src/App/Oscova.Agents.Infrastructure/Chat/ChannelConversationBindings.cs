@@ -35,6 +35,17 @@ public sealed class ChannelConversationBindings(TimeProvider clock)
         }
     }
 
+    /// <summary>Whether a notification can still route a reply to this chat.</summary>
+    public bool HasLiveBinding(string userId, string threadId)
+    {
+        lock (_lock)
+        {
+            var now = clock.GetUtcNow();
+            return _bindings.Any(pair => pair.Key.UserId == userId && pair.Value.ExpiresAt > now &&
+                string.Equals(pair.Value.ThreadId, threadId, StringComparison.OrdinalIgnoreCase));
+        }
+    }
+
     /// <summary>Ends a channel binding when the user starts a new conversation.</summary>
     public void Clear(string userId, string channelId)
     {

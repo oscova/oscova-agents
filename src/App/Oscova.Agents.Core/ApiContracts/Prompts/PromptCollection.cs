@@ -1,11 +1,13 @@
+using Oscova.Agents.Core.ApiContracts.Agents;
+
 namespace Oscova.Agents.Core.ApiContracts.Prompts;
 
 /// <summary>Groups the editable prompt files exposed by the settings API.</summary>
 public sealed class PromptCollection
 {
+    public IReadOnlyList<ToolGroup> ToolGroups { get; set; } = [];
     public PromptDocument BrowserUse { get; set; } = new();
     public PromptDocument Compaction { get; set; } = new();
-    public PromptDocument Memory { get; set; } = new();
     public PromptDocument Environment { get; set; } = new();
     public PromptDocument Library { get; set; } = new();
     public PromptDocument ToolSearch { get; set; } = new();

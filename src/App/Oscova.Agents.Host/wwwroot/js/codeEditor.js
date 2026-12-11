@@ -9,7 +9,7 @@ import {
 const handles = new Map();
 const observers = new Map();
 let nextHandle = 1;
-const variablePattern = /\{\{\s*[\w.-]+\s*\}\}/g;
+const variablePattern = /\{\{\s*[\w.-]+(?:\["[^"]+"\])?\s*\}\}/g;
 const variableGrammarToken = {
     pattern: variablePattern
 };

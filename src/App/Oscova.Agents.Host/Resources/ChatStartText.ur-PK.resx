@@ -221,4 +221,7 @@
 		<value>کس چیز کو زیادہ نکھارنے کی ضرورت ہے؟</value>
 
 	</data>
+	<data name="Chat.Start.ContinueLastChat">
+		<value>گزشتہ چیٹ جاری رکھیں</value>
+	</data>
 </root>

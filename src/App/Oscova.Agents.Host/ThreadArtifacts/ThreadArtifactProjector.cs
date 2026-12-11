@@ -97,6 +97,7 @@ public static class ThreadArtifactProjector
 
         // Uploaded originals stay on the server even when the chat uses a device project.
         var environment = projectSelected && !path.StartsWith(PathHelper.ToExtraMountAgentPath(ChatRunAccess.AttachmentDirectoryLabel) + "/", StringComparison.Ordinal) &&
+            !path.StartsWith(PathHelper.ToExtraMountAgentPath(ChatGeneratedImageFiles.DirectoryLabel) + "/", StringComparison.Ordinal) &&
             !path.StartsWith("/workspace/", StringComparison.Ordinal) &&
             !path.StartsWith(PathHelper.SelfAgentPath + "/", StringComparison.Ordinal) &&
             !path.StartsWith("/private/", StringComparison.Ordinal)

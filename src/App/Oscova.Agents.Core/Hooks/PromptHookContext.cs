@@ -14,5 +14,7 @@ public sealed record PromptHookContext
     /// <summary>Identifies the originating channel when the run came from a channel connection.</summary>
     public string? ChannelId { get; init; }
     public required string PromptText { get; init; }
+    /// <summary>The text the user typed, before file references are appended. Only reviewed prompt handlers receive it.</summary>
+    public string? RawPromptText { get; init; }
     public IReadOnlyList<ChatAttachmentInfo> Attachments { get; init; } = [];
 }

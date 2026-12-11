@@ -26,6 +26,11 @@ public sealed class PluginChannelMessageHandler(
     private readonly CancellationTokenSource _lifetime = new();
     private bool _stopping;
 
+    internal int ActiveMessageCount
+    {
+        get { lock (_gate) { return _entered.Count; } }
+    }
+
     /// <summary>Consumes a pending reply or schedules owned turn work before returning to the vendor.</summary>
     public Task ReceiveAsync(ChannelMessage message, CancellationToken ct)
     {
@@ -42,7 +47,7 @@ public sealed class PluginChannelMessageHandler(
             }
             else if (replies.TryResolveReply(key, message.Text, message.IsBot)) { return Task.CompletedTask; }
 
-            var origin = new PluginElicitationOrigin(key, message.ReplyAsync);
+            var origin = new PluginElicitationOrigin(key, message.ReplyAsync) { SendFileAsync = message.SendFileAsync };
             var work = Task.Run(() => ProcessAsync(message, origin));
             _entered.Add(work);
             _ = work.ContinueWith(_ =>
@@ -98,7 +103,7 @@ public sealed class PluginChannelMessageHandler(
         foreach (var file in files)
         {
             if (!ChatAttachmentLimits.AllowedExtensions.ContainsKey(Path.GetExtension(file.FileName)) ||
-                file.Size > ChatAttachmentLimits.MaxFileBytes) { continue; }
+                file.Size > ChatAttachmentLimits.MaxFileBytesFor(Path.GetExtension(file.FileName))) { continue; }
 
             try
             {

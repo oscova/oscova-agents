@@ -1,20 +1,15 @@
 # Session Inspector
 
-Use the session inspector to review a saved chat or task-run conversation and its audited egress.
-
-> **In plain terms:** egress records cloud-provider, Internet-tool, connected-channel reply, and cloud embedding activity.
+Review a saved chat or task-run conversation alongside its audited egress (cloud providers, Internet tools, connected-channel replies and cloud embeddings).
 
 ## Review a session
 
-- **Conversation** shows the messages, tool calls, and system instruction captured for the run.
-- Reasoning supplied by the model appears separately from its answer.
-- **JSON** lets you copy or download a versioned evidence record for the whole session.
-- **Egress** lists audited events associated with the session.
-- Each egress entry shows the destination and whether it came from a provider, tool, or embedding call.
+- Open **Conversation** for captured messages, tool calls and the run's system instruction. Model-supplied reasoning appears separately from the answer.
+- Use **JSON** to copy or download the whole session as a versioned evidence record.
+- **Egress** shows each associated event's destination and whether the source was a provider, tool or embedding call. A recorded event can represent an unsuccessful call.
+- Local providers, including trusted LAN endpoints, create no provider egress rows. An empty list cannot establish that all work stayed on this machine.
 
-> **Note:** local providers, including trusted LAN endpoints, do not create provider egress rows. No recorded egress does not prove that all work stayed on this machine, and an event does not prove that a call succeeded.
-
-> **Note:** copied or downloaded evidence can contain prompts, tool arguments, results, file names, and private data.
+> Copied or downloaded evidence can contain prompts, tool arguments, results, file names and private data.
 
 ## Related
 

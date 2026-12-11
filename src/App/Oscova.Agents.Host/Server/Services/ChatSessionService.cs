@@ -1,12 +1,16 @@
 using System.Text.Json;
+using Oscova.Agents.Core.Secrets.Credentials;
+using Oscova.Agents.Infrastructure.Secrets;
 using Oscova.Agents.Host.Server.Nodes;
 using Oscova.Agents.Conversations;
 using Microsoft.Agents.AI;
+using Oscova.Agents.Core.AgentPlugins;
 using Oscova.Agents.Core.ApiContracts.Chat;
 using Oscova.Agents.Core.ApiContracts.Audit;
 using Oscova.Agents.Core.Conversation;
 using Oscova.Agents.Core.Interfaces;
 using Oscova.Agents.Core.Notifications;
+using Oscova.Agents.Hooks;
 using Oscova.Agents.Infrastructure.Chat;
 using Oscova.Agents.Infrastructure.Users;
 using Oscova.Agents.Infrastructure.Metrics;
@@ -30,7 +34,8 @@ public sealed class ChatSessionService(
     IAgentCatalog agentCatalog,
     Oscova.Agents.Secrets.IContentProtector protector,
     IServiceScopeFactory serviceScopeFactory,
-    Oscova.Agents.Infrastructure.Secrets.PendingDuressSelections pendingDuress,
+    PendingDuressSelections pendingDuress,
+    ICredentialTypeRegistry credentialTypes,
     NotificationHub<ChatThreadChanged> chatThreadNotifications,
     IChatAttachmentService chatAttachmentService,
     ChatThreadAgentSessionStore sessionStore,
@@ -48,14 +53,14 @@ public sealed class ChatSessionService(
     IUserPermissionService permissions,
     Oscova.Agents.Infrastructure.Auth.NodeCredentialStore nodeCredentials)
 {
-    public async Task<IReadOnlyList<ChatThread>> GetThreadsAsync(string userId, CancellationToken ct = default)
+    public async Task<IReadOnlyList<ChatThread>> GetThreadsAsync(string userId, CancellationToken ct = default, bool includeArchived = false)
     {
         var userScope = await userServiceManager.GetOrCreateScopeAsync(userId, ct).ConfigureAwait(false);
         var repository = userScope.ChatThreadRepository;
         var threads = await repository.GetThreadsAsync(userId, ct: ct).ConfigureAwait(false);
-        var history = threads.ToList();
+        var history = threads.Where(thread => includeArchived || thread.ArchivedAt is null).ToList();
         // Untitled rows may be pre-run drafts or real attachment-only conversations.
-        foreach (var summary in threads.Where(thread => string.IsNullOrWhiteSpace(thread.Title)))
+        foreach (var summary in history.Where(thread => string.IsNullOrWhiteSpace(thread.Title)).ToArray())
         {
             var thread = await repository.GetThreadAsync(userId, summary.Id, ct: ct).ConfigureAwait(false);
             if (thread is null || thread.DisplayMessages.Count == 0)
@@ -83,7 +88,7 @@ public sealed class ChatSessionService(
         var repository = userScope.ChatThreadRepository;
         var summaries = await repository.GetThreadsAsync(userId, ct).ConfigureAwait(false);
         var persisted = await ChatHistorySearch.ReadDocumentsAsync(
-            repository, userId, summaries, excludeIncognito: false, ct).ConfigureAwait(false);
+            repository, userId, summaries.Where(thread => thread.ArchivedAt is null).ToArray(), excludeIncognito: false, ct).ConfigureAwait(false);
         var documents = new List<LexicalSearchDocument>(persisted);
         var incognito = await repository.GetIncognitoThreadsAsync(userId, ct).ConfigureAwait(false);
         foreach (var thread in incognito)
@@ -192,17 +197,23 @@ public sealed class ChatSessionService(
         var egressLedger = new EgressLedger();
         var usageLedger = new UsageLedger();
         var fallbackSignal = new FallbackActivationSignal();
+        // Compaction hooks run on the shell, which admits only runs that name their execution provider and directories.
+        var standardDirectories = userScope.ProjectAccess.ResolveRunDirectories(thread.ProjectId, userScope.ExecutionSettings.ProviderId);
         var runContext = new RunContext
         {
             UserId = userId,
             ExecutionKind = RunExecutionKind.WebChat,
             ExecutionId = runId,
+            ProjectId = thread.ProjectId,
             AirGapped = userScope.PrivacySettings.IsLocalOnly || agentDefinition.IsLocalOnly,
             EgressLedger = egressLedger,
             UsageLedger = usageLedger,
             FallbackSignal = fallbackSignal,
             CurrentAgentName = agentDefinition.Name,
-            CurrentAgentId = agentDefinition.Id
+            CurrentAgentId = agentDefinition.Id,
+            ExecutionProviderId = userScope.ExecutionSettings.ProviderId,
+            StandardRunDirectories = standardDirectories,
+            AllowedDirectories = userScope.CrewService.ResolveAllowedDirectories(userId, agentDefinition, standardDirectories)
         };
 
         await using var runScope = runContextAccessor.SetContext(runContext);
@@ -222,6 +233,8 @@ public sealed class ChatSessionService(
                     resolution.EffectiveProvider,
                     ct)
                 .ConfigureAwait(false);
+            reducer.OnBeforeCompaction = token => userScope.CrewService.DispatchCompactionHooksAsync(
+                userId, agentDefinition.Id, threadId, HookEventKind.PreCompact, "manual", null, token);
             var compacted = (await reducer.CompactAsync(history, ct).ConfigureAwait(false)).ToList();
             if (history.SequenceEqual(compacted, ReferenceEqualityComparer.Instance))
             {
@@ -229,6 +242,7 @@ public sealed class ChatSessionService(
             }
 
             session.SetInMemoryChatHistory(compacted);
+            await userScope.CrewService.DispatchCompactionHooksAsync(userId, agentDefinition.Id, threadId, HookEventKind.PostCompact, "manual", session, ct).ConfigureAwait(false);
             await sessionStore.SaveForUserAsync(userId, threadId, session, modelProviderId, ct).ConfigureAwait(false);
             await NotifyThreadChangedAsync(userId).ConfigureAwait(false);
             return CompactThreadResult.Compacted;
@@ -315,13 +329,16 @@ public sealed class ChatSessionService(
             .Select(record => labels.Label(record))
             .ToList();
 
-        return new ChatSessionInspectorSnapshot
+        var snapshot = new ChatSessionInspectorSnapshot
         {
-            Messages = await userScope.RedactionService.RedactMessagesAsync(contextSnapshot.Messages, userId, ct).ConfigureAwait(false),
-            SystemInstruction = thread.SystemInstruction is null ? null :
-                await userScope.RedactionService.RedactTextAsync(thread.SystemInstruction, userId, ct).ConfigureAwait(false),
-            EgressEntries = egressEntries
+            KnowledgeRecall = ChatParticipantSessions.Read(thread.SessionElement).KnowledgeRecall.Where(item => item.Block is not null).ToArray(),
+            Messages = contextSnapshot.Messages,
+            SystemInstruction = thread.SystemInstruction,
+            EgressEntries = egressEntries,
+            PluginContext = contextSnapshot.Session is { } session ? PluginContextState.Get(session) : []
         };
+        var redaction = new RedactionService(userScope.CredentialService, credentialTypes);
+        return await redaction.RedactInspectorAsync(snapshot, userId, ct).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -574,6 +591,7 @@ public sealed class ChatSessionService(
             thread.AgentId = agentDefinition.Id;
             thread.AgentName = agentDefinition.Name;
             thread.IsUnread = false;
+            thread.ArchivedAt = existingThread?.ArchivedAt;
             // Browser saves cannot create or replace server-owned branch provenance or checkpoints.
             thread.BranchOrigin = existingThread?.BranchOrigin;
             thread.SessionCheckpoints = existingThread?.SessionCheckpoints ??
@@ -660,10 +678,6 @@ public sealed class ChatSessionService(
             child.IsUnread = false;
             child.IsCurrent = false;
             child.LastIndexedMessageCount = 0;
-            child.LastSummarizedMessageCount = 0;
-            child.LastSummarizedMessageOffset = 0;
-            child.LastReflectedMessageCount = 0;
-            child.LastReflectedMessageOffset = 0;
             // A goal-only reply anchors its own branch divider when there is no visible user turn.
             var userMessageId = child.DisplayMessages.LastOrDefault(message =>
                 message.From == MessageOwner.User && !message.IsInteractionResponse)?.MessageId ?? messageId;
@@ -933,9 +947,40 @@ public sealed class ChatSessionService(
         scope.WebToolApprovalService.RevokeSessionPermission(threadId, grantId);
     }
 
-    private Task NotifyThreadChangedAsync(string userId)
+    /// <summary>Reads an archive page without loading transcripts until a text query needs them.</summary>
+    public async Task<ArchivedChatPage> GetArchivedAsync(string userId, string? query, string? projectId, bool general, int page, CancellationToken ct)
     {
-        return chatThreadNotifications.NotifyAsync(userId, new ChatThreadChanged());
+        const int pageSize = 50;
+        var scope = await userServiceManager.GetOrCreateScopeAsync(userId, ct).ConfigureAwait(false);
+        var repository = scope.ChatThreadRepository;
+        var archive = (await repository.GetThreadsAsync(userId, ct).ConfigureAwait(false))
+            .Where(thread => thread.ArchivedAt.HasValue).ToArray();
+        var projects = archive.Select(thread => thread.ProjectId).OfType<string>().Distinct(StringComparer.Ordinal).ToArray();
+        var scoped = archive.Where(thread => general ? thread.ProjectId is null : projectId is null || projectId == thread.ProjectId).ToArray();
+        var search = query?.Trim();
+        IEnumerable<ChatThread> ordered;
+        if (string.IsNullOrEmpty(search))
+        {
+            ordered = scoped.OrderByDescending(thread => thread.ArchivedAt).ThenBy(thread => thread.Id, StringComparer.Ordinal);
+        }
+        else if (search.Length < 2)
+        {
+            ordered = [];
+        }
+        else
+        {
+            var documents = await ChatHistorySearch.ReadDocumentsAsync(repository, userId, scoped, true, ct).ConfigureAwait(false);
+            var byId = scoped.ToDictionary(thread => thread.Id, StringComparer.Ordinal);
+            ordered = LexicalSearchStrategy.Search(search, documents, documents.Count).Select(id => byId[id]);
+        }
+
+        var window = ordered.Skip((int)Math.Min((long)page * pageSize, int.MaxValue)).Take(pageSize + 1).ToArray();
+        return new(window.Take(pageSize).ToArray(), projects, window.Length > pageSize, scope.UiSettings.AutoArchiveDays);
+    }
+
+    internal Task NotifyThreadChangedAsync(string userId, string? threadId = null)
+    {
+        return chatThreadNotifications.NotifyAsync(userId, new ChatThreadChanged(threadId));
     }
     /// <summary>Rechecks decrypted references and completes deferred cleanup when deletion can be confirmed.</summary>
     public async Task CleanupAgentReferencesAfterUnlockAsync(string unlockedUserId, CancellationToken ct)

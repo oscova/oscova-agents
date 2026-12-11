@@ -47,8 +47,23 @@ public class ChatThread
     /// <summary>Gets or sets the owning agent name.</summary>
     public string? AgentName { get; set; }
 
+    /// <summary>Gets or sets the messaging channel whose thread this chat continues, or null for other chats.</summary>
+    public string? ChannelId { get; set; }
+
+    /// <summary>Gets or sets the channel's own thread identifier, such as an email thread, that resumes this chat.</summary>
+    public string? ChannelThreadId { get; set; }
+
     /// <summary>Gets or sets when the thread was last modified.</summary>
     public DateTimeOffset UpdatedAt { get; set; }
+
+    /// <summary>Gets or sets when the owner archived the conversation.</summary>
+    public DateTimeOffset? ArchivedAt { get; set; }
+
+    /// <summary>Whether the current archive was triggered by the owner's inactivity setting.</summary>
+    public bool AutoArchived { get; set; }
+
+    /// <summary>When the owner last restored this conversation to active history.</summary>
+    public DateTimeOffset? LastRestoredAt { get; set; }
 
     /// <summary>Gets or sets whether the thread has unread activity.</summary>
     public bool IsUnread { get; set; }

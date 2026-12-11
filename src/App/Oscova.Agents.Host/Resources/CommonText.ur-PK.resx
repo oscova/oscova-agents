@@ -471,7 +471,7 @@
 	<data name="Common.Task.RunningNow"><value>ابھی چل رہا ہے</value></data>
 	<data name="Common.Task.ScheduleAfterTask"><value>کسی دوسرے ٹاسک کے بعد</value></data>
 	<data name="Common.Task.ScheduleCron"><value>کرون</value></data>
-	<data name="Common.Task.ScheduleExamples"><value>مثالیں: کام کے دنوں میں 09:30 کے لیے &#x2066;30 9 * * 1-5&#x2069;، ہر 6 گھنٹے کے لیے &#x2066;0 */6 * * *&#x2069;۔</value></data>
+	<data name="Common.Task.ScheduleExamples"><value>پیر تا جمعہ 09:30: &#x2066;30 9 * * 1-5&#x2069; · ہر 6 گھنٹے: &#x2066;0 */6 * * *&#x2069;</value></data>
 	<data name="Common.Task.ScheduleInterval"><value>وقفہ</value></data>
 	<data name="Common.Task.ScheduleOneShot"><value>یک وقتی</value></data>
 	<data name="Common.Task.ScheduleTimeZoneHint"><value>اس ٹاسک کو محفوظ کرتے وقت آپ کا موجودہ صارف ٹائم زون استعمال کرکے جانچا جاتا ہے۔</value></data>
@@ -793,7 +793,7 @@
   <data name="ModelBudgetReset" xml:space="preserve"><value>بجٹ ختم ہو گیا۔ ری سیٹ: {0:g}۔</value></data>
   <data name="ModelBudgetSharedReset" xml:space="preserve"><value>بجٹ ختم ہو گیا۔ ری سیٹ: {0:g}۔ دوسرا فراہم کنندہ منتخب کریں یا اپنے آپریٹر سے رابطہ کریں۔</value></data>
   <data name="Common.Task.WaitForOwnerProviderIdle" xml:space="preserve"><value>جب میں فراہم کنندہ استعمال کر رہا ہوں تو انتظار کریں</value></data>
-  <data name="Common.Task.WaitForOwnerProviderIdleHint" xml:space="preserve"><value>شیڈول شدہ کام اپنے فراہم کنندہ پر آپ کی فعال درخواستوں کے ختم ہونے کا انتظار کرتے ہیں۔ ابھی چلائیں، ویب ہکس اور منسلک کام فوراً شروع ہوتے ہیں۔</value></data>
+  <data name="Common.Task.WaitForOwnerProviderIdleHint" xml:space="preserve"><value>شیڈول شدہ کام اپنے فراہم کنندہ پر آپ کی فعال درخواستوں کے ختم ہونے کا انتظار کرتے ہیں۔</value></data>
   <data name="Common.Task.InstructionDefaultUnavailable" xml:space="preserve"><value>ٹاسک کی پہلے سے طے شدہ ہدایت دستیاب نہیں ہے۔ اس کا پلگ ان فعال کریں اور دوبارہ شروع کریں۔</value></data>
   <data name="Notifications.Channels.SavedNotApplied" xml:space="preserve"><value>ترتیبات محفوظ ہو گئیں، لیکن لاگو نہیں ہو سکیں۔ موجودہ کنکشن اب بھی چل رہا ہے۔ ترتیبات دیکھیں اور دوبارہ کوشش کریں۔</value></data>
   <data name="Common.ReleaseNotes" xml:space="preserve"><value>ریلیز نوٹس</value></data>
@@ -817,4 +817,20 @@
 	<data name="Common.Task.ApprovalModeHint"><value>پس منظر کے کاموں میں جواب دینے والا صارف موجود نہیں ہوتا۔ ٹولز کی منظوری کا فیصلہ خودکار طور پر کرنا ہوتا ہے۔</value></data>
   <data name="Common.Task.ExternalTrigger.EndpointLabel" xml:space="preserve"><value>ویب ہک اینڈ پوائنٹ</value></data>
   <data name="Common.Task.ExternalTrigger.ParameterKindLabel" xml:space="preserve"><value>پیرامیٹر کی قسم</value></data>
+	<data name="Dialog.SessionInspectorPluginContextTitle"><value>پلگ ان سیاق</value></data>
+  <data name="Common.SystemActivity.Busy" xml:space="preserve"><value>سسٹم مصروف ہے</value></data>
+  <data name="Common.SystemActivity.Idle" xml:space="preserve"><value>سسٹم فارغ ہے</value></data>
+  <data name="Common.SystemActivity.Checking" xml:space="preserve"><value>سرگرمی کی جانچ جاری ہے</value></data>
+  <data name="Common.SystemActivity.Unavailable" xml:space="preserve"><value>سرگرمی کی معلومات دستیاب نہیں</value></data>
+  <data name="Common.SystemActivity.Title" xml:space="preserve"><value>سسٹم کی سرگرمی</value></data>
+  <data name="Common.SystemActivity.Scope" xml:space="preserve"><value>اس میزبان کے تمام صارفین</value></data>
+  <data name="Common.SystemActivity.View" xml:space="preserve"><value>سسٹم کی سرگرمی دیکھیں</value></data>
+  <data name="Common.SystemActivity.Empty" xml:space="preserve"><value>اس وقت کوئی سرگرمی ریکارڈ نہیں ہو رہی</value></data>
+  <data name="Common.SystemActivity.CheckedAt" xml:space="preserve"><value>آخری جانچ {0} پر ہوئی</value></data>
+  <data name="Common.SystemActivity.WebChats" xml:space="preserve"><value>ویب چیٹس</value></data>
+  <data name="Common.SystemActivity.QueuedChatMessages" xml:space="preserve"><value>قطار میں موجود چیٹ پیغامات</value></data>
+  <data name="Common.SystemActivity.ChannelMessages" xml:space="preserve"><value>چینل کے پیغامات</value></data>
+  <data name="Common.SystemActivity.LibrariesIndexing" xml:space="preserve"><value>زیر اشاریہ بندی لائبریریاں</value></data>
+  <data name="Common.SystemActivity.ManagedDownloads" xml:space="preserve"><value>زیر انتظام ڈاؤن لوڈز</value></data>
+  <data name="Common.SystemActivity.BackgroundCommands" xml:space="preserve"><value>پس منظر کی کمانڈز</value></data>
 </root>

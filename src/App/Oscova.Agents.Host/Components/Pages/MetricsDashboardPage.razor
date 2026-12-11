@@ -12,23 +12,40 @@
 
 <DashboardShell ActiveView="ActiveView.Dashboard">
     <div class="custom-metrics-dashboard flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-3 sm:p-5">
-        @foreach (var budget in _budgets.Where(status => status.CanOverride && (status.Policy.DailyLimitUsd is not null || status.Policy.MonthlyLimitUsd is not null)))
-        {
-            <div class="rounded-box bg-base-200 p-3">
-                <div class="font-medium break-words">@budget.ProviderName</div>
-                <ModelBudgetSummary Status="@budget" />
-            </div>
-        }
         <div class="custom-page-heading flex flex-wrap items-end justify-between gap-3">
             <div>
                 <h1 class="text-2xl font-semibold">@Loc.GetOrDefault(NavigationTextKeys.Dashboard, "Dashboard")</h1>
                 <p class="text-sm text-base-content/60">@Loc.GetOrDefault(NavigationTextKeys.DashboardLastThirtyDays, "Activity over the last 30 days")</p>
             </div>
-            <div class="inline-flex items-center gap-2">
-                <span class="status status-success"></span>
-                <span class="badge badge-soft badge-info">@Loc.GetOrDefault(NavigationTextKeys.DashboardWindow, "Last 30 days")</span>
-            </div>
+            <AuthorizeView Roles="Admin">
+                <Authorized><SystemActivityStatus /></Authorized>
+                <NotAuthorized>
+                    <div class="inline-flex items-center gap-2">
+                        <span class="status status-success"></span>
+                        <span class="badge badge-soft badge-info">@Loc.GetOrDefault(NavigationTextKeys.DashboardWindow, "Last 30 days")</span>
+                    </div>
+                </NotAuthorized>
+            </AuthorizeView>
         </div>
+
+        @{
+            var configuredBudgets = _budgets.Where(status => status.CanOverride && (status.Policy.DailyLimitUsd is not null || status.Policy.MonthlyLimitUsd is not null)).ToArray();
+        }
+        @if (configuredBudgets.Length > 0)
+        {
+            <section aria-labelledby="dashboard-budget-heading" class="space-y-2">
+                <h2 id="dashboard-budget-heading" class="font-semibold">@CommonLoc.GetOrDefault(CommonTextKeys.ModelBudgetTitle, "Model budget")</h2>
+                <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach (var budget in configuredBudgets)
+                    {
+                        <div class="rounded-box bg-base-200 p-3">
+                            <div class="font-medium break-words">@budget.ProviderName</div>
+                            <ModelBudgetSummary Status="@budget" />
+                        </div>
+                    }
+                </div>
+            </section>
+        }
 
         @if (_isLoading)
         {
@@ -345,7 +362,10 @@
     private RenderFragment CostByProviderPanel(DashboardSnapshot dashboard) => @<section class="card bg-base-100 shadow-sm">
         <div class="flex items-center gap-3 px-5 pt-5">
             <span class="iconify lucide--dollar-sign size-4.5"></span>
-            <h2 class="min-w-0 grow font-medium">@Loc.GetOrDefault(NavigationTextKeys.DashboardEstimatedCost, "Estimated cost")</h2>
+            <div class="min-w-0 grow">
+                <h2 class="font-medium">@Loc.GetOrDefault(NavigationTextKeys.DashboardEstimatedCost, "Estimated cost")</h2>
+                <p class="text-xs text-base-content/70">@Loc.GetOrDefault(NavigationTextKeys.DashboardWindow, "Last 30 days")</p>
+            </div>
             <span class="badge badge-ghost h-auto max-w-full whitespace-normal text-start [overflow-wrap:anywhere]">@FormatEstimatedCost(dashboard)</span>
         </div>
         @{

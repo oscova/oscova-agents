@@ -72,34 +72,6 @@ copyFile(
     path.join(nodeModules, "apexcharts", "LICENSE"),
     path.join(wwwroot, "lib", "apexcharts", "LICENSE"));
 
-for (const file of [
-    "bundle.min.js",
-    "bundle.min.js.LICENSE.txt",
-    "silero_vad_legacy.onnx",
-    "silero_vad_v5.onnx",
-    "vad.worklet.bundle.min.js",
-]) {
-    copyFile(
-        path.join(nodeModules, "@ricky0123", "vad-web", "dist", file),
-        path.join(wwwroot, "lib", "vad", file));
-}
-
-for (const file of [
-    "ort.min.js",
-    "ort-wasm-simd-threaded.asyncify.mjs",
-    "ort-wasm-simd-threaded.asyncify.wasm",
-    "ort-wasm-simd-threaded.jsep.mjs",
-    "ort-wasm-simd-threaded.jsep.wasm",
-    "ort-wasm-simd-threaded.jspi.mjs",
-    "ort-wasm-simd-threaded.jspi.wasm",
-    "ort-wasm-simd-threaded.mjs",
-    "ort-wasm-simd-threaded.wasm",
-]) {
-    copyFile(
-        path.join(nodeModules, "onnxruntime-web", "dist", file),
-        path.join(wwwroot, "lib", "vad", file));
-}
-
 // custom-theme-bundle.css declares these variable fonts with @font-face rules pointing at lib/fonts.
 for (const font of ["inclusive-sans", "dm-sans", "wix-madefor-text", "ar-one-sans"]) {
     const fontRoot = path.join(nodeModules, "@fontsource-variable", font);

@@ -134,8 +134,12 @@ public sealed class ShellExecutorFactory : IShellExecutorProvider, IAsyncDisposa
 
             if (!run.AllowedDirectories.Any(directory => directory.IsWorkingDirectory)) { Directory.CreateDirectory(workspace); }
 
+            // Plugin hooks share this session, so their data folder is mounted for the session only, never granted to the run.
+            var sessionDirectories = _userDirectoryService is null ? run.AllowedDirectories : [.. run.AllowedDirectories, new AllowedDirectory(
+                Directory.CreateDirectory(Path.Combine(_userDirectoryService.GetUserDirectoryPath(run.UserId), UserFileNames.PluginDataDirectory)).FullName,
+                UserFileNames.PluginDataDirectory, DirectorySourceKind.LocalPath, WorkspaceAccessMode.ReadWrite, "/" + UserFileNames.PluginDataDirectory)];
             IExecutionSession session = await provider.CreateSessionAsync(new(
-                run.ExecutionId, run.CurrentAgentId ?? string.Empty, workspace, run.AllowedDirectories,
+                run.ExecutionId, run.CurrentAgentId ?? string.Empty, workspace, sessionDirectories,
                 _userDirectoryService?.GetSkillsDirectoryPath(run.UserId),
                 CreateExecutionEnvironment(run.AllowedDirectories, definition.UsesHostPaths),
                 ShellCommandPolicy.For(run), run.AirGapped, allowNetwork,
@@ -410,7 +414,6 @@ public sealed class ShellExecutorFactory : IShellExecutorProvider, IAsyncDisposa
     {
         Mode = ShellMode.Persistent,
         WorkingDirectory = workspace,
-        ConfineWorkingDirectory = true,
         CleanEnvironment = true,
         Environment = CreateExecutionEnvironment(run.AllowedDirectories, usesHostPaths: true),
         Policy = ShellCommandPolicy.For(run),
@@ -424,8 +427,10 @@ public sealed class ShellExecutorFactory : IShellExecutorProvider, IAsyncDisposa
 
     internal static IReadOnlyDictionary<string, string?> CreateHostEnvironment()
     {
+        // Windows tools such as NuGet resolve user and machine-wide settings from the folder variables.
         string[] names =
-            ["PATH", "HOME", "USER", "USERNAME", "USERPROFILE", "SystemRoot", "TEMP", "TMP", "PATHEXT"];
+            ["PATH", "HOME", "USER", "USERNAME", "USERPROFILE", "SystemRoot", "TEMP", "TMP", "PATHEXT",
+             "APPDATA", "LOCALAPPDATA", "ProgramData", "ProgramFiles", "ProgramFiles(x86)"];
         var environment = new Dictionary<string, string?>();
         foreach (string name in names)
         {

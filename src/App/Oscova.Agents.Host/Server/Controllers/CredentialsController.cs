@@ -211,6 +211,7 @@ public sealed class CredentialsController(
                     _ = await CredentialReferenceService.RenameReferencesAsync(
                         userScope.ModelProviderSettings,
                         userScope.SpeechSettings,
+                        userScope.ImageGenerationSettings,
                         requestedKey,
                         slug);
                 }
@@ -287,6 +288,7 @@ public sealed class CredentialsController(
         var affectedSettings = CredentialReferenceService.GetUserReferences(
             userScope.ModelProviderSettings,
             userScope.SpeechSettings,
+            userScope.ImageGenerationSettings,
             credentialKey);
         if (affectedSettings.Count > 0)
         {

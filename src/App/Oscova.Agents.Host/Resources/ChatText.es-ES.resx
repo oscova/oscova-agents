@@ -132,7 +132,7 @@
 		<value>Escribe tu mensaje...</value>
 	</data>
 	<data name="Chat.DeleteThreadConfirmMessage">
-		<value>¿Eliminar este chat? No se puede deshacer. También se eliminan sus adjuntos temporales y archivos de resultados de herramientas, aunque guardes cambios antes. Los archivos normales del espacio de trabajo y del proyecto permanecen.</value>
+		<value>¿Eliminar este chat? No se puede deshacer. También se eliminan sus adjuntos temporales, imágenes generadas y archivos de resultados de herramientas, aunque guardes cambios antes. Los archivos normales del espacio de trabajo y del proyecto permanecen.</value>
 	</data>
 	<data name="Chat.DeleteThreadConfirmTitle">
 		<value>Confirmar eliminación del hilo</value>
@@ -149,8 +149,14 @@
 	<data name="Chat.ResponseFailed">
 		<value>No se pudo completar la respuesta del chat.</value>
 	</data>
+	<data name="Chat.ProviderRejected">
+		<value>El proveedor del modelo rechazó esta solicitud. Revisa el modelo y el Esfuerzo de razonamiento de este proveedor en Proveedores de modelos. El registro contiene el motivo del proveedor.</value>
+	</data>
 	<data name="Chat.ImageAttachmentKind">
 		<value>Imagen</value>
+	</data>
+	<data name="Chat.AudioAttachmentKind">
+		<value>Audio</value>
 	</data>
 	<data name="Chat.InspectSessionTitle">
 		<value>Inspeccionar sesión</value>
@@ -230,14 +236,12 @@
 	<data name="Chat.ShowChatsLabel">
 		<value>Mostrar chats</value>
 	</data>
-	<data name="Chat.SpeakingPlaceholder">
-		<value>Hablando...</value>
-	</data>
+
 	<data name="Chat.StartListeningLabel">
 		<value>Empezar a escuchar</value>
 	</data>
 	<data name="Chat.StartVoiceModeLabel">
-		<value>Iniciar modo de voz</value>
+		<value>Iniciar voz en directo</value>
 	</data>
 	<data name="Chat.StopLabel">
 		<value>Detener</value>
@@ -246,7 +250,7 @@
 		<value>Dejar de escuchar</value>
 	</data>
 	<data name="Chat.StopVoiceModeLabel">
-		<value>Detener modo de voz</value>
+		<value>Detener voz en directo</value>
 	</data>
 	<data name="Chat.Start.Card.Agenda.Action">
 		<value>Crear orden del día</value>
@@ -623,6 +627,9 @@
 	<data name="Chat.UnableToTranscribeAudio">
 		<value>No se pudo transcribir el audio.</value>
 	</data>
+	<data name="Chat.MicrophoneStartFailed">
+		<value>No se pudo iniciar el micrófono. Abre Oscova mediante HTTPS o usa localhost en el equipo que ejecuta Oscova y, después, permite el acceso al micrófono.</value>
+	</data>
 	<data name="Chat.UnsupportedFileType">
 		<value>'{0}' aún no es un tipo de archivo compatible.</value>
 	</data>
@@ -632,12 +639,8 @@
 	<data name="Chat.VoiceModeListeningPlaceholder">
 		<value>Escuchando...</value>
 	</data>
-	<data name="Chat.VoiceModeMissingServices">
-		<value>El modo de voz requiere servicios de reconocimiento y síntesis de voz.</value>
-	</data>
-	<data name="Chat.VoiceModeStartFailed">
-		<value>No se pudo iniciar el modo de voz.</value>
-	</data>
+
+
 	<data name="Chat.VoiceModeWaitingPlaceholder">
 		<value>Esperando voz...</value>
 	</data>
@@ -783,7 +786,7 @@
 	<data name="Chat.Artifacts.PreviewUnavailable"><value>Esta vista previa ya no está disponible.</value></data>
 	<data name="Chat.Artifacts.DownloadOnly"><value>La vista previa no está disponible para este tipo de archivo.</value></data>
 	<data name="Chat.Artifacts.FileType"><value>Archivo</value></data>
-	<data name="Chat.IncognitoChatDisclosure"><value>Este chat no se guarda ni se añade a la memoria. Se elimina al cerrar sesión, tras unos 30 minutos de inactividad o cuando Oscova se reinicia. Sus archivos adjuntos también se eliminan. Los modelos y herramientas externos aún pueden recibir lo que envíes.</value></data>
+	<data name="Chat.IncognitoChatDisclosure"><value>Este chat no se guarda. Se elimina al cerrar sesión, tras unos 30 minutos de inactividad o cuando Oscova se reinicia. Sus archivos adjuntos también se eliminan. Los modelos y herramientas externos aún pueden recibir lo que envíes.</value></data>
 	<data name="Chat.IncognitoChatDisclosureSummary"><value>No se guarda · Se elimina tras ~30 min</value></data>
 	<data name="Chat.IncognitoChatExpiredToast"><value>El chat de incógnito caducó y se eliminó.</value></data>
 	<data name="Chat.IncognitoChatLabel"><value>Incógnito</value></data>
@@ -888,6 +891,7 @@
 <data name="Chat.Branch.Failed" xml:space="preserve"><value>No se pudo crear la rama del chat. Inténtalo de nuevo.</value></data>
 <data name="Chat.Branch.ContinuedFrom" xml:space="preserve"><value>Continuado desde otro chat</value></data>
 <data name="Chat.Branch.SourceUnavailable" xml:space="preserve"><value>Chat de origen no disponible</value></data>
+<data name="Chat.NoLongerAvailable" xml:space="preserve"><value>Este chat ya no está disponible.</value></data>
 <data name="Chat.Project.Device" xml:space="preserve"><value>Dispositivo</value></data><data name="Chat.Project.ServerDevice" xml:space="preserve"><value>Este servidor</value></data><data name="Chat.Project.SelectDevice" xml:space="preserve"><value>Seleccionar un dispositivo</value></data><data name="Chat.Project.DeviceUnavailable" xml:space="preserve"><value>No disponible</value></data><data name="Chat.Project.PermissionDisabled" xml:space="preserve"><value>Pide al operador que habilite Proyectos para tu cuenta.</value></data><data name="Chat.Project.NodeRequired" xml:space="preserve"><value>Inicia Oscova node en tu equipo para añadir un proyecto.</value></data><data name="Chat.Artifacts.NodeUnavailable" xml:space="preserve"><value>Archivo no disponible. Inicia el dispositivo del proyecto, comprueba el acceso y que el archivo exista, y vuelve a abrir la vista previa.</value></data>
   <data name="Chat.ToolApprovalProjectWarning" xml:space="preserve"><value>Se ejecuta en el dispositivo del proyecto seleccionado con los permisos del sistema operativo de la cuenta de ese dispositivo.</value></data>
   <data name="Chat.Project.NodeOffline" xml:space="preserve"><value>El nodo seleccionado está desconectado. Inicia Oscova node en ese dispositivo e inténtalo de nuevo.</value></data>
@@ -1025,6 +1029,7 @@
   </data>
   <data name="VisualizationTitle" xml:space="preserve"><value>Visualización interactiva</value></data>
   <data name="VisualizationGenerating" xml:space="preserve"><value>Generando visualización</value></data>
+  <data name="ImageGenerating" xml:space="preserve"><value>Generando imagen</value></data>
   <data name="VisualizationUnavailable" xml:space="preserve"><value>Visualización no disponible</value></data>
   <data name="VisualizationLocalOnly" xml:space="preserve"><value>Las visualizaciones están desactivadas en el modo solo local.</value></data>
   <data name="Chat.ComposerOptions" xml:space="preserve"><value>Opciones del chat</value></data>
@@ -1127,4 +1132,49 @@
   <data name="Chat.AgentConversation.Status.AwaitingApproval" xml:space="preserve"><value>Esperando aprobación</value></data>
   <data name="Chat.AgentConversation.Status.Interrupted" xml:space="preserve"><value>Interrumpido</value></data>
   <data name="Chat.Browser.TextInput" xml:space="preserve"><value>Entrada de texto de la página del navegador</value></data>
+  <data name="Chat.ArchivedChats" xml:space="preserve">
+    <value>Chats archivados</value>
+  </data>
+  <data name="Chat.ArchiveChat" xml:space="preserve">
+    <value>Archivar</value>
+  </data>
+  <data name="Chat.SearchArchive" xml:space="preserve">
+    <value>Buscar chats archivados</value>
+  </data>
+  <data name="Chat.RestoreChat" xml:space="preserve">
+    <value>Restaurar</value>
+  </data>
+  <data name="Chat.AllProjects" xml:space="preserve">
+    <value>Todos los proyectos</value>
+  </data>
+  <data name="Chat.EmptyArchive" xml:space="preserve">
+    <value>Todavía no hay chats archivados.</value>
+  </data>
+  <data name="Chat.ArchiveQueryMinimum" xml:space="preserve">
+    <value>Escribe al menos dos caracteres para buscar.</value>
+  </data>
+  <data name="Chat.ChatArchived" xml:space="preserve">
+    <value>Chat archivado</value>
+  </data>
+  <data name="Chat.ChatRestored" xml:space="preserve">
+    <value>Chat restaurado</value>
+  </data>
+  <data name="Chat.UndoArchive" xml:space="preserve">
+    <value>Deshacer</value>
+  </data>
+  <data name="Chat.OpenRestoredChat" xml:space="preserve">
+    <value>Abrir chat</value>
+  </data>
+  <data name="Chat.AutoArchiveOff" xml:space="preserve"><value>El archivado automático está desactivado.</value></data>
+  <data name="Chat.AutoArchivePolicy" xml:space="preserve"><value>Intervalo de archivado automático (días): {0}</value></data>
+  <data name="Chat.AutoArchiveSettings" xml:space="preserve"><value>Cambiar en los ajustes generales</value></data>
+  <data name="Chat.AutoArchived" xml:space="preserve"><value>Archivado automáticamente</value></data>
+	<data name="Chat.ReviewHooks"><value>Revisar hooks ({0})</value></data>
+  <data name="Chat.LiveVoiceSetup" xml:space="preserve"><value>Selecciona reconocimiento, síntesis y salida del navegador en los ajustes de voz.</value></data>
+  <data name="Chat.LiveVoiceStarting" xml:space="preserve"><value>Iniciando el micrófono…</value></data>
+  <data name="Chat.LiveVoiceEnded" xml:space="preserve"><value>Se desconectó la voz en directo. Vuelve a iniciarla para escuchar.</value></data>
+  <data name="Chat.LiveVoiceWaiting" xml:space="preserve"><value>Esperando «{0}»</value></data>
+  <data name="Chat.LiveVoiceHearing" xml:space="preserve"><value>Detectando voz…</value></data>
+  <data name="Chat.LiveVoiceSpeaking" xml:space="preserve"><value>Hablando y escuchándote</value></data>
+  <data name="Chat.Workspace.HistoryIncomplete" xml:space="preserve"><value>Archivo guardado. No se pudo actualizar su historial.</value></data>
 </root>

@@ -221,4 +221,7 @@
 		<value>किसे अधिक स्पष्ट आकार देने की आवश्यकता है?</value>
 
 	</data>
+	<data name="Chat.Start.ContinueLastChat">
+		<value>पिछली चैट जारी रखें</value>
+	</data>
 </root>

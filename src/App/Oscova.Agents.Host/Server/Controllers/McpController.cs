@@ -210,7 +210,8 @@ public sealed class McpController(UserServiceManager userServiceManager, ILogger
         var connections = new List<McpServerConnectionResult>();
         try
         {
-            foreach (var server in userScope.McpToolSettings.GetAvailable().Where(server => server.IsEnabled))
+            // Plugin servers connect only for runs whose agent and project admit them.
+            foreach (var server in userScope.McpToolSettings.GetAvailable().Where(server => server.IsEnabled && !userScope.McpToolSettings.PluginServers.Contains(server)))
             {
                 using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
                 timeoutCts.CancelAfter(TimeSpan.FromSeconds(30));

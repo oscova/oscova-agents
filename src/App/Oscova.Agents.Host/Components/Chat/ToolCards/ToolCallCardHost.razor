@@ -1,9 +1,21 @@
 @inject IStringLocalizer<ChatText> Loc
 
-<ToolCardFrame Context="@Context" />
+@{
+    var worker = Chat?.FindToolConversation(Segment);
+    var descriptor = ToolCardDescriptor.For(Segment.FunctionCall?.Name, Loc, worker is not null);
+}
+<ToolCardFrame Context="@(new ToolCardContext(Segment, descriptor))">
+    @if (worker is not null)
+    {
+        <button type="button" class="btn btn-ghost btn-sm min-w-0 custom-worker-link" @onclick="() => Chat!.SelectAgentConversation(worker.Handle)">
+            <span class="iconify lucide--messages-square size-4" aria-hidden="true"></span>
+            <bdi class="truncate">@(Chat!.GetAgentConversationLabel(worker))</bdi>
+        </button>
+    }
+</ToolCardFrame>
 
 @code {
     [Parameter, EditorRequired] public ChatSegment Segment { get; set; } = default!;
 
-    private ToolCardContext Context => new(Segment, ToolCardDescriptor.For(Segment.FunctionCall?.Name, Loc));
+    [CascadingParameter] private ChatPanel? Chat { get; set; }
 }

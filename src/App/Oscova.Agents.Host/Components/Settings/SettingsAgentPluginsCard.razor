@@ -1,0 +1,144 @@
+@inherits SettingsComponentBase
+@inject SettingsApiClient Settings
+@inject IDialogService DialogService
+@inject IStringLocalizer<SettingsText> Loc
+
+@* Lists the signed-in user's agent plugins. Every user manages their own. Installs come from the CLI. *@
+<div class="card custom-settings-catalog-card">
+    <div class="card-body custom-settings-plugin-body">
+        <div class="space-y-1 border-b border-base-200 px-4 pt-4 pb-4">
+            <h4 class="text-base font-semibold">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsTitle, "Agent plugins")</h4>
+            <p class="text-sm opacity-70">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsDescription, "Skills and hooks for one agent. Changes apply on the agent's next turn.")</p>
+            <p class="text-xs opacity-60"><bdi dir="ltr">oscova plugins install &lt;name&gt; --marketplace &lt;url&gt; --agent &lt;agent&gt;</bdi></p>
+        </div>
+
+        <div class="custom-settings-table-container overflow-auto">
+            <table class="table custom-settings-adaptive-table">
+                <thead>
+                    <tr>
+                        <th>@Loc.GetOrDefault(SettingsTextKeys.PluginsTableHeaderPlugin, "Plugin")</th>
+                        <th>@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsHookScope, "Scope")</th>
+                        <th>@Loc.GetOrDefault(SettingsTextKeys.HooksLabel, "Hooks")</th>
+                        <th>@Loc.GetOrDefault(SettingsTextKeys.PluginsEnabledLabel, "Enabled")</th>
+                        <th class="custom-settings-actions">@Loc.GetOrDefault(SettingsTextKeys.PluginsTableHeaderActions, "Actions")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (_plugins is null)
+                    {
+                        <tr><td colspan="5" class="py-8 text-center text-sm opacity-60">@Loc.GetOrDefault(SettingsTextKeys.PluginsLoadingMessage, "Loading plugin settings...")</td></tr>
+                    }
+                    else if (_plugins.Count == 0)
+                    {
+                        <tr><td colspan="5" class="py-8 text-center text-sm opacity-60">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsEmpty, "No agent plugins are installed.")</td></tr>
+                    }
+                    else
+                    {
+                        @foreach (var plugin in _plugins)
+                        {
+                            var pending = plugin.Hooks.Where(hook => hook.State == "Pending" && hook.UnavailableReason is null).ToArray();
+                            <tr class="hover:bg-base-200/40 align-top" @key="plugin.Id">
+                                <td data-label="@Loc.GetOrDefault(SettingsTextKeys.PluginsTableHeaderPlugin, "Plugin")">
+                                    <div class="flex items-start gap-3">
+                                        <div class="bg-base-200 text-base-content/70 mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg">
+                                            <iconify-icon icon="lucide:package" width="16" height="16"></iconify-icon>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <p class="font-medium">@plugin.Name</p>
+                                            <code class="text-xs text-base-content/65">@plugin.Id</code>
+                                            <p class="text-xs opacity-60"><bdi dir="ltr">@plugin.Version</bdi></p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td data-label="@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsHookScope, "Scope")" class="text-sm">@plugin.Scope</td>
+                                <td data-label="@Loc.GetOrDefault(SettingsTextKeys.HooksLabel, "Hooks")">
+                                    @if (pending.Length > 0)
+                                    {
+                                        <button type="button" class="btn btn-warning btn-soft btn-xs whitespace-nowrap" @onclick="() => ReviewAsync(pending)">
+                                            @string.Format(Loc.GetOrDefault(SettingsTextKeys.AgentPluginsReviewCount, "Review hooks ({0})"), pending.Length)
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-sm opacity-70">@plugin.Hooks.Count(hook => hook.State == "Approved") / @plugin.Hooks.Count</span>
+                                    }
+                                </td>
+                                <td data-label="@Loc.GetOrDefault(SettingsTextKeys.PluginsEnabledLabel, "Enabled")">
+                                    <input type="checkbox" class="toggle toggle-primary toggle-sm" checked="@plugin.Enabled" disabled="@_busy"
+                                           aria-label="@string.Format(Loc.GetOrDefault(SettingsTextKeys.AgentPluginsEnableLabel, "Enable {0}"), plugin.Name)"
+                                           @onchange="args => ChangeAsync(() => Settings.SetAgentPluginEnabledAsync(plugin.Id, args.Value is true))" />
+                                </td>
+                                <td class="custom-settings-actions" data-label="@Loc.GetOrDefault(SettingsTextKeys.PluginsTableHeaderActions, "Actions")">
+                                    <div class="flex gap-1">
+                                        <button type="button" class="btn btn-ghost btn-square btn-sm"
+                                                title="@Loc.GetOrDefault(SettingsTextKeys.PluginsDetailsButton, "View plugin details")"
+                                                aria-label="@string.Format(Loc.GetOrDefault(SettingsTextKeys.PluginsDetailsLabel, "View details for {0}"), plugin.Name)"
+                                                @onclick="() => DetailsAsync(plugin)">
+                                            <iconify-icon icon="lucide:info" width="16" height="16"></iconify-icon>
+                                        </button>
+                                        <button type="button" class="btn btn-ghost btn-square btn-sm" disabled="@(_busy || plugin.Revision is null)"
+                                                title="@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsUpdate, "Update")"
+                                                aria-label="@string.Format(Loc.GetOrDefault(SettingsTextKeys.AgentPluginsUpdateLabel, "Update {0}"), plugin.Name)"
+                                                @onclick="() => UpdateAsync(plugin)">
+                                            <iconify-icon icon="lucide:refresh-cw" width="16" height="16"></iconify-icon>
+                                        </button>
+                                        <button type="button" class="btn btn-ghost btn-square btn-sm text-error" disabled="@_busy"
+                                                title="@string.Format(Loc.GetOrDefault(SettingsTextKeys.PluginsUninstallLabel, "Uninstall {0}"), plugin.Name)"
+                                                aria-label="@string.Format(Loc.GetOrDefault(SettingsTextKeys.PluginsUninstallLabel, "Uninstall {0}"), plugin.Name)"
+                                                @onclick="() => UninstallAsync(plugin)">
+                                            <iconify-icon icon="lucide:trash-2" width="16" height="16"></iconify-icon>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@code {
+    private IReadOnlyList<AgentPluginSummary>? _plugins;
+    private bool _busy;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync() => await RunAsync(value => _busy = value, async () => _plugins = await Settings.GetAgentPluginsAsync());
+
+    private async Task ChangeAsync(Func<Task> change) => await RunAsync(value => _busy = value, async () =>
+    {
+        await change();
+        _plugins = await Settings.GetAgentPluginsAsync();
+    });
+
+    private async Task ReviewAsync(IReadOnlyList<AgentPluginHookSummary> hooks)
+    {
+        if (await DialogService.ShowAsync<AgentPluginHooksDialog>(new Dictionary<string, object?> { ["Hooks"] = hooks }) == DialogResult.Ok)
+        {
+            await LoadAsync();
+        }
+    }
+
+    private async Task DetailsAsync(AgentPluginSummary plugin)
+    {
+        if (await DialogService.ShowAsync<AgentPluginDetailsDialog>(new Dictionary<string, object?> { ["Plugin"] = plugin }) == DialogResult.Ok) { await LoadAsync(); }
+    }
+
+    private async Task UpdateAsync(AgentPluginSummary plugin) => await ChangeAsync(async () =>
+    {
+        var result = await Settings.UpdateAgentPluginAsync(plugin.Id, apply: true);
+        ToastService.Show(result.IsCurrent
+            ? Loc.GetOrDefault(SettingsTextKeys.AgentPluginsCurrentToast, "Already up to date.")
+            : string.Format(Loc.GetOrDefault(SettingsTextKeys.AgentPluginsUpdatedToast, "Updated to {0}. Changed hooks wait for review."), result.CandidateVersion),
+            ToastType.Success);
+    });
+
+    private async Task UninstallAsync(AgentPluginSummary plugin)
+    {
+        var confirm = await DialogService.ShowAsync<ConfirmDialog>(Loc.GetOrDefault(SettingsTextKeys.PluginsUninstallConfirmTitle, "Uninstall plugin"),
+            string.Format(Loc.GetOrDefault(SettingsTextKeys.AgentPluginsUninstallConfirm, "Uninstall {0}? Its skills and hooks stop on the next turn. Its plugin data stays."), plugin.Name));
+        if (confirm == DialogResult.Ok) { await ChangeAsync(() => Settings.UninstallAgentPluginAsync(plugin.Id)); }
+    }
+}

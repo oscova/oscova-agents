@@ -5,6 +5,8 @@ let audioEl = null;
 let pendingUnlock = false;
 let dotnetRef = null;
 let playbackGeneration = 0;
+let playbackContext;
+let playbackGain;
 
 export function init(audioElementId) {
     const nextAudio = document.getElementById(audioElementId);
@@ -15,6 +17,8 @@ export function init(audioElementId) {
     // A new page owns a fresh queue and must not inherit the old player's callbacks.
     if (audioEl && audioEl !== nextAudio) {
         clear();
+        if (playbackContext) { playbackContext.close().catch(console.warn); }
+        playbackContext = playbackGain = null;
         audioEl.onended = null;
         audioEl.onerror = null;
         dotnetRef = null;
@@ -29,6 +33,20 @@ export function init(audioElementId) {
             notifyAllPlaybackFinished();
         }
     };
+}
+
+// One media-element source can be created for each player. Reuse it across microphone sessions.
+export async function livePlayback() {
+    if (!audioEl) { throw new Error("The chat audio player is unavailable."); }
+    if (!playbackContext) {
+        playbackContext = new AudioContext({ sampleRate: 16000 });
+        playbackGain = playbackContext.createGain();
+        playbackContext.createMediaElementSource(audioEl).connect(playbackGain);
+        playbackGain.connect(playbackContext.destination);
+    }
+
+    await playbackContext.resume();
+    return { context: playbackContext, gain: playbackGain };
 }
 
 export function activate() {

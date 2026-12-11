@@ -1,3 +1,6 @@
+using Oscova.Agents.Infrastructure.Memory;
+using Oscova.Agents.Core.AgentPlugins;
+using Oscova.Agents.Infrastructure.AgentPlugins;
 using Oscova.Agents.Core.Channels;
 using Oscova.Agents.Conversations;
 using Oscova.Agents.FileBackups;
@@ -23,7 +26,6 @@ using Oscova.Agents.Core.Secrets;
 using Oscova.Agents.Core.Secrets.Credentials;
 using Oscova.Agents.Core.Tasks;
 using Oscova.Agents.Core.Users;
-using Oscova.Agents.Core.Utils;
 using Oscova.Agents.Llm;
 using Oscova.Agents.Secrets;
 using Oscova.Agents.Speech;
@@ -66,7 +68,6 @@ using Oscova.Agents.Settings;
 using Oscova.Agents.Tasks;
 using Oscova.Agents.Toolsets;
 using Oscova.Agents.Notifications;
-using Oscova.Agents.Memory;
 using Oscova.Agents.Hooks;
 using Oscova.Agents.Utils;
 
@@ -204,26 +205,6 @@ public static class DependencyInjection
         serviceCollection.AddSingleton<PluginActivationSettings>();
         serviceCollection.AddSingleton<PluginStartupState>();
 
-        serviceCollection.AddScoped<IAgentMemoryService>(sp =>
-        {
-            var userDirectories = sp.GetRequiredService<IUserDirectoryService>();
-            return new AgentMemoryService(
-                userDirectories.GetUserDirectoryPath,
-                UserFileNames.MemoryDirectory,
-                UserFileLimits.MaxEditSizeBytes,
-                async userId =>
-                {
-                    var uiSettings = new AssistantUiSettings(
-                        sp.GetRequiredService<IAppSettingsRepository>(),
-                        userId,
-                        sp.GetRequiredService<ILoggerFactory>());
-                    await uiSettings.LoadAsync().ConfigureAwait(false);
-                    var userNow = DateTime.UtcNow.ToUserTime(uiSettings.GetTimeZone());
-                    return DateOnly.FromDateTime(userNow);
-                },
-                sp.GetRequiredService<IUserFileBackupService>(),
-                sp.GetRequiredService<IContentProtector>());
-        });
         serviceCollection.AddSingleton<IAppSettingsRepository, Oscova.Agents.Infrastructure.Settings.AppSettingsRepository>();
         serviceCollection.AddSingleton<Oscova.Agents.Infrastructure.Users.OperatorVaultAccess>();
         serviceCollection.AddSingleton<PendingDuressSelections>();
@@ -340,7 +321,8 @@ public static class DependencyInjection
                 sp.GetRequiredService<ILogger<SpeechClipStore>>());
         });
         serviceCollection.AddSingleton<IUserDirectoryService, UserDirectoryService>();
-        serviceCollection.AddSingleton<IUserFileBackupService>(sp =>
+        serviceCollection.AddSingleton<PersonalKnowledgeFiles>();
+        serviceCollection.AddSingleton(sp =>
         {
             var userDirectories = sp.GetRequiredService<IUserDirectoryService>();
             return new UserFileBackupService(
@@ -349,6 +331,7 @@ public static class DependencyInjection
                 UserFileLimits.MaxEncryptedEditSizeBytes,
                 sp.GetRequiredService<ILogger<UserFileBackupService>>());
         });
+        serviceCollection.AddSingleton<IUserFileBackupService>(sp => sp.GetRequiredService<UserFileBackupService>());
         serviceCollection.AddSingleton<IProfilePictureService, ProfilePictureService>();
         serviceCollection.AddSingleton<IWallpaperService, WallpaperService>();
         serviceCollection.AddSingleton<ExecutionEnvironmentCatalog>();
@@ -437,6 +420,8 @@ public static class DependencyInjection
             sp.GetRequiredService<IGitHubSkillRegistryService>(), sp.GetRequiredService<SkillImportService>(),
             sp.GetRequiredService<IUserPermissionService>(), sp.GetRequiredService<SkillRegistrySettings>(),
             sp.GetRequiredService<ILogger<GitHubSkillInstallService>>()));
+        serviceCollection.AddSingleton<IAgentPluginService, AgentPluginService>();
+        serviceCollection.AddSingleton<AgentPluginHookRunner>();
         serviceCollection.AddScoped<IMcpRegistryService, McpRegistryService>();
         serviceCollection.AddScoped<IPluginRegistryService, NuGetPluginRegistryService>();
         serviceCollection.AddScoped<IPluginInstallService>(sp =>

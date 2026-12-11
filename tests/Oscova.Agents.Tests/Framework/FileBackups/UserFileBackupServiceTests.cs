@@ -4,6 +4,7 @@ using Oscova.Agents.FileBackups;
 
 namespace Oscova.Agents.Tests.Framework.FileBackups;
 
+[Trait("Feature", "FilesExplorer")]
 public sealed class UserFileBackupServiceTests : IDisposable
 {
     private const long MaxFileSizeBytes = 512 * 1024;
@@ -144,9 +145,11 @@ public sealed class UserFileBackupServiceTests : IDisposable
 
         var restored = await ReadUserFileTextAsync("memory/index.md");
         var backups = await _service.ListBackupsAsync(_userId, "memory/index.md");
-        var currentSnapshot = await _service.ReadBackupAsync(_userId, "memory/index.md", backups[0].Id);
+        var currentSnapshot = await _service.ReadBackupAsync(_userId, "memory/index.md", backups[1].Id);
+        var latest = await _service.ReadBackupAsync(_userId, "memory/index.md", backups[0].Id);
         Assert.Equal("old", restored);
         Assert.Equal("current", currentSnapshot.Content);
+        Assert.Equal(restored, latest.Content);
     }
 
     [Fact]

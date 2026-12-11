@@ -140,13 +140,36 @@ public sealed class SkillImportService : ISkillImportService
         ReplaceExisting
     }
 
+    /// <summary>Finds an existing folder using filesystem equality and the Agent Skills name comparison.</summary>
+    internal static string? FindInstalledDirectory(string root, string name)
+    {
+        var path = Path.Combine(root, name);
+        if (Directory.Exists(path)) { return path; }
+
+        return Directory.Exists(root) ? Directory.EnumerateDirectories(root)
+            .FirstOrDefault(dir => SkillDiscoverer.NameComparer.Equals(Path.GetFileName(dir), name)) : null;
+    }
+
     /// <summary>Exports one installed skill and its support files using the importer's path and size limits.</summary>
     public async Task<byte[]> ExportPackageAsync(string userId, string skillName, CancellationToken ct = default)
     {
         skillName = ValidateSkillDirectorySegment(skillName, nameof(skillName));
         var root = ResolveSkillsRoot(userId);
-        var directory = Path.Combine(root, skillName);
+        var directory = FindInstalledDirectory(root, skillName) ?? Path.Combine(root, skillName);
         EnsureReplaceTargetSafe(root, directory, skillName);
+        return await ExportDirectoryAsync(userId, directory, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>Exports a skill folder under the user's skills root, entries named by its folder, with the same limits.</summary>
+    public async Task<byte[]> ExportDirectoryAsync(string userId, string directory, CancellationToken ct = default)
+    {
+        var root = ResolveSkillsRoot(userId);
+        if (!PathHelper.IsPathWithinDirectory(directory, root))
+        {
+            throw new UnauthorizedAccessException("The script must belong to the selected account's installed skill.");
+        }
+
+        var skillName = Path.GetFileName(directory);
         using var output = new MemoryStream();
         long expanded = 0;
         using (var archive = new ZipArchive(output, ZipArchiveMode.Create, leaveOpen: true))
@@ -193,7 +216,7 @@ public sealed class SkillImportService : ISkillImportService
     {
         skillName = ValidateSkillDirectorySegment(skillName, nameof(skillName));
         var root = ResolveSkillsRoot(userId);
-        var directory = Path.Combine(root, skillName);
+        var directory = FindInstalledDirectory(root, skillName) ?? Path.Combine(root, skillName);
         if (!Directory.Exists(directory)) { return; }
         EnsureReplaceTargetSafe(root, directory, skillName);
         Directory.Delete(directory, recursive: true);
@@ -259,16 +282,20 @@ public sealed class SkillImportService : ISkillImportService
             DiscoveredSkill discoveredSkill = DiscoverSingleSkill(normalizedRoot);
             string discoveredName = ValidateSkillDirectorySegment(discoveredSkill.Name, "discovered skill name");
             if (expectedSkillName is not null &&
-                !string.Equals(discoveredName, expectedSkillName, StringComparison.Ordinal))
+                !SkillDiscoverer.NameComparer.Equals(discoveredName, expectedSkillName))
             {
                 throw new ArgumentException($"SKILL.md name must match '{expectedSkillName}'.");
             }
 
-            string destinationDirectory = Path.Combine(skillsRoot, discoveredName);
             string conflictMessage = $"A skill named '{discoveredName}' is already installed.";
             await importGate.WaitAsync(cancellationToken).ConfigureAwait(false);
             importGateHeld = true;
-            if (conflictMode == ImportConflictMode.FailIfExists && Directory.Exists(destinationDirectory))
+
+            // Same-filesystem writes serialize the identity check across Create and Import.
+            Directory.CreateDirectory(skillsRoot);
+            var installed = FindInstalledDirectory(skillsRoot, expectedSkillName ?? discoveredName);
+            var destinationDirectory = installed ?? Path.Combine(skillsRoot, expectedSkillName ?? discoveredName);
+            if (conflictMode == ImportConflictMode.FailIfExists && installed is not null)
             {
                 throw new SkillImportConflictException(conflictMessage);
             }
@@ -280,7 +307,6 @@ public sealed class SkillImportService : ISkillImportService
 
             SkillImportResult result = CollectCompatibilityFacts(normalizedSkillDirectory, skillContent, discoveredSkill);
 
-            Directory.CreateDirectory(Path.GetDirectoryName(destinationDirectory)!);
             if (conflictMode == ImportConflictMode.ReplaceExisting)
             {
                 ReplaceSkillDirectory(normalizedSkillDirectory, destinationDirectory, importRoot);
@@ -385,7 +411,6 @@ public sealed class SkillImportService : ISkillImportService
         await File.WriteAllTextAsync(
             Path.Combine(normalizedSkillDirectory, SkillFileName),
             content,
-            Encoding.UTF8,
             cancellationToken).ConfigureAwait(false);
         return normalizedSkillDirectory;
     }
@@ -474,26 +499,7 @@ public sealed class SkillImportService : ISkillImportService
                     return ShouldSkipArchiveEntry(relativePath) ? null : relativePath;
                 });
 
-            foreach (var item in extractionItems)
-            {
-                if (item.IsDirectory)
-                {
-                    Directory.CreateDirectory(item.DestinationPath);
-                    continue;
-                }
-
-                Directory.CreateDirectory(Path.GetDirectoryName(item.DestinationPath)!);
-                Stream sourceStream = item.Entry.Open();
-                await using (sourceStream.ConfigureAwait(false))
-                {
-                    await using FileStream destinationStream = new(
-                        item.DestinationPath,
-                        FileMode.CreateNew,
-                        FileAccess.Write,
-                        FileShare.None);
-                    await sourceStream.CopyToAsync(destinationStream, cancellationToken).ConfigureAwait(false);
-                }
-            }
+            await ZipArchiveExtractionPlan.ExtractAsync(extractionItems, cancellationToken).ConfigureAwait(false);
         }
     }
 

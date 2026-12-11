@@ -1,10 +1,12 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Oscova.Agents.Core.AgentPlugins;
 using Oscova.Agents.Core.ApiContracts.Agents;
 using Oscova.Agents.Core.ApiContracts.Common;
 using Oscova.Agents.Core.Auth;
 using Oscova.Agents.Core.Interfaces;
 using Oscova.Agents.Core.Skills;
+using Oscova.Agents.Host.Server.Chat;
 using Oscova.Agents.Infrastructure.Skills;
 using Oscova.Agents.Infrastructure.Users;
 using Oscova.Agents.Skills;
@@ -19,7 +21,7 @@ namespace Oscova.Agents.Host.Server.Controllers;
 [GovernedConfigurationException]
 public sealed class SkillsController(UserServiceManager userServiceManager,
     IUserDirectoryService directories, ISkillImportService importer, SkillImportService packages,
-    SkillGovernanceService governance, IUserPermissionService permissions)
+    SkillGovernanceService governance, IUserPermissionService permissions, IAgentPluginService agentPlugins)
     : UserScopeControllerBase(userServiceManager)
 {
     private const long MaxImportRequestSizeBytes = SkillImportLimits.MaxUploadSizeBytes + (8 * 1024L);
@@ -28,7 +30,7 @@ public sealed class SkillsController(UserServiceManager userServiceManager,
     public async Task<ActionResult<IReadOnlyList<SkillDefinition>>> Get(CancellationToken ct)
     {
         var scope = await GetUserScopeAsync(ct);
-        var shared = (await governance.GetSharedNamesAsync(scope.UserId, ct)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var shared = (await governance.GetSharedNamesAsync(scope.UserId, ct)).ToHashSet(SkillDiscoverer.NameComparer);
         var isOperator = await permissions.IsOperatorAsync(scope.UserId, ct);
         var canManage = isOperator || (await permissions.GetGrantedAsync(scope.UserId, ct))
             .Contains(UserPermissionKeys.ManageCustomSkills);
@@ -44,11 +46,31 @@ public sealed class SkillsController(UserServiceManager userServiceManager,
         if (isOperator)
         {
             // A removed private source must not hide the action for withdrawing its published copies.
-            skills.AddRange(shared.Except(skills.Select(skill => skill.Name), StringComparer.OrdinalIgnoreCase)
+            skills.AddRange(shared.Except(skills.Select(skill => skill.Name), SkillDiscoverer.NameComparer)
                 .Select(name => new SkillDefinition { Name = name, IsShared = true, CanEdit = false }));
         }
 
+        foreach (var plugin in await agentPlugins.ListAsync(scope.UserId, ct))
+        {
+            skills.AddRange(plugin.Skills.Select(skill => new SkillDefinition
+            {
+                Name = $"{plugin.Name}:{skill.Name}", Description = skill.Description, PluginName = plugin.Name
+            }));
+        }
+
         return Ok(skills.OrderBy(skill => skill.Name, StringComparer.OrdinalIgnoreCase).ToArray());
+    }
+
+    /// <summary>Returns slash commands for the addressed agent and project.</summary>
+    [HttpGet("assigned")]
+    public async Task<ActionResult<IReadOnlyList<SkillDefinition>>> GetAssigned(string agentId, string? projectId, CancellationToken ct)
+    {
+        var scope = await GetUserScopeAsync(ct);
+        if (projectId is not null) { await scope.ProjectAccess.AuthorizeAsync(projectId, ct); }
+
+        var agent = scope.AppService.ResolveAgentDefinition(agentId);
+        var skills = await scope.CrewService.ResolveSkillsAsync(scope.UserId, agent, projectId, ct);
+        return Ok(ChatSlashCommands.ForSkills(skills).Select(command => new SkillDefinition { Name = command.Key, Description = command.Value.Description }).ToArray());
     }
 
     [HttpPost("import")]
@@ -73,7 +95,7 @@ public sealed class SkillsController(UserServiceManager userServiceManager,
         var scope = await GetUserScopeAsync(ct);
         await governance.RequireEditableAsync(scope.UserId, skillName, ct);
         var installed = new SkillDiscoverer().Discover(directories.GetSkillsDirectoryPath(scope.UserId))
-            .Any(skill => string.Equals(skill.Name, skillName, StringComparison.Ordinal));
+            .Any(skill => SkillDiscoverer.NameComparer.Equals(skill.Name, skillName));
         if (!installed) { return NotFound(); }
         // Published copies have an explicit unpublish action, independent of private operator edits.
         await scope.AppService.RemoveSkillFromAgentsAsync(skillName);

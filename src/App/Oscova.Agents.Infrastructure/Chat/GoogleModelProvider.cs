@@ -2,13 +2,14 @@ using Google.GenAI;
 using Google.GenAI.Types;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
+using Oscova.Agents.Core.Conversation;
 using Oscova.Agents.Credentials;
 using Oscova.Agents.Llm;
 
 namespace Oscova.Agents.Infrastructure.Chat;
 
 [CredentialSlot(Key = "google", Label = "Google API Key", Description = "API key used by Google Gemini model providers.")]
-public sealed class GoogleModelProvider(ILogger<GoogleModelProvider> logger) : IModelProvider
+public sealed class GoogleModelProvider(ILogger<GoogleModelProvider> logger, RunContextAccessor runs) : IModelProvider
 {
     private readonly ILogger<GoogleModelProvider> _logger = logger;
 
@@ -47,7 +48,8 @@ public sealed class GoogleModelProvider(ILogger<GoogleModelProvider> logger) : I
         var configured = client.AsIChatClient(model).AsBuilder()
             .ConfigureOptions(options =>
             {
-                if (GoogleSearchOption.IsEnabled(config) && options.Tools is { } tools &&
+                var mixedTools = false;
+                if (GoogleSearchOption.IsEnabled(config) && runs.Current?.AirGapped != true && options.Tools is { } tools &&
                     options.ToolMode is null or AutoChatToolMode)
                 {
                     // Null tools denotes a tool-free caller. A forced function must keep its original constraint.
@@ -60,18 +62,28 @@ public sealed class GoogleModelProvider(ILogger<GoogleModelProvider> logger) : I
                     {
                         // The adapter overwrites native ToolConfig for explicit Auto; Gemini requires VALIDATED for mixed tools.
                         options.ToolMode = null;
-                        var previousFactory = options.RawRepresentationFactory;
-                        options.RawRepresentationFactory = chatClient =>
-                        {
-                            var native = previousFactory?.Invoke(chatClient) as GenerateContentConfig ?? new();
-                            native.ToolConfig ??= new();
-                            native.ToolConfig.IncludeServerSideToolInvocations = true;
-                            native.ToolConfig.FunctionCallingConfig ??= new();
-                            native.ToolConfig.FunctionCallingConfig.Mode = FunctionCallingConfigMode.Validated;
-                            return native;
-                        };
+                        mixedTools = true;
                     }
                 }
+
+                var previousFactory = options.RawRepresentationFactory;
+                options.RawRepresentationFactory = chatClient =>
+                {
+                    var native = previousFactory?.Invoke(chatClient) as GenerateContentConfig ?? new();
+
+                    // Oscova keeps chat history locally. Opt out of Gemini's project-level request logging by default.
+                    native.Store ??= false;
+
+                    if (mixedTools)
+                    {
+                        native.ToolConfig ??= new();
+                        native.ToolConfig.IncludeServerSideToolInvocations = true;
+                        native.ToolConfig.FunctionCallingConfig ??= new();
+                        native.ToolConfig.FunctionCallingConfig.Mode = FunctionCallingConfigMode.Validated;
+                    }
+
+                    return native;
+                };
 
                 // The SDK maps effort and thought output to its native thinking configuration.
                 options.Reasoning ??= config.ChatOptions.Clone().Reasoning;

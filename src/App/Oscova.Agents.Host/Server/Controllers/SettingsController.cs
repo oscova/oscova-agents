@@ -1,4 +1,5 @@
 using Oscova.Agents.Core.Hardware;
+using Oscova.Agents.Host.Localization;
 using Oscova.Agents.Core.Localization;
 using Oscova.Agents.Core.ApiContracts.Common;
 using Microsoft.AspNetCore.Authorization;
@@ -18,6 +19,7 @@ namespace Oscova.Agents.Host.Server.Controllers;
 [IgnoreAntiforgeryToken]
 public sealed class SettingsController(
     ChatSessionService chatSessionService,
+    ChatMaintenanceService maintenance,
     ThreadRunGuard threadRunGuard,
     ChatRunProjectionStore projectionStore,
     UserServiceManager userServiceManager,
@@ -43,6 +45,7 @@ public sealed class SettingsController(
             ShowLogWarningNotifications = settings.ShowLogWarningNotifications,
             ShowSystemErrorNotifications = settings.ShowSystemErrorNotifications,
             CultureName = settings.CultureName,
+            AutoArchiveDays = settings.AutoArchiveDays,
             ChatResumeWindowMinutes = settings.ChatResumeWindowMinutes,
             IsLowBatteryTaskProtectionEnabled = settings.IsLowBatteryTaskProtectionEnabled,
             LowBatteryTaskThresholdPercentage = settings.LowBatteryTaskThresholdPercentage,
@@ -57,6 +60,12 @@ public sealed class SettingsController(
         var userScope = await GetUserScopeAsync(ct);
         var settings = userScope.UiSettings;
 
+        if (request.AutoArchiveDays < 0)
+        {
+            return BadRequest(new ErrorResult { Message = textLocalizer.Localize(settings.CultureName,
+                SettingsTextKeys.AutoArchiveInvalid, "Enter a whole number of days, 0 or more.") });
+        }
+
         // A fresh server read prevents a stale settings page from enabling unsupported protection.
         if (request.IsLowBatteryTaskProtectionEnabled && !settings.IsLowBatteryTaskProtectionEnabled &&
             !hostPowerService.GetSnapshot().HasUsableBatteryInformation)
@@ -69,6 +78,7 @@ public sealed class SettingsController(
             });
         }
 
+        settings.AutoArchiveDays = request.AutoArchiveDays;
         settings.Theme = string.IsNullOrWhiteSpace(request.Theme)
             ? AssistantUiSettings.DefaultTheme
             : request.Theme.Trim();
@@ -87,6 +97,7 @@ public sealed class SettingsController(
         settings.LowBatteryTaskThresholdPercentage = request.LowBatteryTaskThresholdPercentage;
 
         await settings.SaveAsync();
+        await maintenance.ApplySavedPolicyAsync(userScope, ct);
         return NoContent();
     }
 

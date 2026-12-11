@@ -1,15 +1,14 @@
 # Task details
 
-Review one task's configuration, latest status, and recent executions.
+Check a task's configuration, status and recent runs.
 
-- Review **Agent**, **Model Provider**, **Schedule**, and **Instruction**.
-- **Recent Executions** includes the current live run when one exists.
-- **Inspect** opens a run's stored messages when available.
-- **View all** or **Runs** opens the full run history.
-- **Edit** opens the task editor.
-- **Run now** is available only when the task is enabled and idle.
-- If the task deletes itself while details are open, **Deleted task** appears. The loaded result and **Inspect** remain available, while **View all**, **Runs**, **Edit**, and **Run now** are disabled.
+- Review **Agent**, **Model Provider**, **Schedule** and **Instruction**.
+- **Recent Executions** includes the live run, if one is in progress. **Inspect** opens a run's stored messages when available.
+- Open the full history with **View all** or **Runs**.
+- **Edit** opens the task editor. **Run now** requires an enabled, idle task.
+
+If the task deletes itself while you're viewing it, **Deleted task** appears. You can still read the loaded result and use **Inspect**. **View all**, **Runs**, **Edit** and **Run now** become unavailable.
 
 ## Related
 
-- [Agent Tasks](agent-tasks.md) - return to the parent screen's help.
+- [Agent Tasks](agent-tasks.md)

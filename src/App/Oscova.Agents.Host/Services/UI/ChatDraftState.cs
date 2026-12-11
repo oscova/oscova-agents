@@ -41,6 +41,9 @@ public sealed class ChatDraftState
         else { _recipients[threadId] = recipient; }
     }
 
+    /// <summary>Keeps the Read aloud choice while Chat is closed and reopened.</summary>
+    public bool ReadAloud { get; set; }
+
     /// <summary>Retains the active composer's chat identity during route changes.</summary>
     public ChatThread? ActiveThread { get; set; }
 
@@ -66,18 +69,18 @@ public sealed class ChatDraftState
     }
 
     /// <summary>Reads the picker while it exists so later navigation cannot invalidate an upload.</summary>
-    internal static async Task<IBrowserFile> BufferAttachmentAsync(IBrowserFile file, long maxAllowedSize)
+    internal static async Task<IBrowserFile> BufferAttachmentAsync(IBrowserFile file, string name, long maxAllowedSize)
     {
         await using var source = file.OpenReadStream(maxAllowedSize);
         using var buffer = new MemoryStream();
         await source.CopyToAsync(buffer).ConfigureAwait(false);
-        return new BufferedAttachment(file, buffer.ToArray());
+        return new BufferedAttachment(file, name, buffer.ToArray());
     }
 
     /// <summary>Keeps selected file metadata and bytes independent of the browser file picker.</summary>
-    private sealed class BufferedAttachment(IBrowserFile file, byte[] content) : IBrowserFile
+    private sealed class BufferedAttachment(IBrowserFile file, string name, byte[] content) : IBrowserFile
     {
-        public string Name { get; } = file.Name;
+        public string Name { get; } = name;
         public DateTimeOffset LastModified { get; } = file.LastModified;
         public long Size => content.LongLength;
         public string ContentType { get; } = file.ContentType;

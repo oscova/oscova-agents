@@ -54,6 +54,12 @@ public sealed partial class UserLabelMap
         var providers = providerSettings.ModelProviderConfigs
             .ToDictionary(config => config.Id.ToString(), config => config.Name, StringComparer.OrdinalIgnoreCase);
 
+        // Transcription is audited by the user's own speech recognition provider ids.
+        foreach (var config in scope.SpeechSettings.RecognitionProviderConfigs)
+        {
+            providers[config.Id.ToString()] = config.Name;
+        }
+
         // Shared providers are the operator's own; for the operator that is its whole catalog.
         var operatorProviders = providerSettings.UsesOperatorCatalog ? providerSettings.SharedProviders : providerSettings.OwnedProviders;
         var sharedProviderIds = operatorProviders.Select(config => config.Id.ToString()).ToHashSet(StringComparer.OrdinalIgnoreCase);

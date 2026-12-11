@@ -4,9 +4,10 @@
 @inject IStringLocalizer<CommonText> CommonLoc
 @inject ILogger<ProjectFilesPanel> Logger
 @inject IDialogService Dialogs
+@inject IJSRuntime JS
 
 @* Browses authorized roots and keeps file drafts in the current Workspace. *@
-<div class="custom-workspace-browser">
+<div @ref="_root" class="custom-workspace-browser">
     <div class="custom-workspace-content @(_selectedPath is not null ? "custom-workspace-has-preview" : null)">
         <nav class="custom-workspace-tree" aria-label="@Loc[ChatTextKeys.ProjectFiles]">
             <div class="custom-workspace-tree-resizer" role="separator" tabindex="0" aria-orientation="vertical"
@@ -61,7 +62,11 @@
                 </div>
                 @if (_selectedFile is not null)
                 {
-                    <WorkspaceTextEditor File="@_selectedFile" RefreshVersion="@(RefreshVersion + _refreshVersion)" />
+                    <WorkspaceTextEditor File="@_selectedFile" RefreshVersion="@(RefreshVersion + _refreshVersion)" ImageUrl="@ImageUrl" />
+                }
+                else if (_selectedImageUrl is { } imageUrl)
+                {
+                    <FileImagePreview @key="(imageUrl, _refreshVersion)" Src="@imageUrl" FileName="@Path.GetFileName(_selectedPath)" />
                 }
             </section>
         }
@@ -92,10 +97,14 @@
     private long _refreshVersion;
     private string _rootId = string.Empty;
     private string? _selectedPath;
+    private string? _selectedImageUrl;
     private WorkspaceFileDraft? _selectedFile;
     private string? _error;
     private bool _loading;
     private CancellationTokenSource? _request;
+    private ElementReference _root;
+    private DotNetObjectReference<ProjectFilesPanel>? _dotNet;
+    private bool _disposed;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -117,7 +126,7 @@
             @foreach (var entry in listing.Entries)
             {
                 <li @key="entry.Path">
-                    <WorkspaceFileMenu File="@entry" DownloadUrl="@ApiRoutes.Projects.Download(ProjectId, ThreadId, _rootId, entry.Path, AgentId)"
+                    <WorkspaceFileMenu File="@entry" DownloadUrl="@DownloadUrl(entry.Path)"
                                        OnAddToChat="@(file => OnAddToChat.InvokeAsync(new WorkspaceFileReference(file.Name, file.AgentPath, Project?.Name ?? _roots.First(root => root.Id == _rootId).Name)))">
                     <button type="button" class="custom-workspace-tree-entry" title="@entry.Path" aria-current="@(!entry.IsDirectory && entry.Path == _selectedPath ? "page" : null)" aria-expanded="@(entry.IsDirectory ? (_folders.ContainsKey(entry.Path) ? "true" : "false") : null)" @onclick="() => SelectAsync(entry)">
                         <span class="custom-workspace-disclosure" aria-hidden="true">
@@ -193,7 +202,14 @@
                 () => SelectAsync(entry), () => CloseFileAsync(entry)));
         }
         EditingState.SelectedDocumentKey = key;
-        if (!EditingState.Files.TryGetValue(key, out _selectedFile))
+
+        // Only text files need a draft. Images stream directly from the selected root.
+        if (ArtifactFilePresentation.GetPreviewKind(entry.Name) == ArtifactPreviewKind.Image)
+        {
+            _selectedFile = null;
+            _selectedImageUrl = DownloadUrl(path);
+        }
+        else if (!EditingState.Files.TryGetValue(key, out _selectedFile))
         {
             _selectedFile = new(key, entry.Name,
                 ct => Api.ReadFileAsync(projectId, threadId, rootId, path, ct, agentId),
@@ -201,6 +217,45 @@
             EditingState.Files.Add(key, _selectedFile);
         }
         await OnDocumentOpened.InvokeAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) { return; }
+
+        await using var utils = await JS.InvokeAsync<IJSObjectReference>("import", "/js/utils.js");
+
+        // Leaving the page during the import disposes the panel and removes its element.
+        if (_disposed) { return; }
+
+        _dotNet = DotNetObjectReference.Create(this);
+        await utils.InvokeVoidAsync("initializeWorkspaceLinks", _root, _dotNet);
+    }
+
+    /// <summary>Opens a relative Markdown link from the selected file as a file in the same root.</summary>
+    [JSInvokable]
+    public Task OpenMarkdownLink(string href) => ResolveFilePath(href) is { } path
+        ? SelectAsync(new ProjectFileEntry(Path.GetFileName(path), path, false, 0, string.Empty, string.Empty))
+        : Task.CompletedTask;
+
+    // Serves a relative Markdown image from the selected file's root through the authorized download route.
+    private string? ImageUrl(string href) => ResolveFilePath(href) is { } path
+        ? "/" + DownloadUrl(path)
+        : null;
+
+    private string DownloadUrl(string path) => ApiRoutes.Projects.Download(ProjectId, ThreadId, _rootId, path, AgentId);
+
+    // Returns the root-relative file a Markdown reference points at, or null when it leaves the root.
+    private string? ResolveFilePath(string href)
+    {
+        if (_selectedPath is null) { return null; }
+
+        // URI resolution applies the reference's dot segments relative to the file's folder and drops its query and fragment.
+        var current = new Uri("http://workspace/" + string.Join('/', _selectedPath.Split('/').Select(Uri.EscapeDataString)));
+        if (!Uri.TryCreate(current, href, out var target) || target.Scheme != current.Scheme || target.Authority != current.Authority) { return null; }
+
+        var path = Uri.UnescapeDataString(target.AbsolutePath.TrimStart('/'));
+        return Path.GetFileName(path).Length == 0 ? null : path;
     }
 
     // A project root receives its API ID after chat persistence, retain the same draft and original destination.
@@ -288,5 +343,5 @@
         }
     }
 
-    public void Dispose() { _request?.Cancel(); }
+    public void Dispose() { _disposed = true; _request?.Cancel(); _dotNet?.Dispose(); }
 }

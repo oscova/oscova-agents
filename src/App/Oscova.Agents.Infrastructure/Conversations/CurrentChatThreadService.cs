@@ -49,7 +49,7 @@ public sealed class CurrentChatThreadService(
     private async Task<IReadOnlyList<ChatThread>> GetCurrentThreadsAsync(string? agentId, string? projectId, CancellationToken ct)
     {
         return (await chatThreadRepository.GetThreadsAsync(userId, ct: ct).ConfigureAwait(false))
-            .Where(thread => thread.IsCurrent && !string.IsNullOrWhiteSpace(thread.AgentId) &&
+            .Where(thread => thread.ArchivedAt is null && thread.IsCurrent && !string.IsNullOrWhiteSpace(thread.AgentId) &&
                 (agentId is null || string.Equals(thread.AgentId, agentId, StringComparison.Ordinal) &&
                     string.Equals(thread.ProjectId, projectId, StringComparison.Ordinal)))
             .ToList();

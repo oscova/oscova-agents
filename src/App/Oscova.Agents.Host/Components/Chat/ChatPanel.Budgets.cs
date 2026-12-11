@@ -12,7 +12,7 @@ public partial class ChatPanel
     // A denial can name the effective fallback provider while the composer still selects the default.
     private ModelBudgetStatus? CurrentBudget => _budgetSelectionKey == $"{ChatThread.Id}|{ComposerProvider?.Id}" ? _budgetStatus : null;
 
-    /// <summary>Loads spending independently of the context meter, including an empty composer.</summary>
+    /// <summary>Checks the selected provider and shows a notice when its budget blocks a send.</summary>
     private async Task RefreshBudgetAsync()
     {
         var providerId = ComposerProvider?.Id;
@@ -25,7 +25,7 @@ public partial class ChatPanel
             var statuses = await ChatApiClient.GetModelBudgetsAsync();
             if (!_isDisposed && ComposerProvider?.Id == providerId)
             {
-                _budgetStatus = statuses.FirstOrDefault(status => status.ProviderId == providerId);
+                _budgetStatus = statuses.FirstOrDefault(status => status.ProviderId == providerId && status.IsExceeded);
                 await InvokeAsync(StateHasChanged);
             }
         }

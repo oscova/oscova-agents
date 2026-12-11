@@ -11,7 +11,11 @@ public static class HelpTopicRegistry
         [HelpTopics.ChatOptions] = new("chat-options.md", "lucide:sliders-horizontal"),
         [HelpTopics.ChatTable] = new("dialog.chat-table.md", "lucide:table"),
         [HelpTopics.Dashboard] = new("dashboard.md", "lucide:layout-dashboard"),
+        [HelpTopics.WorkspacePanel] = new("workspace-panel.md", "lucide:folder-open"),
+        [HelpTopics.SharedBrowser] = new("shared-browser.md", "lucide:globe"),
+        [HelpTopics.VoiceInChat] = new("voice-in-chat.md", "lucide:mic"),
         [HelpTopics.MetricsDashboard] = new("metrics-dashboard.md", "lucide:gauge"),
+        [HelpTopics.SystemActivity] = new("system-activity.md", "lucide:activity"),
         [HelpTopics.Achievements] = new("achievements.md", "lucide:award"),
         [HelpTopics.Profile] = new("profile.md", "lucide:user-round"),
         [HelpTopics.VaultPassword] = new("vault-password.md", "lucide:key-round"),
@@ -35,6 +39,8 @@ public static class HelpTopicRegistry
         [HelpTopics.SettingsPrompts] = new("settings.prompts.md", "lucide:file-text"),
         [HelpTopics.SettingsAvatar] = new("settings.avatar.md", "lucide:user-round"),
         [HelpTopics.SettingsSpeech] = new("settings.speech.md", "lucide:mic"),
+        [HelpTopics.SettingsMemory] = new("settings.memory.md", "lucide:brain-circuit"),
+        [HelpTopics.SettingsImageGeneration] = new("settings.image-generation.md", "lucide:image"),
         [HelpTopics.AgentTasks] = new("agent-tasks.md", "lucide:calendar-clock"),
         [HelpTopics.Admin] = new("admin.md", "lucide:shield"),
         [HelpTopics.ChatMemory] = new("chat-memory.md", "lucide:brain"),
@@ -60,11 +66,13 @@ public static class HelpTopicRegistry
         [HelpTopics.CreateFileSystemItem] = new("dialog.create-file-system-item.md"),
         [HelpTopics.FileEditor] = new("dialog.file-editor.md"),
         [HelpTopics.FileBackupHistory] = new("dialog.file-backup-history.md"),
+        [HelpTopics.PromptVariables] = new("dialog.prompt-variables.md"),
         [HelpTopics.PromptEditor] = new("dialog.prompt-editor.md"),
         [HelpTopics.HookEditor] = new("dialog.hook-editor.md"),
         [HelpTopics.HookApiKeyEditor] = new("dialog.hook-api-key-editor.md"),
         [HelpTopics.HookSecretEditor] = new("dialog.hook-secret-editor.md"),
         [HelpTopics.AgentImport] = new("dialog.agent-import.md"),
+        [HelpTopics.SkillCreate] = new("dialog.skill-create.md"),
         [HelpTopics.SkillImport] = new("dialog.skill-import.md"),
         [HelpTopics.SkillRegistrySources] = new("dialog.skill-registry-sources.md"),
         [HelpTopics.SkillRegistryBrowser] = new("dialog.skill-registry-browser.md"),
@@ -74,6 +82,8 @@ public static class HelpTopicRegistry
         [HelpTopics.McpServerDetails] = new("dialog.mcp-server-details.md"),
         [HelpTopics.PluginRegistryBrowser] = new("dialog.plugin-registry-browser.md"),
         [HelpTopics.PluginDetails] = new("dialog.plugin-details.md"),
+        [HelpTopics.AgentPluginHooks] = new("dialog.agent-plugin-hooks.md"),
+        [HelpTopics.AgentPluginDetails] = new("dialog.agent-plugin-details.md"),
         [HelpTopics.NotificationInbox] = new("dialog.notification-inbox.md"),
         [HelpTopics.NotificationDetails] = new("dialog.notification-details.md"),
         [HelpTopics.ImageGallery] = new("dialog.image-gallery.md"),
@@ -159,6 +169,10 @@ public static class HelpTopicRegistry
             return HelpTopics.SettingsAvatar;
         if (string.Equals(section, "speech", StringComparison.OrdinalIgnoreCase))
             return HelpTopics.SettingsSpeech;
+        if (string.Equals(section, "memory", StringComparison.OrdinalIgnoreCase)) { return HelpTopics.SettingsMemory; }
+
+        if (string.Equals(section, "image-generation", StringComparison.OrdinalIgnoreCase))
+            return HelpTopics.SettingsImageGeneration;
         return null;
     }
 }

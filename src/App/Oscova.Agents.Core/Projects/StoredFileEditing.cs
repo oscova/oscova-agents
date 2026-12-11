@@ -88,7 +88,7 @@ public static class StoredFileEditing
 
     /// <summary>Rechecks stored bytes and current write grants before atomic contained replacement.</summary>
     public static async Task<ProjectFileSaveResult> SaveAsync(IReadOnlyList<AllowedDirectory> directories,
-        string path, byte[] bytes, string expectedRevision, CancellationToken ct)
+        string path, byte[] bytes, string expectedRevision, CancellationToken ct, Func<Action, Task<bool>>? commit = null)
     {
         if (expectedRevision is null || expectedRevision.Length != 64 || !expectedRevision.All(Uri.IsHexDigit))
         { throw new ArgumentException("ExpectedRevision must contain a 64-character SHA-256 digest."); }
@@ -118,7 +118,16 @@ public static class StoredFileEditing
 
             ct.ThrowIfCancellationRequested();
             // Physical replacement is atomic, comparison does not lock independent writers.
-            new WorkspaceFileAccess(() => directories).Write(path, stream => stream.Write(bytes));
+            if (bytes.AsSpan().SequenceEqual(current.Bytes)) { return new(current.Revision!); }
+
+            void Write() => new WorkspaceFileAccess(() => directories).Write(path, stream => stream.Write(bytes));
+            if (commit is not null)
+            {
+                var archived = await commit(Write).ConfigureAwait(false);
+                return new(Revision(bytes), HistoryIncomplete: !archived);
+            }
+
+            Write();
             return new(Revision(bytes));
         }
         finally { SaveGate.Release(); }

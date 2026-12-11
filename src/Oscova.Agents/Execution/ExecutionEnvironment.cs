@@ -49,8 +49,11 @@ public interface IExecutionSession : IAsyncDisposable
     /// <summary>Repairs the foreground shell without stopping background jobs, returning false when the Host must replace the session.</summary>
     Task<bool> RecoverForegroundAsync(CancellationToken ct);
     /// <summary>Starts a backend command and streams its bounded output into the caller-owned buffer.</summary>
-    Task<IExecutionBackgroundJob> StartBackgroundAsync(string command, BoundedOutputBuffer buffer, CancellationToken ct);
+    Task<IExecutionBackgroundJob> StartBackgroundAsync(string command, BoundedOutputBuffer buffer, ExecutionCommandInput? input, CancellationToken ct);
 }
+
+/// <summary>Supplies standard input and extra environment variables to one background command, such as a hook payload.</summary>
+public sealed record ExecutionCommandInput(string? StandardInput = null, IReadOnlyDictionary<string, string>? Environment = null);
 
 /// <summary>Reports and stops a backend job while its host retains public identity and ownership.</summary>
 public interface IExecutionBackgroundJob : IAsyncDisposable

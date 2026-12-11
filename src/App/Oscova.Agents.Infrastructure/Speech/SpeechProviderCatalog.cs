@@ -1,6 +1,7 @@
 using Oscova.Agents.Infrastructure.Plugins;
 using Oscova.Agents.Core.Conversation;
 using Oscova.Agents.Core.Llm;
+using Oscova.Agents.Policies;
 using Oscova.Agents.Speech;
 using Oscova.Agents.Speech.Contracts;
 
@@ -43,6 +44,14 @@ public sealed class SpeechProviderCatalog : ISpeechProviderCatalog
             byte[] wavBytes, string language = "auto", CancellationToken ct = default)
         {
             using var request = Observe(activity, runs, config.Id);
+
+            // The run's egress audit lists cloud transcription like a model call. Local providers are filtered out there.
+            if (runs.Current is { EgressLedger: { } ledger } run)
+            {
+                ledger.Record(new ProviderEgressDescriptor(run.CurrentAgentId ?? string.Empty,
+                    EgressClassifier.ClassifySpeech(config.BaseUrl, inner.DefaultEndpoint), config.Id.ToString(), config.ModelId ?? inner.DefaultModel));
+            }
+
             return await inner.TranscribeAsync(config, apiKey, wavBytes, language, ct).ConfigureAwait(false);
         }
 

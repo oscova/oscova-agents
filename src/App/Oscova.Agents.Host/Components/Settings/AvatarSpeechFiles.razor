@@ -1,0 +1,129 @@
+@using System.Net
+@using Oscova.Agents.Host.Constants
+@implements IDisposable
+@inject HttpClient Http
+@inject IDialogService DialogService
+@inject IStringLocalizer<SettingsText> Loc
+@inject IStringLocalizer<CommonText> CommonLoc
+@inject ILogger<AvatarSpeechFiles> Logger
+
+<div class="form-control" role="group" aria-labelledby="avatar-speech-files-label">
+    <span class="label-text font-medium" id="avatar-speech-files-label">@Loc[SettingsTextKeys.AvatarCachedFiles]</span>
+    <p class="mt-2 text-sm" role="status">@CountLabel</p>
+    <div class="mt-2 flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline btn-sm" disabled="@(EngineUrl is null || _busy)" @onclick="RefreshAsync">@CommonLoc[CommonTextKeys.Refresh]</button>
+        <button type="button" class="btn btn-outline btn-error btn-sm" disabled="@(_busy || _count is not > 0)" @onclick="ConfirmClearAsync">@Loc[SettingsTextKeys.AvatarClearFiles]</button>
+    </div>
+    @if (_result is not null)
+    {
+        <p class="mt-2 text-sm" role="status">@_result</p>
+    }
+</div>
+
+@code {
+    [Parameter] public string? EngineUrl { get; set; }
+    [Parameter] public bool CheckingConnection { get; set; }
+
+    private long? _count;
+    private string? _result;
+    private bool _busy;
+    private bool _targetChanged;
+    private bool _disposed;
+
+    private string CountLabel => (CheckingConnection, EngineUrl, _count) switch
+    {
+        (true, _, _) => Loc[SettingsTextKeys.AvatarEngineCheckingStatus],
+        (_, null, _) => Loc[SettingsTextKeys.AvatarConnectForCount],
+        _ when _targetChanged => Loc[SettingsTextKeys.AvatarCacheTargetChanged],
+        (_, _, null) => Loc[_busy ? SettingsTextKeys.AvatarEngineCheckingStatus : SettingsTextKeys.AvatarCountUnavailable],
+        (_, _, 1) => Loc[SettingsTextKeys.AvatarOneFile],
+        _ => Loc[SettingsTextKeys.AvatarFileCount, _count!]
+    };
+
+    // The parent creates a fresh component for each connection check.
+    protected override Task OnInitializedAsync() => EngineUrl is null ? Task.CompletedTask : RefreshAsync();
+
+    private string ForDisplayedEngine(string route) => $"{route}?expectedBaseUrl={Uri.EscapeDataString(EngineUrl!)}";
+
+    private async Task RefreshAsync()
+    {
+        _busy = true;
+        _targetChanged = false;
+
+        try
+        {
+            var response = await Http.GetFromJsonAsync<SpeechFilesResponse>(ForDisplayedEngine(ApiRoutes.AvatarBridge.Speech.FileCount));
+            _count = response?.FileCount;
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.Conflict)
+        {
+            _count = null;
+            _targetChanged = true;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or JsonException or OperationCanceledException)
+        {
+            Logger.LogWarning(ex, "Could not count cached Avatar speech files.");
+            _count = null;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task ConfirmClearAsync()
+    {
+        var url = ForDisplayedEngine(ApiRoutes.AvatarBridge.Speech.ClearFiles);
+        var confirmed = await DialogService.ShowAsync<ConfirmDialog>(Loc[SettingsTextKeys.AvatarClearFilesTitle], Loc[SettingsTextKeys.AvatarClearFilesWarning]);
+
+        if (confirmed != DialogResult.Ok || _disposed)
+        {
+            return;
+        }
+
+        // Render the disabled buttons after confirmation and before the Engine request.
+        _busy = true;
+        StateHasChanged();
+
+        try
+        {
+            using var httpResponse = await Http.DeleteAsync(url);
+            // A partial clear carries useful totals even on a non-success HTTP response.
+            var response = await httpResponse.Content.ReadFromJsonAsync<SpeechFilesResponse>();
+            _result = response switch
+            {
+                { DeletedCount: long deleted, FailedCount: long failed } => Loc[SettingsTextKeys.AvatarFilesCleared, deleted, failed],
+                { ErrorCode: "unreachable" } => Loc[SettingsTextKeys.AvatarClearUnknown],
+                { ErrorCode: "target_changed" } => null,
+                _ => response?.Description ?? Loc[SettingsTextKeys.AvatarClearUnknown].Value
+            };
+
+            if (response?.ErrorCode == "speech_file_access_failed")
+            {
+                _result = $"{_result} {Loc[SettingsTextKeys.AvatarScanIncomplete]}";
+            }
+
+            if (response?.ErrorCode == "target_changed")
+            {
+                _count = null;
+                _targetChanged = true;
+                _busy = false;
+                return;
+            }
+        }
+        catch (Exception ex) when (ex is HttpRequestException or JsonException or OperationCanceledException)
+        {
+            Logger.LogWarning(ex, "Could not read the Avatar speech cache clear result.");
+            _result = Loc[SettingsTextKeys.AvatarClearUnknown];
+        }
+
+        if (!_disposed)
+        {
+            await RefreshAsync();
+        }
+    }
+
+    private sealed record SpeechFilesResponse(long? FileCount, long? DeletedCount, long? FailedCount, string? ErrorCode, string? Description);
+
+    public void Dispose() => _disposed = true;
+}

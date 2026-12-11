@@ -56,7 +56,8 @@ internal sealed record ChatRunSnapshot(
     IReadOnlyList<ChatDisplayMessage>? RunMessages,
     bool NodeUnavailable = false,
     McpConnectionException? McpFailure = null, ChatPermissionPreset? PermissionPreset = null,
-    IReadOnlyList<ChatTodoItem>? Todos = null, bool ProjectFolderUnavailable = false);
+    IReadOnlyList<ChatTodoItem>? Todos = null, bool ProjectFolderUnavailable = false, bool ProviderRejected = false,
+    string? HookStatus = null, DateTimeOffset? ContinuationStartedAt = null, string? ReplacedUserMessageId = null);
 
 /// <summary>Publishes state for one exact admitted chat run.</summary>
 internal sealed class ChatRunProjection(
@@ -65,9 +66,13 @@ internal sealed class ChatRunProjection(
     ChatRunProjectionStore.Entry entry)
 {
     internal string UserMessageId => entry.UserMessageId;
+    internal bool IsContinuation => entry.ContinuationStartedAt.HasValue;
 
     /// <summary>Captures the admitted preset independently of the saved next-run choice.</summary>
     internal void SetPermissionPreset(ChatPermissionPreset preset) => owner.SetPermissionPreset(entry, preset);
+
+    /// <summary>Shows or clears a running plugin hook's status text.</summary>
+    internal void SetHookStatus(string? status) => owner.SetHookStatus(userId, entry, status);
 
     /// <summary>Notifies subscribers after this run has been admitted and tracked.</summary>
     internal void AnnounceStarting() => owner.AnnounceStarting(userId, entry);
@@ -82,8 +87,8 @@ internal sealed class ChatRunProjection(
 
     /// <summary>Marks this exact run terminal while preserving its last display slice.</summary>
     internal void Complete(ChatRunOutcome outcome, bool nodeUnavailable = false, McpConnectionException? mcpFailure = null,
-        bool projectFolderUnavailable = false) =>
-        owner.Complete(userId, entry, outcome, nodeUnavailable, mcpFailure, projectFolderUnavailable);
+        bool projectFolderUnavailable = false, bool providerRejected = false) =>
+        owner.Complete(userId, entry, outcome, nodeUnavailable, mcpFailure, projectFolderUnavailable, providerRejected);
 }
 
 /// <summary>Publishes detached display state for replaceable chat-panel subscribers.</summary>
@@ -109,7 +114,8 @@ public sealed class ChatRunProjectionStore
         string userId,
         string threadId,
         string runId,
-        string? userMessageId)
+        string? userMessageId,
+        bool isContinuation = false, string? replacedUserMessageId = null)
     {
         lock (_gate)
         {
@@ -125,7 +131,7 @@ public sealed class ChatRunProjectionStore
                 string.IsNullOrWhiteSpace(userMessageId)
                     ? $"msg_{Guid.NewGuid():N}"
                     : userMessageId,
-                ++_nextInstanceId);
+                ++_nextInstanceId, isContinuation) { ReplacedUserMessageId = replacedUserMessageId };
             userEntries[threadId] = entry;
             return new ChatRunProjection(this, userId, entry);
         }
@@ -134,6 +140,21 @@ public sealed class ChatRunProjectionStore
     internal void SetPermissionPreset(Entry entry, ChatPermissionPreset preset)
     {
         lock (_gate) { entry.PermissionPreset = preset; }
+    }
+
+    internal void SetHookStatus(string userId, Entry entry, string? status)
+    {
+        ChatRunSignal? signal;
+        lock (_gate)
+        {
+            if (!TryGetCurrentEntry(userId, entry, out var current) || current.HookStatus == status) { return; }
+
+            current.HookStatus = status;
+            current.Sequence++;
+            signal = CreateSignal(current, ChatRunChangeKind.Structural);
+        }
+
+        Notify(userId, signal);
     }
 
     /// <summary>Reads a detached snapshot for one exact user thread.</summary>
@@ -164,7 +185,10 @@ public sealed class ChatRunProjectionStore
                 entry.McpFailure,
                 entry.PermissionPreset,
                 entry.Todos is { } todos ? [.. todos] : null,
-                entry.ProjectFolderUnavailable);
+                entry.ProjectFolderUnavailable,
+                entry.ProviderRejected,
+                entry.HookStatus,
+                entry.ContinuationStartedAt, entry.ReplacedUserMessageId);
             return true;
         }
     }
@@ -251,7 +275,7 @@ public sealed class ChatRunProjectionStore
 
     /// <summary>Completes a run only when its exact entry is still current.</summary>
     internal void Complete(string userId, Entry entry, ChatRunOutcome outcome, bool nodeUnavailable, McpConnectionException? mcpFailure,
-        bool projectFolderUnavailable)
+        bool projectFolderUnavailable, bool providerRejected)
     {
         ChatRunSignal? signal = null;
         lock (_gate)
@@ -266,6 +290,7 @@ public sealed class ChatRunProjectionStore
             current.NodeUnavailable = nodeUnavailable;
             current.McpFailure = mcpFailure;
             current.ProjectFolderUnavailable = projectFolderUnavailable;
+            current.ProviderRejected = providerRejected;
             current.Sequence++;
             signal = CreateSignal(current, ChatRunChangeKind.Terminal);
         }
@@ -302,21 +327,25 @@ public sealed class ChatRunProjectionStore
         string threadId,
         string runId,
         string userMessageId,
-        long instanceId)
+        long instanceId, bool isContinuation)
     {
         internal string ThreadId { get; } = threadId;
         internal string RunId { get; } = runId;
         internal string UserMessageId { get; } = userMessageId;
+        internal string? ReplacedUserMessageId { get; init; }
         internal long InstanceId { get; } = instanceId;
+        internal DateTimeOffset? ContinuationStartedAt { get; } = isContinuation ? DateTimeOffset.UtcNow : null;
         internal long Sequence { get; set; }
         internal ChatRunProjectionPhase Phase { get; set; } = ChatRunProjectionPhase.Starting;
         internal ChatRunOutcome Outcome { get; set; }
         internal ChatPermissionPreset? PermissionPreset { get; set; }
         internal bool NodeUnavailable { get; set; }
         internal bool ProjectFolderUnavailable { get; set; }
+        internal bool ProviderRejected { get; set; }
         internal McpConnectionException? McpFailure { get; set; }
         internal JsonElement? SerializedMessages { get; set; }
         internal IReadOnlyList<ChatTodoItem>? Todos { get; set; }
+        internal string? HookStatus { get; set; }
         internal bool StartingAnnounced { get; set; }
     }
 }

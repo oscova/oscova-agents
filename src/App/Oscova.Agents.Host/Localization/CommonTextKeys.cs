@@ -7,6 +7,22 @@ namespace Oscova.Agents.Host.Localization;
 /// </summary>
 public static class CommonTextKeys
 {
+    public const string SystemActivityBusy = "Common.SystemActivity.Busy";
+    public const string SystemActivityIdle = "Common.SystemActivity.Idle";
+    public const string SystemActivityChecking = "Common.SystemActivity.Checking";
+    public const string SystemActivityUnavailable = "Common.SystemActivity.Unavailable";
+    public const string SystemActivityTitle = "Common.SystemActivity.Title";
+    public const string SystemActivityScope = "Common.SystemActivity.Scope";
+    public const string SystemActivityView = "Common.SystemActivity.View";
+    public const string SystemActivityEmpty = "Common.SystemActivity.Empty";
+    public const string SystemActivityCheckedAt = "Common.SystemActivity.CheckedAt";
+    public const string SystemActivityWebChats = "Common.SystemActivity.WebChats";
+    public const string SystemActivityQueuedChatMessages = "Common.SystemActivity.QueuedChatMessages";
+    public const string SystemActivityChannelMessages = "Common.SystemActivity.ChannelMessages";
+    public const string SystemActivityLibrariesIndexing = "Common.SystemActivity.LibrariesIndexing";
+    public const string SystemActivityManagedDownloads = "Common.SystemActivity.ManagedDownloads";
+    public const string SystemActivityBackgroundCommands = "Common.SystemActivity.BackgroundCommands";
+
     public const string ReleaseNotes = "Common.ReleaseNotes";
     public const string ChannelSavedNotApplied = NotificationTextKeys.ChannelSavedNotApplied;
     public const string AdminPermissionPersonalModels = "Common.AdminPermissionPersonalModels";
@@ -608,4 +624,5 @@ public static class CommonTextKeys
     public const string RecordLabelUsersOwnProviders = "Common.RecordLabel.UsersOwnProviders";
     public const string RecordLabelUsersOwnModels = "Common.RecordLabel.UsersOwnModels";
     public const string RecordLabelUsersOwnTools = "Common.RecordLabel.UsersOwnTools";
+    public const string DialogPluginContextTitle = "Dialog.SessionInspectorPluginContextTitle";
 }

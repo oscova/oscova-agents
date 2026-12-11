@@ -1,6 +1,8 @@
 # Testing plugins
 
-Test the narrowest public boundary that proves your plugin works. Start with `AgentPluginLoader` for manifest and contribution behavior, then test actual tool and provider operations. The public `Oscova.Agents` repository contains framework tests in `tests/Oscova.Agents.Tests` and first-party plugin tests in `tests/Oscova.Agents.Plugins.Tests`. Application activation and real agent runs require a separate host integration check.
+Test the narrowest public boundary that proves your plugin works. Start with `AgentPluginLoader` for manifest and contribution behavior. Then test a real tool or provider operation. Check activation and agent runs separately in the host.
+
+In the public `Oscova.Agents` repository, framework tests are in `tests/Oscova.Agents.Tests` and first-party plugin tests are in `tests/Oscova.Agents.Plugins.Tests`.
 
 > **Note:**
 > A loader test proves structure and registration. It does not prove that a plugin is safe to trust, enabled in the host, allowed for an agent, or able to complete an external network call.
@@ -16,7 +18,7 @@ Loader tests need a real compiled plugin assembly. The repository's framework te
                   Private="false" />
 ```
 
-Adapt those paths for your solution. Before each test:
+Adapt the fixture paths to your solution. For each test:
 
 1. Create a unique temporary plugin root.
 2. Create one child directory for the plugin.
@@ -24,7 +26,7 @@ Adapt those paths for your solution. Before each test:
 4. Copy its manifest as `oscova-plugin.json`.
 5. Delete the temporary root during test cleanup.
 
-Copy the complete output rather than one DLL so plugin-private dependencies and dependency metadata stay available. Do not load directly from a developer installation under `app_data/plugins`, because shared state makes tests order-dependent.
+Copy the complete output to include plugin-private dependencies and dependency metadata. Use the temporary fixture for loading. A developer installation under `app_data/plugins` shares state and makes tests order-dependent.
 
 ## Test manifest inspection and loading
 
@@ -68,7 +70,7 @@ public sealed class PluginManifestTests
 }
 ```
 
-This proves that an incomplete, well-formed JSON manifest returns a loader diagnostic instead of a loaded plugin. It does not prove invalid JSON parsing, assembly loading, or entry-type validation.
+An incomplete, well-formed JSON manifest returns a loader diagnostic and no loaded plugin. Invalid JSON parsing, assembly loading, and entry-type validation need separate checks.
 
 For a valid compiled fixture, assert:
 
@@ -81,7 +83,11 @@ The production loader also rejects missing or incompatible entry types and entry
 
 ## Test reflected tools
 
-After loading the plugin, invoke its public toolset factory with an `AgentPluginContext`, add the result to `AgentToolCollection` using the manifest ID as the origin, and look up the expected qualified name:
+After loading the plugin:
+
+1. Invoke the public toolset factory with an `AgentPluginContext`.
+2. Add its result to `AgentToolCollection` with the manifest ID as the origin.
+3. Look up the expected qualified name:
 
 ```csharp
 using Oscova.Agents;
@@ -150,7 +156,7 @@ private sealed class TestPluginServices : IAgentPluginServices
     public Task EnsureDownloadAsync(PluginDownloadRequest request, CancellationToken cancellationToken = default)
         => throw new NotSupportedException();
 
-    public Task<string?> ResolveAccessTokenAsync(string providerId, CancellationToken cancellationToken = default)
+    public Task<string?> ResolveAccessTokenAsync(string providerId, string? account = null, CancellationToken cancellationToken = default)
         => throw new NotSupportedException();
 }
 ```
@@ -163,7 +169,7 @@ Test `[ToolNetworkScope]` and `[ToolPolicy]` on a toolset that actually declares
 
 ## Match the current focused evidence
 
-The repository's focused tests currently prove these boundaries:
+Use these tests to identify the boundary each assertion covers:
 
 | Test | What it proves |
 | --- | --- |
@@ -188,19 +194,33 @@ Authentication, persisted activation settings, startup, merged provider catalogs
 
 Keep loader failures in framework tests. A full host boot adds no useful evidence for a malformed manifest or path-containment assertion.
 
-For model-provider panels, use browser journeys that select options, click Save or Cancel, reopen the editor and verify the saved provider. Include independent copies, type changes and shared-owner denial. Rendering a label alone does not prove a Razor event handler is bound.
+For model-provider panels, exercise the Razor event handlers in browser journeys:
 
-Keep real native loads opt-in with local fixtures and bounded worker supervision. Missing optional test assets can skip before loading, while inference failure on an opted-in supported target must fail. Exercise crash, timeout, cancellation and parent exit with controlled child fixtures. A local Test pass proves a decode, and acceleration requires observed backend/offload evidence. Test CPU/CUDA edition replacement and restart using installed packages, separately from manifest inspection. Use identical model hash, context, prompt and token limit for performance comparisons.
+1. Select options and click **Save** or **Cancel**.
+2. Reopen the editor and verify the saved provider.
+3. Check independent copies, type changes, and shared-owner denial.
+
+Rendering the label alone cannot prove that the event handler is bound.
+
+| Native-provider check | Evidence |
+| --- | --- |
+| Load and inference | Keep real loads opt-in, with local fixtures and bounded worker supervision. Missing optional assets can skip before loading. Inference failure on an opted-in supported target must fail. |
+| Child lifecycle | Exercise crash, timeout, cancellation, and parent exit with controlled child fixtures. |
+| Decode and acceleration | A local Test pass proves a decode, and acceleration requires observed backend/offload evidence. |
+| CPU/CUDA editions | Test replacement and restart with installed packages, separately from manifest inspection. |
+| Performance | Compare identical model hash, context, prompt, and token limit. |
 
 ## Treat NuGet installation as a separate boundary
 
 The online installer adds package-specific checks that `AgentPluginLoader` does not cover:
 
-- package type `OscovaPlugin`.
-- `oscova-plugin.json` at the package root.
-- the declared entry DLL selected as a `net10.0` runtime asset, plus its restored runtime dependencies.
-- a total package size no greater than 25 MB.
-- a folder-safe manifest ID, with existing installations updated through next-startup staging.
+| Package check | Requirement |
+| --- | --- |
+| Type | `OscovaPlugin` |
+| Manifest | `oscova-plugin.json` at the package root |
+| Runtime assets | Declared entry DLL selected as a `net10.0` runtime asset, plus its restored runtime dependencies |
+| Total size | At most 25 MB |
+| Installation | Folder-safe manifest ID. Updates use next-startup staging. |
 
 For your package, verify the root manifest, selected runtime assets, ordinary dependency graph, size limit, and offline loading from the installed output. Keep a real invocation in the success path, such as the Echo fixture's `Pluralize("person")` returning `people`. Catalog assertions alone do not prove dependency loading or operation success.
 
@@ -226,25 +246,13 @@ dotnet test tests/Oscova.Agents.Plugins.Tests/Oscova.Agents.Plugins.Tests.csproj
 
 ## Troubleshooting
 
-**The fixture output cannot be found**
-
-Keep the plugin project in the test build graph and derive `Debug` or `Release` consistently. Do not silently fall back to stale output from another configuration.
-
-**The valid plugin test reports a missing assembly**
-
-Copy the compiled output into the same temporary child directory as `oscova-plugin.json`. The manifest's `assembly` value is resolved relative to that file.
-
-**The plugin loads but the expected tool is missing**
-
-Instantiate the contribution factory, pass the manifest ID to `AgentToolCollection.Add`, and calculate the name with `ToolNaming.BuildToolsetQualifiedName`.
-
-**A host test passes without proving startup**
-
-Install and enable the fixture before the throwaway host starts. Changing the activation allowlist after startup proves only persistence for the next restart.
-
-**A registry test is skipped**
-
-Check its prerequisite before treating the result as package-install evidence. A skipped NuGet.org or Ollama test does not prove that external boundary.
+| Symptom | What to check |
+| --- | --- |
+| Cannot find fixture output | Keep the plugin project in the test build graph. Derive `Debug` or `Release` consistently. Avoid stale output from another configuration. |
+| A valid plugin reports a missing assembly | Copy compiled output to the temporary child directory containing `oscova-plugin.json`. The loader resolves `assembly` relative to the manifest. |
+| Expected tool missing after load | Instantiate the contribution factory, pass the manifest ID to `AgentToolCollection.Add`, and calculate the name with `ToolNaming.BuildToolsetQualifiedName`. |
+| Host test passes without proving startup | Install and enable the fixture before the throwaway host starts. Changing the activation allowlist after startup proves only persistence for the next restart. |
+| Registry test skipped | Check the prerequisite before treating the result as package-install evidence. A skipped NuGet.org or Ollama test cannot prove that external boundary. |
 
 ## Related articles
 
@@ -254,4 +262,10 @@ Check its prerequisite before treating the result as package-install evidence. A
 
 ## Compiled settings example
 
-Echo includes an independent compiled settings page in Preferences. Click its actual Save note button to verify the plugin-owned plaintext file in the current user's settings directory. The packaged component, satellite resources and shared Blazor type identities are part of plugin-loader acceptance. See [Compiled Plugin Settings](references/developer-guide-plugins-compiled-settings.md). Preview appearances alone do not prove admission, authorization or execution.
+Echo includes an independent compiled settings page in **Preferences**.
+
+Click **Save note** and verify the plugin-owned plaintext file in the current user's settings directory.
+
+The packaged component, satellite resources and shared Blazor type identities are part of plugin-loader acceptance.
+
+A preview checks appearance alone. Use runtime checks for admission, authorization, and execution. See [Compiled Plugin Settings](references/developer-guide-plugins-compiled-settings.md).

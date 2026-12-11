@@ -1,9 +1,12 @@
+using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Oscova.Agents.Core.AgentPlugins;
 using Oscova.Agents.Core.Conversation;
 using Oscova.Agents.Core.Hooks;
 using Oscova.Agents.Hooks;
+using Oscova.Agents.Infrastructure.AgentPlugins;
 using System.Text.Json;
 
 namespace Oscova.Agents.Infrastructure.Hooks;
@@ -13,6 +16,7 @@ namespace Oscova.Agents.Infrastructure.Hooks;
 /// </summary>
 internal sealed class AgentRuntimeHookService(
     IServiceScopeFactory serviceScopeFactory,
+    AgentPluginHookRunner pluginHooks,
     ILogger<AgentRuntimeHookService> logger) : IAgentRuntimeHookService
 {
     public Task<HookDispatchResult> DispatchSessionStartAsync(SessionHookContext context, CancellationToken ct = default)
@@ -57,22 +61,46 @@ internal sealed class AgentRuntimeHookService(
             context.ExecutionKind,
             eventPayload);
 
-        return await DispatchAsync(envelope, isBlocking: true, ct).ConfigureAwait(false);
+        var decision = await DispatchAsync(envelope, isBlocking: true, ct).ConfigureAwait(false);
+        // Reviewed package handlers receive the raw submission only after operator hooks allow it.
+        return decision.IsAllowed
+            ? await pluginHooks.RunAsync(new(HookEventKind.UserPromptSubmit, context.UserId, context.AgentId, context.ChatThreadId,
+                Prompt: context.RawPromptText ?? context.PromptText), isBlocking: true, ct).ConfigureAwait(false)
+            : decision;
     }
+
+    // Lifecycle starts and compaction reach agent plugins only. Operator hooks keep their own SessionStart path.
+    public Task<HookDispatchResult> DispatchLifecycleAsync(LifecycleHookContext context, CancellationToken ct = default) =>
+        pluginHooks.RunAsync(new(context.Event, context.UserId, context.AgentId, context.ChatThreadId, context.Source,
+            ChildAgentId: context.ChildAgentId, ChildAgentName: context.ChildAgentName), isBlocking: false, ct);
 
     public async Task<HookDispatchResult> DispatchPreToolUseAsync(
         ToolHookContext context,
         CancellationToken ct = default)
     {
         var envelope = BuildToolEnvelope(HookEventKind.PreToolUse, context, redactContent: true);
-        return await DispatchAsync(envelope, isBlocking: true, ct).ConfigureAwait(false);
+        var decision = await DispatchAsync(envelope, isBlocking: true, ct).ConfigureAwait(false);
+        return decision.IsAllowed ? StoreContext(await pluginHooks.RunAsync(ToPluginEvent(HookEventKind.PreToolUse, context), isBlocking: true, ct).ConfigureAwait(false)) : decision;
     }
 
     public async Task DispatchPostToolUseAsync(ToolHookContext context, CancellationToken ct = default)
     {
         var envelope = BuildToolEnvelope(HookEventKind.PostToolUse, context, redactContent: true);
         await DispatchAsync(envelope, isBlocking: false, ct).ConfigureAwait(false);
+        StoreContext(await pluginHooks.RunAsync(ToPluginEvent(HookEventKind.PostToolUse, context), isBlocking: false, ct).ConfigureAwait(false));
     }
+
+    // Tool hook context joins the session's plugin context, which later requests receive as instructions.
+    private static HookDispatchResult StoreContext(HookDispatchResult result)
+    {
+        if (result.Context.Count > 0 && AIAgent.CurrentRunContext?.Session is { } session) { PluginContextState.Append(session, result.Context); }
+
+        return result;
+    }
+
+    private static AgentPluginHookEvent ToPluginEvent(HookEventKind hookEvent, ToolHookContext context) =>
+        new(hookEvent, context.UserId, context.AgentId, context.ChatThreadId ?? context.TaskRunId,
+            ToolName: context.ToolName, ToolInput: context.Arguments, ToolOutcome: context.ResultKind);
 
     internal static ToolHookContext BuildToolContext(
         FunctionInvocationContext invocation,

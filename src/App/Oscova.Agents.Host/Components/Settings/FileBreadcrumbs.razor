@@ -1,0 +1,19 @@
+<div class="breadcrumbs text-sm">
+    <ul>
+        <li><button type="button" class="link link-hover" disabled="@Disabled" @onclick="() => Navigate.InvokeAsync(string.Empty)">@RootName</button></li>
+        @{ var path = string.Empty; }
+        @foreach (var name in PathHelper.ToSlashSeparatedRelativePath(Directory).Split('/', StringSplitOptions.RemoveEmptyEntries))
+        {
+            path = Path.Join(path, name);
+            var destination = PathHelper.ToSlashSeparatedRelativePath(path);
+            <li><button type="button" class="link link-hover" disabled="@Disabled" @onclick="() => Navigate.InvokeAsync(destination)"><bdi>@name</bdi></button></li>
+        }
+    </ul>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string RootName { get; set; } = string.Empty;
+    [Parameter] public string Directory { get; set; } = string.Empty;
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public EventCallback<string> Navigate { get; set; }
+}

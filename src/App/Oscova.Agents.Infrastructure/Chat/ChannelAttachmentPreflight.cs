@@ -11,16 +11,14 @@ namespace Oscova.Agents.Infrastructure.Chat;
 /// <summary>Authorizes raw channel attachment metadata before any attachment is fetched or staged.</summary>
 internal static class ChannelAttachmentPreflight
 {
-    /// <summary>Runs the prompt hook and stages attachments only when the run may use the channel network.</summary>
-    public static async Task<IReadOnlyList<ChatAttachment>> StageAfterAuthorizationAsync(
+    /// <summary>Runs the prompt hook and, when the run may use the channel network, stages attachments. Returns both results.</summary>
+    public static async Task<(IReadOnlyList<ChatAttachment> Attachments, IReadOnlyList<HookContextEntry> PromptContext)> StageAfterAuthorizationAsync(
         IAgentRuntimeHookService runtimeHookService,
-        RunContextAccessor runContextAccessor,
-        RunContext runContext,
+        bool airGapped,
         PromptHookContext promptContext,
         Func<Task<List<ChatAttachment>>> stageAttachmentsAsync,
         CancellationToken ct)
     {
-        await using var contextScope = runContextAccessor.SetContext(runContext).ConfigureAwait(false);
         var decision = await runtimeHookService
             .DispatchUserPromptSubmitAsync(promptContext, ct)
             .ConfigureAwait(false);
@@ -34,13 +32,13 @@ internal static class ChannelAttachmentPreflight
                 decision.Reason);
         }
 
-        if (runContext.AirGapped)
+        if (airGapped)
         {
-            return [];
+            return ([], decision.Context);
         }
 
         ct.ThrowIfCancellationRequested();
-        return await stageAttachmentsAsync().ConfigureAwait(false);
+        return (await stageAttachmentsAsync().ConfigureAwait(false), decision.Context);
     }
 
     /// <summary>Maps channel-supplied file metadata without reading the remote attachment.</summary>

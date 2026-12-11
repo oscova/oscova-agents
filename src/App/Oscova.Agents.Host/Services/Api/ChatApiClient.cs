@@ -91,9 +91,28 @@ public sealed class ChatApiClient(HttpClient httpClient) : ApiClientBase
         await EnsureSuccessAsync(response).ConfigureAwait(false);
     }
 
-    public async Task<IReadOnlyList<ChatThread>> GetThreadsAsync(CancellationToken ct = default)
+    public async Task<IReadOnlyList<ChatThread>> GetThreadsAsync(CancellationToken ct = default, bool includeArchived = false)
     {
-        return await httpClient.GetFromJsonAsync<List<ChatThread>>(ApiRoutes.Chat.Threads, ct).ConfigureAwait(false) ?? [];
+        return await httpClient.GetFromJsonAsync<List<ChatThread>>(includeArchived ? ApiRoutes.Chat.Threads + "?includeArchived=true" : ApiRoutes.Chat.Threads, ct).ConfigureAwait(false) ?? [];
+    }
+
+    public async Task<ArchivedChatPage> GetArchivedAsync(string query, string? projectId, bool general, int page, CancellationToken ct)
+    {
+        var route = $"{ApiRoutes.Chat.ArchivedThreads}?page={page}&query={Uri.EscapeDataString(query)}";
+        if (general) { route += "&general=true"; }
+
+        if (projectId is not null) { route += "&projectId=" + Uri.EscapeDataString(projectId); }
+
+        using var response = await httpClient.GetAsync(route, ct).ConfigureAwait(false);
+        await EnsureSuccessAsync(response).ConfigureAwait(false);
+        return (await response.Content.ReadFromJsonAsync<ArchivedChatPage>(ct).ConfigureAwait(false))!;
+    }
+
+    public async Task SetArchivedAsync(string threadId, bool archived, CancellationToken ct)
+    {
+        using var response = await httpClient.PutAsJsonAsync(ApiRoutes.Chat.Thread(threadId) + "/archive",
+            new SetChatArchiveRequest { Archived = archived }, ct).ConfigureAwait(false);
+        await EnsureSuccessAsync(response).ConfigureAwait(false);
     }
 
     /// <summary>Searches the current user's conversation titles and visible messages.</summary>
@@ -126,6 +145,9 @@ public sealed class ChatApiClient(HttpClient httpClient) : ApiClientBase
         if (firstMessageId is not null) { route += "?firstMessageId=" + Uri.EscapeDataString(firstMessageId); }
 
         using var response = await httpClient.GetAsync(route, ct).ConfigureAwait(false);
+        // Keep the 404 status so the chat picker can show its localized missing-chat message.
+        if (response.StatusCode == HttpStatusCode.NotFound) { response.EnsureSuccessStatusCode(); }
+
         await EnsureSuccessAsync(response).ConfigureAwait(false);
         return await response.Content.ReadFromJsonAsync<ChatThreadViewResponse>(cancellationToken: ct).ConfigureAwait(false);
     }

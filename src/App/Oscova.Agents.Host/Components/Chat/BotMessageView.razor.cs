@@ -121,8 +121,8 @@ public sealed partial class BotMessageView : ComponentBase, IDisposable
             {
                 hasBotContent = true;
                 var approval = Message.ToolApproval;
-                // Retained automatic decisions move into their actual tool activity, never disappear without it.
-                var grouped = IsAutomaticApproval(approval) && !string.IsNullOrEmpty(approval.ToolCallId) &&
+                // Retained answered decisions move into their actual tool activity, never disappear without it.
+                var grouped = IsResolvedApproval(approval) && !string.IsNullOrEmpty(approval.ToolCallId) &&
                     Thread?.DisplayMessages.Any(message => message.Segments.Any(segment =>
                         CanGroupTool(message, segment) && segment.FunctionCall?.CallId == approval.ToolCallId)) == true;
                 if (!grouped) { yield return RenderedBotItem.ForToolApproval(approval); }
@@ -177,7 +177,8 @@ public sealed partial class BotMessageView : ComponentBase, IDisposable
 
             if (tools is not null)
             {
-                yield return RenderedBotItem.ForTools(tools, startIndex);
+                // Keep the trailing header moving while the agent prepares its next call or reply.
+                yield return RenderedBotItem.ForTools(tools, startIndex, IsRunActive && IsLastMessage);
             }
 
             if (!hasBotContent && IsRunActive && IsLastMessage)
@@ -187,8 +188,7 @@ public sealed partial class BotMessageView : ComponentBase, IDisposable
         }
     }
 
-    private static bool IsAutomaticApproval(ToolApprovalRequest approval) => approval.Outcome is
-        ToolApprovalOutcome.AutoApproved or ToolApprovalOutcome.SessionPermission or ToolApprovalOutcome.FullAccess;
+    private static bool IsResolvedApproval(ToolApprovalRequest approval) => approval.Outcome is not null;
 
     /// <summary>Uses the same activity boundary when placing approval history and rendering tool calls.</summary>
     private bool CanGroupTool(ChatDisplayMessage message, ChatSegment segment) =>
@@ -196,9 +196,9 @@ public sealed partial class BotMessageView : ComponentBase, IDisposable
         (IsReadOnly || (!IsInteractionTool(segment.FunctionCall?.Name) && !UserQuestions.TryRead(message, segment, out _))) &&
         !(message.From == MessageOwner.Bot && ChatVisualizationService.TryRead(segment, out _));
 
-    private IReadOnlyList<ToolApprovalRequest> GetAutomaticApprovals(IReadOnlyList<ChatSegment> tools) =>
+    private IReadOnlyList<ToolApprovalRequest> GetResolvedApprovals(IReadOnlyList<ChatSegment> tools) =>
         Thread?.DisplayMessages.Select(message => message.ToolApproval)
-            .OfType<ToolApprovalRequest>().Where(approval => IsAutomaticApproval(approval) &&
+            .OfType<ToolApprovalRequest>().Where(approval => IsResolvedApproval(approval) &&
                 !string.IsNullOrEmpty(approval.ToolCallId) && tools.Any(tool => tool.FunctionCall?.CallId == approval.ToolCallId))
             .ToArray() ?? [];
 
@@ -265,10 +265,11 @@ public sealed partial class BotMessageView : ComponentBase, IDisposable
         ToolApprovalRequest? ToolApproval,
         bool IsLoading,
         IReadOnlyList<ChatSegment>? Tools = null,
-        int StartIndex = -1)
+        int StartIndex = -1,
+        bool ContinueSweep = false)
     {
-        public static RenderedBotItem ForTools(IReadOnlyList<ChatSegment> tools, int startIndex) =>
-            new(null, null, null, false, tools, startIndex);
+        public static RenderedBotItem ForTools(IReadOnlyList<ChatSegment> tools, int startIndex, bool continueSweep = false) =>
+            new(null, null, null, false, tools, startIndex, continueSweep);
 
         public static RenderedBotItem Loading { get; } = new(null, null, null, true);
 

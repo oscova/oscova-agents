@@ -35,7 +35,7 @@ internal static class PluginTestContext
         public HttpMessageHandler CreateHttpMessageHandler() => handler?.Invoke() ?? new HttpClientHandler();
         public Task EnsureDownloadAsync(PluginDownloadRequest request, CancellationToken ct = default)
             => throw new NotSupportedException();
-        public Task<string?> ResolveAccessTokenAsync(string providerId, CancellationToken ct = default)
+        public Task<string?> ResolveAccessTokenAsync(string providerId, string? account = null, CancellationToken ct = default)
             => token?.Invoke(providerId, ct) ?? Task.FromResult<string?>(null);
     }
 
