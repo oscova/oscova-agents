@@ -7,9 +7,9 @@ Answer Discord messages through the Discord plugin, installed by default. Its ch
 ## Configure access
 
 - Store the token in **Discord Bot** credentials.
-- Enter **Authorized User ID** and enable Message Content Intent.
+- Enter **Authorized User ID** and enable Message Content Intent. To copy your ID, turn on **User Settings > Advanced > Developer Mode** in Discord, then right-click your name and select **Copy User ID**.
 - Choose the **Agent** that replies through Discord.
-- Grant view and reply permissions in each server channel.
+- Grant view and reply permissions in each server channel, plus **Attach Files** where the agent should send files.
 - Click **Save Settings** after changes.
 
 > **Note:** The authorized user can use DMs and accessible server channels. Others are ignored.
@@ -36,6 +36,7 @@ Choose an agent you are authorized to use. Unlock your Vault Password in Oscova 
 - Hooks inspect attachment metadata before download, and denials download nothing.
 - Local-only skips attachments, while replies are audited as egress.
 - Replies over 2,000 characters are split into multiple messages.
+- An agent with `notification__send_file` sends files where you wrote, or as a DM when named from web chat or a task. Files are limited to 10 MiB.
 
 ## Related
 

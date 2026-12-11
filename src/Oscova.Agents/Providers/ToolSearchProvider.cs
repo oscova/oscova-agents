@@ -23,6 +23,7 @@ namespace Oscova.Agents.Providers;
 public sealed class ToolSearchProvider : AIContextProvider
 {
     private const int SearchResultLimit = 5;
+    private const int DisabledResultLimit = 2;
     /// <summary>The callable identity of the tool that searches and loads available tools.</summary>
     public const string SearchToolName = "search_tools";
     /// <summary>Default instruction used when the host has no custom tool-search prompt.</summary>
@@ -38,6 +39,7 @@ public sealed class ToolSearchProvider : AIContextProvider
         """;
 
     private readonly IReadOnlyList<string> _allowedToolNames;
+    private readonly HashSet<string> _disabledToolNames;
     private readonly HashSet<string> _pinnedToolNames;
     private readonly string _instructions;
     private readonly AgentToolResolver _resolver;
@@ -53,9 +55,12 @@ public sealed class ToolSearchProvider : AIContextProvider
         AgentToolCollection tools,
         AgentToolResolver resolver,
         IToolSearchStrategy strategy,
-        string? instructions = null)
+        string? instructions = null,
+        IEnumerable<string>? disabledToolNames = null)
     {
         _allowedToolNames = [.. allowedToolNames];
+        // Tools the user could enable. The host decides who may learn about them, so the default lists none.
+        _disabledToolNames = new HashSet<string>(disabledToolNames ?? [], StringComparer.OrdinalIgnoreCase);
         _pinnedToolNames = new HashSet<string>(pinnedToolNames, StringComparer.OrdinalIgnoreCase);
         _instructions = instructions ?? DefaultInstructions;
         _tools = tools;
@@ -115,11 +120,6 @@ public sealed class ToolSearchProvider : AIContextProvider
     {
         var candidates = BuildCandidates();
         var matchNames = _strategy.Search(query, candidates, SearchResultLimit);
-        if (matchNames.Count == 0)
-        {
-            return $"No tools matched \"{query}\".";
-        }
-
         var liveTools = FunctionInvokingChatClient.CurrentContext?.Options?.Tools;
         var lines = new List<string>();
         lock (_gate)
@@ -148,9 +148,28 @@ public sealed class ToolSearchProvider : AIContextProvider
             }
         }
 
-        return lines.Count == 0
+        // Disabled tools are listed by name only: the user enables them, so the model never gets their schema.
+        // One must rank among the best matches overall, so a shared everyday word does not list an unrelated tool.
+        var disabledLines = _strategy.Search(query, [.. candidates, .. BuildCandidates(_tools.FindAll(_disabledToolNames))], SearchResultLimit)
+            .Where(_disabledToolNames.Contains)
+            .Take(DisabledResultLimit)
+            .Select(name => $"- {_tools.GetOriginalName(name)} ({_tools.GetServerName(name)})")
+            .ToList();
+
+        var sections = new List<string>();
+        if (lines.Count > 0)
+        {
+            sections.Add("Loaded tools (now callable):\n" + string.Join("\n", lines));
+        }
+
+        if (disabledLines.Count > 0)
+        {
+            sections.Add("Disabled for this agent (not callable):\n" + string.Join("\n", disabledLines));
+        }
+
+        return sections.Count == 0
             ? $"No tools matched \"{query}\"."
-            : "Loaded tools (now callable):\n" + string.Join("\n", lines);
+            : string.Join("\n", sections);
     }
 
     /// <summary>Returns effective unpinned functions available through tool discovery.</summary>
@@ -168,11 +187,13 @@ public sealed class ToolSearchProvider : AIContextProvider
         return functions;
     }
 
-    private IReadOnlyList<ToolSearchCandidate> BuildCandidates()
+    private IReadOnlyList<ToolSearchCandidate> BuildCandidates() => BuildCandidates(GetSearchableTools());
+
+    private static IReadOnlyList<ToolSearchCandidate> BuildCandidates(IEnumerable<AIFunction> functions)
     {
         var candidates = new List<ToolSearchCandidate>();
         // Discovery and inspection use the same effective functions and argument metadata.
-        foreach (var function in GetSearchableTools())
+        foreach (var function in functions)
         {
             candidates.Add(new ToolSearchCandidate(
                 function.Name,

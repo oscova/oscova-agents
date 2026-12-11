@@ -1,24 +1,26 @@
 <Project>
   <!-- The only owner of first-party package versions. Change them only with the package version bump script. -->
   <PropertyGroup>
-    <OscovaAgentsVersion>5.6.0</OscovaAgentsVersion>
-    <AgentTemplatesPluginVersion>4.9.0</AgentTemplatesPluginVersion>
-    <DiscordPluginVersion>4.9.0</DiscordPluginVersion>
-    <FoundryLocalPluginVersion>4.9.0</FoundryLocalPluginVersion>
-    <GoogleWorkspacePluginVersion>4.10.0</GoogleWorkspacePluginVersion>
-    <LlamaSharpPluginVersion>4.9.0</LlamaSharpPluginVersion>
-    <MicrosoftGraphPluginVersion>4.10.0</MicrosoftGraphPluginVersion>
-    <SlackPluginVersion>4.9.0</SlackPluginVersion>
-    <TelegramPluginVersion>4.9.0</TelegramPluginVersion>
-    <BrowserPluginVersion>2.5.0</BrowserPluginVersion>
-    <WebPluginVersion>4.9.0</WebPluginVersion>
-    <DockerPluginVersion>2.5.0</DockerPluginVersion>
+    <OscovaAgentsVersion>5.7.0</OscovaAgentsVersion>
+    <AgentTemplatesPluginVersion>4.10.0</AgentTemplatesPluginVersion>
+    <DiscordPluginVersion>4.10.0</DiscordPluginVersion>
+    <FoundryLocalPluginVersion>4.10.0</FoundryLocalPluginVersion>
+    <GoogleWorkspacePluginVersion>4.11.0</GoogleWorkspacePluginVersion>
+    <LlamaSharpPluginVersion>4.10.0</LlamaSharpPluginVersion>
+    <MicrosoftGraphPluginVersion>4.11.0</MicrosoftGraphPluginVersion>
+    <SlackPluginVersion>4.10.0</SlackPluginVersion>
+    <TelegramPluginVersion>4.10.0</TelegramPluginVersion>
+    <BrowserPluginVersion>2.6.0</BrowserPluginVersion>
+    <WebPluginVersion>4.10.0</WebPluginVersion>
+    <DockerPluginVersion>2.6.0</DockerPluginVersion>
     <EchoPluginVersion>0.3.21</EchoPluginVersion>
-    <LocalSpeechRecognitionPluginVersion>2.5.0</LocalSpeechRecognitionPluginVersion>
-    <LocalSpeechSynthesisPluginVersion>2.5.0</LocalSpeechSynthesisPluginVersion>
-    <MxcPluginVersion>2.5.0</MxcPluginVersion>
-    <OpenAIPluginVersion>2.5.0</OpenAIPluginVersion>
-    <ElevenLabsPluginVersion>2.5.0</ElevenLabsPluginVersion>
+    <LocalSpeechRecognitionPluginVersion>2.6.0</LocalSpeechRecognitionPluginVersion>
+    <LocalSpeechSynthesisPluginVersion>2.6.0</LocalSpeechSynthesisPluginVersion>
+    <MxcPluginVersion>2.6.0</MxcPluginVersion>
+    <OpenAIPluginVersion>2.6.0</OpenAIPluginVersion>
+    <ElevenLabsPluginVersion>2.6.0</ElevenLabsPluginVersion>
+    <DeepSeekPluginVersion>2.0.0</DeepSeekPluginVersion>
+    <LiveVoicePluginVersion>2.0.0</LiveVoicePluginVersion>
   </PropertyGroup>
 
   <!-- Projects that set EmbedOscovaPackageVersions read these versions at runtime, keyed by package ID. -->
@@ -41,5 +43,7 @@
     <AssemblyMetadata Include="Oscova.Agents.Plugins.Mxc" Value="$(MxcPluginVersion)" />
     <AssemblyMetadata Include="Oscova.Agents.Plugins.OpenAI" Value="$(OpenAIPluginVersion)" />
     <AssemblyMetadata Include="Oscova.Agents.Plugins.ElevenLabs" Value="$(ElevenLabsPluginVersion)" />
+    <AssemblyMetadata Include="Oscova.Agents.Plugins.DeepSeek" Value="$(DeepSeekPluginVersion)" />
+    <AssemblyMetadata Include="Oscova.Agents.Plugins.LiveVoice" Value="$(LiveVoicePluginVersion)" />
   </ItemGroup>
 </Project>

@@ -47,7 +47,7 @@ public sealed class LocalSpeechPluginPackageTests
         if (capability == "LocalSpeechRecognition")
         {
             AssertExactDependency(dependencies, "Whisper.net", "1.9.1");
-            AssertExactDependency(dependencies, "NAudio", "3.0.1");
+            AssertExactDependency(dependencies, "NAudio", "3.3.0");
             Assert.DoesNotContain(dependencies, dependency => dependency.Id == "KokoroSharp" || dependency.Id.StartsWith("Microsoft.ML.OnnxRuntime", StringComparison.Ordinal));
             Assert.DoesNotContain(dependencies, dependency => dependency.Id == "Whisper.net.Runtime");
             Assert.Contains("licenses/Whisper.net-LICENSE.txt", files);
@@ -69,8 +69,8 @@ public sealed class LocalSpeechPluginPackageTests
         }
         else
         {
-            AssertExactDependency(dependencies, "KokoroSharp", "0.8.4");
-            AssertExactDependency(dependencies, cuda ? "Microsoft.ML.OnnxRuntime.Gpu" : "Microsoft.ML.OnnxRuntime", "1.31.0");
+            AssertExactDependency(dependencies, "KokoroSharp", "0.8.5");
+            AssertExactDependency(dependencies, cuda ? "Microsoft.ML.OnnxRuntime.Gpu" : "Microsoft.ML.OnnxRuntime", "1.32.0");
             Assert.DoesNotContain(dependencies, dependency => dependency.Id == "NAudio" || dependency.Id.Contains("Whisper", StringComparison.OrdinalIgnoreCase));
         }
     }
@@ -91,6 +91,30 @@ public sealed class LocalSpeechPluginPackageTests
         Assert.All(native, file => Assert.StartsWith($"runtimes/{rid}/native/runtimes/cuda/{rid}/", file, StringComparison.Ordinal));
         Assert.Contains(native, file => file.Contains("ggml-cuda-whisper", StringComparison.Ordinal));
         Assert.Contains("licenses/whisper.cpp-LICENSE.txt", files);
+    }
+
+    /// <summary>Verifies a public package consumer can restore native assets without bundling language models.</summary>
+    [Fact]
+    [Trait("Category", "Slow")]
+    public void LiveVoicePackageDeclaresNativeAssetsForEveryDesktopRuntime()
+    {
+        const string packageId = "Oscova.Agents.Plugins.LiveVoice";
+        using var archive = new PackageArchiveReader(ReleasePackages.GetPath(packageId, PackageVersions.Get(packageId)));
+        using var stream = archive.GetStream(AgentPluginLoader.ManifestFileName);
+        using var manifest = JsonDocument.Parse(stream);
+        var assets = manifest.RootElement.GetProperty("dependencyAssets").EnumerateArray()
+            .ToDictionary(item => item.GetProperty("rid").GetString()!, item => item.GetProperty("path").GetString());
+
+        Assert.Equal(4, assets.Count);
+        Assert.Equal("build/lib/win-x64/", assets["win-x64"]);
+        Assert.Equal("build/lib/linux-x64/", assets["linux-x64"]);
+        Assert.Equal("build/lib/osx-universal/", assets["osx-arm64"]);
+        Assert.Equal("build/lib/osx-universal/", assets["osx-x64"]);
+
+        var dependencies = archive.GetPackageDependencies().SelectMany(group => group.Packages).ToArray();
+        AssertExactDependency(dependencies, "Vosk", "0.3.38");
+        AssertExactDependency(dependencies, "SoundFlow.Extensions.WebRtc.Apm", "1.4.2");
+        Assert.DoesNotContain(archive.GetFiles(), file => file.EndsWith(".zip", StringComparison.OrdinalIgnoreCase));
     }
 
     private static void AssertExactDependency(IReadOnlyList<PackageDependency> dependencies, string id, string version)

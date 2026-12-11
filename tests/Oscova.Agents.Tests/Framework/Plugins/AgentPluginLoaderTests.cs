@@ -83,11 +83,12 @@ public sealed class AgentPluginLoaderTests
         var builder = new AgentPluginBuilder()
             .AddTask("defaults", _ => new AgentTaskDefinition { Name = "Defaults" })
             .AddTask("deterministic", _ => new AgentTaskDefinition { Name = "Deterministic" },
-                deterministicHandlerFactory: _ => { calls++; throw new InvalidOperationException("Factory ran during registration."); })
+                deterministicHandlerFactory: _ => { calls++; throw new InvalidOperationException("Factory ran during registration."); }, usesTaskInstruction: false)
             .AddTask("agent", _ => new AgentTaskDefinition { Name = "Agent" },
-                agentHandlerFactory: _ => { calls++; throw new InvalidOperationException("Factory ran during registration."); });
+                agentHandlerFactory: _ => { calls++; throw new InvalidOperationException("Factory ran during registration."); }, usesTaskInstruction: true);
 
         Assert.Equal(["defaults", "deterministic", "agent"], builder.Tasks.Select(task => task.Key));
+        Assert.Equal([true, false, true], builder.Tasks.Select(task => task.UsesTaskInstruction));
         Assert.Null(builder.Tasks[0].DeterministicHandlerFactory);
         Assert.Null(builder.Tasks[0].AgentHandlerFactory);
         Assert.NotNull(builder.Tasks[1].DeterministicHandlerFactory);
@@ -514,7 +515,7 @@ public sealed class AgentPluginLoaderTests
         public HttpMessageHandler CreateHttpMessageHandler() => new HttpClientHandler();
         public Task EnsureDownloadAsync(PluginDownloadRequest request, CancellationToken ct = default)
             => download?.Invoke(request, ct) ?? throw new NotSupportedException();
-        public Task<string?> ResolveAccessTokenAsync(string providerId, CancellationToken ct = default)
+        public Task<string?> ResolveAccessTokenAsync(string providerId, string? account = null, CancellationToken ct = default)
             => Task.FromResult<string?>(null);
     }
 }

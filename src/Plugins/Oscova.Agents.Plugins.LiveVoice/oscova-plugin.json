@@ -1,0 +1,14 @@
+{
+  "id": "oscova.live-voice",
+  "name": "Oscova Live Voice",
+  "version": "$version$",
+  "frameworkVersionRange": "[$frameworkVersion$]",
+  "assembly": "Oscova.Agents.Plugins.LiveVoice.dll",
+  "entryType": "Oscova.Agents.Plugins.LiveVoice.LiveVoiceAgentPlugin",
+  "dependencyAssets": [
+    { "packageId": "Vosk", "path": "build/lib/win-x64/", "rid": "win-x64" },
+    { "packageId": "Vosk", "path": "build/lib/linux-x64/", "rid": "linux-x64" },
+    { "packageId": "Vosk", "path": "build/lib/osx-universal/", "rid": "osx-arm64" },
+    { "packageId": "Vosk", "path": "build/lib/osx-universal/", "rid": "osx-x64" }
+  ]
+}

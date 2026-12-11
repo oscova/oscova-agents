@@ -1,33 +1,25 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
-using System.Text.RegularExpressions;
+using Oscova.Agents.Templating;
 
 namespace Oscova.Agents.Tasks;
 
-/// <summary>Renders external-trigger parameter placeholders in a task instruction.</summary>
+/// <summary>Renders a task instruction as a prompt template, with external-trigger values under <c>parameters</c>.</summary>
 public static class TaskInstructionRenderer
 {
-    private static readonly Regex PlaceholderPattern = new(
-        @"\{\{parameters\.(?<name>[^{}]+)\}\}",
-        RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture | RegexOptions.NonBacktracking);
-
-    /// <summary>Replaces declared parameter placeholders while leaving unrelated placeholders unchanged.</summary>
-    public static string Render(string instruction, IReadOnlyDictionary<string, JsonElement> parameters)
+    /// <summary>Renders the instruction, passing trigger values as model values so a value is never parsed as a template.</summary>
+    public static string Render(string instruction, IReadOnlyDictionary<string, JsonElement> parameters,
+        PromptTemplateContext? context = null, IReadOnlyDictionary<string, string>? tools = null)
     {
-        return PlaceholderPattern.Replace(
-            instruction,
-            match => parameters.TryGetValue(match.Groups["name"].Value, out var value)
-                ? FormatValue(value)
-                : match.Value);
+        var values = parameters.ToDictionary(parameter => parameter.Key, parameter => FormatValue(parameter.Value),
+            StringComparer.OrdinalIgnoreCase);
+        return PromptTemplateRenderer.Render(instruction, new { parameters = values, tools }, context);
     }
 
     private static string FormatValue(JsonElement value)
     {
-        return value.ValueKind switch
-        {
-            JsonValueKind.String => value.GetString() ?? string.Empty,
-            JsonValueKind.Number or JsonValueKind.True or JsonValueKind.False => value.GetRawText(),
-            _ => value.GetRawText()
-        };
+        return value.ValueKind == JsonValueKind.String ? value.GetString() ?? string.Empty : value.GetRawText();
     }
 }

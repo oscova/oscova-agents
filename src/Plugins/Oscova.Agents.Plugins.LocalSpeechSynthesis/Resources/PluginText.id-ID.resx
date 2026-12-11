@@ -165,4 +165,7 @@
   <data name="Settings.Credentials.MissingStatus" xml:space="preserve">
     <value>Nilai hilang</value>
   </data>
+  <data name="Settings.Speech.Installing" xml:space="preserve">
+    <value>Menginstal...</value>
+  </data>
 </root>

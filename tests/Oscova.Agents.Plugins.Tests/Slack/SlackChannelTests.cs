@@ -145,7 +145,7 @@ public sealed class SlackChannelTests
         }));
         var builder = new SlackServiceBuilder()
             .UseApiToken("xoxb-test")
-            .UseHttp(sp => Default.Http(sp.GetJsonSettings(), () => client, sp.GetLogger()));
+            .UseHttpClient(_ => client);
         using var sender = (IDisposable)Activator.CreateInstance(PluginType("SlackReplySender"),
             builder.GetApiClient(), CancellationToken.None)!;
         var original = new string('x', 3994) + "&<>😀";
@@ -202,7 +202,7 @@ public sealed class SlackChannelTests
         }));
         var builder = new SlackServiceBuilder()
             .UseApiToken("xoxb-test")
-            .UseHttp(sp => Default.Http(sp.GetJsonSettings(), () => api, sp.GetLogger()));
+            .UseHttpClient(_ => api);
         await using var connection = await CreateConnection();
         Set(connection, "_sender", Activator.CreateInstance(PluginType("SlackReplySender"), builder.GetApiClient(), CancellationToken.None)!);
         await connection.SendNotificationAsync("Task ready", CancellationToken.None);
@@ -210,6 +210,57 @@ public sealed class SlackChannelTests
         Assert.Equal("U_OWNER", post.GetProperty("channel").GetString());
         Assert.Equal("Task ready", post.GetProperty("text").GetString());
         Assert.False(post.TryGetProperty("thread_ts", out var thread) && thread.ValueKind != JsonValueKind.Null);
+    }
+
+    /// <summary>Uploads with the bot token only on Slack API calls and shares to the source thread or the configured member.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task File_UploadsWithoutTokenAndSharesToDestination(bool named)
+    {
+        await using var server = new SocketServer();
+        var calls = new List<(Uri Uri, AuthenticationHeaderValue? Authorization, string Body)>();
+        ChannelMessage? received = null;
+        await using var connection = await StartConnection(server, message => received = message, async request =>
+        {
+            calls.Add((request.RequestUri!, request.Headers.Authorization, request.Content is null ? "" : await request.Content.ReadAsStringAsync()));
+            return request.RequestUri!.AbsolutePath switch
+            {
+                "/api/files.getUploadURLExternal" => Json(new { ok = true, upload_url = "https://files.slack.com/upload/v1/F1", file_id = "F1" }),
+                "/api/files.completeUploadExternal" => Json(new { ok = true, files = Array.Empty<object>() }),
+                _ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent("x"u8.ToArray()) }
+            };
+        });
+
+        var callback = OwnerEvent();
+        var message = (MessageEvent)callback.Event;
+        message.ThreadTs = "thread.123";
+        message.Files = new List<SlackNet.File> { new() { Name = "notes.txt", Size = 1, UrlPrivateDownload = "https://files.slack.com/file" } };
+        await (Task)Invoke(connection, "HandleAsync", callback)!;
+
+        var content = new MemoryStream("a,b"u8.ToArray());
+        await (named ? connection.SendFileAsync("report.csv", content, CancellationToken.None)
+            : received!.SendFileAsync!("report.csv", content, CancellationToken.None));
+        await using var download = await Assert.Single(received!.Attachments).OpenReadAsync(CancellationToken.None);
+
+        Assert.Equal(["/api/files.getUploadURLExternal", "/upload/v1/F1", "/api/files.completeUploadExternal", "/file"], calls.Select(call => call.Uri.AbsolutePath));
+        Assert.All([calls[0], calls[2], calls[3]], call => Assert.Equal("secret", call.Authorization?.Parameter));
+        Assert.Null(calls[1].Authorization);
+        Assert.Equal("a,b", calls[1].Body);
+        using var completion = JsonDocument.Parse(calls[2].Body);
+        var arguments = completion.RootElement.EnumerateObject().ToDictionary(property => property.Name, property => property.Value.ToString());
+        Assert.Contains("F1", arguments["files"], StringComparison.Ordinal);
+
+        if (named)
+        {
+            Assert.Equal("U_OWNER", arguments["channels"]);
+            Assert.False(arguments.ContainsKey("channel_id") || arguments.ContainsKey("thread_ts"));
+        }
+        else
+        {
+            Assert.Equal(("D_OWNER", "thread.123"), (arguments["channel_id"], arguments["thread_ts"]));
+            Assert.False(arguments.ContainsKey("channels"));
+        }
     }
 
     /// <summary>Checks the package boundary and exact vendor dependency.</summary>
@@ -230,7 +281,7 @@ public sealed class SlackChannelTests
             dependencies.Select(dependency => dependency.Id).Order(StringComparer.Ordinal));
         var dependency = Assert.Single(dependencies, dependency => dependency.Id == "SlackNet");
         Assert.Equal("SlackNet", dependency.Id);
-        Assert.Equal("0.19.0", dependency.VersionRange.MinVersion!.ToNormalizedString());
+        Assert.Equal("0.20.1", dependency.VersionRange.MinVersion!.ToNormalizedString());
     }
 
     /// <summary>Disposes the connection-owned transport after failed authentication.</summary>
@@ -252,22 +303,17 @@ public sealed class SlackChannelTests
     [Fact]
     public async Task Attachments_AreInertAndUseRedirectDisabledBearerRequests()
     {
-        ChannelMessage? received = null;
-        await using var connection = await CreateConnection(receive: message => received = message);
-        var files = (HttpClient)Get(connection, "_files")!;
-        files.Dispose();
+        await using var server = new SocketServer();
         var calls = new List<(Uri Uri, AuthenticationHeaderValue? Authorization)>();
-        var recording = new HttpClient(new Handler((request, _) =>
+        ChannelMessage? received = null;
+        await using var connection = await StartConnection(server, message => received = message, request =>
         {
             calls.Add((request.RequestUri!, request.Headers.Authorization));
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Redirect)
             {
                 Headers = { Location = new Uri("https://example.com/steal") }
             });
-        }));
-        recording.DefaultRequestHeaders.Authorization = new("Bearer", "secret");
-        Set(connection, "_files", recording);
-        Ready(connection);
+        });
         var callback = OwnerEvent();
         var message = (MessageEvent)callback.Event;
         message.ThreadTs = "thread.123";
@@ -314,11 +360,9 @@ public sealed class SlackChannelTests
         }
         else
         {
-            Invoke(connection, "OnSocketMessage", new SlackNet.SocketMode.Disconnect
-            { Reason = SlackNet.SocketMode.DisconnectReason.SocketModeDisabled });
+            Invoke(connection, "OnSocketMessage", "{\"type\":\"disconnect\",\"reason\":\"socket_mode_disabled\"}");
         }
-        Invoke(connection, "OnSocketMessage", Newtonsoft.Json.JsonConvert.DeserializeObject<SlackNet.SocketMode.Hello>(
-            "{\"connection_info\":{\"app_id\":\"A_APP\"}}", Default.JsonSettings().SerializerSettings)!);
+        Invoke(connection, "OnSocketMessage", "{\"type\":\"hello\",\"connection_info\":{\"app_id\":\"A_APP\"}}");
         await (Task)Invoke(connection, "HandleAsync", OwnerEvent())!;
         Assert.Empty(messages);
         Assert.Equal(ChannelConnectionState.Error, Assert.Single(statuses).State);
@@ -389,10 +433,24 @@ public sealed class SlackChannelTests
         var snapshot = await Assert.Single(builder.Channels).Channel.ReadConfigurationAsync(services, true);
         return snapshot.CreateConnection(Context(receive, status, api));
     }
+    private static async Task<IChannelConnection> StartConnection(SocketServer server, Action<ChannelMessage> receive,
+        Func<HttpRequestMessage, Task<HttpResponseMessage>> respond)
+    {
+        var builder = new AgentPluginBuilder();
+        new SlackAgentPlugin().Configure(builder);
+        var snapshot = await Assert.Single(builder.Channels).Channel.ReadConfigurationAsync(Services(), true);
+        var connection = snapshot.CreateConnection(Context(receive, transport: new HttpClient(new Handler((request, _) => request.RequestUri!.AbsolutePath switch
+        {
+            "/api/auth.test" => Task.FromResult(Json(new { ok = true, team_id = "T_OWNER", user_id = "U_BOT", user = "bot" })),
+            "/api/apps.connections.open" => Task.FromResult(Json(new { ok = true, url = server.Url })),
+            _ => respond(request)
+        }))));
+        await connection.StartAsync(CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(10));
+        return connection;
+    }
     private static Type PluginType(string name) => typeof(SlackAgentPlugin).Assembly.GetType("Oscova.Agents.Plugins.Slack." + name)!;
     private static object? Invoke(object target, string method, params object?[] args) => target.GetType()
         .GetMethod(method, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(target, args);
-    private static object? Get(object target, string field) => target.GetType().GetField(field, BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(target);
     private static void Set(object target, string field, object value) => target.GetType().GetField(field, BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(target, value);
     private static void Ready(IChannelConnection connection)
     {

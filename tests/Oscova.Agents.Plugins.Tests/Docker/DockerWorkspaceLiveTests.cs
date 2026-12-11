@@ -30,15 +30,26 @@ public sealed class DockerWorkspaceLiveTests
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
             await using var session = await provider.CreateSessionAsync(new("test", "test", root.FullName, grants, null,
                 new Dictionary<string, string?>(), new ShellPolicy(), true, false, 8192, TimeSpan.FromSeconds(30)), timeout.Token);
-            await using var retained = await session.StartBackgroundAsync("printf retained", new BoundedOutputBuffer(), timeout.Token);
+            await using var retained = await session.StartBackgroundAsync("printf retained", new BoundedOutputBuffer(), null, timeout.Token);
             await retained.Completion.WaitAsync(timeout.Token);
             Assert.Equal(0, retained.ExitCode);
             var retainedArtifacts = await session.Executor.RunAsync("find /tmp -maxdepth 1 -name 'oscova-bg-*' | sort");
             Assert.Equal(2, retainedArtifacts.Stdout.Split('\n', StringSplitOptions.RemoveEmptyEntries).Length);
 
+            // Hook payloads reach a container job on standard input with their own environment.
+            var input = new BoundedOutputBuffer();
+            await using (var reader = await session.StartBackgroundAsync("cat; printf %s \"$OSCOVA_PROBE\"", input,
+                new ExecutionCommandInput("stdin-ok ", new Dictionary<string, string> { ["OSCOVA_PROBE"] = "env-ok" }), timeout.Token))
+            {
+                await reader.Completion.WaitAsync(timeout.Token);
+                await reader.RefreshAsync(timeout.Token);
+                Assert.Equal(0, reader.ExitCode);
+                Assert.Equal("stdin-ok env-ok", input.ReadFrom(0, BoundedOutputBuffer.DefaultCapacityBytes).Text);
+            }
+
             var buffer = new BoundedOutputBuffer();
             await using (var discarded = await session.StartBackgroundAsync(
-                $"head -c {BoundedOutputBuffer.DefaultCapacityBytes} /dev/zero", buffer, timeout.Token))
+                $"head -c {BoundedOutputBuffer.DefaultCapacityBytes} /dev/zero", buffer, null, timeout.Token))
             {
                 await discarded.Completion.WaitAsync(timeout.Token);
                 Assert.Equal(0, discarded.ExitCode);
@@ -84,7 +95,7 @@ public sealed class DockerWorkspaceLiveTests
                 expected = new string('x', BoundedOutputBuffer.DefaultCapacityBytes * 2);
             }
             var readOffset = bounded ? expected.Length - BoundedOutputBuffer.DefaultCapacityBytes / 2 : 0;
-            await using var job = await session.StartBackgroundAsync(command, buffer, timeout.Token);
+            await using var job = await session.StartBackgroundAsync(command, buffer, null, timeout.Token);
 
             while (buffer.TotalSize < Encoding.UTF8.GetByteCount(expected))
             {

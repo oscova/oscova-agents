@@ -207,6 +207,31 @@ public sealed class ToolSearchProviderTests
         Assert.DoesNotContain(realName, result);
     }
 
+    /// <summary>A disabled tool is listed only when it ranks among the best matches of callable and disabled tools together.</summary>
+    [Fact]
+    public void SearchTools_DisabledTool_ListedOnlyAmongTheBestMatches()
+    {
+        string[] disabled = ["chats__read", "chats__list", "chats__search"];
+        var collection = new AgentToolCollection();
+        foreach (var name in disabled)
+        {
+            collection.Add(AIFunctionFactory.Create(() => "chat", name, "Works with saved chats."));
+        }
+        var callable = Enumerable.Range(1, 5).Select(index => $"files__read_file_{index}").ToList();
+        foreach (var name in callable)
+        {
+            collection.Add(AIFunctionFactory.Create(() => "file", name, "Reads a file."));
+        }
+
+        var provider = new ToolSearchProvider(callable, [], collection, new AgentToolResolver(collection), new LexicalToolSearchStrategy(),
+            disabledToolNames: disabled);
+
+        // Five callable tools match both words, so the disabled tool sharing only "read" is left out.
+        Assert.DoesNotContain("Disabled for this agent", InvokeSearchTools(provider, "read file"));
+        // Three disabled tools rank in the top five, and the best two are listed.
+        Assert.EndsWith("Disabled for this agent (not callable):\n- read (chats)\n- list (chats)", InvokeSearchTools(provider, "read chats"));
+    }
+
     private sealed class WakeContextProvider : AIContextProvider
     {
         public ChatMessage? Pending { get; set; }

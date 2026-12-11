@@ -7,7 +7,7 @@ Answer private Telegram messages through the default-installed Telegram plugin.
 ## Configure access
 
 - Store the BotFather token in **Telegram Bot** credentials.
-- Enter a numeric **Authorized Telegram User ID** from 1 to 9223372036854775807, not a username.
+- Enter a numeric **Authorized Telegram User ID** from 1 to 9223372036854775807, not a username. To find it, open `@userinfobot` in Telegram and select **Start**.
 - Choose the **Agent** that replies through Telegram.
 - Click **Save Settings** after editing the user ID, agent, or **Connect at startup**.
 - Message the bot privately before expecting replies.
@@ -37,6 +37,7 @@ Choose an agent you are authorized to use. Unlock your Vault Password in Oscova 
 - Hooks inspect attachment metadata before download, and denials download nothing.
 - Local-only skips attachments, while replies are audited as egress.
 - Replies over 4,096 characters are split into multiple messages.
+- An agent with `notification__send_file` sends files of up to 10 MiB to your private chat.
 
 ## Related
 

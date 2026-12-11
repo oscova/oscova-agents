@@ -31,27 +31,43 @@ public sealed class FileSessionIndexCoordinator
         return RunAsync($"task:{userId.Length}:{userId}:{taskId}", updateAsync, ct);
     }
 
-    private async Task RunAsync(
-        string key,
-        Func<CancellationToken, Task> updateAsync,
-        CancellationToken ct)
+    /// <summary>Serializes admission and archive changes for one owned conversation.</summary>
+    public Task RunForThreadAsync(string userId, string threadId, Func<CancellationToken, Task> operation, CancellationToken ct = default)
+        => RunAsync(ThreadKey(userId, threadId), operation, ct);
+
+    /// <summary>Holds a thread's write lock until its caller commits a multi-chat archive.</summary>
+    public Task<IDisposable> AcquireThreadAsync(string userId, string threadId, CancellationToken ct) =>
+        EnterAsync(ThreadKey(userId, threadId), ct);
+
+    private static string ThreadKey(string userId, string threadId) => $"thread:{userId.Length}:{userId}:{threadId}";
+
+    private async Task RunAsync(string key, Func<CancellationToken, Task> updateAsync, CancellationToken ct)
+    {
+        using var lease = await EnterAsync(key, ct).ConfigureAwait(false);
+        await updateAsync(ct).ConfigureAwait(false);
+    }
+
+    private async Task<IDisposable> EnterAsync(string key, CancellationToken ct)
     {
         var entry = AcquireEntry(key);
-        var entered = false;
         try
         {
             await entry.Gate.WaitAsync(ct).ConfigureAwait(false);
-            entered = true;
-            await updateAsync(ct).ConfigureAwait(false);
+            return new Lease(this, key, entry);
         }
-        finally
+        catch
         {
-            if (entered)
-            {
-                entry.Gate.Release();
-            }
-
             ReleaseEntry(key, entry);
+            throw;
+        }
+    }
+
+    private sealed class Lease(FileSessionIndexCoordinator owner, string key, LockEntry entry) : IDisposable
+    {
+        public void Dispose()
+        {
+            entry.Gate.Release();
+            owner.ReleaseEntry(key, entry);
         }
     }
 

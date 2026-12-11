@@ -19,11 +19,11 @@
                     {
                         <button type="button" class="btn btn-outline btn-error btn-sm w-full sm:w-auto" @onclick="CancelAsync"><span class="iconify lucide--x size-4" aria-hidden="true"></span><span>@Text(PluginTextKeys.CancelDownloadButton)</span></button>
                     }
-                    else if (!_status.Ready)
+                    else if (!_status.Ready && !Installing)
                     {
                         <button type="button" class="btn btn-primary btn-sm w-full sm:w-auto" @onclick="DownloadAsync"><span class="iconify lucide--download size-4" aria-hidden="true"></span><span>@Text(PluginTextKeys.DownloadModelButton)</span></button>
                     }
-                    else
+                    else if (_status.Ready)
                     {
                         <span class="badge badge-success">@Text(PluginTextKeys.ModelReadyLabel)</span>
                     }
@@ -41,18 +41,21 @@
     [Parameter, EditorRequired] public PluginSettingsContext Context { get; set; } = default!;
     [Parameter, EditorRequired] public Func<string, string> Text { get; set; } = default!;
     [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public PluginSpeechModelDownload? Download { get; set; }
+    private PluginSpeechModelDownload? _installing;
+    private bool Installing => _installing is not null && ReferenceEquals(_installing, _download);
     private PluginSpeechModelDownload? _download;
     private PluginSpeechDownloadStatus _status = new(false, false, null);
     private IDisposable? _subscription;
     private bool _disposed;
     private string StatusLabel => _status.Ready ? Text(PluginTextKeys.ModelReadyLabel)
-        : !_status.Downloading ? Text(PluginTextKeys.ModelMissingLabel)
+        : !_status.Downloading ? Text(Installing ? PluginTextKeys.Installing : PluginTextKeys.ModelMissingLabel)
         : _status.Percent is null ? Text(PluginTextKeys.SkillsInstallStageDownloading)
         : string.Format(Text(PluginTextKeys.DownloadingLabel), _status.Percent);
 
     protected override async Task OnParametersSetAsync()
     {
-        var download = Context.GetSpeechSettings!().ModelDownload;
+        var download = Download;
         if (ReferenceEquals(download, _download)) { return; }
         _subscription?.Dispose();
         _download = download;
@@ -67,14 +70,28 @@
     }
     private async Task DownloadAsync()
     {
-        if (_download is null || _status.Downloading || _status.Ready) { return; }
+        var download = _download;
+        if (download is null || Installing || _status.Downloading || _status.Ready) { return; }
+
+        // Archive verification and extraction continue after network progress ends.
+        _installing = download;
         try
         {
             await Context.RequireAccessAsync(CancellationToken.None);
-            await _download.StartAsync();
+            await download.StartAsync();
         }
-        catch (Exception ex) { Logger.LogError(ex, "Failed to start speech model download."); }
-        await RefreshAsync();
+        // Cancel returns the card to Download model so the user can retry without an error notification.
+        catch (OperationCanceledException) { }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Failed to start speech model download.");
+            Context.Ui.Notify(ex.Message, PluginNotificationKind.Error);
+        }
+        finally
+        {
+            await RefreshAsync();
+            if (ReferenceEquals(_installing, download)) { _installing = null; }
+        }
     }
     private async Task CancelAsync()
     {

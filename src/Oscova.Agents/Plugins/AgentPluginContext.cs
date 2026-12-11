@@ -64,9 +64,9 @@ public sealed class AgentPluginContext
     /// <summary>Resolves only the credential keys exposed to this plugin context.</summary>
     public IToolCredentialResolver CredentialResolver { get; }
 
-    /// <summary>Resolves a usable token for a provider declared by this plugin.</summary>
-    public Task<string?> ResolveAccessTokenAsync(string providerId, CancellationToken ct = default)
-        => Services.ResolveAccessTokenAsync(providerId, ct);
+    /// <summary>Resolves a usable token for a provider declared by this plugin, optionally for one of its named accounts.</summary>
+    public Task<string?> ResolveAccessTokenAsync(string providerId, string? account = null, CancellationToken ct = default)
+        => Services.ResolveAccessTokenAsync(providerId, account, ct);
 
     /// <summary>Creates host-managed HTTP clients for plugin contributions.</summary>
     /// <returns>An HTTP client supplied by the host integration.</returns>
@@ -107,7 +107,7 @@ public sealed class AgentPluginContext
     /// <summary>Gets the current user's settings directory, or null when this context has no user.</summary>
     public string? UserSettingsDirectory { get; init; }
 
-    /// <summary>Starts or joins a Host-tracked download for a plugin-owned asset.</summary>
+    /// <summary>Queues a host-tracked download so settings can return while the transfer is running.</summary>
     /// <param name="id">The stable operation identifier shown by the Host.</param>
     /// <param name="url">The source URL selected by the provider or Host configuration.</param>
     /// <param name="destinationPath">The fully qualified destination under provider-owned model storage.</param>
@@ -116,7 +116,10 @@ public sealed class AgentPluginContext
         string id,
         string url,
         string destinationPath,
-        CancellationToken ct = default)
+        CancellationToken ct = default) => EnsureDownloadAsync(id, url, destinationPath, waitForFile: false, ct);
+
+    /// <summary>Lets an installer wait for a complete archive before opening it.</summary>
+    public Task EnsureDownloadAsync(string id, string url, string destinationPath, bool waitForFile, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(destinationPath) || !Path.IsPathFullyQualified(destinationPath))
         {
@@ -130,6 +133,6 @@ public sealed class AgentPluginContext
         }
 
         // Keep plugin downloads on the Host tracker used by progress and cancellation endpoints.
-        return Services.EnsureDownloadAsync(new PluginDownloadRequest(id, url, fullDestinationPath), ct);
+        return Services.EnsureDownloadAsync(new PluginDownloadRequest(id, url, fullDestinationPath, waitForFile), ct);
     }
 }

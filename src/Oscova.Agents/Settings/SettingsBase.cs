@@ -44,6 +44,9 @@ public abstract class SettingsBase : INotifyPropertyChanged
     /// <summary>Converts supported older raw settings before version validation and current model binding.</summary>
     protected virtual string PreparePersistedYaml(string yaml) => yaml;
 
+    /// <summary>Lets a domain restore its defaults when its persisted configuration is removed.</summary>
+    protected virtual void OnMissingSettings() { }
+
     /// <summary>Gets whether the initial load has completed.</summary>
     public bool IsLoaded { get; private set; }
 
@@ -79,6 +82,7 @@ public abstract class SettingsBase : INotifyPropertyChanged
                         await _repository.SaveSettingsAsync(_userId, SettingsKey, prepared).ConfigureAwait(false);
                     }
                 }
+                else { OnMissingSettings(); }
             }
 
             _persistedContent = CreatePersistedYaml();

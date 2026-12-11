@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Settings.Section.Outlook.Label"><value>Outlook</value></data>
+  <data name="Settings.Section.Outlook.Description"><value>Answer email from one authorized sender through an Outlook mailbox.</value></data>
+  <data name="Settings.Email.NotConnected"><value>Not connected.</value></data>
+  <data name="Settings.Email.ConnectedAs"><value>Connected as {0}.</value></data>
+  <data name="Settings.Email.ConnectButton"><value>Connect</value></data>
+  <data name="Settings.Email.DisconnectButton"><value>Disconnect</value></data>
+  <data name="Settings.Email.NotConfigured"><value>Not set up yet. An administrator adds its OAuth app under Administration &gt; Manage providers.</value></data>
+  <data name="Settings.Email.AuthenticatedAccount"><value>an authenticated account</value></data>
+  <data name="Settings.Email.DisconnectedToast"><value>{0} disconnected.</value></data>
+  <data name="Settings.Email.SenderPlaceholder"><value>Enter email address</value></data>
+  <data name="Settings.Email.MailboxHint"><value>The mailbox this channel reads and replies from, kept apart from your personal account.</value></data>
+  <data name="Settings.Email.SenderLabel"><value>Authorized Sender</value></data>
+  <data name="Settings.Email.SenderHint"><value>Only authenticated mail from this address starts a turn, and replies go only to it.</value></data>
+  <data name="Validation.AuthorizedSender"><value>Authorized Sender must be one email address.</value></data>
+  <data name="Settings.Channels.EnableAtStartupLabel" xml:space="preserve"><value>Connect at startup</value></data>
+  <data name="Settings.Channels.EnableAtStartupHint"><value>When enabled, the channel starts checking the mailbox on application start</value></data>
+  <data name="Settings.Section.Agent.Label"><value>Main Agent</value></data>
+  <data name="Settings.Channels.AgentHint"><value>Choose the agent that replies in this channel.</value></data>
+  <data name="Settings.Channels.SaveSettingsButton"><value>Save Settings</value></data>
+  <data name="Settings.Channels.StatusTitle"><value>Channel Status</value></data>
+  <data name="Settings.Channels.SaveBeforeStartHint" xml:space="preserve"><value>Save changes before starting the channel.</value></data>
+  <data name="Settings.Channels.StopBotButton"><value>Stop Channel</value></data>
+  <data name="Settings.Channels.StartBotButton"><value>Start Channel</value></data>
+  <data name="Settings.Shared.SaveSettingsToast"><value>Settings saved successfully.</value></data>
+  <data name="Common.Connected">
+		<value>Connected</value>
+	</data>
+  <data name="Common.Disconnected">
+		<value>Disconnected</value>
+	</data>
+  <data name="Common.Loading">
+		<value>Loading...</value>
+	</data>
+  <data name="Dialog.LogLevelError"><value>Error</value></data>
+</root>

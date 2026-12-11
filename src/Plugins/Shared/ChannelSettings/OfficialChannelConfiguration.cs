@@ -4,6 +4,10 @@ namespace Oscova.Agents.Plugins.Discord.Settings;
 namespace Oscova.Agents.Plugins.Telegram.Settings;
 #elif SLACK_PLUGIN
 namespace Oscova.Agents.Plugins.Slack.Settings;
+#elif GOOGLEWORKSPACE_PLUGIN
+namespace Oscova.Agents.Plugins.GoogleWorkspace.Settings;
+#elif MICROSOFTGRAPH_PLUGIN
+namespace Oscova.Agents.Plugins.MicrosoftGraph.Settings;
 #endif
 
 /// <summary>Shares the official channel plugins' startup and agent preferences without constraining other plugins.</summary>

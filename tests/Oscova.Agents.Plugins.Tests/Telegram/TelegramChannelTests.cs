@@ -176,6 +176,29 @@ public sealed class TelegramChannelTests
         });
     }
 
+    /// <summary>Sends a named file to the authorized user's chat and a reply file to the chat that wrote.</summary>
+    [Fact]
+    public async Task File_SendsNamedToAuthorizedChatAndReplyToSourceChat()
+    {
+        ChannelMessage? received = null;
+        await using var connection = CreateConnection(message => received = message);
+        var client = new RecordingClient();
+        typeof(TelegramChannelConnection).GetField("_client", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(connection, client);
+        var update = new Update { Message = new Message
+        {
+            Id = 1, Chat = new Chat { Id = 7, Type = ChatType.Private },
+            From = new User { Id = 42, FirstName = "Sender" }, Text = "send the report"
+        } };
+        await (Task)typeof(TelegramChannelConnection).GetMethod("OnUpdateAsync", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(connection, [update, CancellationToken.None])!;
+
+        await connection.SendFileAsync("named.csv", new MemoryStream("a,b"u8.ToArray()), CancellationToken.None);
+        await received!.SendFileAsync!("reply.xlsx", new MemoryStream([1, 2, 3]), CancellationToken.None);
+
+        Assert.Equal([(42L, "named.csv"), (7L, "reply.xlsx")], client.Files.Select(file => (file.ChatId, file.Name)));
+        Assert.Equal(["a,b"u8.ToArray(), [1, 2, 3]], client.Files.Select(file => file.Bytes));
+    }
+
     /// <summary>Loads the real plugin without connecting and respects disabled-plugin absence.</summary>
     [Fact]
     public async Task LoadedPlugin_DeclaresNotifyingChannelAndRequiresTokenAtStart()
@@ -233,8 +256,18 @@ public sealed class TelegramChannelTests
     {
         public List<string> Chunks { get; } = [];
         public List<long?> ChatIds { get; } = [];
+        public List<(long? ChatId, string? Name, byte[] Bytes)> Files { get; } = [];
         public override Task<TResponse> SendRequest<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = default)
         {
+            if (request is SendDocumentRequest document)
+            {
+                var file = Assert.IsType<InputFileStream>(document.Document);
+                using var bytes = new MemoryStream();
+                file.Content.CopyTo(bytes);
+                Files.Add((document.ChatId?.Identifier, file.FileName, bytes.ToArray()));
+                return Task.FromResult((TResponse)(object)new Message { Id = Files.Count, Chat = new Chat { Id = 7, Type = ChatType.Private } });
+            }
+
             var send = Assert.IsType<SendMessageRequest>(request);
             Chunks.Add(send.Text);
             ChatIds.Add(send.ChatId.Identifier);

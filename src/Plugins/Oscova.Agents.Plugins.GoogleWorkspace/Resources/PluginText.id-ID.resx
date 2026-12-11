@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Settings.Section.Gmail.Label"><value>Gmail</value></data>
+  <data name="Settings.Section.Gmail.Description"><value>Balas email dari satu pengirim yang diizinkan melalui kotak surat Gmail.</value></data>
+  <data name="Settings.Email.NotConnected"><value>Tidak terhubung.</value></data>
+  <data name="Settings.Email.ConnectedAs"><value>Terhubung sebagai {0}.</value></data>
+  <data name="Settings.Email.ConnectButton"><value>Hubungkan</value></data>
+  <data name="Settings.Email.DisconnectButton"><value>Putuskan sambungan</value></data>
+  <data name="Settings.Email.NotConfigured"><value>Belum disiapkan. Administrator menambahkan aplikasi OAuth-nya di Administrasi &gt; Kelola penyedia.</value></data>
+  <data name="Settings.Email.AuthenticatedAccount"><value>akun yang terotentikasi</value></data>
+  <data name="Settings.Email.DisconnectedToast"><value>{0} terputus.</value></data>
+  <data name="Settings.Email.SenderPlaceholder"><value>Masukkan alamat email</value></data>
+  <data name="Settings.Email.MailboxHint"><value>Kotak surat yang dibaca saluran ini dan dipakai untuk membalas, terpisah dari akun pribadi Anda.</value></data>
+  <data name="Settings.Email.SenderLabel"><value>Pengirim yang Diizinkan</value></data>
+  <data name="Settings.Email.SenderHint"><value>Hanya email terautentikasi dari alamat ini yang memulai giliran, dan balasan hanya dikirim ke alamat ini.</value></data>
+  <data name="Validation.AuthorizedSender"><value>Pengirim yang Diizinkan harus berupa satu alamat email.</value></data>
+  <data name="Settings.Channels.EnableAtStartupLabel" xml:space="preserve"><value>Hubungkan saat mulai</value></data>
+  <data name="Settings.Channels.EnableAtStartupHint"><value>Jika diaktifkan, saluran mulai memeriksa kotak surat saat aplikasi dimulai</value></data>
+  <data name="Settings.Section.Agent.Label"><value>Agen Utama</value></data>
+  <data name="Settings.Channels.AgentHint"><value>Pilih agen yang membalas di saluran ini.</value></data>
+  <data name="Settings.Channels.SaveSettingsButton"><value>Simpan Pengaturan</value></data>
+  <data name="Settings.Channels.StatusTitle"><value>Status Saluran</value></data>
+  <data name="Settings.Channels.SaveBeforeStartHint" xml:space="preserve"><value>Simpan perubahan sebelum memulai saluran.</value></data>
+  <data name="Settings.Channels.StopBotButton"><value>Hentikan Saluran</value></data>
+  <data name="Settings.Channels.StartBotButton"><value>Mulai Saluran</value></data>
+  <data name="Settings.Shared.SaveSettingsToast"><value>Pengaturan berhasil disimpan.</value></data>
+  <data name="Common.Connected">
+		<value>Terhubung</value>
+
+	</data>
+  <data name="Common.Disconnected">
+		<value>Terputus</value>
+
+	</data>
+  <data name="Common.Loading">
+		<value>Memuat...</value>
+
+	</data>
+  <data name="Dialog.LogLevelError"><value>Error</value></data>
+</root>

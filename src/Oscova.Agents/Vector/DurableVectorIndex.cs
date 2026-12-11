@@ -1,6 +1,7 @@
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.VectorData;
+using Oscova.Agents.Secrets;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -56,8 +57,23 @@ public sealed class DurableVectorIndex : IDisposable
         _createStore = createStore;
         _acquireAccess = acquireAccess;
         _manifestStore = new DurableVectorIndexManifestStore(
-            manifestPath, logger, protector, userId, $"vector-manifest:{collectionName}:v1");
+            manifestPath, logger, protector, userId, EncryptedFileContent.ProtectionPurpose);
         _logger = logger;
+    }
+
+    /// <summary>Re-encrypts a manifest written under the per-collection purpose of earlier versions.</summary>
+    internal async Task MigrateManifestPurposeAsync(CancellationToken cancellationToken)
+    {
+        using IDisposable access = await _acquireAccess(cancellationToken).ConfigureAwait(false);
+        await _mutationGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await _manifestStore.ReprotectAsync($"vector-manifest:{_collectionName}:v1", cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _mutationGate.Release();
+        }
     }
 
     /// <summary>Reads durable publication state without creating the vector database.</summary>
@@ -324,7 +340,8 @@ public sealed class DurableVectorIndex : IDisposable
         DurableVectorSpace space,
         Embedding<float> embedding,
         int maxResults,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        Func<DurableVectorHit, bool>? accept = null)
     {
         using IDisposable access = await _acquireAccess(cancellationToken).ConfigureAwait(false);
         ValidateSpace(space);
@@ -366,7 +383,9 @@ public sealed class DurableVectorIndex : IDisposable
             {
                 if (IsVisible(result.Record, load.Manifest))
                 {
-                    results.Add(ToHit(result.Record, result.Score));
+                    var hit = ToHit(result.Record, result.Score);
+                    if (accept is not null && !accept(hit)) { continue; }
+                    results.Add(hit);
                     if (results.Count == maxResults)
                     {
                         break;

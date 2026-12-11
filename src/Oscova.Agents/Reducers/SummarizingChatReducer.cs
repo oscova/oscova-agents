@@ -85,6 +85,9 @@ public class SummarizingChatReducer(
     /// </summary>
     public Func<CancellationToken, Task>? OnBeforeCompaction { get; set; }
 
+    /// <summary>Awaited after automatic reduction changed history. Manual <see cref="CompactAsync"/> callers run their own follow-up.</summary>
+    public Func<CancellationToken, Task>? OnAfterCompaction { get; set; }
+
     /// <summary>
     /// Invoked when compaction begins.
     /// </summary>
@@ -104,6 +107,7 @@ public class SummarizingChatReducer(
         if (!original.SequenceEqual(reduced, ReferenceEqualityComparer.Instance))
         {
             OnHistoryReduced?.Invoke();
+            if (OnAfterCompaction is not null) { await OnAfterCompaction(cancellationToken).ConfigureAwait(false); }
         }
         if (summarized)
         {

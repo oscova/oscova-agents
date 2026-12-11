@@ -57,7 +57,8 @@ public static class EncryptedFileContent
         string userId,
         string path,
         IContentProtector protector,
-        CancellationToken ct = default)
+        CancellationToken ct = default,
+        string purpose = ProtectionPurpose)
     {
         if (!File.Exists(path))
         {
@@ -65,7 +66,7 @@ public static class EncryptedFileContent
         }
 
         var ciphertext = await FileUtil.ReadAllTextSharedAsync(path, ct).ConfigureAwait(false);
-        return protector.Unprotect(userId, ProtectionPurpose, ciphertext)
+        return protector.Unprotect(userId, purpose, ciphertext)
             ?? throw new InvalidDataException("Encrypted file data could not be opened. The vault may be locked.");
     }
 
@@ -75,11 +76,33 @@ public static class EncryptedFileContent
         string path,
         string plaintext,
         IContentProtector protector,
-        CancellationToken ct = default) =>
+        CancellationToken ct = default,
+        string purpose = ProtectionPurpose) =>
         FileUtil.WriteAllTextAtomicAsync(
             path,
-            protector.Protect(userId, ProtectionPurpose, plaintext),
+            protector.Protect(userId, purpose, plaintext),
             ct);
+
+    /// <summary>Re-encrypts a file written under an earlier purpose with <see cref="ProtectionPurpose"/>; a file that does not open under it stays unchanged.</summary>
+    public static async Task ReprotectAsync(
+        string userId,
+        string path,
+        string earlierPurpose,
+        IContentProtector protector,
+        CancellationToken ct = default)
+    {
+        // A locked vault makes every file look foreign, so it must stop the caller instead of skipping files.
+        if (!protector.IsAvailable(userId)) { throw new InvalidOperationException("Unlock your Vault Password before re-encrypting files."); }
+
+        if (!File.Exists(path)) { return; }
+
+        var ciphertext = await FileUtil.ReadAllTextSharedAsync(path, ct).ConfigureAwait(false);
+        if (protector.Unprotect(userId, earlierPurpose, ciphertext) is { } plaintext)
+        {
+            await WriteAllTextAsync(userId, path, plaintext, protector, ct).ConfigureAwait(false);
+        }
+    }
+
     /// <summary>Reads a complete encrypted file, or returns null when it is absent.</summary>
     public static string? ReadAllText(string userId, string path, IContentProtector protector)
     {

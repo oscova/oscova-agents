@@ -78,6 +78,10 @@ public sealed class TelegramChannelConnection : IChannelConnection
     public Task SendNotificationAsync(string text, CancellationToken cancellationToken) =>
         ReplyAsync(_authorizedUserId, text, cancellationToken);
 
+    /// <inheritdoc />
+    public Task SendFileAsync(string fileName, Stream content, CancellationToken cancellationToken) =>
+        SendDocumentAsync(_authorizedUserId, fileName, content, cancellationToken);
+
     private async Task OnUpdateAsync(Update update, CancellationToken ct)
     {
         if (_lifetime.IsCancellationRequested) { return; }
@@ -96,7 +100,8 @@ public sealed class TelegramChannelConnection : IChannelConnection
         var inbound = new ChannelMessage(message.Text ?? message.Caption ?? string.Empty,
             message.From.Id.ToString(CultureInfo.InvariantCulture), message.From.Username ?? message.From.FirstName,
             message.Chat.Id.ToString(CultureInfo.InvariantCulture), null, GetAttachments(message),
-            (text, token) => ReplyAsync(message.Chat.Id, text, token), IsBot: message.From.IsBot);
+            (text, token) => ReplyAsync(message.Chat.Id, text, token), IsBot: message.From.IsBot,
+            SendFileAsync: (name, content, token) => SendDocumentAsync(message.Chat.Id, name, content, token));
         // The host admits work before returning, keeping polling free for approval replies.
         await _connection.Sink.ReceiveAsync(inbound, ct).ConfigureAwait(false);
     }
@@ -156,6 +161,23 @@ public sealed class TelegramChannelConnection : IChannelConnection
             LogFailure(ex, "reply", chatId.ToString(CultureInfo.InvariantCulture));
             // Reply errors cross the host logging boundary, so omit token-bearing vendor details.
             throw new IOException("Telegram reply could not be sent. Check connectivity and the bot's chat access.");
+        }
+    }
+
+    [SuppressMessage("Design", "MA0054", Justification = "Vendor exceptions can carry tokens, so only a safe message leaves the plugin.")]
+    private async Task SendDocumentAsync(long chatId, string fileName, Stream content, CancellationToken ct)
+    {
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, _lifetime.Token);
+
+        try
+        {
+            await _client!.SendDocument(chatId, InputFile.FromStream(content, fileName), cancellationToken: linked.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (linked.IsCancellationRequested) { throw; }
+        catch (Exception ex)
+        {
+            LogFailure(ex, "file", chatId.ToString(CultureInfo.InvariantCulture));
+            throw new IOException("Telegram file could not be sent. Check the file size, connectivity and the bot's chat access.");
         }
     }
 

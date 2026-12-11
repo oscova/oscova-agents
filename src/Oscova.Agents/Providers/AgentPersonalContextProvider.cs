@@ -19,6 +19,9 @@ public sealed class AgentPersonalContextProvider(
     /// <summary>Returns no state keys because rendering current instructions is stateless.</summary>
     public override IReadOnlyList<string> StateKeys => [];
 
+    /// <summary>Supplies the template functions' clock, allowed folders and encrypted-file reader.</summary>
+    public PromptTemplateContext? TemplateContext { get; set; }
+
     /// <inheritdoc />
     protected override async ValueTask<AIContext> ProvideAIContextAsync(
         InvokingContext context,
@@ -30,7 +33,7 @@ public sealed class AgentPersonalContextProvider(
         }
 
         var model = await modelFactory(cancellationToken).ConfigureAwait(false);
-        var instructions = PromptTemplateRenderer.Render(instructionTemplate, model);
+        var instructions = PromptTemplateRenderer.Render(instructionTemplate, model, TemplateContext);
         return new AIContext { Instructions = instructions };
     }
 }
