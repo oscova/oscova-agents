@@ -258,7 +258,8 @@ public sealed class EnvironmentContextProviderTests
 
         var context = await InvokeProviderAsync(provider);
 
-        Assert.Contains("- research (`rw`): /workspace/research", context.Instructions!.Split(Environment.NewLine));
+        // The rendered text keeps CRLF on every OS, so split on any line ending.
+        Assert.Contains("- research (`rw`): /workspace/research", context.Instructions!.ReplaceLineEndings("\n").Split('\n'));
         Assert.DoesNotContain("C:\\private", context.Instructions, StringComparison.Ordinal);
         Assert.Contains("Inside commands, use relative paths.", context.Instructions);
     }
