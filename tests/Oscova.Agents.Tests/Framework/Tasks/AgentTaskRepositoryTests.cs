@@ -1053,9 +1053,10 @@ public sealed class AgentTaskRepositoryTests : IDisposable
 
         await catalog.ReloadAsync();
 
-        Assert.Single(catalog.GetTasksForUser(firstUserId));
-        Assert.Empty(catalog.GetTasksForUser(otherUserId));
-        Assert.Equal(firstUserId, catalog.TryGetOwnerUserId(duplicateTaskId));
+        // Folder enumeration order differs by OS, so either copy may win; only one may load.
+        var owner = catalog.TryGetOwnerUserId(duplicateTaskId);
+        Assert.Single(catalog.GetTasksForUser(firstUserId).Concat(catalog.GetTasksForUser(otherUserId)));
+        Assert.Single(catalog.GetTasksForUser(owner!));
     }
 
     [Fact]
