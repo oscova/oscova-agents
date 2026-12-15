@@ -2031,7 +2031,7 @@ html[data-theme="light"][data-wallpaper-effects="off"] .custom-settings-tools > 
 .custom-run-data-table th:first-child { width: 7rem; }
 .custom-run-data-table th:nth-child(2),
 .custom-run-data-table th:nth-child(3) { width: 8rem; }
-.custom-run-data-table th:last-child { width: 2.5rem; }
+.custom-run-data-table th:last-child { width: 5.5rem; }
 
 .custom-mcp-registry-table th:first-child { width: 28%; }
 .custom-mcp-registry-table th:last-child { width: 35%; }

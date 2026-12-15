@@ -55,21 +55,24 @@
                                     }
                                 </td>
                                 <td>
-                                    @if (run.LiveMessages != null)
-                                    {
-                                        <button class="btn btn-ghost btn-xs" title="@ChatLoc.GetOrDefault(ChatTextKeys.InspectSessionTitle, "Inspect session")" aria-label="@ChatLoc.GetOrDefault(ChatTextKeys.InspectSessionTitle, "Inspect session")"
-                                                @onclick="() => InspectRunAsync(run)">
-                                            <iconify-icon icon="lucide:scan-search" width="14" height="14"></iconify-icon>
-                                        </button>
-                                    }
-                                    @* The newest finished run sets the next due time, so it stays. *@
-                                    @if (run.Status != AgentTaskStatus.Running && run.Id != _newestFinishedRunId)
-                                    {
-                                        <button class="btn btn-ghost btn-xs text-error" title="@CommonLoc.GetOrDefault(CommonTextKeys.Delete, "Delete")" aria-label="@CommonLoc.GetOrDefault(CommonTextKeys.Delete, "Delete")"
-                                                @onclick="() => DeleteRunAsync(run)">
-                                            <iconify-icon icon="lucide:trash-2" width="14" height="14"></iconify-icon>
-                                        </button>
-                                    }
+                                    @* Side by side with a gap, so a tap on Inspect cannot land on Delete. *@
+                                    <div class="flex gap-2">
+                                        @if (run.LiveMessages != null)
+                                        {
+                                            <button class="btn btn-ghost btn-sm btn-square" title="@ChatLoc.GetOrDefault(ChatTextKeys.InspectSessionTitle, "Inspect session")" aria-label="@ChatLoc.GetOrDefault(ChatTextKeys.InspectSessionTitle, "Inspect session")"
+                                                    @onclick="() => InspectRunAsync(run)">
+                                                <iconify-icon icon="lucide:scan-search" width="14" height="14"></iconify-icon>
+                                            </button>
+                                        }
+                                        @* The newest finished run sets the next due time, so it stays. *@
+                                        @if (run.Status != AgentTaskStatus.Running && run.Id != _newestFinishedRunId)
+                                        {
+                                            <button class="btn btn-ghost btn-sm btn-square text-error" title="@CommonLoc.GetOrDefault(CommonTextKeys.Delete, "Delete")" aria-label="@CommonLoc.GetOrDefault(CommonTextKeys.Delete, "Delete")"
+                                                    @onclick="() => DeleteRunAsync(run)">
+                                                <iconify-icon icon="lucide:trash-2" width="14" height="14"></iconify-icon>
+                                            </button>
+                                        }
+                                    </div>
                                 </td>
                             </tr>
                         }
