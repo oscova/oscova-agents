@@ -5,7 +5,7 @@
 
   <!-- App selector, App RID packages, and Host assembly share this version. Change it only with the package version bump script. -->
   <PropertyGroup>
-    <OscovaAppVersion>4.0.0</OscovaAppVersion>
+    <OscovaAppVersion>4.1.0-dev.1</OscovaAppVersion>
   </PropertyGroup>
 
   <ItemGroup Condition="'$(EmbedOscovaPackageVersions)' == 'true'">
