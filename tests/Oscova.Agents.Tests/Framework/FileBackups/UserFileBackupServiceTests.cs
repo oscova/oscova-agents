@@ -96,25 +96,36 @@ public sealed class UserFileBackupServiceTests : IDisposable
         Assert.Single(backups);
     }
 
+    /// <summary>Only one caller captures the same file contents.</summary>
     [Fact]
     public async Task CaptureBeforeMutationAsync_ConcurrentIdenticalCaptures_WriteOneBackup()
     {
-        await WriteUserFileTextAsync("memory/index.md", "same");
-        using var writeBarrier = new Barrier(2);
-        var service = new UserFileBackupService(
-            userId => Path.Combine(_testRoot, userId),
-            path => string.Equals(Path.GetExtension(path), ".md", StringComparison.OrdinalIgnoreCase),
-            MaxFileSizeBytes,
-            NullLogger<UserFileBackupService>.Instance,
-            new BarrierTimeProvider(_timeProvider.GetUtcNow(), writeBarrier));
+        const string path = "memory/index.md";
+        await WriteUserFileTextAsync(path, "same");
 
-        var results = await Task.WhenAll(
-            Task.Run(() => service.CaptureBeforeMutationAsync(_userId, "memory/index.md")),
-            Task.Run(() => service.CaptureBeforeMutationAsync(_userId, "memory/index.md")));
+        var results = await CaptureTogetherAsync(8, _ => _service.CaptureBeforeMutationAsync(_userId, path));
 
-        Assert.Single(results, result => result.Status == UserFileBackupCaptureStatus.Captured);
-        Assert.Single(results, result => result.Status == UserFileBackupCaptureStatus.SkippedDuplicate);
-        Assert.Single(await service.ListBackupsAsync(_userId, "memory/index.md"));
+        var captured = Assert.Single(results, result => result.Status != UserFileBackupCaptureStatus.SkippedDuplicate);
+        Assert.Equal(UserFileBackupCaptureStatus.Captured, captured.Status);
+
+        var backup = Assert.Single(await _service.ListBackupsAsync(_userId, path));
+        Assert.Equal("same", (await _service.ReadBackupAsync(_userId, path, backup.Id)).Content);
+    }
+
+    /// <summary>History preserves every distinct version captured in the same millisecond.</summary>
+    [Fact]
+    public async Task CaptureCommittedAsync_ConcurrentDistinctCaptures_PreserveEveryVersion()
+    {
+        const string path = "memory/index.md";
+        string[] versions = ["a", "b", "c", "d", "e", "f", "g", "h"];
+
+        var results = await CaptureTogetherAsync(versions.Length,
+            i => _service.CaptureCommittedAsync(_userId, path, versions[i]));
+        Assert.All(results, result => Assert.True(result));
+
+        var backups = await _service.ListBackupsAsync(_userId, path);
+        var stored = await Task.WhenAll(backups.Select(backup => _service.ReadBackupAsync(_userId, path, backup.Id)));
+        Assert.Equal(versions, stored.Select(backup => backup.Content).Order(StringComparer.Ordinal));
     }
 
     [Fact]
@@ -290,6 +301,19 @@ public sealed class UserFileBackupServiceTests : IDisposable
         return Path.Combine(historyDir, $"{Path.GetFileName(relativePath)}.{backupId}.bak");
     }
 
+    private static Task<T[]> CaptureTogetherAsync<T>(int count, Func<int, Task<T>> capture)
+    {
+        var start = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var captures = Task.WhenAll(Enumerable.Range(0, count).Select(async i =>
+        {
+            await start.Task;
+            return await capture(i);
+        }));
+
+        start.SetResult();
+        return captures;
+    }
+
     private sealed class TestTimeProvider(DateTimeOffset utcNow) : TimeProvider
     {
         private DateTimeOffset _utcNow = utcNow;
@@ -299,15 +323,6 @@ public sealed class UserFileBackupServiceTests : IDisposable
         public void Advance(TimeSpan span)
         {
             _utcNow += span;
-        }
-    }
-
-    private sealed class BarrierTimeProvider(DateTimeOffset utcNow, Barrier barrier) : TimeProvider
-    {
-        public override DateTimeOffset GetUtcNow()
-        {
-            barrier.SignalAndWait();
-            return utcNow;
         }
     }
 }
