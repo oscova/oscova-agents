@@ -3,7 +3,7 @@
 With Live Voice, you can talk to your agent while its reply plays through your speakers. It uses the recognizer and voice saved in **Speech** settings.
 
 1. Select **Oscova Live Voice** in the optional plugins during setup, or install and enable it in **Settings → Plugins**. Restart Oscova.
-2. Open **Preferences → Speech** and save a recognition provider and a synthesis provider. For local speech, download both models. Choose an output that includes the browser.
+2. Open **Preferences → Speech** and save a recognition provider and a synthesis provider. For local speech, download both models. Choose an output that includes the browser (**Browser only** by default).
 3. In **Preferences → Live Voice**, choose your spoken language and select **Download model**. Users on the host share this download. When it shows **Ready**, you can enable **Use a wake phrase**, enter your phrase and save.
 4. Open chat and select **Start Live Voice**. Allow microphone access. Use localhost on the Oscova computer or HTTPS on another device. The status shows whether Oscova is listening or waiting for your phrase.
 5. Say your phrase and question in one breath, or say the phrase and wait for **Listening** before asking. Select **Stop Live Voice** to release the microphone.
@@ -11,6 +11,8 @@ With Live Voice, you can talk to your agent while its reply plays through your s
 Increase **Continuation wait (ms)** if your natural pauses split a sentence. It controls how long Oscova waits after transcription for you to finish your thought.
 
 If you interrupt a spoken answer, the text already displayed stays in chat. Brief noise can lower playback volume while the detector checks for words.
+
+With **Browser and avatar**, the browser and the avatar play the same reply, so you hear it twice on one computer. Set the avatar's **Speech Volume** to `1%`, then select **Apply Audio** and **Save Settings**. Lip sync keeps working, and you hear the reply only from the browser.
 
 | Session state | What happens |
 | --- | --- |

@@ -30,6 +30,7 @@ public sealed partial class UserFileBackupService : IUserFileBackupService
     private readonly long _maxFileSizeBytes;
     private readonly ILogger<UserFileBackupService> _logger;
     private readonly TimeProvider _timeProvider;
+    private readonly SemaphoreSlim _captureGate = new(1, 1);
 
     /// <summary>Creates a backup service with caller-owned root, file, and size policies.</summary>
     public UserFileBackupService(
@@ -117,34 +118,44 @@ public sealed partial class UserFileBackupService : IUserFileBackupService
     private async Task<UserFileBackupCaptureResult> CaptureContentsAsync(string userId, ResolvedUserFilePath target,
         string currentContent, CancellationToken ct)
     {
-        var latest = (await ListBackupsAsync(userId, target.RelativePath, ct).ConfigureAwait(false)).FirstOrDefault();
-        if (latest is not null)
+        // Each capture needs the latest backup to skip duplicates and choose the next timestamp slot.
+        await _captureGate.WaitAsync(ct).ConfigureAwait(false);
+
+        try
         {
-            try
+            var latest = (await ListBackupsAsync(userId, target.RelativePath, ct).ConfigureAwait(false)).FirstOrDefault();
+            if (latest is not null)
             {
-                var latestContent = await ReadBackupAsync(userId, target.RelativePath, latest.Id, ct).ConfigureAwait(false);
-                if (string.Equals(latestContent.Content, currentContent, StringComparison.Ordinal))
+                try
                 {
-                    return new(UserFileBackupCaptureStatus.SkippedDuplicate, null);
+                    var latestContent = await ReadBackupAsync(userId, target.RelativePath, latest.Id, ct).ConfigureAwait(false);
+                    if (string.Equals(latestContent.Content, currentContent, StringComparison.Ordinal))
+                    {
+                        return new(UserFileBackupCaptureStatus.SkippedDuplicate, null);
+                    }
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+                {
+                    _logger.LogWarning(
+                        ex,
+                        "Latest file backup could not be read before capturing a new backup for {RelativePath}",
+                        target.RelativePath);
                 }
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+
+            var entry = await WriteBackupFileAsync(userId, target.RelativePath, currentContent, latest?.Id, ct).ConfigureAwait(false);
+            if (entry is null)
             {
-                _logger.LogWarning(
-                    ex,
-                    "Latest file backup could not be read before capturing a new backup for {RelativePath}",
-                    target.RelativePath);
+                return new(UserFileBackupCaptureStatus.SkippedDuplicate, null);
             }
-        }
 
-        var entry = await WriteBackupFileAsync(userId, target.RelativePath, currentContent, latest?.Id, ct).ConfigureAwait(false);
-        if (entry is null)
+            await PruneAsync(userId, target.RelativePath, ct).ConfigureAwait(false);
+            return new(UserFileBackupCaptureStatus.Captured, entry);
+        }
+        finally
         {
-            return new(UserFileBackupCaptureStatus.SkippedDuplicate, null);
+            _captureGate.Release();
         }
-
-        await PruneAsync(userId, target.RelativePath, ct).ConfigureAwait(false);
-        return new(UserFileBackupCaptureStatus.Captured, entry);
     }
 
     /// <inheritdoc />

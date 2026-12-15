@@ -8,15 +8,6 @@ artifacts/
 *.nupkg
 *.snupkg
 
-/AGENTS.md
-/CLAUDE.md
-/internal/
-/.github/copilot-instructions.md
-AGENTS.md
-CLAUDE.md
-.codex/
-.claude/
-.gemini/
 .codebase-memory/
 .idea/
 

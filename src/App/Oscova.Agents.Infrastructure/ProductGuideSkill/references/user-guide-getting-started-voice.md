@@ -147,7 +147,7 @@ Only admins see the output selector. It saves immediately. Non-admin users alway
 
 | Output | Playback |
 | --- | --- |
-| **Browser only** | Browser playback. |
+| **Browser only** | Browser playback (default). |
 | **Browser and avatar** | Plays in both destinations and keeps browser audio if avatar delivery becomes unavailable. |
 | **Avatar only** | Sends audio to the Engine. This mode has no browser fallback, so check the Engine before selecting it. |
 
@@ -162,6 +162,7 @@ Only admins see the output selector. It saves immediately. Non-admin users alway
 | Recording will not start | Allow microphone access in the browser and retry. Browsers block the microphone on a plain HTTP network address, so on another device open Oscova over [HTTPS](references/user-guide-settings-and-admin-network.md). |
 | A draft sounds unchanged | Save it before testing. **Test Voice** uses the saved provider. |
 | Avatar-only output is silent | Confirm the Engine is running and reachable from Avatar settings. |
+| Each reply plays twice | With **Browser and avatar** on one computer, set the avatar's **Speech Volume** to `1%`. Lip sync keeps working at that level. |
 
 ## Related articles
 

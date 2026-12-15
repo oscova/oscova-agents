@@ -20,12 +20,6 @@
   <a href="https://oscova.ai/docs/">Documentation</a>
 </p>
 
-> ⭐ **Star and watch Oscova so you never miss what's new:**
-> - **New avatars** for the Oscova Avatar Engine, the free 3D avatar app that gives your agent, or your own app, a face
-> - **New plugins** for channels, tools, speech and models
-> - **Framework changes** that plugin builders need to know about
-> - **Regular updates** to the agent OS itself
-
 https://github.com/user-attachments/assets/aa69fee6-bbf9-42dd-b272-fce347194f89
 
 <p align="center">
@@ -92,6 +86,8 @@ oscova start
 The Avatar Engine currently runs on Windows. Install it with `oscova avatar install`. Update Oscova with `dotnet tool update --global Oscova.Agents.App`.
 
 See the [documentation](https://oscova.ai/docs/) for setup, agents, tasks, privacy and administration.
+
+⭐ **Star and watch Oscova** so you never miss new avatars, plugins, framework changes and updates.
 
 ## What is in this repository
 

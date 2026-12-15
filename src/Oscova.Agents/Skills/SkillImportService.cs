@@ -248,9 +248,7 @@ public sealed class SkillImportService : ISkillImportService
         }
 
         string importRoot = CreateImportRoot(skillsRoot);
-        SemaphoreSlim importGate = ImportGates.GetOrAdd(
-            skillsRoot,
-            static _ => new SemaphoreSlim(1, 1));
+        var importGate = GetImportGate(skillsRoot);
         bool importGateHeld = false;
         try
         {
@@ -340,6 +338,9 @@ public sealed class SkillImportService : ISkillImportService
             }
         }
     }
+
+    private static SemaphoreSlim GetImportGate(string skillsRoot) =>
+        ImportGates.GetOrAdd(skillsRoot, static _ => new SemaphoreSlim(1, 1));
 
     private string ResolveSkillsRoot(string userId) =>
         Path.TrimEndingDirectorySeparator(Path.GetFullPath(_skillsRootResolver(userId)));
@@ -508,21 +509,32 @@ public sealed class SkillImportService : ISkillImportService
         string skillName,
         CancellationToken cancellationToken)
     {
-        string skillDirectory = Path.Combine(skillsRoot, skillName);
-        EnsureReplaceTargetSafe(skillsRoot, skillDirectory, skillName);
+        // A replacement briefly moves the installed directory out of the way.
+        var importGate = GetImportGate(skillsRoot);
+        await importGate.WaitAsync(cancellationToken).ConfigureAwait(false);
 
-        string skillFilePath = Path.Combine(skillDirectory, SkillFileName);
-        if (!File.Exists(skillFilePath))
+        try
         {
-            throw new FileNotFoundException($"Skill '{skillName}' does not contain SKILL.md.");
-        }
+            string skillDirectory = Path.Combine(skillsRoot, skillName);
+            EnsureReplaceTargetSafe(skillsRoot, skillDirectory, skillName);
 
-        if (PathHelper.HasSymlinkInPath(Path.GetFullPath(skillFilePath), NormalizeDirectory(skillsRoot)))
+            string skillFilePath = Path.Combine(skillDirectory, SkillFileName);
+            if (!File.Exists(skillFilePath))
+            {
+                throw new FileNotFoundException($"Skill '{skillName}' does not contain SKILL.md.");
+            }
+
+            if (PathHelper.HasSymlinkInPath(Path.GetFullPath(skillFilePath), NormalizeDirectory(skillsRoot)))
+            {
+                throw new InvalidOperationException($"Skill '{skillName}' cannot be updated because its path is not safe.");
+            }
+
+            return await File.ReadAllTextAsync(skillFilePath, Encoding.UTF8, cancellationToken).ConfigureAwait(false);
+        }
+        finally
         {
-            throw new InvalidOperationException($"Skill '{skillName}' cannot be updated because its path is not safe.");
+            importGate.Release();
         }
-
-        return await File.ReadAllTextAsync(skillFilePath, Encoding.UTF8, cancellationToken).ConfigureAwait(false);
     }
 
     private static void EnsureReplaceTargetSafe(string skillsRoot, string destinationDirectory, string skillName)

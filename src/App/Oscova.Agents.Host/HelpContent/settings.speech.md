@@ -13,9 +13,10 @@ Choose recognition (audio to text) and synthesis (text to speech) separately. Ho
 
 ## Output destination
 
-Admins choose browser, avatar or both. The choice saves immediately. Non-admins hear browser audio. **Avatar only** has no browser fallback.
+Admins choose browser, avatar or both (**Browser only** by default). The choice saves immediately. Non-admins hear browser audio. **Avatar only** has no browser fallback. Live Voice needs an output that includes the browser.
 
 ## Related
 
 - [Voice in chat](voice-in-chat.md) for dictation and spoken replies.
 - [Plugins](settings.plugins.md) - install a speech edition.
+- [Avatar Engine](settings.avatar.md)

@@ -17,7 +17,8 @@ Pair, save and preview live settings. Oscova reconnects after either program res
 
 ## Tune the avatar
 
-- Visible lip sync requires nonzero **Speech Volume**. **Clear files…** reports successful and failed deletions of cached Engine speech downloads.
+- Visible lip sync requires nonzero **Speech Volume**. With **Browser and avatar** speech on one computer, set it to `1%` so you hear each reply once.
+- **Clear files…** reports successful and failed deletions of cached Engine speech downloads.
 - Save the emotion onset, duration and return settings. **Reset to defaults** changes only the draft until saved.
 - **Shutdown Avatar** asks before closing the Engine at the current bridge URL.
 
