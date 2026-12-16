@@ -572,6 +572,8 @@
 	<data name="Settings.ModelProviders.FallbackProviderTitle"><value>متبادل فراہم کنندہ</value></data>
 	<data name="Settings.ModelProviders.FallbackProviderDescription"><value>اگر ڈیفالٹ فراہم کنندہ ناکام ہو جائے تو خود بخود استعمال ہوتا ہے۔</value></data>
 	<data name="Settings.ModelProviders.FallbackNoneOption"><value>کوئی نہیں</value></data>
+	<data name="Settings.ModelProviders.FallbackCleared"><value>متبادل فراہم کنندہ کا انتخاب ہٹا دیا گیا ہے۔ کوئی اور متبادل فراہم کنندہ منتخب کریں۔</value></data>
+	<data name="Settings.ModelProviders.DefaultCleared"><value>ڈیفالٹ انتخاب ہٹا دیا گیا ہے۔ کوئی اور ڈیفالٹ فراہم کنندہ منتخب کریں۔</value></data>
 	<data name="Settings.ModelProviders.AddButton"><value>کسٹم فراہم کنندہ شامل کریں</value></data>
 	<data name="Settings.ModelProviders.EmbeddingProviderTitle"><value>ایمبیڈنگ فراہم کنندہ</value></data>
 	<data name="Settings.ModelProviders.EmbeddingProviderDescription"><value>ایجنٹ میموری سرچ کے لیے ایمبیڈنگ ماڈل ترتیب دیں۔</value></data>

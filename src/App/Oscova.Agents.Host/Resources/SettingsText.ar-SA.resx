@@ -572,6 +572,8 @@
 	<data name="Settings.ModelProviders.FallbackProviderTitle"><value>المزود الاحتياطي</value></data>
 	<data name="Settings.ModelProviders.FallbackProviderDescription"><value>يُستخدم تلقائياً إذا فشل المزود الافتراضي.</value></data>
 	<data name="Settings.ModelProviders.FallbackNoneOption"><value>بلا</value></data>
+	<data name="Settings.ModelProviders.FallbackCleared"><value>أُلغي اختيار المزود الاحتياطي. اختر مزودًا احتياطيًا آخر.</value></data>
+	<data name="Settings.ModelProviders.DefaultCleared"><value>أُلغي اختيار المزود الافتراضي. اختر مزودًا افتراضيًا آخر.</value></data>
 	<data name="Settings.ModelProviders.AddButton"><value>إضافة مزود مخصص</value></data>
 	<data name="Settings.ModelProviders.EmbeddingProviderTitle"><value>مزود التضمين</value></data>
 	<data name="Settings.ModelProviders.EmbeddingProviderDescription"><value>تكوين نموذج تضمين للبحث في ذاكرة الوكيل.</value></data>

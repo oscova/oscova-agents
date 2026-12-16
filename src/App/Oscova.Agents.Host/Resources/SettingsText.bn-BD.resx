@@ -572,6 +572,8 @@
 	<data name="Settings.ModelProviders.FallbackProviderTitle"><value>ফলব্যাক প্রদানকারী</value></data>
 	<data name="Settings.ModelProviders.FallbackProviderDescription"><value>ডিফল্ট প্রদানকারী ব্যর্থ হলে স্বয়ংক্রিয়ভাবে ব্যবহৃত হয়।</value></data>
 	<data name="Settings.ModelProviders.FallbackNoneOption"><value>কোনোটিই নয়</value></data>
+	<data name="Settings.ModelProviders.FallbackCleared"><value>ফলব্যাক প্রদানকারীর নির্বাচন বাতিল হয়েছে। অন্য একটি ফলব্যাক প্রদানকারী বেছে নিন।</value></data>
+	<data name="Settings.ModelProviders.DefaultCleared"><value>ডিফল্ট নির্বাচন বাতিল হয়েছে। অন্য একটি ডিফল্ট প্রদানকারী বেছে নিন।</value></data>
 	<data name="Settings.ModelProviders.AddButton"><value>কাস্টম প্রদানকারী যোগ করুন</value></data>
 	<data name="Settings.ModelProviders.EmbeddingProviderTitle"><value>এমবেডিং প্রদানকারী</value></data>
 	<data name="Settings.ModelProviders.EmbeddingProviderDescription"><value>এজেন্ট মেমরি অনুসন্ধানের জন্য একটি এমবেডিং মডেল কনফিগার করুন।</value></data>

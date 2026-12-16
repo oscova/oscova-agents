@@ -741,6 +741,8 @@ public static class SettingsTextKeys
     public const string ModelProvidersFallbackProviderTitle = "Settings.ModelProviders.FallbackProviderTitle";
     public const string ModelProvidersFallbackProviderDescription = "Settings.ModelProviders.FallbackProviderDescription";
     public const string ModelProvidersFallbackNoneOption = "Settings.ModelProviders.FallbackNoneOption";
+    public const string ModelProvidersFallbackCleared = "Settings.ModelProviders.FallbackCleared";
+    public const string ModelProvidersDefaultCleared = "Settings.ModelProviders.DefaultCleared";
     public const string ModelProvidersAddButton = "Settings.ModelProviders.AddButton";
     public const string ModelProvidersEmbeddingProviderTitle = "Settings.ModelProviders.EmbeddingProviderTitle";
     public const string ModelProvidersEmbeddingProviderDescription = "Settings.ModelProviders.EmbeddingProviderDescription";

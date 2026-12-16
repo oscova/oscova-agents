@@ -572,6 +572,8 @@
 	<data name="Settings.ModelProviders.FallbackProviderTitle"><value>फ़ॉलबैक प्रदाता</value></data>
 	<data name="Settings.ModelProviders.FallbackProviderDescription"><value>यदि डिफ़ॉल्ट प्रदाता विफल हो जाता है तो स्वचालित रूप से उपयोग किया जाता है।</value></data>
 	<data name="Settings.ModelProviders.FallbackNoneOption"><value>कोई नहीं</value></data>
+	<data name="Settings.ModelProviders.FallbackCleared"><value>फ़ॉलबैक प्रदाता का चयन हटा दिया गया है। कोई दूसरा फ़ॉलबैक प्रदाता चुनें।</value></data>
+	<data name="Settings.ModelProviders.DefaultCleared"><value>डिफ़ॉल्ट चयन हटा दिया गया है। कोई दूसरा डिफ़ॉल्ट प्रदाता चुनें।</value></data>
 	<data name="Settings.ModelProviders.AddButton"><value>कस्टम प्रदाता जोड़ें</value></data>
 	<data name="Settings.ModelProviders.EmbeddingProviderTitle"><value>एम्बेडिंग प्रदाता</value></data>
 	<data name="Settings.ModelProviders.EmbeddingProviderDescription"><value>एजेंट मेमोरी खोज के लिए एक एम्बेडिंग मॉडल कॉन्फ़िगर करें।</value></data>

@@ -572,6 +572,8 @@
 	<data name="Settings.ModelProviders.FallbackProviderTitle"><value>Fournisseur de secours</value></data>
 	<data name="Settings.ModelProviders.FallbackProviderDescription"><value>Utilisé automatiquement en cas d'échec du fournisseur par défaut.</value></data>
 	<data name="Settings.ModelProviders.FallbackNoneOption"><value>Aucun</value></data>
+	<data name="Settings.ModelProviders.FallbackCleared"><value>Le choix du fournisseur de secours a été effacé. Choisissez-en un autre.</value></data>
+	<data name="Settings.ModelProviders.DefaultCleared"><value>La sélection par défaut a été effacée. Choisissez un autre fournisseur par défaut.</value></data>
 	<data name="Settings.ModelProviders.AddButton"><value>Ajouter un fournisseur personnalisé</value></data>
 	<data name="Settings.ModelProviders.EmbeddingProviderTitle"><value>Fournisseur d'embeddings</value></data>
 	<data name="Settings.ModelProviders.EmbeddingProviderDescription"><value>Configurez un modèle d'embeddings pour la recherche dans la mémoire de l'agent.</value></data>

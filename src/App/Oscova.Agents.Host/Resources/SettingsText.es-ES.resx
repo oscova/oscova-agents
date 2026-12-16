@@ -572,6 +572,8 @@
 	<data name="Settings.ModelProviders.FallbackProviderTitle"><value>Proveedor de reserva</value></data>
 	<data name="Settings.ModelProviders.FallbackProviderDescription"><value>Se usa automáticamente si el proveedor predeterminado falla.</value></data>
 	<data name="Settings.ModelProviders.FallbackNoneOption"><value>Ninguno</value></data>
+	<data name="Settings.ModelProviders.FallbackCleared"><value>Se ha quitado el proveedor de reserva. Elige otro.</value></data>
+	<data name="Settings.ModelProviders.DefaultCleared"><value>Se ha quitado la selección predeterminada. Elige otro proveedor predeterminado.</value></data>
 	<data name="Settings.ModelProviders.AddButton"><value>Agregar proveedor personalizado</value></data>
 	<data name="Settings.ModelProviders.EmbeddingProviderTitle"><value>Proveedor de embeddings</value></data>
 	<data name="Settings.ModelProviders.EmbeddingProviderDescription"><value>Configura un modelo de embeddings para la búsqueda en memoria del agente.</value></data>

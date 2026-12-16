@@ -364,20 +364,35 @@ else
 
     private List<SearchableSelectOption> BuildFallbackOptions()
     {
-        var options = BuildSelectionOptions(ChatProviders.Where(provider => provider.Id != EffectiveChatId), _configuration.FallbackChatModelProviderId, null);
-        options[0] = new SearchableSelectOption(string.Empty, Loc.GetOrDefault(SettingsTextKeys.ModelProvidersFallbackNoneOption, "None"));
-        return options;
+        // Clearing a personal default would still select the operator's default.
+        var providers = EffectiveChatId == _configuration.OperatorDefaultChatModelProviderId
+            ? ChatProviders.Where(provider => provider.Id != EffectiveChatId)
+            : ChatProviders;
+
+        return BuildSelectionOptions(providers, _configuration.FallbackChatModelProviderId, null);
     }
 
-    private async Task OnSelectedProviderChangedAsync(string? value)
+    private Task OnSelectedProviderChangedAsync(string? value) => SaveConfigurationAsync(() =>
     {
-        await SaveConfigurationAsync(() => SelectedProviderIdString = value);
-    }
+        SelectedProviderIdString = value;
 
-    private async Task OnFallbackProviderChangedAsync(string? value)
+        // A newly chosen default takes precedence over the saved fallback.
+        if (EffectiveChatId is null || EffectiveChatId != _configuration.FallbackChatModelProviderId) { return null; }
+
+        _configuration.FallbackChatModelProviderId = null;
+        return Loc.GetOrDefault(SettingsTextKeys.ModelProvidersFallbackCleared, "Fallback provider cleared. Choose a new fallback.");
+    });
+
+    private Task OnFallbackProviderChangedAsync(string? value) => SaveConfigurationAsync(() =>
     {
-        await SaveConfigurationAsync(() => FallbackProviderIdString = value);
-    }
+        FallbackProviderIdString = value;
+
+        // Moving the default to fallback clears only the user's own selection.
+        if (SelectedProviderId is null || SelectedProviderId != _configuration.FallbackChatModelProviderId) { return null; }
+
+        SelectedProviderId = null;
+        return Loc.GetOrDefault(SettingsTextKeys.ModelProvidersDefaultCleared, "Default selection cleared. Choose a new default.");
+    });
 
     private async Task OpenFormAsync(ModelProviderConfig? provider)
     {
@@ -773,17 +788,26 @@ else
         }
     }
 
-    private async Task SaveConfigurationAsync(Action edit)
+    private Task SaveConfigurationAsync(Action edit) => SaveConfigurationAsync(() =>
+    {
+        edit();
+        return null;
+    });
+
+    private async Task SaveConfigurationAsync(Func<string?> edit)
     {
         if (_saving) { return; }
+
         _saving = true;
+        string? warning = null;
+
         try
         {
             if (!await ConfigurationChangeDialog.ApplyAsync(DialogService, CommonLoc, async confirmed =>
             {
                 // Each attempt applies this edit to the latest catalog so other tabs' changes survive.
                 _configuration = await ManagementApiClient.GetModelProviderConfigurationAsync();
-                edit();
+                warning = edit();
 
                 // Only owned definitions cross the editing boundary, shared entries remain selector metadata.
                 var request = new ModelProviderConfiguration
@@ -798,7 +822,9 @@ else
                 request.ConfirmInterruptions = confirmed;
                 return await ManagementApiClient.SaveModelProviderConfigurationAsync(request);
             })) { return; }
-            ToastService.Show(CommonLoc.GetOrDefault(CommonTextKeys.GovernanceChangesSaved, "Changes saved."), ToastType.Success);
+
+            ToastService.Show(warning ?? CommonLoc.GetOrDefault(CommonTextKeys.GovernanceChangesSaved, "Changes saved."),
+                warning is null ? ToastType.Success : ToastType.Warning);
         }
         catch (Exception ex)
         {

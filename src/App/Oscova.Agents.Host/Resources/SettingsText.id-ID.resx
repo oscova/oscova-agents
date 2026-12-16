@@ -572,6 +572,8 @@
 	<data name="Settings.ModelProviders.FallbackProviderTitle"><value>Penyedia cadangan</value></data>
 	<data name="Settings.ModelProviders.FallbackProviderDescription"><value>Digunakan secara otomatis jika penyedia default gagal.</value></data>
 	<data name="Settings.ModelProviders.FallbackNoneOption"><value>Tidak ada</value></data>
+	<data name="Settings.ModelProviders.FallbackCleared"><value>Pilihan penyedia cadangan telah dihapus. Pilih penyedia cadangan lain.</value></data>
+	<data name="Settings.ModelProviders.DefaultCleared"><value>Pilihan default telah dihapus. Pilih penyedia default lain.</value></data>
 	<data name="Settings.ModelProviders.AddButton"><value>Tambah penyedia kustom</value></data>
 	<data name="Settings.ModelProviders.EmbeddingProviderTitle"><value>Penyedia Embedding</value></data>
 	<data name="Settings.ModelProviders.EmbeddingProviderDescription"><value>Konfigurasikan model embedding untuk pencarian memori agen.</value></data>

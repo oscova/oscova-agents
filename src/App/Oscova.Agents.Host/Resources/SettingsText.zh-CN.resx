@@ -572,6 +572,8 @@
 	<data name="Settings.ModelProviders.FallbackProviderTitle"><value>后备提供商</value></data>
 	<data name="Settings.ModelProviders.FallbackProviderDescription"><value>如果默认提供商失败，将自动使用此提供商。</value></data>
 	<data name="Settings.ModelProviders.FallbackNoneOption"><value>无</value></data>
+	<data name="Settings.ModelProviders.FallbackCleared"><value>已清除后备提供商选择。请选择其他后备提供商。</value></data>
+	<data name="Settings.ModelProviders.DefaultCleared"><value>已清除默认选择。请选择其他默认提供商。</value></data>
 	<data name="Settings.ModelProviders.AddButton"><value>添加自定义提供商</value></data>
 	<data name="Settings.ModelProviders.EmbeddingProviderTitle"><value>嵌入提供商</value></data>
 	<data name="Settings.ModelProviders.EmbeddingProviderDescription"><value>为智能体记忆搜索配置嵌入模型。</value></data>

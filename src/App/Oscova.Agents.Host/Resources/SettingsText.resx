@@ -572,6 +572,8 @@
 	<data name="Settings.ModelProviders.FallbackProviderTitle"><value>Fallback provider</value></data>
 	<data name="Settings.ModelProviders.FallbackProviderDescription"><value>Used automatically if the default provider fails.</value></data>
 	<data name="Settings.ModelProviders.FallbackNoneOption"><value>None</value></data>
+	<data name="Settings.ModelProviders.FallbackCleared"><value>Fallback provider cleared. Choose a new fallback.</value></data>
+	<data name="Settings.ModelProviders.DefaultCleared"><value>Default selection cleared. Choose a new default.</value></data>
 	<data name="Settings.ModelProviders.AddButton"><value>Add custom provider</value></data>
 	<data name="Settings.ModelProviders.EmbeddingProviderTitle"><value>Embedding Provider</value></data>
 	<data name="Settings.ModelProviders.EmbeddingProviderDescription"><value>Configure an embedding model for agent memory search.</value></data>
