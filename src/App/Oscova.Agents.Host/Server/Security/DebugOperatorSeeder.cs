@@ -1,6 +1,7 @@
 #if DEBUG
 using Oscova.Agents.Core.Secrets.Credentials;
 using Oscova.Agents.Core.Settings;
+using Oscova.Agents.Host.Services;
 using Oscova.Agents.Infrastructure.Users;
 using Oscova.Agents.Llm;
 
@@ -51,6 +52,8 @@ internal static class DebugOperatorSeeder
 
         scope.OnboardingSettings.IsCompleted = true;
         scope.OnboardingSettings.CompletedAt = DateTimeOffset.UtcNow;
+        // Seed the same first dashboard visit as the onboarding wizard.
+        scope.OnboardingSettings.WhatsNewShownVersion = context.RequestServices.GetRequiredService<ApplicationUpdateService>().CurrentVersion;
         await scope.OnboardingSettings.SaveAsync().ConfigureAwait(false);
     }
 }

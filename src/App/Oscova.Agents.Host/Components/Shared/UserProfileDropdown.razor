@@ -46,6 +46,15 @@
                     </a>
                 </li>
             }
+            @if (WhatsNewDialog.Available)
+            {
+                <li>
+                    <button type="button" @onclick="() => DialogService.ShowAsync<WhatsNewDialog>()">
+                        <iconify-icon icon="lucide:sparkles" width="16" height="16"></iconify-icon>
+                        <span>@Loc.GetOrDefault(NavigationTextKeys.WhatsNew, "What's new")</span>
+                    </button>
+                </li>
+            }
             <li>
                 <button type="button" @onclick="() => DialogService.ShowAsync<LogsDialog>()">
                     <iconify-icon icon="lucide:file-text" width="16" height="16"></iconify-icon>

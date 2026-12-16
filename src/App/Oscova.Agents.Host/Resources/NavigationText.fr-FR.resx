@@ -156,6 +156,8 @@
 	<data name="Navigation.Account"><value>Compte</value></data>
 	<data name="Navigation.Logs"><value>Journaux</value></data>
 	<data name="Navigation.ChatMemory"><value>Mémoire du chat</value></data>
+	<data name="Navigation.WhatsNew"><value>Nouveautés</value></data>
+	<data name="Navigation.WhatsNewSubtitle"><value>Dans cette version d’Oscova</value></data>
 	<data name="Navigation.LogOut"><value>Se déconnecter</value></data>
 	<data name="Navigation.Role.Admin"><value>Opérateur</value></data>
 	<data name="Navigation.Role.Moderator"><value>Modérateur</value></data>

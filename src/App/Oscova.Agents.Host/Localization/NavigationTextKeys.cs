@@ -40,6 +40,8 @@ public static class NavigationTextKeys
     public const string Account = "Navigation.Account";
     public const string Logs = "Navigation.Logs";
     public const string ChatMemory = "Navigation.ChatMemory";
+    public const string WhatsNew = "Navigation.WhatsNew";
+    public const string WhatsNewSubtitle = "Navigation.WhatsNewSubtitle";
     public const string LogOut = "Navigation.LogOut";
     public const string RoleAdmin = "Navigation.Role.Admin";
     public const string RoleModerator = "Navigation.Role.Moderator";

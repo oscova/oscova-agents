@@ -51,6 +51,10 @@
                         </span>
                     </div>
                 }
+                @if (ShowWhatsNew)
+                {
+                    <WhatsNewDialog Inline="@true" />
+                }
             }
             else
             {
@@ -156,6 +160,7 @@
 
 @code {
     [CascadingParameter] public DialogInstance DialogInstance { get; set; } = default!;
+    internal bool ShowWhatsNew => DialogInstance.Get<bool>(nameof(ShowWhatsNew));
     [Parameter] public ApplicationUpdateStatus? InitialStatus { get; set; }
     [Parameter] public EventCallback<ApplicationUpdateStatus> StatusChanged { get; set; }
 
@@ -170,7 +175,7 @@
     private string? NotesUrl => ReleaseNotesLinks.ForVersion(
         !IsCompletion && !IsFailure ? _status?.AvailableVersion ?? _status?.CurrentVersion : _status?.CurrentVersion);
     private RenderFragment ReleaseLinks => @<div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-        @if (NotesUrl is { } url)
+        @if (!ShowWhatsNew && NotesUrl is { } url)
         {
             <a class="link link-primary" href="@url" target="_blank" rel="noopener noreferrer">@(IsCompletion
                 ? Loc.GetOrDefault(SettingsTextKeys.ApplicationUpdateWhatsNew, "See what's new")

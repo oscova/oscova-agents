@@ -53,7 +53,7 @@
 	<ItemGroup>
 		<!-- Help markdown ships into app_data\help so there is a single runtime source of truth, also reachable by AI agent file tools -->
 		<!-- Root-only glob: help topics are a flat set, so the output stays flat with no name-collision risk -->
-		<None Update="HelpContent\*.md">
+		<None Update="HelpContent\*.md;HelpContent\*.webp">
 			<Link>app_data\help\%(Filename)%(Extension)</Link>
 			<TargetPath>app_data\help\%(Filename)%(Extension)</TargetPath>
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

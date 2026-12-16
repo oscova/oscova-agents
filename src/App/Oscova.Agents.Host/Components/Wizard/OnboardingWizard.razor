@@ -1,5 +1,6 @@
 @using Oscova.Agents.Host.Components.Wizard.Steps
 @inject UserServiceScope UserScope
+@inject ApplicationUpdateService Updates
 @inject ManagementApiClient ManagementApiClient
 @inject ProfilePictureRefreshState ProfilePictureRefreshState
 @inject IProfilePictureService ProfilePictures
@@ -315,6 +316,8 @@
             {
                 UserScope.OnboardingSettings.IsCompleted = true;
                 UserScope.OnboardingSettings.CompletedAt = DateTimeOffset.UtcNow;
+                // New users go straight to the dashboard after setup.
+                UserScope.OnboardingSettings.WhatsNewShownVersion = Updates.CurrentVersion;
                 await UserScope.OnboardingSettings.SaveAsync();
             }
             catch (Exception ex)

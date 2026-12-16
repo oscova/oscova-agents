@@ -1,0 +1,43 @@
+@inject ApplicationUpdateService Updates
+@inject UserServiceScope UserScope
+@inject NavigationManager Navigation
+@inject IStringLocalizer<NavigationText> Loc
+
+@if (Inline)
+{
+    <h2 class="text-lg font-semibold">@Title</h2>
+    @Notes
+}
+else
+{
+    <AppDialogShell Title="@Title" TitleClass="text-lg font-semibold" Icon="lucide:sparkles" Badge="@Updates.CurrentVersion"
+                    Subtitle="@(Loc.GetOrDefault(NavigationTextKeys.WhatsNewSubtitle, "In this version of Oscova"))"
+                    BodyClass="min-h-0 overflow-y-auto px-5 py-4">
+        @Notes
+    </AppDialogShell>
+}
+
+@code {
+    [Parameter] public bool Inline { get; set; }
+
+    private static string EnglishPath => Path.Combine(PathUtil.HelpDocsPath, "whats-new.md");
+    internal static bool Available => File.Exists(EnglishPath);
+    private string Title => Loc.GetOrDefault(NavigationTextKeys.WhatsNew, "What's new");
+    private MarkupString _html;
+    private RenderFragment Notes => @<div class="artifact-markdown markdown-content">@_html</div>;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var localized = Path.Combine(PathUtil.HelpDocsPath, $"whats-new.{CultureInfo.CurrentUICulture.Name}.md");
+        var markdown = await File.ReadAllTextAsync(File.Exists(localized) ? localized : EnglishPath);
+        _html = new MarkupString(MarkdownRenderer.ToFilePreviewHtml(markdown, new Uri(Navigation.Uri),
+            name => "/api/whats-new/" + Uri.EscapeDataString(name)));
+
+        var onboarding = UserScope.OnboardingSettings;
+        if (onboarding.WhatsNewShownVersion != Updates.CurrentVersion)
+        {
+            onboarding.WhatsNewShownVersion = Updates.CurrentVersion;
+            await onboarding.SaveAsync();
+        }
+    }
+}

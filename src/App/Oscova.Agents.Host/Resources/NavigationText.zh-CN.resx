@@ -156,6 +156,8 @@
 	<data name="Navigation.Account"><value>账户</value></data>
 	<data name="Navigation.Logs"><value>日志</value></data>
 	<data name="Navigation.ChatMemory"><value>对话记忆</value></data>
+	<data name="Navigation.WhatsNew"><value>更新内容</value></data>
+	<data name="Navigation.WhatsNewSubtitle"><value>本版 Oscova 的更新内容</value></data>
 	<data name="Navigation.LogOut"><value>退出登录</value></data>
 	<data name="Navigation.Role.Admin"><value>操作员</value></data>
 	<data name="Navigation.Role.Moderator"><value>协管员</value></data>

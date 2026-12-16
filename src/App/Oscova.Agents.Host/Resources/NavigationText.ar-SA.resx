@@ -156,6 +156,8 @@
 	<data name="Navigation.Account"><value>الحساب</value></data>
 	<data name="Navigation.Logs"><value>السجلات</value></data>
 	<data name="Navigation.ChatMemory"><value>ذاكرة الدردشة</value></data>
+	<data name="Navigation.WhatsNew"><value>ما الجديد</value></data>
+	<data name="Navigation.WhatsNewSubtitle"><value>في هذا الإصدار من Oscova</value></data>
 	<data name="Navigation.LogOut"><value>تسجيل الخروج</value></data>
 	<data name="Navigation.Role.Admin"><value>المشغّل</value></data>
 	<data name="Navigation.Role.Moderator"><value>المشرف</value></data>

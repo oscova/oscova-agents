@@ -1,5 +1,6 @@
 @implements IAsyncDisposable
 @inject UserServiceScope UserScope
+@inject ApplicationUpdateService Updates
 @inject ManagementApiClient ApiClient
 @inject IDialogService DialogService
 @inject IStringLocalizer<SettingsText> Loc
@@ -54,6 +55,7 @@
     private Task? _polling;
     private bool _checkFailed;
     private bool _dialogOpen;
+    private bool _showWhatsNew;
 
     private static bool IsResult(ApplicationUpdateStatus? status) => status is { OperationId: not null, State: "Succeeded" or "Failed" };
 
@@ -65,13 +67,16 @@
 
     protected override async Task OnInitializedAsync()
     {
-        if (!UserScope.IsInRole("Admin"))
+        if (UserScope.IsInRole("Admin"))
         {
-            return;
+            await CheckAsync();
+            _polling = PollAsync();
         }
 
-        await CheckAsync();
-        _polling = PollAsync();
+        // Wait for the result before choosing a dialog so the operator gets only one prompt.
+        var onboarding = UserScope.OnboardingSettings;
+        _showWhatsNew = onboarding.IsCompleted && WhatsNewDialog.Available &&
+            onboarding.WhatsNewShownVersion != Updates.CurrentVersion;
     }
 
     private async Task CheckAsync(bool refresh = false)
@@ -105,6 +110,12 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (_showWhatsNew && !HasPendingResult)
+        {
+            _showWhatsNew = false;
+            _ = DialogService.ShowAsync<WhatsNewDialog>();
+        }
+
         if (!UserScope.IsInRole("Admin"))
         {
             return;
@@ -114,7 +125,7 @@
         {
             if (firstRender) { _module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/utils.js"); }
             // The status request can finish after the first render, including on a later browser visit.
-            if (!_dialogOpen && IsResult(_status) && !_status!.CompletionAcknowledged)
+            if (!_dialogOpen && HasPendingResult)
             {
                 // Finish rendering while the operator reviews and dismisses the result dialog.
                 _ = OpenAsync();
@@ -136,14 +147,19 @@
         }
     }
 
+    private bool HasPendingResult => IsResult(_status) && !_status!.CompletionAcknowledged;
+
     private async Task OpenAsync()
     {
         if (_dialogOpen) { return; }
         _dialogOpen = true;
         try
         {
+            var showNotes = _showWhatsNew && _status is { State: "Succeeded", PluginsOnly: false };
+            _showWhatsNew = false;
             var result = await DialogService.ShowAsync<ApplicationUpdateDialog>(new Dictionary<string, object?>
             {
+                [nameof(ApplicationUpdateDialog.ShowWhatsNew)] = showNotes,
                 [nameof(ApplicationUpdateDialog.InitialStatus)] = _status,
                 [nameof(ApplicationUpdateDialog.StatusChanged)] = EventCallback.Factory.Create<ApplicationUpdateStatus>(this, status =>
                 {

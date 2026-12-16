@@ -12,6 +12,7 @@ public sealed class OnboardingSettings : SettingsBase
     public const string Key = "onboarding";
 
     private bool _isCompleted;
+    private string _whatsNewShownVersion = string.Empty;
     private DateTimeOffset? _completedAt;
     private int _completedStep;
     private string? _profilePictureSeedName;
@@ -25,6 +26,12 @@ public sealed class OnboardingSettings : SettingsBase
     {
         get => _isCompleted;
         set => SetProperty(ref _isCompleted, value);
+    }
+
+    public string WhatsNewShownVersion
+    {
+        get => _whatsNewShownVersion;
+        set => SetProperty(ref _whatsNewShownVersion, value);
     }
 
     public DateTimeOffset? CompletedAt
@@ -52,6 +59,7 @@ public sealed class OnboardingSettings : SettingsBase
         return Yaml.Serialize(new Snapshot
         {
             IsCompleted = IsCompleted,
+            WhatsNewShownVersion = WhatsNewShownVersion,
             CompletedAt = CompletedAt.HasValue ? IsoTimestamp.FormatSeconds(CompletedAt.Value) : null,
             CompletedStep = CompletedStep,
             ProfilePictureSeedName = ProfilePictureSeedName
@@ -67,6 +75,7 @@ public sealed class OnboardingSettings : SettingsBase
         }
 
         IsCompleted = data.IsCompleted;
+        WhatsNewShownVersion = data.WhatsNewShownVersion;
         CompletedAt = string.IsNullOrWhiteSpace(data.CompletedAt) ? null : IsoTimestamp.Parse(data.CompletedAt);
         CompletedStep = data.CompletedStep;
         ProfilePictureSeedName = data.ProfilePictureSeedName;
@@ -75,6 +84,7 @@ public sealed class OnboardingSettings : SettingsBase
     private sealed class Snapshot
     {
         public bool IsCompleted { get; set; }
+        public string WhatsNewShownVersion { get; set; } = string.Empty;
         public string? CompletedAt { get; set; }
         public int CompletedStep { get; set; }
         public string? ProfilePictureSeedName { get; set; }

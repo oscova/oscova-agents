@@ -156,6 +156,8 @@
 	<data name="Navigation.Account"><value>Akun</value></data>
 	<data name="Navigation.Logs"><value>Log</value></data>
 	<data name="Navigation.ChatMemory"><value>Memori obrolan</value></data>
+	<data name="Navigation.WhatsNew"><value>Yang baru</value></data>
+	<data name="Navigation.WhatsNewSubtitle"><value>Dalam versi Oscova ini</value></data>
 	<data name="Navigation.LogOut"><value>Keluar</value></data>
 	<data name="Navigation.Role.Admin"><value>Operator</value></data>
 	<data name="Navigation.Role.Moderator"><value>Moderator</value></data>

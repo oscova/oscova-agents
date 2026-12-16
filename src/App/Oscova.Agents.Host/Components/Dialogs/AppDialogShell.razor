@@ -31,6 +31,13 @@
                     </div>
                 </div>
                 <div class="flex shrink-0 items-center gap-1">
+                    @if (Badge is not null)
+                    {
+                        @* Keep long build labels from crowding out the title on phones. *@
+                        <span class="badge badge-soft badge-primary" dir="ltr" title="@Badge">
+                            <span class="max-w-32 truncate sm:max-w-none">@Badge</span>
+                        </span>
+                    }
                     @if (!string.IsNullOrWhiteSpace(HelpTopic))
                     {
                         <HelpTriggerButton Topic="@HelpTopic" />
@@ -78,6 +85,9 @@
 
     [Parameter]
     public string? Subtitle { get; set; }
+
+    [Parameter]
+    public string? Badge { get; set; }
 
     [Parameter]
     public string? Icon { get; set; }

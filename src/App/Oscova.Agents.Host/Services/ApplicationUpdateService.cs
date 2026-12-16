@@ -38,7 +38,7 @@ public sealed class ApplicationUpdateService(
     private string? _checkError;
     private IReadOnlyList<InstalledPluginUpdate> _pluginUpdates = [];
 
-    private string CurrentVersion => options.ToolInstallation?.PackageVersion ?? runtimeVersionService.GetSnapshot().Host.DisplayVersion;
+    internal string CurrentVersion => options.ToolInstallation?.PackageVersion ?? runtimeVersionService.GetSnapshot().Host.DisplayVersion;
 
     /// <summary>Returns cached release availability unless an operator requests a refresh.</summary>
     public async Task<ApplicationUpdateStatus> GetStatusAsync(bool refresh, CancellationToken ct)

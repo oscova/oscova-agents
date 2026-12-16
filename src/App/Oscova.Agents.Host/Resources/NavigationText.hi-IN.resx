@@ -156,6 +156,8 @@
 	<data name="Navigation.Account"><value>खाता</value></data>
 	<data name="Navigation.Logs"><value>लॉग्स</value></data>
 	<data name="Navigation.ChatMemory"><value>चैट मेमोरी</value></data>
+	<data name="Navigation.WhatsNew"><value>नया क्या है</value></data>
+	<data name="Navigation.WhatsNewSubtitle"><value>Oscova के इस संस्करण में</value></data>
 	<data name="Navigation.LogOut"><value>लॉग आउट</value></data>
 	<data name="Navigation.Role.Admin"><value>ऑपरेटर</value></data>
 	<data name="Navigation.Role.Moderator"><value>मॉडरेटर</value></data>

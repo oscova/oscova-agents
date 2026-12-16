@@ -839,6 +839,7 @@ public static class WebHostStartup
         }
 
         CopyGroup("help", "*.md");
+        CopyGroup("help", "*.webp");
         CopyGroup(Path.Combine("seed", "profile-pictures"), "*.png");
         CopyGroup(Path.Combine("seed", "wallpapers"), "*.webp");
 
