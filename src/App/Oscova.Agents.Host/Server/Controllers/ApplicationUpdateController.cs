@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Oscova.Agents.Core.ApiContracts.Updates;
+using Oscova.Agents.Core.Updates;
 using Oscova.Agents.Host.Server.Security;
 using Oscova.Agents.Host.Services;
 
@@ -53,7 +54,14 @@ public sealed class ApplicationUpdateController(
     {
         try
         {
-            await updateService.AcknowledgeAsync(operationId, cancellationToken).ConfigureAwait(false);
+            var outcome = await updateService.AcknowledgeAsync(operationId, cancellationToken).ConfigureAwait(false);
+
+            // Closing the success dialog lets discovery announce the next release without waiting six hours.
+            if (outcome == ApplicationUpdateState.Completed)
+            {
+                await discovery.CheckAsync(false, cancellationToken).ConfigureAwait(false);
+            }
+
             return NoContent();
         }
         catch (Exception ex) when (ex is ApplicationUpdateException or InvalidOperationException)

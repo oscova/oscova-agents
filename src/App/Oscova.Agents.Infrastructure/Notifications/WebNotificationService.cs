@@ -88,9 +88,9 @@ public class WebNotificationService(
 
     private Task PublishBellNotificationAsync(string userId, string agentId, ChatThread thread)
     {
-        // Private content belongs in the encrypted conversation, never in the plaintext bell inbox.
+        // Keep the original title even if the user renames the conversation later.
         return notificationMessages.NotifyAsync(userId, new NotificationMessage(
-            "Notification",
+            thread.Title,
             "Open the conversation to read the message.",
             NotificationKind.ChatMessage,
             UserId: userId,

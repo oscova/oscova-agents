@@ -57,6 +57,7 @@ public sealed class RecordFormatMigration(
     private const int ChatToolLearningVersion = 7;
     private const int AutoArchiveVersion = 8;
     private const int KnowledgeToolsVersion = 9;
+    private const int EncryptedInboxVersion = 10;
 
     // Folder key of the retired Reflection task, kept only to remove it from older installs.
     private const string RetiredReflectionTask = "reflection";
@@ -178,6 +179,13 @@ public sealed class RecordFormatMigration(
             {
                 await MoveToKnowledgeFolderAsync(scope, ct).ConfigureAwait(false);
                 settings.Version = KnowledgeToolsVersion;
+                await settings.SaveAsync().ConfigureAwait(false);
+            }
+
+            if (settings.Version < EncryptedInboxVersion)
+            {
+                notificationInbox.EncryptForUser(scope.UserId);
+                settings.Version = EncryptedInboxVersion;
                 await settings.SaveAsync().ConfigureAwait(false);
             }
 

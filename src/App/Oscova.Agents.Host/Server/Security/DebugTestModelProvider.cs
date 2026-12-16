@@ -123,6 +123,17 @@ internal sealed class DebugTestModelProvider : IModelProvider
             {
                 response = new(ChatRole.Assistant, [new TextReasoningContent("Checking the intake batch."), new TextContent("batch noted")]);
             }
+            else if (userText >= 0 && snapshot[userText].Text.Trim() == "test handoff")
+            {
+                // The default agent discovers notification tools before handing off a task.
+                response = snapshot[userText..].SelectMany(message => message.Contents).OfType<FunctionResultContent>().Count() switch
+                {
+                    0 => Call(ToolSearchProvider.SearchToolName, new() { ["query"] = "notification" }),
+                    1 => Call(ToolNaming.BuildToolsetQualifiedName<NotificationToolset>(nameof(NotificationToolset.NotifyUserAsync)),
+                        new() { ["title"] = "Daily inventory", ["message"] = "Three items need review." }),
+                    _ => new(ChatRole.Assistant, "Done.")
+                };
+            }
             else if (last?.Role == ChatRole.User && last.Text.Trim() == "test memory save")
             {
                 response = Call(ToolNaming.BuildToolsetQualifiedName<KnowledgeToolset>(nameof(KnowledgeToolset.SaveAsync)), new()

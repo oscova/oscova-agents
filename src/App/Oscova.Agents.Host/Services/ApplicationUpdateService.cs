@@ -218,8 +218,8 @@ public sealed class ApplicationUpdateService(
             ? completed
             : null;
 
-    /// <summary>Acknowledges a finished result when the operator dismisses its result dialog.</summary>
-    public async Task AcknowledgeAsync(string operationId, CancellationToken ct)
+    /// <summary>Records dismissal and returns the outcome of the acknowledged update.</summary>
+    public async Task<ApplicationUpdateState> AcknowledgeAsync(string operationId, CancellationToken ct)
     {
         await _gate.WaitAsync(ct).ConfigureAwait(false);
         try
@@ -232,6 +232,7 @@ public sealed class ApplicationUpdateService(
 
             operation.CompletionAcknowledged = true;
             ApplicationUpdateFiles.WriteOperation(operation);
+            return operation.State;
         }
         finally { _gate.Release(); }
     }

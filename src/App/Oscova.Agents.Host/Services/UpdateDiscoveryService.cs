@@ -1,7 +1,9 @@
 using Microsoft.Extensions.Localization;
 using Oscova.Agents.Core.Notifications;
 using Oscova.Agents.Core.Settings;
+using Oscova.Agents.Core.Updates;
 using Oscova.Agents.Host.Localization;
+using Oscova.Agents.Infrastructure.Updates;
 using Oscova.Agents.Notifications;
 
 namespace Oscova.Agents.Host.Services;
@@ -23,7 +25,11 @@ public sealed class UpdateDiscoveryService(ApplicationUpdateService harness, Ava
             await settings.LoadAsync().ConfigureAwait(false);
             try
             {
-                var status = await harness.GetStatusAsync(refresh, ct).ConfigureAwait(false);
+                // Startup clears app notices when it finishes the upgrade. Wait so it can't delete the next release notice.
+                var status = ApplicationUpdateFiles.ResolveOperation()?.State == ApplicationUpdateState.ChangesBegun
+                    ? null
+                    : await harness.GetStatusAsync(refresh, ct).ConfigureAwait(false);
+
                 if (status is { State: "Available", AvailableVersion: not null } && settings.HarnessIdentity != status.AvailableVersion)
                 {
                     await AnnounceAsync(new(
