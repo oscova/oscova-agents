@@ -32,7 +32,6 @@ public sealed class AgentPluginService(
 {
     public const string SettingsKey = "agent-plugins";
     public const string LocalMarketplace = "local";
-    private const string PackagesFolder = ".plugins";
     private static readonly YamlConverter Yaml = new();
     private static readonly string[] CatalogFiles = [".agents/plugins/marketplace.json", ".claude-plugin/marketplace.json"];
 
@@ -621,7 +620,8 @@ public sealed class AgentPluginService(
     }
 
     private static string RevocationKey(string userId, string pluginId) => $"{userId}/{pluginId}";
-    private string PackagesRoot(string userId) => Path.Combine(directories.GetSkillsDirectoryPath(userId), PackagesFolder);
+    // Only the package tree is replaced on update or removed on uninstall.
+    private string PackagesRoot(string userId) => Path.Combine(directories.GetUserDirectoryPath(userId), UserFileNames.PluginPackagesDirectory);
     private string PackageRoot(string userId, AgentPluginInstall install) => Path.Combine(PackagesRoot(userId), install.Id, install.Digest);
     private string DataFolder(string userId, AgentPluginInstall install) =>
         Directory.CreateDirectory(Path.Combine(directories.GetUserDirectoryPath(userId), UserFileNames.PluginDataDirectory, install.Id)).FullName;

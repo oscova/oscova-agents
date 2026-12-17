@@ -25,11 +25,10 @@ internal sealed class AssignedSkillsProvider(AIContext skillsContext) : AIContex
         new(skillsContext);
 
     /// <summary>Capture the assigned definitions and publication versions for the lifetime of the configured agent.</summary>
-    internal static async Task<AssignedSkillsProvider> CreateAsync(string root, IReadOnlyList<DiscoveredSkill> assigned, string? prompt,
+    internal static async Task<AssignedSkillsProvider> CreateAsync(string home, IReadOnlyList<DiscoveredSkill> assigned, string? prompt,
         bool scriptsEnabled, bool suppressApproval, RunSkillScript? runner, CaptureSkillUse? captureUse,
         CancellationToken cancellationToken)
     {
-        root = Path.GetFullPath(root);
         var skills = assigned.ToDictionary(skill => skill.Name, StringComparer.Ordinal);
 
         var uses = new Dictionary<string, Func<CancellationToken, ExecutionPermissionRegistry.Registration>>();
@@ -68,6 +67,8 @@ internal sealed class AssignedSkillsProvider(AIContext skillsContext) : AIContex
 
             if (!skills.TryGetValue(skillName, out var skill)) { return $"Error: Skill '{skillName}' not found."; }
 
+            // Check links from the installation root that owns this skill.
+            var root = UserFileNames.SkillRoot(home, skillName);
             using var registration = uses.GetValueOrDefault(skillName)?.Invoke(ct);
             var token = registration?.Token ?? ct;
             token.ThrowIfCancellationRequested();
@@ -75,7 +76,10 @@ internal sealed class AssignedSkillsProvider(AIContext skillsContext) : AIContex
             if (operation == Operation.Load)
             {
                 var path = Path.Combine(skill.DirectoryPath, "SKILL.md");
-                if (PathHelper.HasSymlinkInPath(path, root)) { throw new UnauthorizedAccessException("The skill file is linked."); }
+                if (!PathHelper.IsPathWithinDirectory(path, root) || PathHelper.HasSymlinkInPath(path, root))
+                {
+                    throw new UnauthorizedAccessException("The skill file must be inside its installation and cannot be linked.");
+                }
 
                 var document = await File.ReadAllTextAsync(path, token).ConfigureAwait(false);
                 var resources = new XElement("available_resources", Files(root, skill, false)
@@ -114,7 +118,7 @@ internal sealed class AssignedSkillsProvider(AIContext skillsContext) : AIContex
     {
         var folders = scripts ? SkillFileDiscoveryOptions.ScriptDirectories : SkillFileDiscoveryOptions.ResourceDirectories;
         var extensions = scripts ? SkillFileDiscoveryOptions.ScriptExtensions : SkillFileDiscoveryOptions.ResourceExtensions;
-        if (PathHelper.HasSymlinkInPath(skill.DirectoryPath, root)) { yield break; }
+        if (!PathHelper.IsPathWithinDirectory(skill.DirectoryPath, root) || PathHelper.HasSymlinkInPath(skill.DirectoryPath, root)) { yield break; }
 
         foreach (var directory in Directory.EnumerateDirectories(skill.DirectoryPath, "*", SupportFiles))
         {

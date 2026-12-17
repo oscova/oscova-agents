@@ -14,7 +14,9 @@ public static class UserFileNames
     public const string MemoryDirectory = "memory";
     public const string PromptsDirectory = "prompts";
     public const string SkillsDirectory = "skills";
-    public const string PluginDataDirectory = "plugin-data";
+    public const string PluginsDirectory = "plugins";
+    public static readonly string PluginPackagesDirectory = Path.Combine(PluginsDirectory, "packages");
+    public static readonly string PluginDataDirectory = Path.Combine(PluginsDirectory, "data");
     public const string WorkspaceDirectory = "workspace";
     public const string ChatDirectory = "chat";
     public const string LogsDirectory = "logs";
@@ -36,6 +38,10 @@ public static class UserFileNames
         WorkspaceDirectory + "/" + ToolsWorkspaceDirectory,
         WorkspaceDirectory + "/" + KnowledgeWorkspaceDirectory
     }.ToFrozenSet(OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Qualified skills live in installed packages. Standalone skills have their own root.</summary>
+    public static string SkillRoot(string home, string skillName) =>
+        Path.Combine(home, skillName.Contains(':') ? PluginPackagesDirectory : SkillsDirectory);
 
     // Reserved sub-directories
     public const string MainAgentDirectory = "main";

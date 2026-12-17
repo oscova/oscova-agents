@@ -58,6 +58,7 @@ public sealed class RecordFormatMigration(
     private const int AutoArchiveVersion = 8;
     private const int KnowledgeToolsVersion = 9;
     private const int EncryptedInboxVersion = 10;
+    private const int PluginStorageVersion = 11;
 
     // Folder key of the retired Reflection task, kept only to remove it from older installs.
     private const string RetiredReflectionTask = "reflection";
@@ -189,6 +190,16 @@ public sealed class RecordFormatMigration(
                 await settings.SaveAsync().ConfigureAwait(false);
             }
 
+            if (settings.Version < PluginStorageVersion)
+            {
+                // Data can outlive an uninstalled package. Move each tree independently so a retry skips completed moves.
+                var home = userDirectories.GetUserDirectoryPath(scope.UserId);
+                MovePluginFolder(home, Path.Combine(UserFileNames.SkillsDirectory, ".plugins"), UserFileNames.PluginPackagesDirectory);
+                MovePluginFolder(home, "plugin-data", UserFileNames.PluginDataDirectory);
+                settings.Version = PluginStorageVersion;
+                await settings.SaveAsync().ConfigureAwait(false);
+            }
+
             return true;
         }
         catch (Exception ex)
@@ -309,6 +320,21 @@ public sealed class RecordFormatMigration(
 
         await scope.AppService.ReloadAgentDefinitionsAsync().ConfigureAwait(false);
         scope.AppService.InvalidateAllCachedAgents();
+    }
+
+    private static void MovePluginFolder(string home, string from, string to)
+    {
+        var source = Path.Combine(home, from);
+        if (!Directory.Exists(source)) { return; }
+
+        var destination = Path.Combine(home, to);
+        if (PathHelper.HasSymlinkInPath(source, home) || PathHelper.HasSymlinkInPath(destination, home))
+        {
+            throw new IOException("Plugin storage cannot be moved through a symbolic link.");
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+        Directory.Move(source, destination);
     }
 
     // Moves each file with its file history, keeping its bytes. Files already moved by an interrupted run are gone from the source.

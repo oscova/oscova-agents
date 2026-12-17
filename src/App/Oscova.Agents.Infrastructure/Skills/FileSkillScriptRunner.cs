@@ -2,7 +2,9 @@
 using System.Text;
 using System.Text.Json;
 using Microsoft.Agents.AI.Tools.Shell;
+using Oscova.Agents.Core;
 using Oscova.Agents.Core.Conversation;
+using Oscova.Agents.Core.Interfaces;
 using Oscova.Agents.Core.Nodes;
 using Oscova.Agents.Core.Projects;
 using Oscova.Agents.Core.Settings;
@@ -27,7 +29,7 @@ public sealed class FileSkillScriptRunner(
     UserServiceManager users,
     NodeProjectExecutor nodes,
     INodePluginExecutor pluginNodes,
-    SkillImportService packages)
+    IUserDirectoryService directories)
 {
     /// <summary>Runs a discovered skill script with the selected surface's live shell permission.</summary>
     public async Task<object?> RunAsync(DiscoveredSkill skill, string scriptFile,
@@ -95,7 +97,8 @@ public sealed class FileSkillScriptRunner(
         }
 
         // The node stages each run in its own folder, so the folder name identifies the package.
-        var package = await packages.ExportDirectoryAsync(run.UserId, root, ct).ConfigureAwait(false);
+        var installation = UserFileNames.SkillRoot(directories.GetUserDirectoryPath(run.UserId), skill.Name);
+        var package = await SkillImportService.ExportDirectoryAsync(installation, root, ct).ConfigureAwait(false);
         var result = await nodes.InvokeAsync(run.UserId, project, ProjectCapability.RunSkill,
             new { skillName = Path.GetFileName(root), scriptPath = PathHelper.ToSlashSeparatedRelativePath(Path.GetRelativePath(root, scriptFile)),
                 arguments = ParseArguments(arguments), packageSize = package.Length },

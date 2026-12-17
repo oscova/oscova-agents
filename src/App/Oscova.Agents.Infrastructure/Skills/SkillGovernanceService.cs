@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Oscova.Agents.Core;
 using Oscova.Agents.Core.Auth;
 using Oscova.Agents.Core.Conversation;
 using Oscova.Agents.Core.Interfaces;
@@ -79,6 +80,13 @@ public sealed class SkillGovernanceService(
     public async Task RequirePathEditableAsync(string userId, string path, CancellationToken ct = default)
     {
         var root = skillsRoot(userId);
+        // Package edits require the same permission as custom skills. Plugin data stays editable.
+        if (PathHelper.IsPathWithinDirectory(path, Path.Combine(Path.GetDirectoryName(root)!, UserFileNames.PluginPackagesDirectory)))
+        {
+            await RequireEditableAsync(userId, null, ct).ConfigureAwait(false);
+            return;
+        }
+
         if (!PathHelper.IsPathWithinDirectory(path, root)) { return; }
 
         if (PathHelper.ArePathsEqual(path, root) && !await permissions.IsOperatorAsync(userId, ct).ConfigureAwait(false) &&

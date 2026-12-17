@@ -497,9 +497,9 @@ public partial class AgentCompositionService(
                 ? await ResolveSkillsAsync(userId, definition, runContextAccessor.Current?.ProjectId, cancellationToken).ConfigureAwait(false) : [];
             if (skills.Count > 0 && !string.IsNullOrEmpty(userId))
             {
-                string skillsPath = userDirectoryService.GetSkillsDirectoryPath(userId);
+                var home = userDirectoryService.GetUserDirectoryPath(userId);
                 var prompt = await ReadPromptInstructionAsync(userId, PromptFileNames.SkillsPrompt).ConfigureAwait(false);
-                providers.Add(await AssignedSkillsProvider.CreateAsync(skillsPath, skills, prompt,
+                providers.Add(await AssignedSkillsProvider.CreateAsync(home, skills, prompt,
                     ExecutionProviderId is not null && !suppressApprovalTools, suppressApprovalTools,
                     skillScriptRunner, CaptureManagedSkillUse, cancellationToken).ConfigureAwait(false));
             }
@@ -568,7 +568,7 @@ public partial class AgentCompositionService(
     public async Task<string?> FindMissingSkillScriptAsync(string userId, string skillName, string scriptName,
         CancellationToken cancellationToken)
     {
-        var root = userDirectoryService.GetSkillsDirectoryPath(userId);
+        var root = UserFileNames.SkillRoot(userDirectoryService.GetUserDirectoryPath(userId), skillName);
         var agentId = runContextAccessor.Current?.CurrentAgentId;
         var agent = agentId is null ? null : await agentDefinitions.GetAgentAsync(userId, agentId, cancellationToken).ConfigureAwait(false);
         // A qualified plugin:skill comes from the run's installed plugins. Other names must be assigned standalone skills.

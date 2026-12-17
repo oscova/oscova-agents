@@ -134,10 +134,18 @@ public sealed class ShellExecutorFactory : IShellExecutorProvider, IAsyncDisposa
 
             if (!run.AllowedDirectories.Any(directory => directory.IsWorkingDirectory)) { Directory.CreateDirectory(workspace); }
 
-            // Plugin hooks share this session, so their data folder is mounted for the session only, never granted to the run.
-            var sessionDirectories = _userDirectoryService is null ? run.AllowedDirectories : [.. run.AllowedDirectories, new AllowedDirectory(
-                Directory.CreateDirectory(Path.Combine(_userDirectoryService.GetUserDirectoryPath(run.UserId), UserFileNames.PluginDataDirectory)).FullName,
-                UserFileNames.PluginDataDirectory, DirectorySourceKind.LocalPath, WorkspaceAccessMode.ReadWrite, "/" + UserFileNames.PluginDataDirectory)];
+            // Hooks need read-only code and writable data in the session. Neither path is a file-tool grant.
+            var sessionDirectories = run.AllowedDirectories;
+            if (_userDirectoryService is not null)
+            {
+                var home = _userDirectoryService.GetUserDirectoryPath(run.UserId);
+                var packages = Directory.CreateDirectory(Path.Combine(home, UserFileNames.PluginPackagesDirectory));
+                var data = Directory.CreateDirectory(Path.Combine(home, UserFileNames.PluginDataDirectory));
+                sessionDirectories = [.. sessionDirectories,
+                    new(packages.FullName, "plugin-packages", DirectorySourceKind.LocalPath, WorkspaceAccessMode.ReadOnly, "/plugin-packages"),
+                    new(data.FullName, "plugin-data", DirectorySourceKind.LocalPath, WorkspaceAccessMode.ReadWrite, "/plugin-data")];
+            }
+
             IExecutionSession session = await provider.CreateSessionAsync(new(
                 run.ExecutionId, run.CurrentAgentId ?? string.Empty, workspace, sessionDirectories,
                 _userDirectoryService?.GetSkillsDirectoryPath(run.UserId),
