@@ -4,6 +4,8 @@ Provides local Whisper speech recognition. Its CPU edition supports Windows x64,
 
 Install or enable the plugin, restart Oscova, then download the Whisper model from onboarding or Speech Settings. No API key is required. Whisper detects the spoken language automatically. Models live in the existing models directory, independently of packaged native libraries.
 
+On Linux, install the OpenMP runtime (`libgomp1` on Ubuntu). Both the CPU and CUDA editions need it, and transcription fails without it.
+
 ## NVIDIA CUDA edition
 
 `Oscova.Agents.Plugins.LocalSpeechRecognition.Cuda` targets Windows x64 and Linux x64. The host needs an NVIDIA GPU, driver, and [CUDA 13 compatible with Whisper's 13.0.1 requirement](https://github.com/sandrohanea/whisper.net/tree/1.9.1#cuda-support). Prerequisite libraries must be discoverable by the host process. Oscova does not install them. GPU inference in this split package still needs hardware verification.
