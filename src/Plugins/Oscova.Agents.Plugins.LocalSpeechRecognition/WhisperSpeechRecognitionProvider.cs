@@ -14,6 +14,7 @@ namespace Oscova.Agents.Plugins.LocalSpeechRecognition;
 internal sealed class WhisperSpeechRecognitionProvider : ISpeechRecognitionProvider, IDisposable
 {
     private const int MinSampleRate = 8000;
+    private const string SilenceSegment = "[BLANK_AUDIO]";
     private const string DefaultModelUrl = "https://huggingface.co/sandrohanea/whisper.net/resolve/v3/classic/ggml-base.bin";
     private readonly Func<string, string, string, CancellationToken, Task> _ensureDownloadAsync;
     private readonly ILogger<WhisperSpeechRecognitionProvider> _logger;
@@ -92,7 +93,8 @@ internal sealed class WhisperSpeechRecognitionProvider : ISpeechRecognitionProvi
 
             await foreach (var result in processor.ProcessAsync(wav16k, ct).ConfigureAwait(false))
             {
-                if (result is null)
+                // A silent window comes back as this one token, which no speaker produces, so silence transcribes to nothing.
+                if (result is null || string.Equals(result.Text.Trim(), SilenceSegment, StringComparison.Ordinal))
                 {
                     continue;
                 }

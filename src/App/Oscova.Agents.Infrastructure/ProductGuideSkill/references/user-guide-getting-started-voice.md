@@ -30,6 +30,8 @@ Download local models to run recognition or synthesis on your hardware.
 | Recognition | Whisper detects the spoken language automatically. |
 | Synthesis | Kokoro provides spoken replies and voice preview. |
 
+On Linux, install the OpenMP runtime (`libgomp1` on Ubuntu) for local recognition. Without it, Whisper cannot load and transcription fails. Local synthesis does not need it.
+
 Use the download cards to follow progress or cancel an active download. Each card shows **Ready** after installation.
 
 The model files are not bundled, so downloading them makes an outbound network request from the host. The voice selector and **Test Voice** stay disabled until the saved synthesis provider is ready.
