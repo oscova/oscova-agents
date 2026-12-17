@@ -157,13 +157,12 @@ public sealed class SkillImportService : ISkillImportService
         var root = ResolveSkillsRoot(userId);
         var directory = FindInstalledDirectory(root, skillName) ?? Path.Combine(root, skillName);
         EnsureReplaceTargetSafe(root, directory, skillName);
-        return await ExportDirectoryAsync(userId, directory, ct).ConfigureAwait(false);
+        return await ExportDirectoryAsync(root, directory, ct).ConfigureAwait(false);
     }
 
-    /// <summary>Exports a skill folder under the user's skills root, entries named by its folder, with the same limits.</summary>
-    public async Task<byte[]> ExportDirectoryAsync(string userId, string directory, CancellationToken ct = default)
+    /// <summary>Exports one skill under the caller's installation root with the same link and size limits.</summary>
+    public static async Task<byte[]> ExportDirectoryAsync(string root, string directory, CancellationToken ct = default)
     {
-        var root = ResolveSkillsRoot(userId);
         if (!PathHelper.IsPathWithinDirectory(directory, root))
         {
             throw new UnauthorizedAccessException("The script must belong to the selected account's installed skill.");
