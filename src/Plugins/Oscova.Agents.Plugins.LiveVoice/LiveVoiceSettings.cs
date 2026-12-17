@@ -7,7 +7,7 @@ internal sealed record LiveVoiceSettings
 {
     public string Language { get; init; } = "en-US";
     public bool WakeEnabled { get; init; }
-    public string WakePhrase { get; init; } = "Hey Jargon";
+    public string WakePhrase { get; init; } = "Hey Agent";
     public int ContinuationWaitMilliseconds { get; init; } = 500;
 
     internal LiveVoiceModel Model => LiveVoiceModel.Catalog.Single(item => item.Culture == Language);
