@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 372" width="880" height="372" role="img" aria-labelledby="t d">
+  <title id="t">Encrypted under your Vault Password</title>
+  <desc id="d">Chats and task runs, memory and private notes, agents, tasks and instructions, settings and API keys, and vector embeddings and indexes are stored as ciphertext under a Vault Password only you hold. AES-256-GCM, PBKDF2-HMAC-SHA256, 600,000 iterations. On by default.</desc>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: #e6edf3; }
+    .h { font-size: 17px; font-weight: 600; }
+    .label { font-size: 14px; font-weight: 600; }
+    .note { font-size: 13px; fill: #8b98a8; }
+    .spec { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .hex { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; fill: #7d8a9c; }
+    .plain { animation: plain 14s ease-out infinite; }
+    .sealed { animation: sealed 14s ease-out infinite; }
+    .d1 { animation-delay: .22s; } .d2 { animation-delay: .44s; } .d3 { animation-delay: .66s; } .d4 { animation-delay: .88s; }
+    @keyframes plain { 0%, 7% { opacity: 1; } 11%, 96% { opacity: 0; } 100% { opacity: 1; } }
+    @keyframes sealed { 0%, 7% { opacity: 0; } 11%, 96% { opacity: 1; } 100% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      .plain { animation: none; opacity: 0; }
+      .sealed { animation: none; opacity: 1; }
+    }
+  </style>
+  <rect x=".5" y=".5" width="879" height="371" rx="12" fill="#0b1016" stroke="#263041"/>
+
+  <text x="32" y="78" class="h">Vault Password</text>
+  <rect x="32" y="96" width="252" height="46" rx="8" fill="#131a23" stroke="#a585ff" stroke-width="1.6"/>
+  <g fill="#e6edf3"><circle cx="54" cy="119" r="4.5"/><circle cx="72" cy="119" r="4.5"/><circle cx="90" cy="119" r="4.5"/><circle cx="108" cy="119" r="4.5"/><circle cx="126" cy="119" r="4.5"/><circle cx="144" cy="119" r="4.5"/><circle cx="162" cy="119" r="4.5"/><circle cx="180" cy="119" r="4.5"/><circle cx="198" cy="119" r="4.5"/></g>
+  <text x="32" y="170" class="note">Only you hold it.</text>
+  <text x="32" y="190" class="note">Oscova cannot recover it.</text>
+
+  <rect x="32" y="222" width="252" height="110" rx="8" fill="#1b1630"/>
+  <text x="48" y="250" class="spec">AES-256-GCM</text>
+  <text x="48" y="274" class="spec">PBKDF2-HMAC-SHA256</text>
+  <text x="48" y="298" class="spec">600,000 iterations</text>
+  <text x="48" y="320" class="note">On by default</text>
+
+  <path d="M284 119H318V78M318 78V310M318 78H352M318 136H352M318 194H352M318 252H352M318 310H352" fill="none" stroke="#a585ff" stroke-width="1.4" stroke-linejoin="round"/>
+
+  <rect x="352" y="54" width="496" height="48" rx="8" fill="#131a23" stroke="#2a3442"/>
+  <text x="370" y="83" class="label">Chats and task runs</text>
+  <g class="plain d0"><rect x="612" y="74" width="70" height="8" rx="4" fill="#3a4656"/><rect x="690" y="74" width="46" height="8" rx="4" fill="#3a4656"/><rect x="744" y="74" width="58" height="8" rx="4" fill="#3a4656"/></g>
+  <g class="sealed d0">
+    <text x="612" y="83" class="hex">4f a1 9c 07 e2 5b d8 33</text>
+    <g transform="translate(818 68)" fill="none" stroke="#a585ff" stroke-width="1.6">
+      <rect x="0" y="8" width="14" height="11" rx="2.5" fill="#1b1630"/>
+      <path d="M3 8V5a4 4 0 0 1 8 0v3"/>
+    </g>
+  </g>
+  <rect x="352" y="112" width="496" height="48" rx="8" fill="#131a23" stroke="#2a3442"/>
+  <text x="370" y="141" class="label">Memory and private notes</text>
+  <g class="plain d1"><rect x="612" y="132" width="70" height="8" rx="4" fill="#3a4656"/><rect x="690" y="132" width="46" height="8" rx="4" fill="#3a4656"/><rect x="744" y="132" width="58" height="8" rx="4" fill="#3a4656"/></g>
+  <g class="sealed d1">
+    <text x="612" y="141" class="hex">b3 0d 7f e9 15 a8 42 c6</text>
+    <g transform="translate(818 126)" fill="none" stroke="#a585ff" stroke-width="1.6">
+      <rect x="0" y="8" width="14" height="11" rx="2.5" fill="#1b1630"/>
+      <path d="M3 8V5a4 4 0 0 1 8 0v3"/>
+    </g>
+  </g>
+  <rect x="352" y="170" width="496" height="48" rx="8" fill="#131a23" stroke="#2a3442"/>
+  <text x="370" y="199" class="label">Agents, tasks and instructions</text>
+  <g class="plain d2"><rect x="612" y="190" width="70" height="8" rx="4" fill="#3a4656"/><rect x="690" y="190" width="46" height="8" rx="4" fill="#3a4656"/><rect x="744" y="190" width="58" height="8" rx="4" fill="#3a4656"/></g>
+  <g class="sealed d2">
+    <text x="612" y="199" class="hex">e7 58 2a 91 cd 06 f4 3b</text>
+    <g transform="translate(818 184)" fill="none" stroke="#a585ff" stroke-width="1.6">
+      <rect x="0" y="8" width="14" height="11" rx="2.5" fill="#1b1630"/>
+      <path d="M3 8V5a4 4 0 0 1 8 0v3"/>
+    </g>
+  </g>
+  <rect x="352" y="228" width="496" height="48" rx="8" fill="#131a23" stroke="#2a3442"/>
+  <text x="370" y="257" class="label">Settings and API keys</text>
+  <g class="plain d3"><rect x="612" y="248" width="70" height="8" rx="4" fill="#3a4656"/><rect x="690" y="248" width="46" height="8" rx="4" fill="#3a4656"/><rect x="744" y="248" width="58" height="8" rx="4" fill="#3a4656"/></g>
+  <g class="sealed d3">
+    <text x="612" y="257" class="hex">1c 94 d5 63 0a be 47 f2</text>
+    <g transform="translate(818 242)" fill="none" stroke="#a585ff" stroke-width="1.6">
+      <rect x="0" y="8" width="14" height="11" rx="2.5" fill="#1b1630"/>
+      <path d="M3 8V5a4 4 0 0 1 8 0v3"/>
+    </g>
+  </g>
+  <rect x="352" y="286" width="496" height="48" rx="8" fill="#131a23" stroke="#2a3442"/>
+  <text x="370" y="315" class="label">Vector embeddings and indexes</text>
+  <g class="plain d4"><rect x="612" y="306" width="70" height="8" rx="4" fill="#3a4656"/><rect x="690" y="306" width="46" height="8" rx="4" fill="#3a4656"/><rect x="744" y="306" width="58" height="8" rx="4" fill="#3a4656"/></g>
+  <g class="sealed d4">
+    <text x="612" y="315" class="hex">9a 26 f0 4d b7 13 c8 5e</text>
+    <g transform="translate(818 300)" fill="none" stroke="#a585ff" stroke-width="1.6">
+      <rect x="0" y="8" width="14" height="11" rx="2.5" fill="#1b1630"/>
+      <path d="M3 8V5a4 4 0 0 1 8 0v3"/>
+    </g>
+  </g>
+</svg>
