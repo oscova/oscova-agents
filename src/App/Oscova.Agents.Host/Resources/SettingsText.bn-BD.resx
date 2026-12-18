@@ -1741,7 +1741,12 @@ NODE_ENV=production</value></data>
     <value>DeepSeek-কে ওয়েবে অনুসন্ধান করতে দিন। এজেন্ট টুলের সঙ্গে অনুসন্ধানের জন্য Flash-এর চিন্তা চালু করুন। অনুসন্ধানে খরচ হতে পারে।</value>
   </data>
 	<data name="Settings.AgentPlugins.Title"><value>এজেন্ট প্লাগইন</value></data>
-	<data name="Settings.AgentPlugins.Description"><value>একটি এজেন্টের জন্য দক্ষতা ও হুক। পরিবর্তন এজেন্টের পরের পালায় প্রযোজ্য হয়।</value></data>
+	<data name="Settings.AgentPlugins.Description"><value>আপনার অ্যাকাউন্টে একবার ইনস্টল করুন। প্রতিটি এজেন্টের সংজ্ঞায় প্লাগইন বেছে নিন। পরবর্তী পালা থেকে পরিবর্তন কার্যকর হবে।</value></data>
+	<data name="Settings.AgentPlugins.SelectionSaved"><value>প্লাগইন নির্বাচন সংরক্ষিত হয়েছে।</value></data>
+	<data name="Settings.AgentPlugins.NoneSelected"><value>কোনোটিই নির্বাচিত নয়</value></data>
+	<data name="Settings.AgentPlugins.Project"><value>প্রকল্প</value></data>
+	<data name="Settings.AgentPlugins.AllProjects"><value>সব প্রকল্প ও সাধারণ চ্যাট</value></data>
+	<data name="Settings.AgentPlugins.Unassigned"><value>বরাদ্দ করা হয়নি</value></data>
 	<data name="Settings.AgentPlugins.Empty"><value>কোনো এজেন্ট প্লাগইন ইনস্টল করা নেই।</value></data>
 	<data name="Settings.AgentPlugins.EnableLabel"><value>{0} চালু করুন</value></data>
 	<data name="Settings.AgentPlugins.ReviewCount"><value>হুক পর্যালোচনা করুন ({0})</value></data>
@@ -1749,7 +1754,7 @@ NODE_ENV=production</value></data>
 	<data name="Settings.AgentPlugins.UpdateLabel"><value>{0} হালনাগাদ করুন</value></data>
 	<data name="Settings.AgentPlugins.CurrentToast"><value>ইতিমধ্যে হালনাগাদ।</value></data>
 	<data name="Settings.AgentPlugins.UpdatedToast"><value>{0}-এ হালনাগাদ হয়েছে। পরিবর্তিত হুক পর্যালোচনার অপেক্ষায়।</value></data>
-	<data name="Settings.AgentPlugins.UninstallConfirm"><value>{0} আনইনস্টল করবেন? এর দক্ষতা ও হুক পরের পালায় বন্ধ হবে। এর প্লাগইন ডেটা থেকে যাবে।</value></data>
+	<data name="Settings.AgentPlugins.UninstallConfirm"><value>{0} আনইনস্টল করবেন? এর দক্ষতা ও হুক পরের পালায় বন্ধ হবে। এর প্লাগইন ডেটা থেকে যাবে। আপনার অ্যাকাউন্টের সব এজেন্টের জন্য এই প্লাগইনের নির্বাচন বাতিল হবে।</value></data>
 	<data name="Settings.AgentPlugins.ReviewTitle"><value>হুক পর্যালোচনা করুন</value></data>
 	<data name="Settings.AgentPlugins.ReviewSubtitle"><value>অনুমোদিত হুক তাদের ইভেন্ট ঘটলে এই কমান্ড চালায়। কেবল বিশ্বস্ত কোড অনুমোদন করুন।</value></data>
 	<data name="Settings.AgentPlugins.HookChanged"><value>পরিবর্তিত</value></data>

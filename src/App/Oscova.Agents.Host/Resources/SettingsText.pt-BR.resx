@@ -1741,7 +1741,12 @@ NODE_ENV=production</value></data>
     <value>Permite que o DeepSeek pesquise na web. O Flash precisa do raciocínio para pesquisar junto com as ferramentas do agente. Pode haver cobrança.</value>
   </data>
 	<data name="Settings.AgentPlugins.Title"><value>Plugins de agente</value></data>
-	<data name="Settings.AgentPlugins.Description"><value>Habilidades e hooks para um agente. As alterações valem no próximo turno do agente.</value></data>
+	<data name="Settings.AgentPlugins.Description"><value>Instale uma vez na sua conta. Selecione os plugins na definição de cada agente. As alterações valem a partir do próximo turno.</value></data>
+	<data name="Settings.AgentPlugins.SelectionSaved"><value>A seleção de plugins foi salva.</value></data>
+	<data name="Settings.AgentPlugins.NoneSelected"><value>Nenhum selecionado</value></data>
+	<data name="Settings.AgentPlugins.Project"><value>Projeto</value></data>
+	<data name="Settings.AgentPlugins.AllProjects"><value>Todos os projetos e o chat Geral</value></data>
+	<data name="Settings.AgentPlugins.Unassigned"><value>Não atribuído</value></data>
 	<data name="Settings.AgentPlugins.Empty"><value>Nenhum plugin de agente instalado.</value></data>
 	<data name="Settings.AgentPlugins.EnableLabel"><value>Ativar {0}</value></data>
 	<data name="Settings.AgentPlugins.ReviewCount"><value>Revisar hooks ({0})</value></data>
@@ -1749,7 +1754,7 @@ NODE_ENV=production</value></data>
 	<data name="Settings.AgentPlugins.UpdateLabel"><value>Atualizar {0}</value></data>
 	<data name="Settings.AgentPlugins.CurrentToast"><value>Já está atualizado.</value></data>
 	<data name="Settings.AgentPlugins.UpdatedToast"><value>Atualizado para {0}. Os hooks alterados aguardam revisão.</value></data>
-	<data name="Settings.AgentPlugins.UninstallConfirm"><value>Desinstalar {0}? Suas habilidades e hooks param no próximo turno. Os dados do plugin permanecem.</value></data>
+	<data name="Settings.AgentPlugins.UninstallConfirm"><value>Desinstalar {0}? Suas habilidades e hooks param no próximo turno. Os dados do plugin permanecem. O plugin será desmarcado para todos os agentes da sua conta.</value></data>
 	<data name="Settings.AgentPlugins.ReviewTitle"><value>Revisar hooks</value></data>
 	<data name="Settings.AgentPlugins.ReviewSubtitle"><value>Hooks aprovados executam estes comandos quando o evento acontece. Aprove apenas código confiável.</value></data>
 	<data name="Settings.AgentPlugins.HookChanged"><value>Alterado</value></data>

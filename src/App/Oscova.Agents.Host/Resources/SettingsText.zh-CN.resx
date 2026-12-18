@@ -1741,7 +1741,12 @@ NODE_ENV=production</value></data>
     <value>允许 DeepSeek 搜索网页。Flash 需要开启思考才能同时使用搜索和智能体工具。搜索可能产生费用。</value>
   </data>
 	<data name="Settings.AgentPlugins.Title"><value>智能体插件</value></data>
-	<data name="Settings.AgentPlugins.Description"><value>为单个智能体提供技能和钩子。更改将在智能体的下一轮生效。</value></data>
+	<data name="Settings.AgentPlugins.Description"><value>每个账户只需安装一次。在各个智能体的定义中选择插件。更改将在下一轮生效。</value></data>
+	<data name="Settings.AgentPlugins.SelectionSaved"><value>已保存插件选择。</value></data>
+	<data name="Settings.AgentPlugins.NoneSelected"><value>未选择</value></data>
+	<data name="Settings.AgentPlugins.Project"><value>项目</value></data>
+	<data name="Settings.AgentPlugins.AllProjects"><value>所有项目和常规聊天</value></data>
+	<data name="Settings.AgentPlugins.Unassigned"><value>未分配</value></data>
 	<data name="Settings.AgentPlugins.Empty"><value>未安装智能体插件。</value></data>
 	<data name="Settings.AgentPlugins.EnableLabel"><value>启用 {0}</value></data>
 	<data name="Settings.AgentPlugins.ReviewCount"><value>审核钩子 ({0})</value></data>
@@ -1749,7 +1754,7 @@ NODE_ENV=production</value></data>
 	<data name="Settings.AgentPlugins.UpdateLabel"><value>更新 {0}</value></data>
 	<data name="Settings.AgentPlugins.CurrentToast"><value>已是最新版本。</value></data>
 	<data name="Settings.AgentPlugins.UpdatedToast"><value>已更新到 {0}。已更改的钩子等待审核。</value></data>
-	<data name="Settings.AgentPlugins.UninstallConfirm"><value>卸载 {0}？其技能和钩子将在下一轮停止。其插件数据会保留。</value></data>
+	<data name="Settings.AgentPlugins.UninstallConfirm"><value>卸载 {0}？其技能和钩子将在下一轮停止。其插件数据会保留。你账户下的所有智能体都将取消选择此插件。</value></data>
 	<data name="Settings.AgentPlugins.ReviewTitle"><value>审核钩子</value></data>
 	<data name="Settings.AgentPlugins.ReviewSubtitle"><value>已批准的钩子会在其事件发生时运行这些命令。请只批准你信任的代码。</value></data>
 	<data name="Settings.AgentPlugins.HookChanged"><value>已更改</value></data>

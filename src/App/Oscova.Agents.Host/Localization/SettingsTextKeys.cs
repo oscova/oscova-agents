@@ -1561,6 +1561,11 @@ public static class SettingsTextKeys
     public const string AutoArchiveInvalid = "Settings.General.AutoArchiveInvalid";
     public const string AgentPluginsTitle = "Settings.AgentPlugins.Title";
     public const string AgentPluginsDescription = "Settings.AgentPlugins.Description";
+    public const string AgentPluginsSelectionSaved = "Settings.AgentPlugins.SelectionSaved";
+    public const string AgentPluginsNoneSelected = "Settings.AgentPlugins.NoneSelected";
+    public const string AgentPluginsProject = "Settings.AgentPlugins.Project";
+    public const string AgentPluginsAllProjects = "Settings.AgentPlugins.AllProjects";
+    public const string AgentPluginsUnassigned = "Settings.AgentPlugins.Unassigned";
     public const string AgentPluginsEmpty = "Settings.AgentPlugins.Empty";
     public const string AgentPluginsEnableLabel = "Settings.AgentPlugins.EnableLabel";
     public const string AgentPluginsReviewCount = "Settings.AgentPlugins.ReviewCount";

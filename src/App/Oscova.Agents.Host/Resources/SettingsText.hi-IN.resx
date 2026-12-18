@@ -1741,7 +1741,12 @@ NODE_ENV=production</value></data>
     <value>DeepSeek को वेब खोजने दें। एजेंट टूल के साथ खोजने के लिए Flash में सोच चालू करें। खोज शुल्क लागू हो सकते हैं।</value>
   </data>
 	<data name="Settings.AgentPlugins.Title"><value>एजेंट प्लगइन</value></data>
-	<data name="Settings.AgentPlugins.Description"><value>एक एजेंट के लिए कौशल और हुक। बदलाव एजेंट की अगली बारी में लागू होते हैं।</value></data>
+	<data name="Settings.AgentPlugins.Description"><value>अपने खाते के लिए एक बार इंस्टॉल करें। हर एजेंट की परिभाषा में प्लगइन चुनें। बदलाव अगली बारी से लागू होंगे।</value></data>
+	<data name="Settings.AgentPlugins.SelectionSaved"><value>प्लगइन का चयन सहेजा गया।</value></data>
+	<data name="Settings.AgentPlugins.NoneSelected"><value>कोई नहीं चुना गया</value></data>
+	<data name="Settings.AgentPlugins.Project"><value>प्रोजेक्ट</value></data>
+	<data name="Settings.AgentPlugins.AllProjects"><value>सभी प्रोजेक्ट और सामान्य चैट</value></data>
+	<data name="Settings.AgentPlugins.Unassigned"><value>किसी को असाइन नहीं किया गया</value></data>
 	<data name="Settings.AgentPlugins.Empty"><value>कोई एजेंट प्लगइन इंस्टॉल नहीं है।</value></data>
 	<data name="Settings.AgentPlugins.EnableLabel"><value>{0} सक्षम करें</value></data>
 	<data name="Settings.AgentPlugins.ReviewCount"><value>हुक की समीक्षा करें ({0})</value></data>
@@ -1749,7 +1754,7 @@ NODE_ENV=production</value></data>
 	<data name="Settings.AgentPlugins.UpdateLabel"><value>{0} अपडेट करें</value></data>
 	<data name="Settings.AgentPlugins.CurrentToast"><value>पहले से अद्यतित है।</value></data>
 	<data name="Settings.AgentPlugins.UpdatedToast"><value>{0} पर अपडेट किया गया। बदले हुए हुक समीक्षा की प्रतीक्षा में हैं।</value></data>
-	<data name="Settings.AgentPlugins.UninstallConfirm"><value>{0} अनइंस्टॉल करें? इसके कौशल और हुक अगली बारी में रुक जाते हैं। इसका प्लगइन डेटा बना रहता है।</value></data>
+	<data name="Settings.AgentPlugins.UninstallConfirm"><value>{0} अनइंस्टॉल करें? इसके कौशल और हुक अगली बारी में रुक जाते हैं। इसका प्लगइन डेटा बना रहता है। आपके खाते के सभी एजेंटों के लिए इस प्लगइन का चयन हट जाएगा।</value></data>
 	<data name="Settings.AgentPlugins.ReviewTitle"><value>हुक की समीक्षा करें</value></data>
 	<data name="Settings.AgentPlugins.ReviewSubtitle"><value>स्वीकृत हुक अपनी घटना होने पर ये कमांड चलाते हैं। केवल भरोसेमंद कोड स्वीकृत करें।</value></data>
 	<data name="Settings.AgentPlugins.HookChanged"><value>बदला गया</value></data>

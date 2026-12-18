@@ -258,6 +258,7 @@ public static class ApiRoutes
         public const string Base = "api/agent-plugins";
         public const string Install = $"{Base}/install";
         public const string InstallLocal = $"{Base}/install-local";
+        public const string Selection = $"{Base}/selection";
         public const string ApproveHooks = $"{Base}/hooks/approve";
         /// <summary>The signed-in web page where a person reviews and approves hooks.</summary>
         public const string ReviewPage = "settings/agents-ai/plugins";

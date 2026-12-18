@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Oscova.Agents.Conversations;
 using Oscova.Agents.Core;
+using Oscova.Agents.Core.AgentPlugins;
 using Oscova.Agents.Core.ApiContracts.Agents;
 using Oscova.Agents.Core.Auth;
 using Oscova.Agents.Core.ApiContracts.Prompts;
@@ -38,6 +39,7 @@ public sealed class AgentsController(
     PrebuiltAgentCatalog prebuiltAgents,
     IProfilePictureService profilePictures,
     ThreadRunGuard threadRunGuard,
+    IAgentPluginService plugins,
     IUserPermissionService permissions,
     ILogger<AgentsController> logger)
     : UserScopeControllerBase(userServiceManager)
@@ -67,6 +69,8 @@ public sealed class AgentsController(
                     Description = agent.Description
                 })],
             ToolGroups = GetToolGroups(appService),
+            // Selections belong to the caller even when the definition is shared.
+            AvailablePlugins = await plugins.GetChoicesAsync(userScope.UserId, ct),
             AvailableSkills = GetAvailableSkills(userScope),
             AvailableModelProviders = ChatModelProviderSelection.GetSelectableProviders(userScope),
             AvailableWorkspaces = userDirectoryService.ListWorkspaces(userScope.UserId),
@@ -317,6 +321,9 @@ public sealed class AgentsController(
             }
 
             await userScope.AppService.DeleteCustomAgentAsync(agentId);
+
+            // Open reviews must see the deletion before another account can approve a hook.
+            await UserServices.RefreshAgentConsumersAsync(userScope.UserId, agentId);
             return NoContent();
         }
         catch (UnauthorizedAccessException)

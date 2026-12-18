@@ -12,6 +12,7 @@ using Oscova.Agents.Core.Settings;
 using Oscova.Agents.Core.Tasks;
 using Oscova.Agents.Core.ToolGovernance;
 using Oscova.Agents.FileBackups;
+using Oscova.Agents.Infrastructure.AgentPlugins;
 using Oscova.Agents.Infrastructure.Conversations;
 using Oscova.Agents.Infrastructure.Library;
 using Oscova.Agents.Infrastructure.Memory;
@@ -22,6 +23,7 @@ using Oscova.Agents.Secrets;
 using Oscova.Agents.Settings;
 using Oscova.Agents.Tasks;
 using Oscova.Agents.Utils;
+using YamlDotNet.RepresentationModel;
 
 namespace Oscova.Agents.Infrastructure.Users;
 
@@ -59,6 +61,7 @@ public sealed class RecordFormatMigration(
     private const int KnowledgeToolsVersion = 9;
     private const int EncryptedInboxVersion = 10;
     private const int PluginStorageVersion = 11;
+    private const int PluginSelectionVersion = 12;
 
     // Folder key of the retired Reflection task, kept only to remove it from older installs.
     private const string RetiredReflectionTask = "reflection";
@@ -200,6 +203,13 @@ public sealed class RecordFormatMigration(
                 await settings.SaveAsync().ConfigureAwait(false);
             }
 
+            if (settings.Version < PluginSelectionVersion)
+            {
+                await MigratePluginSelectionsAsync(scope.UserId, ct).ConfigureAwait(false);
+                settings.Version = PluginSelectionVersion;
+                await settings.SaveAsync().ConfigureAwait(false);
+            }
+
             return true;
         }
         catch (Exception ex)
@@ -320,6 +330,34 @@ public sealed class RecordFormatMigration(
 
         await scope.AppService.ReloadAgentDefinitionsAsync().ConfigureAwait(false);
         scope.AppService.InvalidateAllCachedAgents();
+    }
+
+    // Only installs change. Each approval still names the one agent it authorizes.
+    private async Task MigratePluginSelectionsAsync(string userId, CancellationToken ct)
+    {
+        var yaml = await settingsRepository.GetSettingsAsync(userId, AgentPluginService.SettingsKey, ct).ConfigureAwait(false);
+        if (string.IsNullOrWhiteSpace(yaml)) { return; }
+
+        var catalog = new YamlStream();
+        catalog.Load(new StringReader(yaml));
+        var installs = (YamlSequenceNode)catalog.Documents[0].RootNode["installs"];
+        var changed = false;
+
+        foreach (YamlMappingNode install in installs)
+        {
+            // A retry after saving the catalog must keep later selections, including an empty list.
+            if (!install.Children.TryGetValue("agent_id", out var agent)) { continue; }
+
+            install.Children.Remove("agent_id");
+            install.Add("agent_ids", new YamlSequenceNode(agent));
+            changed = true;
+        }
+
+        if (!changed) { return; }
+
+        using var writer = new StringWriter();
+        catalog.Save(writer, assignAnchors: false);
+        await settingsRepository.SaveSettingsAsync(userId, AgentPluginService.SettingsKey, writer.ToString(), ct).ConfigureAwait(false);
     }
 
     private static void MovePluginFolder(string home, string from, string to)

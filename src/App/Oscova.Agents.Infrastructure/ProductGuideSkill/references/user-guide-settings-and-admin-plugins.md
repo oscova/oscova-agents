@@ -1,10 +1,10 @@
 # Plugins
 
-Agent plugins apply to one agent. .NET plugins apply to the installation.
+Install an agent plugin once for your account and choose which agents can use it. .NET plugins apply to the installation.
 
 | Plugin type | Scope | Who manages it |
 |---|---|---|
-| Agent plugins | Package skills, command hooks and MCP servers for one agent in Oscova, Codex or Claude plugin format. Changes apply on the agent's next turn. | Each user manages their own under **Settings > Plugins**. |
+| Agent plugins | Package skills, command hooks and MCP servers in Oscova, Codex or Claude plugin format. Changes apply on the agent's next turn. | Each user manages their own under **Settings > Plugins**. |
 | .NET plugins | Add local speech, model providers, messaging channels, execution environments and agent tools for every user. | Only administrators. An enabled plugin runs trusted code in the application process. |
 
 > **Note:**
@@ -17,39 +17,36 @@ Agent plugins apply to one agent. .NET plugins apply to the installation.
 Install an agent plugin with the `oscova` command line, signed in to the host:
 
 ```
-oscova plugins install <NAME> --marketplace <GITHUB_URL> --agent <AGENT>
+oscova plugins install <NAME> --marketplace <GITHUB_URL>
 ```
 
 | Install option | Value or effect |
 |---|---|
 | `<NAME>` | Plugin name in the publisher's marketplace. |
 | `<GITHUB_URL>` | HTTPS GitHub repository containing the marketplace. |
-| `--agent` | Agent name or ID from `oscova agents list`. |
-| `--project <PROJECT>` | Limits the plugin to one project's chats. |
+| `--project <PROJECT>` | Limits every selected agent to one project's chats. Reinstalling without this option keeps the limit. |
 | `--revision <COMMIT>` | Pins one commit. `oscova plugins update` keeps the pin. |
 
 Installing from a marketplace needs permission to install approved skills. The operator can install from any GitHub marketplace. Other users can install only from GitHub repositories the operator lists under **Settings > Skills > Sources**.
 
-For a plugin on your computer, pass its folder or ZIP instead of a name: `oscova plugins install <FOLDER_OR_ZIP> --agent <AGENT>`. This needs custom-skill management.
+For a plugin on your computer, pass its folder or ZIP instead of a name: `oscova plugins install <FOLDER_OR_ZIP>`. This needs custom-skill management.
 
-Each plugin name can come from one source per user across all agents and projects. To switch sources, uninstall the current copy first, even if it is disabled.
+A fresh installation starts unassigned. To change the source or project restriction, uninstall the plugin and install it again.
 
-When a user asks you to install an agent plugin for yourself, run `oscova plugins install <NAME> --marketplace <GITHUB_URL> --agent <YOUR_AGENT_NAME> --no-interactive` in your shell. Then tell the user the plugin works from their next message and that its hooks wait for their review.
+1. In **Settings**, open **Main Agent** or choose an agent under **Agents**. For a shared agent you can't edit, click **Customize**.
+2. Under **Agent plugins**, select the plugin and click **Save**. Each user chooses plugins separately, even for a shared agent.
+3. Type `/` in the agent's next chat message to see enabled skills for the current project. Select a skill, add arguments and press **Send**.
 
-Installed skills appear under the plugin's name, such as `ponytail:review`, and are assigned to the plugin's agent.
+Agents you select share one copy of the package and its data. Clear the checkbox and save to stop one agent using it from the next turn.
 
-Type `/` in that agent's web chat to see the enabled skills for the current project. Select a skill, add any arguments and press **Send**.
-
-A plugin's MCP servers give their tools only to the plugin's agent. They wait in the same review as hooks, as **McpServer** rows.
-
-Connecting one needs permission to manage personal MCP connections, and only the operator can run a plugin's MCP program on the server.
+Plugin MCP servers provide tools after you approve their **McpServer** rows. Connecting requires permission to manage personal MCP connections. Only the operator can run a plugin's MCP program on the server.
 
 ### Review hooks
 
 A hook runs a plugin command for an event such as a session start or a submitted message. Hooks need approval in the web app before they run.
 
 1. Select **Review hooks** in the chat composer when it shows a pending count. You can also review hooks under **Settings > Plugins**.
-2. Check each hook's event, command and access.
+2. Check the agent, project, event, command and access for each row. Approval applies only to that agent and scope.
 3. Choose **Allow selected** or **Allow all**.
 
 - Installing changed plugin code replaces the old version immediately. Only hooks you approve for the installed version can run.
@@ -60,14 +57,14 @@ A hook runs a plugin command for an event such as a session start or a submitted
 
 ### Manage installed agent plugins
 
-Each agent plugin row in **Settings > Plugins** shows its scope, hook approvals and **Enabled** switch.
+In **Settings > Plugins**, **Agents** shows which agents use each plugin and **Project** shows where they can use it. Each row also shows hook approvals and an **Enabled** switch. Turning the plugin off keeps all selections.
 
 | Action | Effect |
 |---|---|
-| **View plugin details** | Lists skills, hooks and MCP servers with individual switches. |
+| **View plugin details** | Each skill, hook or MCP switch applies to all selected agents. |
 | **Revoke approval** | Stops running hook processes, closes the plugin's MCP connections and returns everything to review. |
 | **Update** | Fetches the marketplace's newest revision. |
-| **Uninstall** | Removes the plugin's files and keeps its data. |
+| **Uninstall** | Removes the package and all selections. Data and retained approvals survive. |
 
 ## Automatic and optional plugins
 

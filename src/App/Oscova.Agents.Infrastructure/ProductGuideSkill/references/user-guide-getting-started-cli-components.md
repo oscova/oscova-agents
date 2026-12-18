@@ -34,8 +34,8 @@ Choose the install command for the plugin source. Manage installed plugins by ID
 
 | Command | Result |
 | --- | --- |
-| `plugins install <NAME> --marketplace <URL> --agent <AGENT>` | Install an agent plugin from a publisher's GitHub marketplace for one agent. Add `--project <PROJECT>` to restrict the scope or `--revision <COMMIT>` to pin a commit. |
-| `plugins install <FOLDER_OR_ZIP> --agent <AGENT>` | Install from a local folder or ZIP. This requires permission to manage custom skills. |
+| `plugins install <NAME> --marketplace <URL>` | Install a marketplace plugin for your account. Select it in each agent's definition and save. Add `--project <PROJECT>` to restrict the scope or `--revision <COMMIT>` to pin a commit. |
+| `plugins install <FOLDER_OR_ZIP>` | Install an unassigned plugin from a local folder or ZIP. This requires permission to manage custom skills. |
 | `plugins install <PACKAGE_ID> --source nuget` | Install a .NET plugin as an administrator. Run `plugins enable <PLUGIN_ID>` followed by `restart`. |
 | `plugins list` | Show installed plugins with their type and status. Filter with `--type agent` or `--type dotnet`. |
 | `plugins inspect <PLUGIN_ID>` | Show a plugin's source, scope, skills and hooks. |

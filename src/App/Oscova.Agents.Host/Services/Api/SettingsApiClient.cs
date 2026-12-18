@@ -297,6 +297,10 @@ public sealed partial class SettingsApiClient(HttpClient httpClient) : ApiClient
     public async Task<IReadOnlyList<AgentPluginHookSummary>> GetPendingAgentPluginHooksAsync(string agentId, string? projectId, CancellationToken ct = default) =>
         await httpClient.GetFromJsonAsync<List<AgentPluginHookSummary>>(ApiRoutes.AgentPlugins.PendingHooks(agentId, projectId), ct).ConfigureAwait(false) ?? [];
 
+    /// <summary>Saves the edited agent's personal plugin choices separately from its definition.</summary>
+    public Task SelectAgentPluginsAsync(AgentPluginSelection selection, CancellationToken ct = default) =>
+        SendAgentPluginAsync(httpClient.PutAsJsonAsync(ApiRoutes.AgentPlugins.Selection, selection, ct));
+
     public Task ApproveAgentPluginHooksAsync(IReadOnlyList<string> keys, CancellationToken ct = default) =>
         SendAgentPluginAsync(httpClient.PostAsJsonAsync(ApiRoutes.AgentPlugins.ApproveHooks, new ApproveAgentPluginHooksRequest { Keys = keys }, ct));
 

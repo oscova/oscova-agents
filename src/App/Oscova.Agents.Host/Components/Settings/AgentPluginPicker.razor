@@ -1,0 +1,60 @@
+@inject SettingsApiClient Settings
+@inject IStringLocalizer<SettingsText> Loc
+
+@* The same personal selection is available when the shared definition is read-only. *@
+<div class="custom-settings-group custom-settings-form">
+    <h4 class="text-base font-semibold mb-3">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsTitle, "Agent plugins")</h4>
+    @foreach (var plugin in Plugins)
+    {
+        <label class="flex items-start gap-3 cursor-pointer select-none py-1.5" @key="plugin.Id">
+            <input type="checkbox" class="checkbox checkbox-sm mt-0.5 shrink-0" disabled="@Saving"
+                   checked="@(plugin.AgentIds.Contains(AgentId) != _changed.Contains(plugin))"
+                   @onchange="() => ToggleAsync(plugin)" />
+            <span class="flex flex-wrap items-center gap-2 min-w-0 text-sm [overflow-wrap:anywhere]">
+                <bdi class="font-medium">@plugin.Name</bdi>
+                @if (plugin.Project is not null)
+                {
+                    <span class="opacity-70">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsHookScope, "Scope") · @plugin.Project</span>
+                }
+                @if (!plugin.Enabled)
+                {
+                    <span class="opacity-70">(@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsStateDisabled, "Off"))</span>
+                }
+            </span>
+        </label>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string AgentId { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<AgentPluginChoice> Plugins { get; set; } = [];
+    [Parameter] public bool Saving { get; set; }
+    [Parameter] public EventCallback Changed { get; set; }
+
+    // A second click cancels the edit. Untouched selections may have changed in another tab.
+    private readonly HashSet<AgentPluginChoice> _changed = [];
+    public bool IsDirty => _changed.Count > 0;
+
+    private Task ToggleAsync(AgentPluginChoice plugin)
+    {
+        if (!_changed.Add(plugin)) { _changed.Remove(plugin); }
+
+        return Changed.InvokeAsync();
+    }
+
+    /// <summary>Update the shared editor snapshot only after the entire selection has been accepted.</summary>
+    public async Task<string> SaveAsync()
+    {
+        var added = _changed.Where(plugin => !plugin.AgentIds.Contains(AgentId)).ToArray();
+        var removed = _changed.Except(added).ToArray();
+        await Settings.SelectAgentPluginsAsync(new(AgentId, [.. added.Select(p => p.Id)], [.. removed.Select(p => p.Id)]));
+
+        foreach (var plugin in added) { plugin.AgentIds.Add(AgentId); }
+        foreach (var plugin in removed) { plugin.AgentIds.Remove(AgentId); }
+
+        _changed.Clear();
+
+        // The editor can still reject a separate definition or personal context change.
+        return Loc.GetOrDefault(SettingsTextKeys.AgentPluginsSelectionSaved, "Plugin selections were saved.");
+    }
+}

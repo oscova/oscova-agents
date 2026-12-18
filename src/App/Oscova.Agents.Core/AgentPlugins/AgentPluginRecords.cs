@@ -35,7 +35,8 @@ public sealed class AgentPluginInstall
     public string Version { get; set; } = "";
     /// <summary>Vendor profile selected at install time, <c>codex</c> or <c>claude</c>.</summary>
     public string Profile { get; set; } = "";
-    public string AgentId { get; set; } = "";
+    /// <summary>Personal selections, including for shared agents. An empty set grants no agent access.</summary>
+    public IList<string> AgentIds { get; set; } = [];
     public string? ProjectId { get; set; }
     public bool Enabled { get; set; } = true;
     public IList<string> DisabledSkills { get; set; } = [];
@@ -55,13 +56,13 @@ public sealed class AgentPluginGrant
     /// <summary>True after uninstall: kept for an explicit reinstall reuse, never used while retained.</summary>
     public bool Retained { get; set; }
 
-    /// <summary>Whether this grant belongs to the same plugin, source and scope, at any revision.</summary>
+    /// <summary>Package removal and revocation cover every agent, including those since deselected.</summary>
     public bool SameScope(AgentPluginInstall install) =>
-        PluginId == install.Id && Origin == install.Origin && AgentId == install.AgentId && ProjectId == install.ProjectId;
+        PluginId == install.Id && Origin == install.Origin && ProjectId == install.ProjectId;
 
-    /// <summary>Whether this grant approves one handler at one revision of the install's scope.</summary>
-    public bool Matches(AgentPluginInstall install, string digest, string handlerId) =>
-        SameScope(install) && Digest == digest && HandlerId == handlerId;
+    /// <summary>A grant authorizes only its original agent, handler and revision.</summary>
+    public bool Matches(AgentPluginInstall install, string agentId, string handlerId) =>
+        SameScope(install) && AgentId == agentId && Digest == install.Digest && HandlerId == handlerId;
 }
 
 /// <summary>Package contents a vendor profile discovered in a published revision.</summary>

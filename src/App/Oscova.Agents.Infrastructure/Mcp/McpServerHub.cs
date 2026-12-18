@@ -188,11 +188,12 @@ public sealed class McpServerHub : IMcpServerHub
                 _projectHubs[key] = hub;
             }
 
-            foreach (var server in _settings.GetAvailable().Where(server => server.IsEnabled))
+            // A warm connection needs the same agent and project approval as a new one.
+            var servers = _settings.GetAvailable().Where(server => hub.CanUse(server) &&
+                (!IsPluginServer(server.Id) || run?.PluginMcpServerIds?.Contains(server.Id.ToString()) == true)).ToArray();
+            foreach (var server in servers)
             {
-                // A plugin's server connects only for runs of the agent and project it is installed for.
-                var scoped = _settings.PluginServers.All(plugin => plugin.Id != server.Id) || run?.PluginMcpServerIds?.Contains(server.Id.ToString()) == true;
-                if (scoped && !hub.IsServerTracked(server.Id) && hub.CanUse(server))
+                if (!hub.IsServerTracked(server.Id))
                 {
                     var result = await hub.ConnectServerInternalAsync(server, ct).ConfigureAwait(false);
                     // Optional connections can fail without preventing an unrelated agent from starting.
@@ -217,10 +218,19 @@ public sealed class McpServerHub : IMcpServerHub
                 if (mcpNames.Contains(tool.Name)) { tools.Remove(tool); }
             }
 
-            foreach (var tool in hub.Tools)
+            // Copy only this run's servers while their tools and metadata are still paired.
+            lock (hub._clientLock)
             {
-                var metadata = hub.ToolMetadata[tool.Name];
-                tools.Add(tool, metadata.ServerName, metadata.OriginalName, metadata.NetworkScope, metadata.ServerId);
+                foreach (var server in servers)
+                {
+                    if (!hub._serverTools.TryGetValue(server.Id, out var functions)) { continue; }
+
+                    foreach (var tool in functions)
+                    {
+                        var metadata = hub._toolMetadata[tool.Name];
+                        tools.Add(tool, metadata.ServerName, metadata.OriginalName, metadata.NetworkScope, metadata.ServerId);
+                    }
+                }
             }
 
             ToolCollectionChanged?.Invoke();
@@ -228,6 +238,9 @@ public sealed class McpServerHub : IMcpServerHub
         }
         finally { _connectionGate.Release(); }
     }
+
+    // Refreshing the account catalog replaces config objects but keeps server IDs.
+    private bool IsPluginServer(Guid id) => _settings?.PluginServers.Any(plugin => plugin.Id == id) == true;
 
     private bool CanUse(McpServerConfig server)
     {
@@ -477,7 +490,7 @@ public sealed class McpServerHub : IMcpServerHub
             lock (_clientLock)
             {
                 // Reserve each name before publication so collisions within this batch are rejected too.
-                var toolNames = _tools.Select(tool => tool.Name).ToHashSet(StringComparer.Ordinal);
+                var toolNames = _toolMetadata.Keys.ToHashSet(StringComparer.Ordinal);
                 duplicate = registrations.FirstOrDefault(registration => !toolNames.Add(registration.Tool.Name));
 
                 if (duplicate.Tool is null)
@@ -488,7 +501,9 @@ public sealed class McpServerHub : IMcpServerHub
                     }
 
                     _serverTools[server.Id] = qualifiedTools;
-                    _tools.AddRange(qualifiedTools);
+
+                    // Plugin tools belong to approved runs only. Keep them out of the ordinary tool picker.
+                    if (!IsPluginServer(server.Id)) { _tools.AddRange(qualifiedTools); }
                 }
             }
 

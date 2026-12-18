@@ -3,7 +3,6 @@ using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Json;
 using Oscova.Agents.App.Cli;
-using Oscova.Agents.Core.ApiContracts.Agents;
 using Oscova.Agents.Core.ApiContracts.AgentPlugins;
 using Oscova.Agents.Core.ApiContracts.Plugins;
 using Oscova.Agents.Core.ApiContracts.Plugins.Registry;
@@ -32,12 +31,8 @@ public sealed class PluginInstallSettings : OscovaCommandSettings
     [Description("Commit to pin the agent plugin to. Update keeps the pin.")]
     public string? Revision { get; init; }
 
-    [CommandOption("--agent <AGENT>")]
-    [Description("Agent name or ID from 'oscova agents list' that receives the agent plugin.")]
-    public string? Agent { get; init; }
-
     [CommandOption("--project <PROJECT>")]
-    [Description("Project name or ID that limits the agent plugin. Omit for every chat of the agent.")]
+    [Description("Project name or ID that limits the agent plugin. Omit to keep the current restriction on reinstall.")]
     public string? Project { get; init; }
 
     [CommandOption("--accept-hooks")]
@@ -105,7 +100,7 @@ internal static class PluginCli
             return;
         }
 
-        var pending = plugin.Hooks.Count(hook => hook.State == "Pending" && hook.UnavailableReason is null);
+        var pending = plugin.PendingReviews().Count();
         CliRender.KeyValue(title,
         [
             ("ID", plugin.Id),
@@ -115,12 +110,15 @@ internal static class PluginCli
             ("Scope", plugin.Scope),
             ("Status", plugin.Enabled ? "enabled" : "disabled"),
             ("Skills", plugin.Skills.Count.ToString()),
-            ("Hooks", $"{plugin.Hooks.Count} ({pending} awaiting review)"),
+            ("Hooks", plugin.Hooks.Count.ToString()),
+            ("Pending agent reviews", pending.ToString()),
             ("Uninstall", plugin.UninstallCommand)
         ]);
         WriteComponents(plugin);
 
-        if (plugin.Enabled) { CliRender.Success("The plugin works on the agent's next turn."); }
+        // A receipt must distinguish installation from an agent's next-turn access.
+        if (plugin.AgentIds.Count == 0) { CliRender.Success("Unassigned. Select this plugin in an agent's definition and save."); }
+        else if (plugin.Enabled) { CliRender.Success("Changes apply on each selected agent's next turn."); }
 
         if (pending > 0)
         {
@@ -133,14 +131,16 @@ internal static class PluginCli
     {
         if (plugin.Hooks.Count > 0)
         {
-            var table = CliRender.Table("Event", "Matcher", "Command", "State");
+            var table = CliRender.Table("Event", "Matcher", "Command", "Scope", "State");
 
-            foreach (var hook in plugin.Hooks)
+            // A handler has one review per selected agent.
+            var rows = plugin.Reviews.Count == 0 ? plugin.Hooks : plugin.Reviews;
+            foreach (var hook in rows)
             {
-                table.AddRow(CliRender.Identifier(hook.Event), CliRender.Value(hook.Matcher ?? "*"), CliRender.Value(hook.Command), CliRender.Status(hook.State));
+                table.AddRow(CliRender.Identifier(hook.Event), CliRender.Value(hook.Matcher ?? "*"), CliRender.Value(hook.Command), CliRender.Value(hook.Scope), CliRender.Status(hook.State));
             }
 
-            CliRender.Separator($"Hooks ({plugin.Hooks.Count})");
+            CliRender.Separator(plugin.Reviews.Count == 0 ? $"Hooks ({rows.Count})" : $"Agent reviews ({rows.Count})");
             AnsiConsole.Write(table);
         }
 
@@ -148,7 +148,7 @@ internal static class PluginCli
     }
 }
 
-/// <summary>Installs an agent plugin for one agent, or a .NET plugin package for the server.</summary>
+/// <summary>Installs an agent plugin for the account, or a .NET plugin package for the server.</summary>
 public sealed class PluginsInstallCommand(CliHostResolver resolver, HostApiClient apiClient) : HostCommandBase<PluginInstallSettings>(resolver, apiClient)
 {
     protected override async Task<int> RunAsync(HttpClient client, PluginInstallSettings settings, CancellationToken cancellationToken)
@@ -160,7 +160,6 @@ public sealed class PluginsInstallCommand(CliHostResolver resolver, HostApiClien
 
         if (settings.Source is not null) { throw new CliExitException(4, "--source: use nuget for .NET plugins, or omit it for agent plugins."); }
 
-        var agentId = await SelectAgentAsync(client, settings, cancellationToken).ConfigureAwait(false);
         var projectId = await SelectProjectAsync(client, settings, cancellationToken).ConfigureAwait(false);
 
         using var response = await CliRender.StatusAsync($"Installing {settings.Plugin}...", settings, async () =>
@@ -172,13 +171,12 @@ public sealed class PluginsInstallCommand(CliHostResolver resolver, HostApiClien
                     Name = settings.Plugin,
                     Marketplace = settings.Marketplace,
                     Revision = settings.Revision,
-                    AgentId = agentId,
                     ProjectId = projectId,
                     AcceptHooks = settings.AcceptHooks
                 }, CliJson.Options, cancellationToken).ConfigureAwait(false);
             }
 
-            return await PostLocalAsync(client, settings, agentId, projectId, cancellationToken).ConfigureAwait(false);
+            return await PostLocalAsync(client, settings, projectId, cancellationToken).ConfigureAwait(false);
         }).ConfigureAwait(false);
         var plugin = await PluginCli.ReadAsync<AgentPluginSummary>(response, "Installing agent plugin", cancellationToken).ConfigureAwait(false);
         await PluginCli.WriteReceiptAsync(client, settings, "Agent plugin installed", plugin, cancellationToken).ConfigureAwait(false);
@@ -186,7 +184,7 @@ public sealed class PluginsInstallCommand(CliHostResolver resolver, HostApiClien
     }
 
     // The host never reads a client path: a folder is zipped here and uploaded like a ZIP.
-    private static async Task<HttpResponseMessage> PostLocalAsync(HttpClient client, PluginInstallSettings settings, string agentId, string? projectId, CancellationToken ct)
+    private static async Task<HttpResponseMessage> PostLocalAsync(HttpClient client, PluginInstallSettings settings, string? projectId, CancellationToken ct)
     {
         Stream archive = Directory.Exists(settings.Plugin) ? new MemoryStream()
             : File.Exists(settings.Plugin) ? File.OpenRead(settings.Plugin)
@@ -201,7 +199,6 @@ public sealed class PluginsInstallCommand(CliHostResolver resolver, HostApiClien
         using var content = new MultipartFormDataContent
         {
             { new StreamContent(archive), "file", Path.GetFileName(Path.TrimEndingDirectorySeparator(settings.Plugin)) + ".zip" },
-            { new StringContent(agentId), "agentId" },
             { new StringContent(settings.AcceptHooks.ToString()), "acceptHooks" }
         };
         if (projectId is not null) { content.Add(new StringContent(projectId), "projectId"); }
@@ -226,47 +223,16 @@ public sealed class PluginsInstallCommand(CliHostResolver resolver, HostApiClien
         return 0;
     }
 
-    private static async Task<string> SelectAgentAsync(HttpClient client, PluginInstallSettings settings, CancellationToken ct)
-    {
-        var configuration = await client.GetFromJsonAsync<AgentConfiguration>(ApiRoutes.Agents.Configuration, CliJson.Options, ct).ConfigureAwait(false) ?? new();
-        var agents = configuration.CustomAgents.Select(agent => (agent.Id, agent.Name)).Prepend((configuration.MainAgent.Id, configuration.MainAgent.Name)).ToArray();
-
-        if (settings.Agent is not null)
-        {
-            return agents.FirstOrDefault(agent => string.Equals(agent.Id, settings.Agent, StringComparison.OrdinalIgnoreCase) ||
-                       string.Equals(agent.Name, settings.Agent, StringComparison.OrdinalIgnoreCase)).Id
-                ?? throw new CliExitException(4, $"--agent: no agent '{settings.Agent}'. List agents with 'oscova agents list'.");
-        }
-
-        if (settings.NoInteractive || !AnsiConsole.Profile.Capabilities.Interactive)
-        {
-            throw new CliExitException(4, "--agent: pass the agent name or ID from 'oscova agents list'.");
-        }
-
-        return AnsiConsole.Prompt(new SelectionPrompt<(string Id, string Name)>().Title("Install for which agent?")
-            .UseConverter(agent => agent.Name.EscapeMarkup()).AddChoices(agents)).Id;
-    }
-
+    // Only an explicit project needs a lookup. With no option the server preserves an existing restriction.
     private static async Task<string?> SelectProjectAsync(HttpClient client, PluginInstallSettings settings, CancellationToken ct)
     {
-        var interactive = !settings.NoInteractive && AnsiConsole.Profile.Capabilities.Interactive;
-        if (settings.Project is null && (!interactive || settings.Agent is not null)) { return null; }
+        if (settings.Project is null) { return null; }
 
         var projects = await client.GetFromJsonAsync<List<ProjectDefinition>>(ApiRoutes.Projects.Catalog, CliJson.Options, ct).ConfigureAwait(false) ?? [];
 
-        if (settings.Project is not null)
-        {
-            return projects.FirstOrDefault(project => string.Equals(project.Id, settings.Project, StringComparison.OrdinalIgnoreCase) ||
-                       string.Equals(project.Name, settings.Project, StringComparison.OrdinalIgnoreCase))?.Id
-                ?? throw new CliExitException(4, $"--project: no project '{settings.Project}'.");
-        }
-
-        if (projects.Count == 0) { return null; }
-
-        // The empty-ID choice stands for every chat of the agent.
-        var choice = AnsiConsole.Prompt(new SelectionPrompt<ProjectDefinition>().Title("Limit it to a project?")
-            .UseConverter(project => project.Name.EscapeMarkup()).AddChoices([new ProjectDefinition() with { Name = "No, every chat of this agent" }, .. projects]));
-        return choice.Id.Length == 0 ? null : choice.Id;
+        return projects.FirstOrDefault(project => string.Equals(project.Id, settings.Project, StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(project.Name, settings.Project, StringComparison.OrdinalIgnoreCase))?.Id
+            ?? throw new CliExitException(4, $"--project: no project '{settings.Project}'.");
     }
 }
 

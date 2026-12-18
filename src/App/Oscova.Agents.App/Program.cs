@@ -160,7 +160,7 @@ app.Configure(config =>
 
     config.SafetyOff().AddBranch("plugins", typeof(CommandSettings), branch =>
     {
-        branch.SetDescription("Install and manage agent plugins (skills and hooks for one agent) and .NET plugins (server-wide, need a restart).");
+        branch.SetDescription("Install and manage agent plugins for your account and .NET plugins (server-wide, need a restart).");
         branch.AddCommand("install", typeof(PluginsInstallCommand)).WithDescription("Install an agent plugin from a marketplace or folder, or a .NET plugin with --source nuget.");
         branch.AddCommand("list", typeof(PluginsListCommand)).WithDescription("List installed plugins with their type and status.");
         branch.AddCommand("inspect", typeof(PluginsInspectCommand)).WithDescription("Show one plugin's source, scope, skills and hooks.");

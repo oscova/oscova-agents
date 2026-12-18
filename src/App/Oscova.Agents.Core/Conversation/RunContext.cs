@@ -44,6 +44,9 @@ public sealed class RunContext
     /// <summary>Gets the ancestor identities whose shared directory grants this invocation inherited.</summary>
     public IReadOnlyList<string> DelegationAgentIds { get; init; } = [];
 
+    /// <summary>The caller that issued SubagentStart, including when it started its own worker.</summary>
+    public string? ParentAgentId { get; init; }
+
     public AgentTaskContext? Task { get; init; }
 
     /// <summary>When true, the conversation is incognito, so its transcript is neither saved nor indexed.</summary>
@@ -152,6 +155,8 @@ public sealed class RunContext
         ProjectId = ProjectId,
         ToolApproval = ToolApproval,
         Consultation = Consultation,
+        // Only delegation supplies a chain. A same-agent worker inherits that chain unchanged.
+        ParentAgentId = delegationAgentIds is null ? ParentAgentId : CurrentAgentId,
         DelegationAgentIds = delegationAgentIds ?? DelegationAgentIds,
         Task = Task,
         IsIncognito = IsIncognito,

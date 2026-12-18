@@ -1741,7 +1741,12 @@ NODE_ENV=production</value></data>
     <value>DeepSeek کو ویب پر تلاش کی اجازت دیں۔ ایجنٹ ٹولز کے ساتھ تلاش کے لیے Flash میں سوچ فعال کریں۔ تلاش کی فیس لگ سکتی ہے۔</value>
   </data>
 	<data name="Settings.AgentPlugins.Title"><value>ایجنٹ پلگ انز</value></data>
-	<data name="Settings.AgentPlugins.Description"><value>ایک ایجنٹ کے لیے مہارتیں اور ہُکس۔ تبدیلیاں ایجنٹ کی اگلی باری میں لاگو ہوتی ہیں۔</value></data>
+	<data name="Settings.AgentPlugins.Description"><value>اپنے اکاؤنٹ کے لیے ایک بار انسٹال کریں۔ ہر ایجنٹ کی تعریف میں پلگ ان منتخب کریں۔ تبدیلیاں اگلی باری سے لاگو ہوں گی۔</value></data>
+	<data name="Settings.AgentPlugins.SelectionSaved"><value>پلگ ان کا انتخاب محفوظ ہو گیا ہے۔</value></data>
+	<data name="Settings.AgentPlugins.NoneSelected"><value>کوئی منتخب نہیں</value></data>
+	<data name="Settings.AgentPlugins.Project"><value>پروجیکٹ</value></data>
+	<data name="Settings.AgentPlugins.AllProjects"><value>تمام پروجیکٹس اور عام چیٹ</value></data>
+	<data name="Settings.AgentPlugins.Unassigned"><value>غیر تفویض شدہ</value></data>
 	<data name="Settings.AgentPlugins.Empty"><value>کوئی ایجنٹ پلگ ان انسٹال نہیں ہے۔</value></data>
 	<data name="Settings.AgentPlugins.EnableLabel"><value>{0} فعال کریں</value></data>
 	<data name="Settings.AgentPlugins.ReviewCount"><value>ہُکس کا جائزہ لیں ({0})</value></data>
@@ -1749,7 +1754,7 @@ NODE_ENV=production</value></data>
 	<data name="Settings.AgentPlugins.UpdateLabel"><value>{0} اپ ڈیٹ کریں</value></data>
 	<data name="Settings.AgentPlugins.CurrentToast"><value>پہلے سے تازہ ترین ہے۔</value></data>
 	<data name="Settings.AgentPlugins.UpdatedToast"><value>{0} پر اپ ڈیٹ ہو گیا۔ تبدیل شدہ ہُکس جائزے کے منتظر ہیں۔</value></data>
-	<data name="Settings.AgentPlugins.UninstallConfirm"><value>{0} ان انسٹال کریں؟ اس کی مہارتیں اور ہُکس اگلی باری میں رک جاتی ہیں۔ اس کا پلگ ان ڈیٹا باقی رہتا ہے۔</value></data>
+	<data name="Settings.AgentPlugins.UninstallConfirm"><value>{0} ان انسٹال کریں؟ اس کی مہارتیں اور ہُکس اگلی باری میں رک جاتی ہیں۔ اس کا پلگ ان ڈیٹا باقی رہتا ہے۔ آپ کے اکاؤنٹ کے تمام ایجنٹوں کے لیے اس پلگ ان کا انتخاب ختم ہو جائے گا۔</value></data>
 	<data name="Settings.AgentPlugins.ReviewTitle"><value>ہُکس کا جائزہ لیں</value></data>
 	<data name="Settings.AgentPlugins.ReviewSubtitle"><value>منظور شدہ ہُکس اپنا واقعہ ہونے پر یہ کمانڈز چلاتے ہیں۔ صرف قابلِ اعتماد کوڈ منظور کریں۔</value></data>
 	<data name="Settings.AgentPlugins.HookChanged"><value>تبدیل شدہ</value></data>

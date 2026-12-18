@@ -171,6 +171,7 @@
 else if (ShouldShowSharedCustomizationEditor)
 {
     <SharedAgentPersonalContextEditor Definition="@CurrentSharedEditorAgent"
+                                      AvailablePlugins="@(_configuration?.AvailablePlugins ?? [])"
                                       OnBack="HandleCustomizeBackAsync" />
 }
 else if (_editingAgent is not null)
@@ -190,6 +191,7 @@ else if (_editingAgent is not null)
                          ToolGroups="@(_configuration?.ToolGroups ?? [])"
                          ExposableAgents="@GetExposableAgents(_editingAgent)"
                          AvailableSkills="@(_configuration?.AvailableSkills ?? [])"
+                         AvailablePlugins="@(_configuration?.AvailablePlugins ?? [])"
                          AvailableModelProviders="@(_configuration?.AvailableModelProviders ?? [])"
                          AvailableWorkspaces="@(_configuration?.AvailableWorkspaces ?? [])"
                          AvailableUsers="@GetAvailableUsers(_editingAgent)"
@@ -202,6 +204,7 @@ else if (_editingAgent is not null)
 else if (_customizingAgent is not null)
 {
     <SharedAgentPersonalContextEditor Definition="@_customizingAgent"
+                                      AvailablePlugins="@(_configuration?.AvailablePlugins ?? [])"
                                       OnBack="HandleCustomizeBackAsync" />
 }
 

@@ -8,16 +8,21 @@
     <div class="card-body custom-settings-plugin-body">
         <div class="space-y-1 border-b border-base-200 px-4 pt-4 pb-4">
             <h4 class="text-base font-semibold">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsTitle, "Agent plugins")</h4>
-            <p class="text-sm opacity-70">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsDescription, "Skills and hooks for one agent. Changes apply on the agent's next turn.")</p>
-            <p class="text-xs opacity-60"><bdi dir="ltr">oscova plugins install &lt;name&gt; --marketplace &lt;url&gt; --agent &lt;agent&gt;</bdi></p>
+            <p class="text-sm opacity-70">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsDescription, "Install once for your account. Select plugins in each agent's definition. Changes apply on the next turn.")</p>
+            <p class="text-xs opacity-60"><bdi dir="ltr">oscova plugins install &lt;name&gt; --marketplace &lt;url&gt;</bdi></p>
         </div>
 
+        @{
+            var agentsLabel = Loc.GetOrDefault(SettingsTextKeys.AgentsLabel, "Agents");
+            var projectLabel = Loc.GetOrDefault(SettingsTextKeys.AgentPluginsProject, "Project");
+        }
         <div class="custom-settings-table-container overflow-auto">
-            <table class="table custom-settings-adaptive-table">
+            <table class="table custom-settings-adaptive-table custom-settings-agent-plugins-table">
                 <thead>
                     <tr>
                         <th>@Loc.GetOrDefault(SettingsTextKeys.PluginsTableHeaderPlugin, "Plugin")</th>
-                        <th>@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsHookScope, "Scope")</th>
+                        <th>@agentsLabel</th>
+                        <th>@projectLabel</th>
                         <th>@Loc.GetOrDefault(SettingsTextKeys.HooksLabel, "Hooks")</th>
                         <th>@Loc.GetOrDefault(SettingsTextKeys.PluginsEnabledLabel, "Enabled")</th>
                         <th class="custom-settings-actions">@Loc.GetOrDefault(SettingsTextKeys.PluginsTableHeaderActions, "Actions")</th>
@@ -26,17 +31,17 @@
                 <tbody>
                     @if (_plugins is null)
                     {
-                        <tr><td colspan="5" class="py-8 text-center text-sm opacity-60">@Loc.GetOrDefault(SettingsTextKeys.PluginsLoadingMessage, "Loading plugin settings...")</td></tr>
+                        <tr><td colspan="6" class="py-8 text-center text-sm opacity-60">@Loc.GetOrDefault(SettingsTextKeys.PluginsLoadingMessage, "Loading plugin settings...")</td></tr>
                     }
                     else if (_plugins.Count == 0)
                     {
-                        <tr><td colspan="5" class="py-8 text-center text-sm opacity-60">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsEmpty, "No agent plugins are installed.")</td></tr>
+                        <tr><td colspan="6" class="py-8 text-center text-sm opacity-60">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsEmpty, "No agent plugins are installed.")</td></tr>
                     }
                     else
                     {
                         @foreach (var plugin in _plugins)
                         {
-                            var pending = plugin.Hooks.Where(hook => hook.State == "Pending" && hook.UnavailableReason is null).ToArray();
+                            var pending = plugin.PendingReviews().ToArray();
                             <tr class="hover:bg-base-200/40 align-top" @key="plugin.Id">
                                 <td data-label="@Loc.GetOrDefault(SettingsTextKeys.PluginsTableHeaderPlugin, "Plugin")">
                                     <div class="flex items-start gap-3">
@@ -50,7 +55,8 @@
                                         </div>
                                     </div>
                                 </td>
-                                <td data-label="@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsHookScope, "Scope")" class="text-sm">@plugin.Scope</td>
+                                <td data-label="@agentsLabel" class="text-sm"><bdi>@AgentNames(plugin)</bdi></td>
+                                <td data-label="@projectLabel" class="text-sm"><bdi>@(plugin.ProjectName ?? Loc.GetOrDefault(SettingsTextKeys.AgentPluginsAllProjects, "All projects and General chat"))</bdi></td>
                                 <td data-label="@Loc.GetOrDefault(SettingsTextKeys.HooksLabel, "Hooks")">
                                     @if (pending.Length > 0)
                                     {
@@ -60,7 +66,7 @@
                                     }
                                     else
                                     {
-                                        <span class="text-sm opacity-70">@plugin.Hooks.Count(hook => hook.State == "Approved") / @plugin.Hooks.Count</span>
+                                        <span class="text-sm opacity-70">@plugin.Reviews.Count(hook => hook.State == "Approved") / @plugin.Reviews.Count</span>
                                     }
                                 </td>
                                 <td data-label="@Loc.GetOrDefault(SettingsTextKeys.PluginsEnabledLabel, "Enabled")">
@@ -103,6 +109,15 @@
     private IReadOnlyList<AgentPluginSummary>? _plugins;
     private bool _busy;
 
+    private string AgentNames(AgentPluginSummary plugin)
+    {
+        if (plugin.AgentIds.Count == 0) { return Loc.GetOrDefault(SettingsTextKeys.AgentPluginsNoneSelected, "None selected"); }
+
+        // Remove only the trailing project label. Agent and project names can contain the separator.
+        var suffix = $" · {plugin.ProjectName}";
+        return plugin.ProjectName is null ? plugin.Scope : plugin.Scope[..^suffix.Length];
+    }
+
     protected override Task OnInitializedAsync() => LoadAsync();
 
     private async Task LoadAsync() => await RunAsync(value => _busy = value, async () => _plugins = await Settings.GetAgentPluginsAsync());
@@ -138,7 +153,7 @@
     private async Task UninstallAsync(AgentPluginSummary plugin)
     {
         var confirm = await DialogService.ShowAsync<ConfirmDialog>(Loc.GetOrDefault(SettingsTextKeys.PluginsUninstallConfirmTitle, "Uninstall plugin"),
-            string.Format(Loc.GetOrDefault(SettingsTextKeys.AgentPluginsUninstallConfirm, "Uninstall {0}? Its skills and hooks stop on the next turn. Its plugin data stays."), plugin.Name));
+            string.Format(Loc.GetOrDefault(SettingsTextKeys.AgentPluginsUninstallConfirm, "Uninstall {0}? Its skills and hooks stop on the next turn. Its plugin data stays. This clears the plugin selection for every agent in your account."), plugin.Name));
         if (confirm == DialogResult.Ok) { await ChangeAsync(() => Settings.UninstallAgentPluginAsync(plugin.Id)); }
     }
 }

@@ -1741,7 +1741,12 @@ NODE_ENV=production</value></data>
     <value>Allow DeepSeek to search the web. Flash needs thinking enabled to search alongside agent tools. Search charges may apply.</value>
   </data>
 	<data name="Settings.AgentPlugins.Title"><value>Agent plugins</value></data>
-	<data name="Settings.AgentPlugins.Description"><value>Skills and hooks for one agent. Changes apply on the agent's next turn.</value></data>
+	<data name="Settings.AgentPlugins.Description"><value>Install once for your account. Select plugins in each agent's definition. Changes apply on the next turn.</value></data>
+	<data name="Settings.AgentPlugins.SelectionSaved"><value>Plugin selections were saved.</value></data>
+	<data name="Settings.AgentPlugins.NoneSelected"><value>None selected</value></data>
+	<data name="Settings.AgentPlugins.Project"><value>Project</value></data>
+	<data name="Settings.AgentPlugins.AllProjects"><value>All projects and General chat</value></data>
+	<data name="Settings.AgentPlugins.Unassigned"><value>Unassigned</value></data>
 	<data name="Settings.AgentPlugins.Empty"><value>No agent plugins are installed.</value></data>
 	<data name="Settings.AgentPlugins.EnableLabel"><value>Enable {0}</value></data>
 	<data name="Settings.AgentPlugins.ReviewCount"><value>Review hooks ({0})</value></data>
@@ -1749,7 +1754,7 @@ NODE_ENV=production</value></data>
 	<data name="Settings.AgentPlugins.UpdateLabel"><value>Update {0}</value></data>
 	<data name="Settings.AgentPlugins.CurrentToast"><value>Already up to date.</value></data>
 	<data name="Settings.AgentPlugins.UpdatedToast"><value>Updated to {0}. Changed hooks wait for review.</value></data>
-	<data name="Settings.AgentPlugins.UninstallConfirm"><value>Uninstall {0}? Its skills and hooks stop on the next turn. Its plugin data stays.</value></data>
+	<data name="Settings.AgentPlugins.UninstallConfirm"><value>Uninstall {0}? Its skills and hooks stop on the next turn. Its plugin data stays. This clears the plugin selection for every agent in your account.</value></data>
 	<data name="Settings.AgentPlugins.ReviewTitle"><value>Review hooks</value></data>
 	<data name="Settings.AgentPlugins.ReviewSubtitle"><value>Approved hooks run these commands when their event happens. Approve only code you trust.</value></data>
 	<data name="Settings.AgentPlugins.HookChanged"><value>Changed</value></data>

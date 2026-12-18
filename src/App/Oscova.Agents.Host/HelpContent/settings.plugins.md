@@ -4,7 +4,9 @@ Admins enable trusted plugin code for all users' agents. Narrow screens group ac
 
 ## Agent plugins
 
-Install skills and hooks for one agent, optionally one project, with `oscova plugins install`. **Update** replaces the installed revision immediately. Use **Review hooks** to allow selected hooks in the new revision. Uninstall preserves data and approvals.
+Install a plugin once for your account with `oscova plugins install`. Select it in each agent's definition and save. The selection applies on the next turn.
+
+**Update** replaces the package for every selected agent. **Review hooks** lists approvals by agent. Uninstall clears the selections and keeps data and retained approvals.
 
 ## Install and review
 

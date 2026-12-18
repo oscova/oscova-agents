@@ -1840,6 +1840,15 @@ html:not([data-wallpaper-effects="off"]) :is(.custom-settings-heading, .custom-p
 .custom-settings-adaptive-table th.w-12 { width: 3rem; }
 .custom-settings-provider-table th:first-child { width: 30%; }
 .custom-settings-provider-table th:last-child { width: 10rem; }
+/* Size the two text columns around the localized review button and row actions. */
+.custom-settings-agent-plugins-table { table-layout: auto; }
+.custom-settings-agent-plugins-table :is(th, td) { overflow-wrap: break-word; }
+.custom-settings-agent-plugins-table th:first-child { width: 24%; }
+.custom-settings-agent-plugins-table th:nth-last-child(-n+3) { width: 1%; white-space: nowrap; }
+@container (36rem < width < 46rem) {
+    .custom-settings-agent-plugins-table :is(th, td) { padding-inline: .25rem; }
+    .custom-settings-agent-plugins-table .size-9 { display: none; }
+}
 .custom-settings-mcp-table th:first-child { width: 28%; }
 .custom-settings-mcp-table th:last-child { width: 8rem; }
 .custom-settings-skills-table th:first-child { width: 22%; }

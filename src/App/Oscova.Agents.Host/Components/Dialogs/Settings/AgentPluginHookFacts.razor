@@ -14,7 +14,7 @@
         <dd>@string.Format(Loc.GetOrDefault(SettingsTextKeys.AgentPluginsHookTimeoutValue, "{0} seconds"), Hook.TimeoutSeconds)</dd>
     }
     <dt class="opacity-70">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsHookScope, "Scope")</dt>
-    <dd>@Hook.Scope</dd>
+    <dd>@(Scope ?? Hook.Scope)</dd>
     <dt class="opacity-70">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsHookDevice, "Runs on")</dt>
     <dd>@Hook.Device</dd>
     <dt class="opacity-70">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsHookDataAccess, "Data access")</dt>
@@ -24,5 +24,6 @@
 </dl>
 
 @code {
+    [Parameter] public string? Scope { get; set; }
     [Parameter, EditorRequired] public AgentPluginHookSummary Hook { get; set; } = default!;
 }

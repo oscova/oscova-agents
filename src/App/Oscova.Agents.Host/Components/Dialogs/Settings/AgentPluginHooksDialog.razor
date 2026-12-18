@@ -21,7 +21,7 @@
                                @onchange="args => Toggle(hook, args)" />
                         <div class="min-w-0 flex-1 space-y-1">
                             <label for="@id" class="flex flex-wrap items-center gap-2 font-medium">
-                                <span class="min-w-0 [overflow-wrap:anywhere]">@hook.PluginName</span>
+                                <span class="min-w-0 [overflow-wrap:anywhere]">@hook.PluginName · @hook.Scope</span>
                                 <span class="badge badge-ghost badge-sm whitespace-nowrap"><bdi dir="ltr">@hook.Event</bdi></span>
                                 <span class="badge badge-soft badge-sm whitespace-nowrap @(hook.Change == "Changed" ? "badge-warning" : "badge-info")">
                                     @(hook.Change == "Changed" ? Loc.GetOrDefault(SettingsTextKeys.AgentPluginsHookChanged, "Changed") : Loc.GetOrDefault(SettingsTextKeys.AgentPluginsHookNew, "New"))

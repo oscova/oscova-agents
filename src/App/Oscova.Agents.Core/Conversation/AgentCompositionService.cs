@@ -233,8 +233,7 @@ public partial class AgentCompositionService(
         var requiredTools = requiredAgents.SelectMany(agent => agent.AllowedToolNames.Concat(agent.PinnedToolNames))
             .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
 
-        // Refresh plugin MCP servers before this run's connections resolve, since they join the account's servers.
-        // The hub connects a plugin's server only for runs of the agent and project it is installed for.
+        // Resolve this agent's approved plugin servers before the hub builds the run's tool list.
         var pluginServerIds = agentPlugins is null || string.IsNullOrEmpty(userId) ? [] : await agentPlugins.ResolveMcpServersAsync(
             userId, agentDefinition.Id, runContextAccessor.Current?.ProjectId,
             runContextAccessor.Current?.ConfigurationScope?.Token ?? CancellationToken.None).ConfigureAwait(false);
@@ -277,7 +276,7 @@ public partial class AgentCompositionService(
             builder =>
             {
                 var reported = builder.UseToolFailureReporting(recoveryInstructions);
-                return agentPlugins is null ? reported : reported.UseAIContextProviders(new PluginContextProvider(agentPlugins, userId));
+                return agentPlugins is null ? reported : reported.UseAIContextProviders(new PluginContextProvider(agentPlugins, userId, runContextAccessor));
             },
             definition => modelProviderResolver?.Invoke(definition)?.ChatOptions);
 
@@ -466,8 +465,8 @@ public partial class AgentCompositionService(
             var providers = new List<AIContextProvider>
             {
                 await CreateEnvironmentProviderAsync(userId, workspaceResolver).ConfigureAwait(false),
-                BuildToolExposureProvider(definition, toolResolver, airGapped, toolSearchInstructions, suppressApprovalTools, runtimeTools, shellGranted, worker, delegates, listDisabledTools,
-                    isActiveAgent ? runContextAccessor.Current?.PluginMcpServerIds : null),
+                BuildToolExposureProvider(definition, toolResolver, airGapped, toolSearchInstructions, isActiveAgent,
+                    suppressApprovalTools, runtimeTools, shellGranted, worker, delegates, listDisabledTools),
                 CreateInstructionProvider(userId, definition, workspaceResolver)
             };
 
@@ -658,13 +657,13 @@ public partial class AgentCompositionService(
         AgentToolResolver resolver,
         bool airGapped,
         string? toolSearchInstructions,
+        bool isActiveAgent,
         bool suppressApprovalRequiredTools = false,
         AgentToolCollection? runtimeTools = null,
         bool shellGranted = true,
         bool worker = false,
         bool delegates = false,
-        bool listDisabledTools = false,
-        IReadOnlyList<string>? pluginServerIds = null)
+        bool listDisabledTools = false)
     {
         IEnumerable<string> ExcludeUnavailable(IEnumerable<string> names)
         {
@@ -690,9 +689,11 @@ public partial class AgentCompositionService(
         }
 
         var tools = runtimeTools ?? agentOrchestrator.Tools;
-        // An agent's plugin MCP servers supply tools without being ticked in its saved tool selection.
-        var pluginToolNames = tools.Where(tool => pluginServerIds?.Contains(tools.GetExternalToolMetadata(tool.Name)?.ServerId) == true).Select(tool => tool.Name);
-        var allowedToolNames = ExcludeUnavailable(definition.AllowedToolNames.Concat(pluginToolNames));
+        // Delegates share the tool snapshot. A saved name cannot transfer the caller's plugin approval.
+        var ids = runContextAccessor.Current?.PluginMcpServerIds;
+        var pluginTools = tools.Where(tool => ids?.Contains(tools.GetExternalToolMetadata(tool.Name)?.ServerId) == true).Select(tool => tool.Name);
+        var allowedToolNames = ExcludeUnavailable(isActiveAgent ? definition.AllowedToolNames.Union(pluginTools, StringComparer.OrdinalIgnoreCase)
+            : definition.AllowedToolNames.Except(pluginTools, StringComparer.OrdinalIgnoreCase));
 
         // Delegation instructions promise the wait tool, so it stays selected and visible with them.
         IEnumerable<string> pinnedToolNames = definition.PinnedToolNames;

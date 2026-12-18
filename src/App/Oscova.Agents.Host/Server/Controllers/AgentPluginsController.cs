@@ -39,7 +39,16 @@ public sealed class AgentPluginsController(UserServiceManager userServiceManager
         if (request.File is null || request.File.Length == 0) { return BadRequest(new ErrorResult { Message = "file: attach the plugin folder as a ZIP." }); }
 
         await using var archive = request.File.OpenReadStream();
-        return await ChangedAsync(plugins.InstallLocalAsync(GetUserId(), archive, request.AgentId, request.ProjectId, request.AcceptHooks, ct), ct);
+        return await ChangedAsync(plugins.InstallLocalAsync(GetUserId(), archive, request.ProjectId, request.AcceptHooks, ct), ct);
+    }
+
+    /// <summary>Rebuilds cached agents after the user's selection has been saved.</summary>
+    [HttpPut("selection")]
+    public async Task<IActionResult> SelectPlugins([FromBody] AgentPluginSelection selection, CancellationToken ct)
+    {
+        await plugins.SelectAsync(GetUserId(), selection, ct);
+        await InvalidateAgentsAsync(ct);
+        return NoContent();
     }
 
     [HttpPost("{id}/update")]
@@ -100,7 +109,6 @@ public sealed class AgentPluginsController(UserServiceManager userServiceManager
     public sealed class LocalInstallRequest
     {
         public IFormFile? File { get; set; }
-        public string AgentId { get; set; } = "";
         public string? ProjectId { get; set; }
         public bool AcceptHooks { get; set; }
     }

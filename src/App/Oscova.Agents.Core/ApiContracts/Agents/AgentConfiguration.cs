@@ -1,3 +1,4 @@
+using Oscova.Agents.Core.ApiContracts.AgentPlugins;
 using Oscova.Agents.Core.ApiContracts.ModelProviders;
 using Oscova.Agents.Definitions;
 
@@ -10,6 +11,7 @@ public sealed class AgentConfiguration
     public IReadOnlyList<AgentDefinition> CustomAgents { get; set; } = [];
     public IReadOnlyList<AgentReference> ExposableAgents { get; set; } = [];
     public IReadOnlyList<ToolGroup> ToolGroups { get; set; } = [];
+    public IReadOnlyList<AgentPluginChoice> AvailablePlugins { get; set; } = [];
     public IReadOnlyList<SkillDefinition> AvailableSkills { get; set; } = [];
     public IReadOnlyList<SelectableModelProvider> AvailableModelProviders { get; set; } = [];
     public IReadOnlyList<string> AvailableWorkspaces { get; set; } = [];

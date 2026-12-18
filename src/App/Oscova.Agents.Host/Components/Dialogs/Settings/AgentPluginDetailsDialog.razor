@@ -30,7 +30,7 @@
             <dt class="opacity-70">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsProfile, "Format")</dt>
             <dd>@_plugin.Profile</dd>
             <dt class="opacity-70">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsHookScope, "Scope")</dt>
-            <dd>@_plugin.Scope</dd>
+            <dd>@DisplayScope</dd>
             <dt class="opacity-70">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsUninstallCommand, "Uninstall command")</dt>
             <dd><code dir="ltr" class="break-all text-xs">@_plugin.UninstallCommand</code></dd>
         </dl>
@@ -59,10 +59,17 @@
             <ul class="divide-base-200 divide-y">
                 @foreach (var hook in group)
                 {
-                    <li class="py-2" @key="hook.Key">
+                    <li class="py-2" @key="hook.HandlerId">
                         <div class="flex items-start justify-between gap-3">
                             <div class="min-w-0 space-y-1">
-                                <span class="badge badge-soft badge-sm whitespace-nowrap @StateBadge(hook.State)">@StateLabel(hook.State)</span>
+                                @* One switch controls this handler across all of its agent approvals. *@
+                                @foreach (var review in _plugin.Reviews.Where(row => row.HandlerId == hook.HandlerId))
+                                {
+                                    <div class="flex flex-wrap items-center gap-2 text-sm">
+                                        <span class="min-w-0 [overflow-wrap:anywhere]">@review.Scope</span>
+                                        <span class="badge badge-soft badge-sm whitespace-nowrap @StateBadge(review.State)">@StateLabel(review.State)</span>
+                                    </div>
+                                }
                                 @if (!string.IsNullOrWhiteSpace(hook.StatusMessage)) { <p class="text-xs opacity-70">@Loc[SettingsTextKeys.AgentPluginsStatusText, hook.StatusMessage]</p> }
                                 @if (hook.UnavailableReason is not null) { <p class="text-error text-xs">@hook.UnavailableReason</p> }
                             </div>
@@ -71,7 +78,7 @@
                         </div>
                         <details class="text-xs">
                             <summary class="cursor-pointer opacity-70">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsHookShowDetails, "Show command")</summary>
-                            <AgentPluginHookFacts Hook="@hook" />
+                            <AgentPluginHookFacts Hook="@hook" Scope="@DisplayScope" />
                         </details>
                     </li>
                 }
@@ -107,6 +114,9 @@
     public DialogInstance DialogInstance { get; set; } = default!;
 
     private AgentPluginSummary _plugin = new();
+
+    // Expanded commands use the same translated scope as the package header.
+    private string DisplayScope => _plugin.DisplayScope(Loc.GetOrDefault(SettingsTextKeys.AgentPluginsUnassigned, "Unassigned"));
     private bool _busy;
     private bool _changed;
 

@@ -11,7 +11,13 @@ public interface IAgentPluginService
     Task<AgentPluginSummary> InstallAsync(string userId, InstallAgentPluginRequest request, CancellationToken ct = default);
 
     /// <summary>Installs or replaces a plugin from an uploaded ZIP of its directory.</summary>
-    Task<AgentPluginSummary> InstallLocalAsync(string userId, Stream archive, string agentId, string? projectId, bool acceptHooks, CancellationToken ct = default);
+    Task<AgentPluginSummary> InstallLocalAsync(string userId, Stream archive, string? projectId, bool acceptHooks, CancellationToken ct = default);
+
+    /// <summary>Reads the account selection once for all agent editors.</summary>
+    Task<IReadOnlyList<AgentPluginChoice>> GetChoicesAsync(string userId, CancellationToken ct = default);
+
+    /// <summary>Applies one agent editor's changes to the caller's catalog.</summary>
+    Task SelectAsync(string userId, AgentPluginSelection selection, CancellationToken ct = default);
 
     /// <summary>Lists the user's installed agent plugins with their components and review state.</summary>
     Task<IReadOnlyList<AgentPluginSummary>> ListAsync(string userId, CancellationToken ct = default);
@@ -50,7 +56,7 @@ public interface IAgentPluginService
     Task<IReadOnlyList<string>> ResolveMcpServersAsync(string userId, string agentId, string? projectId, CancellationToken ct = default);
 
     /// <summary>Keeps only context whose package, handler and approval still allow it in future requests.</summary>
-    Task<IReadOnlyList<HookContextEntry>> FilterEligibleAsync(string userId, IReadOnlyList<HookContextEntry> entries, CancellationToken ct = default);
+    Task<IReadOnlyList<HookContextEntry>> FilterEligibleAsync(string userId, string agentId, string? projectId, IReadOnlyList<HookContextEntry> entries, string? parentAgentId = null, CancellationToken ct = default);
 }
 
 /// <summary>A handler ready to launch, with the package facts its profile needs. <c>Cancellation</c> fires when the user revokes the plugin's approvals.</summary>

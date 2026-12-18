@@ -1741,7 +1741,12 @@ NODE_ENV=production</value></data>
     <value>Autorise DeepSeek à chercher sur le Web. Pour utiliser la recherche avec les outils de l’agent, Flash nécessite le raisonnement. Des frais peuvent s’appliquer.</value>
   </data>
 	<data name="Settings.AgentPlugins.Title"><value>Plugins d'agent</value></data>
-	<data name="Settings.AgentPlugins.Description"><value>Compétences et hooks pour un agent. Les modifications s'appliquent au prochain tour de l'agent.</value></data>
+	<data name="Settings.AgentPlugins.Description"><value>Installez les plugins une fois pour votre compte et sélectionnez-les dans la définition de chaque agent. Les changements prennent effet au prochain tour.</value></data>
+	<data name="Settings.AgentPlugins.SelectionSaved"><value>La sélection des plugins a été enregistrée.</value></data>
+	<data name="Settings.AgentPlugins.NoneSelected"><value>Aucun sélectionné</value></data>
+	<data name="Settings.AgentPlugins.Project"><value>Projet</value></data>
+	<data name="Settings.AgentPlugins.AllProjects"><value>Tous les projets et le chat Général</value></data>
+	<data name="Settings.AgentPlugins.Unassigned"><value>Non attribué</value></data>
 	<data name="Settings.AgentPlugins.Empty"><value>Aucun plugin d'agent n'est installé.</value></data>
 	<data name="Settings.AgentPlugins.EnableLabel"><value>Activer {0}</value></data>
 	<data name="Settings.AgentPlugins.ReviewCount"><value>Examiner les hooks ({0})</value></data>
@@ -1749,7 +1754,7 @@ NODE_ENV=production</value></data>
 	<data name="Settings.AgentPlugins.UpdateLabel"><value>Mettre à jour {0}</value></data>
 	<data name="Settings.AgentPlugins.CurrentToast"><value>Déjà à jour.</value></data>
 	<data name="Settings.AgentPlugins.UpdatedToast"><value>Mis à jour vers {0}. Les hooks modifiés attendent un examen.</value></data>
-	<data name="Settings.AgentPlugins.UninstallConfirm"><value>Désinstaller {0} ? Ses compétences et hooks s'arrêtent au prochain tour. Ses données de plugin sont conservées.</value></data>
+	<data name="Settings.AgentPlugins.UninstallConfirm"><value>Désinstaller {0} ? Ses compétences et hooks s'arrêtent au prochain tour. Ses données de plugin sont conservées. Ce plugin sera désélectionné pour tous les agents de votre compte.</value></data>
 	<data name="Settings.AgentPlugins.ReviewTitle"><value>Examiner les hooks</value></data>
 	<data name="Settings.AgentPlugins.ReviewSubtitle"><value>Les hooks approuvés exécutent ces commandes lorsque leur événement se produit. N'approuvez que du code de confiance.</value></data>
 	<data name="Settings.AgentPlugins.HookChanged"><value>Modifié</value></data>

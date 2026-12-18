@@ -1741,7 +1741,12 @@ NODE_ENV=production</value></data>
     <value>Permite a DeepSeek buscar en la web. Flash requiere razonamiento para buscar junto con las herramientas del agente. Pueden aplicarse cargos.</value>
   </data>
 	<data name="Settings.AgentPlugins.Title"><value>Complementos de agente</value></data>
-	<data name="Settings.AgentPlugins.Description"><value>Habilidades y hooks para un agente. Los cambios se aplican en el siguiente turno del agente.</value></data>
+	<data name="Settings.AgentPlugins.Description"><value>Instala una vez en tu cuenta. Selecciona los plugins en la definición de cada agente. Los cambios se aplican en el siguiente turno.</value></data>
+	<data name="Settings.AgentPlugins.SelectionSaved"><value>Se guardó la selección de complementos.</value></data>
+	<data name="Settings.AgentPlugins.NoneSelected"><value>Ninguno seleccionado</value></data>
+	<data name="Settings.AgentPlugins.Project"><value>Proyecto</value></data>
+	<data name="Settings.AgentPlugins.AllProjects"><value>Todos los proyectos y el chat General</value></data>
+	<data name="Settings.AgentPlugins.Unassigned"><value>Sin asignar</value></data>
 	<data name="Settings.AgentPlugins.Empty"><value>No hay complementos de agente instalados.</value></data>
 	<data name="Settings.AgentPlugins.EnableLabel"><value>Activar {0}</value></data>
 	<data name="Settings.AgentPlugins.ReviewCount"><value>Revisar hooks ({0})</value></data>
@@ -1749,7 +1754,7 @@ NODE_ENV=production</value></data>
 	<data name="Settings.AgentPlugins.UpdateLabel"><value>Actualizar {0}</value></data>
 	<data name="Settings.AgentPlugins.CurrentToast"><value>Ya está actualizado.</value></data>
 	<data name="Settings.AgentPlugins.UpdatedToast"><value>Actualizado a {0}. Los hooks modificados esperan revisión.</value></data>
-	<data name="Settings.AgentPlugins.UninstallConfirm"><value>¿Desinstalar {0}? Sus habilidades y hooks se detienen en el siguiente turno. Sus datos del complemento se conservan.</value></data>
+	<data name="Settings.AgentPlugins.UninstallConfirm"><value>¿Desinstalar {0}? Sus habilidades y hooks se detienen en el siguiente turno. Sus datos del complemento se conservan. Se desmarcará el complemento para todos los agentes de tu cuenta.</value></data>
 	<data name="Settings.AgentPlugins.ReviewTitle"><value>Revisar hooks</value></data>
 	<data name="Settings.AgentPlugins.ReviewSubtitle"><value>Los hooks aprobados ejecutan estos comandos cuando ocurre su evento. Aprueba solo código de confianza.</value></data>
 	<data name="Settings.AgentPlugins.HookChanged"><value>Modificado</value></data>

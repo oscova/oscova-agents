@@ -349,6 +349,11 @@ else
         }
     </div>
 
+    @if (AvailablePlugins.Count > 0)
+    {
+        <AgentPluginPicker @ref="_plugins" @key="Definition.Id" AgentId="@Definition.Id" Plugins="@AvailablePlugins" Saving="@_isSaving" Changed="StateHasChanged" />
+    }
+
     <div class="custom-settings-group custom-settings-form space-y-4">
         <div>
             <h4 class="text-base font-semibold mb-3">@Loc.GetOrDefault(SettingsTextKeys.AgentsWorkspaceFoldersTitle, "Workspace Folders")</h4>
@@ -419,6 +424,9 @@ else
 }
 
 @code {
+    [Parameter] public IReadOnlyList<AgentPluginChoice> AvailablePlugins { get; set; } = [];
+    private AgentPluginPicker? _plugins;
+
     [Parameter, EditorRequired] public AgentDefinition Definition { get; set; } = default!;
     [Parameter, EditorRequired] public EventCallback<AgentDefinition> OnSaveRequested { get; set; }
     [Parameter, EditorRequired] public IReadOnlyList<ToolGroup> ToolGroups { get; set; } = [];
@@ -619,7 +627,8 @@ else
         !string.IsNullOrWhiteSpace(policy.ToolName) && policy.ApprovalMode != ToolApprovalMode.Default &&
         AvailableSavedToolNames.Contains(policy.ToolName, StringComparer.OrdinalIgnoreCase));
 
-    private bool IsDirty =>
+    private bool IsDirty => _plugins?.IsDirty == true || DefinitionChanged;
+    private bool DefinitionChanged =>
         !GoalLimitValid || DraftGoalLimit != _savedGoalLimit ||
         !string.Equals(_nameDraft, Definition.Name, StringComparison.Ordinal) ||
         !string.Equals(_descriptionDraft, Definition.Description, StringComparison.Ordinal) ||
@@ -846,9 +855,14 @@ else
     {
         if (_isSaving || !IsDirty || !GoalLimitValid || string.IsNullOrWhiteSpace(_nameDraft)) { return; }
         _saveError = null;
+        string? saved = null;
         _isSaving = true;
         try
         {
+            // Saving personal plugin choices alone must not rewrite an agent definition.
+            if (_plugins?.IsDirty == true) { saved = await _plugins.SaveAsync(); }
+            if (!DefinitionChanged) { return; }
+
             if (DraftGoalLimit != _savedGoalLimit)
             {
                 await ManagementApiClient.SaveAgentGoalLimitAsync(Definition.Id, DraftGoalLimit);
@@ -886,7 +900,7 @@ else
         catch (Exception ex)
         {
             if (ex is not AgentCallableNameCollisionException) { Logger.LogError(ex, "Could not save agent {AgentId}.", Definition.Id); }
-            _saveError = ex.Message;
+            _saveError = saved is null ? ex.Message : $"{saved} {ex.Message}";
             _focusAfterRender = _saveButton;
         }
         finally { _isSaving = false; }

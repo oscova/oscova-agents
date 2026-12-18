@@ -1741,7 +1741,12 @@ NODE_ENV=production</value></data>
     <value>Izinkan DeepSeek mencari di web. Flash memerlukan penalaran untuk mencari bersama alat agen. Biaya pencarian mungkin berlaku.</value>
   </data>
 	<data name="Settings.AgentPlugins.Title"><value>Plugin agen</value></data>
-	<data name="Settings.AgentPlugins.Description"><value>Keterampilan dan hook untuk satu agen. Perubahan berlaku pada giliran agen berikutnya.</value></data>
+	<data name="Settings.AgentPlugins.Description"><value>Instal sekali untuk akun Anda. Pilih plugin di definisi setiap agen. Perubahan berlaku pada giliran berikutnya.</value></data>
+	<data name="Settings.AgentPlugins.SelectionSaved"><value>Pilihan plugin disimpan.</value></data>
+	<data name="Settings.AgentPlugins.NoneSelected"><value>Belum ada yang dipilih</value></data>
+	<data name="Settings.AgentPlugins.Project"><value>Proyek</value></data>
+	<data name="Settings.AgentPlugins.AllProjects"><value>Semua proyek dan obrolan Umum</value></data>
+	<data name="Settings.AgentPlugins.Unassigned"><value>Belum ditetapkan</value></data>
 	<data name="Settings.AgentPlugins.Empty"><value>Tidak ada plugin agen yang terpasang.</value></data>
 	<data name="Settings.AgentPlugins.EnableLabel"><value>Aktifkan {0}</value></data>
 	<data name="Settings.AgentPlugins.ReviewCount"><value>Tinjau hook ({0})</value></data>
@@ -1749,7 +1754,7 @@ NODE_ENV=production</value></data>
 	<data name="Settings.AgentPlugins.UpdateLabel"><value>Perbarui {0}</value></data>
 	<data name="Settings.AgentPlugins.CurrentToast"><value>Sudah versi terbaru.</value></data>
 	<data name="Settings.AgentPlugins.UpdatedToast"><value>Diperbarui ke {0}. Hook yang berubah menunggu peninjauan.</value></data>
-	<data name="Settings.AgentPlugins.UninstallConfirm"><value>Copot {0}? Keterampilan dan hook-nya berhenti pada giliran berikutnya. Data plugin-nya tetap ada.</value></data>
+	<data name="Settings.AgentPlugins.UninstallConfirm"><value>Copot {0}? Keterampilan dan hook-nya berhenti pada giliran berikutnya. Data plugin-nya tetap ada. Plugin ini akan dibatalkan pilihannya untuk semua agen di akun Anda.</value></data>
 	<data name="Settings.AgentPlugins.ReviewTitle"><value>Tinjau hook</value></data>
 	<data name="Settings.AgentPlugins.ReviewSubtitle"><value>Hook yang disetujui menjalankan perintah ini saat peristiwanya terjadi. Setujui hanya kode yang Anda percayai.</value></data>
 	<data name="Settings.AgentPlugins.HookChanged"><value>Berubah</value></data>
