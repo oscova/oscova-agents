@@ -20,33 +20,105 @@
   <a href="https://oscova.ai/docs/">Documentation</a>
 </p>
 
+![An Oscova Avatar Engine avatar beside the Oscova chat workspace](assets/screenshots/oscova-avatar-and-chat.webp)
+
 https://github.com/user-attachments/assets/aa69fee6-bbf9-42dd-b272-fce347194f89
 
 <p align="center">
   <a href="https://youtu.be/K1Q4p3Ner5M">Watch the intro on YouTube</a>
 </p>
 
-![An Oscova Avatar Engine avatar beside the Oscova chat workspace](assets/screenshots/oscova-avatar-and-chat.webp)
-
 ## What is Oscova Agents?
 
 Oscova Agents is a private AI agent OS: your agents' chats, memory, instructions and settings are encrypted under a Vault Password only you hold. An Egress Audit shows every call that leaves your machine. It runs on hardware you own, at home or in the office, with local models such as Ollama. On Windows, the free Oscova Avatar Engine app gives your agent a realistic 3D avatar that speaks on your screen.
 
-Agents run as durable services. They keep working on scheduled tasks while you sleep and answer from any browser on your network.
+Agents run as durable services. They keep working on scheduled tasks while you sleep and answer from any browser on your network. Each person in the household or office gets their own sign-in, agents, tasks and conversations, with roles and per-agent tool control.
 
-- **A realistic 3D face for any agent.** The Oscova Avatar Engine is a free Windows app that renders the avatar on your own PC and speaks your agent's replies with lip sync. [Give OpenClaw, Hermes Agent or any MCP agent a 3D avatar](https://oscova.ai/docs/articles/avatar-engine/ai-agent-avatar.html).
-- **Confidential by design.** Every agent's chats, tool calls, task runs and memory are encrypted on disk under your Vault Password. Incognito chats never touch disk.
-- **Local by default.** Run local models such as Ollama, LLamaSharp and Foundry Local. Cloud providers are opt-in, and the Egress Audit lists every moment data left the machine.
-- **No telemetry.** Oscova sends no usage statistics and no crash reports.
-- **Token-frugal.** The runtime keeps prompts lean, so small local models still do real work.
-- **Yours to edit.** Every system and runtime instruction can be read and changed.
-- **One box for the household or office.** Each person gets their own sign-in, agents, tasks and conversations, with roles and per-agent tool control.
+## At a glance
+
+| | |
+|---|---|
+| Encryption | AES-256-GCM, with PBKDF2-HMAC-SHA256 at 600,000 iterations for your Vault Password. On by default |
+| Vector embeddings | Stored in an encrypted vector database, for chat memory, Knowledge recall and Library search |
+| Leaves your machine by default | 2 version checks, every 6 hours. No telemetry and no crash reports |
+| Models | 11 provider types. Local models run through Ollama, LM Studio, LLamaSharp (GGUF files) and Foundry Local, or any server with an OpenAI-compatible API |
+| Voice | 5 speech engines, 2 of them fully offline: Whisper and Kokoro |
+| Plugins and tools | 18 official plugins and 109 agent tools |
+| Languages | 10 interface languages |
+| Tests | 4,288 automated tests, including 228 end-to-end browser journeys |
+| Documentation | 96 articles and 2,509 API reference pages |
+| Platforms | Windows, macOS and Linux |
+
+Figures checked on 18 December 2026.
+
+## Encrypted under your Vault Password
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/vault-dark.svg" />
+    <img src="assets/readme/vault-light.svg" alt="Chats and task runs, memory and private notes, agents, tasks and instructions, settings and API keys, and vector embeddings and indexes are stored as ciphertext under a Vault Password only you hold. AES-256-GCM, PBKDF2-HMAC-SHA256, 600,000 iterations. On by default." width="880" />
+  </picture>
+</p>
+
+Every agent's chats, tool calls, task runs and memory are encrypted on disk under your Vault Password. Agent and task definitions, settings and saved API keys are encrypted too. So are the vector embeddings behind chat memory, Knowledge recall and Library search. Incognito chats never touch disk.
+
+## What leaves your machine
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/egress-dark.svg" />
+    <img src="assets/readme/egress-light.svg" alt="Your browser talks to Oscova Agents on hardware you own, where agents, tasks, the encrypted vault, local models and offline speech run. By default only two version checks go out, every six hours. Plugin, skill and model downloads go out when you ask. Cloud models, Internet tools and channels go out only when you use them, and the Egress Audit lists each one." width="880" />
+  </picture>
+</p>
+
+Local models are the default: Ollama, LM Studio, LLamaSharp, Foundry Local, or any server on your machine or network with an OpenAI-compatible API. Cloud providers are opt-in, and the Egress Audit lists every moment data left the machine. Oscova sends no usage statistics and no crash reports.
+
+Check it yourself: [Verify that nothing leaves your machine](https://oscova.ai/docs/articles/user-guide/settings-and-admin/verify-nothing-leaves.html) gives the capture commands and the hosts you should see.
+
+## What you can do with it
+
+<table>
+<tr>
+<td width="33%" valign="top">
+<img src="assets/readme/grid-egress-audit.webp" alt="The Egress Audit listing each outbound call with its agent and provider" /><br />
+<b>See what leaves</b><br />
+<sub>The Egress Audit lists each cloud model call, Internet tool call and channel reply, with the agent and provider.</sub>
+</td>
+<td width="33%" valign="top">
+<img src="assets/readme/grid-tasks.webp" alt="The task list with each task's schedule, next run and last result" /><br />
+<b>Let it work while you sleep</b><br />
+<sub>Scheduled and triggered tasks: a morning research digest, an inbox triaged before you sit down, a daily plan.</sub>
+</td>
+<td width="33%" valign="top">
+<img src="assets/readme/grid-chat.webp" alt="The Oscova chat workspace answering on a local model" /><br />
+<b>Chat on local models</b><br />
+<sub>The runtime keeps prompts lean, so small local models still do real work.</sub>
+</td>
+</tr>
+<tr>
+<td valign="top">
+<img src="assets/readme/grid-avatar.webp" alt="The Oscova Avatar Engine window showing a realistic 3D avatar" /><br />
+<b>Give any agent a face</b><br />
+<sub>The Oscova Avatar Engine is a free Windows app that renders the avatar on your own PC and speaks replies with lip sync. <a href="https://oscova.ai/docs/articles/avatar-engine/ai-agent-avatar.html">Give OpenClaw, Hermes Agent or any MCP agent a 3D avatar</a>.</sub>
+</td>
+<td valign="top">
+<img src="assets/readme/grid-session-inspector.webp" alt="The Session Inspector showing one agent run step by step" /><br />
+<b>Read and edit everything</b><br />
+<sub>The Session Inspector shows each run, and every system and runtime instruction can be read and changed.</sub>
+</td>
+<td valign="top">
+<img src="assets/readme/grid-dashboard.webp" alt="The dashboard with token, cost, tool call and task run totals" /><br />
+<b>Know what it used</b><br />
+<sub>The dashboard totals tokens, estimated cost, tool calls and task runs.</sub>
+</td>
+</tr>
+</table>
 
 ## Features
 
 | Area | What you get |
 |---|---|
-| Models | Ollama, LLamaSharp (GGUF), Microsoft Foundry Local, and opt-in cloud providers |
+| Models | Ollama, LM Studio, LLamaSharp (GGUF), Microsoft Foundry Local, any OpenAI-compatible server, and opt-in cloud providers |
 | Voice | Offline Whisper recognition and Kokoro synthesis, plus optional DeepSeek, ElevenLabs and OpenAI speech |
 | Avatar | Oscova Avatar Engine: a separate Windows app that renders realistic Unreal Engine avatars on your PC, with lip sync and subtitles. Browser streaming needs extra setup |
 | Channels | Discord, Telegram and Slack private chats |
@@ -89,6 +161,12 @@ See the [documentation](https://oscova.ai/docs/) for setup, agents, tasks, priva
 
 ⭐ **Star and watch Oscova** so you never miss new avatars, plugins, framework changes and updates.
 
+## From the first prototype to Olivia
+
+![Six assistant faces in a row with their years: Prototype 6 in 2013, Syn Virtual Assistant in 2014, VA Framework 2.0 in 2020, VA Framework in 2021, Web Assistant in 2023 and Oscova Agents in 2026](assets/readme/avatar-history.webp)
+
+Oscova Agents comes from one maker's long practice. Leslie Timmy's first public video of an assistant with a face is from 2013. Each face above is a real build from its year. [Read the story](https://oscova.ai/about.html).
+
 ## What is in this repository
 
 Oscova is open source: the framework and plugins under Apache-2.0, the app under AGPL-3.0. The `main` branch holds the agent framework that Oscova is built on and its official plugins, updated with every release. The app's source follows on the [`app` branch](https://github.com/oscova/oscova-agents/tree/app), sometimes a while after a release. The Oscova Avatar Engine is a free, closed-source Windows app.
@@ -123,7 +201,7 @@ Plugins are NuGet packages that Oscova installs, enables and loads at runtime.
 
 ## Build from source
 
-Plugins compile against the `Oscova.Agents` package at the exact version in [Versions.props](Versions.props). Between releases `main` carries a development version such as `5.2.0-dev.1`, so pack the framework locally first:
+Plugins compile against the `Oscova.Agents` package at the exact version in [Versions.props](Versions.props). Between releases `main` carries a development version such as `5.8.0-dev.3`, so pack the framework locally first:
 
 ```bash
 dotnet pack src/Oscova.Agents -c Release -o artifacts/nuget
@@ -132,7 +210,7 @@ dotnet build Oscova.Agents.sln -c Release -p:RestoreAdditionalProjectSources="$(
 
 On Windows, clone into a short path such as `C:\src` or enable long paths, because the build passes the 260-character path limit otherwise.
 
-To build the latest release instead, check out its tag, for example `git checkout v3.4.1`.
+To build the latest release instead, check out its tag, for example `git checkout v4.0.0`.
 
 To build and run the full app, check out the `app` branch (`git checkout app`). After the build, start it from the checkout and open http://localhost:11317:
 
