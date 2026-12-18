@@ -20,6 +20,13 @@
   <a href="https://oscova.ai/docs/">Documentation</a>
 </p>
 
+<p align="center">
+  <a href="README.zh-CN.md">简体中文</a> ·
+  <a href="README.ja.md">日本語</a> ·
+  <a href="README.pt-BR.md">Português (Brasil)</a> ·
+  <a href="README.es.md">Español</a>
+</p>
+
 ![An Oscova Avatar Engine avatar beside the Oscova chat workspace](assets/screenshots/oscova-avatar-and-chat.webp)
 
 https://github.com/user-attachments/assets/aa69fee6-bbf9-42dd-b272-fce347194f89
