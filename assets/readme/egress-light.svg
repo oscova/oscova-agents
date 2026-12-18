@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 400" width="880" height="400" role="img" aria-labelledby="t d">
+  <title id="t">What leaves your machine</title>
+  <desc id="d">Your browser talks to Oscova Agents on hardware you own, where agents, tasks, the encrypted vault, local models and offline speech run. By default only two version checks go out, every six hours. Plugin, skill and model downloads go out when you ask. Cloud models, Internet tools and channels go out only when you use them, and the Egress Audit lists each one.</desc>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: #1a1a1c; }
+    .h { font-size: 15px; font-weight: 600; }
+    .label { font-size: 14px; font-weight: 600; }
+    .note { font-size: 12.5px; fill: #5b6472; }
+    .line { fill: none; stroke: #d0d7e0; stroke-width: 1.4; }
+    .local { fill: none; stroke: #7c31f6; stroke-width: 1.6; }
+    .optin { fill: none; stroke: #9a6a12; stroke-width: 1.6; stroke-dasharray: 5 5; }
+    .dot { fill: #7c31f6; animation: run 10s linear infinite; }
+    @keyframes run {
+      0%, 4% { transform: translate(182px, 180px); opacity: 0; }
+      6% { transform: translate(182px, 180px); opacity: 1; }
+      16% { transform: translate(262px, 180px); opacity: 1; }
+      18% { transform: translate(262px, 180px); opacity: 0; }
+      19% { transform: translate(346px, 220px); opacity: 0; }
+      21% { transform: translate(346px, 220px); opacity: 1; }
+      27% { transform: translate(346px, 246px); opacity: 1; }
+      33% { transform: translate(346px, 220px); opacity: 1; }
+      35% { transform: translate(346px, 220px); opacity: 0; }
+      36% { transform: translate(262px, 180px); opacity: 0; }
+      38% { transform: translate(262px, 180px); opacity: 1; }
+      48% { transform: translate(182px, 180px); opacity: 1; }
+      50%, 100% { transform: translate(182px, 180px); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { .dot { animation: none; opacity: 0; } }
+  </style>
+  <rect x=".5" y=".5" width="879" height="399" rx="12" fill="#fbfbfd" stroke="#d7dde5"/>
+
+  <rect x="32" y="148" width="150" height="64" rx="8" fill="#ffffff" stroke="#d0d7e0"/>
+  <text x="48" y="176" class="label">Your browser</text>
+  <text x="48" y="196" class="note">any device you allow</text>
+
+  <rect x="230" y="40" width="380" height="320" rx="12" fill="#f4f2fe" stroke="#7c31f6" stroke-width="1.4"/>
+  <text x="250" y="70" class="h">Hardware you own</text>
+
+  <rect x="262" y="140" width="316" height="80" rx="8" fill="#ffffff" stroke="#d0d7e0"/>
+  <text x="280" y="172" class="label">Oscova Agents</text>
+  <text x="280" y="194" class="note">agents, tasks and the encrypted vault</text>
+
+  <rect x="262" y="246" width="168" height="72" rx="8" fill="#ffffff" stroke="#d0d7e0"/>
+  <text x="278" y="272" class="label">Local models</text>
+  <text x="278" y="291" class="note">Ollama, LM Studio,</text>
+  <text x="278" y="307" class="note">GGUF, Foundry Local</text>
+
+  <rect x="442" y="246" width="136" height="72" rx="8" fill="#ffffff" stroke="#d0d7e0"/>
+  <text x="458" y="272" class="label">Offline speech</text>
+  <text x="458" y="291" class="note">Whisper, Kokoro</text>
+
+  <text x="250" y="344" class="note">Keeps working with the network blocked.</text>
+
+  <path class="local" d="M182 180H262M346 220V246M510 220V246"/>
+
+  <text x="660" y="58" class="h">Internet</text>
+
+  <path class="line" d="M578 162H630V104H648"/>
+  <text x="660" y="94" class="label">By default</text>
+  <text x="660" y="113" class="note">2 version checks,</text>
+  <text x="660" y="129" class="note">every 6 hours</text>
+
+  <path class="line" d="M578 180H648"/>
+  <text x="660" y="170" class="label">When you ask</text>
+  <text x="660" y="189" class="note">plugin, skill and</text>
+  <text x="660" y="205" class="note">model downloads</text>
+
+  <path class="optin" d="M578 198H636V258"/>
+  <rect x="584" y="258" width="104" height="28" rx="14" fill="#fbfbfd" stroke="#9a6a12" stroke-width="1.4"/>
+  <text x="636" y="277" text-anchor="middle" class="label" style="font-size:12.5px">Egress Audit</text>
+  <text x="700" y="268" class="label">Only when you use them</text>
+  <text x="700" y="288" class="note">cloud models, Internet</text>
+  <text x="700" y="304" class="note">tools and channels,</text>
+  <text x="700" y="320" class="note">each one listed</text>
+
+  <circle class="dot" r="5"/>
+</svg>
