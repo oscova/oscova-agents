@@ -45,8 +45,8 @@ Agents run as durable services. They keep working on scheduled tasks while you s
 
 | | |
 |---|---|
-| Encryption | AES-256-GCM, with PBKDF2-HMAC-SHA256 at 600,000 iterations for your Vault Password. On by default |
-| Vector embeddings | Stored in an encrypted vector database, for chat memory, Knowledge recall and Library search |
+| Encryption | AES-256-GCM under your Vault Password. On by default |
+| Vector database | Encrypted, like everything else on disk |
 | Leaves your machine by default | 2 version checks, every 6 hours. No telemetry and no crash reports |
 | Models | 11 provider types. Local models run through Ollama, LM Studio, LLamaSharp (GGUF files) and Foundry Local, or any server with an OpenAI-compatible API |
 | Voice | 5 speech engines, 2 of them fully offline: Whisper and Kokoro |
@@ -63,11 +63,11 @@ Figures checked on 18 December 2026.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/readme/vault-dark.svg" />
-    <img src="assets/readme/vault-light.svg" alt="Chats and task runs, memory and private notes, agents, tasks and instructions, settings and API keys, and vector embeddings and indexes are stored as ciphertext under a Vault Password only you hold. AES-256-GCM, PBKDF2-HMAC-SHA256, 600,000 iterations. On by default." width="880" />
+    <img src="assets/readme/vault-light.svg" alt="Chats and task runs, memory and private notes, agents, tasks and instructions, settings and API keys, and the vector database are stored as ciphertext under a Vault Password only you hold. AES-256-GCM. On by default." width="880" />
   </picture>
 </p>
 
-Every agent's chats, tool calls, task runs and memory are encrypted on disk under your Vault Password. Agent and task definitions, settings and saved API keys are encrypted too. So are the vector embeddings behind chat memory, Knowledge recall and Library search. Incognito chats never touch disk.
+Every agent's chats, tool calls, task runs and memory are encrypted on disk under your Vault Password. Agent and task definitions, settings and saved API keys are encrypted too. The vector database is encrypted too. Incognito chats never touch disk.
 
 ## What leaves your machine
 

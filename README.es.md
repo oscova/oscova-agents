@@ -38,7 +38,7 @@ Los agentes se ejecutan como servicios de larga duración. Siguen trabajando en 
 
 ## Cifrado con tu Vault Password
 
-Las conversaciones, las llamadas a herramientas, las ejecuciones de tareas y la memoria de cada agente se cifran en disco con tu Vault Password. Las definiciones de agentes y tareas, los ajustes y las claves de API guardadas también se cifran. Las conversaciones Incognito nunca se escriben en disco.
+Las conversaciones, las llamadas a herramientas, las ejecuciones de tareas y la memoria de cada agente se cifran en disco con tu Vault Password. Las definiciones de agentes y tareas, los ajustes y las claves de API guardadas también se cifran. La base de datos vectorial también se cifra. Las conversaciones Incognito nunca se escriben en disco.
 
 ## Qué sale de tu equipo
 
