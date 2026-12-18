@@ -38,7 +38,7 @@ Os agentes continuam rodando como serviços de longa duração. Eles executam ta
 
 ## Criptografado com a sua Vault Password
 
-As conversas, as chamadas de ferramentas, as execuções de tarefas e a memória de cada agente são criptografadas em disco com a sua Vault Password. As definições de agentes e tarefas, as configurações e as chaves de API salvas também são criptografadas. As conversas Incognito nunca são gravadas em disco.
+As conversas, as chamadas de ferramentas, as execuções de tarefas e a memória de cada agente são criptografadas em disco com a sua Vault Password. As definições de agentes e tarefas, as configurações e as chaves de API salvas também são criptografadas. O banco de dados vetorial também é criptografado. As conversas Incognito nunca são gravadas em disco.
 
 ## O que sai da sua máquina
 
