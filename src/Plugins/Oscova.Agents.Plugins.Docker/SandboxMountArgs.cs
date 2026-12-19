@@ -43,6 +43,7 @@ internal static class SandboxMountArgs
 
             // Aliases of the same root retain the workspace owner's read-only precedence.
             if (mountTarget == primaryMountTarget) { continue; }
+
             string accessMode = IsWritable(directory) ? "rw" : "ro";
             args.Add("-v");
             args.Add($"{directory.Value}:{mountTarget}:{accessMode}");
@@ -56,9 +57,11 @@ internal static class SandboxMountArgs
             {
                 if (PathHelper.ArePathsEqual(parent.Value, child.Value) ||
                     !PathHelper.IsPathWithinDirectory(child.Value, parent.Value)) { continue; }
+
                 var relative = PathHelper.ToSlashSeparatedRelativePath(Path.GetRelativePath(parent.Value, child.Value));
                 var target = parentTarget + "/" + relative;
                 if (!mountTargets.Add(target)) { continue; }
+
                 args.Add("-v");
                 args.Add($"{child.Value}:{target}:ro");
             }

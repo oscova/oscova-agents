@@ -21,7 +21,10 @@ internal sealed partial class DiagnosticTestProvider
         assembly.GetType("LLama.Native.NativeLogConfig", throwOnError: true)!.GetMethod("llama_log_set", [typeof(ILogger)])!.Invoke(null, [log]);
         var config = new ModelProviderConfig
         {
-            Id = Guid.NewGuid(), Type = ModelProviderKeys.Local, ModelId = request.Options!["modelId"], ContextWindowSize = 512
+            Id = Guid.NewGuid(),
+            Type = ModelProviderKeys.Local,
+            ModelId = request.Options!["modelId"],
+            ContextWindowSize = 512
         };
         const string prompt = "Count from one to ten:\n";
         var runs = new List<object>();
@@ -49,9 +52,12 @@ internal sealed partial class DiagnosticTestProvider
 
                 runs.Add(new
                 {
-                    Warmup = run == 0, ContextCreationMilliseconds = creationMilliseconds,
+                    Warmup = run == 0,
+                    ContextCreationMilliseconds = creationMilliseconds,
                     GenerationMilliseconds = generation.Elapsed.TotalMilliseconds,
-                    counter.SampledTokens, counter.OutputTokens, counter.EndOfGeneration
+                    counter.SampledTokens,
+                    counter.OutputTokens,
+                    counter.EndOfGeneration
                 });
             }
             finally
@@ -66,8 +72,12 @@ internal sealed partial class DiagnosticTestProvider
         var report = JsonSerializer.Serialize(new
         {
             RuntimeModuleVersionId = assembly.ManifestModule.ModuleVersionId,
-            ContextSize = 512, Prompt = prompt, OutputLimit = 32,
-            ColdLoadMilliseconds = coldLoadMilliseconds, Runs = runs, NativeObservations = string.Join('\n', observations)
+            ContextSize = 512,
+            Prompt = prompt,
+            OutputLimit = 32,
+            ColdLoadMilliseconds = coldLoadMilliseconds,
+            Runs = runs,
+            NativeObservations = string.Join('\n', observations)
         });
         return new("passed", "native-benchmark-completed", report);
     }

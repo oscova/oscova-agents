@@ -183,7 +183,11 @@ public sealed partial class WorkspaceFileAccess
                 out SafeFileHandle? handle,
                 out int status))
         {
-            if (IsWindowsMissing(status)) return;
+            if (IsWindowsMissing(status))
+            {
+                return;
+            }
+
             throw CreateWindowsException("Delete", path.FullPath, status);
         }
 
@@ -219,7 +223,11 @@ public sealed partial class WorkspaceFileAccess
                 out SafeFileHandle? handle,
                 out int status))
         {
-            if (IsWindowsMissing(status)) return null;
+            if (IsWindowsMissing(status))
+            {
+                return null;
+            }
+
             throw CreateWindowsException("Read metadata", path.FullPath, status);
         }
 
@@ -253,8 +261,15 @@ public sealed partial class WorkspaceFileAccess
                     IntPtr.Zero,
                     restart);
                 restart = false;
-                if (status == StatusNoMoreFiles) yield break;
-                if (status < 0) throw CreateWindowsException("Enumerate", path.FullPath, status);
+                if (status == StatusNoMoreFiles)
+                {
+                    yield break;
+                }
+
+                if (status < 0)
+                {
+                    throw CreateWindowsException("Enumerate", path.FullPath, status);
+                }
 
                 int offset = 0;
                 while (true)
@@ -275,7 +290,11 @@ public sealed partial class WorkspaceFileAccess
                             DateTime.FromFileTimeUtc(lastWrite));
                     }
 
-                    if (nextOffset == 0) break;
+                    if (nextOffset == 0)
+                    {
+                        break;
+                    }
+
                     offset += checked((int)nextOffset);
                 }
             }
@@ -394,7 +413,10 @@ public sealed partial class WorkspaceFileAccess
             WindowsOpenExisting,
             WindowsBackupSemantics,
             IntPtr.Zero);
-        if (!handle.IsInvalid) return handle;
+        if (!handle.IsInvalid)
+        {
+            return handle;
+        }
 
         int error = Marshal.GetLastPInvokeError();
         handle.Dispose();
@@ -475,7 +497,11 @@ public sealed partial class WorkspaceFileAccess
         }
         finally
         {
-            if (unicodeStringPointer != IntPtr.Zero) Marshal.FreeHGlobal(unicodeStringPointer);
+            if (unicodeStringPointer != IntPtr.Zero)
+            {
+                Marshal.FreeHGlobal(unicodeStringPointer);
+            }
+
             Marshal.FreeHGlobal(nameBuffer);
         }
     }
@@ -537,7 +563,11 @@ public sealed partial class WorkspaceFileAccess
         try
         {
             Marshal.WriteByte(buffer, 0, 1);
-            for (int index = 1; index < rootOffset; index++) Marshal.WriteByte(buffer, index, 0);
+            for (int index = 1; index < rootOffset; index++)
+            {
+                Marshal.WriteByte(buffer, index, 0);
+            }
+
             Marshal.WriteIntPtr(buffer, rootOffset, targetDirectory.DangerousGetHandle());
             Marshal.WriteInt32(buffer, nameLengthOffset, nameBytes.Length);
             Marshal.Copy(nameBytes, 0, IntPtr.Add(buffer, nameOffset), nameBytes.Length);
@@ -551,8 +581,16 @@ public sealed partial class WorkspaceFileAccess
                     buffer,
                     bufferSize,
                     FileRenameInformationClass);
-                if (status >= 0) return;
-                if (attempt >= 3) throw CreateWindowsException("Replace", displayPath, status);
+                if (status >= 0)
+                {
+                    return;
+                }
+
+                if (attempt >= 3)
+                {
+                    throw CreateWindowsException("Replace", displayPath, status);
+                }
+
                 Thread.Sleep(TimeSpan.FromMilliseconds(25 * (attempt + 1)));
             }
         }
@@ -599,7 +637,10 @@ public sealed partial class WorkspaceFileAccess
             Marshal.WriteByte(buffer, 1);
             var ioStatus = new IoStatusBlock();
             int status = NtSetInformationFile(handle, ref ioStatus, buffer, 1, FileDispositionInformationClass);
-            if (status < 0) throw CreateWindowsException("Delete", displayPath, status);
+            if (status < 0)
+            {
+                throw CreateWindowsException("Delete", displayPath, status);
+            }
         }
         finally
         {
@@ -614,16 +655,32 @@ public sealed partial class WorkspaceFileAccess
 
     private static Exception CreateWindowsException(string operation, string path, int status)
     {
-        if (IsWindowsMissing(status)) return new FileNotFoundException($"{operation} failed for '{path}'.", path);
-        if (status == StatusAccessDenied) return new UnauthorizedAccessException($"{operation} was denied for '{path}'.");
+        if (IsWindowsMissing(status))
+        {
+            return new FileNotFoundException($"{operation} failed for '{path}'.", path);
+        }
+
+        if (status == StatusAccessDenied)
+        {
+            return new UnauthorizedAccessException($"{operation} was denied for '{path}'.");
+        }
+
         return CreateWindowsExceptionFromError(operation, path, unchecked((int)RtlNtStatusToDosError(status)));
     }
 
     private static Exception CreateWindowsExceptionFromError(string operation, string path, int error)
     {
         string message = $"{operation} failed for '{path}': {new Win32Exception(error).Message}";
-        if (error is ErrorFileNotFound or ErrorPathNotFound) return new FileNotFoundException(message, path);
-        if (error == ErrorAccessDenied) return new UnauthorizedAccessException(message);
+        if (error is ErrorFileNotFound or ErrorPathNotFound)
+        {
+            return new FileNotFoundException(message, path);
+        }
+
+        if (error == ErrorAccessDenied)
+        {
+            return new UnauthorizedAccessException(message);
+        }
+
         return new IOException(message, unchecked((int)(0x80070000u | (uint)error)));
     }
 

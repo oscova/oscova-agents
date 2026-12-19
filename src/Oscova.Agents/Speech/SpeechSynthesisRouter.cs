@@ -96,6 +96,7 @@ public sealed class SpeechSynthesisRouter(ISpeechProviderCatalog speechProviderC
                 IncludeWavHeader = request.IncludeWavHeader
             };
         }
+
         var provider = ResolveProvider(config, requireLocalEndpoint);
         return await provider.SynthesizeAsync(userId, config, apiKey, request, ct).ConfigureAwait(false);
     }

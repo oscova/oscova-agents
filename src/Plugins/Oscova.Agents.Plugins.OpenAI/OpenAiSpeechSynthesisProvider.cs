@@ -132,6 +132,7 @@ public sealed class OpenAiSpeechSynthesisProvider(HttpClient http) : ISpeechSynt
         {
             options.Endpoint = endpoint;
         }
+
         return options;
     }
 

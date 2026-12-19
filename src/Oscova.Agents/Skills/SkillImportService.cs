@@ -199,14 +199,17 @@ public sealed class SkillImportService : ISkillImportService
                     {
                         throw new ArgumentException("The skill exceeds the expanded package size limit.");
                     }
+
                     await target.WriteAsync(buffer.AsMemory(0, count), ct).ConfigureAwait(false);
                 }
             }
         }
+
         if (output.Length > SkillImportLimits.MaxUploadSizeBytes)
         {
             throw new ArgumentException("The skill exceeds the compressed package size limit.");
         }
+
         return output.ToArray();
     }
 
@@ -217,6 +220,7 @@ public sealed class SkillImportService : ISkillImportService
         var root = ResolveSkillsRoot(userId);
         var directory = FindInstalledDirectory(root, skillName) ?? Path.Combine(root, skillName);
         if (!Directory.Exists(directory)) { return; }
+
         EnsureReplaceTargetSafe(root, directory, skillName);
         Directory.Delete(directory, recursive: true);
     }
@@ -591,6 +595,7 @@ public sealed class SkillImportService : ISkillImportService
             {
                 ignoredFrontmatterKeys.Add("user-invocable");
             }
+
             if (frontmatter.ContainsKey("disable-model-invocation"))
             {
                 ignoredFrontmatterKeys.Add("disable-model-invocation");

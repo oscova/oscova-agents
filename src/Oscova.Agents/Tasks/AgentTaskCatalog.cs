@@ -106,6 +106,7 @@ public sealed class AgentTaskCatalog : IAgentTaskCatalog
         {
             _state = fresh;
         }
+
         return Task.CompletedTask;
     }
 
@@ -127,6 +128,7 @@ public sealed class AgentTaskCatalog : IAgentTaskCatalog
         {
             _state = MergeUserSlice(_state, userId, freshUserEntries);
         }
+
         return Task.CompletedTask;
     }
 
@@ -145,6 +147,7 @@ public sealed class AgentTaskCatalog : IAgentTaskCatalog
             {
                 entriesByTaskId.Remove(oldEntry.TaskId);
             }
+
             entriesByOwnerUserId.Remove(userId);
         }
 
@@ -183,6 +186,7 @@ public sealed class AgentTaskCatalog : IAgentTaskCatalog
     {
         var entries = new List<AgentTaskCatalogEntry>();
         if (!_protector.IsAvailable(ownerUserId)) { return entries; }
+
         var normalizedUserDirectory = Path.GetFullPath(userDirectoryPath);
         var tasksRoot = Path.Combine(normalizedUserDirectory, AgentTaskFileLayout.TasksDirectory);
         if (!Directory.Exists(tasksRoot) ||

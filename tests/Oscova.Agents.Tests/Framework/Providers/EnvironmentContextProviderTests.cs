@@ -166,6 +166,7 @@ public sealed class EnvironmentContextProviderTests
                     Assert.DoesNotContain($"- {grants[^1].Label} (`rw`): {grants[^1].Value}", context.Instructions);
                 }
             }
+
             Assert.Equal(first.Value, provider.HostEnvironment.WorkingDirectory);
         }
         finally { root.Delete(true); }

@@ -633,13 +633,22 @@ public sealed class AgentTaskRepositoryTests : IDisposable
         var startedAt = DateTimeOffset.UtcNow;
         await repository.SaveRunAsync(new AgentTaskRun
         {
-            Id = "older", TaskId = task.Id, UserId = task.UserId, Status = AgentTaskStatus.Failed,
-            StartedAt = startedAt, Error = "disk full", LiveMessages = [new(ChatRole.Assistant, "older transcript")]
+            Id = "older",
+            TaskId = task.Id,
+            UserId = task.UserId,
+            Status = AgentTaskStatus.Failed,
+            StartedAt = startedAt,
+            Error = "disk full",
+            LiveMessages = [new(ChatRole.Assistant, "older transcript")]
         });
         await repository.SaveRunAsync(new AgentTaskRun
         {
-            Id = "newer", TaskId = task.Id, UserId = task.UserId, Status = AgentTaskStatus.Completed,
-            StartedAt = startedAt.AddMinutes(1), ResultSummary = "wrote report.md",
+            Id = "newer",
+            TaskId = task.Id,
+            UserId = task.UserId,
+            Status = AgentTaskStatus.Completed,
+            StartedAt = startedAt.AddMinutes(1),
+            ResultSummary = "wrote report.md",
             LiveMessages = [new(ChatRole.Assistant, "newer transcript")]
         });
         var callsBeforeRead = protector.UnprotectCalls.Count;

@@ -94,6 +94,7 @@ public sealed class DockerWorkspaceLiveTests
                 command = $"head -c {BoundedOutputBuffer.DefaultCapacityBytes * 2} /dev/zero | tr '\\0' x; while [ ! -f /workspace/output/release ]; do sleep 0.05; done";
                 expected = new string('x', BoundedOutputBuffer.DefaultCapacityBytes * 2);
             }
+
             var readOffset = bounded ? expected.Length - BoundedOutputBuffer.DefaultCapacityBytes / 2 : 0;
             await using var job = await session.StartBackgroundAsync(command, buffer, null, timeout.Token);
 
@@ -106,6 +107,7 @@ public sealed class DockerWorkspaceLiveTests
                     Assert.False(snapshot.Truncated);
                     Assert.Equal(Encoding.UTF8.GetByteCount(snapshot.Text), snapshot.TotalSize);
                 }
+
                 await Task.Delay(20, timeout.Token);
             }
 
@@ -115,6 +117,7 @@ public sealed class DockerWorkspaceLiveTests
             Assert.Equal(expected[readOffset..], buffer.ReadFrom(readOffset, BoundedOutputBuffer.DefaultCapacityBytes).Text);
             await File.WriteAllTextAsync(Path.Combine(root.FullName, "release"), "", timeout.Token);
             while (!job.HasExited) { await job.RefreshAsync(timeout.Token); await Task.Delay(20, timeout.Token); }
+
             Assert.Equal(lines ? 3 : 0, job.ExitCode);
             Assert.Equal(expected[readOffset..], buffer.ReadFrom(readOffset, BoundedOutputBuffer.DefaultCapacityBytes).Text);
         }
@@ -146,6 +149,7 @@ public sealed class DockerWorkspaceLiveTests
                 new(protectedPath, "protected", DirectorySourceKind.LocalPath, WorkspaceAccessMode.ReadOnly, "/workspace/protected")
             ];
             if (nested) { grants = [grants[0], grants[2]]; }
+
             var target = nested ? "/workspace/safe/protected/blocked.txt" : "/workspace/mutable/blocked.txt";
             var command = $"printf allowed > /workspace/safe/allowed.txt; if printf denied > {target}; then exit 9; fi";
             if (shellSession)
@@ -162,6 +166,7 @@ public sealed class DockerWorkspaceLiveTests
                 var start = new ProcessStartInfo(launch.Command)
                 { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
                 foreach (var argument in launch.Arguments) { start.ArgumentList.Add(argument); }
+
                 using var process = Process.Start(start)!;
                 var output = process.StandardOutput.ReadToEndAsync();
                 var error = process.StandardError.ReadToEndAsync();
@@ -169,6 +174,7 @@ public sealed class DockerWorkspaceLiveTests
                 await output;
                 Assert.True(process.ExitCode == 0, $"Exit {process.ExitCode}. Protected file exists: {File.Exists(Path.Combine(protectedPath, "blocked.txt"))}. {await error}");
             }
+
             Assert.False(File.Exists(Path.Combine(protectedPath, "blocked.txt")));
             Assert.Equal("allowed", await File.ReadAllTextAsync(Path.Combine(safe, "allowed.txt")));
         }

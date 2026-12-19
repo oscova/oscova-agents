@@ -40,7 +40,10 @@ public sealed class AgentTaskRunObserver(AgentTaskRun run) : IAgentRunObserver
                 added = true;
             }
 
-            if (results.Count == 0) continue;
+            if (results.Count == 0)
+            {
+                continue;
+            }
 
             var hasNewResult = false;
             foreach (var result in results)
@@ -62,7 +65,9 @@ public sealed class AgentTaskRunObserver(AgentTaskRun run) : IAgentRunObserver
                 added = true;
             }
         }
+
         if (added) { run.LiveMessagesChanged?.Invoke(); }
+
         return Task.CompletedTask;
     }
 

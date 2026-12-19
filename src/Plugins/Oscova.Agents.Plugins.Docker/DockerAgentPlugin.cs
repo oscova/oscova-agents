@@ -16,6 +16,6 @@ public sealed class DockerAgentPlugin : IAgentPlugin
                     new DockerImagePanel(Resolve(context.Plugin).Images, context), context.Ui,
                     $"plugin:{context.PluginId}:dockerfile"), PluginSettingsAccess.Operator,
                 Help: new PluginHelpTopic("image", "Oscova.Agents.Plugins.Docker.Help.image.md"))
-                { RelatedHelp = [new PluginHelpTopic("dockerfile", "Oscova.Agents.Plugins.Docker.Help.dockerfile.md")] });
+            { RelatedHelp = [new PluginHelpTopic("dockerfile", "Oscova.Agents.Plugins.Docker.Help.dockerfile.md")] });
     }
 }

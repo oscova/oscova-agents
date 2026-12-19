@@ -21,7 +21,10 @@ public sealed partial class WorkspaceFileAccess : IWorkspaceFileAccess
     {
         ResolvedWorkspacePath resolved = Resolve(path, WorkspacePathAccess.Read);
         Stream stream = OpenReadPlatform(resolved);
-        if (stream.CanSeek) return stream;
+        if (stream.CanSeek)
+        {
+            return stream;
+        }
 
         stream.Dispose();
         throw new IOException($"Workspace file is not seekable: {path}");
@@ -112,8 +115,16 @@ public sealed partial class WorkspaceFileAccess : IWorkspaceFileAccess
 
     private static Stream OpenReadPlatform(ResolvedWorkspacePath path)
     {
-        if (OperatingSystem.IsWindows()) return OpenReadWindows(path);
-        if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS()) return OpenReadUnix(path);
+        if (OperatingSystem.IsWindows())
+        {
+            return OpenReadWindows(path);
+        }
+
+        if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
+        {
+            return OpenReadUnix(path);
+        }
+
         throw new PlatformNotSupportedException("Contained workspace access supports Windows, Linux, and macOS.");
     }
 
@@ -153,15 +164,31 @@ public sealed partial class WorkspaceFileAccess : IWorkspaceFileAccess
 
     private static WorkspaceFileEntry? GetEntryPlatform(ResolvedWorkspacePath path)
     {
-        if (OperatingSystem.IsWindows()) return GetEntryWindows(path);
-        if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS()) return GetEntryUnix(path);
+        if (OperatingSystem.IsWindows())
+        {
+            return GetEntryWindows(path);
+        }
+
+        if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
+        {
+            return GetEntryUnix(path);
+        }
+
         throw new PlatformNotSupportedException("Contained workspace access supports Windows, Linux, and macOS.");
     }
 
     private static IEnumerable<WorkspaceFileEntry> EnumeratePlatform(ResolvedWorkspacePath path)
     {
-        if (OperatingSystem.IsWindows()) return EnumerateWindows(path);
-        if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS()) return EnumerateUnix(path);
+        if (OperatingSystem.IsWindows())
+        {
+            return EnumerateWindows(path);
+        }
+
+        if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
+        {
+            return EnumerateUnix(path);
+        }
+
         throw new PlatformNotSupportedException("Contained workspace access supports Windows, Linux, and macOS.");
     }
 

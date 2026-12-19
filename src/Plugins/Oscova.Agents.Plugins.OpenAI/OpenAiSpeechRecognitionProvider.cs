@@ -100,6 +100,7 @@ public sealed class OpenAiSpeechRecognitionProvider(HttpClient http, ILogger<Ope
         {
             options.Endpoint = endpoint;
         }
+
         return options;
     }
 

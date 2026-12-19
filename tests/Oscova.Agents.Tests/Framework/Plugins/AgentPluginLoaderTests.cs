@@ -143,7 +143,9 @@ public sealed class AgentPluginLoaderTests
         var builder = new AgentPluginBuilder();
         var template = new AgentTemplateDefinition
         {
-            Id = "release-notes", Name = "Release Notes", Description = "Drafts notes",
+            Id = "release-notes",
+            Name = "Release Notes",
+            Description = "Drafts notes",
             SystemInstruction = "Write release notes."
         };
         Assert.Same(builder, builder.AddAgentTemplate(template));

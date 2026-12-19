@@ -26,6 +26,7 @@ public static class ToolCallArgumentRedactor
         {
             redacted[pair.Key] = RedactValue(pair.Key, pair.Value);
         }
+
         return redacted;
     }
 
@@ -63,6 +64,7 @@ public static class ToolCallArgumentRedactor
             var key = entry.Key?.ToString() ?? string.Empty;
             redacted[key] = RedactValue(key, entry.Value);
         }
+
         return redacted;
     }
 
@@ -73,6 +75,7 @@ public static class ToolCallArgumentRedactor
         {
             redacted.Add(RedactValue(null, item));
         }
+
         return redacted;
     }
 
@@ -104,6 +107,7 @@ public static class ToolCallArgumentRedactor
         {
             redacted[property.Name] = RedactValue(property.Name, property.Value);
         }
+
         return redacted;
     }
 
@@ -116,6 +120,7 @@ public static class ToolCallArgumentRedactor
                 return true;
             }
         }
+
         return false;
     }
 }

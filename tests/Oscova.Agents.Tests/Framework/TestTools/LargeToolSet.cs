@@ -280,36 +280,66 @@ namespace Oscova.Agents.Tests.Framework.TestTools
 
         public static bool IsPrime(int number)
         {
-            if (number <= 1) return false;
-            if (number == 2) return true;
-            if (number % 2 == 0) return false;
+            if (number <= 1)
+            {
+                return false;
+            }
+
+            if (number == 2)
+            {
+                return true;
+            }
+
+            if (number % 2 == 0)
+            {
+                return false;
+            }
 
             for (int i = 3; i <= Math.Sqrt(number); i += 2)
             {
-                if (number % i == 0) return false;
+                if (number % i == 0)
+                {
+                    return false;
+                }
             }
+
             return true;
         }
 
         [DisplayName("calculate-factorial")]
         public static long CalculateFactorial(int number)
         {
-            if (number < 0) return 0;
-            if (number == 0 || number == 1) return 1;
+            if (number < 0)
+            {
+                return 0;
+            }
+
+            if (number == 0 || number == 1)
+            {
+                return 1;
+            }
 
             long result = 1;
             for (int i = 2; i <= number; i++)
             {
                 result *= i;
             }
+
             return result;
         }
 
         [Description("Generates Fibonacci sequence with specified number of terms.")]
         public static string GenerateFibonacci(int terms)
         {
-            if (terms <= 0) return "[]";
-            if (terms == 1) return "[0]";
+            if (terms <= 0)
+            {
+                return "[]";
+            }
+
+            if (terms == 1)
+            {
+                return "[0]";
+            }
 
             List<long> fibonacci = [0, 1];
             for (int i = 2; i < terms; i++)

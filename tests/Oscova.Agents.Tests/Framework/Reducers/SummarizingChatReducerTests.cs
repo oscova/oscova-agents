@@ -80,6 +80,7 @@ public sealed class SummarizingChatReducerTests
                     Assert.Equal(tool.Name, call.Name);
                     Assert.Equal("receipt", result.Result?.ToString());
                 }
+
                 return TestChatClient.StreamAsync([new ChatResponseUpdate
                 {
                     Role = ChatRole.Assistant, MessageId = providerCalls.ToString(),
@@ -98,11 +99,14 @@ public sealed class SummarizingChatReducerTests
         });
         var agent = new ChatClientAgent(model, new ChatClientAgentOptions
         {
-            Name = "Assistant", ChatHistoryProvider = history, RequirePerServiceCallChatHistoryPersistence = true,
+            Name = "Assistant",
+            ChatHistoryProvider = history,
+            RequirePerServiceCallChatHistoryPersistence = true,
             ChatOptions = new ChatOptions { Tools = [tool] }
         });
         var reply = string.Empty;
         await foreach (var update in agent.RunStreamingAsync("Run the lookup")) { reply += update.Text; }
+
         Assert.Equal("completed", reply);
         Assert.Equal(3, providerCalls);
         Assert.True(summarizer.ResponseCalls > 0);

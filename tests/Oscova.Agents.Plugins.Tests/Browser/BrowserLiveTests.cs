@@ -26,6 +26,7 @@ public sealed class BrowserLiveTests
             var file = response.Request.Url!.AbsolutePath == "/file";
             response.Response.ContentType = file ? "application/octet-stream" : "text/html";
             if (file) { response.Response.AddHeader("Content-Disposition", "attachment; filename=fixture.bin"); }
+
             return file ? new byte[32 * 1024 * 1024] : Encoding.UTF8.GetBytes("<a href='/file' download>Download fixture</a>");
         });
         try
@@ -52,6 +53,7 @@ public sealed class BrowserLiveTests
                 download = (await browser.ExecuteAsync(session, new("downloads", page.Id))).Downloads?.SingleOrDefault(item => item.State == "completed");
                 if (download is null) { await Task.Delay(50); }
             }
+
             Assert.NotNull(download);
             var ordinary = Path.Combine(workspace, "ordinary.bin");
             await browser.Downloads(page.Id, download.Id, ordinary);
@@ -73,6 +75,7 @@ public sealed class BrowserLiveTests
                 {
                     try { await browser.Downloads(page.Id, download.Id, Path.Combine(current, name)); }
                     catch (UnauthorizedAccessException) { }
+
                     await replace;
                     Assert.False(File.Exists(Path.Combine(outside, name)), "Download wrote outside the granted workspace.");
                 }
@@ -83,6 +86,7 @@ public sealed class BrowserLiveTests
                     Directory.Move(parked, current);
                 }
             }
+
             resolving = null;
             overlappingAlias = true;
             await browser.Downloads(page.Id, download.Id, "/mnt/downloads/aliased.bin");

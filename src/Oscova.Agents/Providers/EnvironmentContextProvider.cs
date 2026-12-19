@@ -194,6 +194,7 @@ public sealed class EnvironmentContextProvider : AIContextProvider
                     : PathHelper.ResolveWorkingDirectoryAgentPath(workspaceDirectories) ?? "not available"
             };
         }
+
         string prompt = SystemPrompt ?? DefaultEnvironmentPrompt;
         var privateDirectories = workspaceDirectories.Where(static directory => directory.AgentPath == PathHelper.SelfAgentPath).ToArray();
         var shellRoots = PathHelper.GetShellRootVariables(ShellDirectories ?? workspaceDirectories);

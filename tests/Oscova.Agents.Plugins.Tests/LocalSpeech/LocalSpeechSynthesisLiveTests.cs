@@ -24,6 +24,7 @@ public sealed class LocalSpeechSynthesisLiveTests
         {
             await Assert.ThrowsAsync<InvalidOperationException>(() => provider.StartSessionAsync("test", config, null, "missing-voice"));
         }
+
         await provider.StartSessionAsync("test", config, null, "af_heart");
     }
 

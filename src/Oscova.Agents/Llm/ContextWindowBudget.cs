@@ -28,6 +28,7 @@ public static class ContextWindowBudget
     public static int DeriveEvidenceBudget(int contextWindowSize, int otherInputTokens, int? maxOutputTokens)
     {
         if (contextWindowSize <= 0) { return DefaultHistoryBudget; }
+
         var remaining = Math.Max(0, contextWindowSize - otherInputTokens - DeriveOutputReserve(contextWindowSize, maxOutputTokens));
         // Keep 40% of the remaining input room for later tool results and estimation error.
         return (int)(remaining * HistoryBudgetShare);

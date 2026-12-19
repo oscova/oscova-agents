@@ -179,11 +179,13 @@ public sealed class ToolSearchProvider : AIContextProvider
         foreach (var name in _allowedToolNames)
         {
             if (_pinnedToolNames.Contains(name)) { continue; }
+
             if (_resolver.Resolve(name) is AIFunction function)
             {
                 functions.Add(function);
             }
         }
+
         return functions;
     }
 
@@ -200,6 +202,7 @@ public sealed class ToolSearchProvider : AIContextProvider
                 function.Description,
                 GetArgumentNames(function.JsonSchema)));
         }
+
         return candidates;
     }
 

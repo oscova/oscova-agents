@@ -69,7 +69,9 @@ internal sealed class EchoProcessor : IDisposable
         for (int i = 0; i < Frame; i += 4) { energy += (double)_near[i] * _near[i]; }
 
         if (energy < Frame / 4 * 40.0 * 40) { return 1; }
+
         if (!_render.AsSpan().ContainsAnyExcept((short)0)) { return 0; }
+
         var previous = Correlation(_lag, energy);
         if (previous > 0.78) { return previous; }
 

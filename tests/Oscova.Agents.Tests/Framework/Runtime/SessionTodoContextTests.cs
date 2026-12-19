@@ -97,6 +97,7 @@ public sealed class SessionTodoContextTests
                 _ => [new TextContent("done")]
             });
         }
+
         using var model = new TestChatClient
         {
             ResponseAsync = (messages, _, _) => Task.FromResult(new ChatResponse(Reply(messages))),
@@ -127,6 +128,7 @@ public sealed class SessionTodoContextTests
         var savedTodos = await todos.GetAllTodosAsync(session);
         if (removeTodo) { Assert.Empty(savedTodos); }
         else { Assert.True(Assert.Single(savedTodos).IsComplete); }
+
         var current = await ReadContextAsync(todos, agent, session);
         var expected = Assert.Single(current.Messages!).Text;
         Assert.DoesNotContain(requests[0], message => message.Text == expected);
@@ -168,6 +170,7 @@ public sealed class SessionTodoContextTests
         history.SetMessages(session, [new(ChatRole.User, new string('x', 8000)), new(ChatRole.Assistant, "Old answer"),
             recent, generated, new(ChatRole.Assistant, "Recent answer"), latest, generated.Clone()]);
         if (reload) { session = await agent.DeserializeSessionAsync(await agent.SerializeSessionAsync(session)); }
+
         var reducer = new OscovaSummarizingChatReducer(model, maxTokenCount: 400);
         var storedContext = history.GetMessages(session)[3];
         Assert.False(storedContext.IsSubmittedRequest(), storedContext.AdditionalProperties![AgentRequestMessageSourceAttribution.AdditionalPropertiesKey]!.ToString());

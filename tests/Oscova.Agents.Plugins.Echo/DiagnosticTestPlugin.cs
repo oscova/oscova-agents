@@ -24,6 +24,7 @@ internal sealed partial class DiagnosticTestProvider(AgentPluginContext context)
     public async Task<LocalModelDiagnosticResult> RunDiagnosticAsync(ModelProviderConfig config, CancellationToken cancellationToken = default)
     {
         if (config.ModelId == "native-lifetime") { return await CheckNativeLifetimeAsync(config, cancellationToken).ConfigureAwait(false); }
+
         if (config.ModelId == "native-benchmark") { return await RunNativeBenchmarkAsync(config, cancellationToken).ConfigureAwait(false); }
 
         if (config.ModelId is "native-coexistence" or "native-foundry-stage") { return await RunNativeCoexistenceAsync(config, cancellationToken).ConfigureAwait(false); }
@@ -49,8 +50,11 @@ internal sealed partial class DiagnosticTestProvider(AgentPluginContext context)
             {
                 StartInfo = new(Environment.ProcessPath!)
                 {
-                    UseShellExecute = false, CreateNoWindow = true,
-                    RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    RedirectStandardInput = true,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true
                 }
             };
             child.StartInfo.ArgumentList.Add("--local-diagnostic-worker");
@@ -96,7 +100,10 @@ internal sealed partial class DiagnosticTestProvider(AgentPluginContext context)
         var lifecycle = (IModelProviderConfiguration)provider;
         var config = new ModelProviderConfig
         {
-            Id = Guid.NewGuid(), Type = ModelProviderKeys.Local, ModelId = request.Options!["modelId"], ContextWindowSize = 512
+            Id = Guid.NewGuid(),
+            Type = ModelProviderKeys.Local,
+            ModelId = request.Options!["modelId"],
+            ContextWindowSize = 512
         };
         var clients = await Task.WhenAll(provider.CreateClientAsync(config, cancellationToken: ct).AsTask(),
             provider.CreateClientAsync(config, cancellationToken: ct).AsTask()).ConfigureAwait(false);

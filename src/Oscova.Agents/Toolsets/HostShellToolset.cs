@@ -37,6 +37,7 @@ public sealed class HostShellToolset(
         {
             throw new ToolFailureException("A host shell command is required.");
         }
+
         await using ShellExecutor executor = await createExecutor(cancellationToken).ConfigureAwait(false);
         return await ShellToolset.ExecuteCommandAsync(
             executor,

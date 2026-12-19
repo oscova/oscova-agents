@@ -33,6 +33,7 @@ internal sealed class MxcShellExecutor(MxcRuntime runtime, ExecutionSessionReque
     private async Task StartAsync(CancellationToken ct)
     {
         if (_process is not null) { return; }
+
         _process = await runtime.SpawnAsync(ct).ConfigureAwait(false);
         // MXC transfers each standard stream only once.
         _input = _process.StandardInput ?? throw new IOException("MXC did not provide shell input.");
@@ -44,6 +45,7 @@ internal sealed class MxcShellExecutor(MxcRuntime runtime, ExecutionSessionReque
     {
         var decision = request.Policy.Evaluate(new ShellRequest(command, request.WorkingDirectory));
         if (!decision.Allowed) { throw new ShellCommandRejectedException($"Command rejected by policy: {decision.Reason}"); }
+
         using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetime.Token);
         await _commands.WaitAsync(lifetime.Token).ConfigureAwait(false);
         var stopwatch = Stopwatch.StartNew();
@@ -81,6 +83,7 @@ internal sealed class MxcShellExecutor(MxcRuntime runtime, ExecutionSessionReque
             {
                 throw new IOException($"The MXC shell exited before completing the command (exit {exitCode}). {stderr.ReadFrom(0, request.MaxOutputBytes).Text}", ex);
             }
+
             throw;
         }
         finally { _commands.Release(); }
@@ -105,6 +108,7 @@ internal sealed class MxcShellExecutor(MxcRuntime runtime, ExecutionSessionReque
                 "catch { [Console]::Error.WriteLine($_); $__oscovaCode=1 }; [Console]::Out.WriteLine('" + tag +
                 "'+$__oscovaCode); [Console]::Error.WriteLine('" + tag + "'+$__oscovaCode)\n";
         }
+
         return "builtin cd -- '" + Quote(directory) + "' && builtin eval '" + Quote(command) +
             "'\n__oscova_code=$?; builtin printf '" + tag + "%s\\n' \"$__oscova_code\"; builtin printf '" + tag + "%s\\n' \"$__oscova_code\" >&2\n";
     }
@@ -125,6 +129,7 @@ internal sealed class MxcShellExecutor(MxcRuntime runtime, ExecutionSessionReque
                 output.Append(buffer.AsSpan(0, retained));
                 throw new EndOfStreamException("The MXC shell exited before completing the command.");
             }
+
             var length = retained + count;
             var start = buffer.AsSpan(0, length).IndexOf(marker);
             if (start >= 0)
@@ -135,10 +140,13 @@ internal sealed class MxcShellExecutor(MxcRuntime runtime, ExecutionSessionReque
                 if (end >= 0)
                 {
                     if (int.TryParse(Encoding.ASCII.GetString(buffer, statusStart, end).Trim(), CultureInfo.InvariantCulture, out var status)) { return status; }
+
                     throw new IOException("The MXC shell returned an invalid completion marker.");
                 }
+
                 retained = length - start;
                 if (retained > marker.Length + 12) { throw new IOException("The MXC shell returned an invalid completion marker."); }
+
                 buffer.AsSpan(start, retained).CopyTo(buffer);
             }
             else
@@ -155,6 +163,7 @@ internal sealed class MxcShellExecutor(MxcRuntime runtime, ExecutionSessionReque
         foreach (var task in new[] { output, error })
         {
             if (task is null) { continue; }
+
             try { await task.ConfigureAwait(false); }
             catch (Exception ex) when (ex is IOException or ObjectDisposedException) { }
         }

@@ -16,8 +16,10 @@ public sealed class SpeechRouterTests
         var router = new SpeechSynthesisRouter(new TestSpeechProviderCatalog(synthesis: [original, replacement]));
         var config = new SpeechProviderConfig { Type = "original", ModelId = "first" };
         if (changeDuringStart) { original.StartGate = new(TaskCreationOptions.RunContinuationsAsynchronously); }
+
         var starting = router.StartSessionAsync(config, "original-key", "owner:session", "voice", false);
         if (!changeDuringStart) { await starting; }
+
         config.Type = "replacement";
         config.ModelId = "second";
         original.StartGate?.SetResult();

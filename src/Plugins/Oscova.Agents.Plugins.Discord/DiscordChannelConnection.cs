@@ -42,6 +42,7 @@ public sealed class DiscordChannelConnection : IChannelConnection
         var token = await _services.CredentialResolver.ResolveAsync(
             DiscordChannel.Credential.Key, DiscordChannel.BotToken, cancellationToken).ConfigureAwait(false);
         if (string.IsNullOrWhiteSpace(token)) { throw new InvalidOperationException("Save the Discord bot token in Credentials before starting."); }
+
         cancellationToken.ThrowIfCancellationRequested();
         await _client.LoginAsync(TokenType.Bot, token).ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
@@ -76,6 +77,7 @@ public sealed class DiscordChannelConnection : IChannelConnection
         IUser? user = _client.GetUser(_authorizedUserId);
         user ??= await _client.Rest.GetUserAsync(_authorizedUserId, options).ConfigureAwait(false);
         if (user is null) { throw new InvalidOperationException("The Discord recipient could not be reached."); }
+
         return await user.CreateDMChannelAsync(options).ConfigureAwait(false);
     }
 
@@ -86,6 +88,7 @@ public sealed class DiscordChannelConnection : IChannelConnection
         {
             return Task.CompletedTask;
         }
+
         var client = _connection.Transport;
         var attachments = message.Attachments.Select(attachment => new ChannelAttachment(
             attachment.Filename, attachment.ContentType, attachment.Size,
@@ -135,6 +138,7 @@ public sealed class DiscordChannelConnection : IChannelConnection
     private Task OnDisconnectedAsync(Exception? exception)
     {
         if (exception is not null) { _logger.LogWarning(exception, "Discord connection was interrupted."); }
+
         return _connection.Sink.StatusChangedAsync(new(
             exception is null ? ChannelConnectionState.Disconnected : ChannelConnectionState.Error,
             Error: exception is null ? null : "Discord connection was interrupted. Check the connection logs."));

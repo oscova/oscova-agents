@@ -343,7 +343,9 @@ public sealed class AgentAsToolProviderTests
         };
         var child = new ChatClientAgent(client, new ChatClientAgentOptions
         {
-            Id = "child", Name = "Researcher", ChatOptions = new ChatOptions { Tools = [tool] }
+            Id = "child",
+            Name = "Researcher",
+            ChatOptions = new ChatOptions { Tools = [tool] }
         });
         var provider = new AgentAsToolProvider([child.Id], new AIAgentCollection { child });
         var session = await child.CreateSessionAsync();
@@ -366,8 +368,11 @@ public sealed class AgentAsToolProviderTests
         var child = client.AsBuilder().UseMessageInjection().UsePerServiceCallChatHistoryPersistence()
             .BuildAIAgent(new ChatClientAgentOptions
             {
-                Id = "child", Name = "Researcher", UseProvidedChatClientAsIs = true,
-                RequirePerServiceCallChatHistoryPersistence = true, ChatHistoryProvider = new InMemoryChatHistoryProvider()
+                Id = "child",
+                Name = "Researcher",
+                UseProvidedChatClientAsIs = true,
+                RequirePerServiceCallChatHistoryPersistence = true,
+                ChatHistoryProvider = new InMemoryChatHistoryProvider()
             });
         var firstPassFinished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var resume = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);

@@ -456,7 +456,10 @@ public sealed class PathHelperTests
             new(first, "first", DirectorySourceKind.LocalPath, WorkspaceAccessMode.ReadWrite, AgentPath: "/mnt/reference"),
             new(sameRoot ? first : Path.Combine(root, "second"), "second", DirectorySourceKind.LocalPath, WorkspaceAccessMode.ReadOnly, AgentPath: "/mnt/reference")
         ];
-        if (reverse) Array.Reverse(directories);
+        if (reverse)
+        {
+            Array.Reverse(directories);
+        }
 
         bool resolved = PathHelper.TryResolveToHostPath("mnt/reference/out.txt", directories, first, out string hostPath);
 

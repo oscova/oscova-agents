@@ -71,8 +71,12 @@ public sealed class EchoChannel : IAgentChannel
 {
     public ChannelDefinition Definition { get; } = new()
     {
-        Id = "echo", Title = "Echo", TitleKey = "Channel.Title", Description = "Loader registration probe.",
-        DescriptionKey = "Channel.Description", IconResourceName = "Oscova.Agents.Plugins.Echo.Icons.echo.svg",
+        Id = "echo",
+        Title = "Echo",
+        TitleKey = "Channel.Title",
+        Description = "Loader registration probe.",
+        DescriptionKey = "Channel.Description",
+        IconResourceName = "Oscova.Agents.Plugins.Echo.Icons.echo.svg",
         Help = new PluginHelpTopic("settings", "Oscova.Agents.Plugins.Echo.Help.settings.md"),
         RelatedHelp = [new PluginHelpTopic("other", "Oscova.Agents.Plugins.Echo.Help.other.md")],
         CredentialKeys = ["echo-channel"]

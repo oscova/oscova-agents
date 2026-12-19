@@ -28,6 +28,7 @@ public sealed class AgentTemplatesPlugin : IAgentPlugin
             {
                 throw new InvalidDataException($"Template '{id}' has mismatched metadata.");
             }
+
             builder.AddAgentTemplate(new AgentTemplateDefinition
             {
                 Id = id,

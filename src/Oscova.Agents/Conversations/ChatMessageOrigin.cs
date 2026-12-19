@@ -13,6 +13,7 @@ public static class ChatMessageOrigin
     public static bool IsSubmittedRequest(this ChatMessage message)
     {
         if (message.Role != ChatRole.User) { return false; }
+
         if (message.GetAgentRequestMessageSourceType() == AgentRequestMessageSourceType.AIContextProvider) { return false; }
 
         // Session serialization restores object-valued metadata as JSON rather than typed attribution.

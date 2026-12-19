@@ -274,6 +274,7 @@ public sealed class AgentPluginLoader
                 diagnostics.Add(new AgentPluginLoadDiagnostic(AgentPluginLoadDiagnosticLevel.Warning,
                     manifestPath, message));
             }
+
             if (builder.ResourceType is { } resourceType && resourceType.Assembly != assembly)
             {
                 throw new InvalidOperationException("Plugin display resources must be declared by the plugin assembly.");

@@ -59,6 +59,7 @@ public abstract class TextFileToolsetBase
         {
             throw new ToolFailureException("A file path is required.");
         }
+
         offset = Math.Max(1, offset);
         limit = Math.Max(1, limit);
 
@@ -139,6 +140,7 @@ public abstract class TextFileToolsetBase
         {
             content = reader.ReadToEnd();
         }
+
         var occurrenceCount = CountOccurrences(content, oldValue);
         // Models send LF text, so an unmatched edit retries in a CRLF file's own line endings.
         if (occurrenceCount == 0 && DetectNewLine(content) == "\r\n")
@@ -154,6 +156,7 @@ public abstract class TextFileToolsetBase
             WriteText(path, string.Concat(content[..span.Start], newValue, content[span.End..]), append: false);
             return $"Replaced 1 occurrence(s) in '{DisplayRequestedPath(path)}'.";
         }
+
         if (occurrenceCount == 0)
         {
             throw new ToolFailureException(
@@ -205,6 +208,7 @@ public abstract class TextFileToolsetBase
         {
             throw new ToolFailureException("The patch format is invalid.", PatchParser.FormatCorrection);
         }
+
         var added = 0;
         var updated = 0;
         var deleted = 0;
@@ -298,6 +302,7 @@ public abstract class TextFileToolsetBase
             newLine = DetectNewLine(original);
             content = original.Replace("\r\n", "\n", StringComparison.Ordinal);
         }
+
         var hasTrailingNewline = content.EndsWith('\n');
         var lines = content.Length == 0 ? [] : content.Split('\n').ToList();
         if (hasTrailingNewline && lines.Count > 0 && lines[^1].Length == 0)
@@ -573,6 +578,7 @@ public abstract class TextFileToolsetBase
         {
             throw new ToolFailureException("The regular expression is invalid.", "Correct the pattern and try again.");
         }
+
         var mode = outputMode?.Trim().ToLowerInvariant() ?? string.Empty;
         var results = new ToolOutputResults(limit);
 
@@ -593,6 +599,7 @@ public abstract class TextFileToolsetBase
             {
                 continue;
             }
+
             string agentPath = PathHelper.ResolveToAgentPath(file.Path, allowedDirectories);
             switch (mode)
             {
@@ -601,6 +608,7 @@ public abstract class TextFileToolsetBase
                     {
                         results.Record(agentPath);
                     }
+
                     break;
                 case "count":
                     var matchCount = CountMatches(reader, regex);
@@ -608,12 +616,14 @@ public abstract class TextFileToolsetBase
                     {
                         results.Record($"{agentPath}: {matchCount}");
                     }
+
                     break;
                 case "content":
                     foreach (var entry in BuildContentResults(reader, agentPath, regex, contextLines))
                     {
                         results.Record(entry);
                     }
+
                     continue;
                 default:
                     throw new ToolFailureException(
@@ -892,7 +902,10 @@ public abstract class TextFileToolsetBase
             {
                 if (!entry.Attributes.HasFlag(FileAttributes.ReparsePoint))
                 {
-                    foreach (WorkspaceFileEntry child in EnumerateFiles(entry.Path)) yield return child;
+                    foreach (WorkspaceFileEntry child in EnumerateFiles(entry.Path))
+                    {
+                        yield return child;
+                    }
                 }
 
                 continue;

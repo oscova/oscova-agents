@@ -394,6 +394,7 @@ public sealed class WorkspaceFileAccessTests : IDisposable
         {
             // Some Windows filesystems prevent renaming a directory while a child file is open.
         }
+
         using var reader = new StreamReader(stream);
 
         Assert.Equal("inside", reader.ReadToEnd());
@@ -451,15 +452,26 @@ public sealed class WorkspaceFileAccessTests : IDisposable
         }
 
         var names = new List<string> { Path.GetFileName(iterator.Current.Path) };
-        while (iterator.MoveNext()) names.Add(Path.GetFileName(iterator.Current.Path));
+        while (iterator.MoveNext())
+        {
+            names.Add(Path.GetFileName(iterator.Current.Path));
+        }
+
         Assert.DoesNotContain("outside-secret.txt", names);
     }
 
     public void Dispose()
     {
         string parent = Path.Combine(_workspace, "parent");
-        if (Directory.Exists(parent) && new DirectoryInfo(parent).LinkTarget is not null) Directory.Delete(parent);
-        if (Directory.Exists(_root)) Directory.Delete(_root, recursive: true);
+        if (Directory.Exists(parent) && new DirectoryInfo(parent).LinkTarget is not null)
+        {
+            Directory.Delete(parent);
+        }
+
+        if (Directory.Exists(_root))
+        {
+            Directory.Delete(_root, recursive: true);
+        }
     }
 
     private void WriteText(string path, string content, bool append = false)
@@ -480,7 +492,11 @@ public sealed class WorkspaceFileAccessTests : IDisposable
         }
         catch (Exception exception) when (exception is UnauthorizedAccessException or PlatformNotSupportedException)
         {
-            if (Directory.Exists(movedPath) && !Directory.Exists(path)) Directory.Move(movedPath, path);
+            if (Directory.Exists(movedPath) && !Directory.Exists(path))
+            {
+                Directory.Move(movedPath, path);
+            }
+
             Skip.If(true, $"Directory links are unavailable: {exception.Message}");
         }
     }

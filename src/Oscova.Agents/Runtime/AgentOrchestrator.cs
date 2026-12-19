@@ -48,6 +48,7 @@ public sealed class AgentOrchestrator(IAgentRunScopeFactory? runScopeFactory = n
         {
             rebuiltTools.Add(registration.Toolset, registration.Origin);
         }
+
         foreach (var tool in externalTools)
         {
             if (externalToolMetadata.TryGetValue(tool.Name, out var metadata))
@@ -55,9 +56,12 @@ public sealed class AgentOrchestrator(IAgentRunScopeFactory? runScopeFactory = n
                 rebuiltTools.Add(tool, metadata.ServerName, metadata.OriginalName, metadata.NetworkScope, metadata.ServerId);
                 continue;
             }
+
             rebuiltTools.Add(tool);
         }
+
         if (decorate is not null) { rebuiltTools.Decorate(decorate); }
+
         Tools.ReplaceWith(rebuiltTools);
     }
 
@@ -233,6 +237,7 @@ public sealed class AgentOrchestrator(IAgentRunScopeFactory? runScopeFactory = n
                 {
                     configure(fic);
                 }
+
                 return fic;
             })
             // Below the shared FICC so every model call in the tool loop drains pending steered messages.

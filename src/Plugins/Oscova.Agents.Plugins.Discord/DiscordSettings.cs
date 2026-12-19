@@ -36,6 +36,7 @@ public sealed record DiscordSettings : OfficialChannelConfiguration
             if (!ulong.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var id) || id == 0)
             { errors[DiscordChannel.AuthorizedUserId] = new("Authorized User ID must be an integer from 1 to 18446744073709551615.", PluginTextKeys.ValidationAuthorizedUserId); }
         }
+
         return errors;
     }
 }

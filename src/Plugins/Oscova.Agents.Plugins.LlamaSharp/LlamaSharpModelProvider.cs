@@ -73,6 +73,7 @@ public sealed class LlamaSharpModelProvider : IModelProvider, IModelProviderConf
             }
 
             if (_cache.TryRemove(config.Id, out existing)) { existing.Dispose(); }
+
             if (_cuda && !HasCudaDevice()) { throw new InvalidOperationException("CUDA 13 initialization found no CUDA backend device. Install the CPU edition and restart, or correct the CUDA runtime and driver."); }
 
             var parameters = new ModelParams(modelPath)
@@ -256,6 +257,7 @@ public sealed class LlamaSharpModelProvider : IModelProvider, IModelProviderConf
         try
         {
             if (_disposed) { return; }
+
             _disposed = true;
             foreach (var entry in _cache.Values) { entry.Dispose(); }
 
@@ -321,6 +323,7 @@ public sealed class LlamaSharpModelProvider : IModelProvider, IModelProviderConf
             lock (_gate)
             {
                 if (_retired) { return; }
+
                 _retired = true;
                 foreach (var client in _clients.ToArray()) { client.Dispose(); }
 
@@ -391,6 +394,7 @@ public sealed class LlamaSharpModelProvider : IModelProvider, IModelProviderConf
         protected override void Dispose(bool disposing)
         {
             if (!disposing) { return; }
+
             _retired = true;
             ReleaseIfIdle();
         }
