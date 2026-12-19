@@ -11,7 +11,7 @@ Inside `<metadata>`, retain the target group's other dependencies.
 ```xml
 <dependencies>
   <group targetFramework="net10.0">
-    <dependency id="Oscova.Agents" version="[4.0.0,5.0.0)" />
+    <dependency id="Oscova.Agents" version="[5.7.0,6.0.0)" />
   </group>
 </dependencies>
 ```

@@ -52,7 +52,8 @@
     <None Include="$(PkgLLamaSharp_Backend_Cpu)\LLamaSharpRuntimes\osx-arm64\**\*" Exclude="$(PkgLLamaSharp_Backend_Cpu)\LLamaSharpRuntimes\osx-arm64\**\*mtmd*" Pack="true" PackagePath="runtimes\osx-arm64\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
-  <Target Name="SetLlamaSharpNuspecProperties" BeforeTargets="GenerateNuspec" DependsOnTargets="ReadPluginFrameworkRange" Condition="'$(LlamaSharpEdition)' == 'Cuda'">
+  <!-- NuGet reads these values to name the package file before GenerateNuspec runs. -->
+  <Target Name="SetLlamaSharpNuspecProperties" BeforeTargets="_GetOutputItemsFromPack;GenerateNuspec" DependsOnTargets="ReadPluginFrameworkRange" Condition="'$(LlamaSharpEdition)' == 'Cuda'">
     <PropertyGroup>
       <NuspecProperties>rootVersion=$(Version);frameworkRange=$(PluginFrameworkVersionRange);runtimeVersion=$(LlamaSharpRuntimeVersion);assembly=$(TargetPath);satellites=$([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(OutputPath)', '**', 'Oscova.Agents.Plugins.LlamaSharp.resources.dll'));manifest=$([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'stamped', 'oscova-plugin.cuda.json'));readme=$(MSBuildProjectDirectory)/README.md;licenses=$(MSBuildProjectDirectory)/licenses/*.txt;cpu=$([System.IO.Path]::Combine('$(PkgLLamaSharp_Backend_Cpu)', 'LLamaSharpRuntimes'));tags=$(PackageTags.Replace(';', ' '))</NuspecProperties>
     </PropertyGroup>

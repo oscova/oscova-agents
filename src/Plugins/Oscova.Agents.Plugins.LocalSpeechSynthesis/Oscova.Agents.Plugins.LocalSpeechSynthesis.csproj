@@ -57,8 +57,9 @@
     <Error Condition="'$(LocalSpeechEdition)' != 'Cpu' and '$(LocalSpeechEdition)' != 'Cuda'" Text="LocalSpeechEdition must be Cpu or Cuda." />
   </Target>
 
-  <!-- Evaluate restored binary roots and the compiled assembly before packing custom manifests. -->
-  <Target Name="SetLocalSpeechNuspecProperties" BeforeTargets="GenerateNuspec" Condition="'$(LocalSpeechEdition)' == 'Cuda'">
+  <!-- Evaluate restored binary roots and the compiled assembly before packing custom manifests.
+       NuGet reads these values to name the package file before GenerateNuspec runs. -->
+  <Target Name="SetLocalSpeechNuspecProperties" BeforeTargets="_GetOutputItemsFromPack;GenerateNuspec" Condition="'$(LocalSpeechEdition)' == 'Cuda'">
     <PropertyGroup>
       <NuspecProperties>rootVersion=$(Version);frameworkRange=$(PluginFrameworkVersionRange);kokoroVersion=$(KokoroVersion);onnxVersion=$(OnnxRuntimeVersion);assembly=$(TargetPath);satellites=$([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(OutputPath)', '**', 'Oscova.Agents.Plugins.LocalSpeechSynthesis.resources.dll'));cudaManifest=$([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'stamped', 'oscova-plugin.cuda.json'));readme=$(MSBuildProjectDirectory)/README.md;icon=$(MSBuildProjectDirectory)/../../../assets/branding/oscova-package-icon.png</NuspecProperties>
     </PropertyGroup>
