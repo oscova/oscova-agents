@@ -176,7 +176,7 @@ Oscova Agents comes from one maker's long practice. Leslie Timmy's first public 
 
 ## What is in this repository
 
-Oscova is open source: the framework and plugins under Apache-2.0, the app under AGPL-3.0. The `main` branch holds the agent framework that Oscova is built on and its official plugins, updated with every release. The app's source follows on the [`app` branch](https://github.com/oscova/oscova-agents/tree/app), sometimes a while after a release. The Oscova Avatar Engine is a free, closed-source Windows app.
+Oscova is open source: the framework and plugins under Apache-2.0, the app under AGPL-3.0. The `main` branch holds the agent framework that Oscova is built on and its official plugins, updated with every release. The app's source is on the [`app` branch](https://github.com/oscova/oscova-agents/tree/app). The Oscova Avatar Engine is a free, closed-source Windows app.
 
 Every release passes thousands of automated tests, run internally, including end-to-end browser tests.
 
@@ -238,5 +238,3 @@ Please report vulnerabilities privately. See [SECURITY.md](SECURITY.md).
 ## License
 
 The framework and plugins are licensed under [Apache-2.0](LICENSE). The app, published under `src/App/` on the `app` branch, is licensed under AGPL-3.0 with a plugin exception: plugins built only against the Apache-2.0 framework are not covered by the AGPL. The official build uses a proprietary theme that is not included in this repository. The Oscova Avatar Engine is distributed separately as a free binary.
-
-The official `Oscova.Agents.App` NuGet packages ship under their `EULA.txt` until their version's source is published on the `app` branch. From then on, `src/App/LICENSE` applies.
