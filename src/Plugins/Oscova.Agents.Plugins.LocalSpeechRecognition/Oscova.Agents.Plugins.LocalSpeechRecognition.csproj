@@ -69,8 +69,9 @@
     <Error Condition="'$(LocalSpeechEdition)' != 'Cpu' and '$(LocalSpeechEdition)' != 'Cuda'" Text="LocalSpeechEdition must be Cpu or Cuda." />
   </Target>
 
-  <!-- Evaluate restored binary roots and the compiled assembly before packing custom manifests. -->
-  <Target Name="SetLocalSpeechNuspecProperties" BeforeTargets="GenerateNuspec" Condition="'$(LocalSpeechEdition)' == 'Cuda'">
+  <!-- Evaluate restored binary roots and the compiled assembly before packing custom manifests.
+       NuGet reads these values to name the package file before GenerateNuspec runs. -->
+  <Target Name="SetLocalSpeechNuspecProperties" BeforeTargets="_GetOutputItemsFromPack;GenerateNuspec" Condition="'$(LocalSpeechEdition)' == 'Cuda'">
     <PropertyGroup>
       <NuspecProperties>rootVersion=$(Version);frameworkRange=$(PluginFrameworkVersionRange);whisperVersion=$(WhisperRuntimeVersion);whisperNativePackageVersion=$(WhisperNativePackageVersion);naudioVersion=$(NAudioVersion);assembly=$(TargetPath);satellites=$([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(OutputPath)', '**', 'Oscova.Agents.Plugins.LocalSpeechRecognition.resources.dll'));cudaManifest=$([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'stamped', 'oscova-plugin.cuda.json'));readme=$(MSBuildProjectDirectory)/README.md;licenses=$([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', 'licenses', '*.txt'));icon=$(MSBuildProjectDirectory)/../../../assets/branding/oscova-package-icon.png;windows=$([System.IO.Path]::Combine('$(PkgWhisper_net_Runtime_Cuda_Windows)', 'build', 'win-x64', '*.dll'));linux=$([System.IO.Path]::Combine('$(PkgWhisper_net_Runtime_Cuda_Linux)', 'build', 'linux-x64', '*.so'))</NuspecProperties>
     </PropertyGroup>
