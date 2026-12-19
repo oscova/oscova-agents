@@ -128,7 +128,8 @@ public sealed class AvatarUpdateService(AvatarEngineHostOptions options, Environ
                     _operation = _operation! with
                     {
                         State = progress.Message is "Verifying" or "Installing" or "Restarting" or "Stopping" ? progress.Message : "Downloading",
-                        ReceivedBytes = progress.ReceivedBytes, TotalBytes = progress.TotalBytes
+                        ReceivedBytes = progress.ReceivedBytes,
+                        TotalBytes = progress.TotalBytes
                     };
                 }
             }, lifetime.ApplicationStopping).ConfigureAwait(false);

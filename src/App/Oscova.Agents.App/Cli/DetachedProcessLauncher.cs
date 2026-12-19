@@ -23,7 +23,11 @@ public static class DetachedProcessLauncher
         if (string.Equals(Path.GetFileNameWithoutExtension(processPath), "dotnet", StringComparison.OrdinalIgnoreCase))
         {
             var assemblyPath = System.Reflection.Assembly.GetEntryAssembly()?.Location;
-            if (string.IsNullOrEmpty(assemblyPath)) throw new CliExitException(1, "Could not find the Oscova entry assembly.");
+            if (string.IsNullOrEmpty(assemblyPath))
+            {
+                throw new CliExitException(1, "Could not find the Oscova entry assembly.");
+            }
+
             childArgs = new[] { assemblyPath }.Concat(childArgs).ToArray();
         }
 
@@ -205,7 +209,10 @@ public static class DetachedProcessLauncher
         {
             try
             {
-                if (!child.HasExited) child.Kill(entireProcessTree: true);
+                if (!child.HasExited)
+                {
+                    child.Kill(entireProcessTree: true);
+                }
             }
             finally
             {

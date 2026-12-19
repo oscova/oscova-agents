@@ -107,14 +107,22 @@ public static class HelpTopicRegistry
 
     public static HelpTopicDescriptor? Resolve(string? topicKey)
     {
-        if (string.IsNullOrWhiteSpace(topicKey)) return null;
+        if (string.IsNullOrWhiteSpace(topicKey))
+        {
+            return null;
+        }
+
         return Map.TryGetValue(topicKey, out var d) ? d : null;
     }
 
     // Reverse lookup: turns an in-document link target ("settings.agents.md") into its topic key.
     public static string? ResolveKeyByFile(string? fileName)
     {
-        if (string.IsNullOrWhiteSpace(fileName)) return null;
+        if (string.IsNullOrWhiteSpace(fileName))
+        {
+            return null;
+        }
+
         foreach (var pair in Map)
         {
             if (string.Equals(pair.Value.RelativePath, fileName, StringComparison.OrdinalIgnoreCase))
@@ -130,49 +138,109 @@ public static class HelpTopicRegistry
     public static string? ResolveForSection(string? section)
     {
         if (string.Equals(section, "general", StringComparison.OrdinalIgnoreCase))
+        {
             return HelpTopics.SettingsGeneral;
+        }
+
         if (string.Equals(section, "notifications", StringComparison.OrdinalIgnoreCase))
+        {
             return HelpTopics.SettingsNotifications;
+        }
+
         if (string.Equals(section, "agent", StringComparison.OrdinalIgnoreCase))
+        {
             return HelpTopics.SettingsMainAgent;
+        }
+
         if (string.Equals(section, "agents", StringComparison.OrdinalIgnoreCase))
+        {
             return HelpTopics.SettingsAgents;
+        }
+
         if (string.Equals(section, "files", StringComparison.OrdinalIgnoreCase))
+        {
             return HelpTopics.SettingsFiles;
+        }
+
         if (string.Equals(section, "importexport", StringComparison.OrdinalIgnoreCase))
+        {
             return HelpTopics.SettingsImportExport;
+        }
+
         if (string.Equals(section, "credentials", StringComparison.OrdinalIgnoreCase))
+        {
             return HelpTopics.SettingsCredentials;
+        }
+
         if (string.Equals(section, "connectedaccounts", StringComparison.OrdinalIgnoreCase))
+        {
             return HelpTopics.SettingsConnectedAccounts;
+        }
+
         if (string.Equals(section, "network", StringComparison.OrdinalIgnoreCase))
+        {
             return HelpTopics.SettingsNetwork;
+        }
+
         if (string.Equals(section, "privacy", StringComparison.OrdinalIgnoreCase))
+        {
             return HelpTopics.SettingsPrivacy;
+        }
+
         if (string.Equals(section, "hooks", StringComparison.OrdinalIgnoreCase))
+        {
             return HelpTopics.SettingsHooks;
+        }
+
         if (string.Equals(section, "mcp", StringComparison.OrdinalIgnoreCase))
+        {
             return HelpTopics.SettingsMcp;
+        }
+
         if (string.Equals(section, "providers", StringComparison.OrdinalIgnoreCase))
+        {
             return HelpTopics.SettingsModelProviders;
+        }
+
         if (string.Equals(section, "tools", StringComparison.OrdinalIgnoreCase))
+        {
             return HelpTopics.SettingsTools;
+        }
+
         if (string.Equals(section, "plugins", StringComparison.OrdinalIgnoreCase))
+        {
             return HelpTopics.SettingsPlugins;
+        }
+
         if (string.Equals(section, "execution", StringComparison.OrdinalIgnoreCase)) { return HelpTopics.SettingsExecution; }
 
         if (string.Equals(section, "skills", StringComparison.OrdinalIgnoreCase))
+        {
             return HelpTopics.SettingsSkills;
+        }
+
         if (string.Equals(section, "compaction", StringComparison.OrdinalIgnoreCase))
+        {
             return HelpTopics.SettingsPrompts;
+        }
+
         if (string.Equals(section, "avatar", StringComparison.OrdinalIgnoreCase))
+        {
             return HelpTopics.SettingsAvatar;
+        }
+
         if (string.Equals(section, "speech", StringComparison.OrdinalIgnoreCase))
+        {
             return HelpTopics.SettingsSpeech;
+        }
+
         if (string.Equals(section, "memory", StringComparison.OrdinalIgnoreCase)) { return HelpTopics.SettingsMemory; }
 
         if (string.Equals(section, "image-generation", StringComparison.OrdinalIgnoreCase))
+        {
             return HelpTopics.SettingsImageGeneration;
+        }
+
         return null;
     }
 }

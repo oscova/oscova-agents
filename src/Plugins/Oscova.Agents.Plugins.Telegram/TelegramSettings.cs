@@ -36,6 +36,7 @@ public sealed record TelegramSettings : OfficialChannelConfiguration
             if (!long.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var id) || id <= 0)
             { errors[TelegramChannel.AuthorizedUserId] = new("Authorized User ID must be an integer from 1 to 9223372036854775807.", PluginTextKeys.ValidationAuthorizedUserId); }
         }
+
         return errors;
     }
 }

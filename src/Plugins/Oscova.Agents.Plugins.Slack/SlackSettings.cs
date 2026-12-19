@@ -34,8 +34,10 @@ public sealed record SlackSettings : OfficialChannelConfiguration
         if (complete)
         {
             if (string.IsNullOrWhiteSpace(WorkspaceId)) { errors[SlackChannel.WorkspaceId] = new("Slack workspace ID is required.", PluginTextKeys.ValidationWorkspaceId); }
+
             if (string.IsNullOrWhiteSpace(AuthorizedUserId)) { errors[SlackChannel.AuthorizedUserId] = new("Authorized Slack member ID is required.", PluginTextKeys.ValidationAuthorizedUserId); }
         }
+
         return errors;
     }
 }

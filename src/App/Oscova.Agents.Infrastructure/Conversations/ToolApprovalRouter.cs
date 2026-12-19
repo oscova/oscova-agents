@@ -109,7 +109,10 @@ public sealed class ToolApprovalRouter(
         string userId,
         CancellationToken cancellationToken)
     {
-        if (source.ToolCall is not FunctionCallContent { Arguments: not null } call) return source;
+        if (source.ToolCall is not FunctionCallContent { Arguments: not null } call)
+        {
+            return source;
+        }
 
         var arguments = await redactionService
             .RedactArgumentsAsync(call.Arguments, userId, cancellationToken)

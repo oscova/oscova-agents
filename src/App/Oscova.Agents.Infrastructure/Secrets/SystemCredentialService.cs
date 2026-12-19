@@ -104,22 +104,22 @@ public sealed class SystemCredentialService(
         await using (db.ConfigureAwait(false))
         {
             var exists = await db.Users.AnyAsync(x => x.Id == WellKnownUsers.SystemId, ct).ConfigureAwait(false);
-        if (exists)
-        {
-            return;
-        }
+            if (exists)
+            {
+                return;
+            }
 
-        db.Users.Add(new ApplicationUser
-        {
-            Id = WellKnownUsers.SystemId,
-            FullName = "System",
-            UserName = WellKnownUsers.SystemId,
-            NormalizedUserName = WellKnownUsers.SystemId.ToUpperInvariant(),
-            SecurityStamp = Guid.NewGuid().ToString("N"),
-            ConcurrencyStamp = Guid.NewGuid().ToString("N")
-        });
+            db.Users.Add(new ApplicationUser
+            {
+                Id = WellKnownUsers.SystemId,
+                FullName = "System",
+                UserName = WellKnownUsers.SystemId,
+                NormalizedUserName = WellKnownUsers.SystemId.ToUpperInvariant(),
+                SecurityStamp = Guid.NewGuid().ToString("N"),
+                ConcurrencyStamp = Guid.NewGuid().ToString("N")
+            });
 
-        await db.SaveChangesAsync(ct).ConfigureAwait(false);
+            await db.SaveChangesAsync(ct).ConfigureAwait(false);
         }
     }
 }

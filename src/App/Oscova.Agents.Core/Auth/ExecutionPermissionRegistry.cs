@@ -110,7 +110,8 @@ public sealed class ExecutionPermissionRegistry
 
     /// <summary>Requests confirmation before a settings edit interrupts admitted work.</summary>
     public sealed class ConfirmationRequiredException() : InvalidOperationException(
-        "Confirm that this change may interrupt work using the affected configuration.") { }
+        "Confirm that this change may interrupt work using the affected configuration.")
+    { }
 
     private static async Task NotifyInterruptedAsync(Func<IReadOnlyList<string>, Task> subscriber, IReadOnlyList<string> users) =>
         await subscriber(users).ConfigureAwait(false);

@@ -67,10 +67,17 @@ public sealed class GoogleWorkspaceTests
                 paths.Add(path);
                 var payload = path.EndsWith("/attachments/body-1", StringComparison.Ordinal)
                     ? JsonSerializer.Serialize(new { data = encoded })
-                    : JsonSerializer.Serialize(new { payload = new { mimeType = "multipart/alternative", parts = new[]
+                    : JsonSerializer.Serialize(new
+                    {
+                        payload = new
+                        {
+                            mimeType = "multipart/alternative",
+                            parts = new[]
                     {
                         new { mimeType = "text/plain", body = new { data = separateBody ? null : encoded, attachmentId = separateBody ? "body-1" : null } }
-                    } } });
+                    }
+                        }
+                    });
                 return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(payload, Encoding.UTF8, "application/json") };
             }));
         var gmail = new GmailToolset(context);
@@ -210,11 +217,13 @@ public sealed class GoogleWorkspaceTests
             Assert.Contains("not connected", failure.Message, StringComparison.Ordinal);
             Assert.DoesNotContain("Settings", failure.Message, StringComparison.Ordinal);
         }
+
         foreach (var read in new Func<Task<string>>[] { () => gmail.ReadEmailAsync(" "), () => calendar.GetEventAsync(" "), () => youtube.GetVideoDetailsAsync(" ") })
         {
             var failure = await Assert.ThrowsAsync<ToolFailureException>(read);
             Assert.Contains("ID is required", failure.Message, StringComparison.Ordinal);
         }
+
         var cancelled = PluginTestContext.Create(new MissingCredentials(), Path.GetTempPath(), Path.GetTempPath(),
             (_, _) => throw new OperationCanceledException());
         await Assert.ThrowsAsync<OperationCanceledException>(() => new GmailToolset(cancelled).SearchEmailsAsync());
@@ -268,6 +277,7 @@ public sealed class GoogleWorkspaceTests
             {
                 Assert.Equal(source.Token, ct);
                 if (atHttp) { return "access-token"; }
+
                 entered.TrySetResult();
                 await Task.Delay(Timeout.Infinite, ct);
                 throw new InvalidOperationException("Token resolution continued after cancellation.");
@@ -316,8 +326,15 @@ public sealed class GoogleWorkspaceTests
     public async Task Reads_PreserveProviderFailureMessages(int index, int status)
     {
         using var budget = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-        var json = JsonSerializer.Serialize(new { error = new { code = status, message = "denied",
-            errors = new[] { new { message = "denied", domain = "global", reason = "authError" } } } });
+        var json = JsonSerializer.Serialize(new
+        {
+            error = new
+            {
+                code = status,
+                message = "denied",
+                errors = new[] { new { message = "denied", domain = "global", reason = "authError" } }
+            }
+        });
         var context = PluginTestContext.Create(new MissingCredentials(), Path.GetTempPath(), Path.GetTempPath(),
             (_, _) => Task.FromResult<string?>("access-token"),
             () => new StubHttpMessageHandler(_ => new HttpResponseMessage((HttpStatusCode)status)
@@ -383,16 +400,16 @@ public sealed class GoogleWorkspaceTests
 
     private static (object Target, string Method, AIFunctionArguments Arguments, string Service) CreateRead(
         int index, AgentPluginContext context) => index switch
-    {
-        0 => (new GmailToolset(context), nameof(GmailToolset.SearchEmailsAsync), new(), "Gmail"),
-        1 => (new GmailToolset(context), nameof(GmailToolset.ReadEmailAsync), new() { ["messageId"] = "message-1" }, "Gmail"),
-        2 => (new GoogleCalendarToolset(context), nameof(GoogleCalendarToolset.ListEventsAsync), new(), "Google Calendar"),
-        3 => (new GoogleCalendarToolset(context), nameof(GoogleCalendarToolset.GetEventAsync), new() { ["eventId"] = "event-1" }, "Google Calendar"),
-        4 => (new YouTubeToolset(context), nameof(YouTubeToolset.ListSubscriptionsAsync), new(), "YouTube"),
-        5 => (new YouTubeToolset(context), nameof(YouTubeToolset.CheckNewUploadsAsync), new(), "YouTube"),
-        6 => (new YouTubeToolset(context), nameof(YouTubeToolset.GetVideoDetailsAsync), new() { ["videoId"] = "video-1" }, "YouTube"),
-        _ => throw new ArgumentOutOfRangeException(nameof(index))
-    };
+        {
+            0 => (new GmailToolset(context), nameof(GmailToolset.SearchEmailsAsync), new(), "Gmail"),
+            1 => (new GmailToolset(context), nameof(GmailToolset.ReadEmailAsync), new() { ["messageId"] = "message-1" }, "Gmail"),
+            2 => (new GoogleCalendarToolset(context), nameof(GoogleCalendarToolset.ListEventsAsync), new(), "Google Calendar"),
+            3 => (new GoogleCalendarToolset(context), nameof(GoogleCalendarToolset.GetEventAsync), new() { ["eventId"] = "event-1" }, "Google Calendar"),
+            4 => (new YouTubeToolset(context), nameof(YouTubeToolset.ListSubscriptionsAsync), new(), "YouTube"),
+            5 => (new YouTubeToolset(context), nameof(YouTubeToolset.CheckNewUploadsAsync), new(), "YouTube"),
+            6 => (new YouTubeToolset(context), nameof(YouTubeToolset.GetVideoDetailsAsync), new() { ["videoId"] = "video-1" }, "YouTube"),
+            _ => throw new ArgumentOutOfRangeException(nameof(index))
+        };
 
     private sealed class MissingCredentials : IToolCredentialResolver
     {

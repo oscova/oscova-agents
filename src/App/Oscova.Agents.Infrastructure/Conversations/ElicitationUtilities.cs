@@ -428,7 +428,9 @@ public static class ElicitationUtilities
         foreach (var pair in rawValues)
         {
             if (knownNames.Contains(pair.Key))
+            {
                 content[pair.Key] = JsonSerializer.SerializeToElement(pair.Value ?? string.Empty);
+            }
         }
 
         return content;

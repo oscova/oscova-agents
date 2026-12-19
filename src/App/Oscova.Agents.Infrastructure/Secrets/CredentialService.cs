@@ -25,25 +25,25 @@ public sealed class CredentialService(
             .Where(x => x.UserId == userId)
             .ToListAsync(ct).ConfigureAwait(false);
 
-        var items = new List<CredentialListItem>(rows.Count);
-        foreach (var row in rows)
-        {
-            items.Add(new CredentialListItem
+            var items = new List<CredentialListItem>(rows.Count);
+            foreach (var row in rows)
             {
-                CredentialKey = row.CredentialKey,
-                Alias = row.Alias,
-                Description = row.Description,
-                IsSet = HasAnyValue(row.Data),
-                IsManaged = row.IsManaged,
-                CreatedAt = row.CreatedAt,
-                UpdatedAt = row.UpdatedAt
-            });
-        }
+                items.Add(new CredentialListItem
+                {
+                    CredentialKey = row.CredentialKey,
+                    Alias = row.Alias,
+                    Description = row.Description,
+                    IsSet = HasAnyValue(row.Data),
+                    IsManaged = row.IsManaged,
+                    CreatedAt = row.CreatedAt,
+                    UpdatedAt = row.UpdatedAt
+                });
+            }
 
-        return items
-            .OrderBy(x => x.Alias, StringComparer.OrdinalIgnoreCase)
-            .ThenBy(x => x.CredentialKey, StringComparer.Ordinal)
-            .ToList();
+            return items
+                .OrderBy(x => x.Alias, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(x => x.CredentialKey, StringComparer.Ordinal)
+                .ToList();
         }
     }
 
@@ -155,65 +155,65 @@ public sealed class CredentialService(
             x => x.UserId == resolvedUserId && x.CredentialKey == normalizedCredentialKey,
             ct).ConfigureAwait(false);
 
-        // Preserve-on-blank needs the field set already stored on the row, if any.
-        var existingFields = entity is null
-            ? new Dictionary<string, CredentialFieldEntry>(StringComparer.Ordinal)
-            : ParseData(entity.Data);
+            // Preserve-on-blank needs the field set already stored on the row, if any.
+            var existingFields = entity is null
+                ? new Dictionary<string, CredentialFieldEntry>(StringComparer.Ordinal)
+                : ParseData(entity.Data);
 
-        var suppliesNewSecret = credential.Fields.Any(field =>
-            field.Source == CredentialFieldSource.Stored &&
-            field.IsSecret &&
-            !string.IsNullOrWhiteSpace(field.Value));
-        var existingHasStoredSecret = HasStoredSecret(existingFields);
-        if (suppliesNewSecret &&
-            existingHasStoredSecret &&
-            !string.Equals(entity?.ProtectionUserId, protectionUserId, StringComparison.Ordinal))
-        {
-            throw new InvalidOperationException("This credential is protected by a different user.");
-        }
-
-        var targetProtectionUserId = suppliesNewSecret ? protectionUserId : entity?.ProtectionUserId;
-        var fields = new Dictionary<string, CredentialFieldEntry>(StringComparer.Ordinal);
-        foreach (var field in credential.Fields)
-        {
-            existingFields.TryGetValue(field.Name, out var existingEntry);
-            fields[field.Name] = BuildEntry(
-                normalizedCredentialKey,
-                field,
-                existingEntry,
-                targetProtectionUserId ?? protectionUserId);
-        }
-
-        var data = SerializeData(fields);
-        var resultingProtectionUserId = HasStoredSecret(fields) ? targetProtectionUserId : null;
-
-        if (entity is null)
-        {
-            db.UserCredentials.Add(new UserCredential
+            var suppliesNewSecret = credential.Fields.Any(field =>
+                field.Source == CredentialFieldSource.Stored &&
+                field.IsSecret &&
+                !string.IsNullOrWhiteSpace(field.Value));
+            var existingHasStoredSecret = HasStoredSecret(existingFields);
+            if (suppliesNewSecret &&
+                existingHasStoredSecret &&
+                !string.Equals(entity?.ProtectionUserId, protectionUserId, StringComparison.Ordinal))
             {
-                Id = Guid.NewGuid(),
-                UserId = resolvedUserId,
-                ProtectionUserId = resultingProtectionUserId,
-                CredentialKey = normalizedCredentialKey,
-                Alias = credential.Alias.Trim(),
-                Description = credential.Description.NormalizeOptional(),
-                Data = data,
-                IsManaged = credential.IsManaged,
-                CreatedAt = now,
-                UpdatedAt = now
-            });
-        }
-        else
-        {
-            entity.Alias = credential.Alias.Trim();
-            entity.Description = credential.Description.NormalizeOptional();
-            entity.Data = data;
-            entity.ProtectionUserId = resultingProtectionUserId;
-            entity.IsManaged = credential.IsManaged;
-            entity.UpdatedAt = now;
-        }
+                throw new InvalidOperationException("This credential is protected by a different user.");
+            }
 
-        await db.SaveChangesAsync(ct).ConfigureAwait(false);
+            var targetProtectionUserId = suppliesNewSecret ? protectionUserId : entity?.ProtectionUserId;
+            var fields = new Dictionary<string, CredentialFieldEntry>(StringComparer.Ordinal);
+            foreach (var field in credential.Fields)
+            {
+                existingFields.TryGetValue(field.Name, out var existingEntry);
+                fields[field.Name] = BuildEntry(
+                    normalizedCredentialKey,
+                    field,
+                    existingEntry,
+                    targetProtectionUserId ?? protectionUserId);
+            }
+
+            var data = SerializeData(fields);
+            var resultingProtectionUserId = HasStoredSecret(fields) ? targetProtectionUserId : null;
+
+            if (entity is null)
+            {
+                db.UserCredentials.Add(new UserCredential
+                {
+                    Id = Guid.NewGuid(),
+                    UserId = resolvedUserId,
+                    ProtectionUserId = resultingProtectionUserId,
+                    CredentialKey = normalizedCredentialKey,
+                    Alias = credential.Alias.Trim(),
+                    Description = credential.Description.NormalizeOptional(),
+                    Data = data,
+                    IsManaged = credential.IsManaged,
+                    CreatedAt = now,
+                    UpdatedAt = now
+                });
+            }
+            else
+            {
+                entity.Alias = credential.Alias.Trim();
+                entity.Description = credential.Description.NormalizeOptional();
+                entity.Data = data;
+                entity.ProtectionUserId = resultingProtectionUserId;
+                entity.IsManaged = credential.IsManaged;
+                entity.UpdatedAt = now;
+            }
+
+            await db.SaveChangesAsync(ct).ConfigureAwait(false);
         }
     }
 
@@ -229,13 +229,13 @@ public sealed class CredentialService(
             x => x.UserId == resolvedUserId && x.CredentialKey == normalizedCredentialKey,
             ct).ConfigureAwait(false);
 
-        if (entity is null)
-        {
-            return;
-        }
+            if (entity is null)
+            {
+                return;
+            }
 
-        db.UserCredentials.Remove(entity);
-        await db.SaveChangesAsync(ct).ConfigureAwait(false);
+            db.UserCredentials.Remove(entity);
+            await db.SaveChangesAsync(ct).ConfigureAwait(false);
         }
     }
 
@@ -248,13 +248,13 @@ public sealed class CredentialService(
             .Where(x => x.UserId == userId)
             .ToListAsync(ct).ConfigureAwait(false);
 
-        if (entities.Count > 0)
-        {
-            db.UserCredentials.RemoveRange(entities);
-            await db.SaveChangesAsync(ct).ConfigureAwait(false);
-        }
+            if (entities.Count > 0)
+            {
+                db.UserCredentials.RemoveRange(entities);
+                await db.SaveChangesAsync(ct).ConfigureAwait(false);
+            }
 
-        return entities.Count;
+            return entities.Count;
         }
     }
 

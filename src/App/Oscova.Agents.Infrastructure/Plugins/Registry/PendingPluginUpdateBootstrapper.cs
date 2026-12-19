@@ -63,7 +63,9 @@ public sealed class PendingPluginUpdateBootstrapper
         {
             var directory = ResolveChildDirectory(_pendingRoot, pluginId);
             if (IsValidPendingUpdate(directory, pluginId, out var manifest, out _))
+            {
                 manifests.Add(manifest!);
+            }
         }
 
         return manifests;
@@ -92,7 +94,10 @@ public sealed class PendingPluginUpdateBootstrapper
         {
             DeleteBackupBestEffort(backupDirectory, pluginId);
             hasBackup = Directory.Exists(backupDirectory);
-            if (hasBackup) return;
+            if (hasBackup)
+            {
+                return;
+            }
         }
 
         if (hasPending && !IsValidPendingUpdate(pendingDirectory, pluginId, out _, out var validationError))

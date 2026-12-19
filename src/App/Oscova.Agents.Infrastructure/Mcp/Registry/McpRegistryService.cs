@@ -40,7 +40,7 @@ public sealed class McpRegistryService(
                 JsonOptions,
                 cancellationToken).ConfigureAwait(false);
 
-            return SelectLatestActive(envelope?.Servers);
+                return SelectLatestActive(envelope?.Servers);
             }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)

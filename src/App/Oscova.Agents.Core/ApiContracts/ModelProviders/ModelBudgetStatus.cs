@@ -21,7 +21,11 @@ public sealed record ModelBudgetStatus(
     /// <summary>Preserves admission and recovery information while withholding another owner's finances.</summary>
     public ModelBudgetStatus ForViewer() => CanOverride ? this : this with
     {
-        Policy = new(), DailySpentUsd = 0, MonthlySpentUsd = 0,
-        DailyReset = default, MonthlyReset = default, HasUnpricedUsage = false
+        Policy = new(),
+        DailySpentUsd = 0,
+        MonthlySpentUsd = 0,
+        DailyReset = default,
+        MonthlyReset = default,
+        HasUnpricedUsage = false
     };
 }

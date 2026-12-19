@@ -94,9 +94,9 @@ public sealed class EgressCaptureChatClient : DelegatingChatClient
         await using (scope.ConfigureAwait(false))
         {
             await foreach (var update in base.GetStreamingResponseAsync(messages, options, cancellationToken).ConfigureAwait(false))
-        {
-            yield return update;
-        }
+            {
+                yield return update;
+            }
         }
     }
 }

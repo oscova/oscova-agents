@@ -249,7 +249,9 @@ public class WebElicitationService(ILogger<WebElicitationService> logger) : IWeb
                 {
                     var matchedOption = fieldDef.Options.FirstOrDefault(o => string.Equals(o.Value, value, StringComparison.Ordinal));
                     if (matchedOption is not null && !string.IsNullOrWhiteSpace(matchedOption.Label))
+                    {
                         displayLabel = matchedOption.Label;
+                    }
                 }
 
                 acknowledgementPairs.Add(new KeyValuePair<string, string>(key, displayLabel));

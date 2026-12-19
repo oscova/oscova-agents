@@ -23,12 +23,23 @@ public partial class ChatPanel
                 _questionNeedsRefresh = false;
             }
 
-            if (_isDisposed || ChatThread.Id != threadId) return;
+            if (_isDisposed || ChatThread.Id != threadId)
+            {
+                return;
+            }
+
             var card = UserQuestions.Find(ChatThread, answer.MessageId, answer.CallId);
-            if (card is null || UserQuestions.GetState(ChatThread, card) != UserQuestions.CardState.Pending) return;
+            if (card is null || UserQuestions.GetState(ChatThread, card) != UserQuestions.CardState.Pending)
+            {
+                return;
+            }
+
             if (_questionAttempt is not { } previous || previous.ThreadId != threadId ||
                 previous.MessageId != card.MessageId || previous.CallId != card.CallId)
+            {
                 _questionAttempt = (threadId, card.MessageId, card.CallId, $"run_{Guid.NewGuid():N}");
+            }
+
             var runId = _questionAttempt.Value.RunId;
             // While the run streams or workers run, the answer joins the live run instead of starting a local one.
             startCts = _runState == ChatRunState.AwaitingSubagents || IsRunActive ? new CancellationTokenSource() : BeginLocalRun(runId);
@@ -44,7 +55,10 @@ public partial class ChatPanel
                     ModelProviderId = SelectedModelProviderId?.ToString(),
                     ApprovalRunMode = _toolApprovalRunMode
                 }, startCts.Token, ConfirmBudgetAsync);
-                if (accepted) await ApplyLatestProjectionAsync(threadId, hydration: true);
+                if (accepted)
+                {
+                    await ApplyLatestProjectionAsync(threadId, hydration: true);
+                }
             }
             finally
             {
@@ -63,7 +77,10 @@ public partial class ChatPanel
                         {
                             var hasActiveRun = RunProjections.TryGetSnapshot(UserScope.UserId, threadId, out var snapshot) &&
                                 snapshot is not null && snapshot.Phase != ChatRunProjectionPhase.Terminal;
-                            if (!hasActiveRun) ResetActiveRun();
+                            if (!hasActiveRun)
+                            {
+                                ResetActiveRun();
+                            }
                         }
                     }
                 }
@@ -77,7 +94,11 @@ public partial class ChatPanel
         }
         finally
         {
-            if (ReferenceEquals(_runStartCts, startCts)) _runStartCts = null;
+            if (ReferenceEquals(_runStartCts, startCts))
+            {
+                _runStartCts = null;
+            }
+
             startCts?.Dispose();
         }
     }
@@ -101,7 +122,11 @@ public partial class ChatPanel
     private async Task RefreshQuestionThreadAsync(string threadId)
     {
         var refreshed = await ReadDisplayedThreadAsync(threadId);
-        if (_isDisposed || ChatThread.Id != threadId || refreshed is null) return;
+        if (_isDisposed || ChatThread.Id != threadId || refreshed is null)
+        {
+            return;
+        }
+
         MergePersistedMessages(refreshed);
         await ApplyLatestProjectionAsync(threadId, hydration: true);
         ClearClosedQuestionAttempt();

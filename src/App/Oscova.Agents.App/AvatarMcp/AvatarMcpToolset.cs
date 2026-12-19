@@ -47,11 +47,17 @@ public sealed class AvatarMcpToolset(AvatarRuntimeSettingsService settings, Avat
     {
         var result = await bridge.SendEndpointAsync(snapshot.BridgeUrl, accessMode, HttpMethod.Post,
             "/avatarbridge/activate", new { accessMode = accessMode.ToString() }, false, cancellationToken).ConfigureAwait(false);
-        if (result.IsError) return result;
+        if (result.IsError)
+        {
+            return result;
+        }
+
         try
         {
             if (!await settings.TrySaveAccessModeAsync(snapshot.BridgeUrl, accessMode).ConfigureAwait(false))
+            {
                 return Error("target_changed", "Activation succeeded for the previous target, but its preference was not saved because the selected Engine changed.");
+            }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
@@ -284,7 +290,8 @@ public sealed class AvatarMcpToolset(AvatarRuntimeSettingsService settings, Avat
 
         return new CallToolResult
         {
-            IsError = result.IsError, StructuredContent = result.Payload,
+            IsError = result.IsError,
+            StructuredContent = result.Payload,
             Content = [new TextContentBlock { Text = result.Payload.GetRawText() }]
         };
     }

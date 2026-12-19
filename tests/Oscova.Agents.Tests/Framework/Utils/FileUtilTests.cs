@@ -36,6 +36,7 @@ public sealed class FileUtilTests
                         {
                             await FileUtil.WriteStreamAtomicAsync(path, stream);
                         }
+
                         break;
                     case "append":
                         await FileUtil.AppendLineSharedAsync(path, content);

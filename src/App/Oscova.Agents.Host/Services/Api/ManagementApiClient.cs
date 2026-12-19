@@ -817,13 +817,13 @@ public sealed class ManagementApiClient(HttpClient httpClient) : ApiClientBase
                    ApiRoutes.Logs.Page(fileName, level, searchTerm, page, pageSize, scope),
                    ct)
 .ConfigureAwait(false) ?? new LogPage
-               {
-                   Entries = [],
-                   CurrentPage = 1,
-                   TotalPages = 1,
-                   TotalCount = 0,
-                   FileName = fileName ?? string.Empty
-               };
+{
+    Entries = [],
+    CurrentPage = 1,
+    TotalPages = 1,
+    TotalCount = 0,
+    FileName = fileName ?? string.Empty
+};
     }
 
     public async Task ClearLogFileAsync(
@@ -849,11 +849,11 @@ public sealed class ManagementApiClient(HttpClient httpClient) : ApiClientBase
                    ApiRoutes.ChatMemory.Page(agentId, threadId, page, pageSize),
                    ct)
 .ConfigureAwait(false) ?? new ChatMemoryPage
-               {
-                   Entries = [],
-                   CurrentPage = Math.Max(1, page),
-                   HasNextPage = false
-               };
+{
+    Entries = [],
+    CurrentPage = Math.Max(1, page),
+    HasNextPage = false
+};
     }
 
     /// <summary>

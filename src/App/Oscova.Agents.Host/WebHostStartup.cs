@@ -144,567 +144,567 @@ public static class WebHostStartup
             .Single(attribute => attribute.Key == packageId).Value!);
 
     public static async Task RunAsync(string[] args, WebHostRunOptions? options = null)
+    {
+        NativeRuntimeEnvironment.DisableOnnxTelemetry();
+        options ??= WebHostRunOptions.Empty;
+        using var lifecycleLease = await LocalLifecycleLease.AcquireAsync(
+            Path.GetDirectoryName(RuntimeDescriptorWriter.RuntimePath)!, options.StartupCancellationToken).ConfigureAwait(false);
+        var appDataPath = PathUtil.AppDataPath;
+        Environment.SetEnvironmentVariable(PathUtil.AppDataDirectoryEnvironmentVariable, appDataPath);
+        EnsurePrivateAppDataDirectory(appDataPath);
+        using var environmentLease = EnvironmentRestoreBootstrapper.AcquireEnvironmentLease();
+        var currentVersion = options.ToolInstallation?.PackageVersion ?? new RuntimeVersionService().GetSnapshot().Host.FullVersion;
+        var previousVersion = ReportVersionChange(appDataPath, currentVersion, options.StartupVersionChanged);
+        var updatePreparation = await ApplicationUpdatePreparation.PrepareEnvironmentAsync(
+            previousVersion, currentVersion, new ConfigurationBuilder().AddEnvironmentVariables().Build(),
+            options.StartupNotice, options.StartupCancellationToken).ConfigureAwait(false);
+        EnvironmentRestoreBootstrapper.ApplyPendingOperationIfPresent();
+        ValidateEnvironmentFormat(appDataPath);
+        RefreshBundledAppData(appDataPath);
+
+        var builder = WebApplication.CreateBuilder(new WebApplicationOptions
         {
-            NativeRuntimeEnvironment.DisableOnnxTelemetry();
-            options ??= WebHostRunOptions.Empty;
-            using var lifecycleLease = await LocalLifecycleLease.AcquireAsync(
-                Path.GetDirectoryName(RuntimeDescriptorWriter.RuntimePath)!, options.StartupCancellationToken).ConfigureAwait(false);
-            var appDataPath = PathUtil.AppDataPath;
-            Environment.SetEnvironmentVariable(PathUtil.AppDataDirectoryEnvironmentVariable, appDataPath);
-            EnsurePrivateAppDataDirectory(appDataPath);
-            using var environmentLease = EnvironmentRestoreBootstrapper.AcquireEnvironmentLease();
-            var currentVersion = options.ToolInstallation?.PackageVersion ?? new RuntimeVersionService().GetSnapshot().Host.FullVersion;
-            var previousVersion = ReportVersionChange(appDataPath, currentVersion, options.StartupVersionChanged);
-            var updatePreparation = await ApplicationUpdatePreparation.PrepareEnvironmentAsync(
-                previousVersion, currentVersion, new ConfigurationBuilder().AddEnvironmentVariables().Build(),
-                options.StartupNotice, options.StartupCancellationToken).ConfigureAwait(false);
-            EnvironmentRestoreBootstrapper.ApplyPendingOperationIfPresent();
-            ValidateEnvironmentFormat(appDataPath);
-            RefreshBundledAppData(appDataPath);
+            Args = args,
+            ContentRootPath = options.ContentRootPath,
+            WebRootPath = options.WebRootPath
+        });
+        builder.Services.AddSingleton(new OriginalHostArgs(options.OriginalCommandLineArgs ?? args));
+        builder.Services.AddSingleton(new ApplicationUpdateHostOptions(
+            options.ToolInstallation,
+            options.StartConsole));
 
-            var builder = WebApplication.CreateBuilder(new WebApplicationOptions
-            {
-                Args = args,
-                ContentRootPath = options.ContentRootPath,
-                WebRootPath = options.WebRootPath
-            });
-            builder.Services.AddSingleton(new OriginalHostArgs(options.OriginalCommandLineArgs ?? args));
-            builder.Services.AddSingleton(new ApplicationUpdateHostOptions(
-                options.ToolInstallation,
-                options.StartConsole));
+        // Swap built-in providers for NLog
+        builder.Logging.ClearProviders();
+        builder.Logging.SetMinimumLevel(LogLevel.Trace);
+        builder.Host.UseNLog(new NLogAspNetCoreOptions
+        {
+            IncludeScopes = true
+        }); // reads nlog.config
 
-            // Swap built-in providers for NLog
-            builder.Logging.ClearProviders();
-            builder.Logging.SetMinimumLevel(LogLevel.Trace);
-            builder.Host.UseNLog(new NLogAspNetCoreOptions
-            {
-                IncludeScopes = true
-            }); // reads nlog.config
+        // Add services to the container.
+        builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
+        builder.Services.AddSingleton<IServerTextLocalizer, ServerTextLocalizer>();
+        builder.Services.AddSingleton<IElicitationTextLocalizer, ElicitationTextLocalizer>();
+        builder.Services.AddRazorComponents()
+            .AddInteractiveServerComponents();
 
-            // Add services to the container.
-            builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
-            builder.Services.AddSingleton<IServerTextLocalizer, ServerTextLocalizer>();
-            builder.Services.AddSingleton<IElicitationTextLocalizer, ElicitationTextLocalizer>();
-            builder.Services.AddRazorComponents()
-                .AddInteractiveServerComponents();
-
-            builder.Services.Configure<RequestLocalizationOptions>(options =>
-            {
-                options.DefaultRequestCulture = new RequestCulture(UiCultureCatalog.DefaultCultureName);
-                options.SupportedCultures = UiCultureCatalog.SupportedCultures.ToList();
-                options.SupportedUICultures = UiCultureCatalog.SupportedCultures.ToList();
-                options.RequestCultureProviders =
-                [
-                    new CookieRequestCultureProvider(),
+        builder.Services.Configure<RequestLocalizationOptions>(options =>
+        {
+            options.DefaultRequestCulture = new RequestCulture(UiCultureCatalog.DefaultCultureName);
+            options.SupportedCultures = UiCultureCatalog.SupportedCultures.ToList();
+            options.SupportedUICultures = UiCultureCatalog.SupportedCultures.ToList();
+            options.RequestCultureProviders =
+            [
+                new CookieRequestCultureProvider(),
                     new AcceptLanguageHeaderRequestCultureProvider()
-                ];
-            });
+            ];
+        });
 
-            // Audio uses bounded JS streams, while other circuit messages retain the existing receive limit.
-            builder.Services.AddSignalR(options =>
+        // Audio uses bounded JS streams, while other circuit messages retain the existing receive limit.
+        builder.Services.AddSignalR(options =>
+        {
+            options.MaximumReceiveMessageSize = 4 * ByteSize.OneMegabyte; // 4 MB
+        });
+        builder.Services.AddDeviceNodes();
+
+        builder.Services.AddLogging();
+        builder.Services.AddScoped<IChatSpeechService, ChatSpeechService>();
+        builder.Services.AddScoped<IAvatarBridgeClient, AvatarBridgeClient>();
+        builder.Services.AddScoped<LayoutCustomizerService>();
+        builder.Services.AddScoped<IDialogService, DialogService>();
+        builder.Services.AddScoped<IToastService, ToastService>();
+        builder.Services.AddSingleton<Oscova.Agents.Host.Components.Settings.SettingsPageRegistry>();
+        builder.Services.AddSingleton<Oscova.Agents.Host.Services.UI.PluginPresentationService>();
+        builder.Services.AddSingleton<Oscova.Agents.Host.Services.UI.PluginSettingsCatalog>();
+        builder.Services.AddScoped<Oscova.Agents.Host.Services.UI.PluginSettingsUi>();
+        builder.Services.AddScoped<SoundCuePlayer>();
+        builder.Services.AddScoped<ChatSidebarState>();
+        builder.Services.AddScoped<ChatDraftState>();
+        builder.Services.AddScoped<ProfilePictureRefreshState>();
+        builder.Services.AddScoped<WallpaperRefreshState>();
+        builder.Services.AddScoped<IdleLogoutActivityState>();
+        builder.Services.AddScoped<AgentAvatarLookup>();
+        builder.Services.AddAgentsServer();
+        builder.Services.AddHttpClient();
+        builder.Services.AddScoped<ModelTestCircuitHandler>();
+        builder.Services.AddScoped<CircuitHandler>(sp => sp.GetRequiredService<ModelTestCircuitHandler>());
+        builder.Services.Configure<ForwardedHeadersOptions>(forwarding =>
+        {
+            forwarding.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+            forwarding.ForwardLimit = 1;
+            forwarding.KnownIPNetworks.Clear();
+            forwarding.KnownProxies.Clear();
+            forwarding.KnownProxies.Add(IPAddress.Loopback);
+            forwarding.KnownProxies.Add(IPAddress.IPv6Loopback);
+        });
+        builder.Services.AddSingleton<BlazorAccessTokenService>();
+        builder.Services.AddSingleton<LocalControlTokenProvider>();
+        builder.Services.AddScoped<CliAccessTokenService>();
+        builder.Services.AddScoped<CliAuthFileWriter>();
+        builder.Services.AddSingleton<ICliDeviceCodeStore, CliDeviceCodeStore>();
+        builder.Services.AddSingleton<HostProcessRelauncher>();
+        builder.Services.AddScoped<ApiAccessTokenProvider>();
+        builder.Services.AddScoped<ApiAuthorizationHandler>();
+        builder.Services.AddScoped<SettingsApiClient>();
+        builder.Services.AddScoped<ManagementApiClient>();
+        builder.Services.AddScoped<OAuthApiClient>();
+        builder.Services.AddScoped<ChatApiClient>();
+        builder.Services.AddScoped<NodesApiClient>();
+
+        builder.Services.AddScoped<ProjectsApiClient>();
+        builder.Services.AddScoped<ArtifactApiClient>();
+        builder.Services.AddScoped<SystemHubClient>();
+        builder.Services.AddSingleton<RuntimeVersionService>();
+        builder.Services.AddSingleton<ApplicationUpdateService>();
+        // Launcher operations stay App-owned while the Host owns admission, discovery and browser progress.
+        builder.Services.AddSingleton(new AvatarEngineHostOptions(options.AvatarEngineOperations));
+        builder.Services.AddSingleton<AvatarUpdateService>();
+        builder.Services.AddSingleton<UpdateDiscoveryService>();
+        builder.Services.AddHostedService(sp => sp.GetRequiredService<UpdateDiscoveryService>());
+        // Named client for downloads with a long timeout
+        builder.Services.AddHttpClient("downloads", client => client.Timeout = TimeSpan.FromHours(2));
+
+        builder.Services.AddDataProtection()
+            .UseEphemeralDataProtectionProvider();
+
+        builder.Services.AddScoped<HelpPanelHost>();
+        builder.Services.AddSingleton<IHelpContentService, HelpContentService>();
+
+        builder.Services.AddMemoryCache();
+        builder.Services.AddScoped<HostingInfoService>();
+        builder.Services.AddScoped<BrowserViewerAccess>();
+
+        // Register download service (shared singleton used by speech services and UI)
+        builder.Services.AddInfrastructure();
+#if DEBUG
+        DebugTestModelProvider.AddWhenSeeded(builder.Services, builder.Configuration);
+#endif
+        builder.Services.AddScoped(sp =>
+        {
+            // Sync-over-async is intentional: DI factories are synchronous by design and this
+            // factory only runs inside a Blazor Server circuit after auth state is established,
+            // so the await machinery is safe here. See UserServiceManager.GetOrCreateScope.
+            var authState = sp.GetRequiredService<AuthenticationStateProvider>()
+                .GetAuthenticationStateAsync()
+                .GetAwaiter()
+                .GetResult();
+            var userId = authState.User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrWhiteSpace(userId))
             {
-                options.MaximumReceiveMessageSize = 4 * ByteSize.OneMegabyte; // 4 MB
-            });
-            builder.Services.AddDeviceNodes();
+                throw new InvalidOperationException(
+                    "UserServiceScope cannot be resolved before authentication is established. " +
+                    "This factory must only run inside an authenticated Blazor Server circuit.");
+            }
 
-            builder.Services.AddLogging();
-            builder.Services.AddScoped<IChatSpeechService, ChatSpeechService>();
-            builder.Services.AddScoped<IAvatarBridgeClient, AvatarBridgeClient>();
-            builder.Services.AddScoped<LayoutCustomizerService>();
-            builder.Services.AddScoped<IDialogService, DialogService>();
-            builder.Services.AddScoped<IToastService, ToastService>();
-            builder.Services.AddSingleton<Oscova.Agents.Host.Components.Settings.SettingsPageRegistry>();
-            builder.Services.AddSingleton<Oscova.Agents.Host.Services.UI.PluginPresentationService>();
-            builder.Services.AddSingleton<Oscova.Agents.Host.Services.UI.PluginSettingsCatalog>();
-            builder.Services.AddScoped<Oscova.Agents.Host.Services.UI.PluginSettingsUi>();
-            builder.Services.AddScoped<SoundCuePlayer>();
-            builder.Services.AddScoped<ChatSidebarState>();
-            builder.Services.AddScoped<ChatDraftState>();
-            builder.Services.AddScoped<ProfilePictureRefreshState>();
-            builder.Services.AddScoped<WallpaperRefreshState>();
-            builder.Services.AddScoped<IdleLogoutActivityState>();
-            builder.Services.AddScoped<AgentAvatarLookup>();
-            builder.Services.AddAgentsServer();
-            builder.Services.AddHttpClient();
-            builder.Services.AddScoped<ModelTestCircuitHandler>();
-            builder.Services.AddScoped<CircuitHandler>(sp => sp.GetRequiredService<ModelTestCircuitHandler>());
-            builder.Services.Configure<ForwardedHeadersOptions>(forwarding =>
-            {
-                forwarding.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
-                forwarding.ForwardLimit = 1;
-                forwarding.KnownIPNetworks.Clear();
-                forwarding.KnownProxies.Clear();
-                forwarding.KnownProxies.Add(IPAddress.Loopback);
-                forwarding.KnownProxies.Add(IPAddress.IPv6Loopback);
-            });
-            builder.Services.AddSingleton<BlazorAccessTokenService>();
-            builder.Services.AddSingleton<LocalControlTokenProvider>();
-            builder.Services.AddScoped<CliAccessTokenService>();
-            builder.Services.AddScoped<CliAuthFileWriter>();
-            builder.Services.AddSingleton<ICliDeviceCodeStore, CliDeviceCodeStore>();
-            builder.Services.AddSingleton<HostProcessRelauncher>();
-            builder.Services.AddScoped<ApiAccessTokenProvider>();
-            builder.Services.AddScoped<ApiAuthorizationHandler>();
-            builder.Services.AddScoped<SettingsApiClient>();
-            builder.Services.AddScoped<ManagementApiClient>();
-            builder.Services.AddScoped<OAuthApiClient>();
-            builder.Services.AddScoped<ChatApiClient>();
-            builder.Services.AddScoped<NodesApiClient>();
-
-            builder.Services.AddScoped<ProjectsApiClient>();
-            builder.Services.AddScoped<ArtifactApiClient>();
-            builder.Services.AddScoped<SystemHubClient>();
-            builder.Services.AddSingleton<RuntimeVersionService>();
-            builder.Services.AddSingleton<ApplicationUpdateService>();
-            // Launcher operations stay App-owned while the Host owns admission, discovery and browser progress.
-            builder.Services.AddSingleton(new AvatarEngineHostOptions(options.AvatarEngineOperations));
-            builder.Services.AddSingleton<AvatarUpdateService>();
-            builder.Services.AddSingleton<UpdateDiscoveryService>();
-            builder.Services.AddHostedService(sp => sp.GetRequiredService<UpdateDiscoveryService>());
-            // Named client for downloads with a long timeout
-            builder.Services.AddHttpClient("downloads", client => client.Timeout = TimeSpan.FromHours(2));
-
-            builder.Services.AddDataProtection()
-                .UseEphemeralDataProtectionProvider();
-
-            builder.Services.AddScoped<HelpPanelHost>();
-            builder.Services.AddSingleton<IHelpContentService, HelpContentService>();
-
-            builder.Services.AddMemoryCache();
-            builder.Services.AddScoped<HostingInfoService>();
-            builder.Services.AddScoped<BrowserViewerAccess>();
-
-            // Register download service (shared singleton used by speech services and UI)
-            builder.Services.AddInfrastructure();
-    #if DEBUG
-            DebugTestModelProvider.AddWhenSeeded(builder.Services, builder.Configuration);
-    #endif
-            builder.Services.AddScoped(sp =>
-            {
-                // Sync-over-async is intentional: DI factories are synchronous by design and this
-                // factory only runs inside a Blazor Server circuit after auth state is established,
-                // so the await machinery is safe here. See UserServiceManager.GetOrCreateScope.
-                var authState = sp.GetRequiredService<AuthenticationStateProvider>()
-                    .GetAuthenticationStateAsync()
-                    .GetAwaiter()
-                    .GetResult();
-                var userId = authState.User.FindFirstValue(ClaimTypes.NameIdentifier);
-                if (string.IsNullOrWhiteSpace(userId))
+            var manager = sp.GetRequiredService<UserServiceManager>();
+            return manager.GetOrCreateScope(userId);
+        });
+        builder.Services.AddSingleton(sp =>
+        {
+            var repository = sp.GetRequiredService<IAppSettingsRepository>();
+            var loggerFactory = sp.GetRequiredService<ILoggerFactory>();
+            return new AgentTaskSchedulerService(
+                sp,
+                sp.GetRequiredService<NotificationHub<TaskStatusUpdate>>(),
+                sp.GetRequiredService<ILogger<AgentTaskSchedulerService>>(),
+                sp.GetRequiredService<TimeProvider>(),
+                async (task, ct) =>
                 {
-                    throw new InvalidOperationException(
-                        "UserServiceScope cannot be resolved before authentication is established. " +
-                        "This factory must only run inside an authenticated Blazor Server circuit.");
-                }
-
-                var manager = sp.GetRequiredService<UserServiceManager>();
-                return manager.GetOrCreateScope(userId);
-            });
-            builder.Services.AddSingleton(sp =>
-            {
-                var repository = sp.GetRequiredService<IAppSettingsRepository>();
-                var loggerFactory = sp.GetRequiredService<ILoggerFactory>();
-                return new AgentTaskSchedulerService(
-                    sp,
-                    sp.GetRequiredService<NotificationHub<TaskStatusUpdate>>(),
-                    sp.GetRequiredService<ILogger<AgentTaskSchedulerService>>(),
-                    sp.GetRequiredService<TimeProvider>(),
-                    async (task, ct) =>
+                    var userId = task.UserId;
+                    // Read the saved flag, not the wizard's pending in-memory edit.
+                    var settings = new OnboardingSettings(repository, userId, loggerFactory);
+                    var yaml = await repository.GetSettingsAsync(userId, OnboardingSettings.Key, ct)
+                        .ConfigureAwait(false);
+                    if (!string.IsNullOrWhiteSpace(yaml))
                     {
-                        var userId = task.UserId;
-                        // Read the saved flag, not the wizard's pending in-memory edit.
-                        var settings = new OnboardingSettings(repository, userId, loggerFactory);
-                        var yaml = await repository.GetSettingsAsync(userId, OnboardingSettings.Key, ct)
-                            .ConfigureAwait(false);
-                        if (!string.IsNullOrWhiteSpace(yaml))
-                        {
-                            settings.FromYaml(yaml);
-                        }
-
-                        return settings.IsCompleted && await sp.GetRequiredService<UserServiceManager>()
-                            .CanScheduleTaskAsync(task, ct).ConfigureAwait(false);
-                    },
-                    userId => sp.GetRequiredService<Oscova.Agents.Secrets.IContentProtector>().IsAvailable(userId) &&
-                        !sp.GetRequiredService<Oscova.Agents.Infrastructure.Secrets.PendingDuressSelections>().Contains(userId));
-            });
-            builder.Services.AddHostedService(sp => sp.GetRequiredService<AgentTaskSchedulerService>());
-
-            // Provide web host info (root path + public URL composition) to infrastructure without referencing ASP.NET types there
-            builder.Services.AddSingleton<IWebHostInfoProvider, WebHostInfoProvider>();
-
-            var connectionString = ApplicationDatabaseConnection.ResolveConnectionString(
-                builder.Configuration.GetConnectionString("DefaultConnection"));
-            ApplicationDatabaseConnection.EnsureDirectoryExists(connectionString);
-            builder.Services.AddDbContextFactory<ApplicationDbContext>(options => options.UseSqlite(connectionString));
-            builder.Services.AddScoped(sp => sp.GetRequiredService<IDbContextFactory<ApplicationDbContext>>().CreateDbContext());
-
-            builder.Services
-                .AddIdentity<ApplicationUser, IdentityRole>(options =>
-                {
-                    options.Password.RequiredLength = 6;
-                    options.Password.RequireDigit = false;
-                    options.Password.RequireNonAlphanumeric = false;
-                    options.Password.RequireUppercase = false;
-                    options.Password.RequireLowercase = false;
-                    // Ensure we don't allow duplicate emails
-                    options.User.RequireUniqueEmail = true;
-                })
-                .AddEntityFrameworkStores<ApplicationDbContext>()
-                .AddUserManager<DuressAwareUserManager>()
-                .AddDefaultTokenProviders();
-
-            // Mirror FullName to ClaimTypes.Name on sign-in for easy display
-            builder.Services.AddScoped<IUserClaimsPrincipalFactory<ApplicationUser>, AppUserClaimsPrincipalFactory>();
-
-            builder.Services.ConfigureApplicationCookie(options =>
-            {
-                options.LoginPath = "/login";
-                // A signed-in user without access sees a denial, not the sign-in form that would loop back here.
-                options.AccessDeniedPath = "/access-denied";
-                options.SlidingExpiration = true;
-                options.Events.OnSigningIn = BrowserViewerAccess.SigningIn;
-                options.Events.OnSigningOut = BrowserViewerAccess.SigningOut;
-                options.Events.OnValidatePrincipal = BrowserViewerAccess.ValidatePrincipal;
-                options.ExpireTimeSpan = TimeSpan.FromDays(14);
-            });
-
-            builder.Services.AddAuthentication(options =>
-            {
-                options.DefaultAuthenticateScheme = AgentsServerAuthenticationDefaults.SmartScheme;
-                options.DefaultChallengeScheme = AgentsServerAuthenticationDefaults.SmartScheme;
-            })
-            .AddScheme<AuthenticationSchemeOptions, BlazorAccessTokenAuthenticationHandler>(
-                AgentsServerAuthenticationDefaults.BlazorBearerScheme,
-                _ => { })
-            .AddScheme<AuthenticationSchemeOptions, HookApiKeyAuthenticationHandler>(
-                AgentsServerAuthenticationDefaults.HookApiKeyScheme,
-                _ => { })
-            .AddScheme<AuthenticationSchemeOptions, LocalControlAuthenticationHandler>(
-                AgentsServerAuthenticationDefaults.LocalControlScheme,
-                _ => { })
-            .AddPolicyScheme(AgentsServerAuthenticationDefaults.SmartScheme, null, options =>
-            {
-                options.ForwardDefaultSelector = context =>
-                {
-                    // Blazor API writes use bearer auth; browser-native resource reads and navigation keep cookie auth.
-                    var authorization = context.Request.Headers.Authorization.ToString();
-                    var hasBearer = authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase);
-                    var isAntiforgeryExemptApi = context.Request.Path.StartsWithSegments("/api") &&
-                        context.GetEndpoint()?.Metadata.GetMetadata<IgnoreAntiforgeryTokenAttribute>() is not null;
-                    var requiresBearer = isAntiforgeryExemptApi &&
-                        !HttpMethods.IsGet(context.Request.Method) &&
-                        !HttpMethods.IsHead(context.Request.Method);
-                    if (hasBearer || requiresBearer)
-                    {
-                        return AgentsServerAuthenticationDefaults.BlazorBearerScheme;
+                        settings.FromYaml(yaml);
                     }
 
-                    return IdentityConstants.ApplicationScheme;
-                };
-            });
+                    return settings.IsCompleted && await sp.GetRequiredService<UserServiceManager>()
+                        .CanScheduleTaskAsync(task, ct).ConfigureAwait(false);
+                },
+                userId => sp.GetRequiredService<Oscova.Agents.Secrets.IContentProtector>().IsAvailable(userId) &&
+                    !sp.GetRequiredService<Oscova.Agents.Infrastructure.Secrets.PendingDuressSelections>().Contains(userId));
+        });
+        builder.Services.AddHostedService(sp => sp.GetRequiredService<AgentTaskSchedulerService>());
 
-            builder.Services.AddAuthorization(options =>
+        // Provide web host info (root path + public URL composition) to infrastructure without referencing ASP.NET types there
+        builder.Services.AddSingleton<IWebHostInfoProvider, WebHostInfoProvider>();
+
+        var connectionString = ApplicationDatabaseConnection.ResolveConnectionString(
+            builder.Configuration.GetConnectionString("DefaultConnection"));
+        ApplicationDatabaseConnection.EnsureDirectoryExists(connectionString);
+        builder.Services.AddDbContextFactory<ApplicationDbContext>(options => options.UseSqlite(connectionString));
+        builder.Services.AddScoped(sp => sp.GetRequiredService<IDbContextFactory<ApplicationDbContext>>().CreateDbContext());
+
+        builder.Services
+            .AddIdentity<ApplicationUser, IdentityRole>(options =>
             {
-                options.AddPolicy(AgentsServerAuthenticationDefaults.BrowserBackupExportPolicy, policy =>
-                    policy.AddAuthenticationSchemes(IdentityConstants.ApplicationScheme).RequireRole("Admin"));
-                options.AddPolicy(AgentsServerAuthenticationDefaults.HostControlPolicy, policy =>
-                {
-                    policy.AddAuthenticationSchemes(
-                        AgentsServerAuthenticationDefaults.SmartScheme,
-                        AgentsServerAuthenticationDefaults.LocalControlScheme)
-                        .RequireAssertion(ctx =>
-                        ctx.User.IsInRole("Admin") ||
-                        ctx.User.HasClaim(LocalControlAuthenticationHandler.LocalControlClaim, "true"));
-                });
+                options.Password.RequiredLength = 6;
+                options.Password.RequireDigit = false;
+                options.Password.RequireNonAlphanumeric = false;
+                options.Password.RequireUppercase = false;
+                options.Password.RequireLowercase = false;
+                // Ensure we don't allow duplicate emails
+                options.User.RequireUniqueEmail = true;
+            })
+            .AddEntityFrameworkStores<ApplicationDbContext>()
+            .AddUserManager<DuressAwareUserManager>()
+            .AddDefaultTokenProviders();
 
-                options.AddPolicy(AgentsServerAuthenticationDefaults.HostStatusPolicy, policy =>
-                {
-                    policy.AddAuthenticationSchemes(
-                        AgentsServerAuthenticationDefaults.SmartScheme,
-                        AgentsServerAuthenticationDefaults.LocalControlScheme)
-                        .RequireAssertion(ctx =>
-                        (ctx.User.Identity?.IsAuthenticated ?? false) ||
-                        ctx.User.HasClaim(LocalControlAuthenticationHandler.LocalControlClaim, "true"));
-                });
+        // Mirror FullName to ClaimTypes.Name on sign-in for easy display
+        builder.Services.AddScoped<IUserClaimsPrincipalFactory<ApplicationUser>, AppUserClaimsPrincipalFactory>();
 
-                options.AddPolicy(AgentsServerAuthenticationDefaults.ApplicationUpdatePolicy, policy =>
-                {
-                    policy.AddAuthenticationSchemes(AgentsServerAuthenticationDefaults.BlazorBearerScheme)
-                        .RequireAuthenticatedUser()
-                        .RequireRole("Admin");
-                });
-            });
+        builder.Services.ConfigureApplicationCookie(options =>
+        {
+            options.LoginPath = "/login";
+            // A signed-in user without access sees a denial, not the sign-in form that would loop back here.
+            options.AccessDeniedPath = "/access-denied";
+            options.SlidingExpiration = true;
+            options.Events.OnSigningIn = BrowserViewerAccess.SigningIn;
+            options.Events.OnSigningOut = BrowserViewerAccess.SigningOut;
+            options.Events.OnValidatePrincipal = BrowserViewerAccess.ValidatePrincipal;
+            options.ExpireTimeSpan = TimeSpan.FromDays(14);
+        });
 
-            // Use cookie-based auth state with Blazor Server
-            builder.Services.AddCascadingAuthenticationState();
-            builder.Services.AddHttpContextAccessor();
-
-            // HttpClient for Blazor Server components and services.
-            // UserServiceManager may create scoped services at process startup, before any Blazor
-            // circuit exists, so NavigationManager is not safe here.
-            builder.Services.AddScoped(sp =>
+        builder.Services.AddAuthentication(options =>
+        {
+            options.DefaultAuthenticateScheme = AgentsServerAuthenticationDefaults.SmartScheme;
+            options.DefaultChallengeScheme = AgentsServerAuthenticationDefaults.SmartScheme;
+        })
+        .AddScheme<AuthenticationSchemeOptions, BlazorAccessTokenAuthenticationHandler>(
+            AgentsServerAuthenticationDefaults.BlazorBearerScheme,
+            _ => { })
+        .AddScheme<AuthenticationSchemeOptions, HookApiKeyAuthenticationHandler>(
+            AgentsServerAuthenticationDefaults.HookApiKeyScheme,
+            _ => { })
+        .AddScheme<AuthenticationSchemeOptions, LocalControlAuthenticationHandler>(
+            AgentsServerAuthenticationDefaults.LocalControlScheme,
+            _ => { })
+        .AddPolicyScheme(AgentsServerAuthenticationDefaults.SmartScheme, null, options =>
+        {
+            options.ForwardDefaultSelector = context =>
             {
-                var authHandler = ActivatorUtilities.CreateInstance<ApiAuthorizationHandler>(sp);
-                authHandler.InnerHandler = new HttpClientHandler();
-                var httpContext = sp.GetRequiredService<IHttpContextAccessor>().HttpContext;
-                if (httpContext is not null)
+                // Blazor API writes use bearer auth; browser-native resource reads and navigation keep cookie auth.
+                var authorization = context.Request.Headers.Authorization.ToString();
+                var hasBearer = authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase);
+                var isAntiforgeryExemptApi = context.Request.Path.StartsWithSegments("/api") &&
+                    context.GetEndpoint()?.Metadata.GetMetadata<IgnoreAntiforgeryTokenAttribute>() is not null;
+                var requiresBearer = isAntiforgeryExemptApi &&
+                    !HttpMethods.IsGet(context.Request.Method) &&
+                    !HttpMethods.IsHead(context.Request.Method);
+                if (hasBearer || requiresBearer)
                 {
-                    // Calls go to the HTTP listener socket the request arrived on, because behind Docker port mapping
-                    // or a proxy the browser's origin is often unreachable from inside the server.
-                    var request = httpContext.Request;
-                    var connection = httpContext.Connection;
-                    var localAddress = connection.LocalIpAddress is { IsIPv4MappedToIPv6: true } mapped
-                        ? mapped.MapToIPv4()
-                        : connection.LocalIpAddress;
-                    // The in-memory test server has no socket, and a TLS certificate names the request host, so both keep the request origin.
-                    var origin = localAddress is not null && httpContext.Features.Get<ITlsConnectionFeature>() is null
-                        ? new UriBuilder(Uri.UriSchemeHttp, localAddress.ToString(), connection.LocalPort).Uri.GetLeftPart(UriPartial.Authority)
-                        : $"{request.Scheme}://{request.Host}";
-                    return new HttpClient(authHandler)
-                    {
-                        BaseAddress = new Uri($"{origin}{request.PathBase}/")
-                    };
+                    return AgentsServerAuthenticationDefaults.BlazorBearerScheme;
                 }
 
-                // A circuit without a request, such as one on long polling, calls the listener startup bound.
-                var listener = sp.GetRequiredService<NetworkUrlService>().GetSelfCallUrl() ?? "http://localhost";
+                return IdentityConstants.ApplicationScheme;
+            };
+        });
+
+        builder.Services.AddAuthorization(options =>
+        {
+            options.AddPolicy(AgentsServerAuthenticationDefaults.BrowserBackupExportPolicy, policy =>
+                policy.AddAuthenticationSchemes(IdentityConstants.ApplicationScheme).RequireRole("Admin"));
+            options.AddPolicy(AgentsServerAuthenticationDefaults.HostControlPolicy, policy =>
+            {
+                policy.AddAuthenticationSchemes(
+                    AgentsServerAuthenticationDefaults.SmartScheme,
+                    AgentsServerAuthenticationDefaults.LocalControlScheme)
+                    .RequireAssertion(ctx =>
+                    ctx.User.IsInRole("Admin") ||
+                    ctx.User.HasClaim(LocalControlAuthenticationHandler.LocalControlClaim, "true"));
+            });
+
+            options.AddPolicy(AgentsServerAuthenticationDefaults.HostStatusPolicy, policy =>
+            {
+                policy.AddAuthenticationSchemes(
+                    AgentsServerAuthenticationDefaults.SmartScheme,
+                    AgentsServerAuthenticationDefaults.LocalControlScheme)
+                    .RequireAssertion(ctx =>
+                    (ctx.User.Identity?.IsAuthenticated ?? false) ||
+                    ctx.User.HasClaim(LocalControlAuthenticationHandler.LocalControlClaim, "true"));
+            });
+
+            options.AddPolicy(AgentsServerAuthenticationDefaults.ApplicationUpdatePolicy, policy =>
+            {
+                policy.AddAuthenticationSchemes(AgentsServerAuthenticationDefaults.BlazorBearerScheme)
+                    .RequireAuthenticatedUser()
+                    .RequireRole("Admin");
+            });
+        });
+
+        // Use cookie-based auth state with Blazor Server
+        builder.Services.AddCascadingAuthenticationState();
+        builder.Services.AddHttpContextAccessor();
+
+        // HttpClient for Blazor Server components and services.
+        // UserServiceManager may create scoped services at process startup, before any Blazor
+        // circuit exists, so NavigationManager is not safe here.
+        builder.Services.AddScoped(sp =>
+        {
+            var authHandler = ActivatorUtilities.CreateInstance<ApiAuthorizationHandler>(sp);
+            authHandler.InnerHandler = new HttpClientHandler();
+            var httpContext = sp.GetRequiredService<IHttpContextAccessor>().HttpContext;
+            if (httpContext is not null)
+            {
+                // Calls go to the HTTP listener socket the request arrived on, because behind Docker port mapping
+                // or a proxy the browser's origin is often unreachable from inside the server.
+                var request = httpContext.Request;
+                var connection = httpContext.Connection;
+                var localAddress = connection.LocalIpAddress is { IsIPv4MappedToIPv6: true } mapped
+                    ? mapped.MapToIPv4()
+                    : connection.LocalIpAddress;
+                // The in-memory test server has no socket, and a TLS certificate names the request host, so both keep the request origin.
+                var origin = localAddress is not null && httpContext.Features.Get<ITlsConnectionFeature>() is null
+                    ? new UriBuilder(Uri.UriSchemeHttp, localAddress.ToString(), connection.LocalPort).Uri.GetLeftPart(UriPartial.Authority)
+                    : $"{request.Scheme}://{request.Host}";
                 return new HttpClient(authHandler)
                 {
-                    BaseAddress = new Uri($"{listener}/")
+                    BaseAddress = new Uri($"{origin}{request.PathBase}/")
                 };
-            });
-
-            await using var app = builder.Build();
-            using var startupCancellation = options.StartupCancellationToken.Register(app.Lifetime.StopApplication);
-
-            using (var scope = app.Services.CreateScope())
-            {
-                var services = scope.ServiceProvider;
-                var dbContext = services.GetRequiredService<ApplicationDbContext>();
-                var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(WebHostStartup).FullName!);
-                await DatabaseStartup.MigrateAsync(dbContext, logger, options.StartupCancellationToken).ConfigureAwait(false);
-
-                var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
-                foreach (var role in new[] { "Admin", "Moderator", "User" })
-                {
-                    if (!roleManager.RoleExistsAsync(role).GetAwaiter().GetResult())
-                    {
-                        roleManager.CreateAsync(new IdentityRole(role)).GetAwaiter().GetResult();
-                    }
-                }
             }
 
-            await ReconcileUserDirectoriesAsync(
-                app.Services,
-                app.Lifetime.ApplicationStopping).ConfigureAwait(false);
-
-            // Pending replacements must become canonical before any plugin-backed setting resolves the catalog.
-            app.Services.GetRequiredService<PendingPluginUpdateBootstrapper>().ApplyPendingUpdates();
-            await UpdatePluginsForApplicationUpdateAsync(app, updatePreparation).ConfigureAwait(false);
-
-            var networkSettings = app.Services.GetRequiredService<NetworkSettings>();
-            await networkSettings.LoadAsync().ConfigureAwait(false);
-            await app.Services.GetRequiredService<ExecutionSettings>().LoadAsync().ConfigureAwait(false);
-            await app.Services.GetRequiredService<HostOwnershipSettings>().LoadAsync().ConfigureAwait(false);
-            await app.Services.GetRequiredService<ModelDownloadSettings>().LoadAsync().ConfigureAwait(false);
-            await app.Services.GetRequiredService<SkillRegistrySettings>().LoadAsync().ConfigureAwait(false);
-
-            // Load the plugin allowlist before any service can resolve and activate plugin assemblies.
-            var pluginSettings = app.Services.GetRequiredService<PluginActivationSettings>();
-            await pluginSettings.LoadAsync().ConfigureAwait(false);
-
-            if (!app.Environment.IsEnvironment("IntegrationTests"))
+            // A circuit without a request, such as one on long polling, calls the listener startup bound.
+            var listener = sp.GetRequiredService<NetworkUrlService>().GetSelfCallUrl() ?? "http://localhost";
+            return new HttpClient(authHandler)
             {
-                await using var scope = app.Services.CreateAsyncScope();
-                Task InstallDefaultsAsync(IReadOnlyList<(string PackageId, string PluginId, string Version)> selections,
-                    Action<DefaultPluginInstallProgress>? report) =>
-                    scope.ServiceProvider.GetRequiredService<DefaultPluginInstaller>()
-                        .InstallMissingAsync(selections, PathUtil.PluginsPath, report,
-                            app.Lifetime.ApplicationStopping);
-                async Task InstallSelectionAsync(IReadOnlyList<(string PackageId, string PluginId, string Version)> selections)
+                BaseAddress = new Uri($"{listener}/")
+            };
+        });
+
+        await using var app = builder.Build();
+        using var startupCancellation = options.StartupCancellationToken.Register(app.Lifetime.StopApplication);
+
+        using (var scope = app.Services.CreateScope())
+        {
+            var services = scope.ServiceProvider;
+            var dbContext = services.GetRequiredService<ApplicationDbContext>();
+            var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(WebHostStartup).FullName!);
+            await DatabaseStartup.MigrateAsync(dbContext, logger, options.StartupCancellationToken).ConfigureAwait(false);
+
+            var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
+            foreach (var role in new[] { "Admin", "Moderator", "User" })
+            {
+                if (!roleManager.RoleExistsAsync(role).GetAwaiter().GetResult())
                 {
-                    if (options.StartupComponentInstallation is { } renderInstallation)
-                    {
-                        await renderInstallation(report => InstallDefaultsAsync(selections, report)).ConfigureAwait(false);
-                    }
-                    else { await InstallDefaultsAsync(selections, null).ConfigureAwait(false); }
+                    roleManager.CreateAsync(new IdentityRole(role)).GetAwaiter().GetResult();
                 }
-
-                // Required installs never add optional plugins, so one inspection serves both groups and the offer below.
-                var installedIds = AgentPluginLoader.InspectDirectory(PathUtil.PluginsPath)
-                    .Where(item => item.Manifest is not null).Select(item => item.Manifest!.Id)
-                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
-                await InstallSelectionAsync([.. DefaultPlugins.Take(RequiredPluginCount),
-                    .. DefaultPlugins.Skip(RequiredPluginCount).Where(item => installedIds.Contains(item.PluginId))]).ConfigureAwait(false);
-                if (options.StartupPluginSelection is { } choosePlugins && updatePreparation.Operation is null)
-                {
-                    var offered = OptionalPlugins.Where(item => !installedIds.Contains(item.PluginId) && !pluginSettings.IsRemoved(item.PluginId)).ToArray();
-                    if (offered.Length > 0)
-                    {
-                        // Collect and validate every edition before installing or recording declined capabilities.
-                        var selected = await choosePlugins(offered, app.Lifetime.ApplicationStopping).ConfigureAwait(false);
-                        app.Lifetime.ApplicationStopping.ThrowIfCancellationRequested();
-                        StartupPluginSelection.Validate(offered, selected);
-                        var choices = selected.ToDictionary(item => item.PluginId, StringComparer.OrdinalIgnoreCase);
-                        foreach (var item in offered.Where(item => !choices.ContainsKey(item.PluginId)))
-                        {
-                            pluginSettings.SetRemoved(item.PluginId, true);
-                        }
-
-                        await pluginSettings.SaveAsync().ConfigureAwait(false);
-                        var packages = DefaultPlugins.Where(item => choices.ContainsKey(item.PluginId))
-                            .Select(item => (choices[item.PluginId].UseCuda ? item.PackageId + ".Cuda" : item.PackageId, item.PluginId, item.Version)).ToArray();
-                        await InstallSelectionAsync(packages).ConfigureAwait(false);
-                    }
-                }
-            }
-
-            await PluginFrameworkCompatibility.AdmitAsync(PathUtil.PluginsPath, pluginSettings, app.Lifetime.ApplicationStopping).ConfigureAwait(false);
-            options.StartupPluginResults?.Invoke(pluginSettings.CompatibilityDisabledReasons);
-            updatePreparation.RecordPluginOutcomes(pluginSettings);
-
-            // Claim account providers and admit plugin providers before optional CLI onboarding.
-            app.Services.GetRequiredService<IAgentPluginCatalog>();
-            await using (var scope = app.Services.CreateAsyncScope())
-            {
-                await app.Services.GetRequiredService<OAuthProviderCatalog>().InitializeAsync(
-                    scope.ServiceProvider.GetRequiredService<ISystemCredentialService>(), app.Lifetime.ApplicationStopping)
-                    .ConfigureAwait(false);
-            }
-
-            await app.Services.InitializePluginProvidersAsync(app.Lifetime.ApplicationStopping).ConfigureAwait(false);
-
-            // Run optional CLI onboarding only after required components finish installing.
-            if (options.StartupComponentsReady is not null)
-            {
-                await options.StartupComponentsReady(app.Lifetime.ApplicationStopping).ConfigureAwait(false);
-            }
-
-            var activeBinding = ApplyNetworkBinding(app, networkSettings, options.BindingOverride);
-            app.Services.GetRequiredService<WebHostRuntimeState>()
-                .Update(app.Urls, activeBinding);
-
-            await app.Services.GetRequiredService<UserServiceManager>().InitializeAsync().ConfigureAwait(false);
-            await app.Services.GetRequiredService<AuthSettings>().LoadAsync().ConfigureAwait(false);
-            await app.Services.GetRequiredService<AvatarSettings>().LoadAsync().ConfigureAwait(false);
-            // Clear TTS cache on startup to prevent serving stale audio
-            // We don't have a robust cache invalidation strategy yet.
-            await app.Services.GetRequiredService<SpeechClipStore>().ClearAllAsync().ConfigureAwait(false);
-
-            // Restore the client address and scheme from a local proxy before security checks.
-            app.UseForwardedHeaders();
-
-            if (!app.Environment.IsDevelopment())
-            {
-                app.UseExceptionHandler("/Error");
-                app.UseHsts();
-            }
-
-            // SignalR closes its connections when stopping starts, but Kestrel keeps accepting until it stops.
-            // Refuse reconnects then so a new hub connection cannot hold shutdown open for the full timeout.
-            var stopping = app.Lifetime.ApplicationStopping;
-            app.Use(async (context, next) =>
-            {
-                if (!stopping.IsCancellationRequested)
-                {
-                    await next(context);
-                    return;
-                }
-
-                context.Response.Headers.Connection = "close";
-                context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
-            });
-
-            // Browser page loads of unknown URLs get the not-found page.
-            // Kept at the top level because a UseWhen branch drops the route builder that re-execution needs.
-            app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
-            app.Use((context, next) =>
-            {
-                // API and CLI clients read error bodies, so only browser page requests get the HTML page.
-                if (!context.Request.Headers.Accept.ToString().Contains("text/html", StringComparison.OrdinalIgnoreCase))
-                {
-                    context.Features.Get<IStatusCodePagesFeature>()!.Enabled = false;
-                }
-
-                return next(context);
-            });
-
-            // Register MIME types not known to ASP.NET Core by default (required for self-hosted VAD assets)
-            var contentTypeProvider = new Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider();
-            contentTypeProvider.Mappings[".onnx"] = "application/octet-stream";
-            contentTypeProvider.Mappings[".mjs"] = "text/javascript";
-
-            // Browsers revalidate every static file by ETag, so app updates reach CSS and JavaScript without a manual cache-buster.
-            app.UseStaticFiles(new StaticFileOptions
-            {
-                ContentTypeProvider = contentTypeProvider,
-                OnPrepareResponse = ctx => ctx.Context.Response.Headers.CacheControl = "no-cache"
-            });
-
-            app.UseRequestLocalization(app.Services.GetRequiredService<IOptions<RequestLocalizationOptions>>().Value);
-
-            app.UseAntiforgery();
-
-            app.UseWebSockets();
-
-            app.UseAuthentication();
-    #if DEBUG
-            app.UseMiddleware<DebugAutoLoginMiddleware>();
-    #endif
-            app.UseAuthorization();
-            app.UseMiddleware<Oscova.Agents.Host.Server.Security.VaultGateMiddleware>();
-            app.UseMiddleware<UserScopeLoggingMiddleware>();
-
-            // Flush SSE events per write; the AG-UI hosting SseFormatter never flushes, so
-            // without this Kestrel buffers the whole run and the browser receives it at once.
-            app.UseSseAutoFlush("/agent");
-
-            app.MapControllers();
-            app.MapChatAgentStream("/agent").RequireAuthorization();
-            app.MapHub<NodeHub>(NodeProtocol.HubPath, options =>
-            {
-                options.ApplicationMaxBufferSize = NodeProtocol.MaxTransportMessageBytes;
-                options.TransportMaxBufferSize = NodeProtocol.MaxTransportMessageBytes;
-            });
-
-            app.MapHub<SystemHub>("/hubs/system");
-            app.MapRazorComponents<Components.App>()
-                .AddInteractiveServerRenderMode();
-
-            RuntimeDescriptorWriter? runtimeDescriptor = null;
-            try
-            {
-                options.StartupCancellationToken.ThrowIfCancellationRequested();
-                await app.StartAsync(options.StartupCancellationToken).ConfigureAwait(false);
-                WriteCurrentEnvironmentFormat(currentVersion);
-                var startupLogger = app.Services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(WebHostStartup).FullName!);
-                if (updatePreparation.Complete(ex => startupLogger.LogWarning(ex, "Could not remove committed environment restore recovery data.")))
-                {
-                    // Saved release notices were announced by the previous version and no longer apply.
-                    try
-                    {
-                        await app.Services.GetRequiredService<INotificationInbox>().RemoveSystemAsync(NotificationKind.HarnessUpdate).ConfigureAwait(false);
-                    }
-                    catch (Exception ex) when (ex is not OperationCanceledException)
-                    {
-                        startupLogger.LogWarning(ex, "Could not remove harness update notices after the application update.");
-                    }
-                }
-
-                // Publish process discovery only after the restored application has reached readiness.
-                var controlToken = app.Services.GetRequiredService<LocalControlTokenProvider>().Token;
-                runtimeDescriptor = RuntimeDescriptorWriter.WriteOnStart(app, controlToken);
-                lifecycleLease.Dispose();
-                options.StartupReady?.Invoke(app.Urls.ToArray());
-                startupCancellation.Dispose();
-                await Task.Delay(Timeout.Infinite, app.Lifetime.ApplicationStopping)
-                    .ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
-            }
-            finally
-            {
-                await app.StopAsync().ConfigureAwait(false);
-                runtimeDescriptor?.Delete();
             }
         }
+
+        await ReconcileUserDirectoriesAsync(
+            app.Services,
+            app.Lifetime.ApplicationStopping).ConfigureAwait(false);
+
+        // Pending replacements must become canonical before any plugin-backed setting resolves the catalog.
+        app.Services.GetRequiredService<PendingPluginUpdateBootstrapper>().ApplyPendingUpdates();
+        await UpdatePluginsForApplicationUpdateAsync(app, updatePreparation).ConfigureAwait(false);
+
+        var networkSettings = app.Services.GetRequiredService<NetworkSettings>();
+        await networkSettings.LoadAsync().ConfigureAwait(false);
+        await app.Services.GetRequiredService<ExecutionSettings>().LoadAsync().ConfigureAwait(false);
+        await app.Services.GetRequiredService<HostOwnershipSettings>().LoadAsync().ConfigureAwait(false);
+        await app.Services.GetRequiredService<ModelDownloadSettings>().LoadAsync().ConfigureAwait(false);
+        await app.Services.GetRequiredService<SkillRegistrySettings>().LoadAsync().ConfigureAwait(false);
+
+        // Load the plugin allowlist before any service can resolve and activate plugin assemblies.
+        var pluginSettings = app.Services.GetRequiredService<PluginActivationSettings>();
+        await pluginSettings.LoadAsync().ConfigureAwait(false);
+
+        if (!app.Environment.IsEnvironment("IntegrationTests"))
+        {
+            await using var scope = app.Services.CreateAsyncScope();
+            Task InstallDefaultsAsync(IReadOnlyList<(string PackageId, string PluginId, string Version)> selections,
+                Action<DefaultPluginInstallProgress>? report) =>
+                scope.ServiceProvider.GetRequiredService<DefaultPluginInstaller>()
+                    .InstallMissingAsync(selections, PathUtil.PluginsPath, report,
+                        app.Lifetime.ApplicationStopping);
+            async Task InstallSelectionAsync(IReadOnlyList<(string PackageId, string PluginId, string Version)> selections)
+            {
+                if (options.StartupComponentInstallation is { } renderInstallation)
+                {
+                    await renderInstallation(report => InstallDefaultsAsync(selections, report)).ConfigureAwait(false);
+                }
+                else { await InstallDefaultsAsync(selections, null).ConfigureAwait(false); }
+            }
+
+            // Required installs never add optional plugins, so one inspection serves both groups and the offer below.
+            var installedIds = AgentPluginLoader.InspectDirectory(PathUtil.PluginsPath)
+                .Where(item => item.Manifest is not null).Select(item => item.Manifest!.Id)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            await InstallSelectionAsync([.. DefaultPlugins.Take(RequiredPluginCount),
+                    .. DefaultPlugins.Skip(RequiredPluginCount).Where(item => installedIds.Contains(item.PluginId))]).ConfigureAwait(false);
+            if (options.StartupPluginSelection is { } choosePlugins && updatePreparation.Operation is null)
+            {
+                var offered = OptionalPlugins.Where(item => !installedIds.Contains(item.PluginId) && !pluginSettings.IsRemoved(item.PluginId)).ToArray();
+                if (offered.Length > 0)
+                {
+                    // Collect and validate every edition before installing or recording declined capabilities.
+                    var selected = await choosePlugins(offered, app.Lifetime.ApplicationStopping).ConfigureAwait(false);
+                    app.Lifetime.ApplicationStopping.ThrowIfCancellationRequested();
+                    StartupPluginSelection.Validate(offered, selected);
+                    var choices = selected.ToDictionary(item => item.PluginId, StringComparer.OrdinalIgnoreCase);
+                    foreach (var item in offered.Where(item => !choices.ContainsKey(item.PluginId)))
+                    {
+                        pluginSettings.SetRemoved(item.PluginId, true);
+                    }
+
+                    await pluginSettings.SaveAsync().ConfigureAwait(false);
+                    var packages = DefaultPlugins.Where(item => choices.ContainsKey(item.PluginId))
+                        .Select(item => (choices[item.PluginId].UseCuda ? item.PackageId + ".Cuda" : item.PackageId, item.PluginId, item.Version)).ToArray();
+                    await InstallSelectionAsync(packages).ConfigureAwait(false);
+                }
+            }
+        }
+
+        await PluginFrameworkCompatibility.AdmitAsync(PathUtil.PluginsPath, pluginSettings, app.Lifetime.ApplicationStopping).ConfigureAwait(false);
+        options.StartupPluginResults?.Invoke(pluginSettings.CompatibilityDisabledReasons);
+        updatePreparation.RecordPluginOutcomes(pluginSettings);
+
+        // Claim account providers and admit plugin providers before optional CLI onboarding.
+        app.Services.GetRequiredService<IAgentPluginCatalog>();
+        await using (var scope = app.Services.CreateAsyncScope())
+        {
+            await app.Services.GetRequiredService<OAuthProviderCatalog>().InitializeAsync(
+                scope.ServiceProvider.GetRequiredService<ISystemCredentialService>(), app.Lifetime.ApplicationStopping)
+                .ConfigureAwait(false);
+        }
+
+        await app.Services.InitializePluginProvidersAsync(app.Lifetime.ApplicationStopping).ConfigureAwait(false);
+
+        // Run optional CLI onboarding only after required components finish installing.
+        if (options.StartupComponentsReady is not null)
+        {
+            await options.StartupComponentsReady(app.Lifetime.ApplicationStopping).ConfigureAwait(false);
+        }
+
+        var activeBinding = ApplyNetworkBinding(app, networkSettings, options.BindingOverride);
+        app.Services.GetRequiredService<WebHostRuntimeState>()
+            .Update(app.Urls, activeBinding);
+
+        await app.Services.GetRequiredService<UserServiceManager>().InitializeAsync().ConfigureAwait(false);
+        await app.Services.GetRequiredService<AuthSettings>().LoadAsync().ConfigureAwait(false);
+        await app.Services.GetRequiredService<AvatarSettings>().LoadAsync().ConfigureAwait(false);
+        // Clear TTS cache on startup to prevent serving stale audio
+        // We don't have a robust cache invalidation strategy yet.
+        await app.Services.GetRequiredService<SpeechClipStore>().ClearAllAsync().ConfigureAwait(false);
+
+        // Restore the client address and scheme from a local proxy before security checks.
+        app.UseForwardedHeaders();
+
+        if (!app.Environment.IsDevelopment())
+        {
+            app.UseExceptionHandler("/Error");
+            app.UseHsts();
+        }
+
+        // SignalR closes its connections when stopping starts, but Kestrel keeps accepting until it stops.
+        // Refuse reconnects then so a new hub connection cannot hold shutdown open for the full timeout.
+        var stopping = app.Lifetime.ApplicationStopping;
+        app.Use(async (context, next) =>
+        {
+            if (!stopping.IsCancellationRequested)
+            {
+                await next(context);
+                return;
+            }
+
+            context.Response.Headers.Connection = "close";
+            context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+        });
+
+        // Browser page loads of unknown URLs get the not-found page.
+        // Kept at the top level because a UseWhen branch drops the route builder that re-execution needs.
+        app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
+        app.Use((context, next) =>
+        {
+            // API and CLI clients read error bodies, so only browser page requests get the HTML page.
+            if (!context.Request.Headers.Accept.ToString().Contains("text/html", StringComparison.OrdinalIgnoreCase))
+            {
+                context.Features.Get<IStatusCodePagesFeature>()!.Enabled = false;
+            }
+
+            return next(context);
+        });
+
+        // Register MIME types not known to ASP.NET Core by default (required for self-hosted VAD assets)
+        var contentTypeProvider = new Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider();
+        contentTypeProvider.Mappings[".onnx"] = "application/octet-stream";
+        contentTypeProvider.Mappings[".mjs"] = "text/javascript";
+
+        // Browsers revalidate every static file by ETag, so app updates reach CSS and JavaScript without a manual cache-buster.
+        app.UseStaticFiles(new StaticFileOptions
+        {
+            ContentTypeProvider = contentTypeProvider,
+            OnPrepareResponse = ctx => ctx.Context.Response.Headers.CacheControl = "no-cache"
+        });
+
+        app.UseRequestLocalization(app.Services.GetRequiredService<IOptions<RequestLocalizationOptions>>().Value);
+
+        app.UseAntiforgery();
+
+        app.UseWebSockets();
+
+        app.UseAuthentication();
+#if DEBUG
+        app.UseMiddleware<DebugAutoLoginMiddleware>();
+#endif
+        app.UseAuthorization();
+        app.UseMiddleware<Oscova.Agents.Host.Server.Security.VaultGateMiddleware>();
+        app.UseMiddleware<UserScopeLoggingMiddleware>();
+
+        // Flush SSE events per write; the AG-UI hosting SseFormatter never flushes, so
+        // without this Kestrel buffers the whole run and the browser receives it at once.
+        app.UseSseAutoFlush("/agent");
+
+        app.MapControllers();
+        app.MapChatAgentStream("/agent").RequireAuthorization();
+        app.MapHub<NodeHub>(NodeProtocol.HubPath, options =>
+        {
+            options.ApplicationMaxBufferSize = NodeProtocol.MaxTransportMessageBytes;
+            options.TransportMaxBufferSize = NodeProtocol.MaxTransportMessageBytes;
+        });
+
+        app.MapHub<SystemHub>("/hubs/system");
+        app.MapRazorComponents<Components.App>()
+            .AddInteractiveServerRenderMode();
+
+        RuntimeDescriptorWriter? runtimeDescriptor = null;
+        try
+        {
+            options.StartupCancellationToken.ThrowIfCancellationRequested();
+            await app.StartAsync(options.StartupCancellationToken).ConfigureAwait(false);
+            WriteCurrentEnvironmentFormat(currentVersion);
+            var startupLogger = app.Services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(WebHostStartup).FullName!);
+            if (updatePreparation.Complete(ex => startupLogger.LogWarning(ex, "Could not remove committed environment restore recovery data.")))
+            {
+                // Saved release notices were announced by the previous version and no longer apply.
+                try
+                {
+                    await app.Services.GetRequiredService<INotificationInbox>().RemoveSystemAsync(NotificationKind.HarnessUpdate).ConfigureAwait(false);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    startupLogger.LogWarning(ex, "Could not remove harness update notices after the application update.");
+                }
+            }
+
+            // Publish process discovery only after the restored application has reached readiness.
+            var controlToken = app.Services.GetRequiredService<LocalControlTokenProvider>().Token;
+            runtimeDescriptor = RuntimeDescriptorWriter.WriteOnStart(app, controlToken);
+            lifecycleLease.Dispose();
+            options.StartupReady?.Invoke(app.Urls.ToArray());
+            startupCancellation.Dispose();
+            await Task.Delay(Timeout.Infinite, app.Lifetime.ApplicationStopping)
+                .ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        }
+        finally
+        {
+            await app.StopAsync().ConfigureAwait(false);
+            runtimeDescriptor?.Delete();
+        }
+    }
 
     // Plugin installs need the built service provider, so this runs after the environment checkpoint.
     // Integration tests stay offline unless they supply a controlled update feed.

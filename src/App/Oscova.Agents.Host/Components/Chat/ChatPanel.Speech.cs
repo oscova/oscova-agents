@@ -255,7 +255,10 @@ public partial class ChatPanel
     [JSInvokable]
     public async Task OnAllPlaybackFinished()
     {
-        if (!IsVoiceModeActive) return;
+        if (!IsVoiceModeActive)
+        {
+            return;
+        }
 
         await InvokeAsync(MarkSpeechPlaybackFinishedAsync);
     }
@@ -762,13 +765,18 @@ public partial class ChatPanel
     {
         // A delayed permission prompt still belongs to Live Voice when a dictation click arrives.
         if (_isTranscribing || _isStartingVoiceMode || IsVoiceModeActive) { return; }
+
         if (_isRecordingAudio)
         {
             await StopVoiceInput();
             return;
         }
 
-        if (IsInputLocked) return;
+        if (IsInputLocked)
+        {
+            return;
+        }
+
         await StartVoiceInput();
     }
 
@@ -855,7 +863,10 @@ public partial class ChatPanel
     // If TTS was queued, transitions to Speaking. Otherwise, resumes listening.
     internal async Task OnVoiceModeResponseCompletedAsync()
     {
-        if (!IsVoiceModeActive) return;
+        if (!IsVoiceModeActive)
+        {
+            return;
+        }
 
         _voiceModeResponseCompleted = true;
 

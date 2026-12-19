@@ -302,7 +302,11 @@ public sealed class ChatApiClient(HttpClient httpClient) : ApiClientBase
     public async Task<bool> TryDismissQuestionAsync(string threadId, string messageId, string callId, CancellationToken ct = default)
     {
         using var response = await httpClient.PostAsync(ApiRoutes.Chat.DismissQuestion(threadId, messageId, callId), null, ct).ConfigureAwait(false);
-        if (response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Conflict) return false;
+        if (response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Conflict)
+        {
+            return false;
+        }
+
         await EnsureSuccessAsync(response).ConfigureAwait(false);
         return response.StatusCode == HttpStatusCode.NoContent;
     }

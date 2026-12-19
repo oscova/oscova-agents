@@ -727,8 +727,10 @@ public partial class DashboardPage : ComponentBase, IDisposable
                 {
                     _currentThreadView = new ChatThreadViewResponse
                     {
-                        Thread = thread, HasOlderMessages = view.HasOlderMessages,
-                        HasSession = view.HasSession, CanContinue = view.CanContinue,
+                        Thread = thread,
+                        HasOlderMessages = view.HasOlderMessages,
+                        HasSession = view.HasSession,
+                        CanContinue = view.CanContinue,
                         ContinuationRecipientAgentId = view.ContinuationRecipientAgentId,
                         ModelProviderId = view.ModelProviderId
                     };

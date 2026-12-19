@@ -846,7 +846,8 @@ public sealed class ChatDispatchAgent(
                 });
                 var judge = new AIJudgeLoopEvaluator(judgeClient, new AIJudgeLoopEvaluatorOptions
                 {
-                    Instructions = judgeInstructions, FeedbackMessageTemplate = continuationTemplate
+                    Instructions = judgeInstructions,
+                    FeedbackMessageTemplate = continuationTemplate
                 });
                 goalLifecycle = new GoalRunLifecycle(prep.UserScope.ConversationGoals, prep.UserScope.UserId,
                     prep.Thread, goal, prep.RunId, prep.InnerAgent, judge, budgets, prep.EffectiveProviderId,
@@ -1803,8 +1804,12 @@ public sealed class ChatDispatchAgent(
             var titleEgress = new EgressLedger();
             var titleContext = new RunContext
             {
-                UserId = userId, ExecutionKind = RunExecutionKind.WebChat, ExecutionId = string.Empty,
-                UsageLedger = titleUsage, EgressLedger = titleEgress, CurrentAgentId = prep.AgentDefinition.Id,
+                UserId = userId,
+                ExecutionKind = RunExecutionKind.WebChat,
+                ExecutionId = string.Empty,
+                UsageLedger = titleUsage,
+                EgressLedger = titleEgress,
+                CurrentAgentId = prep.AgentDefinition.Id,
                 AirGapped = userScope.PrivacySettings.IsLocalOnly || prep.AgentDefinition.IsLocalOnly
             };
             try

@@ -30,6 +30,7 @@ public sealed record PluginHardwareRequirement(string Backend, int? CudaMajor = 
         foreach (var declaration in declarations)
         {
             if (declaration == backends[0]) { continue; }
+
             if (backends[0] != "cuda" || !declaration.StartsWith("cuda", StringComparison.Ordinal)
                 || !int.TryParse(declaration[4..], NumberStyles.None, CultureInfo.InvariantCulture, out var major)
                 || major <= 0 || cudaMajor is not null) { return null; }

@@ -237,8 +237,11 @@ internal sealed class GoalRunLifecycle(ConversationGoalStore goals, string userI
     private async ValueTask<LoopEvaluation> DeferEvaluationAsync(AgentResponse response, CancellationToken ct)
     {
         await goals.UpdateAsync(userId, thread, goal => IsActive(goal)
-            ? goal! with { PendingResponse = response.Text,
-                PendingSteering = string.Join("\n", (_deferredSteering is null ? [] : new[] { _deferredSteering }).Concat(steering.AppliedTexts)) }
+            ? goal! with
+            {
+                PendingResponse = response.Text,
+                PendingSteering = string.Join("\n", (_deferredSteering is null ? [] : new[] { _deferredSteering }).Concat(steering.AppliedTexts))
+            }
             : goal, ct).ConfigureAwait(false);
         return LoopEvaluation.Stop();
     }

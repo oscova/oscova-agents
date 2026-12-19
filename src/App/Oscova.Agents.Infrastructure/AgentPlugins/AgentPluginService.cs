@@ -50,10 +50,19 @@ public sealed class AgentPluginService(
     // Copy only source metadata. Each account starts with its own defaults and approvals.
     private static AgentPluginInstall CopySource(AgentPluginInstall source, Guid publicationId) => new()
     {
-        Id = source.Id, Name = source.Name, Marketplace = source.Marketplace, Origin = source.Origin,
-        CatalogUrl = source.CatalogUrl, SourcePath = source.SourcePath, SourceRef = source.SourceRef,
-        PinnedRevision = source.PinnedRevision, Revision = source.Revision, Digest = source.Digest,
-        Version = source.Version, Profile = source.Profile, PublicationId = publicationId
+        Id = source.Id,
+        Name = source.Name,
+        Marketplace = source.Marketplace,
+        Origin = source.Origin,
+        CatalogUrl = source.CatalogUrl,
+        SourcePath = source.SourcePath,
+        SourceRef = source.SourceRef,
+        PinnedRevision = source.PinnedRevision,
+        Revision = source.Revision,
+        Digest = source.Digest,
+        Version = source.Version,
+        Profile = source.Profile,
+        PublicationId = publicationId
     };
 
     /// <inheritdoc />
@@ -346,8 +355,12 @@ public sealed class AgentPluginService(
 
             rows.Add(new AgentPluginSummary
             {
-                Id = source.Id, Name = source.Name, Version = source.Version, PublicationOnly = true,
-                IsShared = owner, SyncFailed = !owner
+                Id = source.Id,
+                Name = source.Name,
+                Version = source.Version,
+                PublicationOnly = true,
+                IsShared = owner,
+                SyncFailed = !owner
             });
         }
 
@@ -478,8 +491,12 @@ public sealed class AgentPluginService(
                 var install = Find(catalog, row.PluginId);
                 var grant = new AgentPluginGrant
                 {
-                    PluginId = install.Id, AgentId = row.AgentId, ProjectId = install.ProjectId, Origin = install.Origin,
-                    Digest = install.Digest, HandlerId = row.HandlerId
+                    PluginId = install.Id,
+                    AgentId = row.AgentId,
+                    ProjectId = install.ProjectId,
+                    Origin = install.Origin,
+                    Digest = install.Digest,
+                    HandlerId = row.HandlerId
                 };
                 catalog.Grants = [.. catalog.Grants.Where(existing => !existing.Matches(install, row.AgentId, row.HandlerId)), grant];
                 approved.Add(grant);
@@ -737,22 +754,22 @@ public sealed class AgentPluginService(
 
         AgentPluginHookSummary Row(string id, string eventName, string? matcher, string command, int timeout, string? reason,
             string? status = null, bool receivesPrompt = false) => new()
-        {
-            PluginId = install.Id,
-            HandlerId = id,
-            PluginName = package.Name,
-            Source = install.Origin,
-            Event = eventName,
-            Matcher = matcher,
-            Command = command,
-            TimeoutSeconds = timeout,
-            StatusMessage = status,
-            Scope = scopeLabel,
-            Device = Environment.MachineName,
-            State = install.DisabledHandlers.Contains(id) ? "Disabled" : "Enabled",
-            ReceivesPrompt = receivesPrompt,
-            UnavailableReason = reason
-        };
+            {
+                PluginId = install.Id,
+                HandlerId = id,
+                PluginName = package.Name,
+                Source = install.Origin,
+                Event = eventName,
+                Matcher = matcher,
+                Command = command,
+                TimeoutSeconds = timeout,
+                StatusMessage = status,
+                Scope = scopeLabel,
+                Device = Environment.MachineName,
+                State = install.DisabledHandlers.Contains(id) ? "Disabled" : "Enabled",
+                ReceivesPrompt = receivesPrompt,
+                UnavailableReason = reason
+            };
 
         // Each component has one package switch. Each selected agent has its own review.
         AgentPluginHookSummary[] hooks =

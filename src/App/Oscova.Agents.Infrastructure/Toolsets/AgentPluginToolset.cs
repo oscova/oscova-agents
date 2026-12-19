@@ -36,7 +36,10 @@ public sealed class AgentPluginToolset(IAgentPluginService plugins, RunContextAc
         runs.Current!.ReviewPackage(call.CallId, item.Id, item.Project);
         return new ToolApprovalReview
         {
-            Kind = "package", Operation = "assign", PluginId = item.Id, ProjectName = item.Project,
+            Kind = "package",
+            Operation = "assign",
+            PluginId = item.Id,
+            ProjectName = item.Project,
             Description = $"Keep {item.Id} selected for this agent? When enabled, it grants access to /plugin-packages/{item.Id} and writable /plugin-data/{item.Id} in {item.Project ?? "all chats"}. Hook and MCP approvals are separate."
         };
     }

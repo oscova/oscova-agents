@@ -27,9 +27,13 @@ public sealed class HostExecutionProvider : IExecutionEnvironmentProvider
     {
         var executor = new LocalShellExecutor(new LocalShellExecutorOptions
         {
-            Mode = ShellMode.Persistent, WorkingDirectory = request.WorkingDirectory,
-            CleanEnvironment = true, Environment = request.Environment, Policy = request.Policy,
-            MaxOutputBytes = request.MaxOutputBytes, Timeout = request.Timeout
+            Mode = ShellMode.Persistent,
+            WorkingDirectory = request.WorkingDirectory,
+            CleanEnvironment = true,
+            Environment = request.Environment,
+            Policy = request.Policy,
+            MaxOutputBytes = request.MaxOutputBytes,
+            Timeout = request.Timeout
         });
         try { await executor.InitializeAsync(ct).ConfigureAwait(false); return new Session(executor, request); }
         catch { await executor.DisposeAsync().ConfigureAwait(false); throw; }

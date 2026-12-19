@@ -331,244 +331,245 @@ public sealed class TextChannelTurnProcessor(
         await using (runContextScope.ConfigureAwait(false))
         {
 
-        try
-        {
-            if (!await budgets.AdmitAsync(ownerUserId, effectiveProvider.Id, context, runCancellation.Token).ConfigureAwait(false))
-            {
-                return await budgets.NoticeAsync(ownerUserId,
-                    await budgets.GetAsync(ownerUserId, effectiveProvider.Id, runCancellation.Token).ConfigureAwait(false),
-                    runCancellation.Token).ConfigureAwait(false);
-            }
-
-            // Only accepted work enters the saved conversation.
-            if (string.IsNullOrWhiteSpace(thread.Title)) { thread.Title = channel.Title; }
-
-            thread.AgentName = agentDefinition.Name;
-            thread.DisplayMessages.Add(userMessage);
-            await chatThreadRepository.SaveThreadAsync(ownerUserId, thread, setCurrent: thread.ChannelThreadId is null).ConfigureAwait(false);
-            var chatOptions = selectedProvider.ChatOptions.Clone();
-            var historyBeforeRun = session.TryGetInMemoryChatHistory(out var history) ? history.ToList() : [];
-            var runOptions = new ChatClientAgentRunOptions { ChatOptions = chatOptions };
-            var approvalContext = new ToolApprovalContext
-            {
-                UserId = ownerUserId,
-                Channel = channel.ApprovalChannel,
-                RunMode = ToolApprovalRunMode.UseAgentPolicy,
-                ChannelMetadata = new TextChannelToolApprovalMetadata
-                {
-                    ChannelOriginator = origin
-                }
-            };
-            var runLoop = new ToolApprovalRunLoop(userScope.ToolApprovalRouter);
-            var steering = steeringRegistry.Register(
-                ownerUserId,
-                thread.Id,
-                agentDefinition.Id,
-                agent,
-                session,
-                runId,
-                runContext,
-                (message, _) => { thread.DisplayMessages.Add(message); return Task.CompletedTask; });
-            AgentResponse result;
             try
             {
-                observerAccessor.Observer = new ChatRunSessionObserver(thread, steering);
-                // Stop requests cancel the lease, which must flow through approval and model execution.
-                result = await runLoop.RunAsync(
-                    agent,
-                    new ChatMessage(ChatRole.User, runtimeUserText),
-                    session,
-                    runOptions,
-                    approvalContext,
-                    runCancellation.Token).ConfigureAwait(false);
-                // A steer that arrived after the last model call still gets its own answer.
-                if (await steering.CloseAsync(runCancellation.Token).ConfigureAwait(false))
+                if (!await budgets.AdmitAsync(ownerUserId, effectiveProvider.Id, context, runCancellation.Token).ConfigureAwait(false))
                 {
-                    var followUp = await runLoop.RunAsync(
+                    return await budgets.NoticeAsync(ownerUserId,
+                        await budgets.GetAsync(ownerUserId, effectiveProvider.Id, runCancellation.Token).ConfigureAwait(false),
+                        runCancellation.Token).ConfigureAwait(false);
+                }
+
+                // Only accepted work enters the saved conversation.
+                if (string.IsNullOrWhiteSpace(thread.Title)) { thread.Title = channel.Title; }
+
+                thread.AgentName = agentDefinition.Name;
+                thread.DisplayMessages.Add(userMessage);
+                await chatThreadRepository.SaveThreadAsync(ownerUserId, thread, setCurrent: thread.ChannelThreadId is null).ConfigureAwait(false);
+                var chatOptions = selectedProvider.ChatOptions.Clone();
+                var historyBeforeRun = session.TryGetInMemoryChatHistory(out var history) ? history.ToList() : [];
+                var runOptions = new ChatClientAgentRunOptions { ChatOptions = chatOptions };
+                var approvalContext = new ToolApprovalContext
+                {
+                    UserId = ownerUserId,
+                    Channel = channel.ApprovalChannel,
+                    RunMode = ToolApprovalRunMode.UseAgentPolicy,
+                    ChannelMetadata = new TextChannelToolApprovalMetadata
+                    {
+                        ChannelOriginator = origin
+                    }
+                };
+                var runLoop = new ToolApprovalRunLoop(userScope.ToolApprovalRouter);
+                var steering = steeringRegistry.Register(
+                    ownerUserId,
+                    thread.Id,
+                    agentDefinition.Id,
+                    agent,
+                    session,
+                    runId,
+                    runContext,
+                    (message, _) => { thread.DisplayMessages.Add(message); return Task.CompletedTask; });
+                AgentResponse result;
+                try
+                {
+                    observerAccessor.Observer = new ChatRunSessionObserver(thread, steering);
+                    // Stop requests cancel the lease, which must flow through approval and model execution.
+                    result = await runLoop.RunAsync(
                         agent,
-                        [],
+                        new ChatMessage(ChatRole.User, runtimeUserText),
                         session,
                         runOptions,
                         approvalContext,
                         runCancellation.Token).ConfigureAwait(false);
-                    result = new AgentResponse([.. result.Messages, .. followUp.Messages]);
-                }
-            }
-            catch (OperationCanceledException) when (runCancellation.Token.IsCancellationRequested)
-            {
-                if (replacedWhileWaiting)
-                {
-                    // Retain the cancelled prompt outcome before /new clears the current selection.
-                    const string cancelledText = "Pending prompt cancelled by /new.";
-                    thread.DisplayMessages.Add(new ChatDisplayMessage
+                    // A steer that arrived after the last model call still gets its own answer.
+                    if (await steering.CloseAsync(runCancellation.Token).ConfigureAwait(false))
                     {
-                        Channel = channel.HookKind, From = MessageOwner.Bot,
-                        Text = cancelledText,
-                        Segments = [new ChatSegment(ChatSegmentType.Text, ChatSegmentState.Completed,
+                        var followUp = await runLoop.RunAsync(
+                            agent,
+                            [],
+                            session,
+                            runOptions,
+                            approvalContext,
+                            runCancellation.Token).ConfigureAwait(false);
+                        result = new AgentResponse([.. result.Messages, .. followUp.Messages]);
+                    }
+                }
+                catch (OperationCanceledException) when (runCancellation.Token.IsCancellationRequested)
+                {
+                    if (replacedWhileWaiting)
+                    {
+                        // Retain the cancelled prompt outcome before /new clears the current selection.
+                        const string cancelledText = "Pending prompt cancelled by /new.";
+                        thread.DisplayMessages.Add(new ChatDisplayMessage
+                        {
+                            Channel = channel.HookKind,
+                            From = MessageOwner.Bot,
+                            Text = cancelledText,
+                            Segments = [new ChatSegment(ChatSegmentType.Text, ChatSegmentState.Completed,
                             DateTimeOffset.UtcNow, DateTimeOffset.UtcNow, cancelledText, null)]
-                    });
-                    await chatThreadRepository.SaveThreadAsync(ownerUserId, thread, setCurrent: thread.ChannelThreadId is null).ConfigureAwait(false);
+                        });
+                        await chatThreadRepository.SaveThreadAsync(ownerUserId, thread, setCurrent: thread.ChannelThreadId is null).ConfigureAwait(false);
+                    }
+
+                    return string.Empty;
+                }
+                catch
+                {
+                    // Keep delivered corrections resumable, without carrying queued or unfinished tool input forward.
+                    steering.Dispose();
+                    try
+                    {
+                        InterruptedHistory.Restore(session, [.. historyBeforeRun, new(ChatRole.User, runtimeUserText),
+                        .. steering.AppliedTexts.Select(text => new ChatMessage(ChatRole.User, text))]);
+                        thread.SessionElement = await agent.SerializeSessionAsync(session, cancellationToken: CancellationToken.None).ConfigureAwait(false);
+                        await chatThreadRepository.SaveThreadAsync(ownerUserId, thread, setCurrent: thread.ChannelThreadId is null).ConfigureAwait(false);
+                    }
+                    catch (Exception ex)
+                    {
+                        logger.LogWarning(ex, "Failed to preserve the partial session for channel thread {ThreadId}.", thread.Id);
+                    }
+
+                    throw;
+                }
+                finally
+                {
+                    steering.Dispose();
+                    observerAccessor.Observer = null;
+
+                    // Usage is captured after each completed model response, so persist it
+                    // even when a later round exits early.
+                    var metricsEvent = MetricsEventBuilder.BuildEvent(
+                        runContext,
+                        channel.MetricsSource,
+                        usageLedger.Snapshot(),
+                        toolInvocationLedger.Snapshot(),
+                        fallbackSignal.Activated) with
+                    {
+                        RunId = runId
+                    };
+                    try
+                    {
+                        await metricsEventStore.AppendAsync(ownerUserId, metricsEvent, CancellationToken.None).ConfigureAwait(false);
+                        await budgets.NotifyCompletedAsync(ownerUserId, metricsEvent).ConfigureAwait(false);
+                    }
+                    catch (Exception ex)
+                    {
+                        logger.LogWarning(ex, "Failed to append metrics event for {Channel} run {RunId}.", input.Channel, runId);
+                    }
+                }
+
+                thread.SessionElement = await agent.SerializeSessionAsync(session).ConfigureAwait(false);
+                var botSegment = new ChatSegment(
+                    ChatSegmentType.Text,
+                    ChatSegmentState.Completed,
+                    DateTimeOffset.UtcNow,
+                    DateTimeOffset.UtcNow,
+                    result.Text ?? string.Empty,
+                    null);
+
+                var usage = usageLedger.Snapshot();
+                var totals = MetricsEventBuilder.SumUsage(usage);
+                var botMessage = new ChatDisplayMessage
+                {
+                    Channel = channel.HookKind,
+                    From = MessageOwner.Bot,
+                    Text = result.Text ?? string.Empty,
+                    Segments = [botSegment]
+                };
+                if (usage.Count > 0)
+                {
+                    botMessage.InputTokens = totals.Input;
+                    botMessage.OutputTokens = totals.Output;
+                    botMessage.TotalTokens = totals.Total;
+                }
+
+                thread.DisplayMessages.Add(botMessage);
+
+                var replyText = result.Text;
+
+                // A file delivered to any channel already answered the user, so an empty final answer sends nothing more.
+                var fileAuditNames = userScope.ChannelNotificationServices.OfType<PluginChannelNotificationService>()
+                    .Select(service => TextChannelRoute.FileAuditName(service.Channel))
+                    .Append(TextChannelRoute.FileAuditName(channel.ChannelId))
+                    .ToHashSet(StringComparer.Ordinal);
+                var fileDelivered = toolInvocationLedger.Snapshot().Any(record => record.Succeeded > 0 && fileAuditNames.Contains(record.ToolName));
+
+                if (string.IsNullOrWhiteSpace(replyText) && !fileDelivered)
+                {
+                    logger.LogWarning(
+                        "No response generated for {Channel} message from {SenderId} for user '{UserId}'.",
+                        input.Channel, input.SenderId, ownerUserId);
+                    replyText = RunFailureReply;
+                }
+
+                await chatThreadRepository.SaveThreadAsync(ownerUserId, thread, setCurrent: thread.ChannelThreadId is null).ConfigureAwait(false);
+
+                if (string.IsNullOrWhiteSpace(replyText)) { return string.Empty; }
+
+                // The channel reply is the outbound transport for this run; attachment downloads are ingress.
+                try
+                {
+                    await input.SendReplyAsync(replyText, runCancellation.Token).ConfigureAwait(false);
+                    toolInvocationLedger.RecordCompleted(channel.ReplyAuditName, NetworkScope.Egress);
+                }
+                catch (OperationCanceledException) when (runCancellation.IsCancellationRequested) { throw; }
+                catch (Exception ex)
+                {
+                    toolInvocationLedger.RecordFailed(channel.ReplyAuditName, NetworkScope.Egress);
+                    logger.LogError(ex, "Channel reply failed for user {UserId} on {ChannelId}.", ownerUserId, channel.ChannelId);
                 }
 
                 return string.Empty;
             }
-            catch
-            {
-                // Keep delivered corrections resumable, without carrying queued or unfinished tool input forward.
-                steering.Dispose();
-                try
-                {
-                    InterruptedHistory.Restore(session, [.. historyBeforeRun, new(ChatRole.User, runtimeUserText),
-                        .. steering.AppliedTexts.Select(text => new ChatMessage(ChatRole.User, text))]);
-                    thread.SessionElement = await agent.SerializeSessionAsync(session, cancellationToken: CancellationToken.None).ConfigureAwait(false);
-                    await chatThreadRepository.SaveThreadAsync(ownerUserId, thread, setCurrent: thread.ChannelThreadId is null).ConfigureAwait(false);
-                }
-                catch (Exception ex)
-                {
-                    logger.LogWarning(ex, "Failed to preserve the partial session for channel thread {ThreadId}.", thread.Id);
-                }
-
-                throw;
-            }
             finally
             {
-                steering.Dispose();
-                observerAccessor.Observer = null;
-
-                // Usage is captured after each completed model response, so persist it
-                // even when a later round exits early.
-                var metricsEvent = MetricsEventBuilder.BuildEvent(
-                    runContext,
-                    channel.MetricsSource,
-                    usageLedger.Snapshot(),
-                    toolInvocationLedger.Snapshot(),
-                    fallbackSignal.Activated) with
-                    {
-                        RunId = runId
-                    };
+                // Dispatched requests remain auditable when execution or reply delivery fails.
                 try
                 {
-                    await metricsEventStore.AppendAsync(ownerUserId, metricsEvent, CancellationToken.None).ConfigureAwait(false);
-                    await budgets.NotifyCompletedAsync(ownerUserId, metricsEvent).ConfigureAwait(false);
+                    var auditLines = EgressAuditEventBuilder.BuildRunLines(
+                        runContext,
+                        egressLedger.Snapshot(),
+                        toolInvocationLedger.Snapshot(),
+                        EgressAuditKinds.SourceChat,
+                        thread.Id,
+                        null,
+                        null,
+                        DateTimeOffset.UtcNow);
+                    await egressAuditStore.AppendRangeAsync(ownerUserId, auditLines, CancellationToken.None).ConfigureAwait(false);
                 }
                 catch (Exception ex)
                 {
-                    logger.LogWarning(ex, "Failed to append metrics event for {Channel} run {RunId}.", input.Channel, runId);
+                    logger.LogWarning(ex, "Failed to append egress audit lines for {Channel} run {RunId}.", input.Channel, runId);
                 }
             }
-
-            thread.SessionElement = await agent.SerializeSessionAsync(session).ConfigureAwait(false);
-            var botSegment = new ChatSegment(
-                ChatSegmentType.Text,
-                ChatSegmentState.Completed,
-                DateTimeOffset.UtcNow,
-                DateTimeOffset.UtcNow,
-                result.Text ?? string.Empty,
-                null);
-
-            var usage = usageLedger.Snapshot();
-            var totals = MetricsEventBuilder.SumUsage(usage);
-            var botMessage = new ChatDisplayMessage
-            {
-                Channel = channel.HookKind,
-                From = MessageOwner.Bot,
-                Text = result.Text ?? string.Empty,
-                Segments = [botSegment]
-            };
-            if (usage.Count > 0)
-            {
-                botMessage.InputTokens = totals.Input;
-                botMessage.OutputTokens = totals.Output;
-                botMessage.TotalTokens = totals.Total;
-            }
-
-            thread.DisplayMessages.Add(botMessage);
-
-            var replyText = result.Text;
-
-            // A file delivered to any channel already answered the user, so an empty final answer sends nothing more.
-            var fileAuditNames = userScope.ChannelNotificationServices.OfType<PluginChannelNotificationService>()
-                .Select(service => TextChannelRoute.FileAuditName(service.Channel))
-                .Append(TextChannelRoute.FileAuditName(channel.ChannelId))
-                .ToHashSet(StringComparer.Ordinal);
-            var fileDelivered = toolInvocationLedger.Snapshot().Any(record => record.Succeeded > 0 && fileAuditNames.Contains(record.ToolName));
-
-            if (string.IsNullOrWhiteSpace(replyText) && !fileDelivered)
-            {
-                logger.LogWarning(
-                    "No response generated for {Channel} message from {SenderId} for user '{UserId}'.",
-                    input.Channel, input.SenderId, ownerUserId);
-                replyText = RunFailureReply;
-            }
-
-            await chatThreadRepository.SaveThreadAsync(ownerUserId, thread, setCurrent: thread.ChannelThreadId is null).ConfigureAwait(false);
-
-            if (string.IsNullOrWhiteSpace(replyText)) { return string.Empty; }
-
-            // The channel reply is the outbound transport for this run; attachment downloads are ingress.
-            try
-            {
-                await input.SendReplyAsync(replyText, runCancellation.Token).ConfigureAwait(false);
-                toolInvocationLedger.RecordCompleted(channel.ReplyAuditName, NetworkScope.Egress);
-            }
-            catch (OperationCanceledException) when (runCancellation.IsCancellationRequested) { throw; }
-            catch (Exception ex)
-            {
-                toolInvocationLedger.RecordFailed(channel.ReplyAuditName, NetworkScope.Egress);
-                logger.LogError(ex, "Channel reply failed for user {UserId} on {ChannelId}.", ownerUserId, channel.ChannelId);
-            }
-
-            return string.Empty;
-        }
-        finally
-        {
-            // Dispatched requests remain auditable when execution or reply delivery fails.
-            try
-            {
-                var auditLines = EgressAuditEventBuilder.BuildRunLines(
-                    runContext,
-                    egressLedger.Snapshot(),
-                    toolInvocationLedger.Snapshot(),
-                    EgressAuditKinds.SourceChat,
-                    thread.Id,
-                    null,
-                    null,
-                    DateTimeOffset.UtcNow);
-                await egressAuditStore.AppendRangeAsync(ownerUserId, auditLines, CancellationToken.None).ConfigureAwait(false);
-            }
-            catch (Exception ex)
-            {
-                logger.LogWarning(ex, "Failed to append egress audit lines for {Channel} run {RunId}.", input.Channel, runId);
-            }
-        }
         }
 
         RunContext CreateRunContext(
             IReadOnlyList<AllowedDirectory> directories,
             ElicitationContext? elicitation = null) => new()
-        {
-            UserId = ownerUserId,
-            ExecutionKind = channel.RunKind,
-            ExecutionId = thread.Id,
-            ProjectId = thread.ProjectId,
-            IsIncognito = thread.IsIncognito,
-            ChannelId = channel.ChannelId,
-            Elicitation = elicitation,
-            AirGapped = airGapped,
-            ExecutionProviderId = shellExecutionMode,
-            StandardRunDirectories = directories,
-            Packages = packages,
-            AllowedDirectories = appService.CrewService.ResolveAllowedDirectories(
+            {
+                UserId = ownerUserId,
+                ExecutionKind = channel.RunKind,
+                ExecutionId = thread.Id,
+                ProjectId = thread.ProjectId,
+                IsIncognito = thread.IsIncognito,
+                ChannelId = channel.ChannelId,
+                Elicitation = elicitation,
+                AirGapped = airGapped,
+                ExecutionProviderId = shellExecutionMode,
+                StandardRunDirectories = directories,
+                Packages = packages,
+                AllowedDirectories = appService.CrewService.ResolveAllowedDirectories(
                 ownerUserId,
                 agentDefinition,
                 directories, packages),
-            EgressLedger = egressLedger,
-            UsageLedger = usageLedger,
-            ToolInvocationLedger = toolInvocationLedger,
-            FallbackSignal = fallbackSignal,
-            CurrentAgentName = agentDefinition.Name,
-            CurrentAgentId = agentDefinition.Id
-        };
+                EgressLedger = egressLedger,
+                UsageLedger = usageLedger,
+                ToolInvocationLedger = toolInvocationLedger,
+                FallbackSignal = fallbackSignal,
+                CurrentAgentName = agentDefinition.Name,
+                CurrentAgentId = agentDefinition.Id
+            };
     }
 
 }

@@ -107,7 +107,8 @@ internal sealed class DeepSeekReasoningChatClient(
                 copy.Contents[copy.Contents.IndexOf(result)] = new WebSearchToolResultContent(result.CallId)
                 {
                     RawRepresentation = ModelReaderWriter.Read<ResponseItem>(BinaryData.FromString(result.AdditionalProperties![ProReplay]!.ToString()!)),
-                    AdditionalProperties = result.AdditionalProperties, Outputs = result.Outputs
+                    AdditionalProperties = result.AdditionalProperties,
+                    Outputs = result.Outputs
                 };
                 message = copy;
             }

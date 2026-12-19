@@ -42,7 +42,9 @@ public sealed class EnvironmentEraseOperation(CliPaths paths, LocalHostControl l
 
                     var expected = EnvironmentRestoreBootstrapper.GetResetBackupPath(new PendingEnvironmentOperation
                     {
-                        Mode = EnvironmentOperationMode.Reset, ResetCreatedAtUtc = created, ResetOperationId = suffix[16..]
+                        Mode = EnvironmentOperationMode.Reset,
+                        ResetCreatedAtUtc = created,
+                        ResetOperationId = suffix[16..]
                     });
                     if (PathHelper.ArePathsEqual(sibling, expected)) { targets.Add(new(sibling, true)); }
                 }

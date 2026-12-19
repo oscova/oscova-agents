@@ -74,26 +74,26 @@ public sealed class AGUIChatClient(HttpClient httpClient, ILogger<AGUIChatClient
         {
             var parser = SseParser.Create(stream);
 
-        var state = new RunState(runId, threadId);
+            var state = new RunState(runId, threadId);
 
-        await foreach (var sseItem in parser.EnumerateAsync(ct).ConfigureAwait(false))
-        {
-            // AG-UI emits all events as default-typed SSE items ("message"); the actual
-            // event name lives in the JSON "type" discriminator, so parse from the payload.
-            var eventType = ExtractEventType(sseItem.Data);
-            if (eventType is null)
+            await foreach (var sseItem in parser.EnumerateAsync(ct).ConfigureAwait(false))
             {
-                continue;
+                // AG-UI emits all events as default-typed SSE items ("message"); the actual
+                // event name lives in the JSON "type" discriminator, so parse from the payload.
+                var eventType = ExtractEventType(sseItem.Data);
+                if (eventType is null)
+                {
+                    continue;
+                }
+
+                await HandleEventAsync(eventType, sseItem.Data, state).ConfigureAwait(false);
             }
 
-            await HandleEventAsync(eventType, sseItem.Data, state).ConfigureAwait(false);
-        }
-
-        // The host always ends a run with RUN_FINISHED or RUN_ERROR, and a dropped connection throws before here.
-        if (!state.RunFinished)
-        {
-            await EmitFinalDeltaAsync(state).ConfigureAwait(false);
-        }
+            // The host always ends a run with RUN_FINISHED or RUN_ERROR, and a dropped connection throws before here.
+            if (!state.RunFinished)
+            {
+                await EmitFinalDeltaAsync(state).ConfigureAwait(false);
+            }
         }
     }
 

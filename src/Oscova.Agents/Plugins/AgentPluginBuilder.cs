@@ -33,6 +33,7 @@ public sealed class AgentPluginBuilder
             if (string.IsNullOrWhiteSpace(contribution.Definition.Id) ||
                 string.Equals(contribution.Definition.Id, "host", StringComparison.OrdinalIgnoreCase))
             { throw new ArgumentException("Execution provider Id is required and 'host' is reserved."); }
+
             _executionProviders.Add(contribution);
         });
 
@@ -48,6 +49,7 @@ public sealed class AgentPluginBuilder
                 (contribution.SlotId != PluginSettingsSlots.Page && string.IsNullOrWhiteSpace(contribution.AssociationId)) ||
                 (contribution.SlotId == PluginSettingsSlots.Page && contribution.AssociationId is not null))
             { throw new ArgumentException("Settings panel Id is required. Inline panels require AssociationId and independent pages must omit it."); }
+
             _settingsPanels.Add(contribution);
         });
 
@@ -91,14 +93,17 @@ public sealed class AgentPluginBuilder
             {
                 throw new ArgumentException("Instruction key must contain lowercase ASCII letters, digits or hyphens.", nameof(key));
             }
+
             if (string.IsNullOrWhiteSpace(label) || string.IsNullOrWhiteSpace(defaultInstruction))
             {
                 throw new ArgumentException("Instruction label and default text are required.");
             }
+
             if (_instructions.Any(instruction => instruction.Key == key))
             {
                 throw new ArgumentException($"Instruction key '{key}' is already registered by this plugin.", nameof(key));
             }
+
             _instructions.Add(new(key, label, defaultInstruction));
         });
 
@@ -145,10 +150,12 @@ public sealed class AgentPluginBuilder
             {
                 throw new ArgumentException("Task key must contain lowercase ASCII letters, digits or hyphens.", nameof(contribution));
             }
+
             if (_tasks.Any(task => task.Key == key))
             {
                 throw new ArgumentException($"Task key '{key}' is already registered by this plugin.", nameof(contribution));
             }
+
             ArgumentNullException.ThrowIfNull(contribution.DefinitionFactory);
             _tasks.Add(contribution);
         });
@@ -160,24 +167,26 @@ public sealed class AgentPluginBuilder
     public AgentPluginBuilder AddAgentTemplate(AgentTemplateDefinition definition)
         => Register("Agent template", definition?.Id, () =>
         {
-        ArgumentNullException.ThrowIfNull(definition);
-        if (string.IsNullOrWhiteSpace(definition.Id) ||
-            definition.Id.Any(c => !(c is >= 'a' and <= 'z' or >= '0' and <= '9' or '-')))
-        {
-            throw new ArgumentException("Template Id must contain lowercase ASCII letters, digits or hyphens.", nameof(definition));
-        }
-        if (string.IsNullOrWhiteSpace(definition.Name) ||
-            string.IsNullOrWhiteSpace(definition.Description) ||
-            string.IsNullOrWhiteSpace(definition.SystemInstruction))
-        {
-            throw new ArgumentException("Template Name, Description and SystemInstruction are required.", nameof(definition));
-        }
-        if (_agentTemplates.Any(template => template.Id == definition.Id))
-        {
-            throw new ArgumentException($"Template Id '{definition.Id}' is already registered by this plugin.", nameof(definition));
-        }
+            ArgumentNullException.ThrowIfNull(definition);
+            if (string.IsNullOrWhiteSpace(definition.Id) ||
+                definition.Id.Any(c => !(c is >= 'a' and <= 'z' or >= '0' and <= '9' or '-')))
+            {
+                throw new ArgumentException("Template Id must contain lowercase ASCII letters, digits or hyphens.", nameof(definition));
+            }
 
-        _agentTemplates.Add(definition);
+            if (string.IsNullOrWhiteSpace(definition.Name) ||
+                string.IsNullOrWhiteSpace(definition.Description) ||
+                string.IsNullOrWhiteSpace(definition.SystemInstruction))
+            {
+                throw new ArgumentException("Template Name, Description and SystemInstruction are required.", nameof(definition));
+            }
+
+            if (_agentTemplates.Any(template => template.Id == definition.Id))
+            {
+                throw new ArgumentException($"Template Id '{definition.Id}' is already registered by this plugin.", nameof(definition));
+            }
+
+            _agentTemplates.Add(definition);
         });
 
     /// <summary>Gets the account providers registered by this plugin.</summary>
@@ -194,6 +203,7 @@ public sealed class AgentPluginBuilder
             {
                 throw new ArgumentException("The OAuth declaration is invalid or its provider or credential key is already registered.");
             }
+
             _oauthProviders.Add(definition);
             _credentials.Add(definition.AppCredential);
         });
@@ -216,8 +226,10 @@ public sealed class AgentPluginBuilder
             {
                 throw new ArgumentException("Channel declarations require unique safe identifiers and a title.");
             }
+
             var topics = new List<PluginHelpTopic>(definition.RelatedHelp);
             if (definition.Help is { } primary) { topics.Add(primary); }
+
             var existingTopics = _channels.SelectMany(item => item.Definition.RelatedHelp.Concat(
                 item.Definition.Help is { } help ? new[] { help } : Array.Empty<PluginHelpTopic>()));
             var ids = existingTopics.Select(item => item.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -231,6 +243,7 @@ public sealed class AgentPluginBuilder
                     throw new ArgumentException("Help topics require unique lowercase identifiers and nonblank embedded resource names.");
                 }
             }
+
             _channels.Add(new AgentChannelContribution(channel));
         });
 
@@ -243,6 +256,7 @@ public sealed class AgentPluginBuilder
             {
                 throw new ArgumentException("The credential key is already registered.");
             }
+
             _credentials.Add(declaration!);
         });
 
@@ -324,6 +338,7 @@ public sealed class AgentPluginBuilder
         {
             _diagnostics.Add($"{kind} '{key ?? "<null>"}' was rejected: {ex.Message}");
         }
+
         return this;
     }
 

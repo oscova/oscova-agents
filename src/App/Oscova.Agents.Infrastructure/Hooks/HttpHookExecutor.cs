@@ -40,7 +40,10 @@ internal sealed class HttpHookExecutor(
             AddEnvelopeHeaders(request, envelope);
             AddStaticHeaders(request, http.Headers);
             var secretFailure = await AddSecretHeadersAsync(request, http.SecretHeaders, timeoutCts.Token).ConfigureAwait(false);
-            if (secretFailure is not null) return secretFailure;
+            if (secretFailure is not null)
+            {
+                return secretFailure;
+            }
 
             timeoutCts.Token.ThrowIfCancellationRequested();
             recordFailedEgress = request.RequestUri is { } destination && !EgressClassifier.IsLocalHost(destination) && runContextAccessor.Current?.AirGapped != true;

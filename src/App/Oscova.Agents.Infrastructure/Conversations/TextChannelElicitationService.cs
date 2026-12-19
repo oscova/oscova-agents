@@ -179,8 +179,8 @@ public sealed class TextChannelElicitationService : ITextChannelElicitationServi
                 {
                     foreach (var field in request.EnumFields)
                     {
-                    AppendField(sb, field.Label, field.Description);
-                    var optionList = string.Join(", ", field.Options.Select(o => o.Label));
+                        AppendField(sb, field.Label, field.Description);
+                        var optionList = string.Join(", ", field.Options.Select(o => o.Label));
                         sb.AppendLine(string.Format(CultureInfo.InvariantCulture, _strings.EnumHintFormat, optionList));
                     }
 

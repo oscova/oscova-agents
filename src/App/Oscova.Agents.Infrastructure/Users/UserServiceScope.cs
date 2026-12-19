@@ -284,53 +284,53 @@ public sealed class UserServiceScope
         }
         finally
         {
-        try
-        {
-            // Drain both indexing workers while their per-user services are available.
-            await KnowledgeRecall.DisposeAsync().ConfigureAwait(false);
-            await LibraryIndexingService.DisposeAsync().ConfigureAwait(false);
-        }
-        finally
-        {
             try
             {
-                if (ChatMemoryService is IDisposable disposableChatMemory)
-                {
-                    disposableChatMemory.Dispose();
-                }
+                // Drain both indexing workers while their per-user services are available.
+                await KnowledgeRecall.DisposeAsync().ConfigureAwait(false);
+                await LibraryIndexingService.DisposeAsync().ConfigureAwait(false);
             }
             finally
             {
                 try
                 {
-                    await AppService.DisposeAsync().ConfigureAwait(false);
+                    if (ChatMemoryService is IDisposable disposableChatMemory)
+                    {
+                        disposableChatMemory.Dispose();
+                    }
                 }
                 finally
                 {
                     try
                     {
-                        if (PluginContributions is { } contributions)
-                        {
-                            await contributions.DisposeAsync().ConfigureAwait(false);
-                        }
-
-                        if (_serviceScope is IAsyncDisposable asyncDisposable)
-                        {
-                            await asyncDisposable.DisposeAsync().ConfigureAwait(false);
-                        }
-                        else
-                        {
-                            _serviceScope.Dispose();
-                        }
+                        await AppService.DisposeAsync().ConfigureAwait(false);
                     }
                     finally
                     {
-                        _initializationGate.Dispose();
-                        TextChannelRunGate.Dispose();
+                        try
+                        {
+                            if (PluginContributions is { } contributions)
+                            {
+                                await contributions.DisposeAsync().ConfigureAwait(false);
+                            }
+
+                            if (_serviceScope is IAsyncDisposable asyncDisposable)
+                            {
+                                await asyncDisposable.DisposeAsync().ConfigureAwait(false);
+                            }
+                            else
+                            {
+                                _serviceScope.Dispose();
+                            }
+                        }
+                        finally
+                        {
+                            _initializationGate.Dispose();
+                            TextChannelRunGate.Dispose();
+                        }
                     }
                 }
             }
-        }
         }
     }
 

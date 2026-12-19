@@ -219,8 +219,13 @@ public sealed class TasksController(
         var messages = run.GetLiveMessagesSnapshot();
         return new AgentTaskRun
         {
-            Id = run.Id, TaskId = run.TaskId, UserId = run.UserId, Status = run.Status,
-            StartedAt = run.StartedAt, CompletedAt = run.CompletedAt, TokensUsed = run.TokensUsed,
+            Id = run.Id,
+            TaskId = run.TaskId,
+            UserId = run.UserId,
+            Status = run.Status,
+            StartedAt = run.StartedAt,
+            CompletedAt = run.CompletedAt,
+            TokensUsed = run.TokensUsed,
             TriggerSource = run.TriggerSource,
             SystemInstruction = (string?)fields[nameof(run.SystemInstruction)],
             ResultSummary = (string?)fields[nameof(run.ResultSummary)],

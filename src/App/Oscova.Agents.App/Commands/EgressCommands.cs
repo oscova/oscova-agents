@@ -77,11 +77,30 @@ public sealed class EgressListCommand(CliHostResolver resolver, HostApiClient ap
             ("Page", $"{page.CurrentPage} of {page.TotalPages}"),
             ("Page size", page.PageSize.ToString(CultureInfo.InvariantCulture))
         };
-        if (!string.IsNullOrWhiteSpace(settings.From)) query.Add(("From", settings.From));
-        if (!string.IsNullOrWhiteSpace(settings.To)) query.Add(("To", settings.To));
-        if (!string.IsNullOrWhiteSpace(settings.Kind)) query.Add(("Kind", settings.Kind));
-        if (!string.IsNullOrWhiteSpace(settings.Source)) query.Add(("Source", settings.Source));
-        if (!string.IsNullOrWhiteSpace(settings.Search)) query.Add(("Search", settings.Search));
+        if (!string.IsNullOrWhiteSpace(settings.From))
+        {
+            query.Add(("From", settings.From));
+        }
+
+        if (!string.IsNullOrWhiteSpace(settings.To))
+        {
+            query.Add(("To", settings.To));
+        }
+
+        if (!string.IsNullOrWhiteSpace(settings.Kind))
+        {
+            query.Add(("Kind", settings.Kind));
+        }
+
+        if (!string.IsNullOrWhiteSpace(settings.Source))
+        {
+            query.Add(("Source", settings.Source));
+        }
+
+        if (!string.IsNullOrWhiteSpace(settings.Search))
+        {
+            query.Add(("Search", settings.Search));
+        }
 
         CliRender.KeyValue("Egress query", query);
         if (page.Entries.Count == 0)

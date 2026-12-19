@@ -271,8 +271,14 @@ public sealed class KnowledgeRecallService : IAsyncDisposable
     }
 
     private Task AuditAsync(string source, CancellationToken ct, string? threadId = null) => _embeddings.DescribeEgress() is { IsCloud: true } info
-        ? _egress.AppendAsync(_userId, new EgressAuditRecord { Kind = EgressAuditKinds.Embedding, Source = source,
-            ThreadId = threadId, ProviderId = info.ProviderId, ModelId = info.ModelId }, ct) : Task.CompletedTask;
+        ? _egress.AppendAsync(_userId, new EgressAuditRecord
+        {
+            Kind = EgressAuditKinds.Embedding,
+            Source = source,
+            ThreadId = threadId,
+            ProviderId = info.ProviderId,
+            ModelId = info.ModelId
+        }, ct) : Task.CompletedTask;
 
     public async ValueTask DisposeAsync()
     {

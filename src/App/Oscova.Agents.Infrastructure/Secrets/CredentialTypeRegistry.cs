@@ -113,8 +113,11 @@ public sealed class CredentialTypeRegistry : ICredentialTypeRegistry
 
         return new CredentialDeclaration
         {
-            Key = attribute.Key, Label = attribute.Label, Description = attribute.Description,
-            Scope = CredentialScope.User, Fields = CredentialFieldSets.ApiKey("API Key", attribute.EnvVariable)
+            Key = attribute.Key,
+            Label = attribute.Label,
+            Description = attribute.Description,
+            Scope = CredentialScope.User,
+            Fields = CredentialFieldSets.ApiKey("API Key", attribute.EnvVariable)
         };
     }
 

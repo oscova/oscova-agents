@@ -25,8 +25,10 @@ public sealed class WebToolApprovalService(RunContextAccessor runs, ILogger<WebT
         display.CanAllowForSession = key is not null;
         var message = new ChatDisplayMessage
         {
-            Channel = HookExecutionKinds.WebChat, From = MessageOwner.Bot,
-            AgentId = display.AgentId, ToolApproval = display
+            Channel = HookExecutionKinds.WebChat,
+            From = MessageOwner.Bot,
+            AgentId = display.AgentId,
+            ToolApproval = display
         };
         lock (_approvalLock)
         {
@@ -129,8 +131,10 @@ public sealed class WebToolApprovalService(RunContextAccessor runs, ILogger<WebT
                 {
                     thread.DisplayMessages.Add(new ChatDisplayMessage
                     {
-                        Channel = HookExecutionKinds.WebChat, From = MessageOwner.Bot,
-                        AgentId = display.AgentId, ToolApproval = display
+                        Channel = HookExecutionKinds.WebChat,
+                        From = MessageOwner.Bot,
+                        AgentId = display.AgentId,
+                        ToolApproval = display
                     });
                 }
             }

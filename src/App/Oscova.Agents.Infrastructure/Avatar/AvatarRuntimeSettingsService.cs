@@ -89,7 +89,11 @@ public sealed class AvatarRuntimeSettingsService(
             await avatarSettings.ReloadAsync().ConfigureAwait(false);
             var previousSnapshot = avatarSettings.CreateSnapshot();
             avatarSettings.BridgeUrl = bridgeUrl;
-            if (accessMode.HasValue) avatarSettings.PreferredAccessMode = accessMode.Value;
+            if (accessMode.HasValue)
+            {
+                avatarSettings.PreferredAccessMode = accessMode.Value;
+            }
+
             if (!await avatarSettings.TrySaveAsync().ConfigureAwait(false))
             {
                 avatarSettings.ApplyFrom(previousSnapshot);
@@ -222,7 +226,9 @@ public sealed class AvatarRuntimeSettingsService(
             using var lease = await AvatarFileLease.AcquireAsync(settingsLockPath, CancellationToken.None).ConfigureAwait(false);
             await avatarSettings.ReloadAsync().ConfigureAwait(false);
             if (!string.Equals(NormalizeBridgeUrl(avatarSettings.BridgeUrl), NormalizeBridgeUrl(expectedBridgeUrl), StringComparison.OrdinalIgnoreCase))
+            {
                 return false;
+            }
 
             var previousSnapshot = avatarSettings.CreateSnapshot();
             avatarSettings.PreferredAccessMode = accessMode;

@@ -23,7 +23,8 @@ public static class ImageGenerationClient
             using var gemini = new Client(apiKey: apiKey, httpOptions: new HttpOptions
             {
                 BaseUrl = baseUrl,
-                Timeout = (int)RequestTimeout.TotalMilliseconds, RetryOptions = new HttpRetryOptions { Attempts = 1 }
+                Timeout = (int)RequestTimeout.TotalMilliseconds,
+                RetryOptions = new HttpRetryOptions { Attempts = 1 }
             });
             // Gemini returns the picture as inline data when only image output is requested.
             var response = await gemini.Models.GenerateContentAsync(model, prompt,

@@ -42,6 +42,7 @@ public sealed class DiscordChannel : IAgentChannel
         var settings = await DiscordSettings.LoadAsync(context, ct).ConfigureAwait(false);
         var errors = settings.Validate(requireComplete || settings.StartAtStartup);
         if (errors.Count > 0) { throw new ArgumentException(string.Join(" ", errors.Values.Select(error => error.Message))); }
+
         return new(settings.StartAtStartup, settings.AgentId,
             connection => new DiscordChannelConnection(context, connection, settings));
     }

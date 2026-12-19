@@ -256,7 +256,10 @@ public sealed class McpRegistryToolset(
                 var count = mcpServerHub.ToolMetadata.Values.Count(tool => tool.ServerName == config.Name);
                 connection = new McpServerConnectionResult
                 {
-                    ServerId = config.Id, ServerName = config.Name, IsConnected = count > 0, ToolCount = count
+                    ServerId = config.Id,
+                    ServerName = config.Name,
+                    IsConnected = count > 0,
+                    ToolCount = count
                 };
             }
             else { connection = await mcpServerHub.AddServerAsync(config, timeoutCts.Token).ConfigureAwait(false); }

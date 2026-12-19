@@ -217,12 +217,21 @@ public static class MarkdownRenderer
                 AutolinkInline autolink => autolink.Url,
                 _ => null
             };
-            if (url is null) continue;
+            if (url is null)
+            {
+                continue;
+            }
 
             if (IsUnsafeUrl(url))
             {
-                if (node is LinkInline unsafeLink) unsafeLink.Url = string.Empty;
-                else if (node is AutolinkInline unsafeAutolink) unsafeAutolink.Url = string.Empty;
+                if (node is LinkInline unsafeLink)
+                {
+                    unsafeLink.Url = string.Empty;
+                }
+                else if (node is AutolinkInline unsafeAutolink)
+                {
+                    unsafeAutolink.Url = string.Empty;
+                }
             }
             else if (IsExternalUrl(url))
             {
@@ -235,7 +244,10 @@ public static class MarkdownRenderer
 
     private static bool IsUnsafeUrl(string? url)
     {
-        if (string.IsNullOrWhiteSpace(url)) return false;
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            return false;
+        }
         // Browsers ignore whitespace and control characters inside a scheme, so strip them before checking.
         var stripped = url.Where(c => !char.IsWhiteSpace(c) && !char.IsControl(c)).ToArray();
         var normalized = new string(stripped).ToLowerInvariant();
@@ -246,7 +258,11 @@ public static class MarkdownRenderer
 
     private static bool IsExternalUrl(string? url)
     {
-        if (string.IsNullOrWhiteSpace(url)) return false;
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            return false;
+        }
+
         return url.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
             || url.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
     }

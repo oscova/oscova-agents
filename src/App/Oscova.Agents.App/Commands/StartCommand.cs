@@ -154,7 +154,8 @@ public sealed class StartCommand(
                             : await CliStartupPlugins.SelectAsync(AnsiConsole.Console, offered, token).ConfigureAwait(false);
                         activity = BeginStartupActivity();
                         return selected;
-                    } : null,
+                    }
+                : null,
                 StartupNotice = message =>
                 {
                     if (pipe is not null) { pipe.SendAsync(new(StartupMessageKind.Notice, message), cancellationToken).GetAwaiter().GetResult(); }

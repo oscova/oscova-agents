@@ -33,8 +33,10 @@ public sealed record ChatGoal
     /// <summary>Stops the elapsed clock when continuation pauses or finishes.</summary>
     public ChatGoal WithStatus(ChatGoalStatus status, string? reason = null) => WithClockCheckpoint() with
     {
-        Status = status, Reason = reason,
-        ActiveSince = null, RunId = null,
+        Status = status,
+        Reason = reason,
+        ActiveSince = null,
+        RunId = null,
         PendingResponse = status == ChatGoalStatus.Active ? PendingResponse : null,
         PendingSteering = status == ChatGoalStatus.Active ? PendingSteering : null
     };

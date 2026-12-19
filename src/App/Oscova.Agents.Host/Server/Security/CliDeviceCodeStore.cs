@@ -85,7 +85,10 @@ public sealed class CliDeviceCodeStore : ICliDeviceCodeStore
     /// <inheritdoc />
     public bool TryRemove(string deviceCode)
     {
-        if (!_grantsByDeviceCode.TryRemove(deviceCode, out var grant)) return false;
+        if (!_grantsByDeviceCode.TryRemove(deviceCode, out var grant))
+        {
+            return false;
+        }
 
         _deviceCodeByUserCode.TryRemove(grant.UserCode, out _);
         return true;

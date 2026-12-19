@@ -44,6 +44,7 @@ public sealed class TelegramChannelConnection : IChannelConnection
         var token = await _services.CredentialResolver.ResolveAsync(
             TelegramChannel.Credential.Key, TelegramChannel.BotToken, cancellationToken).ConfigureAwait(false);
         if (string.IsNullOrWhiteSpace(token)) { throw new InvalidOperationException("Save the Telegram bot token in Credentials before starting."); }
+
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetime.Token);
         try
         {
@@ -69,6 +70,7 @@ public sealed class TelegramChannelConnection : IChannelConnection
     public async Task StopAsync(CancellationToken cancellationToken)
     {
         if (_disposed) { return; }
+
         await _lifetime.CancelAsync().ConfigureAwait(false);
         try { await _polling.ConfigureAwait(false); }
         catch (OperationCanceledException) when (_lifetime.IsCancellationRequested) { }
@@ -85,6 +87,7 @@ public sealed class TelegramChannelConnection : IChannelConnection
     private async Task OnUpdateAsync(Update update, CancellationToken ct)
     {
         if (_lifetime.IsCancellationRequested) { return; }
+
         if (_pollingHadError)
         {
             // A received update confirms polling recovery independently of sender authorization.
@@ -97,6 +100,7 @@ public sealed class TelegramChannelConnection : IChannelConnection
         {
             return;
         }
+
         var inbound = new ChannelMessage(message.Text ?? message.Caption ?? string.Empty,
             message.From.Id.ToString(CultureInfo.InvariantCulture), message.From.Username ?? message.From.FirstName,
             message.Chat.Id.ToString(CultureInfo.InvariantCulture), null, GetAttachments(message),
@@ -116,6 +120,7 @@ public sealed class TelegramChannelConnection : IChannelConnection
                 document.MimeType ?? "application/octet-stream", document.FileSize ?? 0,
                 ct => OpenReadAsync(document.FileId, ct)));
         }
+
         if (message.Photo is { Length: > 0 } photos)
         {
             var photo = photos.OrderByDescending(item => item.FileSize ?? 0)
@@ -123,6 +128,7 @@ public sealed class TelegramChannelConnection : IChannelConnection
             attachments.Add(new($"telegram-photo-{message.MessageId}.jpg", "image/jpeg", photo.FileSize ?? 0,
                 ct => OpenReadAsync(photo.FileId, ct)));
         }
+
         return attachments;
     }
 
@@ -134,6 +140,7 @@ public sealed class TelegramChannelConnection : IChannelConnection
             // Metadata stays inert until the host has authorized the incoming attachment.
             var file = await _client!.GetFile(fileId, ct).ConfigureAwait(false);
             if (string.IsNullOrWhiteSpace(file.FilePath)) { throw new InvalidOperationException("Telegram returned no file path."); }
+
             return await _httpClient.GetStreamAsync($"{_options!.BaseFileUrl}/{file.FilePath}", ct).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
@@ -184,6 +191,7 @@ public sealed class TelegramChannelConnection : IChannelConnection
     private Task OnPollingErrorAsync(Exception error, CancellationToken ct)
     {
         if (ct.IsCancellationRequested) { return Task.CompletedTask; }
+
         _pollingHadError = true;
         LogFailure(error, "poll");
         return _connection.Sink.StatusChangedAsync(new(ChannelConnectionState.Error,
@@ -202,6 +210,7 @@ public sealed class TelegramChannelConnection : IChannelConnection
     public async ValueTask DisposeAsync()
     {
         if (_disposed) { return; }
+
         try { await StopAsync(CancellationToken.None).ConfigureAwait(false); }
         finally
         {

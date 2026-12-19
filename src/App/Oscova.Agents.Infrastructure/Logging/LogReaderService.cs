@@ -155,33 +155,33 @@ public static class LogReaderService
         {
             using var reader = new StreamReader(fs);
 
-        while (await reader.ReadLineAsync().ConfigureAwait(false) is { } line)
-        {
-            if (string.IsNullOrWhiteSpace(line))
+            while (await reader.ReadLineAsync().ConfigureAwait(false) is { } line)
             {
-                continue;
-            }
-
-            try
-            {
-                var entry = JsonSerializer.Deserialize<LogEntry>(line, JsonOptions);
-                if (entry is not null)
+                if (string.IsNullOrWhiteSpace(line))
                 {
-                    if (entries.Count >= MaxLinesToRead)
-                    {
-                        entries.Dequeue();
-                    }
+                    continue;
+                }
 
-                    entries.Enqueue(entry);
+                try
+                {
+                    var entry = JsonSerializer.Deserialize<LogEntry>(line, JsonOptions);
+                    if (entry is not null)
+                    {
+                        if (entries.Count >= MaxLinesToRead)
+                        {
+                            entries.Dequeue();
+                        }
+
+                        entries.Enqueue(entry);
+                    }
+                }
+                catch
+                {
+                    // Skip malformed lines silently
                 }
             }
-            catch
-            {
-                // Skip malformed lines silently
-            }
-        }
 
-        return [.. entries];
+            return [.. entries];
         }
     }
 

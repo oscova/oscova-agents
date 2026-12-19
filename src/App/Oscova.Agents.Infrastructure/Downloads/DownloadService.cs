@@ -113,23 +113,23 @@ public sealed class DownloadService(IHttpClientFactory httpClientFactory, ILogge
                 {
                     await using var fs = new FileStream(destinationPath + ".part", FileMode.Create, FileAccess.Write, FileShare.None, 81920, useAsync: true);
 
-                var buffer = new byte[81920];
-                int read;
-                while ((read = await httpStream.ReadAsync(buffer.AsMemory(0, buffer.Length), downloadToken).ConfigureAwait(false)) > 0)
-                {
-                    await fs.WriteAsync(buffer.AsMemory(0, read), downloadToken).ConfigureAwait(false);
-                    info.BytesReceived += read;
-                    NotifyProgress();
-                }
+                    var buffer = new byte[81920];
+                    int read;
+                    while ((read = await httpStream.ReadAsync(buffer.AsMemory(0, buffer.Length), downloadToken).ConfigureAwait(false)) > 0)
+                    {
+                        await fs.WriteAsync(buffer.AsMemory(0, read), downloadToken).ConfigureAwait(false);
+                        info.BytesReceived += read;
+                        NotifyProgress();
+                    }
 
-                await fs.FlushAsync(ct).ConfigureAwait(false);
-                fs.Close();
+                    await fs.FlushAsync(ct).ConfigureAwait(false);
+                    fs.Close();
 
-                File.Move(destinationPath + ".part", destinationPath, overwrite: true);
+                    File.Move(destinationPath + ".part", destinationPath, overwrite: true);
 
-                info.Status = DownloadStatus.Completed;
-                info.CompletedAt = DateTimeOffset.UtcNow;
-                NotifyStatusChange();
+                    info.Status = DownloadStatus.Completed;
+                    info.CompletedAt = DateTimeOffset.UtcNow;
+                    NotifyStatusChange();
                 }
             }
             catch (OperationCanceledException ex)

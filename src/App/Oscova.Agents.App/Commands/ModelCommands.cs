@@ -40,8 +40,11 @@ public sealed class ModelsTestCommand(CliHostResolver resolver, HostApiClient ap
             var cancelled = cancellationToken.IsCancellationRequested;
             result = new()
             {
-                Outcome = cancelled ? "cancelled" : "timedout", Reason = cancelled ? "request-cancelled" : "request-timeout",
-                TestKind = "transport", ElapsedMilliseconds = elapsed.ElapsedMilliseconds, CleanupConfirmed = false,
+                Outcome = cancelled ? "cancelled" : "timedout",
+                Reason = cancelled ? "request-cancelled" : "request-timeout",
+                TestKind = "transport",
+                ElapsedMilliseconds = elapsed.ElapsedMilliseconds,
+                CleanupConfirmed = false,
                 Message = cancelled ? "The request was cancelled. Host cleanup could not be confirmed."
                     : "The host did not return a test result before the request timed out. Host cleanup could not be confirmed."
             };
@@ -50,8 +53,11 @@ public sealed class ModelsTestCommand(CliHostResolver resolver, HostApiClient ap
         {
             result = new()
             {
-                Outcome = "failed", Reason = "request-failed", TestKind = "transport",
-                ElapsedMilliseconds = elapsed.ElapsedMilliseconds, CleanupConfirmed = false,
+                Outcome = "failed",
+                Reason = "request-failed",
+                TestKind = "transport",
+                ElapsedMilliseconds = elapsed.ElapsedMilliseconds,
+                CleanupConfirmed = false,
                 Message = $"The request failed: {exception.Message} Host cleanup could not be confirmed."
             };
         }
@@ -110,7 +116,11 @@ public sealed class ModelsTestCommand(CliHostResolver resolver, HostApiClient ap
 
     private static int ExitCode(ProviderTestResult result) => result.Outcome switch
     {
-        "passed" => 0, "skipped" => 2, "timedout" => 3, "cancelled" => 130, _ => 1
+        "passed" => 0,
+        "skipped" => 2,
+        "timedout" => 3,
+        "cancelled" => 130,
+        _ => 1
     };
 }
 

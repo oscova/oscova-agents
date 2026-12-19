@@ -147,7 +147,8 @@ public sealed class ChatSessionService(
         var scope = await userServiceManager.GetOrCreateScopeAsync(userId, ct).ConfigureAwait(false);
         var view = new ChatThreadViewResponse
         {
-            Thread = thread, HasOlderMessages = thread.HasOlderDisplayMessages,
+            Thread = thread,
+            HasOlderMessages = thread.HasOlderDisplayMessages,
             HasSession = thread.SessionElement is not null,
             CanContinue = ChatThreadAgentSessionStore.GetRunOutcome(thread.SessionElement) == ChatRunOutcome.Stopped,
             ContinuationRecipientAgentId = ChatParticipantSessions.Read(thread.SessionElement).LastRecipientId,
@@ -528,21 +529,21 @@ public sealed class ChatSessionService(
     }
 
     public async Task<ChatThread> CreateThreadAsync(string userId, string? agentId, string? projectId, CancellationToken ct = default)
+    {
+        var userScope = await userServiceManager.GetOrCreateScopeAsync(userId, ct).ConfigureAwait(false);
+        var agentDefinition = userScope.AppService.ResolveAgentDefinition(agentId);
+
+        if (projectId is not null) { await userScope.ProjectAccess.AuthorizeAsync(projectId, ct).ConfigureAwait(false); }
+
+        await userScope.CurrentChatThreadService.StartNewConversationAsync(agentDefinition.Id, projectId, ct).ConfigureAwait(false);
+
+        return new ChatThread
         {
-            var userScope = await userServiceManager.GetOrCreateScopeAsync(userId, ct).ConfigureAwait(false);
-            var agentDefinition = userScope.AppService.ResolveAgentDefinition(agentId);
-
-            if (projectId is not null) { await userScope.ProjectAccess.AuthorizeAsync(projectId, ct).ConfigureAwait(false); }
-
-            await userScope.CurrentChatThreadService.StartNewConversationAsync(agentDefinition.Id, projectId, ct).ConfigureAwait(false);
-
-            return new ChatThread
-            {
-                AgentId = agentDefinition.Id,
-                AgentName = agentDefinition.Name,
-                ProjectId = projectId
-            };
-        }
+            AgentId = agentDefinition.Id,
+            AgentName = agentDefinition.Name,
+            ProjectId = projectId
+        };
+    }
 
     /// <summary>
     /// Returns the current user's most recent resumable thread, if one is still inside the UI resume window.
@@ -570,150 +571,150 @@ public sealed class ChatSessionService(
         => SaveThreadCoreAsync(userId, thread, create: false, ct);
 
     private async Task SaveThreadCoreAsync(string userId, ChatThread thread, bool create, CancellationToken ct)
+    {
+        var userScope = await userServiceManager.GetOrCreateScopeAsync(userId, ct).ConfigureAwait(false);
+        var existingThread = await userScope.ChatThreadRepository.GetThreadAsync(userId, thread.Id, ct).ConfigureAwait(false);
+        if (existingThread is not null && !string.Equals(existingThread.ProjectId, thread.ProjectId, StringComparison.Ordinal))
         {
-            var userScope = await userServiceManager.GetOrCreateScopeAsync(userId, ct).ConfigureAwait(false);
-            var existingThread = await userScope.ChatThreadRepository.GetThreadAsync(userId, thread.Id, ct).ConfigureAwait(false);
-            if (existingThread is not null && !string.Equals(existingThread.ProjectId, thread.ProjectId, StringComparison.Ordinal))
-            {
-                throw new InvalidOperationException("A saved conversation cannot change project.");
-            }
-
-            var changingIncognito = existingThread is not null && existingThread.IsIncognito != thread.IsIncognito;
-            if (changingIncognito && existingThread!.DisplayMessages.Count > 0)
-            {
-                throw new InvalidOperationException("Incognito mode cannot change after the first message.");
-            }
-
-            var draftPreset = changingIncognito
-                ? await userScope.ConversationChoices.GetAsync(userId, existingThread!, ct).ConfigureAwait(false)
-                : ChatPermissionPreset.UseAgentPolicy;
-            if (thread.ProjectId is not null) { await userScope.ProjectAccess.AuthorizeAsync(thread.ProjectId, ct).ConfigureAwait(false); }
-
-            var agentDefinition = userScope.AppService.ResolveAgentDefinition(thread.AgentId ?? existingThread?.AgentId);
-
-            thread.AgentId = agentDefinition.Id;
-            thread.AgentName = agentDefinition.Name;
-            thread.IsUnread = false;
-            thread.ArchivedAt = existingThread?.ArchivedAt;
-            // Browser saves cannot create or replace server-owned branch provenance or checkpoints.
-            thread.BranchOrigin = existingThread?.BranchOrigin;
-            thread.SessionCheckpoints = existingThread?.SessionCheckpoints ??
-                new Dictionary<string, System.Text.Json.JsonElement>(StringComparer.Ordinal);
-            thread.BranchableMessageIds = existingThread?.BranchableMessageIds ?? [];
-
-            if (changingIncognito)
-            {
-                // A preset can save an empty draft, so its storage follows the first-message incognito choice.
-                await userScope.ConversationChoices.DeleteAsync(userId, existingThread!, ct).ConfigureAwait(false);
-                await userScope.ChatThreadRepository.DeleteThreadAsync(userId, thread.Id, ct).ConfigureAwait(false);
-            }
-
-            if (create || changingIncognito)
-            {
-                await userScope.ChatThreadRepository.CreateThreadAsync(userId, thread, ct: ct).ConfigureAwait(false);
-            }
-            else
-            {
-                await userScope.ChatThreadRepository.SaveThreadAsync(userId, thread, ct: ct).ConfigureAwait(false);
-            }
-
-            if (changingIncognito)
-            {
-                await userScope.ConversationChoices.SaveAsync(userId, thread, draftPreset, ct).ConfigureAwait(false);
-            }
-
-            await NotifyThreadChangedAsync(userId).ConfigureAwait(false);
+            throw new InvalidOperationException("A saved conversation cannot change project.");
         }
+
+        var changingIncognito = existingThread is not null && existingThread.IsIncognito != thread.IsIncognito;
+        if (changingIncognito && existingThread!.DisplayMessages.Count > 0)
+        {
+            throw new InvalidOperationException("Incognito mode cannot change after the first message.");
+        }
+
+        var draftPreset = changingIncognito
+            ? await userScope.ConversationChoices.GetAsync(userId, existingThread!, ct).ConfigureAwait(false)
+            : ChatPermissionPreset.UseAgentPolicy;
+        if (thread.ProjectId is not null) { await userScope.ProjectAccess.AuthorizeAsync(thread.ProjectId, ct).ConfigureAwait(false); }
+
+        var agentDefinition = userScope.AppService.ResolveAgentDefinition(thread.AgentId ?? existingThread?.AgentId);
+
+        thread.AgentId = agentDefinition.Id;
+        thread.AgentName = agentDefinition.Name;
+        thread.IsUnread = false;
+        thread.ArchivedAt = existingThread?.ArchivedAt;
+        // Browser saves cannot create or replace server-owned branch provenance or checkpoints.
+        thread.BranchOrigin = existingThread?.BranchOrigin;
+        thread.SessionCheckpoints = existingThread?.SessionCheckpoints ??
+            new Dictionary<string, System.Text.Json.JsonElement>(StringComparer.Ordinal);
+        thread.BranchableMessageIds = existingThread?.BranchableMessageIds ?? [];
+
+        if (changingIncognito)
+        {
+            // A preset can save an empty draft, so its storage follows the first-message incognito choice.
+            await userScope.ConversationChoices.DeleteAsync(userId, existingThread!, ct).ConfigureAwait(false);
+            await userScope.ChatThreadRepository.DeleteThreadAsync(userId, thread.Id, ct).ConfigureAwait(false);
+        }
+
+        if (create || changingIncognito)
+        {
+            await userScope.ChatThreadRepository.CreateThreadAsync(userId, thread, ct: ct).ConfigureAwait(false);
+        }
+        else
+        {
+            await userScope.ChatThreadRepository.SaveThreadAsync(userId, thread, ct: ct).ConfigureAwait(false);
+        }
+
+        if (changingIncognito)
+        {
+            await userScope.ConversationChoices.SaveAsync(userId, thread, draftPreset, ct).ConfigureAwait(false);
+        }
+
+        await NotifyThreadChangedAsync(userId).ConfigureAwait(false);
+    }
 
     public async Task<ChatThread?> BranchThreadAsync(string userId, string sourceThreadId,
             string messageId, CancellationToken ct = default)
+    {
+        var scope = await userServiceManager.GetOrCreateScopeAsync(userId, ct).ConfigureAwait(false);
+        var repository = scope.ChatThreadRepository;
+        var source = await repository.GetThreadAsync(userId, sourceThreadId, ct).ConfigureAwait(false);
+        if (source is null) { return null; }
+
+        if (source.SessionCheckpoints is not { } retained ||
+            !retained.TryGetValue(messageId, out var checkpointJson))
         {
-            var scope = await userServiceManager.GetOrCreateScopeAsync(userId, ct).ConfigureAwait(false);
-            var repository = scope.ChatThreadRepository;
-            var source = await repository.GetThreadAsync(userId, sourceThreadId, ct).ConfigureAwait(false);
-            if (source is null) { return null; }
-
-            if (source.SessionCheckpoints is not { } retained ||
-                !retained.TryGetValue(messageId, out var checkpointJson))
-            {
-                throw new InvalidOperationException("This reply has no saved context for branching.");
-            }
-
-            var checkpoint = System.Text.Json.JsonSerializer.Deserialize<ChatTurnCheckpoint>(checkpointJson)
-                ?? throw new InvalidOperationException("The reply checkpoint cannot be read.");
-            var cutoff = source.DisplayMessages.ToList().FindIndex(message => message.MessageId == messageId);
-            if (cutoff < 0 || checkpoint.Thread.DisplayMessages.Count != cutoff + 1 ||
-                checkpoint.Thread.DisplayMessages[^1].MessageId != messageId ||
-                !source.DisplayMessages.Take(cutoff + 1).Select(message => message.MessageId)
-                    .SequenceEqual(checkpoint.Thread.DisplayMessages.Select(message => message.MessageId), StringComparer.Ordinal))
-            {
-                throw new InvalidOperationException("The reply no longer matches its saved context.");
-            }
-
-            if (source.ProjectId is not null) { await scope.ProjectAccess.AuthorizeAsync(source.ProjectId, ct).ConfigureAwait(false); }
-
-            var definition = scope.AppService.ResolveAgentDefinition(checkpoint.Thread.AgentId);
-            if (definition.Id != checkpoint.Thread.AgentId)
-            {
-                throw new InvalidOperationException("The reply's original agent is unavailable.");
-            }
-
-            var rootId = source.BranchOrigin?.RootThreadId ?? source.Id;
-            // The branch endpoint holds both source and family leases through the child save.
-            var summaries = await repository.GetThreadsAsync(userId, ct).ConfigureAwait(false);
-            var ephemeral = await repository.GetIncognitoThreadsAsync(userId, ct).ConfigureAwait(false);
-            var family = summaries.Concat(ephemeral).Where(thread => thread.BranchOrigin?.RootThreadId == rootId)
-                .Select(thread => thread.BranchOrigin!).ToArray();
-            var number = family.Select(origin => origin.Number).DefaultIfEmpty(1).Max() + 1;
-            var rootTitle = source.BranchOrigin?.RootTitle ??
-                family.OrderBy(origin => origin.Number).FirstOrDefault()?.RootTitle ?? source.Title;
-            var suffix = " (" + number.ToString(System.Globalization.CultureInfo.InvariantCulture) + ")";
-            var baseLength = Math.Min(rootTitle.Length, RenameThreadRequest.MaxTitleLength - suffix.Length);
-            if (baseLength > 0 && char.IsHighSurrogate(rootTitle[baseLength - 1])) { baseLength--; }
-
-            var child = System.Text.Json.JsonSerializer.Deserialize<ChatThread>(
-                System.Text.Json.JsonSerializer.Serialize(checkpoint.Thread))
-                ?? throw new InvalidOperationException("The captured thread cannot be copied.");
-            child.Id = Guid.NewGuid().ToString();
-            child.Title = rootTitle[..baseLength].TrimEnd() + suffix;
-            child.AgentId = definition.Id;
-            child.AgentName = definition.Name;
-            child.IsUnread = false;
-            child.IsCurrent = false;
-            child.LastIndexedMessageCount = 0;
-            // A goal-only reply anchors its own branch divider when there is no visible user turn.
-            var userMessageId = child.DisplayMessages.LastOrDefault(message =>
-                message.From == MessageOwner.User && !message.IsInteractionResponse)?.MessageId ?? messageId;
-            child.BranchOrigin = new ChatBranchOrigin(source.Id, messageId, userMessageId, rootId, rootTitle, number);
-            child.SourceThreadAvailable = true;
-
-            try
-            {
-                var paths = await chatAttachmentService.CopyThreadFilesAsync(userId, source.Id, child,
-                    checkpoint.ToolOutputFileNames, protector, ct).ConfigureAwait(false);
-                child.DisplayMessages = Infrastructure.Chat.ChatAttachmentService
-                    .RebindFilePaths(child.DisplayMessages.ToList(), paths);
-                child.SessionElement = Infrastructure.Chat.ChatAttachmentService
-                    .RebindFilePaths(child.SessionElement, paths);
-                child.SystemInstruction = child.SystemInstruction is null ? null :
-                    Infrastructure.Chat.ChatAttachmentService.RebindFilePaths(child.SystemInstruction, paths);
-                var prefixIds = child.DisplayMessages.Select(message => message.MessageId).ToHashSet(StringComparer.Ordinal);
-                child.SessionCheckpoints = retained.Where(pair => prefixIds.Contains(pair.Key))
-                    .ToDictionary(pair => pair.Key, pair => Infrastructure.Chat.ChatAttachmentService
-                        .RebindFilePaths(pair.Value, paths), StringComparer.Ordinal);
-                await repository.CreateThreadAsync(userId, child, ct: ct).ConfigureAwait(false);
-            }
-            catch
-            {
-                try { await repository.DeleteThreadAsync(userId, child.Id, CancellationToken.None).ConfigureAwait(false); }
-                finally { chatAttachmentService.DeleteThreadFolder(userId, child.Id, child.IsIncognito); }
-
-                throw;
-            }
-
-            await NotifyThreadChangedAsync(userId).ConfigureAwait(false);
-            return child;
+            throw new InvalidOperationException("This reply has no saved context for branching.");
         }
+
+        var checkpoint = System.Text.Json.JsonSerializer.Deserialize<ChatTurnCheckpoint>(checkpointJson)
+            ?? throw new InvalidOperationException("The reply checkpoint cannot be read.");
+        var cutoff = source.DisplayMessages.ToList().FindIndex(message => message.MessageId == messageId);
+        if (cutoff < 0 || checkpoint.Thread.DisplayMessages.Count != cutoff + 1 ||
+            checkpoint.Thread.DisplayMessages[^1].MessageId != messageId ||
+            !source.DisplayMessages.Take(cutoff + 1).Select(message => message.MessageId)
+                .SequenceEqual(checkpoint.Thread.DisplayMessages.Select(message => message.MessageId), StringComparer.Ordinal))
+        {
+            throw new InvalidOperationException("The reply no longer matches its saved context.");
+        }
+
+        if (source.ProjectId is not null) { await scope.ProjectAccess.AuthorizeAsync(source.ProjectId, ct).ConfigureAwait(false); }
+
+        var definition = scope.AppService.ResolveAgentDefinition(checkpoint.Thread.AgentId);
+        if (definition.Id != checkpoint.Thread.AgentId)
+        {
+            throw new InvalidOperationException("The reply's original agent is unavailable.");
+        }
+
+        var rootId = source.BranchOrigin?.RootThreadId ?? source.Id;
+        // The branch endpoint holds both source and family leases through the child save.
+        var summaries = await repository.GetThreadsAsync(userId, ct).ConfigureAwait(false);
+        var ephemeral = await repository.GetIncognitoThreadsAsync(userId, ct).ConfigureAwait(false);
+        var family = summaries.Concat(ephemeral).Where(thread => thread.BranchOrigin?.RootThreadId == rootId)
+            .Select(thread => thread.BranchOrigin!).ToArray();
+        var number = family.Select(origin => origin.Number).DefaultIfEmpty(1).Max() + 1;
+        var rootTitle = source.BranchOrigin?.RootTitle ??
+            family.OrderBy(origin => origin.Number).FirstOrDefault()?.RootTitle ?? source.Title;
+        var suffix = " (" + number.ToString(System.Globalization.CultureInfo.InvariantCulture) + ")";
+        var baseLength = Math.Min(rootTitle.Length, RenameThreadRequest.MaxTitleLength - suffix.Length);
+        if (baseLength > 0 && char.IsHighSurrogate(rootTitle[baseLength - 1])) { baseLength--; }
+
+        var child = System.Text.Json.JsonSerializer.Deserialize<ChatThread>(
+            System.Text.Json.JsonSerializer.Serialize(checkpoint.Thread))
+            ?? throw new InvalidOperationException("The captured thread cannot be copied.");
+        child.Id = Guid.NewGuid().ToString();
+        child.Title = rootTitle[..baseLength].TrimEnd() + suffix;
+        child.AgentId = definition.Id;
+        child.AgentName = definition.Name;
+        child.IsUnread = false;
+        child.IsCurrent = false;
+        child.LastIndexedMessageCount = 0;
+        // A goal-only reply anchors its own branch divider when there is no visible user turn.
+        var userMessageId = child.DisplayMessages.LastOrDefault(message =>
+            message.From == MessageOwner.User && !message.IsInteractionResponse)?.MessageId ?? messageId;
+        child.BranchOrigin = new ChatBranchOrigin(source.Id, messageId, userMessageId, rootId, rootTitle, number);
+        child.SourceThreadAvailable = true;
+
+        try
+        {
+            var paths = await chatAttachmentService.CopyThreadFilesAsync(userId, source.Id, child,
+                checkpoint.ToolOutputFileNames, protector, ct).ConfigureAwait(false);
+            child.DisplayMessages = Infrastructure.Chat.ChatAttachmentService
+                .RebindFilePaths(child.DisplayMessages.ToList(), paths);
+            child.SessionElement = Infrastructure.Chat.ChatAttachmentService
+                .RebindFilePaths(child.SessionElement, paths);
+            child.SystemInstruction = child.SystemInstruction is null ? null :
+                Infrastructure.Chat.ChatAttachmentService.RebindFilePaths(child.SystemInstruction, paths);
+            var prefixIds = child.DisplayMessages.Select(message => message.MessageId).ToHashSet(StringComparer.Ordinal);
+            child.SessionCheckpoints = retained.Where(pair => prefixIds.Contains(pair.Key))
+                .ToDictionary(pair => pair.Key, pair => Infrastructure.Chat.ChatAttachmentService
+                    .RebindFilePaths(pair.Value, paths), StringComparer.Ordinal);
+            await repository.CreateThreadAsync(userId, child, ct: ct).ConfigureAwait(false);
+        }
+        catch
+        {
+            try { await repository.DeleteThreadAsync(userId, child.Id, CancellationToken.None).ConfigureAwait(false); }
+            finally { chatAttachmentService.DeleteThreadFolder(userId, child.Id, child.IsIncognito); }
+
+            throw;
+        }
+
+        await NotifyThreadChangedAsync(userId).ConfigureAwait(false);
+        return child;
+    }
 
     /// <summary>Renames one owned conversation without changing its current or unread state.</summary>
     public async Task<bool> RenameThreadAsync(
@@ -758,98 +759,98 @@ public sealed class ChatSessionService(
     }
 
     public async Task DeleteThreadAsync(string userId, string threadId, CancellationToken ct = default)
+    {
+        // Drain the active run before deletion so late completion cannot restore discarded chat state.
+        threadRunGuard.Cancel(userId, threadId);
+        using var deletionLease = await threadRunGuard.AcquireAsync(userId, threadId, $"delete_{Guid.NewGuid():N}", ct).ConfigureAwait(false);
+        var userScope = await userServiceManager.GetOrCreateScopeAsync(userId, ct).ConfigureAwait(false);
+        // The repository delete drops the in-memory thread, so read the flag before it goes.
+        var thread = await userScope.ChatThreadRepository.GetThreadAsync(userId, threadId, ct).ConfigureAwait(false);
+        var incognito = thread?.IsIncognito == true;
+        // Dependent stores use the canonical identity even when the route accepted a case alias.
+        threadId = thread?.Id ?? threadId;
+        await userScope.ChatThreadRepository.DeleteThreadAsync(userId, threadId, ct).ConfigureAwait(false);
+        // Remove staged attachments alongside the thread; failures are logged inside the service.
+        chatAttachmentService.DeleteThreadFolder(userId, threadId, incognito);
+        // Tear down the conversation's shell container alongside the thread; thread deletion remains authoritative.
+        try
         {
-            // Drain the active run before deletion so late completion cannot restore discarded chat state.
-            threadRunGuard.Cancel(userId, threadId);
-            using var deletionLease = await threadRunGuard.AcquireAsync(userId, threadId, $"delete_{Guid.NewGuid():N}", ct).ConfigureAwait(false);
-            var userScope = await userServiceManager.GetOrCreateScopeAsync(userId, ct).ConfigureAwait(false);
-            // The repository delete drops the in-memory thread, so read the flag before it goes.
-            var thread = await userScope.ChatThreadRepository.GetThreadAsync(userId, threadId, ct).ConfigureAwait(false);
-            var incognito = thread?.IsIncognito == true;
-            // Dependent stores use the canonical identity even when the route accepted a case alias.
-            threadId = thread?.Id ?? threadId;
-            await userScope.ChatThreadRepository.DeleteThreadAsync(userId, threadId, ct).ConfigureAwait(false);
-            // Remove staged attachments alongside the thread; failures are logged inside the service.
-            chatAttachmentService.DeleteThreadFolder(userId, threadId, incognito);
-            // Tear down the conversation's shell container alongside the thread; thread deletion remains authoritative.
-            try
+            try { await nodeBroker.CleanupExecutionAsync(userId, threadId, ct).ConfigureAwait(false); }
+            finally
             {
-                try { await nodeBroker.CleanupExecutionAsync(userId, threadId, ct).ConfigureAwait(false); }
-                finally
-                {
-                    await shellBackgroundJobProvider.CleanupExecutionAsync(threadId, ct).ConfigureAwait(false);
-                    await shellExecutorProvider.EvictAsync(threadId).ConfigureAwait(false);
-                }
+                await shellBackgroundJobProvider.CleanupExecutionAsync(threadId, ct).ConfigureAwait(false);
+                await shellExecutorProvider.EvictAsync(threadId).ConfigureAwait(false);
             }
-            catch (Exception ex)
-            {
-                logger.LogWarning(ex, "Deleted thread {ThreadId} for user {UserId}, but shell teardown failed.", threadId, userId);
-            }
-
-            // Primary thread deletion is authoritative; memory cleanup is best-effort follow-up work.
-            try
-            {
-                await userScope.ChatMemoryService.DeleteThreadAsync(userId, threadId, ct).ConfigureAwait(false);
-            }
-            catch (Exception ex)
-            {
-                logger.LogWarning(ex, "Deleted thread {ThreadId} for user {UserId}, but chat memory cleanup failed.", threadId, userId);
-            }
-
-            await NotifyThreadChangedAsync(userId).ConfigureAwait(false);
-            projectionStore.Remove(userId, threadId);
         }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Deleted thread {ThreadId} for user {UserId}, but shell teardown failed.", threadId, userId);
+        }
+
+        // Primary thread deletion is authoritative; memory cleanup is best-effort follow-up work.
+        try
+        {
+            await userScope.ChatMemoryService.DeleteThreadAsync(userId, threadId, ct).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Deleted thread {ThreadId} for user {UserId}, but chat memory cleanup failed.", threadId, userId);
+        }
+
+        await NotifyThreadChangedAsync(userId).ConfigureAwait(false);
+        projectionStore.Remove(userId, threadId);
+    }
 
     public async Task<bool> DeleteAllThreadsAsync(string userId, CancellationToken ct = default)
-        {
-            var succeeded = true;
-            var userScope = await userServiceManager.GetOrCreateScopeAsync(userId, ct).ConfigureAwait(false);
-            // GetThreadsAsync is persisted-only, so incognito shell containers need the second source.
-            IReadOnlyList<ChatThread> threads =
-            [
-                .. await userScope.ChatThreadRepository.GetThreadsAsync(userId, ct: ct).ConfigureAwait(false),
+    {
+        var succeeded = true;
+        var userScope = await userServiceManager.GetOrCreateScopeAsync(userId, ct).ConfigureAwait(false);
+        // GetThreadsAsync is persisted-only, so incognito shell containers need the second source.
+        IReadOnlyList<ChatThread> threads =
+        [
+            .. await userScope.ChatThreadRepository.GetThreadsAsync(userId, ct: ct).ConfigureAwait(false),
                 .. await userScope.ChatThreadRepository.GetIncognitoThreadsAsync(userId, ct).ConfigureAwait(false)
-            ];
-            await userScope.ChatThreadRepository.DeleteAllThreadsAsync(userId, ct).ConfigureAwait(false);
-            // Remove every staged attachment folder for this user; failures are logged inside the service.
-            succeeded &= chatAttachmentService.DeleteAllThreadFolders(userId);
-            // Tear down shell work owned by deleted conversations; deletion itself remains authoritative.
+        ];
+        await userScope.ChatThreadRepository.DeleteAllThreadsAsync(userId, ct).ConfigureAwait(false);
+        // Remove every staged attachment folder for this user; failures are logged inside the service.
+        succeeded &= chatAttachmentService.DeleteAllThreadFolders(userId);
+        // Tear down shell work owned by deleted conversations; deletion itself remains authoritative.
+        try
+        {
             try
             {
-                try
+                await Task.WhenAll(threads.Select(thread => nodeBroker.CleanupExecutionAsync(userId, thread.Id, ct)))
+                    .ConfigureAwait(false);
+            }
+            finally
+            {
+                await shellBackgroundJobProvider.CleanupUserAsync(userId, ct).ConfigureAwait(false);
+                foreach (ChatThread thread in threads)
                 {
-                    await Task.WhenAll(threads.Select(thread => nodeBroker.CleanupExecutionAsync(userId, thread.Id, ct)))
-                        .ConfigureAwait(false);
-                }
-                finally
-                {
-                    await shellBackgroundJobProvider.CleanupUserAsync(userId, ct).ConfigureAwait(false);
-                    foreach (ChatThread thread in threads)
-                    {
-                        await shellExecutorProvider.EvictAsync(thread.Id).ConfigureAwait(false);
-                    }
+                    await shellExecutorProvider.EvictAsync(thread.Id).ConfigureAwait(false);
                 }
             }
-            catch (Exception ex)
-            {
-                succeeded = false;
-                logger.LogWarning(ex, "Deleted all threads for user {UserId}, but shell teardown failed.", userId);
-            }
-
-            // Bulk thread deletion is authoritative; memory cleanup is best-effort follow-up work.
-            try
-            {
-                await userScope.ChatMemoryService.DeleteAllThreadsAsync(userId, ct).ConfigureAwait(false);
-            }
-            catch (Exception ex)
-            {
-                succeeded = false;
-                logger.LogWarning(ex, "Deleted all threads for user {UserId}, but chat memory cleanup failed.", userId);
-            }
-
-            await NotifyThreadChangedAsync(userId).ConfigureAwait(false);
-            return succeeded;
         }
+        catch (Exception ex)
+        {
+            succeeded = false;
+            logger.LogWarning(ex, "Deleted all threads for user {UserId}, but shell teardown failed.", userId);
+        }
+
+        // Bulk thread deletion is authoritative; memory cleanup is best-effort follow-up work.
+        try
+        {
+            await userScope.ChatMemoryService.DeleteAllThreadsAsync(userId, ct).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            succeeded = false;
+            logger.LogWarning(ex, "Deleted all threads for user {UserId}, but chat memory cleanup failed.", userId);
+        }
+
+        await NotifyThreadChangedAsync(userId).ConfigureAwait(false);
+        return succeeded;
+    }
 
     public async Task SubmitBooleanElicitationAsync(string userId, Guid requestId, bool? value, bool isCancel, CancellationToken ct = default)
     {

@@ -220,8 +220,13 @@ public sealed class NodeCommand(CliHostResolver resolver, CliDeviceLoginFlow log
 
             if (settings.Json)
             {
-                await CliOutput.WriteJsonAsync(new { state, host = host.HostUrl, nodeId = stored.NodeId,
-                    permissions = policy?.GrantedPermissions }, CancellationToken.None).ConfigureAwait(false);
+                await CliOutput.WriteJsonAsync(new
+                {
+                    state,
+                    host = host.HostUrl,
+                    nodeId = stored.NodeId,
+                    permissions = policy?.GrantedPermissions
+                }, CancellationToken.None).ConfigureAwait(false);
                 return;
             }
 
@@ -322,8 +327,13 @@ public sealed class NodeCommand(CliHostResolver resolver, CliDeviceLoginFlow log
 
         if (settings.Json)
         {
-            await CliOutput.WriteJsonAsync(new { state = status?.State ?? "Stopped", host = host.HostUrl,
-                nodeId = entry?.NodeId, pid = status?.Pid }, ct).ConfigureAwait(false);
+            await CliOutput.WriteJsonAsync(new
+            {
+                state = status?.State ?? "Stopped",
+                host = host.HostUrl,
+                nodeId = entry?.NodeId,
+                pid = status?.Pid
+            }, ct).ConfigureAwait(false);
         }
         else if (!settings.Quiet)
         {

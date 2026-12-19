@@ -143,11 +143,21 @@ public sealed class HelpContentService(PluginPresentationService presentation,
     {
         foreach (var node in document.Descendants())
         {
-            if (node is not LinkInline link || string.IsNullOrEmpty(link.Url)) continue;
+            if (node is not LinkInline link || string.IsNullOrEmpty(link.Url))
+            {
+                continue;
+            }
 
             var url = link.Url;
-            if (url.Contains('/') || url.Contains(':')) continue;
-            if (!url.EndsWith(".md", StringComparison.OrdinalIgnoreCase)) continue;
+            if (url.Contains('/') || url.Contains(':'))
+            {
+                continue;
+            }
+
+            if (!url.EndsWith(".md", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
 
             var topicKey = resolveLink(url);
             // Known topic → its key. Unknown .md → the bare filename: the panel's loader rejects

@@ -52,8 +52,12 @@ internal sealed class DeepSeekSpeechProvider(HttpClient http) : ISpeechRecogniti
         return new SpeechSynthesisResponse
         {
             Audio = request.IncludeWavHeader ? PcmWaveWriter.Write(pcm, SampleRate, 1, 16) : pcm,
-            SampleRate = SampleRate, Channels = 1, BitsPerSample = 16, TotalSamples = pcm.Length / sizeof(short),
-            VoiceId = voice, DurationMs = started.Elapsed.TotalMilliseconds
+            SampleRate = SampleRate,
+            Channels = 1,
+            BitsPerSample = 16,
+            TotalSamples = pcm.Length / sizeof(short),
+            VoiceId = voice,
+            DurationMs = started.Elapsed.TotalMilliseconds
         };
     }
 

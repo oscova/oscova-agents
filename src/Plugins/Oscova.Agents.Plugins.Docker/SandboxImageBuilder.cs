@@ -130,6 +130,7 @@ public sealed class SandboxImageBuilder : IAsyncDisposable
         {
             CancellationTokenSource previous;
             lock (_preparationLock) { previous = _preparation; }
+
             await previous.CancelAsync().ConfigureAwait(false);
             await _buildGate.WaitAsync().ConfigureAwait(false);
             try { lock (_preparationLock) { _preparation = new(); } }
@@ -348,6 +349,7 @@ public sealed class SandboxImageBuilder : IAsyncDisposable
         using var process = new Process { StartInfo = startInfo };
         cancellationToken.ThrowIfCancellationRequested();
         if (!process.Start()) { throw new InvalidOperationException("Docker process could not be started."); }
+
         Task stdoutTask = StreamLinesAsync(process.StandardOutput, isError: false, onOutput, cancellationToken);
         Task stderrTask = StreamLinesAsync(process.StandardError, isError: true, onOutput, cancellationToken);
         try
@@ -373,6 +375,7 @@ public sealed class SandboxImageBuilder : IAsyncDisposable
             logger?.LogError(ex, "Failed to terminate cancelled Docker process {ProcessId}.", process.Id);
             throw;
         }
+
         await process.WaitForExitAsync(CancellationToken.None).ConfigureAwait(false);
         try { await Task.WhenAll(stdout, stderr).ConfigureAwait(false); }
         catch (OperationCanceledException) { }

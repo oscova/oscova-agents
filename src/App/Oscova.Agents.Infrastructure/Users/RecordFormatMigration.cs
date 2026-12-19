@@ -441,10 +441,10 @@ public sealed class RecordFormatMigration(
     // Where two retired tools map to one knowledge tool, the strictest approval wins.
     private static List<AgentToolPolicy> MapToolPolicies(IEnumerable<AgentToolPolicy> policies) =>
         policies.Select(policy => new AgentToolPolicy
-            {
-                ToolName = RetiredKnowledgeTools.GetValueOrDefault(policy.ToolName, policy.ToolName),
-                ApprovalMode = policy.ApprovalMode
-            })
+        {
+            ToolName = RetiredKnowledgeTools.GetValueOrDefault(policy.ToolName, policy.ToolName),
+            ApprovalMode = policy.ApprovalMode
+        })
             .GroupBy(policy => policy.ToolName, StringComparer.OrdinalIgnoreCase)
             .Select(group => group.MaxBy(policy => policy.ApprovalMode switch
             {

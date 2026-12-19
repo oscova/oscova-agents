@@ -48,7 +48,10 @@ public sealed partial class WorkspaceFileAccess
         using UnixOpenedParent parent = OpenParentUnix(path, createParents: false);
         // Special files must reach the seekability guard without waiting for another process.
         int descriptor = OpenAt(parent.DirectoryDescriptor, parent.TargetName, UnixReadOnly | UnixNoFollow | UnixCloseOnExec | UnixNonBlocking);
-        if (descriptor < 0) throw CreateUnixException("Open", path.FullPath, Marshal.GetLastPInvokeError());
+        if (descriptor < 0)
+        {
+            throw CreateUnixException("Open", path.FullPath, Marshal.GetLastPInvokeError());
+        }
 
         var handle = new SafeFileHandle((IntPtr)descriptor, ownsHandle: true);
         try
@@ -72,7 +75,10 @@ public sealed partial class WorkspaceFileAccess
                 parent.TargetName,
                 UnixWriteOnly | UnixCreate | (createNew ? UnixExclusive : UnixAppend) | UnixNoFollow | UnixCloseOnExec | UnixNonBlocking,
                 DefaultCreateMode);
-            if (descriptor < 0) throw CreateUnixException("Open", path.FullPath, Marshal.GetLastPInvokeError());
+            if (descriptor < 0)
+            {
+                throw CreateUnixException("Open", path.FullPath, Marshal.GetLastPInvokeError());
+            }
 
             using var handle = new SafeFileHandle((IntPtr)descriptor, ownsHandle: true);
             using var stream = new FileStream(handle, FileAccess.Write);
@@ -81,6 +87,7 @@ public sealed partial class WorkspaceFileAccess
 
             // Positioned writes do not honor O_APPEND on macOS.
             if (append) { stream.Seek(0, SeekOrigin.End); }
+
             write(stream);
             stream.Flush();
             return;
@@ -98,7 +105,10 @@ public sealed partial class WorkspaceFileAccess
                 temporaryName,
                 UnixWriteOnly | UnixCreate | UnixExclusive | UnixNoFollow | UnixCloseOnExec,
                 existingPermissions ?? DefaultCreateMode);
-            if (descriptor < 0) throw CreateUnixException("Create", path.FullPath, Marshal.GetLastPInvokeError());
+            if (descriptor < 0)
+            {
+                throw CreateUnixException("Create", path.FullPath, Marshal.GetLastPInvokeError());
+            }
 
             // The umask can narrow the creation mode, so the existing bits are applied again. A mount that
             // rejects chmod keeps the creation mode, which is never wider than the replaced file's.
@@ -126,10 +136,16 @@ public sealed partial class WorkspaceFileAccess
     private static void DeleteUnix(ResolvedWorkspacePath path)
     {
         using UnixOpenedParent parent = OpenParentUnix(path, createParents: false);
-        if (UnlinkAt(parent.DirectoryDescriptor, parent.TargetName, 0) == 0) return;
+        if (UnlinkAt(parent.DirectoryDescriptor, parent.TargetName, 0) == 0)
+        {
+            return;
+        }
 
         int error = Marshal.GetLastPInvokeError();
-        if (error != ErrorNoEntry) throw CreateUnixException("Delete", path.FullPath, error);
+        if (error != ErrorNoEntry)
+        {
+            throw CreateUnixException("Delete", path.FullPath, error);
+        }
     }
 
     private static WorkspaceFileEntry? GetEntryUnix(ResolvedWorkspacePath path)
@@ -177,12 +193,19 @@ public sealed partial class WorkspaceFileAccess
                 if (current == IntPtr.Zero)
                 {
                     int error = Marshal.GetLastPInvokeError();
-                    if (error != 0) throw CreateUnixException("Enumerate", path.FullPath, error);
+                    if (error != 0)
+                    {
+                        throw CreateUnixException("Enumerate", path.FullPath, error);
+                    }
+
                     yield break;
                 }
 
                 string name = ReadDirectoryEntryName(current);
-                if (name is "." or "..") continue;
+                if (name is "." or "..")
+                {
+                    continue;
+                }
 
                 string entryPath = Path.Combine(path.FullPath, name);
                 if (TryGetUnixMetadata(descriptor, name, entryPath, out WorkspaceFileEntry? entry) && entry is not null)
@@ -223,7 +246,10 @@ public sealed partial class WorkspaceFileAccess
         bool createMissing)
     {
         int descriptor = Open(path.TraversalRoot, UnixReadOnly | UnixDirectory | UnixCloseOnExec);
-        if (descriptor < 0) throw CreateUnixException("Open workspace", path.TraversalRoot, Marshal.GetLastPInvokeError());
+        if (descriptor < 0)
+        {
+            throw CreateUnixException("Open workspace", path.TraversalRoot, Marshal.GetLastPInvokeError());
+        }
 
         try
         {
@@ -247,7 +273,11 @@ public sealed partial class WorkspaceFileAccess
                     next = OpenAt(descriptor, component, UnixReadOnly | UnixDirectory | UnixNoFollow | UnixCloseOnExec);
                 }
 
-                if (next < 0) throw CreateUnixException("Open directory", component, Marshal.GetLastPInvokeError());
+                if (next < 0)
+                {
+                    throw CreateUnixException("Open directory", component, Marshal.GetLastPInvokeError());
+                }
+
                 _ = Close(descriptor);
                 descriptor = next;
             }
@@ -341,7 +371,10 @@ public sealed partial class WorkspaceFileAccess
 
     private static string[] GetRelativeComponents(string relativePath)
     {
-        if (relativePath == ".") return [];
+        if (relativePath == ".")
+        {
+            return [];
+        }
 
         string[] components = relativePath.Split(
             [Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar],
@@ -373,14 +406,22 @@ public sealed partial class WorkspaceFileAccess
         byte[] bytes = new byte[length];
         Marshal.Copy(IntPtr.Add(entry, offset), bytes, 0, length);
         int terminator = Array.IndexOf(bytes, (byte)0);
-        if (terminator >= 0) length = terminator;
+        if (terminator >= 0)
+        {
+            length = terminator;
+        }
+
         return System.Text.Encoding.UTF8.GetString(bytes, 0, length);
     }
 
     private static Exception CreateUnixException(string operation, string path, int error)
     {
         string message = $"{operation} failed for '{path}': {new Win32Exception(error).Message}";
-        if (error == ErrorNoEntry) return new FileNotFoundException(message, path);
+        if (error == ErrorNoEntry)
+        {
+            return new FileNotFoundException(message, path);
+        }
+
         if (error is ErrorPermission or ErrorAccess or ErrorNotDirectory ||
             error == (OperatingSystem.IsMacOS() ? ErrorLoopDarwin : ErrorLoopLinux))
         {
@@ -422,7 +463,11 @@ public sealed partial class WorkspaceFileAccess
 
         public void Dispose()
         {
-            if (_descriptor < 0) return;
+            if (_descriptor < 0)
+            {
+                return;
+            }
+
             _ = Close(_descriptor);
             _descriptor = -1;
         }

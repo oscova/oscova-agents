@@ -188,37 +188,69 @@ public static class GgufMetadataReader
             switch (valueType)
             {
                 case 0:
-                    if (!CanRead(reader, 1, end)) return false;
+                    if (!CanRead(reader, 1, end))
+                    {
+                        return false;
+                    }
+
                     value = reader.ReadByte();
                     return true;
                 case 1:
-                    if (!CanRead(reader, 1, end)) return false;
+                    if (!CanRead(reader, 1, end))
+                    {
+                        return false;
+                    }
+
                     value = reader.ReadSByte();
                     return true;
                 case 2:
-                    if (!CanRead(reader, 2, end)) return false;
+                    if (!CanRead(reader, 2, end))
+                    {
+                        return false;
+                    }
+
                     value = reader.ReadUInt16();
                     return true;
                 case 3:
-                    if (!CanRead(reader, 2, end)) return false;
+                    if (!CanRead(reader, 2, end))
+                    {
+                        return false;
+                    }
+
                     value = reader.ReadInt16();
                     return true;
                 case 4:
-                    if (!CanRead(reader, 4, end)) return false;
+                    if (!CanRead(reader, 4, end))
+                    {
+                        return false;
+                    }
+
                     var unsigned32 = reader.ReadUInt32();
                     value = unsigned32 <= int.MaxValue ? (int)unsigned32 : null;
                     return true;
                 case 5:
-                    if (!CanRead(reader, 4, end)) return false;
+                    if (!CanRead(reader, 4, end))
+                    {
+                        return false;
+                    }
+
                     value = reader.ReadInt32();
                     return true;
                 case 10:
-                    if (!CanRead(reader, 8, end)) return false;
+                    if (!CanRead(reader, 8, end))
+                    {
+                        return false;
+                    }
+
                     var unsigned64 = reader.ReadUInt64();
                     value = unsigned64 <= int.MaxValue ? (int)unsigned64 : null;
                     return true;
                 case 11:
-                    if (!CanRead(reader, 8, end)) return false;
+                    if (!CanRead(reader, 8, end))
+                    {
+                        return false;
+                    }
+
                     var signed64 = reader.ReadInt64();
                     value = signed64 is >= int.MinValue and <= int.MaxValue ? (int)signed64 : null;
                     return true;

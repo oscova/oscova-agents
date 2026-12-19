@@ -100,8 +100,13 @@ public sealed class FileSkillScriptRunner(
         var installation = UserFileNames.SkillRoot(directories.GetUserDirectoryPath(run.UserId), skill.Name);
         var package = await SkillImportService.ExportDirectoryAsync(installation, root, ct).ConfigureAwait(false);
         var result = await nodes.InvokeAsync(run.UserId, project, ProjectCapability.RunSkill,
-            new { skillName = Path.GetFileName(root), scriptPath = PathHelper.ToSlashSeparatedRelativePath(Path.GetRelativePath(root, scriptFile)),
-                arguments = ParseArguments(arguments), packageSize = package.Length },
+            new
+            {
+                skillName = Path.GetFileName(root),
+                scriptPath = PathHelper.ToSlashSeparatedRelativePath(Path.GetRelativePath(root, scriptFile)),
+                arguments = ParseArguments(arguments),
+                packageSize = package.Length
+            },
             UserPermissionKeys.ForShell(project: true), run, ct, ReadChunkAsync).ConfigureAwait(false);
         return result.ValueKind == JsonValueKind.String ? result.GetString() : result;
 

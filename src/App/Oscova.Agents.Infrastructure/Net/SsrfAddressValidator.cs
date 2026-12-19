@@ -41,25 +41,72 @@ public static class SsrfAddressValidator
         if (address.AddressFamily == AddressFamily.InterNetwork)
         {
             var bytes = address.GetAddressBytes();
-            if (bytes[0] == 0) return AddressClassification.Blocked;         // this network
-            if (bytes[0] == 10) return AddressClassification.PrivateOrLoopback; // private LAN
-            if (bytes[0] == 172 && bytes[1] >= 16 && bytes[1] <= 31) return AddressClassification.PrivateOrLoopback; // private LAN
-            if (bytes[0] == 192 && bytes[1] == 168) return AddressClassification.PrivateOrLoopback; // private LAN
-            if (bytes[0] == 169 && bytes[1] == 254) return AddressClassification.Blocked; // link-local and metadata
-            if (bytes[0] == 100 && bytes[1] >= 64 && bytes[1] <= 127) return AddressClassification.Blocked; // carrier-grade NAT
-            if (bytes[0] >= 224) return AddressClassification.Blocked;       // multicast and reserved
+            if (bytes[0] == 0)
+            {
+                return AddressClassification.Blocked;         // this network
+            }
+
+            if (bytes[0] == 10)
+            {
+                return AddressClassification.PrivateOrLoopback; // private LAN
+            }
+
+            if (bytes[0] == 172 && bytes[1] >= 16 && bytes[1] <= 31)
+            {
+                return AddressClassification.PrivateOrLoopback; // private LAN
+            }
+
+            if (bytes[0] == 192 && bytes[1] == 168)
+            {
+                return AddressClassification.PrivateOrLoopback; // private LAN
+            }
+
+            if (bytes[0] == 169 && bytes[1] == 254)
+            {
+                return AddressClassification.Blocked; // link-local and metadata
+            }
+
+            if (bytes[0] == 100 && bytes[1] >= 64 && bytes[1] <= 127)
+            {
+                return AddressClassification.Blocked; // carrier-grade NAT
+            }
+
+            if (bytes[0] >= 224)
+            {
+                return AddressClassification.Blocked;       // multicast and reserved
+            }
+
             return AddressClassification.Public;
         }
 
         if (address.AddressFamily == AddressFamily.InterNetworkV6)
         {
-            if (address.Equals(IPAddress.IPv6Any)) return AddressClassification.Blocked; // unspecified
+            if (address.Equals(IPAddress.IPv6Any))
+            {
+                return AddressClassification.Blocked; // unspecified
+            }
 
             var bytes = address.GetAddressBytes();
-            if ((bytes[0] & 0xFE) == 0xFC) return AddressClassification.PrivateOrLoopback; // unique-local
-            if (bytes[0] == 0xFE && (bytes[1] & 0xC0) == 0x80) return AddressClassification.Blocked; // link-local
-            if (bytes[0] == 0xFE && (bytes[1] & 0xC0) == 0xC0) return AddressClassification.Blocked; // site-local (deprecated)
-            if (bytes[0] == 0xFF) return AddressClassification.Blocked;     // multicast
+            if ((bytes[0] & 0xFE) == 0xFC)
+            {
+                return AddressClassification.PrivateOrLoopback; // unique-local
+            }
+
+            if (bytes[0] == 0xFE && (bytes[1] & 0xC0) == 0x80)
+            {
+                return AddressClassification.Blocked; // link-local
+            }
+
+            if (bytes[0] == 0xFE && (bytes[1] & 0xC0) == 0xC0)
+            {
+                return AddressClassification.Blocked; // site-local (deprecated)
+            }
+
+            if (bytes[0] == 0xFF)
+            {
+                return AddressClassification.Blocked;     // multicast
+            }
+
             return AddressClassification.Public;
         }
 

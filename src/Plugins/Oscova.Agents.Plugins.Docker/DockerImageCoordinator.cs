@@ -21,6 +21,7 @@ public sealed class DockerImageCoordinator(SandboxImageBuilder builder, DockerIm
         bool built;
         try { built = !IsBuilding && await SandboxImageBuilder.ImageBuiltAsync(ct).ConfigureAwait(false); }
         catch (InvalidOperationException ex) { logger.LogWarning(ex, "Docker image status is unavailable."); built = false; }
+
         return new(settings.CustomDockerfile, SandboxImageBuilder.ReadDefaultDockerfile(), built, IsBuilding,
             await context.IsOfflineAsync(ct).ConfigureAwait(false));
     }
@@ -32,6 +33,7 @@ public sealed class DockerImageCoordinator(SandboxImageBuilder builder, DockerIm
         try
         {
             if (IsBuilding) { throw new InvalidOperationException("A sandbox image build is already running."); }
+
             await settings.SaveAsync(context.Settings, content, ct).ConfigureAwait(false);
         }
         finally { _admission.Release(); }
@@ -42,12 +44,15 @@ public sealed class DockerImageCoordinator(SandboxImageBuilder builder, DockerIm
         await context.RequireAccessAsync(ct).ConfigureAwait(false);
         if (await context.IsOfflineAsync(ct).ConfigureAwait(false))
         { throw new InvalidOperationException("Offline mode is on: turn it off before building or resetting the sandbox image."); }
+
         await _admission.WaitAsync(ct).ConfigureAwait(false);
         try
         {
             if (IsBuilding) { throw new InvalidOperationException("A sandbox image build is already running."); }
+
             if (reset) { await settings.SaveAsync(context.Settings, string.Empty, ct).ConfigureAwait(false); }
             else { await settings.LoadAsync(ct).ConfigureAwait(false); }
+
             DockerImageSettings.Validate(settings.CustomDockerfile);
             lock (_state)
             {
@@ -56,6 +61,7 @@ public sealed class DockerImageCoordinator(SandboxImageBuilder builder, DockerIm
                 IDisposable? registration;
                 try { registration = context.RegisterOperation?.Invoke(cancellation.Cancel); }
                 catch { cancellation.Dispose(); _cancel = null; throw; }
+
                 _building = true;
                 _build = Task.Run(() => RunAsync(noCache, cancellation, registration));
             }
@@ -81,9 +87,11 @@ public sealed class DockerImageCoordinator(SandboxImageBuilder builder, DockerIm
         finally
         {
             lock (_state) { _building = false; _cancel = null; }
+
             cancellation.Dispose();
             registration?.Dispose();
         }
+
         Broadcast(terminal);
     }
     private void Broadcast(SandboxBuildOutputEvent value)
@@ -99,6 +107,7 @@ public sealed class DockerImageCoordinator(SandboxImageBuilder builder, DockerIm
     {
         Task? build;
         lock (_state) { _cancel?.Cancel(); build = _build; }
+
         if (build is not null) { await build.ConfigureAwait(false); }
     }
     /// <inheritdoc />

@@ -75,7 +75,11 @@ namespace Oscova.Agents.Infrastructure.Avatar
                         normalizedUrl,
                         StringComparison.OrdinalIgnoreCase))
                 {
-                    if (!requireActivation) return Success("Avatar credential is loaded.");
+                    if (!requireActivation)
+                    {
+                        return Success("Avatar credential is loaded.");
+                    }
+
                     var probe = await ProbeAsync(_httpClient, cancellationToken).ConfigureAwait(false);
                     if (probe.Success)
                     {
@@ -105,7 +109,10 @@ namespace Oscova.Agents.Infrastructure.Avatar
                         return activation;
                     }
 
-                    if (probe.ErrorCode != "pairing_required") return probe;
+                    if (probe.ErrorCode != "pairing_required")
+                    {
+                        return probe;
+                    }
                     // Another process may have paired since this retained credential was loaded.
                     _credentialStale = true;
                 }
@@ -239,7 +246,11 @@ namespace Oscova.Agents.Infrastructure.Avatar
         public async Task<AvatarBridgeOperationResult> CompletePairingAsync(string baseUrl, string pairingCode)
         {
             var clientName = $"Oscova Assistant - {Environment.MachineName}";
-            if (clientName.Length > 100) clientName = clientName[..100];
+            if (clientName.Length > 100)
+            {
+                clientName = clientName[..100];
+            }
+
             return ToOperationResult(await PairEndpointAsync(baseUrl, pairingCode, clientName, CancellationToken.None).ConfigureAwait(false));
         }
 
@@ -358,11 +369,11 @@ namespace Oscova.Agents.Infrastructure.Avatar
             string errorCode,
             string description,
             int? retryAfterSeconds = null) => new()
-        {
-            ErrorCode = errorCode,
-            Description = description,
-            RetryAfterSeconds = retryAfterSeconds
-        };
+            {
+                ErrorCode = errorCode,
+                Description = description,
+                RetryAfterSeconds = retryAfterSeconds
+            };
 
         private static string NormalizeBaseUrl(string baseUrl)
         {

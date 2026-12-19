@@ -442,37 +442,37 @@ public partial class AgentCompositionService(
             bool worker = false,
             Func<DelegatedWorkState?>? resolveWork = null,
             bool taskScopeApplied = false)
-        {
-            resolveWork ??= () => runContextAccessor.Current?.DelegatedWork;
-            var isActiveAgent = string.Equals(definition.Id, activeAgentId, StringComparison.Ordinal);
-            // Only the owner can tick the agent's tools, and a task scope replaces that selection for its agent.
-            var listDisabledTools = !(taskScopeApplied && isActiveAgent) && (definition.IsMain ||
-                (!string.IsNullOrEmpty(userId) && string.Equals(definition.OwnerUserId, userId, StringComparison.Ordinal)));
-            var hasWebApprovalRoute = runContextAccessor.Current?.ExecutionKind == RunExecutionKind.WebChat &&
-                buildDefinitions is not null;
-            // A non-web worker has no approval route, so it keeps the restrictions of a delegated agent.
-            bool suppressApprovalTools = (!isActiveAgent || worker) && !hasWebApprovalRoute;
-            Func<IReadOnlyList<AllowedDirectory>> workspaceResolver = () =>
-                runContextAccessor.Current is { } invocation &&
-                string.Equals(invocation.CurrentAgentId, definition.Id, StringComparison.Ordinal)
-                    ? invocation.AllowedDirectories
-                    : isActiveAgent && activeRunDirectories is not null
-                        ? activeRunDirectories
-                        : ResolveAllowedDirectories(userId, definition);
-            var airGapped = activeRunAirGapped || definition.IsLocalOnly;
-            var toolResolver = new AgentToolResolver(
-                runtimeTools ?? agentOrchestrator.Tools,
-                definition.ToolPolicies,
-                airGapped,
-                suppressApprovalTools);
-            var toolSearchInstructions = await ReadPromptInstructionAsync(userId, PromptFileNames.ToolSearchPrompt).ConfigureAwait(false);
-            // Offer shell tools only when the account can run them, instead of failing at execution.
-            var shellGranted = string.IsNullOrEmpty(userId) || await projectTools.IsShellGrantedAsync(
-                userId, runContextAccessor.Current?.ProjectId is not null, cancellationToken).ConfigureAwait(false);
-            // Only the active agent offers same-agent subagents. Workers get no delegation provider.
-            createSelfWorker = isActiveAgent ? createSelfWorker : null;
-            var delegates = !worker && (definition.AgentToolIds.Count > 0 || createSelfWorker is not null);
-            var providers = new List<AIContextProvider>
+    {
+        resolveWork ??= () => runContextAccessor.Current?.DelegatedWork;
+        var isActiveAgent = string.Equals(definition.Id, activeAgentId, StringComparison.Ordinal);
+        // Only the owner can tick the agent's tools, and a task scope replaces that selection for its agent.
+        var listDisabledTools = !(taskScopeApplied && isActiveAgent) && (definition.IsMain ||
+            (!string.IsNullOrEmpty(userId) && string.Equals(definition.OwnerUserId, userId, StringComparison.Ordinal)));
+        var hasWebApprovalRoute = runContextAccessor.Current?.ExecutionKind == RunExecutionKind.WebChat &&
+            buildDefinitions is not null;
+        // A non-web worker has no approval route, so it keeps the restrictions of a delegated agent.
+        bool suppressApprovalTools = (!isActiveAgent || worker) && !hasWebApprovalRoute;
+        Func<IReadOnlyList<AllowedDirectory>> workspaceResolver = () =>
+            runContextAccessor.Current is { } invocation &&
+            string.Equals(invocation.CurrentAgentId, definition.Id, StringComparison.Ordinal)
+                ? invocation.AllowedDirectories
+                : isActiveAgent && activeRunDirectories is not null
+                    ? activeRunDirectories
+                    : ResolveAllowedDirectories(userId, definition);
+        var airGapped = activeRunAirGapped || definition.IsLocalOnly;
+        var toolResolver = new AgentToolResolver(
+            runtimeTools ?? agentOrchestrator.Tools,
+            definition.ToolPolicies,
+            airGapped,
+            suppressApprovalTools);
+        var toolSearchInstructions = await ReadPromptInstructionAsync(userId, PromptFileNames.ToolSearchPrompt).ConfigureAwait(false);
+        // Offer shell tools only when the account can run them, instead of failing at execution.
+        var shellGranted = string.IsNullOrEmpty(userId) || await projectTools.IsShellGrantedAsync(
+            userId, runContextAccessor.Current?.ProjectId is not null, cancellationToken).ConfigureAwait(false);
+        // Only the active agent offers same-agent subagents. Workers get no delegation provider.
+        createSelfWorker = isActiveAgent ? createSelfWorker : null;
+        var delegates = !worker && (definition.AgentToolIds.Count > 0 || createSelfWorker is not null);
+        var providers = new List<AIContextProvider>
             {
                 await CreateEnvironmentProviderAsync(userId, workspaceResolver).ConfigureAwait(false),
                 BuildToolExposureProvider(definition, toolResolver, airGapped, toolSearchInstructions, isActiveAgent,
@@ -480,104 +480,104 @@ public partial class AgentCompositionService(
                 CreateInstructionProvider(userId, definition, workspaceResolver)
             };
 
-            if (!airGapped && BrowserWorkspace is { IsAvailable: true } browser &&
-                definition.AllowedToolNames.Intersect(BrowserToolNames, StringComparer.OrdinalIgnoreCase).Any(name => toolResolver.Resolve(name) is not null))
-            {
-                providers.Add(new BrowserContextProvider(browser,
-                    await ReadPromptInstructionAsync(userId, PromptFileNames.BrowserUsePrompt).ConfigureAwait(false)
-                        ?? throw new InvalidOperationException("The browser instruction contribution is unavailable."), runContextAccessor));
-            }
-
-            if (delegates)
-            {
-                var instructions = createSelfWorker is null ? null
-                    : await ReadPromptInstructionAsync(userId, PromptFileNames.SubagentsPrompt).ConfigureAwait(false)
-                        ?? AgentAsToolProvider.DefaultInstructions;
-                providers.Add(buildDefinitions is not null
-                    ? new ApprovingAgentAsToolProvider(definition, buildDefinitions, agentOrchestrator.AIAgents,
-                        this, agentDefinitions, projectAccess, privacySettings, runContextAccessor, approvalLoop, createSelfWorker)
-                    { Instructions = instructions }
-                    : new AgentAsToolProvider(definition.AgentToolIds, agentOrchestrator.AIAgents,
-                        resolveWork, definition.Id, createSelfWorker)
-                    { Instructions = instructions });
-            }
-
-            // Delegates get their own folders. Only the active agent gets skill instructions and tools.
-            if (isActiveAgent && !string.IsNullOrEmpty(userId))
-            {
-                var home = userDirectoryService.GetUserDirectoryPath(userId);
-                var prompt = await ReadPromptInstructionAsync(userId, PromptFileNames.SkillsPrompt).ConfigureAwait(false);
-                providers.Add(new AssignedSkillsProvider(async ct =>
-                {
-                    var run = runContextAccessor.Current;
-                    var packages = run?.Packages ?? await ResolvePackagesAsync(userId, definition, run?.ProjectId, ct).ConfigureAwait(false);
-                    if (packages.Skills.Count == 0) { return new AIContext(); }
-
-                    return await AssignedSkillsProvider.CreateContextAsync(home, packages.Skills, prompt,
-                        ExecutionProviderId is not null && !suppressApprovalTools, suppressApprovalTools,
-                        skillScriptRunner, CaptureManagedSkillUse, ct).ConfigureAwait(false);
-                }));
-            }
-
-            if (isActiveAgent && definition.IsMemoryEnabled && !string.IsNullOrEmpty(userId) && memoryTools is not null)
-            {
-                // The memory switch hands out past-chat search only. Saved knowledge is an ordinary folder.
-                // Explicit task selections narrow the search tools.
-                var selectedMemoryToolNames = memoryTools.Select(tool => tool.Name)
-                    .Where(name => definition.AllowedToolNames.Contains(name, StringComparer.OrdinalIgnoreCase)).ToList();
-                providers.Add(new AgentToolProvider(
-                    selectedMemoryToolNames.Count > 0 ? selectedMemoryToolNames : memoryTools.Select(tool => tool.Name),
-                    memoryTools, definition.ToolPolicies, airGapped, suppressApprovalTools));
-            }
-
-            if (isActiveAgent && !string.IsNullOrEmpty(userId))
-            {
-                var libraryRoot = userDirectoryService.GetWorkspaceDirectoryPath(
-                    userId,
-                    UserFileNames.LibraryWorkspaceDirectory);
-                // The resolved Library grant is the single switch for its prompt and managed tools.
-                var libraryDirectory = workspaceResolver().FirstOrDefault(directory =>
-                    string.Equals(
-                        directory.Label,
-                        UserFileNames.LibraryWorkspaceDirectory,
-                        StringComparison.OrdinalIgnoreCase) &&
-                    directory.Kind == DirectorySourceKind.LocalPath &&
-                    PathHelper.ArePathsEqual(directory.Value, libraryRoot));
-                if (libraryDirectory is not null)
-                {
-                    var availableLibraryTools = (libraryTools ?? [])
-                        .ToList();
-                    var libraryProvider = new LibraryContextProvider(
-                        PathHelper.ResolveToAgentPath(libraryDirectory.Value, [libraryDirectory]),
-                        availableLibraryTools);
-                    var libraryPrompt = await ReadPromptInstructionAsync(
-                        userId,
-                        PromptFileNames.LibraryPrompt).ConfigureAwait(false);
-                    if (libraryPrompt is not null)
-                    {
-                        libraryProvider.SystemPrompt = libraryPrompt;
-                    }
-
-                    providers.Add(libraryProvider);
-                }
-            }
-
-            if (isActiveAgent && definition.IsTodoEnabled)
-            {
-                providers.Add(new OmitEmptyTodoListProvider(new TodoProvider(new TodoProviderOptions
-                {
-                    Instructions = await ReadPromptInstructionAsync(userId, PromptFileNames.TodoProviderPrompt)
-                        .ConfigureAwait(false)
-                })));
-            }
-
-            if (isActiveAgent && extraProviders is not null)
-            {
-                providers.AddRange(extraProviders);
-            }
-
-            return providers;
+        if (!airGapped && BrowserWorkspace is { IsAvailable: true } browser &&
+            definition.AllowedToolNames.Intersect(BrowserToolNames, StringComparer.OrdinalIgnoreCase).Any(name => toolResolver.Resolve(name) is not null))
+        {
+            providers.Add(new BrowserContextProvider(browser,
+                await ReadPromptInstructionAsync(userId, PromptFileNames.BrowserUsePrompt).ConfigureAwait(false)
+                    ?? throw new InvalidOperationException("The browser instruction contribution is unavailable."), runContextAccessor));
         }
+
+        if (delegates)
+        {
+            var instructions = createSelfWorker is null ? null
+                : await ReadPromptInstructionAsync(userId, PromptFileNames.SubagentsPrompt).ConfigureAwait(false)
+                    ?? AgentAsToolProvider.DefaultInstructions;
+            providers.Add(buildDefinitions is not null
+                ? new ApprovingAgentAsToolProvider(definition, buildDefinitions, agentOrchestrator.AIAgents,
+                    this, agentDefinitions, projectAccess, privacySettings, runContextAccessor, approvalLoop, createSelfWorker)
+                { Instructions = instructions }
+                : new AgentAsToolProvider(definition.AgentToolIds, agentOrchestrator.AIAgents,
+                    resolveWork, definition.Id, createSelfWorker)
+                { Instructions = instructions });
+        }
+
+        // Delegates get their own folders. Only the active agent gets skill instructions and tools.
+        if (isActiveAgent && !string.IsNullOrEmpty(userId))
+        {
+            var home = userDirectoryService.GetUserDirectoryPath(userId);
+            var prompt = await ReadPromptInstructionAsync(userId, PromptFileNames.SkillsPrompt).ConfigureAwait(false);
+            providers.Add(new AssignedSkillsProvider(async ct =>
+            {
+                var run = runContextAccessor.Current;
+                var packages = run?.Packages ?? await ResolvePackagesAsync(userId, definition, run?.ProjectId, ct).ConfigureAwait(false);
+                if (packages.Skills.Count == 0) { return new AIContext(); }
+
+                return await AssignedSkillsProvider.CreateContextAsync(home, packages.Skills, prompt,
+                    ExecutionProviderId is not null && !suppressApprovalTools, suppressApprovalTools,
+                    skillScriptRunner, CaptureManagedSkillUse, ct).ConfigureAwait(false);
+            }));
+        }
+
+        if (isActiveAgent && definition.IsMemoryEnabled && !string.IsNullOrEmpty(userId) && memoryTools is not null)
+        {
+            // The memory switch hands out past-chat search only. Saved knowledge is an ordinary folder.
+            // Explicit task selections narrow the search tools.
+            var selectedMemoryToolNames = memoryTools.Select(tool => tool.Name)
+                .Where(name => definition.AllowedToolNames.Contains(name, StringComparer.OrdinalIgnoreCase)).ToList();
+            providers.Add(new AgentToolProvider(
+                selectedMemoryToolNames.Count > 0 ? selectedMemoryToolNames : memoryTools.Select(tool => tool.Name),
+                memoryTools, definition.ToolPolicies, airGapped, suppressApprovalTools));
+        }
+
+        if (isActiveAgent && !string.IsNullOrEmpty(userId))
+        {
+            var libraryRoot = userDirectoryService.GetWorkspaceDirectoryPath(
+                userId,
+                UserFileNames.LibraryWorkspaceDirectory);
+            // The resolved Library grant is the single switch for its prompt and managed tools.
+            var libraryDirectory = workspaceResolver().FirstOrDefault(directory =>
+                string.Equals(
+                    directory.Label,
+                    UserFileNames.LibraryWorkspaceDirectory,
+                    StringComparison.OrdinalIgnoreCase) &&
+                directory.Kind == DirectorySourceKind.LocalPath &&
+                PathHelper.ArePathsEqual(directory.Value, libraryRoot));
+            if (libraryDirectory is not null)
+            {
+                var availableLibraryTools = (libraryTools ?? [])
+                    .ToList();
+                var libraryProvider = new LibraryContextProvider(
+                    PathHelper.ResolveToAgentPath(libraryDirectory.Value, [libraryDirectory]),
+                    availableLibraryTools);
+                var libraryPrompt = await ReadPromptInstructionAsync(
+                    userId,
+                    PromptFileNames.LibraryPrompt).ConfigureAwait(false);
+                if (libraryPrompt is not null)
+                {
+                    libraryProvider.SystemPrompt = libraryPrompt;
+                }
+
+                providers.Add(libraryProvider);
+            }
+        }
+
+        if (isActiveAgent && definition.IsTodoEnabled)
+        {
+            providers.Add(new OmitEmptyTodoListProvider(new TodoProvider(new TodoProviderOptions
+            {
+                Instructions = await ReadPromptInstructionAsync(userId, PromptFileNames.TodoProviderPrompt)
+                    .ConfigureAwait(false)
+            })));
+        }
+
+        if (isActiveAgent && extraProviders is not null)
+        {
+            providers.AddRange(extraProviders);
+        }
+
+        return providers;
+    }
 
     /// <summary>Returns the skill tool's not-found error for a skill script that cannot run, or null to ask the user.</summary>
     public string? FindMissingSkillScript(string userId, string skillName, string scriptName)

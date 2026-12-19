@@ -385,6 +385,7 @@ public sealed class DurableVectorIndex : IDisposable
                 {
                     var hit = ToHit(result.Record, result.Score);
                     if (accept is not null && !accept(hit)) { continue; }
+
                     results.Add(hit);
                     if (results.Count == maxResults)
                     {
@@ -448,6 +449,7 @@ public sealed class DurableVectorIndex : IDisposable
             DurableVectorIndexManifestLoadResult load =
                 await _manifestStore.LoadAsync(cancellationToken).ConfigureAwait(false);
             if (!load.IsTrusted) { return 0; }
+
             load.Manifest.Sources.Remove(sourceId);
             await _manifestStore.SaveAsync(load.Manifest, cancellationToken).ConfigureAwait(false);
             return await DeleteRecordsAsync(
@@ -480,6 +482,7 @@ public sealed class DurableVectorIndex : IDisposable
             DurableVectorIndexManifestLoadResult load =
                 await _manifestStore.LoadAsync(cancellationToken).ConfigureAwait(false);
             if (!load.IsTrusted) { return 0; }
+
             foreach (string sourceId in load.Manifest.Sources
                          .Where(pair => string.Equals(pair.Value.OwnerId, ownerId, StringComparison.Ordinal))
                          .Select(static pair => pair.Key)

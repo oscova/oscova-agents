@@ -25,6 +25,7 @@ public sealed class ChatSegmentParserTests
         Assert.Equal(ToolExecutionState.Pending, secondSegment.ExecutionState);
         parser.OnToolStarted(second);
         if (detached) { parser.Reset(); }
+
         if (failed) { parser.OnToolFailed(first); }
         else { parser.OnToolCompleted(first); }
 

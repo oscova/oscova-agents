@@ -20,6 +20,7 @@ public sealed partial class BrowserToolset
         CancellationToken cancellationToken = default)
     {
         if (action is not ("list" or "open" or "close" or "focus")) { throw new ToolFailureException("action must be list, open, close or focus."); }
+
         return RunToolAsync(new(action, pageId, url), cancellationToken);
     }
 
@@ -62,6 +63,7 @@ public sealed partial class BrowserToolset
         [Description("Optional region reference from this tab's last observation.")] string? reference = null, CancellationToken cancellationToken = default)
     {
         if (pixels is < -2000 or > 2000) { throw new ToolFailureException("pixels must be -2000 to 2000."); }
+
         return RunToolAsync(new("scroll", pageId, Reference: reference, Y: pixels), cancellationToken);
     }
 
@@ -78,6 +80,7 @@ public sealed partial class BrowserToolset
     public Task<string> History([Description("Tab ID from tabs.")] string pageId, [Description("back, forward or reload.")] string action, CancellationToken cancellationToken = default)
     {
         if (action is not ("back" or "forward" or "reload")) { throw new ToolFailureException("action must be back, forward or reload."); }
+
         return RunToolAsync(new(action, pageId), cancellationToken);
     }
 
@@ -96,6 +99,7 @@ public sealed partial class BrowserToolset
     {
         await ResolveSessionAsync(cancellationToken).ConfigureAwait(false);
         if (paths.Length is < 1 or > 8) { throw new ToolFailureException("paths must contain 1 to 8 files."); }
+
         List<BrowserUpload> uploads = [];
         var files = new WorkspaceFileAccess(context.GetAllowedDirectories);
         long total = 0;
@@ -106,10 +110,12 @@ public sealed partial class BrowserToolset
             var length = input.Length;
             total += length;
             if (total > 32 * 1024 * 1024) { throw new ToolFailureException("Combined upload size exceeds 32 MiB."); }
+
             var data = new byte[checked((int)length)];
             await input.ReadExactlyAsync(data, cancellationToken).ConfigureAwait(false);
             uploads.Add(new(Path.GetFileName(path), "application/octet-stream", data));
         }
+
         return await RunToolAsync(new("upload", pageId, Reference: reference, Files: uploads), cancellationToken).ConfigureAwait(false);
     }
 
@@ -120,8 +126,10 @@ public sealed partial class BrowserToolset
         [Description("New writable agent-facing file path, required with downloadId.")][WorkspacePath(Access = WorkspacePathAccess.Write)] string? destination = null, CancellationToken cancellationToken = default)
     {
         if (downloadId is null) { return await RunToolAsync(new("downloads", pageId), cancellationToken).ConfigureAwait(false); }
+
         var session = await ResolveSessionAsync(cancellationToken).ConfigureAwait(false);
         if (string.IsNullOrWhiteSpace(destination)) { throw new ToolFailureException("destination is required when saving a download."); }
+
         _ = PathHelper.ResolveAuthorizedHostPath(destination, context.GetAllowedDirectories(), WorkspacePathAccess.Write);
         await using var input = await OpenDownloadAsync(session.Id, pageId, downloadId, cancellationToken).ConfigureAwait(false);
         using var data = new MemoryStream();
@@ -130,8 +138,10 @@ public sealed partial class BrowserToolset
         while ((read = await input.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) > 0)
         {
             if (data.Length + read > 32 * 1024 * 1024) { throw new ToolFailureException("Download exceeds 32 MiB."); }
+
             data.Write(buffer, 0, read);
         }
+
         cancellationToken.ThrowIfCancellationRequested();
         // Revalidate the original agent path and create through a held parent without replacing existing files.
         new WorkspaceFileAccess(context.GetAllowedDirectories).WriteNew(destination, data.WriteTo);
@@ -157,6 +167,7 @@ public sealed partial class BrowserToolset
             // Agent actions need fresh references. Human viewers already receive the rendered page stream.
             if (result.Pages is null && command.Kind is "open" or "navigate" or "click" or "fill" or "select" or "back" or "forward" or "reload" or "wait" or "upload" or "key" or "scroll")
             { result = await execute(new("read", result.Page?.Id ?? command.PageId), cancellationToken).ConfigureAwait(false); }
+
             return JsonSerializer.Serialize(result, new JsonSerializerOptions(JsonSerializerDefaults.Web));
         }
         catch (ArgumentException exception) { throw new ToolFailureException(exception.Message, "Correct the named input and retry."); }

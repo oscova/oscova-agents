@@ -41,7 +41,11 @@ public sealed class AvatarMcpManager(CliPaths paths, ILoggerFactory loggerFactor
             "avatar", "mcp", "run", "--port", port.ToString(System.Globalization.CultureInfo.InvariantCulture),
             "--app-data", appDataPath, "--instance-id", instanceId.ToString("D"), "--no-interactive"
         };
-        if (avatarUrl is not null) childArgs.AddRange(["--avatar-url", avatarUrl]);
+        if (avatarUrl is not null)
+        {
+            childArgs.AddRange(["--avatar-url", avatarUrl]);
+        }
+
         using var launchedProcess = await DetachedProcessLauncher.LaunchAsync(childArgs, cancellationToken).ConfigureAwait(false);
         try
         {
@@ -52,13 +56,20 @@ public sealed class AvatarMcpManager(CliPaths paths, ILoggerFactory loggerFactor
                 var runtime = await GetStatusAsync(cancellationToken).ConfigureAwait(false);
                 if (runtime is not null)
                 {
-                    if (runtime.InstanceId == instanceId) return;
+                    if (runtime.InstanceId == instanceId)
+                    {
+                        return;
+                    }
                     // A simultaneous matching launch can win, but it is never ours to terminate.
                     await RequireMatchingAsync(runtime, endpoint, appDataPath, avatarUrl, cancellationToken).ConfigureAwait(false);
                     return;
                 }
 
-                if (launchedProcess is { HasExited: true }) break;
+                if (launchedProcess is { HasExited: true })
+                {
+                    break;
+                }
+
                 await Task.Delay(200, cancellationToken).ConfigureAwait(false);
             }
 
@@ -76,7 +87,10 @@ public sealed class AvatarMcpManager(CliPaths paths, ILoggerFactory loggerFactor
             }
 
             if (process is null)
+            {
                 throw new CliExitException(1, $"Avatar MCP failed to start and child cleanup could not be verified. Check {LogDirectory} and run avatar mcp status.");
+            }
+
             throw;
         }
     }
@@ -85,9 +99,17 @@ public sealed class AvatarMcpManager(CliPaths paths, ILoggerFactory loggerFactor
     public async Task<AvatarMcpRuntime?> GetStatusAsync(CancellationToken cancellationToken)
     {
         var runtime = await ReadRuntimeAsync(cancellationToken).ConfigureAwait(false);
-        if (runtime is null) return null;
+        if (runtime is null)
+        {
+            return null;
+        }
+
         using var process = ResolveLiveProcess(runtime);
-        if (process is null) return null;
+        if (process is null)
+        {
+            return null;
+        }
+
         using var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(1) };
         try
         {
@@ -144,7 +166,10 @@ public sealed class AvatarMcpManager(CliPaths paths, ILoggerFactory loggerFactor
     {
         ValidateOptions(port, avatarUrl);
         if (!Path.IsPathFullyQualified(appDataPath) || instanceId == Guid.Empty)
+        {
             throw new CliExitException(4, "The MCP child requires an absolute app-data path and an instance ID.");
+        }
+
         Environment.SetEnvironmentVariable(PathUtil.AppDataDirectoryEnvironmentVariable, appDataPath);
         using var lifecycleLease = await LocalLifecycleLease.AcquireAsync(paths.RootDirectory, cancellationToken).ConfigureAwait(false);
         CliFileSecurity.EnsurePrivateDirectory(appDataPath);
@@ -162,7 +187,10 @@ public sealed class AvatarMcpManager(CliPaths paths, ILoggerFactory loggerFactor
             // Bind first, then persist the target. Failed or competing starts cannot change pairing settings.
             await app.StartAsync(cancellationToken).ConfigureAwait(false);
             if (avatarUrl is not null)
+            {
                 await app.Services.GetRequiredService<AvatarRuntimeSettingsService>().SaveBridgeUrlAsync(avatarUrl).ConfigureAwait(false);
+            }
+
             await FileUtil.WriteAllTextAtomicAsync(paths.AvatarMcpRuntimeFilePath, JsonSerializer.Serialize(runtime, CliJson.Options), cancellationToken).ConfigureAwait(false);
             Volatile.Write(ref ready, true);
             lifecycleLease.Dispose();
@@ -187,11 +215,17 @@ public sealed class AvatarMcpManager(CliPaths paths, ILoggerFactory loggerFactor
 
     private static void ValidateOptions(int port, string? avatarUrl)
     {
-        if (port is < 1 or > 65535) throw new CliExitException(4, "MCP port must be between 1 and 65535.");
+        if (port is < 1 or > 65535)
+        {
+            throw new CliExitException(4, "MCP port must be between 1 and 65535.");
+        }
+
         if (avatarUrl is not null && (!Uri.TryCreate(avatarUrl, UriKind.Absolute, out var uri) ||
             uri.Scheme is not ("http" or "https") || !string.IsNullOrEmpty(uri.UserInfo) ||
             !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment)))
+        {
             throw new CliExitException(4, "Avatar URL must be an absolute HTTP or HTTPS URL without credentials, a query, or a fragment.");
+        }
     }
 
     private async Task RequireMatchingAsync(AvatarMcpRuntime runtime, string endpoint, string appDataPath, string? avatarUrl, CancellationToken cancellationToken)
@@ -200,7 +234,9 @@ public sealed class AvatarMcpManager(CliPaths paths, ILoggerFactory loggerFactor
         if (runtime.Endpoint != endpoint || !string.Equals(runtime.AppDataPath, appDataPath, pathComparison) ||
             avatarUrl is not null && !string.Equals(avatarUrl.TrimEnd('/'),
                 (await ReadAvatarUrlAsync(appDataPath, cancellationToken).ConfigureAwait(false)).TrimEnd('/'), StringComparison.OrdinalIgnoreCase))
+        {
             throw new CliExitException(4, "Avatar MCP is already running with different settings. Stop it before starting with a different port, app-data root, or Avatar URL.");
+        }
     }
 
     private async Task<AvatarMcpRuntime?> ReadRuntimeAsync(CancellationToken cancellationToken)
@@ -215,7 +251,11 @@ public sealed class AvatarMcpManager(CliPaths paths, ILoggerFactory loggerFactor
                 runtime.StartedAtUtc == default || runtime.InstanceId == Guid.Empty ||
                 !Path.IsPathFullyQualified(runtime.AppDataPath) || !Uri.TryCreate(runtime.Endpoint, UriKind.Absolute, out var uri) ||
                 uri.Scheme != "http" || uri.Host != "127.0.0.1" || uri.AbsolutePath != "/mcp" ||
-                uri.UserInfo.Length != 0 || uri.Query.Length != 0 || uri.Fragment.Length != 0) return null;
+                uri.UserInfo.Length != 0 || uri.Query.Length != 0 || uri.Fragment.Length != 0)
+            {
+                return null;
+            }
+
             return runtime;
         }
         catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException or JsonException)
@@ -227,16 +267,26 @@ public sealed class AvatarMcpManager(CliPaths paths, ILoggerFactory loggerFactor
     private async Task DeleteOwnedRuntimeAsync(Guid instanceId)
     {
         var current = await ReadRuntimeAsync(CancellationToken.None).ConfigureAwait(false);
-        if (current?.InstanceId == instanceId) File.Delete(paths.AvatarMcpRuntimeFilePath);
+        if (current?.InstanceId == instanceId)
+        {
+            File.Delete(paths.AvatarMcpRuntimeFilePath);
+        }
     }
 
     private static Process? ResolveLiveProcess(AvatarMcpRuntime runtime)
     {
         var process = TryGetProcess(runtime.Pid);
-        if (process is null) return null;
+        if (process is null)
+        {
+            return null;
+        }
+
         try
         {
-            if (OperatingSystem.IsWindows()) _ = process.SafeHandle;
+            if (OperatingSystem.IsWindows())
+            {
+                _ = process.SafeHandle;
+            }
             // Native creation markers stay stable across Linux readers, unlike reconstructed timestamps.
             // A legacy descriptor keeps the timestamp check its own release used.
             if (!process.HasExited && (runtime.ProcessStartIdentifier == 0

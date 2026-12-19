@@ -108,8 +108,16 @@ public sealed class LogsReadCommand(CliHostResolver resolver, HostApiClient apiC
             ("File", page.FileName),
             ("Page", $"{page.CurrentPage} of {page.TotalPages}")
         };
-        if (!string.IsNullOrWhiteSpace(settings.Level)) query.Add(("Level", settings.Level));
-        if (!string.IsNullOrWhiteSpace(settings.Search)) query.Add(("Search", settings.Search));
+        if (!string.IsNullOrWhiteSpace(settings.Level))
+        {
+            query.Add(("Level", settings.Level));
+        }
+
+        if (!string.IsNullOrWhiteSpace(settings.Search))
+        {
+            query.Add(("Search", settings.Search));
+        }
+
         CliRender.KeyValue("Log query", query);
 
         if (page.Entries.Count == 0)

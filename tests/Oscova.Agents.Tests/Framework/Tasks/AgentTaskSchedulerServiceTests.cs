@@ -28,6 +28,7 @@ public class AgentTaskSchedulerServiceTests
             var blocked = await context.Scheduler.TriggerTaskAsync(target);
             Assert.False(blocked.Started);
         }
+
         var retry = await context.Scheduler.TriggerTaskAsync(target);
         Assert.True(retry.Started);
         context.Executor.Release();
@@ -59,6 +60,7 @@ public class AgentTaskSchedulerServiceTests
                 Assert.False(context.Scheduler.IsTaskRunning(task.UserId, task.Id));
                 Assert.False(context.Executor.ExecutionStarted.Task.IsCompleted);
             }
+
             release.TrySetResult();
             Assert.True((await context.Scheduler.TriggerTaskAsync(task)).Started);
             context.Executor.Release();
@@ -91,6 +93,7 @@ public class AgentTaskSchedulerServiceTests
             {
                 completed.TrySetResult();
             }
+
             return Task.CompletedTask;
         });
 

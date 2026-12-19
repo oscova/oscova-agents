@@ -20,8 +20,11 @@ public sealed class LocalModelDiagnostics(ModelProviderOwnership ownership, Diag
 
         var sanitized = new ModelProviderConfig
         {
-            Id = config.Id, Type = config.Type, ModelId = config.ModelId,
-            ContextWindowSize = config.ContextWindowSize, Options = config.Clone().Options
+            Id = config.Id,
+            Type = config.Type,
+            ModelId = config.ModelId,
+            ContextWindowSize = config.ContextWindowSize,
+            Options = config.Clone().Options
         };
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, lifetime.ApplicationStopping);
         var result = await supervisor.RunAsync(new("model", 0, 0, default,
@@ -46,9 +49,12 @@ public sealed class LocalModelDiagnostics(ModelProviderOwnership ownership, Diag
                 "cancelled" => "The local diagnostic was cancelled.",
                 _ => $"Local inference failed for {config.Name} ({config.ModelId}). Check the server log for the native cause. Reduce context or GPU layers, free GPU memory, or install the CPU edition and restart."
             }),
-            TestKind = "inference", CleanupConfirmed = result.CleanupConfirmed,
-            ElapsedMilliseconds = result.ElapsedMilliseconds, LoadMilliseconds = model?.LoadMilliseconds,
-            InferenceMilliseconds = model?.InferenceMilliseconds, Runtime = model?.Runtime
+            TestKind = "inference",
+            CleanupConfirmed = result.CleanupConfirmed,
+            ElapsedMilliseconds = result.ElapsedMilliseconds,
+            LoadMilliseconds = model?.LoadMilliseconds,
+            InferenceMilliseconds = model?.InferenceMilliseconds,
+            Runtime = model?.Runtime
         };
     }
 }

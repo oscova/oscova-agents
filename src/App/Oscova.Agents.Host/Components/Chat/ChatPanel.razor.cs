@@ -1092,8 +1092,16 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
             };
         }
 
-        if (_isRecordingAudio) return "textarea-warning";
-        if (_isTranscribing) return "textarea-info";
+        if (_isRecordingAudio)
+        {
+            return "textarea-warning";
+        }
+
+        if (_isTranscribing)
+        {
+            return "textarea-info";
+        }
+
         return "";
     }
 
@@ -2645,7 +2653,11 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
     // The continuation carries its own instruction and leaves the entire composer draft in place.
     private Task ContinueInterruptedRunAsync() => ProcessPendingSendAsync(CapturePendingSend() with
     {
-        UserText = string.Empty, Attachments = [], Files = [], ContinueSession = true, ClearComposer = false,
+        UserText = string.Empty,
+        Attachments = [],
+        Files = [],
+        ContinueSession = true,
+        ClearComposer = false,
         RecipientAgentId = ThreadView?.ContinuationRecipientAgentId ?? ChatParticipantSessions.Read(ChatThread.SessionElement).LastRecipientId
     });
 

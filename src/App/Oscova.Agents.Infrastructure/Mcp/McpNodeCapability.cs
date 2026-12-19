@@ -47,8 +47,11 @@ public sealed class McpNodeCapability(string userId, IReadOnlyList<string> priva
 
         await using var scope = _runs.SetContext(new RunContext
         {
-            UserId = userId, ExecutionKind = RunExecutionKind.WebChat,
-            ExecutionId = context.SessionId, ProjectId = context.ProjectId, AirGapped = context.AirGapped
+            UserId = userId,
+            ExecutionKind = RunExecutionKind.WebChat,
+            ExecutionId = context.SessionId,
+            ProjectId = context.ProjectId,
+            AirGapped = context.AirGapped
         });
         if (invocation.Tool == McpNodeCapabilityContract.Open)
         {

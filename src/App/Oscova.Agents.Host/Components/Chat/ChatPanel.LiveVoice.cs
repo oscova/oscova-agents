@@ -278,8 +278,16 @@ public partial class ChatPanel
         else
         {
             var draft = CapturePendingSend();
-            var send = draft with { UserText = text, Attachments = [], Files = [], ClearComposer = false, Spoken = true,
-                RecipientAgentId = replaces is null ? draft.RecipientAgentId : originalRecipient, Replaces = replaces };
+            var send = draft with
+            {
+                UserText = text,
+                Attachments = [],
+                Files = [],
+                ClearComposer = false,
+                Spoken = true,
+                RecipientAgentId = replaces is null ? draft.RecipientAgentId : originalRecipient,
+                Replaces = replaces
+            };
             await ProcessPendingSendAsync(send);
         }
 

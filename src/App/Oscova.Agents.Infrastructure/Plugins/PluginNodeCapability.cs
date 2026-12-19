@@ -98,10 +98,15 @@ public sealed class PluginNodeCapability(string userId, IReadOnlyList<string> pr
             WorkspaceAccessMode.ReadWrite, AgentPath: "/project", IsWorkingDirectory: true)];
         await using var scope = _runs.SetContext(new RunContext
         {
-            UserId = userId, ProjectId = context.ProjectId, ExecutionId = invocation.ExecutionId,
+            UserId = userId,
+            ProjectId = context.ProjectId,
+            ExecutionId = invocation.ExecutionId,
             ExecutionKind = RunExecutionKind.WebChat,
-            CurrentAgentId = context.AgentId, AllowedDirectories = directories, StandardRunDirectories = directories,
-            ExecutionProviderId = context.ProviderId, AirGapped = context.AirGapped
+            CurrentAgentId = context.AgentId,
+            AllowedDirectories = directories,
+            StandardRunDirectories = directories,
+            ExecutionProviderId = context.ProviderId,
+            AirGapped = context.AirGapped
         });
         var tool = loaded.Tools.Find(invocation.Arguments.GetProperty("tool").GetString()!)
             ?? throw new InvalidOperationException("The requested plugin tool is not available on this device.");
@@ -151,11 +156,11 @@ public sealed class PluginNodeCapability(string userId, IReadOnlyList<string> pr
         var runtimeCatalog = environments;
         runtimeCatalog?.AddPlugins(catalog, owned => new AgentPluginContext(services, services, logs, TimeProvider.System,
                 owned.PluginDirectory, Path.Combine(privateRoots[0], "models"))
-            {
-                PrivateDataDirectory = Path.Combine(privateRoots[0], "plugin-data", owned.Manifest.Id.ToLowerInvariant()),
-                InstallationSettings = new BoundPluginSettings(new FileSettingsRepository(_ => Path.Combine(privateRoots[0], "settings")),
+        {
+            PrivateDataDirectory = Path.Combine(privateRoots[0], "plugin-data", owned.Manifest.Id.ToLowerInvariant()),
+            InstallationSettings = new BoundPluginSettings(new FileSettingsRepository(_ => Path.Combine(privateRoots[0], "settings")),
                     owned.Manifest.Id, Oscova.Agents.Core.WellKnownUsers.SystemId, (write, _) => write ? Task.FromException(new UnauthorizedAccessException("Installation settings writes require an interactive operator context.")) : Task.CompletedTask)
-            }, logs.CreateLogger<ExecutionEnvironmentCatalog>());
+        }, logs.CreateLogger<ExecutionEnvironmentCatalog>());
         var tools = new AgentToolCollection();
         var instances = new List<IAgentToolset>();
         try

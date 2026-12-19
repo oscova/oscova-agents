@@ -26,9 +26,14 @@ public partial class AvatarBridgeService
         var normalizedUrl = NormalizeBaseUrl(baseUrl);
         pairingCode = pairingCode?.Trim() ?? string.Empty;
         if (pairingCode.Length != 6 || pairingCode.Any(character => character is < '0' or > '9'))
+        {
             return FromOperationResult(Failure("pairing_code_malformed", "The pairing code must contain exactly six digits."));
+        }
+
         if (string.IsNullOrWhiteSpace(clientName) || clientName.Length > 100 || clientName.Any(char.IsControl))
+        {
             return FromOperationResult(Failure("client_name_invalid", "Client name must be 1 to 100 characters without control characters."));
+        }
 
         await _connectLock.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
@@ -36,19 +41,27 @@ public partial class AvatarBridgeService
             using var client = _httpClientFactory.CreateClient(EndpointClientName);
             client.BaseAddress = new Uri(normalizedUrl);
             var identity = await GetIdentityAsync(client, cancellationToken).ConfigureAwait(false);
-            if (!identity.Result.Success || identity.EngineId is null) return FromOperationResult(identity.Result);
+            if (!identity.Result.Success || identity.EngineId is null)
+            {
+                return FromOperationResult(identity.Result);
+            }
 
             using var request = CreateJsonRequest(HttpMethod.Post, "/avatarbridge/pairing/complete",
                 new PairingCompleteRequest { PairingCode = pairingCode, ClientName = clientName });
             using var response = await SendBoundedAsync(client, request, cancellationToken).ConfigureAwait(false);
-            if (!response.IsSuccessStatusCode) return FromOperationResult(await ReadErrorAsync(response).ConfigureAwait(false));
+            if (!response.IsSuccessStatusCode)
+            {
+                return FromOperationResult(await ReadErrorAsync(response).ConfigureAwait(false));
+            }
 
             // Consume the secret response here. Only allowlisted fields leave this owner.
             var body = await DeserializeAsync<PairingCompleteResponse>(response).ConfigureAwait(false);
             if (body?.Success != true || !Guid.TryParse(body.EngineId, out var engineId) ||
                 engineId != identity.EngineId || !Guid.TryParse(body.ClientId, out var clientId) ||
                 clientId == Guid.Empty || string.IsNullOrWhiteSpace(body.BridgeToken))
+            {
                 return FromOperationResult(Failure("invalid_response", "The Avatar Engine returned an invalid pairing response."));
+            }
 
             try
             {
@@ -64,7 +77,10 @@ public partial class AvatarBridgeService
             _credentialStale = true;
             return new(false, JsonSerializer.SerializeToElement(new
             {
-                success = true, description = body.Description, engineId, clientId
+                success = true,
+                description = body.Description,
+                engineId,
+                clientId
             }));
         }
         catch (JsonException ex)
@@ -93,7 +109,9 @@ public partial class AvatarBridgeService
         if (!relativePath.StartsWith("/avatarbridge/", StringComparison.Ordinal) ||
             relativePath.Contains("..", StringComparison.Ordinal) || relativePath.Contains('\\') ||
             relativePath.StartsWith("/avatarbridge/pairing/complete", StringComparison.OrdinalIgnoreCase))
+        {
             throw new ArgumentException("Only fixed Avatar control routes are allowed.", nameof(relativePath));
+        }
 
         var isPublic = relativePath is "/avatarbridge/identity" or "/avatarbridge/pairing/start";
         try
@@ -107,12 +125,18 @@ public partial class AvatarBridgeService
                     if (!isPublic)
                     {
                         var preparation = await PrepareConnectionAsync(normalizedUrl, accessMode, requireActivation, cancellationToken).ConfigureAwait(false);
-                        if (!preparation.Success) return FromOperationResult(preparation);
+                        if (!preparation.Success)
+                        {
+                            return FromOperationResult(preparation);
+                        }
                     }
 
                     client = _httpClientFactory.CreateClient(EndpointClientName);
                     client.BaseAddress = new Uri(normalizedUrl);
-                    if (!isPublic) client.DefaultRequestHeaders.Authorization = _httpClient!.DefaultRequestHeaders.Authorization;
+                    if (!isPublic)
+                    {
+                        client.DefaultRequestHeaders.Authorization = _httpClient!.DefaultRequestHeaders.Authorization;
+                    }
                 }
                 finally
                 {
@@ -134,8 +158,14 @@ public partial class AvatarBridgeService
                         await _connectLock.WaitAsync(cancellationToken).ConfigureAwait(false);
                         try
                         {
-                            if (errorCode == "pairing_required") _credentialStale = true;
-                            else _activeAccessMode = null;
+                            if (errorCode == "pairing_required")
+                            {
+                                _credentialStale = true;
+                            }
+                            else
+                            {
+                                _activeAccessMode = null;
+                            }
                         }
                         finally
                         {
@@ -148,7 +178,10 @@ public partial class AvatarBridgeService
                     if (!result.IsError && relativePath == "/avatarbridge/activate")
                     {
                         if (!string.Equals(GetString(result.Payload, "accessMode"), accessMode.ToString(), StringComparison.Ordinal))
+                        {
                             return FromOperationResult(Failure("invalid_response", "The Engine returned an unexpected access mode."));
+                        }
+
                         await _connectLock.WaitAsync(cancellationToken).ConfigureAwait(false);
                         try
                         {
@@ -190,7 +223,9 @@ public partial class AvatarBridgeService
         var payload = document.RootElement;
         if (payload.ValueKind != JsonValueKind.Object || !payload.TryGetProperty("success", out var success) ||
             success.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
+        {
             return FromOperationResult(Failure("invalid_response", "The Avatar Engine returned an invalid response."));
+        }
 
         var isError = !response.IsSuccessStatusCode || !success.GetBoolean();
         if (isError && GetRetryAfterSeconds(response) is { } retryAfterSeconds)
@@ -206,8 +241,10 @@ public partial class AvatarBridgeService
     private static AvatarBridgeEndpointResult FromOperationResult(AvatarBridgeOperationResult result) =>
         new(!result.Success, JsonSerializer.SerializeToElement(new
         {
-            success = result.Success, description = result.Description,
-            errorCode = result.ErrorCode, retryAfterSeconds = result.RetryAfterSeconds
+            success = result.Success,
+            description = result.Description,
+            errorCode = result.ErrorCode,
+            retryAfterSeconds = result.RetryAfterSeconds
         }));
 
     private static AvatarBridgeOperationResult ToOperationResult(AvatarBridgeEndpointResult result) => new()

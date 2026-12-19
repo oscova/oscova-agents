@@ -63,6 +63,7 @@ internal sealed class MxcBackgroundJob : IExecutionBackgroundJob
     private static Task DrainAsync(Stream? stream, BoundedOutputBuffer buffer) => Task.Run(async () =>
     {
         if (stream is null) { return; }
+
         using (stream)
         {
             var bytes = new byte[4096];
@@ -105,6 +106,7 @@ internal sealed class MxcBackgroundJob : IExecutionBackgroundJob
             // Completion owns disposal and may be finishing its finally block concurrently.
             catch (ObjectDisposedException) { }
         }
+
         await Completion.ConfigureAwait(false);
     }
 

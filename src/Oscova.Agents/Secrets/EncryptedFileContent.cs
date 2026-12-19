@@ -107,6 +107,7 @@ public static class EncryptedFileContent
     public static string? ReadAllText(string userId, string path, IContentProtector protector)
     {
         if (!File.Exists(path)) { return null; }
+
         return protector.Unprotect(userId, ProtectionPurpose, FileUtil.ReadAllTextShared(path))
             ?? throw new InvalidDataException("Encrypted file data could not be opened. The vault may be locked.");
     }

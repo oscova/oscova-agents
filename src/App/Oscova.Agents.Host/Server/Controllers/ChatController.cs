@@ -715,12 +715,28 @@ public sealed class ChatController(
 
         var scope = await GetUserScopeAsync(ct);
         var thread = await scope.ChatThreadRepository.GetThreadAsync(userId, threadId, ct);
-        if (thread is null) return NotFound();
+        if (thread is null)
+        {
+            return NotFound();
+        }
+
         var card = UserQuestions.Find(thread, messageId, callId);
-        if (card is null) return NotFound();
+        if (card is null)
+        {
+            return NotFound();
+        }
+
         var state = UserQuestions.GetState(thread, card);
-        if (state == UserQuestions.CardState.Dismissed) return NoContent();
-        if (state != UserQuestions.CardState.Pending) return Conflict();
+        if (state == UserQuestions.CardState.Dismissed)
+        {
+            return NoContent();
+        }
+
+        if (state != UserQuestions.CardState.Pending)
+        {
+            return Conflict();
+        }
+
         var message = thread.DisplayMessages.First(message => message.MessageId == messageId);
         var copy = UserQuestions.WithState(message, callId, card.SavedState! with { Dismissed = true });
         if (liveRun is not null)
@@ -827,7 +843,8 @@ public sealed class ChatController(
 
             created = new ChatGoal
             {
-                Objective = request.Objective.Trim(), AgentId = definition.Id,
+                Objective = request.Objective.Trim(),
+                AgentId = definition.Id,
                 ModelProviderId = request.ModelProviderId,
                 MaxIterations = scope.AgentGoals.GetLimit(definition.Id) ?? int.MaxValue
             };
@@ -911,8 +928,15 @@ public sealed class ChatController(
         await scope.AgentGoals.LoadAsync();
         await scope.ConversationGoals.UpdateAsync(scope.UserId, thread, goal =>
             goal?.Id == existing.Id && goal.Status is ChatGoalStatus.Paused or ChatGoalStatus.Blocked
-                ? goal with { Status = ChatGoalStatus.Active, Reason = null, Iterations = 0,
-                    MaxIterations = scope.AgentGoals.GetLimit(goal.AgentId!) ?? int.MaxValue, RunId = null, ActiveSince = null }
+                ? goal with
+                {
+                    Status = ChatGoalStatus.Active,
+                    Reason = null,
+                    Iterations = 0,
+                    MaxIterations = scope.AgentGoals.GetLimit(goal.AgentId!) ?? int.MaxValue,
+                    RunId = null,
+                    ActiveSince = null
+                }
                 : goal, ct);
         await chatRunHost.TryStartGoalAsync(scope.UserId, threadId, ct);
         return Ok(await scope.ConversationGoals.GetAsync(scope.UserId, thread, ct));

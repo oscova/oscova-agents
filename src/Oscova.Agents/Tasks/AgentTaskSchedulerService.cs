@@ -120,6 +120,7 @@ public sealed class AgentTaskSchedulerService(
         {
             gate.Dispose();
         }
+
         base.Dispose();
     }
 
@@ -138,6 +139,7 @@ public sealed class AgentTaskSchedulerService(
                 try
                 {
                     if (canRunUser is not null && !canRunUser(task.UserId)) { continue; }
+
                     var latestRun = _runningTasks.GetValueOrDefault(new TaskOwnerKey(task.UserId, task.Id))
                                     ?? await repository.GetLatestRunMetadataAsync(task.UserId, task.Id, ct).ConfigureAwait(false);
 
@@ -212,6 +214,7 @@ public sealed class AgentTaskSchedulerService(
                 _lastRunPerTask.TryRemove(taskKey, out _);
                 return;
             }
+
             var scope = serviceProvider.CreateAsyncScope();
             await using (scope.ConfigureAwait(false))
             {
@@ -233,6 +236,7 @@ public sealed class AgentTaskSchedulerService(
                     _lastRunPerTask.TryRemove(taskKey, out _);
                     return;
                 }
+
                 _runningTasks[taskKey] = run;
 
                 var runPersisted = true;
@@ -246,6 +250,7 @@ public sealed class AgentTaskSchedulerService(
                     logger.LogWarning(ex, "Retrying run persistence for task '{TaskId}'.", task.Id);
                     runPersisted = await PersistRunAsync(run).ConfigureAwait(false);
                 }
+
                 logger.LogDebug(
                     "Task {TaskId} finished with status {Status}",
                     task.Id,
@@ -668,10 +673,12 @@ public sealed class AgentTaskSchedulerService(
         {
             return new TaskTriggerOutcome
             {
-                Started = false, Status = AgentTaskStatus.Pending,
+                Started = false,
+                Status = AgentTaskStatus.Pending,
                 Message = "Unlock your Vault Password before running this task."
             };
         }
+
         lock (_executionLifetimeGate)
         {
             var taskKey = new TaskOwnerKey(task.UserId, task.Id);
@@ -744,7 +751,8 @@ public sealed class AgentTaskSchedulerService(
                     _runningTasks.TryRemove(taskKey, out _);
                     return new TaskTriggerOutcome
                     {
-                        Started = false, Status = AgentTaskStatus.Pending,
+                        Started = false,
+                        Status = AgentTaskStatus.Pending,
                         Message = "The user's tasks are being stopped. Try again after cleanup finishes."
                     };
                 }
@@ -839,6 +847,7 @@ public sealed class AgentTaskSchedulerService(
     private async Task<bool> PersistRunAsync(AgentTaskRun run)
     {
         if (canRunUser is not null && !canRunUser(run.UserId)) { return false; }
+
         try
         {
             var scope = serviceProvider.CreateAsyncScope();
@@ -847,6 +856,7 @@ public sealed class AgentTaskSchedulerService(
                 var repository = scope.ServiceProvider.GetRequiredService<IAgentTaskRepository>();
                 await repository.SaveRunAsync(run, CancellationToken.None).ConfigureAwait(false);
             }
+
             return true;
         }
         catch (Exception ex)

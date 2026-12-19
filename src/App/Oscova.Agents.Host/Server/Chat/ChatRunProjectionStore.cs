@@ -131,7 +131,8 @@ public sealed class ChatRunProjectionStore
                 string.IsNullOrWhiteSpace(userMessageId)
                     ? $"msg_{Guid.NewGuid():N}"
                     : userMessageId,
-                ++_nextInstanceId, isContinuation) { ReplacedUserMessageId = replacedUserMessageId };
+                ++_nextInstanceId, isContinuation)
+            { ReplacedUserMessageId = replacedUserMessageId };
             userEntries[threadId] = entry;
             return new ChatRunProjection(this, userId, entry);
         }

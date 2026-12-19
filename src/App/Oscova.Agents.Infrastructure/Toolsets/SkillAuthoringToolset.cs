@@ -79,7 +79,10 @@ public sealed class SkillAuthoringToolset(
         runContext.Current!.ReviewPackage(call.CallId, name);
         return new ToolApprovalReview
         {
-            Kind = "package", Operation = replace ? "replace" : "import", SkillName = name, SourcePath = path,
+            Kind = "package",
+            Operation = replace ? "replace" : "import",
+            SkillName = name,
+            SourcePath = path,
             Description = replace ? $"Replace skill {name} from {path}?" : $"Import skill {name} from {path} without replacement?"
         };
     }

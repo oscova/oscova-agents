@@ -69,6 +69,7 @@ internal sealed class SlackChannelConnection : IChannelConnection, ISlashCommand
             {
                 throw new SlackStartException("Save both Slack bot and app-level tokens in Credentials before starting.");
             }
+
             _botToken = botToken;
             // API calls, file reads and uploads share the connection-owned transport.
             var apiHttp = _files;
@@ -91,6 +92,7 @@ internal sealed class SlackChannelConnection : IChannelConnection, ISlashCommand
             {
                 throw new SlackStartException("Slack bot token belongs to a different workspace or has no bot identity.");
             }
+
             _botUserId = auth.UserId;
             _botName = auth.User;
             _connectTask = _socket.Connect(new SocketModeConnectionOptions { NumberOfConnections = 1 }, _lifetime.Token);
@@ -106,6 +108,7 @@ internal sealed class SlackChannelConnection : IChannelConnection, ISlashCommand
                 // Only the successful claimant stores an ID that cleanup can release.
                 _appId = appId;
             }
+
             _ready = true;
             await PublishStatusAsync(ChannelConnectionState.Connected).ConfigureAwait(false);
         }
@@ -114,6 +117,7 @@ internal sealed class SlackChannelConnection : IChannelConnection, ISlashCommand
             await StopAsync(CancellationToken.None).ConfigureAwait(false);
             LogFailure(ex, "start");
             if (ex is OperationCanceledException && cancellationToken.IsCancellationRequested) { throw; }
+
             throw new InvalidOperationException(SafeFailure(ex));
         }
     }
@@ -123,13 +127,16 @@ internal sealed class SlackChannelConnection : IChannelConnection, ISlashCommand
         lock (_gate)
         {
             if (_stopping || !_ready || _socketModeDisabled || _credentialMismatch != 0) { return Task.CompletedTask; }
+
             if (_eventGuard.HasMismatchedAuthorization(callback, _appId, _botUserId))
             {
                 _credentialMismatch = 1;
                 return PublishStatusAsync(ChannelConnectionState.Error,
                     "Slack bot and app-level tokens belong to different app installations. Save matching tokens and restart.");
             }
+
             if (!_eventGuard.TryAccept(callback, _appId, _botUserId, out var message)) { return Task.CompletedTask; }
+
             var inbound = new ChannelMessage(message.Text ?? string.Empty, message.User, message.User,
                 message.Channel, message.ThreadTs, GetAttachments(message),
                 (text, ct) => _sender!.SendAsync(message.Channel, message.ThreadTs, text, ct), IsBot: false,
@@ -178,8 +185,10 @@ internal sealed class SlackChannelConnection : IChannelConnection, ISlashCommand
                 _logger.LogWarning("Rejected Slack attachment {FileId}: unsupported metadata or URL.", file.Id);
                 continue;
             }
+
             attachments.Add(new(file.Name, file.Mimetype, file.Size, ct => OpenReadAsync(uri!, ct)));
         }
+
         return attachments;
     }
 
@@ -187,6 +196,7 @@ internal sealed class SlackChannelConnection : IChannelConnection, ISlashCommand
     private async Task<Stream> OpenReadAsync(Uri uri, CancellationToken ct)
     {
         if (!TryGetSafeFileUri(uri.AbsoluteUri, out var safeUri)) { throw new IOException("Slack attachment URL is not allowed."); }
+
         try
         {
             // The host invokes this only after private attachment policy and hooks allow the download.
@@ -219,6 +229,7 @@ internal sealed class SlackChannelConnection : IChannelConnection, ISlashCommand
         if (Uri.TryCreate(url, UriKind.Absolute, out uri) && uri.Scheme == Uri.UriSchemeHttps &&
             string.Equals(uri.IdnHost, "files.slack.com", StringComparison.OrdinalIgnoreCase) &&
             uri.IsDefaultPort && string.IsNullOrEmpty(uri.UserInfo)) { return true; }
+
         uri = null;
         return false;
     }
@@ -245,9 +256,11 @@ internal sealed class SlackChannelConnection : IChannelConnection, ISlashCommand
         lock (_gate)
         {
             if (_stopping || _socketModeDisabled || _credentialMismatch != 0) { return; }
+
             if (string.Equals(type, "hello", StringComparison.Ordinal))
             {
                 if (string.IsNullOrWhiteSpace(appId)) { return; }
+
                 if (!_ready) { _hello.TrySetResult(appId); }
                 else if (string.Equals(appId, _appId, StringComparison.Ordinal))
                 {
@@ -272,6 +285,7 @@ internal sealed class SlackChannelConnection : IChannelConnection, ISlashCommand
         {
             if (_stopping || !_ready || _credentialMismatch != 0 || _socketModeDisabled ||
                 !ReferenceEquals(_currentSocket, socket)) { return Task.CompletedTask; }
+
             return PublishStatusAsync(ChannelConnectionState.Disconnected);
         }
     }
@@ -280,26 +294,33 @@ internal sealed class SlackChannelConnection : IChannelConnection, ISlashCommand
     public async Task StopAsync(CancellationToken cancellationToken)
     {
         if (_disposed) { return; }
+
         lock (_gate) { _stopping = true; }
+
         try
         {
             try { await _lifetime.CancelAsync().ConfigureAwait(false); }
             catch (Exception ex) { LogFailure(ex, "cancel"); }
+
             if (_socket is not null)
             {
                 try { await _socket.DisconnectAsync().ConfigureAwait(false); }
                 catch (Exception ex) { LogFailure(ex, "disconnect"); }
             }
+
             if (_connectTask is not null)
             {
                 try { await _connectTask.ConfigureAwait(false); }
                 catch (OperationCanceledException) { }
                 catch (Exception ex) { LogFailure(ex, "connect cleanup"); }
             }
+
             Task[] observers;
             lock (_gate) { observers = [.. _closureObservers]; }
+
             try { await Task.WhenAll(observers).ConfigureAwait(false); }
             catch (Exception ex) { LogFailure(ex, "observer cleanup"); }
+
             if (_socket is not null)
             {
                 try { await _socket.DisposeAsync().ConfigureAwait(false); }
@@ -315,6 +336,7 @@ internal sealed class SlackChannelConnection : IChannelConnection, ISlashCommand
             {
                 if (_appId is not null) { _activeApps.Remove(_appId); }
             }
+
             _disposed = true;
         }
     }
@@ -409,12 +431,14 @@ internal sealed class SlackChannelConnection : IChannelConnection, ISlashCommand
         public async Task<bool> Open(CancellationToken ct)
         {
             lock (connection._gate) { connection._currentSocket = this; }
+
             var opened = await inner.Open(ct).ConfigureAwait(false);
             if (opened)
             {
                 var observer = ObserveAsync();
                 lock (connection._gate) { connection._closureObservers.Add(observer); }
             }
+
             return opened;
         }
         private async Task ObserveAsync()
@@ -439,6 +463,7 @@ internal sealed class SlackChannelConnection : IChannelConnection, ISlashCommand
         public void Log(ILogEvent logEvent)
         {
             if (logEvent.Category != LogCategory.Error) { return; }
+
             logger.LogError("Slack SDK error in workspace {WorkspaceId}: {ErrorType} {ErrorCode}.",
                 workspaceId, logEvent.Exception?.GetType().Name, (logEvent.Exception as SlackException)?.ErrorCode);
         }

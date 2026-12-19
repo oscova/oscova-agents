@@ -54,7 +54,9 @@ public sealed class SkillsController(UserServiceManager userServiceManager,
         {
             skills.AddRange(plugin.Skills.Select(skill => new SkillDefinition
             {
-                Name = $"{plugin.Name}:{skill.Name}", Description = skill.Description, PluginName = plugin.Name
+                Name = $"{plugin.Name}:{skill.Name}",
+                Description = skill.Description,
+                PluginName = plugin.Name
             }));
         }
 

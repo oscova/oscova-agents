@@ -72,7 +72,7 @@ public sealed class LiveVoiceController(UserServiceManager users, IMemoryCache c
                 var frame = capture.Process(bytes);
                 if (frame.PossibleSpeech || frame.ConfirmedSpeech)
                 {
-                    await socket.SendAsync(frame.ConfirmedSpeech ? (byte[]) [2] : [1], WebSocketMessageType.Binary, true, ended.Token);
+                    await socket.SendAsync(frame.ConfirmedSpeech ? (byte[])[2] : [1], WebSocketMessageType.Binary, true, ended.Token);
                 }
 
                 if ((frame.Wake || frame.ConfirmedSpeech || frame.Utterance is not null) && !events.Writer.TryWrite(frame))

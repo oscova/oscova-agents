@@ -231,93 +231,93 @@ public sealed class ChatMemoryService : IChatMemoryService, IDisposable
             int nextPosition,
             bool requireLocalEndpoint = false,
             CancellationToken ct = default)
+    {
+        EnsureUser(userId);
+        ct.ThrowIfCancellationRequested();
+        if (messages.Count == 0)
         {
-            EnsureUser(userId);
-            ct.ThrowIfCancellationRequested();
-            if (messages.Count == 0)
+            return null;
+        }
+
+        var chatContent = BuildConversationText(messages);
+        if (string.IsNullOrWhiteSpace(chatContent))
+        {
+            return null;
+        }
+
+#pragma warning disable SKEXP0050 // Type is for evaluation purposes only
+        var lines = TextChunker.SplitPlainTextLines(chatContent, 100, tokenCounter: AgentTokenCounter.CountTokens);
+        var chunks = TextChunker.SplitPlainTextParagraphs(lines, 400, 80, tokenCounter: AgentTokenCounter.CountTokens);
+#pragma warning restore SKEXP0050
+
+        if (chunks.Count == 0)
+        {
+            return null;
+        }
+
+        DurableVectorSpace? space = GetVectorSpace();
+        if (space is null)
+        {
+            return null;
+        }
+
+        int committedPosition = await _index.GetCommittedPositionAsync(
+            space,
+            threadId,
+            ct).ConfigureAwait(false);
+        if (committedPosition != expectedPosition)
+        {
+            return committedPosition;
+        }
+
+        var resolution = await _generatorFactory.CreateAsync(
+            requireLocalEndpoint: requireLocalEndpoint,
+            cancellationToken: ct).ConfigureAwait(false);
+        using var generator = resolution.Generator;
+        if (generator == null) { return null; }
+
+        // Retain the admitted outbound attempt even when generation fails.
+        await WriteEmbeddingEgressAsync(userId, EgressAuditKinds.SourceEmbeddingIndexing, threadId, ct).ConfigureAwait(false);
+        var embeddings = await generator.GenerateAsync(chunks, cancellationToken: ct).ConfigureAwait(false);
+
+        var recordsToSave = new List<DurableVectorChunk>();
+        DateTimeOffset timestamp = DateTimeOffset.UtcNow;
+        for (var i = 0; i < chunks.Count; i++)
+        {
+            recordsToSave.Add(new DurableVectorChunk(
+                chunks[i],
+                embeddings[i].Vector,
+                i,
+                Timestamp: timestamp));
+        }
+
+        string generationId = $"{expectedPosition}:{nextPosition}:" +
+            Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(chatContent)));
+        // Recheck after embedding, sharing only publication with deletion so indexing never blocks chat admission.
+        await _publicationGate.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            var current = await _chatThreadRepository.GetThreadAsync(userId, threadId, ct).ConfigureAwait(false);
+            // An embedding started before regeneration must not republish the replaced answer.
+            if (current?.DisplayMessages.Skip(expectedPosition).Take(messages.Count)
+                .Select(message => message.MessageId).SequenceEqual(messages.Select(message => message.MessageId)) != true)
             {
                 return null;
             }
 
-            var chatContent = BuildConversationText(messages);
-            if (string.IsNullOrWhiteSpace(chatContent))
-            {
-                return null;
-            }
-
-    #pragma warning disable SKEXP0050 // Type is for evaluation purposes only
-            var lines = TextChunker.SplitPlainTextLines(chatContent, 100, tokenCounter: AgentTokenCounter.CountTokens);
-            var chunks = TextChunker.SplitPlainTextParagraphs(lines, 400, 80, tokenCounter: AgentTokenCounter.CountTokens);
-    #pragma warning restore SKEXP0050
-
-            if (chunks.Count == 0)
-            {
-                return null;
-            }
-
-            DurableVectorSpace? space = GetVectorSpace();
-            if (space is null)
-            {
-                return null;
-            }
-
-            int committedPosition = await _index.GetCommittedPositionAsync(
+            DurableVectorAppendResult result = await _index.AppendAsync(
                 space,
                 threadId,
+                agentId,
+                generationId,
+                expectedPosition,
+                nextPosition,
+                recordsToSave,
                 ct).ConfigureAwait(false);
-            if (committedPosition != expectedPosition)
-            {
-                return committedPosition;
-            }
-
-            var resolution = await _generatorFactory.CreateAsync(
-                requireLocalEndpoint: requireLocalEndpoint,
-                cancellationToken: ct).ConfigureAwait(false);
-            using var generator = resolution.Generator;
-            if (generator == null) { return null; }
-
-            // Retain the admitted outbound attempt even when generation fails.
-            await WriteEmbeddingEgressAsync(userId, EgressAuditKinds.SourceEmbeddingIndexing, threadId, ct).ConfigureAwait(false);
-            var embeddings = await generator.GenerateAsync(chunks, cancellationToken: ct).ConfigureAwait(false);
-
-            var recordsToSave = new List<DurableVectorChunk>();
-            DateTimeOffset timestamp = DateTimeOffset.UtcNow;
-            for (var i = 0; i < chunks.Count; i++)
-            {
-                recordsToSave.Add(new DurableVectorChunk(
-                    chunks[i],
-                    embeddings[i].Vector,
-                    i,
-                    Timestamp: timestamp));
-            }
-
-            string generationId = $"{expectedPosition}:{nextPosition}:" +
-                Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(chatContent)));
-            // Recheck after embedding, sharing only publication with deletion so indexing never blocks chat admission.
-            await _publicationGate.WaitAsync(ct).ConfigureAwait(false);
-            try
-            {
-                var current = await _chatThreadRepository.GetThreadAsync(userId, threadId, ct).ConfigureAwait(false);
-                // An embedding started before regeneration must not republish the replaced answer.
-                if (current?.DisplayMessages.Skip(expectedPosition).Take(messages.Count)
-                    .Select(message => message.MessageId).SequenceEqual(messages.Select(message => message.MessageId)) != true)
-                {
-                    return null;
-                }
-
-                DurableVectorAppendResult result = await _index.AppendAsync(
-                    space,
-                    threadId,
-                    agentId,
-                    generationId,
-                    expectedPosition,
-                    nextPosition,
-                    recordsToSave,
-                    ct).ConfigureAwait(false);
-                return result.CommittedPosition;
-            }
-            finally { _publicationGate.Release(); }
+            return result.CommittedPosition;
         }
+        finally { _publicationGate.Release(); }
+    }
 
     private static string BuildConversationText(IReadOnlyList<ChatDisplayMessage> messages)
     {

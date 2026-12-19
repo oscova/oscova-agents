@@ -15,7 +15,9 @@ public sealed class ChatThreadRepositoryTests : IDisposable
         const string owner = "owner";
         var thread = new ChatThread
         {
-            Title = "Field notes", AgentId = "assistant", ProjectId = "field",
+            Title = "Field notes",
+            AgentId = "assistant",
+            ProjectId = "field",
             DisplayMessages = [new() { Text = "violet lighthouse" }],
             SessionElement = JsonSerializer.SerializeToElement(new { marker = "preserved" })
         };
@@ -221,6 +223,7 @@ public sealed class ChatThreadRepositoryTests : IDisposable
             await _repository.CreateThreadAsync("user-1", thread);
             Assert.Equal(thread.ProjectId, (await _repository.GetThreadAsync("user-1", thread.Id))!.ProjectId);
         }
+
         var threads = await _repository.GetThreadsAsync("user-1");
         Assert.False(threads.Single(thread => thread.Id == first.Id).IsCurrent);
         Assert.All(threads.Where(thread => thread.Id != first.Id), thread => Assert.True(thread.IsCurrent));

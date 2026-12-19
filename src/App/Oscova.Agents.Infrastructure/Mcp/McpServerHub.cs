@@ -180,8 +180,13 @@ public sealed class McpServerHub : IMcpServerHub
                 hub = new McpServerHub(_logger, _elicitationRouter, _runContextAccessor, _userId,
                     _userDirectoryService, _executionEnvironments, _httpClientFactory, _outputStore, _stdioShutdownTimeout)
                 {
-                    _settings = _settings, _executions = _executions, _permissions = _permissions,
-                    _nodes = _nodes, _projects = _projects, _logs = _logs, _project = project,
+                    _settings = _settings,
+                    _executions = _executions,
+                    _permissions = _permissions,
+                    _nodes = _nodes,
+                    _projects = _projects,
+                    _logs = _logs,
+                    _project = project,
                     _airGapped = run?.AirGapped == true,
                     ToolCollectionChanged = () => ToolCollectionChanged?.Invoke()
                 };
@@ -459,9 +464,12 @@ public sealed class McpServerHub : IMcpServerHub
             var transport = await CreateTransportAsync(server, cancellationToken, setup).ConfigureAwait(false);
             var calls = new ConnectionCalls
             {
-                ResourceKey = resourceKey, Version = version, Definition = JsonSerializer.Serialize(server),
+                ResourceKey = resourceKey,
+                Version = version,
+                Definition = JsonSerializer.Serialize(server),
                 ValidatePackage = server.ValidatePackage,
-                ContainerKey = containerKey, ContainerVersion = containerVersion,
+                ContainerKey = containerKey,
+                ContainerVersion = containerVersion,
                 Destination = server.NodeId is not null
                     ? $"Device {server.NodeId}" : "Server"
             };

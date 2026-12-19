@@ -148,25 +148,25 @@ public sealed class WebToolset : IAgentToolset
         await using (stream.ConfigureAwait(false))
         {
             using var buffer = new MemoryStream();
-        var scratch = new byte[81920];
-        long remaining = MaxDownloadBytes;
+            var scratch = new byte[81920];
+            long remaining = MaxDownloadBytes;
 
-        while (remaining > 0)
-        {
-            var readSize = (int)Math.Min(scratch.Length, remaining);
-            var read = await stream.ReadAsync(scratch.AsMemory(0, readSize), ct).ConfigureAwait(false);
-            if (read == 0)
+            while (remaining > 0)
             {
-                break;
+                var readSize = (int)Math.Min(scratch.Length, remaining);
+                var read = await stream.ReadAsync(scratch.AsMemory(0, readSize), ct).ConfigureAwait(false);
+                if (read == 0)
+                {
+                    break;
+                }
+
+                buffer.Write(scratch, 0, read);
+                remaining -= read;
             }
 
-            buffer.Write(scratch, 0, read);
-            remaining -= read;
-        }
-
-        // One more byte past the budget shows whether the body was cut.
-        var truncated = remaining == 0 && await stream.ReadAsync(scratch.AsMemory(0, 1), ct).ConfigureAwait(false) > 0;
-        return (GetEncoding(content).GetString(buffer.ToArray()), truncated);
+            // One more byte past the budget shows whether the body was cut.
+            var truncated = remaining == 0 && await stream.ReadAsync(scratch.AsMemory(0, 1), ct).ConfigureAwait(false) > 0;
+            return (GetEncoding(content).GetString(buffer.ToArray()), truncated);
         }
     }
 

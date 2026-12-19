@@ -1,7 +1,6 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Oscova.Agents.FileBackups;
 using Oscova.Agents.Memory;
-using Oscova.Agents.Secrets;
 
 namespace Oscova.Agents.Tests.Framework.Memory;
 

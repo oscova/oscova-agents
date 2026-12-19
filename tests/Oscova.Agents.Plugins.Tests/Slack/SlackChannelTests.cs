@@ -28,7 +28,11 @@ public sealed class SlackChannelTests
         var handler = Assert.IsAssignableFrom<ISlashCommandHandler>(connection);
         SlashCommand Command() => new()
         {
-            Command = "/new", TeamId = "T_OWNER", ApiAppId = "A_APP", UserId = "U_OWNER", ChannelId = "D_OWNER"
+            Command = "/new",
+            TeamId = "T_OWNER",
+            ApiAppId = "A_APP",
+            UserId = "U_OWNER",
+            ChannelId = "D_OWNER"
         };
         await handler.Handle(Command());
         Assert.Empty(messages);
@@ -116,15 +120,22 @@ public sealed class SlackChannelTests
 
     private static EventCallback OwnerEvent(string user = "U_OWNER", string channelType = "im",
         string? subtype = null, string? botId = null) => new()
-    {
-        TeamId = "T_OWNER", ApiAppId = "A_APP", EventId = Guid.NewGuid().ToString("N"),
-        Authorizations = [new SlackNet.Authorization { IsBot = true, TeamId = "T_OWNER", UserId = "U_BOT" }],
-        Event = new MessageEvent
         {
-            User = user, ChannelType = channelType, Subtype = subtype, BotId = botId,
-            Channel = "D_OWNER", Ts = "123.456", Text = "hello"
-        }
-    };
+            TeamId = "T_OWNER",
+            ApiAppId = "A_APP",
+            EventId = Guid.NewGuid().ToString("N"),
+            Authorizations = [new SlackNet.Authorization { IsBot = true, TeamId = "T_OWNER", UserId = "U_BOT" }],
+            Event = new MessageEvent
+            {
+                User = user,
+                ChannelType = channelType,
+                Subtype = subtype,
+                BotId = botId,
+                Channel = "D_OWNER",
+                Ts = "123.456",
+                Text = "hello"
+            }
+        };
 
     /// <summary>Sends bounded Slack messages without splitting escapes or surrogate pairs.</summary>
     [Fact]
@@ -362,6 +373,7 @@ public sealed class SlackChannelTests
         {
             Invoke(connection, "OnSocketMessage", "{\"type\":\"disconnect\",\"reason\":\"socket_mode_disabled\"}");
         }
+
         Invoke(connection, "OnSocketMessage", "{\"type\":\"hello\",\"connection_info\":{\"app_id\":\"A_APP\"}}");
         await (Task)Invoke(connection, "HandleAsync", OwnerEvent())!;
         Assert.Empty(messages);
@@ -387,11 +399,14 @@ public sealed class SlackChannelTests
             if (request.RequestUri!.AbsolutePath.EndsWith("auth.test", StringComparison.Ordinal))
             {
                 if (Interlocked.Increment(ref arrived) == 2) { barrier.TrySetResult(); }
+
                 await barrier.Task.WaitAsync(ct);
                 return Json(new { ok = true, team_id = "T_OWNER", user_id = "U_BOT", user = "bot" });
             }
+
             return Json(new { ok = true, url = server.Url });
         }
+
         var builder = new AgentPluginBuilder();
         new SlackAgentPlugin().Configure(builder);
         var contribution = Assert.Single(builder.Channels);
@@ -400,11 +415,13 @@ public sealed class SlackChannelTests
             var snapshot = await contribution.Channel.ReadConfigurationAsync(Services(), true);
             return snapshot.CreateConnection(Context(transport: new HttpClient(new Handler(Respond))));
         }
+
         await using var first = await Create();
         await using var second = await Create();
         var starts = new[] { first.StartAsync(CancellationToken.None), second.StartAsync(CancellationToken.None) };
         try { await Task.WhenAll(starts).WaitAsync(TimeSpan.FromSeconds(10)); }
         catch (InvalidOperationException) { }
+
         _ = Assert.Single(starts, task => task.IsCompletedSuccessfully);
         _ = Assert.Single(starts, task => task.IsFaulted);
         var winner = starts[0].IsCompletedSuccessfully ? first : second;
@@ -420,7 +437,7 @@ public sealed class SlackChannelTests
     private static SlackSettings Settings() => new() { WorkspaceId = "T_OWNER", AuthorizedUserId = "U_OWNER" };
     private static ChannelConnectionContext Context(Action<ChannelMessage>? receive = null,
         Action<ChannelConnectionStatus>? status = null, HttpClient? transport = null) =>
-        PluginTestContext.Channel( (message, _) => { receive?.Invoke(message); return Task.CompletedTask; },
+        PluginTestContext.Channel((message, _) => { receive?.Invoke(message); return Task.CompletedTask; },
             value => { status?.Invoke(value); return Task.CompletedTask; }, transport);
     private static AgentPluginContext Services() => PluginTestContext.Create(new Credentials("secret"),
         Path.GetTempPath(), Path.GetTempPath(), settings: PluginTestContext.Settings(Settings()));

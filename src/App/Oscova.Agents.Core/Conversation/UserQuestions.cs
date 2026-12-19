@@ -123,11 +123,18 @@ public static class UserQuestions
         var result = segment.FunctionResult;
         if (message.From != MessageOwner.Bot || call?.Name != QualifiedToolName ||
             result?.CallId != call.CallId || segment.ExecutionState == ToolExecutionState.Failed ||
-            call.Arguments is null || !call.Arguments.TryGetValue("questions", out var value)) return false;
+            call.Arguments is null || !call.Arguments.TryGetValue("questions", out var value))
+        {
+            return false;
+        }
 
         try
         {
-            if (Decode<string>(result.Result) != PostedReceipt) return false;
+            if (Decode<string>(result.Result) != PostedReceipt)
+            {
+                return false;
+            }
+
             var questions = Decode<Question[]>(value);
             Validate(questions!);
             SavedState? state = null;
@@ -136,7 +143,10 @@ public static class UserQuestions
                 try
                 {
                     state = Decode<SavedState>(metadata);
-                    if (string.IsNullOrWhiteSpace(state?.AnswerMessageId)) state = null;
+                    if (string.IsNullOrWhiteSpace(state?.AnswerMessageId))
+                    {
+                        state = null;
+                    }
                 }
                 catch (JsonException) { /* Malformed display metadata leaves the card inactive. */ }
             }
@@ -162,9 +172,21 @@ public static class UserQuestions
     public static CardState GetState(ChatThread thread, Card card)
     {
         var message = thread.DisplayMessages.FirstOrDefault(message => message.MessageId == card.MessageId);
-        if (message is null) return CardState.Obsolete;
-        if (card.SavedState is null) return CardState.Unfinished;
-        if (card.SavedState.Dismissed) return CardState.Dismissed;
+        if (message is null)
+        {
+            return CardState.Obsolete;
+        }
+
+        if (card.SavedState is null)
+        {
+            return CardState.Unfinished;
+        }
+
+        if (card.SavedState.Dismissed)
+        {
+            return CardState.Dismissed;
+        }
+
         var next = thread.DisplayMessages.Skip(thread.DisplayMessages.IndexOf(message) + 1)
             .FirstOrDefault(candidate => candidate.From == MessageOwner.User && !candidate.IsInteractionResponse);
         return next is null ? CardState.Pending : next.MessageId == card.SavedState.AnswerMessageId
@@ -200,19 +222,35 @@ public static class UserQuestions
         IReadOnlyDictionary<string, UserQuestionAnswer.Choice> answers, out string text)
     {
         text = string.Empty;
-        if (answers is null || answers.Count != card.Questions.Count) return false;
+        if (answers is null || answers.Count != card.Questions.Count)
+        {
+            return false;
+        }
+
         var result = new StringBuilder("Your answers:");
         for (var index = 0; index < card.Questions.Count; index++)
         {
             var question = card.Questions[index];
-            if (!answers.TryGetValue(question.Id, out var choice) || choice is null) return false;
+            if (!answers.TryGetValue(question.Id, out var choice) || choice is null)
+            {
+                return false;
+            }
+
             var hasOption = !string.IsNullOrWhiteSpace(choice.OptionId);
             var hasText = !string.IsNullOrWhiteSpace(choice.Text);
-            if (hasOption == hasText || choice.Text?.Length > 4000) return false;
+            if (hasOption == hasText || choice.Text?.Length > 4000)
+            {
+                return false;
+            }
+
             var answer = hasOption
                 ? question.Options.FirstOrDefault(option => option.Id == choice.OptionId)?.Label
                 : choice.Text!.Trim();
-            if (answer is null) return false;
+            if (answer is null)
+            {
+                return false;
+            }
+
             result.Append('\n').Append(index + 1).Append(". ").Append(question.Text).Append('\n').Append(answer);
         }
 

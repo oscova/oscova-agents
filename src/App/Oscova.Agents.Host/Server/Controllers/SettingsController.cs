@@ -62,8 +62,11 @@ public sealed class SettingsController(
 
         if (request.AutoArchiveDays < 0)
         {
-            return BadRequest(new ErrorResult { Message = textLocalizer.Localize(settings.CultureName,
-                SettingsTextKeys.AutoArchiveInvalid, "Enter a whole number of days, 0 or more.") });
+            return BadRequest(new ErrorResult
+            {
+                Message = textLocalizer.Localize(settings.CultureName,
+                SettingsTextKeys.AutoArchiveInvalid, "Enter a whole number of days, 0 or more.")
+            });
         }
 
         // A fresh server read prevents a stale settings page from enabling unsupported protection.

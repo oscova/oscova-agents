@@ -146,7 +146,8 @@ public sealed class DetachedHostLauncher(
 
                     var install = !settings.Json && !settings.Quiet && !settings.NoInteractive && !Console.IsInputRedirected &&
                         AnsiConsole.Profile.Capabilities.Interactive && await new ConfirmationPrompt(
-                            "Install Avatar Engine on this computer now?") { DefaultValue = false }
+                            "Install Avatar Engine on this computer now?")
+                        { DefaultValue = false }
                             .ShowAsync(AnsiConsole.Console, ct).ConfigureAwait(false);
                     await pipe.SendAsync(new(StartupMessageKind.AvatarAnswer, Choice: install), ct).ConfigureAwait(false);
                     break;

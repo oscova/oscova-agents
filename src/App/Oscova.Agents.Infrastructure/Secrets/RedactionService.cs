@@ -100,8 +100,11 @@ public sealed class RedactionService(
         foreach (var source in root.Elements().Attributes("source")) { source.Value = Mask(source.Value); }
 
         var sources = item.Sources.Select(Mask).ToArray();
-        return changed ? item with { Sources = sources,
-            Block = string.Join("\n", root.Elements().Select(e => e.ToString(SaveOptions.DisableFormatting))) } : item;
+        return changed ? item with
+        {
+            Sources = sources,
+            Block = string.Join("\n", root.Elements().Select(e => e.ToString(SaveOptions.DisableFormatting)))
+        } : item;
     }
 
     private async Task<IReadOnlySet<string>> ResolveKnownSecretsAsync(string? userId, CancellationToken ct)
@@ -286,16 +289,16 @@ public sealed class RedactionService(
                     call.CallId,
                     call.Name,
                     RedactArguments(call.Arguments ?? new Dictionary<string, object?>(), knownSecrets))
-                {
-                    Exception = call.Exception,
-                    InformationalOnly = call.InformationalOnly
-                }),
+            {
+                Exception = call.Exception,
+                InformationalOnly = call.InformationalOnly
+            }),
             FunctionResultContent result => CopyMetadata(result, new FunctionResultContent(
                     result.CallId,
                     RedactValue(result.Result, knownSecrets))
-                {
-                    Exception = result.Exception
-                }),
+            {
+                Exception = result.Exception
+            }),
             _ => content
         };
     }

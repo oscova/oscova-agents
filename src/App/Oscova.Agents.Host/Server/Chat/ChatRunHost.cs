@@ -267,11 +267,13 @@ public sealed class ChatRunHost(
 
         var input = new RunAgentInput
         {
-            ThreadId = threadId, RunId = runId,
+            ThreadId = threadId,
+            RunId = runId,
             Messages = [new AGUIUserMessage { Id = $"goal_{Guid.NewGuid():N}", Content = goal.Objective }],
             ForwardedProperties = JsonSerializer.SerializeToElement(new
             {
-                agentId = goal.AgentId, modelProviderId = goal.ModelProviderId
+                agentId = goal.AgentId,
+                modelProviderId = goal.ModelProviderId
             })
         };
         var accepted = TryStart(userId, input.ToChatRequestContext(new(JsonSerializerDefaults.Web)),
@@ -340,7 +342,11 @@ public sealed class ChatRunHost(
                 projectionStore.Remove(userId, threadId);
                 stream?.Complete(ex);
                 admissionRegistration.Dispose();
-                if (admittedLease is null) guard.Dispose();
+                if (admittedLease is null)
+                {
+                    guard.Dispose();
+                }
+
                 throw;
             }
 
@@ -733,7 +739,9 @@ public sealed class ChatRunHost(
         if (!projectionStore.TryGetSnapshot(run.UserId, run.Context.Input.ThreadId, out var snapshot) ||
             snapshot?.RunMessages is null || snapshot.RunId != run.Context.Input.RunId ||
             !snapshot.RunMessages.Any(message => message.Segments.Any(segment => UserQuestions.TryRead(message, segment, out _))))
+        {
             return;
+        }
 
         var scope = await userServiceManager.GetOrCreateScopeAsync(run.UserId).ConfigureAwait(false);
         var thread = await scope.ChatThreadRepository.GetThreadAsync(run.UserId, run.Context.Input.ThreadId).ConfigureAwait(false)
@@ -746,7 +754,10 @@ public sealed class ChatRunHost(
             var finalized = UserQuestions.Finalize(message);
             if (!ReferenceEquals(finalized, message) &&
                 !await scope.ChatThreadRepository.TryReplaceDisplayMessageAsync(run.UserId, thread.Id, finalized).ConfigureAwait(false))
+            {
                 throw new InvalidOperationException("The question message could not be finalized.");
+            }
+
             slice.Add(finalized);
         }
 

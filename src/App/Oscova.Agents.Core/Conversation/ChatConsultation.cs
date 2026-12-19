@@ -9,7 +9,8 @@ public sealed class ChatConsultation
     public required Func<string, bool> CanConsultInChat { get; init; }
     public required Func<ChatClientAgent, string, bool,
         Func<ChatClientAgent, IEnumerable<ChatMessage>, AgentSession, CancellationToken, Task<AgentResponse>>,
-        CancellationToken, Task<AgentResponse>> InvokeAsync { get; init; }
+        CancellationToken, Task<AgentResponse>> InvokeAsync
+    { get; init; }
 
     public string? StreamingAgentId { get; set; }
     public Action<AgentResponseUpdate>? OnUpdate { get; set; }
