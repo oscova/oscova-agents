@@ -117,7 +117,7 @@ internal static class AgentAuthoredSkillFrontmatter
         if (metadata.Keys.Any(IsReservedKey))
         {
             throw new ArgumentException(
-                "SKILL.md metadata uses reserved Oscova provenance keys. Remove metadata.oscova-* keys before importing this skill.");
+                "SKILL.md metadata uses reserved Oscova provenance keys. Remove metadata.oscova-* keys before importing this skill.", MetadataKey);
         }
     }
 

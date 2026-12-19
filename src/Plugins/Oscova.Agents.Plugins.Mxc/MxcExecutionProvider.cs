@@ -54,7 +54,7 @@ public sealed class MxcExecutionProvider : IExecutionEnvironmentProvider
                 {
                     var sessionRequest = new ExecutionSessionRequest("check", "check", workspace,
                         [new(workspace, "Check", DirectorySourceKind.LocalPath, WorkspaceAccessMode.ReadWrite)],
-                        null, request.Environment, new ShellPolicy(), false, request.AllowNetwork, 4096, TimeSpan.FromSeconds(10));
+                        request.Environment, new ShellPolicy(), false, request.AllowNetwork, 4096, TimeSpan.FromSeconds(10));
                     await using var session = await CreateCoreAsync(sessionRequest, deadline.Token).ConfigureAwait(false);
                     var result = await session.Executor.RunAsync(OperatingSystem.IsWindows() ? "$null=0" : ":", deadline.Token).ConfigureAwait(false);
                     return result.ExitCode == 0 && !result.TimedOut ? new(true)
@@ -161,11 +161,7 @@ public sealed class MxcExecutionProvider : IExecutionEnvironmentProvider
 
         public string ResolveScriptPath(string hostPath)
         {
-            if (request.SkillsDirectory is { } skills && PathHelper.IsPathWithinDirectory(hostPath, skills))
-            {
-                return PathHelper.ResolveAuthorizedHostPath(hostPath,
-                    [new(skills, "Skills", DirectorySourceKind.LocalPath, WorkspaceAccessMode.ReadOnly)], WorkspacePathAccess.Read);
-            }
+            // Skill scripts use the same grants as other files.
             return PathHelper.ResolveAuthorizedHostPath(hostPath, request.Directories, WorkspacePathAccess.Read);
         }
 

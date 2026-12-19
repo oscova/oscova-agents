@@ -78,6 +78,23 @@ public sealed partial class WorkspaceFileAccess : IWorkspaceFileAccess
         return EnumeratePlatform(resolved);
     }
 
+    // Export and approval hashing must reject links before descending into an editable package.
+    internal static IEnumerable<string> EnumeratePackageFiles(IWorkspaceFileAccess files, string directory)
+    {
+        var pending = new Stack<string>();
+        pending.Push(directory);
+        while (pending.TryPop(out var current))
+        {
+            foreach (var entry in files.Enumerate(current))
+            {
+                if (entry.Attributes.HasFlag(FileAttributes.ReparsePoint)) { throw new InvalidOperationException("Packages cannot contain symbolic links."); }
+
+                if (entry.Attributes.HasFlag(FileAttributes.Directory)) { pending.Push(entry.Path); }
+                else { yield return entry.Path; }
+            }
+        }
+    }
+
     private ResolvedWorkspacePath Resolve(string path, WorkspacePathAccess access)
     {
         IReadOnlyList<AllowedDirectory> grants = _workspaceResolver();

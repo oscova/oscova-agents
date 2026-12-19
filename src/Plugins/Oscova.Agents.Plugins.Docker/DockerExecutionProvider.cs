@@ -52,7 +52,7 @@ public sealed class DockerExecutionProvider : IExecutionEnvironmentProvider, ICo
         await _builder.EnsureDockerReadyAsync(ct).ConfigureAwait(false);
         if (request.Offline) { await _builder.EnsureOfflineImageAsync(ct).ConfigureAwait(false); }
         else { await _builder.EnsureImageAsync(ct).ConfigureAwait(false); }
-        var args = BuildSessionArguments(request.SkillsDirectory, request.Directories, _logger);
+        var args = BuildSessionArguments(request.Directories, _logger);
         var primary = PathHelper.ResolveWorkingDirectoryAgentPath(request.Directories);
 
         // The shell SDK requires a fully qualified Docker executable.
@@ -82,11 +82,11 @@ public sealed class DockerExecutionProvider : IExecutionEnvironmentProvider, ICo
         var args = BuildContainerArguments(request, _logger);
         return new("docker", args, request.Environment);
     }
-    private static IReadOnlyList<string> BuildSessionArguments(string? skillsDirectory, IReadOnlyList<AllowedDirectory> directories,
+    private static IReadOnlyList<string> BuildSessionArguments(IReadOnlyList<AllowedDirectory> directories,
         ILogger? logger)
     {
         var args = new List<string>();
-        if (Directory.Exists(skillsDirectory)) { args.Add("-v"); args.Add($"{skillsDirectory}:/skills:ro"); }
+        // Individual package grants carry their own mount modes.
         var primary = PathHelper.ResolveWorkingDirectoryAgentPath(directories);
         SandboxMountArgs.AppendDirectoryMounts(args, directories, logger, primary);
         return args;
@@ -115,8 +115,6 @@ public sealed class DockerExecutionProvider : IExecutionEnvironmentProvider, ICo
         public string ResolveScriptPath(string hostPath)
         {
             var full = Path.GetFullPath(hostPath);
-            if (request.SkillsDirectory is { } skills && PathHelper.IsPathWithinDirectory(full, skills))
-            { return "/skills/" + PathHelper.ToSlashSeparatedRelativePath(Path.GetRelativePath(skills, full)); }
             if (!PathHelper.TryResolveToHostPath(full, request.Directories, request.WorkingDirectory, out _))
             { throw new InvalidOperationException("The script is not mounted into this execution environment."); }
             return PathHelper.ResolveToAgentPath(full, request.Directories);

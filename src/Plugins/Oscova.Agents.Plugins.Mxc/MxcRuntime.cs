@@ -61,10 +61,6 @@ internal sealed class MxcRuntime : IDisposable
     private static FilesystemPolicy CreateFilesystem(ExecutionSessionRequest request)
     {
         var grants = request.Directories.ToList();
-        if (request.SkillsDirectory is { } skills)
-        {
-            grants.Add(new(skills, "Skills", DirectorySourceKind.LocalPath, WorkspaceAccessMode.ReadOnly));
-        }
 
         // Native mounts expose aliases independently. Apply grants to both physical and alias paths.
         var mappings = grants.Select(grant => (Grant: grant, Physical: ResolveDirectory(grant.Value))).ToArray();
