@@ -91,6 +91,7 @@ internal sealed class VoskSession : LiveVoiceSession
             for (int i = 0; i + phrase.Length <= spans.Length; i++)
             {
                 if (!phrase.Select((word, j) => word == spans[i + j].GetProperty("word").GetString()).All(match => match)) { continue; }
+
                 end = spans[i + phrase.Length - 1].GetProperty("end").GetDouble();
                 break;
             }
@@ -128,6 +129,7 @@ internal sealed class VoskSession : LiveVoiceSession
         {
             _confirmed = true;
             foreach (var prior in _lookback) { _utterance.Write(prior); }
+
             _lookback.Clear();
         }
 
@@ -150,6 +152,7 @@ internal sealed class VoskSession : LiveVoiceSession
     {
         double energy = 0;
         foreach (short sample in MemoryMarshal.Cast<byte, short>(pcm)) { energy += (double)sample * sample; }
+
         return energy / (pcm.Length / 2);
     }
 

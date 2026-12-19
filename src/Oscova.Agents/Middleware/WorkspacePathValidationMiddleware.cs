@@ -55,6 +55,7 @@ public static class WorkspacePathValidationMiddleware
         {
             WorkspacePathAttribute? workspaceAttribute = parameter.GetCustomAttribute<WorkspacePathAttribute>();
             if (workspaceAttribute is null || string.IsNullOrWhiteSpace(parameter.Name)) { continue; }
+
             foreach (string path in GetPathArguments(parameter.Name, arguments))
             {
                 ValidatePath(path, workspaceAttribute.Access, allowedDirectories);

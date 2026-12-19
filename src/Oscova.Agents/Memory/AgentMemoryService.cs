@@ -34,6 +34,7 @@ public sealed class AgentMemoryService(
     public async Task<(DateOnly Date, string? Content)> ReadDailyLogAsync(string userId, int daysAgo = 0, CancellationToken ct = default)
     {
         if (daysAgo < 0) { throw new ArgumentOutOfRangeException(nameof(daysAgo)); }
+
         var date = (await userDateResolver(userId).ConfigureAwait(false)).AddDays(-daysAgo);
         return (date, await ReadDailyLogForDateAsync(userId, date, ct).ConfigureAwait(false));
     }

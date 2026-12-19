@@ -77,6 +77,7 @@ public sealed class AnalyzeImageTool(
             bytes = new byte[(int)size];
             await stream.ReadExactlyAsync(bytes, ct).ConfigureAwait(false);
         }
+
         var message = new ChatMessage(ChatRole.User,
         [
             new TextContent(question),

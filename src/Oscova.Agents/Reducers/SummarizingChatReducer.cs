@@ -109,10 +109,12 @@ public class SummarizingChatReducer(
             OnHistoryReduced?.Invoke();
             if (OnAfterCompaction is not null) { await OnAfterCompaction(cancellationToken).ConfigureAwait(false); }
         }
+
         if (summarized)
         {
             OnHistorySummarized?.Invoke();
         }
+
         return reduced;
     }
 
@@ -195,6 +197,7 @@ public class SummarizingChatReducer(
             {
                 returnedCallIds.Add(result.CallId);
             }
+
             if (conversationMessages[i].Contents.OfType<FunctionCallContent>().Any(call => !returnedCallIds.Contains(call.CallId)))
             {
                 pendingCallStart = i;

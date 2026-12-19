@@ -102,6 +102,7 @@ public static class LexicalSearchStrategy
                 {
                     yield return (start, index - start);
                 }
+
                 start = -1;
                 continue;
             }
@@ -112,6 +113,7 @@ public static class LexicalSearchStrategy
                 {
                     yield return (start, index - start);
                 }
+
                 start = index;
             }
             else if (start < 0)

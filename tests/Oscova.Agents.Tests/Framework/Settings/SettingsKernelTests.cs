@@ -195,6 +195,7 @@ public sealed class SettingsKernelTests : IDisposable
         var settings = new TestSettings(repository, 2, content =>
         {
             if (yaml.ReadSchemaVersion(content) != 1) { return content; }
+
             var fields = yaml.Deserialize<Dictionary<string, int>>(content);
             return YamlConverter.WithSchemaVersion($"value: {fields["minutes"] * 60}", 2);
         });
@@ -268,6 +269,7 @@ public sealed class SettingsKernelTests : IDisposable
         public Task SaveSettingsAsync(string scopeId, string settingsKey, string content, CancellationToken ct = default)
         {
             if (SaveException is not null) { return Task.FromException(SaveException); }
+
             Content = content;
             return Task.CompletedTask;
         }

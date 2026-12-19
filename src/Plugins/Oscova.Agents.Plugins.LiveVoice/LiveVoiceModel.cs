@@ -48,10 +48,12 @@ internal sealed record LiveVoiceModel(string Culture, string Id, long Bytes, str
                 }
 
                 if (Directory.Exists(staging)) { Directory.Delete(staging, recursive: true); }
+
                 await ZipFile.ExtractToDirectoryAsync(zip, staging, ct).ConfigureAwait(false);
                 var extracted = Path.Combine(staging, Id);
                 VoskLibrary.Load(context.PluginDirectory);
                 using (VoskLibrary.OpenModel(extracted)) { }
+
                 Directory.Move(extracted, destination);
             }
             finally

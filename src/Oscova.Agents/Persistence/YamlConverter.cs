@@ -56,16 +56,21 @@ public sealed class YamlConverter
     public int ReadSchemaVersion(string yaml)
     {
         if (string.IsNullOrWhiteSpace(yaml)) { throw new InvalidDataException("The document must contain a YAML mapping."); }
+
         Dictionary<string, object>? fields;
         try { fields = Deserialize<Dictionary<string, object>>(yaml); }
         catch (YamlException ex) { throw new InvalidDataException("The document schema marker could not be read.", ex); }
+
         if (fields is null) { throw new InvalidDataException("The document must contain a YAML mapping."); }
+
         if (!fields.TryGetValue(SchemaVersionKey, out var value)) { return 1; }
+
         if (!int.TryParse(Convert.ToString(value, CultureInfo.InvariantCulture), NumberStyles.Integer,
             CultureInfo.InvariantCulture, out var version) || version < 1)
         {
             throw new InvalidDataException("The document schema_version must be a positive integer.");
         }
+
         return version;
     }
 

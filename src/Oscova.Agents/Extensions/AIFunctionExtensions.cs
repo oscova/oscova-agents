@@ -22,6 +22,7 @@ public static class AIFunctionExtensions
         {
             sb.AppendLine(tool.GetSchemaSummary());
         }
+
         return sb.ToString();
     }
 

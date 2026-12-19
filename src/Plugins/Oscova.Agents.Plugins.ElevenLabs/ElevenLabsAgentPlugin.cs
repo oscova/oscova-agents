@@ -15,8 +15,11 @@ public sealed class ElevenLabsAgentPlugin : IAgentPlugin
         builder.UseResources<PluginText>()
             .AddCredential(new CredentialDeclaration
             {
-                Key = "elevenlabs", Label = "ElevenLabs", LabelKey = CredentialTextKeys.Label,
-                Description = "API key for ElevenLabs speech recognition and synthesis", DescriptionKey = CredentialTextKeys.Description,
+                Key = "elevenlabs",
+                Label = "ElevenLabs",
+                LabelKey = CredentialTextKeys.Label,
+                Description = "API key for ElevenLabs speech recognition and synthesis",
+                DescriptionKey = CredentialTextKeys.Description,
                 Scope = CredentialScope.User,
                 Fields = [new CredentialFieldDefinition
                 {

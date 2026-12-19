@@ -133,6 +133,7 @@ public sealed class ToolSearchProviderTests
         replies.Enqueue(new FunctionCallContent("search", ToolSearchProvider.SearchToolName,
             new Dictionary<string, object?> { ["query"] = "hidden" }));
         if (afterGeneratedWake) { replies.Enqueue(new TextContent("waiting")); }
+
         replies.Enqueue(new FunctionCallContent("gated", gated.Name));
         replies.Enqueue(new FunctionCallContent("companion", companion.Name));
         var companionRequest = replies.Count - 1;
@@ -217,6 +218,7 @@ public sealed class ToolSearchProviderTests
         {
             collection.Add(AIFunctionFactory.Create(() => "chat", name, "Works with saved chats."));
         }
+
         var callable = Enumerable.Range(1, 5).Select(index => $"files__read_file_{index}").ToList();
         foreach (var name in callable)
         {

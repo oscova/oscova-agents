@@ -138,6 +138,7 @@ public class AgentToolCollection : ICollection<AIFunction>
                     throw new InvalidOperationException("A tool decorator must preserve the registered function name.");
                 }
             }
+
             for (var index = 0; index < replacements.Length; index++)
             {
                 _tools[index] = replacements[index];
@@ -343,6 +344,7 @@ public class AgentToolCollection : ICollection<AIFunction>
         {
             return null;
         }
+
         lock (_gate)
         {
             return _toolsByQualifiedName.TryGetValue(qualifiedName, out var fn) ? fn : null;
@@ -385,6 +387,7 @@ public class AgentToolCollection : ICollection<AIFunction>
         {
             return [];
         }
+
         lock (_gate)
         {
             return [.. _tools.Where(t =>
@@ -403,6 +406,7 @@ public class AgentToolCollection : ICollection<AIFunction>
         {
             return [];
         }
+
         var normalized = ToolNaming.NormalizeQualifier(serverName);
         lock (_gate)
         {
@@ -500,6 +504,7 @@ public class AgentToolCollection : ICollection<AIFunction>
         {
             return false;
         }
+
         return RemoveByName(item.Name);
     }
 

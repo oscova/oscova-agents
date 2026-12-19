@@ -56,6 +56,7 @@ public sealed class MicrosoftGraphTests
             };
             if (status == HttpStatusCode.OK) { await operation(); }
             else { await Assert.ThrowsAsync<ToolFailureException>(operation); }
+
             Assert.True(handler.IsDisposed);
         }
     }
@@ -122,6 +123,7 @@ public sealed class MicrosoftGraphTests
             Assert.Contains("not connected", failure.Message, StringComparison.Ordinal);
             Assert.DoesNotContain("Settings", failure.Message, StringComparison.Ordinal);
         }
+
         foreach (var read in new Func<Task<string>>[] { () => outlook.ReadEmailAsync(" "), () => todo.ListTasksAsync(" ") })
         {
             var failure = await Assert.ThrowsAsync<ToolFailureException>(read);
@@ -163,6 +165,7 @@ public sealed class MicrosoftGraphTests
             Assert.Equal("microsoft", provider);
             seen.Add(ct);
             if (seen.Count == 1) { return Task.FromResult<string?>("access-token"); }
+
             entered.TrySetResult();
             return WaitForCancellationAsync(ct);
         });
@@ -172,19 +175,26 @@ public sealed class MicrosoftGraphTests
         {
             "outlook__send_email" => ((object)outlook, nameof(OutlookToolset.SendEmailAsync), new AIFunctionArguments
             {
-                ["to"] = "recipient@example.com", ["subject"] = "Subject", ["body"] = "Body"
+                ["to"] = "recipient@example.com",
+                ["subject"] = "Subject",
+                ["body"] = "Body"
             }),
             "microsofttodo__create" => ((object)todo, nameof(MicrosoftTodoToolset.CreateTaskAsync), new AIFunctionArguments
             {
-                ["taskListId"] = "list-1", ["title"] = "Task"
+                ["taskListId"] = "list-1",
+                ["title"] = "Task"
             }),
             "microsofttodo__update" => ((object)todo, nameof(MicrosoftTodoToolset.UpdateTaskAsync), new AIFunctionArguments
             {
-                ["taskListId"] = "list-1", ["taskId"] = "task-1", ["title"] = "Updated task"
+                ["taskListId"] = "list-1",
+                ["taskId"] = "task-1",
+                ["title"] = "Updated task"
             }),
             "microsofttodo__delete" => ((object)todo, nameof(MicrosoftTodoToolset.DeleteTaskAsync), new AIFunctionArguments
             {
-                ["taskListId"] = "list-1", ["taskId"] = "task-1", ["confirmDelete"] = true
+                ["taskListId"] = "list-1",
+                ["taskId"] = "task-1",
+                ["confirmDelete"] = true
             }),
             _ => throw new ArgumentOutOfRangeException(nameof(toolName), toolName, "Unknown Microsoft tool.")
         };
@@ -230,6 +240,7 @@ public sealed class MicrosoftGraphTests
             {
                 Assert.Equal(source.Token, ct);
                 if (atHttp) { return "access-token"; }
+
                 entered.TrySetResult();
                 await Task.Delay(Timeout.Infinite, ct);
                 throw new InvalidOperationException("Token resolution continued after cancellation.");
@@ -366,14 +377,14 @@ public sealed class MicrosoftGraphTests
 
     private static (object Target, string Method, AIFunctionArguments Arguments, string Service) CreateRead(
         int index, AgentPluginContext context) => index switch
-    {
-        0 => (new OutlookToolset(context), nameof(OutlookToolset.ListEmailsAsync), new(), "Outlook"),
-        1 => (new OutlookToolset(context), nameof(OutlookToolset.ReadEmailAsync), new() { ["messageId"] = "message-1" }, "Outlook"),
-        2 => (new OutlookToolset(context), nameof(OutlookToolset.SearchEmailsAsync), new() { ["query"] = "subject:test" }, "Outlook"),
-        3 => (new MicrosoftTodoToolset(context), nameof(MicrosoftTodoToolset.ListTaskListsAsync), new(), "Microsoft To Do"),
-        4 => (new MicrosoftTodoToolset(context), nameof(MicrosoftTodoToolset.ListTasksAsync), new() { ["taskListId"] = "list-1" }, "Microsoft To Do"),
-        _ => throw new ArgumentOutOfRangeException(nameof(index))
-    };
+        {
+            0 => (new OutlookToolset(context), nameof(OutlookToolset.ListEmailsAsync), new(), "Outlook"),
+            1 => (new OutlookToolset(context), nameof(OutlookToolset.ReadEmailAsync), new() { ["messageId"] = "message-1" }, "Outlook"),
+            2 => (new OutlookToolset(context), nameof(OutlookToolset.SearchEmailsAsync), new() { ["query"] = "subject:test" }, "Outlook"),
+            3 => (new MicrosoftTodoToolset(context), nameof(MicrosoftTodoToolset.ListTaskListsAsync), new(), "Microsoft To Do"),
+            4 => (new MicrosoftTodoToolset(context), nameof(MicrosoftTodoToolset.ListTasksAsync), new() { ["taskListId"] = "list-1" }, "Microsoft To Do"),
+            _ => throw new ArgumentOutOfRangeException(nameof(index))
+        };
 
     private sealed class ZoneClock(TimeZoneInfo zone) : TimeProvider
     {

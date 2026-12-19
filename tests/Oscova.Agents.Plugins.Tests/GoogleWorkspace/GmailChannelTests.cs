@@ -69,6 +69,7 @@ public sealed class GmailChannelTests
         async Task NextCheckAsync()
         {
             while (requests.CurrentCount > 0) { await requests.WaitAsync(); }
+
             clock.Advance(TimeSpan.FromMinutes(1));
             Assert.True(await requests.WaitAsync(TimeSpan.FromSeconds(10)));
         }
@@ -96,7 +97,9 @@ public sealed class GmailChannelTests
 
     private static string Message(string id, string text, params string[] authenticationResults) => JsonSerializer.Serialize(new
     {
-        id, threadId = "t1", payload = new
+        id,
+        threadId = "t1",
+        payload = new
         {
             mimeType = "text/plain",
             headers = authenticationResults.Select(value => new { name = "Authentication-Results", value })

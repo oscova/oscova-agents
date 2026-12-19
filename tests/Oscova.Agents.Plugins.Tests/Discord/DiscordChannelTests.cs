@@ -44,6 +44,7 @@ public sealed class DiscordChannelTests
             SetField(typeof(SocketEntity<ulong>), self, "<Id>k__BackingField", senderId);
             typeof(BaseSocketClient).GetProperty(nameof(BaseSocketClient.CurrentUser), BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)!.SetValue(client, self);
         }
+
         var channel = (SocketDMChannel)RuntimeHelpers.GetUninitializedObject(typeof(SocketDMChannel));
         SetField(typeof(SocketEntity<ulong>), channel, "<Id>k__BackingField", 789UL);
         await ReceiveAsync(connection, senderId, isBot, channel);

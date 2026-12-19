@@ -48,9 +48,11 @@ internal sealed class DockerBackgroundJobs(ILogger logger)
         };
         startInfo.ArgumentList.Add("exec");
         if (input?.StandardInput is not null) { startInfo.ArgumentList.Add("-i"); }
+
         var variables = environment.Where(entry => entry.Value is not null).Select(entry => entry.Key + "=" + entry.Value)
             .Concat(input?.Environment?.Select(entry => entry.Key + "=" + entry.Value) ?? []);
         foreach (var variable in variables) { startInfo.ArgumentList.Add("-e"); startInfo.ArgumentList.Add(variable); }
+
         startInfo.ArgumentList.Add(containerName);
         startInfo.ArgumentList.Add("setsid");
         startInfo.ArgumentList.Add("bash");
@@ -443,6 +445,7 @@ internal sealed class DockerBackgroundJobs(ILogger logger)
                     _exitCode = exitCode;
                 }
             }
+
             Completion.TrySetResult();
         }
 
@@ -462,6 +465,7 @@ internal sealed class DockerBackgroundJobs(ILogger logger)
         public void DisposeProcess()
         {
             lock (_gate) { if (_disposed) { return; } _disposed = true; }
+
             Process.Dispose();
         }
 
@@ -505,6 +509,7 @@ internal sealed class DockerBackgroundJobs(ILogger logger)
         public async ValueTask DisposeAsync()
         {
             if (!HasExited) { await StopDockerJobAsync(job, CancellationToken.None).ConfigureAwait(false); }
+
             job.KillHostProcess();
             job.DisposeProcess();
             job.MarkExited(null);

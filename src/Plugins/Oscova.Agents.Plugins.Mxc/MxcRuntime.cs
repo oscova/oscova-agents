@@ -36,6 +36,7 @@ internal sealed class MxcRuntime : IDisposable
             {
                 _environment[key] = _scratch;
             }
+
             if (OperatingSystem.IsLinux())
             {
                 // Bubblewrap ties parent death to the spawning thread, which must outlive every session process.
@@ -95,8 +96,10 @@ internal sealed class MxcRuntime : IDisposable
             {
                 continue;
             }
+
             policy.ReadonlyPaths.Add(full);
         }
+
         return policy;
     }
 
@@ -110,6 +113,7 @@ internal sealed class MxcRuntime : IDisposable
             var directory = new DirectoryInfo(Path.Combine(resolved, part));
             resolved = directory.ResolveLinkTarget(returnFinalTarget: true)?.FullName ?? directory.FullName;
         }
+
         return resolved;
     }
 
@@ -140,6 +144,7 @@ internal sealed class MxcRuntime : IDisposable
                     parents.Add(parent.FullName);
                 }
             }
+
             request.Containment = new Containment.ProcessContainer
             {
                 Filesystem = new() { EnumeratePaths = parents.ToList() }
@@ -159,12 +164,14 @@ internal sealed class MxcRuntime : IDisposable
             }, ct);
             creation = completion.Task;
         }
+
         try
         {
             var process = await creation.WaitAsync(ct).ConfigureAwait(false);
             try
             {
                 foreach (var warning in process.Warnings) { _logger.LogWarning("MXC launch warning: {Warning}", warning); }
+
                 return process;
             }
             catch { process.Dispose(); throw; }
@@ -173,6 +180,7 @@ internal sealed class MxcRuntime : IDisposable
         {
             try { (await creation.ConfigureAwait(false)).Dispose(); }
             catch (Exception ex) { _logger.LogWarning(ex, "MXC creation cleanup failed"); }
+
             throw;
         }
     }

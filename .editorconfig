@@ -13,7 +13,7 @@ tab_width = 4
 
 # New line preferences
 end_of_line = crlf
-insert_final_newline = false
+insert_final_newline = true
 
 #### .NET Code Actions ####
 
@@ -83,7 +83,7 @@ dotnet_remove_unnecessary_suppression_exclusions = none
 
 # New line preferences
 dotnet_style_allow_multiple_blank_lines_experimental = true
-dotnet_style_allow_statement_immediately_after_block_experimental = true
+dotnet_style_allow_statement_immediately_after_block_experimental = false:warning
 
 #### C# Coding Conventions ####
 
@@ -121,7 +121,7 @@ csharp_style_prefer_readonly_struct = true
 csharp_style_prefer_readonly_struct_member = true
 
 # Code-block preferences
-csharp_prefer_braces = true:silent
+csharp_prefer_braces = true
 csharp_prefer_simple_using_statement = true:suggestion
 csharp_prefer_system_threading_lock = true:suggestion
 csharp_style_namespace_declarations = block_scoped:silent
@@ -259,10 +259,12 @@ dotnet_diagnostic.CA1822.severity = warning
 
 # Analyzer baseline
 
-# Built-in code-style rules worth seeing at build time
-dotnet_diagnostic.IDE0051.severity = warning   # private member is unused
-dotnet_diagnostic.IDE0052.severity = warning   # private member can be removed (write-only)
-dotnet_diagnostic.IDE0005.severity = warning   # unnecessary using directive
+# Fail the build on mechanical C# cleanup issues.
+dotnet_diagnostic.IDE0011.severity = error     # missing braces
+dotnet_diagnostic.IDE0055.severity = error     # inconsistent formatting
+dotnet_diagnostic.IDE0051.severity = error     # unused private member
+dotnet_diagnostic.IDE0052.severity = error     # write-only private member
+dotnet_diagnostic.IDE0005.severity = error     # unnecessary using directive
 dotnet_diagnostic.IDE0079.severity = warning   # unnecessary suppression left behind
 
 # Roslynator: keep the pack at suggestion overall, silence DI/Blazor false positives
@@ -273,7 +275,11 @@ dotnet_diagnostic.RCS1102.severity = none       # mark class static (conflicts w
 # Meziantou: keep the pack at suggestion overall, silence DI/Blazor false positives
 dotnet_analyzer_diagnostic.category-Usage.severity = suggestion
 dotnet_diagnostic.MA0048.severity = none        # file name must match type (we co-locate .razor.cs)
-dotnet_diagnostic.MA0051.severity = suggestion  # method too long (informational only)
+
+# Count statements so readable spacing and comments never make a method too long.
+MA0051.maximum_lines_per_method = 0
+MA0051.maximum_statements_per_method = 40
+dotnet_diagnostic.MA0051.severity = suggestion
 
 # Leanness rules with IDE fixes
 # Promoted to warning so they show in the Error List and in `dotnet build` output
@@ -311,7 +317,7 @@ dotnet_diagnostic.xUnit1004.severity = warning # skipped test is a dead test
 
 # Audit rules without automatic fixes. Never build-breaking.
 # Off by default under AnalysisMode=Default; setting a severity here enables them.
-dotnet_diagnostic.CA1502.severity = suggestion  # cyclomatic complexity
+dotnet_diagnostic.CA1502.severity = warning     # cyclomatic complexity
 dotnet_diagnostic.CA1505.severity = suggestion  # low maintainability index
 dotnet_diagnostic.CA1506.severity = suggestion  # class coupling
 dotnet_diagnostic.CA1508.severity = suggestion  # dead conditional code
@@ -326,11 +332,6 @@ dotnet_diagnostic.RCS1142.severity = none       # add typeparam element to doc c
 dotnet_diagnostic.RCS1181.severity = none       # convert comment to documentation comment
 dotnet_diagnostic.CA1848.severity = none        # LoggerMessage delegates (~4 lines per call site)
 dotnet_diagnostic.CA1031.severity = none        # do not catch general exception types
-
-# App code keeps the stricter blank-line style.
-[src/App/**/*.cs]
-dotnet_style_allow_multiple_blank_lines_experimental = false:warning
-dotnet_style_allow_statement_immediately_after_block_experimental = false:warning
 
 # EF-generated migration code is maintained by the migration tooling.
 [src/App/Oscova.Agents.Infrastructure/Migrations/*.cs]

@@ -47,7 +47,11 @@ public sealed class CodingToolsetPathContainmentTests
         finally
         {
             // Remove the link before recursively cleaning the test-owned directory tree.
-            if (new DirectoryInfo(parent).LinkTarget is not null) Directory.Delete(parent);
+            if (new DirectoryInfo(parent).LinkTarget is not null)
+            {
+                Directory.Delete(parent);
+            }
+
             Directory.Delete(root, recursive: true);
         }
     }

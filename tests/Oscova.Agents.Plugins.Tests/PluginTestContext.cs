@@ -11,7 +11,8 @@ internal static class PluginTestContext
         string modelDirectory, Func<string, CancellationToken, Task<string?>>? token = null,
         Func<HttpMessageHandler>? handler = null, IPluginSettings? settings = null, TimeProvider? clock = null)
         => new(credentials, new Services(token, handler), NullLoggerFactory.Instance, clock ?? TimeProvider.System,
-            pluginDirectory, modelDirectory) { UserSettings = settings };
+            pluginDirectory, modelDirectory)
+        { UserSettings = settings };
 
     public static ChannelConnectionContext Channel(Func<ChannelMessage, CancellationToken, Task>? receive = null,
         Func<ChannelConnectionStatus, Task>? status = null,

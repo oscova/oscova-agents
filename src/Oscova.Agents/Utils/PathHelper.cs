@@ -232,6 +232,7 @@ public static class PathHelper
         {
             throw new InvalidOperationException("Only one working directory can be selected.");
         }
+
         if (marked.Length == 1)
         {
             var selected = marked[0];
@@ -243,6 +244,7 @@ public static class PathHelper
             {
                 throw new UnauthorizedAccessException("The selected working directory is unavailable or read-only. Restore its access before continuing.");
             }
+
             return selected;
         }
 
@@ -370,10 +372,14 @@ public static class PathHelper
 
             string alias = NormalizeAgentPath(directory.AgentPath).Trim('/');
             if (logicalPath != alias && !logicalPath.StartsWith(alias + "/", StringComparison.Ordinal)) { continue; }
+
             if (alias.Length < longest) { continue; }
+
             if (alias.Length > longest) { matches.Clear(); longest = alias.Length; }
+
             matches.Add(directory);
         }
+
         return matches;
     }
 
@@ -467,6 +473,7 @@ public static class PathHelper
         {
             var directory = directories[index];
             if (string.IsNullOrWhiteSpace(directory.AgentPath)) { continue; }
+
             string alias = directory.AgentPath.Trim('/');
             string name = "ROOT_" + alias.Replace('/', '_').ToUpperInvariant();
             if (name.Any(static character => !char.IsAsciiLetterOrDigit(character) && character != '_') || result.ContainsKey(name))
@@ -474,8 +481,10 @@ public static class PathHelper
                 name = "ROOT_EXTRA_" + index.ToString(CultureInfo.InvariantCulture);
                 while (result.ContainsKey(name)) { name += "_"; }
             }
+
             result.Add(name, directory);
         }
+
         return result;
     }
 
@@ -651,11 +660,11 @@ public static class PathHelper
             catch (FileNotFoundException)
             {
                 // Path segment does not exist yet — cannot be a symlink, safe to continue.
-                            }
+            }
             catch (DirectoryNotFoundException)
             {
                 // A parent directory does not exist — cannot be a symlink, safe to continue.
-                            }
+            }
             catch (UnauthorizedAccessException)
             {
                 return true;

@@ -37,6 +37,7 @@ public sealed class BrowserTransferTests
                         disclosed |= files.Any(file => file.Data.Span[0] == 9);
                         dispatched++;
                     }
+
                     return Task.FromResult(new BrowserResult(Pages: []));
                 }
             };
@@ -49,6 +50,7 @@ public sealed class BrowserTransferTests
                 {
                     try { Directory.Move(current, parked); }
                     catch (IOException) { continue; }
+
                     try
                     {
                         Directory.CreateSymbolicLink(current, outside);
@@ -61,6 +63,7 @@ public sealed class BrowserTransferTests
                             try
                             {
                                 if (new DirectoryInfo(current).LinkTarget is not null) { Directory.Delete(current); }
+
                                 Directory.Move(parked, current);
                                 return true;
                             }
@@ -75,12 +78,14 @@ public sealed class BrowserTransferTests
                 catch (IOException) { }
                 catch (UnauthorizedAccessException) { }
             }
+
             Assert.False(disclosed, "Upload read the disposable file outside the granted workspace.");
         }
         finally
         {
             await stop.CancelAsync();
             if (replacements is not null) { await replacements; }
+
             root.Delete(recursive: true);
         }
     }

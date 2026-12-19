@@ -44,6 +44,7 @@ public sealed class LocalSpeechPluginPackageTests
                 files.Where(file => file.EndsWith($"/{cpuId}.dll", StringComparison.Ordinal)).Order(StringComparer.Ordinal));
         }
         else { Assert.Contains($"lib/net10.0/{cpuId}.dll", files); }
+
         if (capability == "LocalSpeechRecognition")
         {
             AssertExactDependency(dependencies, "Whisper.net", "1.9.1");

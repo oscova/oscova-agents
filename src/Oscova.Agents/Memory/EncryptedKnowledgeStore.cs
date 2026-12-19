@@ -60,6 +60,7 @@ public sealed class EncryptedKnowledgeStore
         {
             throw new UnauthorizedAccessException("Knowledge root is outside the user's directory or contains a linked path.");
         }
+
         _root = Path.GetFullPath(root);
         _maxTextSizeBytes = maxTextSizeBytes;
         _fileBackups = fileBackups;
@@ -82,11 +83,13 @@ public sealed class EncryptedKnowledgeStore
         {
             throw new AgentMemoryValidationException("conceptId must be a nonempty bundle-relative path without .md.");
         }
+
         var id = ResolveReference(conceptId);
         if (IsReserved(id))
         {
             throw new AgentMemoryValidationException("conceptId cannot name index or log at any directory level.");
         }
+
         return id;
     }
 
@@ -99,8 +102,11 @@ public sealed class EncryptedKnowledgeStore
         {
             return text ?? await BuildIndexAsync(ParentDirectory(id), new Dictionary<string, string>(), ct).ConfigureAwait(false);
         }
+
         if (text is null) { return null; }
+
         if (IsReserved(id)) { return text; }
+
         var concept = ParseConcept(id, text);
         var links = GetLinks(concept).ToArray();
         var result = $"conceptId: {id}\ndocument: {LinkPath(id)}\n\n{text}";
@@ -109,6 +115,7 @@ public sealed class EncryptedKnowledgeStore
             result += "\n\nLinked documents:\n" + string.Join("\n", links.Select(link =>
                 $"- {LinkPath(link)}" + (File.Exists(ResolveFile(link)) ? string.Empty : " (not saved)")));
         }
+
         ConceptRead?.Invoke(ResolveFile(id));
         return result;
     }
@@ -121,6 +128,7 @@ public sealed class EncryptedKnowledgeStore
         {
             throw new AgentMemoryValidationException("query must contain a word with at least two letters or digits.");
         }
+
         var filter = where is { Count: > 0 } ? ToMetadata(where, "where") : null;
         var concepts = new List<Concept>();
         foreach (var id in EnumerateConceptIds().Order(StringComparer.Ordinal))
@@ -132,6 +140,7 @@ public sealed class EncryptedKnowledgeStore
                 concepts.Add(concept);
             }
         }
+
         if (string.IsNullOrWhiteSpace(query)) { return concepts.Select(concept => (concept.Id, (IReadOnlyDictionary<string, object?>)concept.Metadata)).ToArray(); }
 
         var documents = concepts.Select(concept => new LexicalSearchDocument(concept.Id,
@@ -161,6 +170,7 @@ public sealed class EncryptedKnowledgeStore
         var id = ResolveConceptId(conceptId);
         var text = await ReadTextAsync(id, ct).ConfigureAwait(false);
         if (text is null) { return null; }
+
         var concept = ParseConcept(id, text);
         return (concept.Metadata, concept.Body);
     }
@@ -189,6 +199,7 @@ public sealed class EncryptedKnowledgeStore
         // Appended text starts on its own line.
         var body = concept?.Body ?? string.Empty;
         if (body.Length > 0 && !body.EndsWith('\n') && !content.StartsWith('\n')) { body += "\n"; }
+
         return await CommitConceptAsync(id, fields, body + content, existing).ConfigureAwait(false);
     }, ct);
 
@@ -197,12 +208,14 @@ public sealed class EncryptedKnowledgeStore
     {
         var id = ResolveConceptId(conceptId);
         if (!File.Exists(ResolveFile(id))) { return $"Concept not found: {id}."; }
+
         var references = new List<string>();
         foreach (var otherId in EnumerateConceptIds().Where(candidate => !PathHelper.ArePathsEqual(ResolveFile(candidate), ResolveFile(id))))
         {
             var concept = ParseConcept(otherId, (await ReadTextAsync(otherId, CancellationToken.None).ConfigureAwait(false))!);
             if (GetLinks(concept).Any(link => PathHelper.ArePathsEqual(ResolveFile(link), ResolveFile(id)))) { references.Add(otherId); }
         }
+
         File.Delete(ResolveFile(id));
         var archived = await RebuildIndexesCoreAsync(id, new Dictionary<string, string>(), reconcile: true).ConfigureAwait(false);
         Changed?.Invoke(ResolveFile(id));
@@ -225,7 +238,9 @@ public sealed class EncryptedKnowledgeStore
             {
                 throw new UnauthorizedAccessException("Knowledge snapshot is outside the user's directory or contains a linked path.");
             }
+
             if (Directory.Exists(target)) { Directory.Delete(target, recursive: true); }
+
             foreach (var id in ids)
             {
                 var destination = Path.Combine(target, Path.GetRelativePath(_root, ResolveFile(id)));
@@ -246,6 +261,7 @@ public sealed class EncryptedKnowledgeStore
             var path = ResolveDirectory(directory);
             if (Directory.Exists(path) && !Directory.EnumerateFileSystemEntries(path).Any()) { Directory.Delete(path); }
         }
+
         var archived = await RebuildIndexesCoreAsync("index", new Dictionary<string, string>(), reconcile: true).ConfigureAwait(false);
         Changed?.Invoke(_root);
         return $"Deleted {ids.Count(id => !IsReserved(id))} concepts." + (archived ? "" : IndexHistoryWarning);
@@ -259,6 +275,7 @@ public sealed class EncryptedKnowledgeStore
         {
             throw new AgentMemoryValidationException("Derived index and log files cannot be edited. Edit a concept document instead.");
         }
+
         var concept = ParseConcept(id, content);
         return await CommitConceptAsync(id, concept.Metadata, concept.Body, await ReadTextAsync(id, CancellationToken.None).ConfigureAwait(false)).ConfigureAwait(false);
     }, ct);
@@ -271,6 +288,7 @@ public sealed class EncryptedKnowledgeStore
         {
             _ = ParseConcept(id, text);
         }
+
         await RebuildIndexesCoreAsync(id, new Dictionary<string, string>()).ConfigureAwait(false);
         return "Indexes reconciled.";
     }, ct);
@@ -286,17 +304,20 @@ public sealed class EncryptedKnowledgeStore
         while (indexes.TryPop(out var indexId))
         {
             if (!visited.Add(indexId)) { continue; }
+
             var index = await ReadTextAsync(indexId, ct).ConfigureAwait(false);
             if (index is null) { continue; }
 
             foreach (var line in index.Split('\n', StringSplitOptions.TrimEntries))
             {
                 if (!line.StartsWith("- [", StringComparison.Ordinal)) { continue; }
+
                 var link = MarkdownLinks.Match(line);
                 if (!link.Success || !link.Groups["target"].Value.StartsWith('/')) { continue; }
 
                 var id = ResolveReference(link.Groups["target"].Value);
                 if (Path.GetFileName(id) == "index") { indexes.Push(id); continue; }
+
                 if (IsReserved(id) || !visited.Add(id)) { continue; }
 
                 if (await ReadTextAsync(id, ct).ConfigureAwait(false) is { } text)
@@ -356,6 +377,7 @@ public sealed class EncryptedKnowledgeStore
         {
             throw new AgentMemoryValidationException("frontmatter.generated and frontmatter.verified cannot be supplied by the agent.");
         }
+
         foreach (var field in ToMetadata(supplied, "frontmatter")) { fields[field.Key] = field.Value; }
     }
 
@@ -377,10 +399,12 @@ public sealed class EncryptedKnowledgeStore
             var indexId = directory.Length == 0 ? "index" : directory + "/index";
             pending[indexId] = await BuildIndexAsync(directory, pending, CancellationToken.None).ConfigureAwait(false);
             if (directory.Length == 0) { break; }
+
             directory = ParentDirectory(directory);
         }
         // Check every resulting file before any admitted save changes its concept or index.
         foreach (var file in pending) { ValidateSize(file.Value, file.Key + ".md"); }
+
         var tracked = new List<(string Path, string Content, Func<Task> Write)>();
         foreach (var file in pending)
         {
@@ -412,6 +436,7 @@ public sealed class EncryptedKnowledgeStore
             files.RemoveWhere(existing => PathHelper.ArePathsEqual(ResolveFile(existing), ResolveFile(id)));
             files.Add(id);
         }
+
         var directories = Directory.Exists(path)
             ? Directory.EnumerateDirectories(path).Select(child => Path.GetRelativePath(_root, child).Replace('\\', '/')).ToHashSet(StringComparer.Ordinal)
             : new HashSet<string>(StringComparer.Ordinal);
@@ -428,8 +453,10 @@ public sealed class EncryptedKnowledgeStore
                 }
             }
         }
+
         var index = new StringBuilder();
         if (directory.Length == 0) { index.AppendLine("---\nokf_version: \"0.2\"\n---"); }
+
         index.AppendLine().AppendLine("# " + (directory.Length == 0 ? Path.GetFileName(_root) : Path.GetFileName(directory)));
         if (directories.Count > 0)
         {
@@ -440,8 +467,10 @@ public sealed class EncryptedKnowledgeStore
                 index.AppendLine($"- [{InlineText(Path.GetFileName(child))}]({LinkPath(child + "/index")})");
             }
         }
+
         var concepts = files.Where(id => !IsReserved(id)).Order(StringComparer.Ordinal).ToArray();
         if (concepts.Length > 0) { index.AppendLine().AppendLine("## Concepts"); }
+
         foreach (var id in concepts)
         {
             var text = pending.TryGetValue(id, out var staged) ? staged : await ReadTextAsync(id, ct).ConfigureAwait(false);
@@ -450,7 +479,9 @@ public sealed class EncryptedKnowledgeStore
             index.AppendLine($"- [{InlineText(DisplayTitle(concept))}]({LinkPath(id)})" +
                 (description.Length == 0 ? string.Empty : ": " + InlineText(description)));
         }
+
         if (directories.Count == 0 && concepts.Length == 0) { index.AppendLine().AppendLine("No saved concepts."); }
+
         return index.ToString();
     }
 
@@ -458,12 +489,14 @@ public sealed class EncryptedKnowledgeStore
     {
         var path = ResolveDirectory(directory);
         if (!Directory.Exists(path)) { yield break; }
+
         foreach (var file in Directory.EnumerateFiles(path, "*" + FileSuffix))
         {
             var id = FileId(file);
             _ = ResolveFile(id);
             if (includeReserved || !IsReserved(id)) { yield return id; }
         }
+
         foreach (var child in Directory.EnumerateDirectories(path))
         {
             var relative = Path.GetRelativePath(_root, child).Replace('\\', '/');
@@ -486,6 +519,7 @@ public sealed class EncryptedKnowledgeStore
         {
             var (yaml, body) = MarkdownFrontmatter.Split(text);
             if (string.IsNullOrWhiteSpace(yaml)) { throw new InvalidDataException(); }
+
             var fields = new Dictionary<string, object?>(_yaml.DeserializeMapping(yaml));
             RequireType(fields);
             return new Concept(id, fields, body);
@@ -515,8 +549,10 @@ public sealed class EncryptedKnowledgeStore
             {
                 continue;
             }
+
             var relative = target.StartsWith('/') ? target.TrimStart('/') : ParentDirectory(concept.Id) + "/" + target;
             if (ParentDirectory(concept.Id).Length == 0 && !target.StartsWith('/')) { relative = target; }
+
             string id;
             try { id = ResolveReference(Uri.UnescapeDataString(relative)); }
             catch (Exception ex) when (ex is UnauthorizedAccessException or AgentMemoryValidationException)
@@ -524,6 +560,7 @@ public sealed class EncryptedKnowledgeStore
                 // A saved link never grants access beyond this bundle.
                 continue;
             }
+
             yield return id;
         }
     }
@@ -532,6 +569,7 @@ public sealed class EncryptedKnowledgeStore
     {
         var text = await EncryptedFileContent.ReadAllTextAsync(_keyOwner, ResolveFile(id), _protector, ct, _purpose).ConfigureAwait(false);
         if (text is not null) { ValidateSize(text, id + ".md"); }
+
         return text;
     }
 
@@ -540,11 +578,14 @@ public sealed class EncryptedKnowledgeStore
         var value = reference.Trim().Replace('\\', '/');
         // Rooted Markdown links use URI escaping, while bare concept IDs retain their literal characters.
         if (value.StartsWith('/')) { value = Uri.UnescapeDataString(value).TrimStart('/'); }
+
         if (value.EndsWith(".md", StringComparison.OrdinalIgnoreCase)) { value = value[..^3]; }
+
         if (value.Length == 0 || Path.IsPathRooted(value) || Uri.TryCreate(value, UriKind.Absolute, out _))
         {
             throw new AgentMemoryValidationException("document must be a bundle-relative ID or Markdown path.");
         }
+
         return FileId(ResolveFile(value));
     }
 
@@ -556,6 +597,7 @@ public sealed class EncryptedKnowledgeStore
         {
             throw new UnauthorizedAccessException("Knowledge path escapes the authorized bundle or contains a linked path.");
         }
+
         return path;
     }
 

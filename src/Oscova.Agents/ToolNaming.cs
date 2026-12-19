@@ -123,6 +123,7 @@ public static partial class ToolNaming
         {
             throw new InvalidOperationException($"Tool name derived from method '{method.Name}' cannot be empty.");
         }
+
         return toolName;
     }
 

@@ -39,7 +39,7 @@ internal sealed class KokoroSpeechSynthesisProvider : ISpeechSynthesisProvider, 
 
 
     public string? DefaultModel => Path.GetFileName(ModelPath);
-    public string? DefaultVoiceId => DefaultVoice;    public string? DefaultEndpoint => null;
+    public string? DefaultVoiceId => DefaultVoice; public string? DefaultEndpoint => null;
 
     public string ModelPath { get; }
 

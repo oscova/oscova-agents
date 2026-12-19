@@ -21,6 +21,7 @@ public sealed class AgentMemoryServiceTests : IDisposable
     public void Dispose()
     {
         if (Directory.Exists(_testRoot)) { Directory.Delete(_testRoot, true); }
+
         if (Directory.Exists(_outsideLinkTarget)) { Directory.Delete(_outsideLinkTarget, true); }
     }
 
@@ -71,6 +72,7 @@ public sealed class AgentMemoryServiceTests : IDisposable
                 $"---\ntype: Fact\ntitle: Record {i}\ndescription: shared matching phrase\n---\n" +
                 (i == 1999 ? "bodyonlyneedle" : "ordinary body"));
         }
+
         Assert.Contains(await store.FindAsync("bodyonlyneedle"), document => document.Id == "group-19/concept-1999");
         Assert.Equal(2000, (await store.FindAsync("matching phrase")).Count);
         await Assert.ThrowsAsync<AgentMemoryValidationException>(() => store.FindAsync("?"));
@@ -193,6 +195,7 @@ public sealed class AgentMemoryServiceTests : IDisposable
             try { Directory.CreateSymbolicLink(memoryPath, _outsideLinkTarget); }
             catch (Exception ex) when (ex is PlatformNotSupportedException or IOException or UnauthorizedAccessException)
             { Skip.If(true, $"Symbolic link creation is unavailable: {ex.Message}"); }
+
             Assert.Throws<UnauthorizedAccessException>(() => CreateService().GetStore(_userId));
             Assert.False(File.Exists(Path.Combine(_outsideLinkTarget, "index.md.enc")));
         }

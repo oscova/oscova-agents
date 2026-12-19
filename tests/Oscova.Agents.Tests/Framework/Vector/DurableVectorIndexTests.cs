@@ -165,6 +165,7 @@ public sealed class DurableVectorIndexTests : IDisposable
             await initial.AppendAsync(Space, "thread", "agent", "old", 0, 1,
                 [CreateChunk("old excerpt", new float[] { 1, 0, 0 })]);
         }
+
         await SeedSiblingCollectionAsync();
         await RunInterruptedChildAsync(nameof(ResetAsync_InterruptedBeforeCollectionDeletion_ReplaysInNewSpace), marker);
 
@@ -439,8 +440,13 @@ public sealed class DurableVectorIndexTests : IDisposable
 
     private async Task RunInterruptedChildAsync(string testName, string marker)
     {
-        var start = new ProcessStartInfo("dotnet") { UseShellExecute = false, RedirectStandardOutput = true,
-            RedirectStandardError = true, CreateNoWindow = true };
+        var start = new ProcessStartInfo("dotnet")
+        {
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            CreateNoWindow = true
+        };
         start.ArgumentList.Add("vstest");
         start.ArgumentList.Add(typeof(DurableVectorIndexTests).Assembly.Location);
         start.ArgumentList.Add($"--TestCaseFilter:FullyQualifiedName={typeof(DurableVectorIndexTests).FullName}.{testName}");

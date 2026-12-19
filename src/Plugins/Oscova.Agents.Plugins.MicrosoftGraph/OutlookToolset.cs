@@ -120,6 +120,7 @@ public sealed partial class OutlookToolset : IAgentToolset
                 {
                     builder.AppendLine($"    Importance: {importance}");
                 }
+
                 if (message.HasAttachments == true)
                 {
                     builder.AppendLine("    Attachments: yes");
@@ -213,6 +214,7 @@ public sealed partial class OutlookToolset : IAgentToolset
             {
                 builder.AppendLine($"Importance: {importance}");
             }
+
             builder.AppendLine($"Attachments: {(message.HasAttachments == true ? "yes" : "no")}")
                 .AppendLine()
                 .AppendLine(ToolOutput.LimitText(_context.Services.ToolOutputStore, "email", GetMessageBody(message)));
@@ -305,6 +307,7 @@ public sealed partial class OutlookToolset : IAgentToolset
                 {
                     builder.AppendLine($"    Importance: {importance}");
                 }
+
                 if (message.HasAttachments == true)
                 {
                     builder.AppendLine("    Attachments: yes");

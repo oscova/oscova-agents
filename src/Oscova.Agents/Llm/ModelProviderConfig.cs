@@ -163,6 +163,7 @@ public class ModelProviderConfig
     public static bool AreOptionsEqual(IReadOnlyDictionary<string, string>? left, IReadOnlyDictionary<string, string>? right)
     {
         if ((left?.Count ?? 0) != (right?.Count ?? 0)) { return false; }
+
         if (left is null || left.Count == 0) { return true; }
 
         return left.OrderBy(pair => pair.Key, StringComparer.Ordinal)

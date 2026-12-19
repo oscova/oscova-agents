@@ -37,6 +37,7 @@ public sealed partial class UserFileBackupService
         {
             ct.ThrowIfCancellationRequested();
             if (entry.Attributes.HasFlag(FileAttributes.ReparsePoint)) { continue; }
+
             if (entry is DirectoryInfo) { folders.Add(entry.Name); continue; }
 
             var stem = Path.GetFileNameWithoutExtension(entry.Name);

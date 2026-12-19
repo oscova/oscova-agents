@@ -149,11 +149,13 @@ public sealed class AgentTaskRepository(
         {
             throw new ArgumentException("Task directory must be a safe path segment.", nameof(directoryName));
         }
+
         var root = GetTasksRoot(task.UserId);
         if (!PathHelper.TryResolveContainedPath(root, directoryName, out var directory))
         {
             throw new UnauthorizedAccessException("Task directory escapes the user's task root.");
         }
+
         if (File.Exists(GetTaskFilePath(directory)))
         {
             return;
@@ -181,6 +183,7 @@ public sealed class AgentTaskRepository(
                 {
                     throw new ArgumentException("The new task directory must be a safe path segment.", nameof(creationDirectoryName));
                 }
+
                 if (!PathHelper.TryResolveContainedPath(tasksRoot, creationDirectoryName, out targetDirectory))
                 {
                     throw new UnauthorizedAccessException("The task directory escapes the user's task root.");
@@ -256,7 +259,10 @@ public sealed class AgentTaskRepository(
 
         var runsDirectory = GetRunsDirectory(taskDirectory);
         var indexPath = GetRunsIndexPath(runsDirectory);
-        if (!File.Exists(indexPath)) return Task.FromResult<JsonElement?>(null);
+        if (!File.Exists(indexPath))
+        {
+            return Task.FromResult<JsonElement?>(null);
+        }
 
         var row = FindResumeRow(runsDirectory, ReadRunIndexRows(indexPath, taskId, ownerUserId!));
         return Task.FromResult(row is null ? null : ReadRunSession(runsDirectory, row.Id, taskId, ownerUserId!));
@@ -410,6 +416,7 @@ public sealed class AgentTaskRepository(
         {
             throw new InvalidOperationException("Unlock your Vault Password before continuing.");
         }
+
         var task = ReadExistingTask(GetTaskFilePath(taskDirectory), ownerUserId);
         await indexCoordinator.RunForTaskAsync(ownerUserId, run.TaskId, async cancellationToken =>
         {
@@ -618,6 +625,7 @@ public sealed class AgentTaskRepository(
     private List<AgentTaskRunIndexFile> ReadRunIndexRows(string indexPath, string containingTaskId, string ownerUserId)
     {
         if (!contentProtector.IsAvailable(ownerUserId)) { return []; }
+
         var rows = new List<AgentTaskRunIndexFile>();
         var seenRunIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var lines = FileUtil.ReadAllLinesShared(indexPath);
@@ -644,6 +652,7 @@ public sealed class AgentTaskRepository(
             taskId = containingTaskId;
             logger.LogWarning("Run '{RunId}' is missing task_id. Using containing task '{TaskId}'.", file.Id, containingTaskId);
         }
+
         return new AgentTaskRun
         {
             Id = file.Id,
@@ -880,6 +889,7 @@ public sealed class AgentTaskRepository(
     {
         var sessionPath = GetRunSessionPath(runsDirectory, runId);
         if (!File.Exists(sessionPath)) { return null; }
+
         var opened = contentProtector.Unprotect(ownerUserId, EncryptedFileContent.ProtectionPurpose, File.ReadAllText(sessionPath))
             ?? throw new InvalidOperationException("The encrypted task session cannot be read.");
         try
@@ -1108,16 +1118,19 @@ public sealed class AgentTaskRepository(
         var slugs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var tasksRoot = GetTasksRoot(ownerUserId);
         if (!Directory.Exists(tasksRoot)) { return slugs; }
+
         foreach (var directory in Directory.EnumerateDirectories(tasksRoot))
         {
             var taskFilePath = GetTaskFilePath(directory);
             if (!File.Exists(taskFilePath)) { continue; }
+
             try
             {
                 var text = EncryptedFileContent.ReadAllText(ownerUserId, taskFilePath, contentProtector)
                     ?? throw new FileNotFoundException("Task definition not found.", taskFilePath);
                 var (yaml, _) = MarkdownFrontmatter.Split(text);
                 if (string.IsNullOrWhiteSpace(yaml)) { continue; }
+
                 yamlCodec.RequireSchemaVersion(yaml, AgentTaskDefinitionFile.CurrentSchemaVersion);
                 var file = yamlCodec.Deserialize<AgentTaskDefinitionFile>(yaml);
                 if (string.Equals(file.Id, taskIdToExclude, StringComparison.OrdinalIgnoreCase) ||
@@ -1126,6 +1139,7 @@ public sealed class AgentTaskRepository(
                 {
                     continue;
                 }
+
                 slugs.Add(Slugs.ForUserTaskTrigger(ownerUserId, trigger.Slug));
             }
             catch (Exception ex) when (ex is IOException or InvalidDataException or FormatException or JsonException)
@@ -1133,6 +1147,7 @@ public sealed class AgentTaskRepository(
                 logger.LogWarning(ex, "Skipping task file '{TaskFilePath}' while checking external trigger slugs.", taskFilePath);
             }
         }
+
         return slugs;
     }
 

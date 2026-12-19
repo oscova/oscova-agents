@@ -57,7 +57,10 @@ internal sealed partial class DiagnosticTestProvider
 
             llamaClient ??= await llama.CreateClientAsync(new()
             {
-                Id = Guid.NewGuid(), Type = llama.Type, ModelId = request.Options["modelId"], ContextWindowSize = 512
+                Id = Guid.NewGuid(),
+                Type = llama.Type,
+                ModelId = request.Options["modelId"],
+                ContextWindowSize = 512
             }, cancellationToken: ct).ConfigureAwait(false);
             var assembly = AssemblyLoadContext.GetLoadContext(llama.GetType().Assembly)!.Assemblies.Single(value => value.GetName().Name == "LLamaSharp");
             var executor = llamaClient.GetService(assembly.GetType("LLama.Abstractions.ILLamaExecutor", throwOnError: true)!)!;

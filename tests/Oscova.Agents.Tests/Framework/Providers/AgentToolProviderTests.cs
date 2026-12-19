@@ -159,6 +159,7 @@ public sealed class AgentToolProviderTests
             Assert.Empty(context.Tools!);
             return;
         }
+
         var exposed = context.Tools!.ToArray();
         Assert.Equal(2, exposed.Length);
         foreach (var tool in exposed)

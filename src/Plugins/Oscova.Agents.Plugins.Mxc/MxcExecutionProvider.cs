@@ -95,6 +95,7 @@ public sealed class MxcExecutionProvider : IExecutionEnvironmentProvider
         {
             try { await executor.DisposeAsync().ConfigureAwait(false); }
             finally { runtime.Dispose(); }
+
             throw;
         }
     }
@@ -106,8 +107,10 @@ public sealed class MxcExecutionProvider : IExecutionEnvironmentProvider
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
             if (_stop is { IsCompleted: false }) { throw new OperationCanceledException("MXC preparation is stopping."); }
+
             linked = CancellationTokenSource.CreateLinkedTokenSource(ct, _stopping.Token);
         }
+
         using (linked)
         {
             await _preparation.WaitAsync(linked.Token).ConfigureAwait(false);
@@ -122,6 +125,7 @@ public sealed class MxcExecutionProvider : IExecutionEnvironmentProvider
         lock (_gate)
         {
             if (_stop is { IsCompleted: false }) { return _stop; }
+
             _stopping.Cancel();
             return _stop = StopPreparationAsync();
         }
@@ -145,6 +149,7 @@ public sealed class MxcExecutionProvider : IExecutionEnvironmentProvider
     public async ValueTask DisposeAsync()
     {
         lock (_gate) { _disposed = true; }
+
         await StopAsync().ConfigureAwait(false);
     }
 
@@ -175,6 +180,7 @@ public sealed class MxcExecutionProvider : IExecutionEnvironmentProvider
         {
             var decision = request.Policy.Evaluate(new ShellRequest(command, request.WorkingDirectory));
             if (!decision.Allowed) { throw new ShellCommandRejectedException($"Command rejected by policy: {decision.Reason}"); }
+
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, _lifetime.Token);
             await _creation.WaitAsync(linked.Token).ConfigureAwait(false);
             try
@@ -184,9 +190,11 @@ public sealed class MxcExecutionProvider : IExecutionEnvironmentProvider
                 MxcBackgroundJob job;
                 try { job = new MxcBackgroundJob(process, buffer); }
                 catch { process.Dispose(); throw; }
+
                 _jobs.Add(job);
                 try { await job.StartAsync(command, input, linked.Token).ConfigureAwait(false); }
                 catch { await job.DisposeAsync().ConfigureAwait(false); throw; }
+
                 return job;
             }
             finally { _creation.Release(); }

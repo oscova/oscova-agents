@@ -92,6 +92,7 @@ public sealed class ChatThreadRepository(
             thread.DisplayMessages = ReadTranscript(userId, row.SessionId).Messages;
             threads.Add(thread);
         }
+
         return Task.FromResult<IReadOnlyList<ChatThread>>(threads);
     }
 
@@ -106,7 +107,9 @@ public sealed class ChatThreadRepository(
         {
             throw new ArgumentException("Use a positive messageLimit and only one history cursor.");
         }
+
         if (!contentProtector.IsAvailable(userId)) { return Task.FromResult<ChatThread?>(null); }
+
         if (_incognitoThreads.TryGetValue((userId, threadId), out var incognitoThread))
         {
             if (messageLimit is int limit)
@@ -117,15 +120,24 @@ public sealed class ChatThreadRepository(
                 var start = firstMessageId is null ? Math.Max(0, end - limit) :
                     incognitoThread.DisplayMessages.ToList().FindIndex(message => message.MessageId == firstMessageId);
                 if (end < 0 || start < 0) { throw new ArgumentException("The history cursor no longer exists. Reopen the conversation."); }
+
                 while (start > 0 && (incognitoThread.DisplayMessages[start].From != MessageOwner.User ||
                     incognitoThread.DisplayMessages[start].IsInteractionResponse)) { start--; }
+
                 return Task.FromResult<ChatThread?>(new ChatThread
                 {
-                    Id = incognitoThread.Id, Title = incognitoThread.Title, AgentId = incognitoThread.AgentId,
-                    AgentName = incognitoThread.AgentName, ProjectId = incognitoThread.ProjectId,
-                    IsIncognito = true, IsCurrent = incognitoThread.IsCurrent, IsUnread = incognitoThread.IsUnread,
-                    UpdatedAt = incognitoThread.UpdatedAt, SystemInstruction = incognitoThread.SystemInstruction,
-                    SessionElement = incognitoThread.SessionElement, BranchOrigin = incognitoThread.BranchOrigin,
+                    Id = incognitoThread.Id,
+                    Title = incognitoThread.Title,
+                    AgentId = incognitoThread.AgentId,
+                    AgentName = incognitoThread.AgentName,
+                    ProjectId = incognitoThread.ProjectId,
+                    IsIncognito = true,
+                    IsCurrent = incognitoThread.IsCurrent,
+                    IsUnread = incognitoThread.IsUnread,
+                    UpdatedAt = incognitoThread.UpdatedAt,
+                    SystemInstruction = incognitoThread.SystemInstruction,
+                    SessionElement = incognitoThread.SessionElement,
+                    BranchOrigin = incognitoThread.BranchOrigin,
                     SourceThreadAvailable = incognitoThread.SourceThreadAvailable,
                     BranchableMessageIds = incognitoThread.BranchableMessageIds,
                     DisplayMessages = incognitoThread.DisplayMessages.Skip(start).Take(end - start).ToList(),
@@ -154,6 +166,7 @@ public sealed class ChatThreadRepository(
             thread.DisplayMessages = messages;
             thread.SystemInstruction = systemInstruction;
         }
+
         var archive = ReadSessionArchive(userId, row.SessionId);
         thread.SessionElement = archive?.SessionElement;
         SetCheckpoints(thread, archive?.Checkpoints ?? new Dictionary<string, JsonElement>(StringComparer.Ordinal));
@@ -201,6 +214,7 @@ public sealed class ChatThreadRepository(
         {
             throw new InvalidOperationException("Unlock your Vault Password before continuing.");
         }
+
         if (thread.IsIncognito)
         {
             _incognitoThreads.TryGetValue((userId, thread.Id), out var savedIncognito);
@@ -217,6 +231,7 @@ public sealed class ChatThreadRepository(
             {
                 _incognitoThreads.TryUpdate((userId, thread.Id), thread, existingIncognito);
             }
+
             return;
         }
 
@@ -400,7 +415,11 @@ public sealed class ChatThreadRepository(
             lock (incognitoThread.DisplayMessages)
             {
                 var existing = incognitoThread.DisplayMessages.FirstOrDefault(item => item.MessageId == message.MessageId);
-                if (existing is null) return false;
+                if (existing is null)
+                {
+                    return false;
+                }
+
                 incognitoThread.DisplayMessages[incognitoThread.DisplayMessages.IndexOf(existing)] = message;
                 return true;
             }
@@ -413,6 +432,7 @@ public sealed class ChatThreadRepository(
             var thread = await GetThreadAsync(userId, threadId, cancellationToken).ConfigureAwait(false);
             var existing = thread?.DisplayMessages.FirstOrDefault(item => item.MessageId == message.MessageId);
             if (thread is not { ArchivedAt: null } || existing is null) { return; }
+
             thread.DisplayMessages[thread.DisplayMessages.IndexOf(existing)] = message;
             await RewriteTranscriptAsync(userId, thread, TryReadIndexEntry(userId, threadId), cancellationToken).ConfigureAwait(false);
             replaced = true;
@@ -571,6 +591,7 @@ public sealed class ChatThreadRepository(
             var rows = ReadIndex(userId);
             var selected = rows.FirstOrDefault(row => string.Equals(row.SessionId, threadId, StringComparison.OrdinalIgnoreCase));
             if (selected is not { ArchivedAt: null }) { return; }
+
             foreach (var row in rows.Where(row => string.Equals(row.AgentId, agentId, StringComparison.Ordinal) &&
                          string.Equals(row.ProjectId, selected.ProjectId, StringComparison.Ordinal)))
             {
@@ -615,8 +636,16 @@ public sealed class ChatThreadRepository(
             var storedThreadId = row?.SessionId ?? threadId;
             var transcriptPath = GetTranscriptPath(userId, storedThreadId);
             var sessionPath = GetSessionPath(userId, storedThreadId);
-            if (Path.Exists(transcriptPath)) File.Delete(transcriptPath);
-            if (Path.Exists(sessionPath)) File.Delete(sessionPath);
+            if (Path.Exists(transcriptPath))
+            {
+                File.Delete(transcriptPath);
+            }
+
+            if (Path.Exists(sessionPath))
+            {
+                File.Delete(sessionPath);
+            }
+
             var removed = rows.RemoveAll(entry => string.Equals(entry.SessionId, threadId, StringComparison.OrdinalIgnoreCase));
             if (removed > 0)
             {
@@ -634,16 +663,19 @@ public sealed class ChatThreadRepository(
             cancellationToken.ThrowIfCancellationRequested();
             var directory = GetChatDirectory(userId);
             if (!Directory.Exists(directory)) { return Task.CompletedTask; }
+
             var threadIds = Directory.GetFiles(directory, "*" + SessionTranscriptExtension)
                 .Where(path => !string.Equals(Path.GetFileName(path), SessionIndexFile, StringComparison.Ordinal))
                 .Select(path => Path.GetFileName(path)[..^SessionTranscriptExtension.Length])
                 .ToArray();
             foreach (var threadId in threadIds) { ValidateThreadId(userId, threadId); }
+
             foreach (var threadId in threadIds)
             {
                 File.Delete(GetTranscriptPath(userId, threadId));
                 File.Delete(GetSessionPath(userId, threadId));
             }
+
             File.Delete(GetIndexPath(userId));
             count += threadIds.Length;
             return Task.CompletedTask;
@@ -903,6 +935,7 @@ public sealed class ChatThreadRepository(
             File.Delete(GetSessionPath(userId, thread.Id));
             return;
         }
+
         await WriteSessionArchiveAsync(userId, thread.Id, archive, ct).ConfigureAwait(false);
     }
 
@@ -999,6 +1032,7 @@ public sealed class ChatThreadRepository(
     private List<ChatSessionIndexEntry> ReadIndex(string userId)
     {
         if (!contentProtector.IsAvailable(userId)) { return []; }
+
         var indexPath = GetIndexPath(userId);
         if (!File.Exists(indexPath))
         {
@@ -1092,6 +1126,7 @@ public sealed class ChatThreadRepository(
         var path = GetTranscriptPath(userId, threadId);
         var lines = File.Exists(path) ? FileUtil.ReadAllLinesShared(path) : [];
         if (lines.Length > 0) { thread.SystemInstruction = ReadTranscriptRecord(userId, threadId, lines[0], 0, path)?.SystemInstruction; }
+
         var messages = new List<ChatDisplayMessage>();
         var foundBefore = beforeMessageId is null;
         var foundFirst = firstMessageId is null;
@@ -1100,11 +1135,14 @@ public sealed class ChatThreadRepository(
         {
             var message = ReadTranscriptRecord(userId, threadId, lines[index], index, path)?.Message;
             if (message is null) { continue; }
+
             if (!foundBefore)
             {
                 if (message.MessageId == beforeMessageId) { foundBefore = true; }
+
                 continue;
             }
+
             messages.Add(message);
             if (firstMessageId is not null)
             {
@@ -1115,7 +1153,9 @@ public sealed class ChatThreadRepository(
                 break;
             }
         }
+
         if (!foundBefore || !foundFirst) { throw new ArgumentException("The history cursor no longer exists. Reopen the conversation."); }
+
         for (index--; index > 0; index--)
         {
             if (ReadTranscriptRecord(userId, threadId, lines[index], index, path)?.Message is not null)
@@ -1124,6 +1164,7 @@ public sealed class ChatThreadRepository(
                 break;
             }
         }
+
         messages.Reverse();
         thread.DisplayMessages = messages;
     }
@@ -1131,6 +1172,7 @@ public sealed class ChatThreadRepository(
     private ChatTranscriptRecord? ReadTranscriptRecord(string userId, string threadId, string line, int index, string path)
     {
         if (string.IsNullOrWhiteSpace(line)) { return null; }
+
         try
         {
             return DeserializeTranscriptRecord(contentProtector.Unprotect(userId, TranscriptPurpose(threadId), line)
@@ -1164,6 +1206,7 @@ public sealed class ChatThreadRepository(
 
             var record = ReadTranscriptRecord(userId, threadId, line, index, transcriptPath);
             if (record is null) { continue; }
+
             if (string.Equals(record.Kind, HeaderKind, StringComparison.OrdinalIgnoreCase))
             {
                 systemInstruction = record.SystemInstruction;
@@ -1278,6 +1321,7 @@ public sealed class ChatThreadRepository(
     private static void RequireRecordVersion(JsonElement document, int supportedVersion, string description)
     {
         if (document.ValueKind != JsonValueKind.Object) { throw new JsonException($"The {description} must be an object."); }
+
         if (document.TryGetProperty("v", out var marker) &&
             (marker.ValueKind != JsonValueKind.Number || !marker.TryGetInt32(out var version) || version != supportedVersion))
         {

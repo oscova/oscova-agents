@@ -33,6 +33,7 @@ public static class AgentRunObserverMiddleware
         {
             var snapshot = Snapshot(messages);
             if (accessor.Observer is { } observer) { await observer.OnRequestAsync(snapshot, options, cancellationToken).ConfigureAwait(false); }
+
             var response = await base.GetResponseAsync(snapshot, options, cancellationToken).ConfigureAwait(false);
             accessor.Observer?.OnResponse(response);
             return response;
@@ -45,6 +46,7 @@ public static class AgentRunObserverMiddleware
         {
             var snapshot = Snapshot(messages);
             if (accessor.Observer is { } observer) { await observer.OnRequestAsync(snapshot, options, cancellationToken).ConfigureAwait(false); }
+
             await foreach (var update in base.GetStreamingResponseAsync(snapshot, options, cancellationToken).ConfigureAwait(false)) { yield return update; }
         }
 

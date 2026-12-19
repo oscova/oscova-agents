@@ -42,6 +42,7 @@ namespace Oscova.Agents.Tests.Framework.Collections
                 Assert.NotNull(collection.Find(plugin));
                 Assert.Contains(AgentToolCollection.CreateToolsFromToolset(toolset), tool => tool.Name == local);
             }
+
             Assert.Throws<ArgumentException>(() =>
                 ToolNaming.BuildToolsetQualifiedName<SimpleTestTool>("MissingMethod"));
         }

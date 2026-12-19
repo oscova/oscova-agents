@@ -18,11 +18,13 @@ public sealed class ElevenLabsSpeechRecognitionProvider(Func<HttpClient> createH
         string language = "auto", CancellationToken ct = default)
     {
         if (wavBytes.Length == 0) { throw new ArgumentException("Audio payload is empty.", nameof(wavBytes)); }
+
         var model = string.IsNullOrWhiteSpace(config.ModelId) ? DefaultModel! : config.ModelId;
         if (model is not ("scribe_v1" or "scribe_v2"))
         {
             throw new ArgumentException($"Recognition model '{model}' is unsupported. Choose scribe_v1 or scribe_v2.", nameof(config));
         }
+
         using var client = ElevenLabsSpeechClient.Create(createHttpClient, config, apiKey);
         using var audio = new MemoryStream(wavBytes, writable: false);
         // The shipped speech adapter uses the experimental Microsoft speech contract.
@@ -35,7 +37,10 @@ public sealed class ElevenLabsSpeechRecognitionProvider(Func<HttpClient> createH
             RawRepresentationFactory = _ => new BodySpeechToTextV1SpeechToTextPost
             {
                 ModelId = model == "scribe_v2" ? BodySpeechToTextV1SpeechToTextPostModelId.ScribeV2 : BodySpeechToTextV1SpeechToTextPostModelId.ScribeV1,
-                File = wavBytes, Filename = "speech.wav", TagAudioEvents = false, Diarize = false
+                File = wavBytes,
+                Filename = "speech.wav",
+                TagAudioEvents = false,
+                Diarize = false
             }
         };
         try

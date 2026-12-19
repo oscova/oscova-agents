@@ -49,11 +49,15 @@ internal sealed class SlackEventGuard(string workspaceId, string slackUserId)
             {
                 _events.Remove(_eventOrder.Dequeue());
             }
+
             if (_events.ContainsKey(callback.EventId)) { return false; }
+
             if (_events.Count >= 1024) { _events.Remove(_eventOrder.Dequeue()); }
+
             _events[callback.EventId] = now;
             _eventOrder.Enqueue(callback.EventId);
         }
+
         message = candidate;
         return true;
     }

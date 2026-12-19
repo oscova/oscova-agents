@@ -35,6 +35,7 @@ public sealed class ElevenLabsSpeechSynthesisProvider(Func<HttpClient> createHtt
     public async Task<IReadOnlyList<SpeechSynthesisVoice>> GetAvailableVoicesAsync(SpeechProviderConfig config, string? apiKey, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(apiKey)) { return []; }
+
         using var client = ElevenLabsSpeechClient.Create(createHttpClient, config, apiKey);
         var voices = new List<SpeechSynthesisVoice>();
         try
@@ -43,6 +44,7 @@ public sealed class ElevenLabsSpeechSynthesisProvider(Func<HttpClient> createHtt
             {
                 voices.Add(new(voice.VoiceId, voice.Name ?? voice.VoiceId));
             }
+
             return voices;
         }
         catch (ApiException ex) { throw ElevenLabsSpeechClient.Failure("voice discovery", ex); }
@@ -53,8 +55,10 @@ public sealed class ElevenLabsSpeechSynthesisProvider(Func<HttpClient> createHtt
         SpeechSynthesisRequest request, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(request.Text)) { throw new ArgumentException("Text cannot be empty.", nameof(request)); }
+
         var voiceId = string.IsNullOrWhiteSpace(request.VoiceId) ? config.VoiceId : request.VoiceId;
         if (string.IsNullOrWhiteSpace(voiceId)) { throw new InvalidOperationException("Select an accessible ElevenLabs account voice in speech settings."); }
+
         using var client = ElevenLabsSpeechClient.Create(createHttpClient, config, apiKey);
         var started = Stopwatch.StartNew();
         byte[] pcm;
@@ -63,19 +67,26 @@ public sealed class ElevenLabsSpeechSynthesisProvider(Func<HttpClient> createHtt
             // PCM gives deterministic sample metadata and uses the same WAV writer as local synthesis.
             pcm = await client.TextToSpeech.ConvertAsync(voiceId, new BodyTextToSpeechFull
             {
-                Text = request.Text, ModelId = string.IsNullOrWhiteSpace(config.ModelId) ? DefaultModel : config.ModelId
+                Text = request.Text,
+                ModelId = string.IsNullOrWhiteSpace(config.ModelId) ? DefaultModel : config.ModelId
             }, outputFormat: TextToSpeechFullOutputFormat.Pcm24000, cancellationToken: ct).ConfigureAwait(false);
         }
         catch (ApiException ex) { throw ElevenLabsSpeechClient.Failure("synthesis", ex); }
+
         if (pcm.Length == 0 || pcm.Length % sizeof(short) != 0)
         {
             throw new InvalidDataException("ElevenLabs returned empty audio or an incomplete 16-bit PCM sample.");
         }
+
         return new SpeechSynthesisResponse
         {
             Audio = request.IncludeWavHeader ? PcmWaveWriter.Write(pcm, SampleRate, Channels, BitsPerSample) : pcm,
-            SampleRate = SampleRate, Channels = Channels, BitsPerSample = BitsPerSample,
-            TotalSamples = pcm.Length / sizeof(short), VoiceId = voiceId, DurationMs = started.Elapsed.TotalMilliseconds
+            SampleRate = SampleRate,
+            Channels = Channels,
+            BitsPerSample = BitsPerSample,
+            TotalSamples = pcm.Length / sizeof(short),
+            VoiceId = voiceId,
+            DurationMs = started.Elapsed.TotalMilliseconds
         };
     }
 }

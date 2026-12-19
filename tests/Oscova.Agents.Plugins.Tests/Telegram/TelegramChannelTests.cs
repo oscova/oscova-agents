@@ -31,10 +31,12 @@ public sealed class TelegramChannelTests
             {
                 throw new HttpRequestException($"Request failed: {request.RequestUri}");
             }
+
             if (method == "getUpdates" && Interlocked.Increment(ref updates) > 1)
             {
                 await Task.Delay(Timeout.Infinite, ct);
             }
+
             var json = method == "getMe"
                 ? """{"ok":true,"result":{"id":123456789,"is_bot":true,"first_name":"Fixture","username":"fixture_bot"}}"""
                 : """{"ok":true,"result":[{"update_id":1,"message":{"message_id":1,"date":1,"chat":{"id":42,"type":"private"},"from":{"id":42,"is_bot":false,"first_name":"Sender"},"text":"hello"}}]}""";
@@ -67,11 +69,16 @@ public sealed class TelegramChannelTests
         await (Task)error.Invoke(connection, [new HttpRequestException("temporary failure"), CancellationToken.None])!;
         Assert.Equal(ChannelConnectionState.Error, Assert.Single(statuses).State);
 
-        var update = new Update { Message = new Message
+        var update = new Update
         {
-            Id = 1, Chat = new Chat { Id = 7, Type = ChatType.Private },
-            From = new User { Id = 42, FirstName = "Sender" }, Text = "recovered"
-        } };
+            Message = new Message
+            {
+                Id = 1,
+                Chat = new Chat { Id = 7, Type = ChatType.Private },
+                From = new User { Id = 42, FirstName = "Sender" },
+                Text = "recovered"
+            }
+        };
         var receive = typeof(TelegramChannelConnection).GetMethod("OnUpdateAsync", BindingFlags.Instance | BindingFlags.NonPublic)!;
         await (Task)receive.Invoke(connection, [update, CancellationToken.None])!;
 
@@ -110,8 +117,10 @@ public sealed class TelegramChannelTests
         {
             Message = new Message
             {
-                Id = 12, Chat = new Chat { Id = 7, Type = chatType },
-                From = new User { Id = sender, IsBot = bot, FirstName = "Sender" }, Caption = "caption",
+                Id = 12,
+                Chat = new Chat { Id = 7, Type = chatType },
+                From = new User { Id = sender, IsBot = bot, FirstName = "Sender" },
+                Caption = "caption",
                 Document = new Document { FileId = "document", FileUniqueId = "unique", FileName = "notes.txt" },
                 Photo =
                 [
@@ -134,6 +143,7 @@ public sealed class TelegramChannelTests
             Assert.Equal("telegram-photo-12.jpg", received.Attachments[1].FileName);
             Assert.Equal(30, received.Attachments[1].Size);
         }
+
         await connection.StopAsync(CancellationToken.None);
         await connection.DisposeAsync();
     }
@@ -158,11 +168,16 @@ public sealed class TelegramChannelTests
         await using var connection = CreateConnection(message => received = message);
         var client = new RecordingClient();
         typeof(TelegramChannelConnection).GetField("_client", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(connection, client);
-        var update = new Update { Message = new Message
+        var update = new Update
         {
-            Id = 1, Chat = new Chat { Id = 7, Type = ChatType.Private },
-            From = new User { Id = 42, FirstName = "Sender" }, Text = "hello"
-        } };
+            Message = new Message
+            {
+                Id = 1,
+                Chat = new Chat { Id = 7, Type = ChatType.Private },
+                From = new User { Id = 42, FirstName = "Sender" },
+                Text = "hello"
+            }
+        };
         await (Task)typeof(TelegramChannelConnection).GetMethod("OnUpdateAsync", BindingFlags.Instance | BindingFlags.NonPublic)!
             .Invoke(connection, [update, CancellationToken.None])!;
         var text = new string('x', 4095) + "\U0001F600" + new string('y', 1000);
@@ -184,11 +199,16 @@ public sealed class TelegramChannelTests
         await using var connection = CreateConnection(message => received = message);
         var client = new RecordingClient();
         typeof(TelegramChannelConnection).GetField("_client", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(connection, client);
-        var update = new Update { Message = new Message
+        var update = new Update
         {
-            Id = 1, Chat = new Chat { Id = 7, Type = ChatType.Private },
-            From = new User { Id = 42, FirstName = "Sender" }, Text = "send the report"
-        } };
+            Message = new Message
+            {
+                Id = 1,
+                Chat = new Chat { Id = 7, Type = ChatType.Private },
+                From = new User { Id = 42, FirstName = "Sender" },
+                Text = "send the report"
+            }
+        };
         await (Task)typeof(TelegramChannelConnection).GetMethod("OnUpdateAsync", BindingFlags.Instance | BindingFlags.NonPublic)!
             .Invoke(connection, [update, CancellationToken.None])!;
 

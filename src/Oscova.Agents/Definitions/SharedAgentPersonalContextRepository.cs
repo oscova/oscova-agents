@@ -81,6 +81,7 @@ public sealed class SharedAgentPersonalContextRepository(
         {
             ct.ThrowIfCancellationRequested();
             if (!protector.IsAvailable(userId)) { continue; }
+
             var root = ResolveRoot(userId);
             var slugs = ListSharedFolders(root);
             var existing = await TryFindByIdAsync(userId, root, agent.Id, slugs).ConfigureAwait(false);
@@ -185,12 +186,14 @@ public sealed class SharedAgentPersonalContextRepository(
         {
             throw new InvalidOperationException($"File exceeds the maximum stored size of {_maxStoredTextSizeBytes} bytes.");
         }
+
         var text = await EncryptedFileContent.ReadAllTextAsync(userId, path, protector).ConfigureAwait(false)
             ?? throw new FileNotFoundException("File not found.", path);
         if (Encoding.UTF8.GetByteCount(text) > _maxTextSizeBytes)
         {
             throw new InvalidOperationException($"Content exceeds the maximum size of {_maxTextSizeBytes} bytes.");
         }
+
         return text;
     }
     /// <summary>Deletes existing context when the caller confirms its agent is no longer accessible.</summary>
@@ -206,9 +209,11 @@ public sealed class SharedAgentPersonalContextRepository(
                 ct.ThrowIfCancellationRequested();
                 var path = ResolveContextPath(root, slug);
                 if (!File.Exists(path)) { continue; }
+
                 var text = await ReadFileTextAsync(userId, path).ConfigureAwait(false);
                 var (yaml, _) = MarkdownFrontmatter.Split(text);
                 if (string.IsNullOrWhiteSpace(yaml)) { continue; }
+
                 SharedAgentPersonalContextFile? meta;
                 try
                 {
@@ -219,13 +224,16 @@ public sealed class SharedAgentPersonalContextRepository(
                     // Unidentified context cannot establish a deleted agent.
                     continue;
                 }
+
                 if (meta is null || string.IsNullOrWhiteSpace(meta.AgentId)) { continue; }
+
                 if (await shouldDelete(meta.AgentId, meta.OwnerUserId).ConfigureAwait(false))
                 {
                     File.Delete(path);
                     count++;
                 }
             }
+
             return count;
         }
         finally

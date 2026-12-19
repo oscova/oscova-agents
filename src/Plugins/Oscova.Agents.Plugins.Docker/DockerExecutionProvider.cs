@@ -52,6 +52,7 @@ public sealed class DockerExecutionProvider : IExecutionEnvironmentProvider, ICo
         await _builder.EnsureDockerReadyAsync(ct).ConfigureAwait(false);
         if (request.Offline) { await _builder.EnsureOfflineImageAsync(ct).ConfigureAwait(false); }
         else { await _builder.EnsureImageAsync(ct).ConfigureAwait(false); }
+
         var args = BuildSessionArguments(request.Directories, _logger);
         var primary = PathHelper.ResolveWorkingDirectoryAgentPath(request.Directories);
 
@@ -63,12 +64,19 @@ public sealed class DockerExecutionProvider : IExecutionEnvironmentProvider, ICo
             ?? throw new DockerReadinessException(DockerReadinessFailure.NotFound);
         var executor = new DockerShellExecutor(dockerPath, new DockerShellExecutorOptions
         {
-            Image = SandboxImageBuilder.ImageTag, Mode = ShellMode.Persistent, HostWorkdir = request.WorkingDirectory,
-            MountReadonly = false, ContainerWorkdir = primary ?? "not available",
+            Image = SandboxImageBuilder.ImageTag,
+            Mode = ShellMode.Persistent,
+            HostWorkdir = request.WorkingDirectory,
+            MountReadonly = false,
+            ContainerWorkdir = primary ?? "not available",
             Network = request.AllowNetwork && !request.Offline ? DockerNetworkMode.Bridge : DockerNetworkMode.None,
             // These mount arguments are built from validated directory grants, not raw command options.
-            UnsafeExtraRunArgs = args, Environment = request.Environment.Where(entry => entry.Value is not null)
-                .ToDictionary(entry => entry.Key, entry => entry.Value!), Policy = request.Policy, MaxOutputBytes = request.MaxOutputBytes, Timeout = request.Timeout
+            UnsafeExtraRunArgs = args,
+            Environment = request.Environment.Where(entry => entry.Value is not null)
+                .ToDictionary(entry => entry.Key, entry => entry.Value!),
+            Policy = request.Policy,
+            MaxOutputBytes = request.MaxOutputBytes,
+            Timeout = request.Timeout
         });
         try { await executor.InitializeAsync(ct).ConfigureAwait(false); return new Session(executor, request, _logger); }
         catch { await executor.DisposeAsync().ConfigureAwait(false); throw; }
@@ -79,6 +87,7 @@ public sealed class DockerExecutionProvider : IExecutionEnvironmentProvider, ICo
         await _builder.EnsureDockerReadyAsync(ct).ConfigureAwait(false);
         if (request.Offline) { await _builder.EnsureOfflineImageAsync(ct).ConfigureAwait(false); }
         else { await _builder.EnsureImageAsync(ct).ConfigureAwait(false); }
+
         var args = BuildContainerArguments(request, _logger);
         return new("docker", args, request.Environment);
     }
@@ -95,13 +104,16 @@ public sealed class DockerExecutionProvider : IExecutionEnvironmentProvider, ICo
     {
         var args = new List<string> { "run", "-i", "--rm", "--init", "--label", "oscova.mcp-server=" + request.Name };
         if (request.Offline) { args.Add("--network"); args.Add("none"); }
+
         SandboxMountArgs.AppendDirectoryMounts(args, request.Directories, logger);
         foreach (var key in request.Environment.Keys) { args.Add("-e"); args.Add(key); }
+
         var directories = request.Directories.Where(directory => Directory.Exists(directory.Value)).ToArray();
         var working = directories.FirstOrDefault(directory => directory.IsWorkingDirectory)
             ?? directories.FirstOrDefault(directory => PathHelper.ResolveToAgentPath(directory.Value, [directory]) == "/workspace/default")
             ?? directories.FirstOrDefault();
         if (working is not null) { args.Add("-w"); args.Add(PathHelper.ResolveToAgentPath(working.Value, [working])); }
+
         args.Add(SandboxImageBuilder.ImageTag); args.Add(request.Command); args.AddRange(request.Arguments);
         return args;
     }
@@ -117,6 +129,7 @@ public sealed class DockerExecutionProvider : IExecutionEnvironmentProvider, ICo
             var full = Path.GetFullPath(hostPath);
             if (!PathHelper.TryResolveToHostPath(full, request.Directories, request.WorkingDirectory, out _))
             { throw new InvalidOperationException("The script is not mounted into this execution environment."); }
+
             return PathHelper.ResolveToAgentPath(full, request.Directories);
         }
         public async Task<bool> RecoverForegroundAsync(CancellationToken ct)

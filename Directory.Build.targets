@@ -2,6 +2,17 @@
   <!-- Settings of an enclosing checkout; a standalone clone has none. -->
   <Import Project="$(MSBuildThisFileDirectory)../Directory.Build.targets" Condition="Exists('$(MSBuildThisFileDirectory)../Directory.Build.targets')" />
 
+  <!-- Keep the framework independent of the app and plugins on the published package contract. -->
+  <Target Name="CheckOscovaProjectReferences" BeforeTargets="PrepareForBuild"
+          Condition="'$(MSBuildProjectName)' == 'Oscova.Agents' Or '$(PackageType)' == 'OscovaPlugin'">
+    <Error Condition="'$(MSBuildProjectName)' == 'Oscova.Agents' And
+                      ('%(ProjectReference.Filename)' == 'Oscova.Agents.App' Or '%(ProjectReference.Filename)' == 'Oscova.Agents.Host' Or
+                       '%(ProjectReference.Filename)' == 'Oscova.Agents.Core' Or '%(ProjectReference.Filename)' == 'Oscova.Agents.Infrastructure')"
+           Text="Remove the framework reference to %(ProjectReference.Identity). Keep app-specific logic in the app." />
+    <Error Condition="'$(PackageType)' == 'OscovaPlugin' And '%(ProjectReference.Filename)' == 'Oscova.Agents'"
+           Text="Remove %(ProjectReference.Identity) from $(MSBuildProjectName). Use the shared compile-only Oscova.Agents package reference." />
+  </Target>
+
   <!-- Only host composition selects the encrypted engine. -->
   <ItemGroup Condition="'$(MSBuildProjectName)' == 'Oscova.Agents.Infrastructure' Or
                         '$(MSBuildProjectName)' == 'Oscova.Agents.Host' Or
