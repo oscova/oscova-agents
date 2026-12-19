@@ -1,101 +1,166 @@
 @inherits SettingsComponentBase
 @inject SettingsApiClient Settings
 @inject IDialogService DialogService
+@inject UserServiceScope UserScope
+@inject IStringLocalizer<CommonText> CommonLoc
 @inject IStringLocalizer<SettingsText> Loc
 
-@* Lists the signed-in user's agent plugins. Every user manages their own. Installs come from the CLI. *@
+@* Lists the signed-in user's agent plugins. Installs come from the CLI. *@
 <div class="card custom-settings-catalog-card">
     <div class="card-body custom-settings-plugin-body">
-        <div class="space-y-1 border-b border-base-200 px-4 pt-4 pb-4">
-            <h4 class="text-base font-semibold">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsTitle, "Agent plugins")</h4>
-            <p class="text-sm opacity-70">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsDescription, "Install once for your account. Select plugins in each agent's definition. Changes apply on the next turn.")</p>
-            <p class="text-xs opacity-60"><bdi dir="ltr">oscova plugins install &lt;name&gt; --marketplace &lt;url&gt;</bdi></p>
-        </div>
-
         @{
+            var showSharing = UserScope.IsInRole("Admin") && _plugins?.Any(p => p.ProjectId is null) == true;
+            var shareLabel = Loc[SettingsTextKeys.SkillsShareWithUsers];
             var agentsLabel = Loc.GetOrDefault(SettingsTextKeys.AgentsLabel, "Agents");
             var projectLabel = Loc.GetOrDefault(SettingsTextKeys.AgentPluginsProject, "Project");
+            var scopeLabel = $"{agentsLabel} / {projectLabel}";
         }
+        <div class="space-y-1 border-b border-base-200 px-4 pt-4 pb-4">
+            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <h4 class="text-base font-semibold">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsTitle, "Agent plugins")</h4>
+                <bdi class="text-xs opacity-70" dir="ltr">oscova plugins install &lt;name&gt; <span class="whitespace-nowrap">--marketplace &lt;url&gt;</span></bdi>
+            </div>
+            <p class="text-sm opacity-70">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsDescription, "Install once for your account. Select plugins in each agent's definition. Changes apply on the next turn.")</p>
+            @if (showSharing)
+            {
+                <p id="plugin-sharing-warning" class="flex items-center gap-2 text-sm">
+                    <iconify-icon icon="lucide:info" width="16" height="16"></iconify-icon>
+                    @Loc[SettingsTextKeys.AgentPluginsShareWarning]
+                </p>
+            }
+        </div>
+
         <div class="custom-settings-table-container overflow-auto">
             <table class="table custom-settings-adaptive-table custom-settings-agent-plugins-table">
                 <thead>
                     <tr>
                         <th>@Loc.GetOrDefault(SettingsTextKeys.PluginsTableHeaderPlugin, "Plugin")</th>
-                        <th>@agentsLabel</th>
-                        <th>@projectLabel</th>
+                        <th>@scopeLabel</th>
                         <th>@Loc.GetOrDefault(SettingsTextKeys.HooksLabel, "Hooks")</th>
                         <th>@Loc.GetOrDefault(SettingsTextKeys.PluginsEnabledLabel, "Enabled")</th>
+                        @if (showSharing)
+                        {
+                            <th>@shareLabel</th>
+                        }
                         <th class="custom-settings-actions">@Loc.GetOrDefault(SettingsTextKeys.PluginsTableHeaderActions, "Actions")</th>
                     </tr>
                 </thead>
                 <tbody>
                     @if (_plugins is null)
                     {
-                        <tr><td colspan="6" class="py-8 text-center text-sm opacity-60">@Loc.GetOrDefault(SettingsTextKeys.PluginsLoadingMessage, "Loading plugin settings...")</td></tr>
+                        <tr><td colspan="5" class="py-8 text-center text-sm opacity-60">@Loc.GetOrDefault(SettingsTextKeys.PluginsLoadingMessage, "Loading plugin settings...")</td></tr>
                     }
                     else if (_plugins.Count == 0)
                     {
-                        <tr><td colspan="6" class="py-8 text-center text-sm opacity-60">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsEmpty, "No agent plugins are installed.")</td></tr>
+                        <tr><td colspan="5" class="py-8 text-center text-sm opacity-60">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsEmpty, "No agent plugins are installed.")</td></tr>
                     }
                     else
                     {
                         @foreach (var plugin in _plugins)
                         {
                             var pending = plugin.PendingReviews().ToArray();
-                            <tr class="hover:bg-base-200/40 align-top" @key="plugin.Id">
-                                <td data-label="@Loc.GetOrDefault(SettingsTextKeys.PluginsTableHeaderPlugin, "Plugin")">
-                                    <div class="flex items-start gap-3">
-                                        <div class="bg-base-200 text-base-content/70 mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg">
+                            <tr class="hover:bg-base-200/40" @key="plugin.Id">
+                                <td>
+                                    <div class="flex items-center gap-3">
+                                        <div class="bg-base-200 text-base-content/70 flex size-9 shrink-0 items-center justify-center rounded-lg">
                                             <iconify-icon icon="lucide:package" width="16" height="16"></iconify-icon>
                                         </div>
                                         <div class="min-w-0">
-                                            <p class="font-medium">@plugin.Name</p>
-                                            <code class="text-xs text-base-content/65">@plugin.Id</code>
-                                            <p class="text-xs opacity-60"><bdi dir="ltr">@plugin.Version</bdi></p>
+                                            <p class="font-medium"><bdi>@plugin.Name</bdi> <bdi class="text-xs opacity-60" dir="ltr">@plugin.Version</bdi></p>
+                                            <code class="text-xs text-base-content/65" dir="ltr">@plugin.Id</code>
+                                            @if (plugin.IsManaged)
+                                            {
+                                                <div class="mt-1"><span class="badge badge-soft h-auto max-w-full whitespace-normal text-start">@Loc[SettingsTextKeys.SkillsManagedByOperator]</span></div>
+                                            }
+                                            @if (plugin.HasConflict || plugin.SyncFailed)
+                                            {
+                                                <p class="text-sm text-warning">@Loc[plugin.HasConflict ? SettingsTextKeys.AgentPluginsConflict : SettingsTextKeys.AgentPluginsSyncFailed]</p>
+                                            }
                                         </div>
                                     </div>
                                 </td>
-                                <td data-label="@agentsLabel" class="text-sm"><bdi>@AgentNames(plugin)</bdi></td>
-                                <td data-label="@projectLabel" class="text-sm"><bdi>@(plugin.ProjectName ?? Loc.GetOrDefault(SettingsTextKeys.AgentPluginsAllProjects, "All projects and General chat"))</bdi></td>
-                                <td data-label="@Loc.GetOrDefault(SettingsTextKeys.HooksLabel, "Hooks")">
-                                    @if (pending.Length > 0)
-                                    {
-                                        <button type="button" class="btn btn-warning btn-soft btn-xs whitespace-nowrap" @onclick="() => ReviewAsync(pending)">
-                                            @string.Format(Loc.GetOrDefault(SettingsTextKeys.AgentPluginsReviewCount, "Review hooks ({0})"), pending.Length)
-                                        </button>
-                                    }
-                                    else
-                                    {
-                                        <span class="text-sm opacity-70">@plugin.Reviews.Count(hook => hook.State == "Approved") / @plugin.Reviews.Count</span>
-                                    }
-                                </td>
-                                <td data-label="@Loc.GetOrDefault(SettingsTextKeys.PluginsEnabledLabel, "Enabled")">
-                                    <input type="checkbox" class="toggle toggle-primary toggle-sm" checked="@plugin.Enabled" disabled="@_busy"
-                                           aria-label="@string.Format(Loc.GetOrDefault(SettingsTextKeys.AgentPluginsEnableLabel, "Enable {0}"), plugin.Name)"
-                                           @onchange="args => ChangeAsync(() => Settings.SetAgentPluginEnabledAsync(plugin.Id, args.Value is true))" />
-                                </td>
-                                <td class="custom-settings-actions" data-label="@Loc.GetOrDefault(SettingsTextKeys.PluginsTableHeaderActions, "Actions")">
-                                    <div class="flex gap-1">
-                                        <button type="button" class="btn btn-ghost btn-square btn-sm"
-                                                title="@Loc.GetOrDefault(SettingsTextKeys.PluginsDetailsButton, "View plugin details")"
-                                                aria-label="@string.Format(Loc.GetOrDefault(SettingsTextKeys.PluginsDetailsLabel, "View details for {0}"), plugin.Name)"
-                                                @onclick="() => DetailsAsync(plugin)">
-                                            <iconify-icon icon="lucide:info" width="16" height="16"></iconify-icon>
-                                        </button>
-                                        <button type="button" class="btn btn-ghost btn-square btn-sm" disabled="@(_busy || plugin.Revision is null)"
-                                                title="@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsUpdate, "Update")"
-                                                aria-label="@string.Format(Loc.GetOrDefault(SettingsTextKeys.AgentPluginsUpdateLabel, "Update {0}"), plugin.Name)"
-                                                @onclick="() => UpdateAsync(plugin)">
-                                            <iconify-icon icon="lucide:refresh-cw" width="16" height="16"></iconify-icon>
-                                        </button>
-                                        <button type="button" class="btn btn-ghost btn-square btn-sm text-error" disabled="@_busy"
-                                                title="@string.Format(Loc.GetOrDefault(SettingsTextKeys.PluginsUninstallLabel, "Uninstall {0}"), plugin.Name)"
-                                                aria-label="@string.Format(Loc.GetOrDefault(SettingsTextKeys.PluginsUninstallLabel, "Uninstall {0}"), plugin.Name)"
-                                                @onclick="() => UninstallAsync(plugin)">
-                                            <iconify-icon icon="lucide:trash-2" width="16" height="16"></iconify-icon>
-                                        </button>
-                                    </div>
-                                </td>
+                                @if (plugin.PublicationOnly)
+                                {
+                                    <td colspan="3"></td>
+                                }
+                                else
+                                {
+                                    <td data-label="@scopeLabel" class="text-sm">
+                                        <bdi>@AgentNames(plugin)</bdi>
+                                        <p class="text-xs opacity-70"><bdi>@(plugin.ProjectName ?? Loc.GetOrDefault(SettingsTextKeys.AgentPluginsAllProjects, "All projects and General chat"))</bdi></p>
+                                    </td>
+                                    <td data-label="@Loc.GetOrDefault(SettingsTextKeys.HooksLabel, "Hooks")">
+                                        @if (pending.Length > 0)
+                                        {
+                                            <button type="button" class="btn btn-warning btn-soft btn-xs whitespace-nowrap" @onclick="() => ReviewAsync(pending)">
+                                                @string.Format(Loc.GetOrDefault(SettingsTextKeys.AgentPluginsReviewCount, "Review hooks ({0})"), pending.Length)
+                                            </button>
+                                        }
+                                        else if (plugin.Reviews.Count == 0)
+                                        {
+                                            @* Reviews start with assignment. Until then, show the bundled count. *@
+                                            <span class="text-sm opacity-70">@plugin.Hooks.Count</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-sm opacity-70">@plugin.Reviews.Count(hook => hook.State == "Approved") / @plugin.Reviews.Count</span>
+                                        }
+                                    </td>
+                                    <td data-label="@Loc.GetOrDefault(SettingsTextKeys.PluginsEnabledLabel, "Enabled")">
+                                        <input type="checkbox" class="toggle toggle-primary toggle-sm" checked="@plugin.Enabled" disabled="@_busy"
+                                               aria-label="@string.Format(Loc.GetOrDefault(SettingsTextKeys.AgentPluginsEnableLabel, "Enable {0}"), plugin.Name)"
+                                               @onchange="args => ChangeAsync(() => Settings.SetAgentPluginEnabledAsync(plugin.Id, args.Value is true))" />
+                                    </td>
+                                }
+                                @if (showSharing)
+                                {
+                                    <td class="custom-plugin-sharing" data-label="@shareLabel">
+                                        @* The operator can still withdraw a copy after uninstalling its source. *@
+                                        @if (plugin.ProjectId is null)
+                                        {
+                                            <div class="flex items-center gap-3">
+                                                <input type="checkbox" class="toggle toggle-sm" checked="@plugin.IsShared" disabled="@_busy"
+                                                       aria-label="@shareLabel" aria-describedby="plugin-sharing-warning"
+                                                       @onchange="e => ShareAsync(plugin, e.Value is true)" />
+                                                @if (plugin.IsShared && !plugin.PublicationOnly)
+                                                {
+                                                    <button type="button" class="btn btn-soft btn-sm whitespace-nowrap" disabled="@_busy"
+                                                            @onclick="() => ShareAsync(plugin, true)">
+                                                        @Loc[SettingsTextKeys.SkillsUpdateForUsers]
+                                                    </button>
+                                                }
+                                            </div>
+                                        }
+                                    </td>
+                                }
+                                @if (!plugin.PublicationOnly)
+                                {
+                                    <td class="custom-settings-actions">
+                                        <div class="flex gap-1">
+                                            <button type="button" class="btn btn-ghost btn-square btn-sm"
+                                                    title="@Loc.GetOrDefault(SettingsTextKeys.PluginsDetailsButton, "View plugin details")"
+                                                    aria-label="@string.Format(Loc.GetOrDefault(SettingsTextKeys.PluginsDetailsLabel, "View details for {0}"), plugin.Name)"
+                                                    @onclick="() => DetailsAsync(plugin)">
+                                                <iconify-icon icon="lucide:info" width="16" height="16"></iconify-icon>
+                                            </button>
+                                            @if (!plugin.IsManaged)
+                                            {
+                                                <button type="button" class="btn btn-ghost btn-square btn-sm" disabled="@(_busy || plugin.Revision is null)"
+                                                        title="@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsUpdate, "Update")"
+                                                        aria-label="@string.Format(Loc.GetOrDefault(SettingsTextKeys.AgentPluginsUpdateLabel, "Update {0}"), plugin.Name)"
+                                                        @onclick="() => UpdateAsync(plugin)">
+                                                    <iconify-icon icon="lucide:refresh-cw" width="16" height="16"></iconify-icon>
+                                                </button>
+                                                <button type="button" class="btn btn-ghost btn-square btn-sm text-error" disabled="@_busy"
+                                                        title="@string.Format(Loc.GetOrDefault(SettingsTextKeys.PluginsUninstallLabel, "Uninstall {0}"), plugin.Name)"
+                                                        aria-label="@string.Format(Loc.GetOrDefault(SettingsTextKeys.PluginsUninstallLabel, "Uninstall {0}"), plugin.Name)"
+                                                        @onclick="() => UninstallAsync(plugin)">
+                                                    <iconify-icon icon="lucide:trash-2" width="16" height="16"></iconify-icon>
+                                                </button>
+                                            }
+                                        </div>
+                                    </td>
+                                }
                             </tr>
                         }
                     }
@@ -126,6 +191,17 @@
     {
         await change();
         _plugins = await Settings.GetAgentPluginsAsync();
+    });
+
+    // Reload the stored switch after confirmation or cancellation.
+    private Task ShareAsync(AgentPluginSummary plugin, bool enabled) => ChangeAsync(async () =>
+    {
+        // Publishing an update leaves the switch on, so confirm the save explicitly.
+        if (await ConfigurationChangeDialog.ApplyAsync(DialogService, CommonLoc,
+            confirmed => Settings.ShareAgentPluginAsync(plugin.Id, enabled, confirmed)))
+        {
+            ToastService.Show(CommonLoc[CommonTextKeys.GovernanceChangesSaved], ToastType.Success);
+        }
     });
 
     private async Task ReviewAsync(IReadOnlyList<AgentPluginHookSummary> hooks)

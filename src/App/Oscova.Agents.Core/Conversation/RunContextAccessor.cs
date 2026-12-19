@@ -33,6 +33,9 @@ public sealed class RunContextAccessor
     /// </summary>
     public RunContextScope SetContext(RunContext context)
     {
+        // Register at admission, including cached agents and calls resumed after approval.
+        if (context.ConfigurationScope is { } configuration) { context.Packages?.TrackUse?.Invoke(configuration); }
+
         var previous = _current.Value;
         var previousScope = _currentScope.Value;
         _current.Value = context;

@@ -291,6 +291,17 @@ public sealed partial class SettingsApiClient(HttpClient httpClient) : ApiClient
         return response?.Entry;
     }
 
+    /// <summary>Returns false when publication needs confirmation to interrupt active work.</summary>
+    public async Task<bool> ShareAgentPluginAsync(string id, bool enabled, bool confirmed, CancellationToken ct = default)
+    {
+        using var response = await httpClient.PutAsync(
+            $"{ApiRoutes.AgentPlugins.Plugin(id)}/shared?enabled={enabled}&confirmed={confirmed}", null, ct).ConfigureAwait(false);
+        if (response.StatusCode == HttpStatusCode.Conflict) { return false; }
+
+        await EnsureSuccessAsync(response).ConfigureAwait(false);
+        return true;
+    }
+
     public async Task<IReadOnlyList<AgentPluginSummary>> GetAgentPluginsAsync(CancellationToken ct = default) =>
         await httpClient.GetFromJsonAsync<List<AgentPluginSummary>>(ApiRoutes.AgentPlugins.Base, ct).ConfigureAwait(false) ?? [];
 

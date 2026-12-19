@@ -37,6 +37,13 @@ public sealed class SetAgentPluginComponentRequest
 /// <summary>Describes an installed agent plugin in lists, receipts and details.</summary>
 public sealed class AgentPluginSummary
 {
+    public bool IsShared { get; set; }
+    public bool IsManaged { get; set; }
+    public bool HasConflict { get; set; }
+    // The operator can still withdraw a snapshot after uninstalling its source.
+    public bool PublicationOnly { get; set; }
+    public bool SyncFailed { get; set; }
+
     public string Id { get; set; } = "";
     public string Name { get; set; } = "";
     public string Version { get; set; } = "";

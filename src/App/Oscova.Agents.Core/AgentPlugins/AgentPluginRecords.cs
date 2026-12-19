@@ -14,6 +14,9 @@ public sealed class AgentPluginCatalog
 /// <summary>Records where an agent plugin came from, which revision is published and who it serves.</summary>
 public sealed class AgentPluginInstall
 {
+    /// <summary>A new share after withdrawal starts fresh even for accounts that stayed locked.</summary>
+    public Guid? PublicationId { get; set; }
+
     /// <summary>Identity in the form <c>name@marketplace</c>, or <c>name@local</c> for uploads.</summary>
     public string Id { get; set; } = "";
     public string Name { get; set; } = "";

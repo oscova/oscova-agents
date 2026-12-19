@@ -61,9 +61,7 @@ public sealed class AnthropicModelProvider(ILogger<AnthropicModelProvider> logge
                     options.RawRepresentationFactory ??= _ => request;
                 }
             })
-            // Disabled and between-tools thinking cannot drop invalidated signatures, so omit earlier thinking blocks.
-            .Use((messages, options, next, ct) => next(ProviderReasoningHistory.Filter(messages, item =>
-                options?.Reasoning?.Effort != ReasoningEffort.None && !ProviderReasoningHistory.IsOpenAiItem(item)), options, ct))
+            .UseNativeReasoning(Type)
             .UseProviderRejection(ex => ex is AnthropicBadRequestException)
             .Build();
     }

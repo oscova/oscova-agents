@@ -11,6 +11,6 @@ Update with `dotnet tool update --global Oscova.Agents.App`. Install the Windows
 
 Avatar MCP server: see [the docs](https://oscova.ai/docs/articles/avatar-engine/mcp-server.html).
 
-Oscova is free and open source. Each version is distributed under its license agreement until its source is published on the `app` branch on GitHub. From then on, AGPL-3.0 applies to that version. The agent framework and official plugins are open source under Apache-2.0.
+Oscova is free and open source. The app is licensed under AGPL-3.0, with its source on the [`app` branch](https://github.com/oscova/oscova-agents/tree/app). The agent framework and official plugins are licensed under Apache-2.0. The official build includes a proprietary theme that AGPL-3.0 does not cover.
 
 [Website](https://oscova.ai) · [Documentation](https://oscova.ai/docs/) · [Framework and plugins](https://github.com/oscova/oscova-agents)

@@ -31,6 +31,10 @@ Installing from a marketplace needs permission to install approved skills. The o
 
 For a plugin on your computer, pass its folder or ZIP instead of a name: `oscova plugins install <FOLDER_OR_ZIP>`. This needs custom-skill management.
 
+The operator can turn on **Share with users** in **Settings > Plugins** for a plugin without a project restriction. Everyone can read every file in the published package. Edits stay private until the operator clicks **Update for users**.
+
+You can select a plugin marked **Managed by operator** without installation rights. Your copy is read-only. Your choices, approvals and plugin data belong to your account. If you already have a plugin with that name, your copy takes precedence. Turning sharing off removes the managed copy and its selections but keeps your data.
+
 A fresh installation starts unassigned. To change the source or project restriction, uninstall the plugin and install it again.
 
 1. In **Settings**, open **Main Agent** or choose an agent under **Agents**. For a shared agent you can't edit, click **Customize**.
@@ -57,14 +61,15 @@ A hook runs a plugin command for an event such as a session start or a submitted
 
 ### Manage installed agent plugins
 
-In **Settings > Plugins**, **Agents** shows which agents use each plugin and **Project** shows where they can use it. Each row also shows hook approvals and an **Enabled** switch. Turning the plugin off keeps all selections.
+In **Settings > Plugins**, **Agents / Project** shows which agents use each plugin and where. **Hooks** shows the number of bundled hooks and MCP servers before assignment. Once you select an agent, it shows review requests or the number of approvals. Turning off **Enabled** keeps your selections.
 
 | Action | Effect |
 |---|---|
 | **View plugin details** | Each skill, hook or MCP switch applies to all selected agents. |
 | **Revoke approval** | Stops running hook processes, closes the plugin's MCP connections and returns everything to review. |
 | **Update** | Fetches the marketplace's newest revision. |
-| **Uninstall** | Removes the package and all selections. Data and retained approvals survive. |
+| **Uninstall** | Removes the plugin and its selections from your account. You keep your data and retained approvals. |
+| Turn off **Share with users** | Withdraws the plugin from other accounts. Uninstalling your own copy leaves it shared. |
 
 ## Automatic and optional plugins
 

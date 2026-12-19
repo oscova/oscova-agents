@@ -85,7 +85,7 @@ public partial class AgentCompositionService(
             canEdit && !managed.Contains(skill.Name, SkillDiscoverer.NameComparer) ? WorkspaceAccessMode.ReadWrite : WorkspaceAccessMode.ReadOnly,
             $"/skills/{skill.Name}"));
 
-        return new([.. personal, .. plugins.Skills], [.. grants, .. plugins.Directories]);
+        return plugins with { Skills = [.. personal, .. plugins.Skills], Directories = [.. grants, .. plugins.Directories] };
     }
 
     public AgentToolCollection Tools => agentOrchestrator.Tools;

@@ -43,8 +43,7 @@ public sealed class NodeProjectExecutor(INodeDispatcher nodes, IToolOutputStore 
         if (reply.FilePath is { } path && FunctionInvokingChatClient.CurrentContext?.CallContent is { } call && call.Name == operation)
         {
             // The executing device resolves the address using its own filesystem and grants.
-            call.AdditionalProperties ??= new AdditionalPropertiesDictionary();
-            call.AdditionalProperties[ProjectToolRouter.FilePathMetadataKey] = path;
+            ProjectToolRouter.SetFileMetadata(call, ProjectToolRouter.FilePathMetadataKey, path);
         }
 
         return result;

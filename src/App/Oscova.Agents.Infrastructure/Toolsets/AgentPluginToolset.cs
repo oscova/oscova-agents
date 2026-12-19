@@ -44,7 +44,7 @@ public sealed class AgentPluginToolset(IAgentPluginService plugins, RunContextAc
     /// <summary>Adds one installation through the same account selection used by the editor.</summary>
     [DisplayName("assign")]
     [AgentTool]
-    [Description("Request persistent access to an installed plugin for this agent.\nLocal plugins require custom skill management.\nMarketplace plugins require approved skill installation and approved catalog and package sources.\nProject plugins require access to that project.\nSelection takes effect next turn and does not enable components or approve execution.")]
+    [Description("Request persistent access to an installed plugin for this agent.\nOperator-managed plugins need no installation rights.\nPersonal local plugins require custom skill management.\nPersonal marketplace plugins require approved skill installation and approved catalog and package sources.\nProject plugins require access to that project.\nSelection takes effect next turn and does not enable components or approve execution.")]
     [ToolPolicy(ApprovalMode = ToolApprovalMode.RequireApproval)]
     public async Task<string> AssignAsync([Description("Exact installation ID or unique installed plugin name.")] string plugin,
         CancellationToken cancellationToken = default)
@@ -63,7 +63,7 @@ public sealed class AgentPluginToolset(IAgentPluginService plugins, RunContextAc
             catch (UnauthorizedAccessException)
             {
                 throw new ToolFailureException("Plugin assignment was denied.",
-                    "Ask the operator to check project access and custom skill management for local plugins or approved sources and installation for marketplace plugins.");
+                    "Ask the operator to check sharing and project access.\nPersonal uploads need custom skill management.\nPersonal marketplace plugins need approved installation and sources.");
             }
 
             cache.InvalidateAllAgents();

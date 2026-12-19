@@ -13,9 +13,8 @@
     <Description>The oscova command that installs, starts and manages Oscova, a self-hosted AI agent OS. Run `oscova start` after installing.</Description>
     <PackageTags>oscova;oscova-agents;ai;assistant;agent;cli;dotnet-tool;self-hosted;local-llm;ollama;mcp;avatar;privacy;encrypted;blazor;oscova-framework-version-$(OscovaAgentsVersion)</PackageTags>
     <Version>$(OscovaAppVersion)</Version>
-    <PackageLicenseFile>EULA.txt</PackageLicenseFile>
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
     <RepositoryUrl>https://github.com/oscova/oscova-agents</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <RootNamespace>Oscova.Agents.App</RootNamespace>
@@ -28,8 +27,10 @@
 
   <ItemGroup>
     <AssemblyMetadata Include="OscovaToolPackageVersion" Value="$(PackageVersion)" />
-    <None Include="EULA.txt" Pack="true" PackagePath="\" />
+    <None Include="..\LICENSE" Pack="true" PackagePath="\" />
     <None Include="README.md" Pack="true" PackagePath="\" />
+    <!-- RID packages already carry this list inside the published Host wwwroot. -->
+    <None Include="..\Oscova.Agents.Host\wwwroot\legal\third-party-licenses.json" Pack="true" PackagePath="\" Condition="'$(RuntimeIdentifier)' == ''" />
     <PackageReference Include="Microsoft.Extensions.Http" Version="11.0.1" />
     <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.1" />
     <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="11.0.1" />
@@ -54,6 +55,8 @@
   </PropertyGroup>
 
   <Target Name="PublishHostAssetsForToolPackage" Condition="'$(RuntimeIdentifier)' != ''">
+    <!-- Publish never removes old output, so start empty to package only current Host files. -->
+    <RemoveDir Directories="$(PackagedHostPublishDir)" />
     <MSBuild Projects="$(MSBuildThisFileDirectory)..\Oscova.Agents.Host\Oscova.Agents.Host.csproj" Targets="Publish" Properties="Configuration=$(Configuration);TargetFramework=$(TargetFramework);RuntimeIdentifier=$(RuntimeIdentifier);PublishDir=$(PackagedHostPublishDir);NoBuild=false" />
   </Target>
 

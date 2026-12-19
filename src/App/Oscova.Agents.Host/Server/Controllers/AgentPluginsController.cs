@@ -20,6 +20,15 @@ public sealed class AgentPluginsController(UserServiceManager userServiceManager
 {
     private const long MaxLocalPackageRequestBytes = SkillImportLimits.MaxUploadSizeBytes + (8 * 1024L);
 
+    /// <summary>Applies the operator's publication only after any affected work is confirmed.</summary>
+    [HttpPut("{id}/shared")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Share(string id, [FromQuery] bool enabled, [FromQuery] bool confirmed, CancellationToken ct)
+    {
+        await plugins.ShareAsync(GetUserId(), id, enabled, confirmed, ct);
+        return NoContent();
+    }
+
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<AgentPluginSummary>>> List(CancellationToken ct) =>
         Ok(await plugins.ListAsync(GetUserId(), ct));

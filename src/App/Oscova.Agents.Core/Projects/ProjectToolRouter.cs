@@ -27,6 +27,10 @@ public sealed class ProjectToolRouter(RunContextAccessor runs, ProjectAccessServ
     /// <summary>Identifies the granted canonical address retained for equivalent file references.</summary>
     public const string FilePathMetadataKey = "oscova.file.path";
 
+    /// <summary>Publish a copy so chat progress can finish serializing the previous file metadata.</summary>
+    public static void SetFileMetadata(FunctionCallContent call, string key, string value) =>
+        call.AdditionalProperties = new(call.AdditionalProperties ?? []) { [key] = value };
+
     /// <summary>Adds routing only to the existing file and shell toolsets shared with device projects.</summary>
     public AIFunction Decorate(AIFunction tool)
     {
@@ -124,8 +128,7 @@ public sealed class ProjectToolRouter(RunContextAccessor runs, ProjectAccessServ
         if (file && FunctionInvokingChatClient.CurrentContext?.CallContent is { } call && call.Name == tool.Name)
         {
             // Retain routing separately from the authored arguments for previews and downloads.
-            call.AdditionalProperties ??= new AdditionalPropertiesDictionary();
-            call.AdditionalProperties[FileEnvironmentMetadataKey] = environment;
+            SetFileMetadata(call, FileEnvironmentMetadataKey, environment);
         }
 
         var project = environment == "project"
@@ -188,7 +191,7 @@ public sealed class ProjectToolRouter(RunContextAccessor runs, ProjectAccessServ
             PathHelper.TryResolveToHostPath(requested?.ToString() ?? string.Empty, directories,
                 PathHelper.ResolveWorkingDirectoryHostPath(directories), out var hostPath))
         {
-            fileCall.AdditionalProperties![FilePathMetadataKey] = PathHelper.ResolveToAgentPath(hostPath, directories);
+            SetFileMetadata(fileCall, FilePathMetadataKey, PathHelper.ResolveToAgentPath(hostPath, directories));
         }
 
         return await tool.InvokeAsync(forwarded, execution.Token).ConfigureAwait(false);

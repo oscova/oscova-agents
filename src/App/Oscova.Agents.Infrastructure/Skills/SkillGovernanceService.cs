@@ -31,7 +31,10 @@ public sealed class SkillGovernanceService(
     /// <summary>Identifies a published package independently of any recipient's filesystem path.</summary>
     public static string ResourceKey(string name) => "skill/shared/" + name.ToLowerInvariant();
 
-    private async Task<SharedSkillSettings> GetCatalogAsync(CancellationToken ct)
+    internal string? OperatorId => _operatorId;
+    internal IReadOnlyDictionary<string, SharedAgentPlugin> Plugins => _catalog!.Plugins;
+
+    internal async Task<SharedSkillSettings> GetCatalogAsync(CancellationToken ct)
     {
         var operatorId = await permissions.GetOperatorIdAsync(ct).ConfigureAwait(false)
             ?? throw new InvalidOperationException("Operator setup is required.");
@@ -49,6 +52,29 @@ public sealed class SkillGovernanceService(
             }
 
             return _catalog;
+        }
+        finally { _load.Release(); }
+    }
+
+    // Serialize changes to the operator vault with skill publication and new account delivery.
+    internal async Task SavePluginAsync(string name, SharedAgentPlugin? publication, CancellationToken ct)
+    {
+        await _load.WaitAsync(ct).ConfigureAwait(false);
+        var previous = Plugins;
+
+        try
+        {
+            var updated = previous.ToDictionary();
+            if (publication is null) { updated.Remove(name); }
+            else { updated[name] = publication; }
+
+            _catalog!.Plugins = updated;
+            await _catalog.SaveAsync().ConfigureAwait(false);
+        }
+        catch
+        {
+            _catalog!.Plugins = previous;
+            throw;
         }
         finally { _load.Release(); }
     }

@@ -195,17 +195,18 @@ public sealed class EncryptedFileToolset(
             {
                 // Encrypted files stay on the server and may use a project granted on that same server.
                 var directories = WorkspaceResolver();
-                call.AdditionalProperties ??= new AdditionalPropertiesDictionary();
-                call.AdditionalProperties[ProjectToolRouter.FileEnvironmentMetadataKey] = "workspace";
+                var environment = "workspace";
+
                 if (PathHelper.TryResolveToHostPath(artifactPath, directories,
                     PathHelper.ResolveWorkingDirectoryHostPath(directories), out var hostPath))
                 {
                     var canonicalPath = PathHelper.ResolveToAgentPath(hostPath, directories);
-                    call.AdditionalProperties[ProjectToolRouter.FilePathMetadataKey] = canonicalPath;
-                    call.AdditionalProperties[ProjectToolRouter.FileEnvironmentMetadataKey] =
-                        canonicalPath == "/project" || canonicalPath.StartsWith("/project/", StringComparison.Ordinal)
-                            ? "project" : "workspace";
+                    ProjectToolRouter.SetFileMetadata(call, ProjectToolRouter.FilePathMetadataKey, canonicalPath);
+                    environment = canonicalPath == "/project" || canonicalPath.StartsWith("/project/", StringComparison.Ordinal)
+                        ? "project" : "workspace";
                 }
+
+                ProjectToolRouter.SetFileMetadata(call, ProjectToolRouter.FileEnvironmentMetadataKey, environment);
             }
 
             return result;

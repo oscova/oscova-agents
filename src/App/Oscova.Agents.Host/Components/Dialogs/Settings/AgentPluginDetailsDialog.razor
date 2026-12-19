@@ -31,8 +31,11 @@
             <dd>@_plugin.Profile</dd>
             <dt class="opacity-70">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsHookScope, "Scope")</dt>
             <dd>@DisplayScope</dd>
-            <dt class="opacity-70">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsUninstallCommand, "Uninstall command")</dt>
-            <dd><code dir="ltr" class="break-all text-xs">@_plugin.UninstallCommand</code></dd>
+            @if (!_plugin.IsManaged)
+            {
+                <dt class="opacity-70">@Loc.GetOrDefault(SettingsTextKeys.AgentPluginsUninstallCommand, "Uninstall command")</dt>
+                <dd><code dir="ltr" class="break-all text-xs">@_plugin.UninstallCommand</code></dd>
+            }
         </dl>
 
         @if (_plugin.Skills.Count > 0)

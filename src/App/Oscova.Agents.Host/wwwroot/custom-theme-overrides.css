@@ -1840,15 +1840,13 @@ html:not([data-wallpaper-effects="off"]) :is(.custom-settings-heading, .custom-p
 .custom-settings-adaptive-table th.w-12 { width: 3rem; }
 .custom-settings-provider-table th:first-child { width: 30%; }
 .custom-settings-provider-table th:last-child { width: 10rem; }
-/* Size the two text columns around the localized review button and row actions. */
+/* Keep controls aligned beside the two lines of plugin and assignment details. */
 .custom-settings-agent-plugins-table { table-layout: auto; }
-.custom-settings-agent-plugins-table :is(th, td) { overflow-wrap: break-word; }
-.custom-settings-agent-plugins-table th:first-child { width: 24%; }
-.custom-settings-agent-plugins-table th:nth-last-child(-n+3) { width: 1%; white-space: nowrap; }
-@container (36rem < width < 46rem) {
-    .custom-settings-agent-plugins-table :is(th, td) { padding-inline: .25rem; }
-    .custom-settings-agent-plugins-table .size-9 { display: none; }
-}
+.custom-settings-agent-plugins-table :is(th, td) { vertical-align: middle; padding-inline: .625rem; }
+.custom-settings-agent-plugins-table th:first-child { width: 29%; }
+.custom-settings-agent-plugins-table th:nth-child(n+3) { width: 1%; white-space: nowrap; }
+.custom-settings-agent-plugins-table td:nth-child(3) { white-space: nowrap; }
+.custom-settings-agent-plugins-table .custom-plugin-sharing { min-width: 12rem; }
 .custom-settings-mcp-table th:first-child { width: 28%; }
 .custom-settings-mcp-table th:last-child { width: 8rem; }
 .custom-settings-skills-table th:first-child { width: 22%; }
@@ -1924,6 +1922,31 @@ html:not([data-wallpaper-effects="off"]) :is(.custom-settings-heading, .custom-p
         font-size: .75rem;
         opacity: .6;
     }
+}
+/* Let each plugin's controls wrap together once the table no longer fits. */
+@container (max-width: 59rem) {
+    .custom-settings-agent-plugins-table, .custom-settings-agent-plugins-table tbody { display: block; }
+    .custom-settings-agent-plugins-table thead, .custom-settings-agent-plugins-table td:empty { display: none; }
+    .custom-settings-agent-plugins-table tr { display: flex; flex-wrap: wrap; align-items: center; gap: .875rem 1.25rem; padding: 1rem; }
+    .custom-settings-agent-plugins-table tr + tr { border-top: 1px solid var(--color-base-300); }
+    .custom-settings-agent-plugins-table td { padding: 0; border: 0; }
+    .custom-settings-agent-plugins-table td:nth-child(-n+2) { flex: 1 1 45%; }
+    .custom-settings-agent-plugins-table td:nth-child(3) { flex-basis: 7.5rem; }
+    .custom-settings-agent-plugins-table td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: .25rem;
+        font-size: .75rem;
+        opacity: .7;
+    }
+    .custom-settings-agent-plugins-table .custom-settings-actions { margin-inline-start: auto; }
+    .custom-settings-agent-plugins-table .custom-plugin-sharing { min-width: 0; }
+    .custom-settings-agent-plugins-table .custom-plugin-sharing .btn { white-space: normal; height: auto; min-height: 2rem; }
+}
+@container (max-width: 36rem) {
+    .custom-settings-agent-plugins-table td:nth-child(-n+2),
+    .custom-settings-agent-plugins-table .custom-plugin-sharing { flex-basis: 100%; }
+    .custom-settings-agent-plugins-table td:nth-child(3) { flex: 1; }
 }
 .custom-management-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding: 1.5rem 1rem 0; margin-bottom: 0; flex-shrink: 0; }
 .custom-management-heading > div:first-child { flex: 1 1 25rem; }

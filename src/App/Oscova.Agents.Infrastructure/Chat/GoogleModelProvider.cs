@@ -99,6 +99,7 @@ public sealed class GoogleModelProvider(ILogger<GoogleModelProvider> logger, Run
                     options.Reasoning.Output ??= ReasoningOutput.Full;
                 }
             })
+            .UseNativeReasoning(Type)
             .Build();
         return ValueTask.FromResult(configured);
     }

@@ -1,3 +1,4 @@
+using Oscova.Agents.Core.Auth;
 using Oscova.Agents.Harness;
 using System.Collections.Concurrent;
 using Microsoft.Extensions.AI;
@@ -11,7 +12,11 @@ using Oscova.Agents.Workspace;
 namespace Oscova.Agents.Core.Conversation;
 
 /// <summary>Keeps the skill listing and directory grants together for one agent run.</summary>
-public sealed record AgentPackages(IReadOnlyList<DiscoveredSkill> Skills, IReadOnlyList<AllowedDirectory> Directories);
+public sealed record AgentPackages(IReadOnlyList<DiscoveredSkill> Skills, IReadOnlyList<AllowedDirectory> Directories)
+{
+    /// <summary>Bind selected publications to the run that receives their directory grants.</summary>
+    public Action<ExecutionPermissionRegistry.ConfigurationScope>? TrackUse { get; set; }
+}
 
 /// <summary>
 /// Carries the current live run metadata that app-owned tools and infrastructure can read during execution.

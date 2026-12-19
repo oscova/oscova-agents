@@ -7,6 +7,12 @@ namespace Oscova.Agents.Core.AgentPlugins;
 /// <summary>Owns each user's agent plugins: acquisition, revisions, hook approvals and the contributions runs resolve, for the CLI and Settings alike.</summary>
 public interface IAgentPluginService
 {
+    /// <summary>Publishes or withdraws the operator's current package for all accounts.</summary>
+    Task ShareAsync(string userId, string pluginId, bool enabled, bool confirmed, CancellationToken ct = default);
+
+    /// <summary>Protects managed packages from file editor changes.</summary>
+    Task RequireEditableAsync(string userId, string path, CancellationToken ct);
+
     /// <summary>Installs or reinstalls a named plugin from an operator-approved HTTPS Git marketplace.</summary>
     Task<AgentPluginSummary> InstallAsync(string userId, InstallAgentPluginRequest request, CancellationToken ct = default);
 

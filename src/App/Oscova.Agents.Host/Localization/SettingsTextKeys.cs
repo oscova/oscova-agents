@@ -1565,6 +1565,9 @@ public static class SettingsTextKeys
     public const string AgentPluginsNoneSelected = "Settings.AgentPlugins.NoneSelected";
     public const string AgentPluginsProject = "Settings.AgentPlugins.Project";
     public const string AgentPluginsAllProjects = "Settings.AgentPlugins.AllProjects";
+    public const string AgentPluginsShareWarning = "Settings.AgentPlugins.ShareWarning";
+    public const string AgentPluginsConflict = "Settings.AgentPlugins.Conflict";
+    public const string AgentPluginsSyncFailed = "Settings.AgentPlugins.SyncFailed";
     public const string AgentPluginsUnassigned = "Settings.AgentPlugins.Unassigned";
     public const string AgentPluginsEmpty = "Settings.AgentPlugins.Empty";
     public const string AgentPluginsEnableLabel = "Settings.AgentPlugins.EnableLabel";

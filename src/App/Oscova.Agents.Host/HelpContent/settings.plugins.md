@@ -4,9 +4,13 @@ Admins enable trusted plugin code for all users' agents. Narrow screens group ac
 
 ## Agent plugins
 
-Install a plugin once for your account with `oscova plugins install`. Select it in each agent's definition and save. The selection applies on the next turn.
+Install a personal plugin with `oscova plugins install`. You can select a read-only plugin marked **Managed by operator** without installation rights. Selections apply on the next turn.
 
-**Update** replaces the package for every selected agent. **Review hooks** lists approvals by agent. Uninstall clears the selections and keeps data and retained approvals.
+- **Share with users** lets everyone read the whole package. Only the operator can share a plugin, and only if it has no project restriction.
+- **Update for users** publishes private edits. Changed hooks need fresh approval.
+- Uninstalling your copy leaves the plugin shared. Turn off **Share with users** to remove managed copies and selections. Each user keeps their data.
+
+**Update** replaces the package for every selected agent. **Review hooks** lists approvals by agent. **Uninstall** clears your selections and keeps your data and retained approvals.
 
 ## Install and review
 

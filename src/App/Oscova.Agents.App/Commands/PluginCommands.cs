@@ -248,7 +248,10 @@ public sealed class PluginsListCommand(CliHostResolver resolver, HostApiClient a
         if (settings.Type is null or "agent")
         {
             var agentPlugins = await client.GetFromJsonAsync<List<AgentPluginSummary>>(ApiRoutes.AgentPlugins.Base, CliJson.Options, cancellationToken).ConfigureAwait(false) ?? [];
-            rows.AddRange(agentPlugins.Select(plugin => new PluginRow(plugin.Id, plugin.Name, "agent", plugin.Version, plugin.Enabled ? "enabled" : "disabled", plugin.Scope)));
+
+            // Settings keeps a publication row even when this account has no installed copy.
+            rows.AddRange(agentPlugins.Where(plugin => !plugin.PublicationOnly)
+                .Select(plugin => new PluginRow(plugin.Id, plugin.Name, "agent", plugin.Version, plugin.Enabled ? "enabled" : "disabled", plugin.Scope)));
         }
 
         if (settings.Type is null or "dotnet")

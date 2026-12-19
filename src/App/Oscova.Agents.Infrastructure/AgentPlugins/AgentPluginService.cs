@@ -15,6 +15,7 @@ using Oscova.Agents.Core.Mcp;
 using Oscova.Agents.Core.Settings;
 using Oscova.Agents.Definitions;
 using Oscova.Agents.Hooks;
+using Oscova.Agents.Infrastructure.Skills;
 using Oscova.Agents.Infrastructure.Users;
 using Oscova.Agents.Persistence;
 using Oscova.Agents.Settings;
@@ -29,6 +30,7 @@ public sealed class AgentPluginService(
     IUserPermissionService permissions,
     SkillRegistrySettings sources,
     IUserDirectoryService directories,
+    SkillGovernanceService sharing,
     UserServiceManager users,
     ExecutionPermissionRegistry executions,
     ILogger<AgentPluginService> logger) : IAgentPluginService
@@ -42,6 +44,171 @@ public sealed class AgentPluginService(
     private readonly ConcurrentDictionary<string, AgentPluginCatalog> _catalogs = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, AgentPluginPackage> _packages = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, CancellationTokenSource> _revocations = new(StringComparer.Ordinal);
+
+    private static string PublicationKey(string id) => $"plugin/shared/{id}";
+
+    // Copy only source metadata. Each account starts with its own defaults and approvals.
+    private static AgentPluginInstall CopySource(AgentPluginInstall source, Guid publicationId) => new()
+    {
+        Id = source.Id, Name = source.Name, Marketplace = source.Marketplace, Origin = source.Origin,
+        CatalogUrl = source.CatalogUrl, SourcePath = source.SourcePath, SourceRef = source.SourceRef,
+        PinnedRevision = source.PinnedRevision, Revision = source.Revision, Digest = source.Digest,
+        Version = source.Version, Profile = source.Profile, PublicationId = publicationId
+    };
+
+    /// <inheritdoc />
+    public async Task ShareAsync(string userId, string pluginId, bool enabled, bool confirmed, CancellationToken ct = default)
+    {
+        if (!await permissions.IsOperatorAsync(userId, ct).ConfigureAwait(false))
+        {
+            throw new UnauthorizedAccessException("Only the operator can publish agent plugins.");
+        }
+
+        var catalog = await LoadAsync(userId, ct).ConfigureAwait(false);
+        var previous = sharing.Plugins.Values.FirstOrDefault(item => item.Source.Id == pluginId)?.Source;
+        SharedAgentPlugin? publication = null;
+        if (enabled)
+        {
+            var install = Find(catalog, pluginId);
+            if (install.ProjectId is not null) { throw new InvalidOperationException("Project plugins cannot be shared."); }
+
+            // Validate private edits before replacing the snapshot, including disabled and unassigned sources.
+            var (root, package) = await ResolveRevisionAsync(userId, install, ct).ConfigureAwait(false);
+            if (package is null) { throw new InvalidDataException("Review the plugin files before sharing this package."); }
+
+            install = Find(_catalogs[userId], pluginId);
+            if (sharing.Plugins.ContainsKey(install.Name) && previous is null)
+            {
+                throw new InvalidOperationException("Withdraw the previous plugin with this name before sharing another source.");
+            }
+
+            if (previous?.Digest == install.Digest) { return; }
+
+            publication = new SharedAgentPlugin
+            {
+                Source = CopySource(install, previous?.PublicationId ?? Guid.NewGuid()),
+                Archive = await SkillImportService.ExportDirectoryAsync(PackagesRoot(userId), root, ct).ConfigureAwait(false)
+            };
+        }
+        else if (previous is null) { throw new InvalidOperationException("This plugin has not been published."); }
+
+        // Only managed consumers can hold work or connections affected by this change.
+        var affected = new Dictionary<UserServiceScope, string[]>();
+        await executions.ChangeConfigurationAsync(() =>
+        {
+            var keys = new List<string> { PublicationKey(pluginId) };
+            foreach (var (id, loaded) in _catalogs)
+            {
+                var install = loaded.Installs.FirstOrDefault(item => item.Id == pluginId && item.PublicationId.HasValue);
+                if (install is null || !users.TryGetExistingScope(id, out var scope)) { continue; }
+
+                affected[scope] = ServerKeys(scope, install);
+                keys.AddRange(affected[scope]);
+            }
+
+            return keys;
+        }, async () =>
+        {
+            await _gate.WaitAsync(ct).ConfigureAwait(false);
+            try
+            {
+                await sharing.SavePluginAsync((publication?.Source ?? previous!).Name, publication, ct).ConfigureAwait(false);
+                foreach (var (scope, retired) in affected)
+                {
+                    CancelHandlers(scope.UserId, pluginId);
+                    var mcp = scope.McpToolSettings;
+                    mcp.PluginServers = [.. mcp.PluginServers.Where(server => !retired.Contains(mcp.GetResourceKey(server.Id)))];
+                    scope.AppService.InvalidateAllCachedAgents();
+                }
+            }
+            finally { _gate.Release(); }
+        }, confirmed, ct).ConfigureAwait(false);
+    }
+
+    // Each name can be installed once. A personal copy also accounts for that publication.
+    private bool NeedsDelivery(string userId, AgentPluginCatalog catalog) =>
+        userId != sharing.OperatorId && (catalog.Installs.Any(item => !IsPublished(item)) ||
+            catalog.Installs.Count(item => sharing.Plugins.ContainsKey(item.Name)) != sharing.Plugins.Count);
+
+    // Work on an unlocked catalog under the existing gate. Scope creation can itself read the catalog.
+    private async Task SynchronizeAsync(string userId, AgentPluginCatalog catalog, CancellationToken ct)
+    {
+        if (!NeedsDelivery(userId, catalog)) { return; }
+
+        var changed = false;
+        foreach (var install in catalog.Installs.Where(item => item.PublicationId.HasValue).ToArray())
+        {
+            if (sharing.Plugins.GetValueOrDefault(install.Name)?.Source.PublicationId == install.PublicationId) { continue; }
+
+            RemoveInstall(userId, catalog, install);
+            changed = true;
+        }
+
+        var replaced = new List<AgentPluginInstall>();
+        foreach (var publication in sharing.Plugins.Values)
+        {
+            var source = publication.Source;
+            var install = catalog.Installs.FirstOrDefault(item => item.Name == source.Name);
+            if (install is not null && IsPublished(install)) { continue; }
+
+            try
+            {
+                // A failed copy leaves the previous choices intact. IsPublished excludes stale code.
+                using var archive = new MemoryStream(publication.Archive, writable: false);
+                var staging = await ExtractAsync(userId, archive, exported: true, ct).ConfigureAwait(false);
+                try
+                {
+                    var package = AgentPluginProfile.Load(staging);
+                    if (ComputeDigest(staging) != source.Digest) { throw new InvalidDataException("The published package digest does not match."); }
+
+                    var target = install ?? CopySource(source, source.PublicationId!.Value);
+                    ApplyRevision(userId, catalog, target, staging, package, source.Digest);
+                    target.Revision = source.Revision;
+                    if (install is null) { catalog.Installs.Add(target); }
+                    else { replaced.Add(target); }
+
+                    changed = true;
+                }
+                finally { AgentPluginGitSource.TryDelete(staging); }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or InvalidOperationException)
+            {
+                logger.LogWarning("Cannot deliver agent plugin {PluginId} to user {UserId}. {ExceptionType}: {ExceptionStackTrace}",
+                    source.Id, userId, ex.GetType().Name, ex.StackTrace);
+            }
+        }
+
+        if (!changed) { return; }
+
+        await settings.SaveSettingsAsync(userId, SettingsKey, Yaml.Serialize(catalog), ct).ConfigureAwait(false);
+        foreach (var item in replaced) { RemovePreviousRevisions(userId, item.Id, item.Digest); }
+    }
+
+    private static void RequirePersonal(AgentPluginInstall install)
+    {
+        if (install.PublicationId.HasValue)
+        {
+            throw new UnauthorizedAccessException("This agent plugin is managed by the operator and is read-only.");
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task RequireEditableAsync(string userId, string path, CancellationToken ct)
+    {
+        var root = PackagesRoot(userId);
+        if (!PathHelper.IsPathWithinDirectory(path, root) && !PathHelper.IsPathWithinDirectory(root, path)) { return; }
+
+        // Deleting a parent also removes the published files.
+        var catalog = await LoadAsync(userId, ct).ConfigureAwait(false);
+        foreach (var install in catalog.Installs)
+        {
+            var folder = Path.Combine(root, install.Id);
+            if (PathHelper.IsPathWithinDirectory(path, folder) || PathHelper.IsPathWithinDirectory(folder, path))
+            {
+                RequirePersonal(install);
+            }
+        }
+    }
 
     public async Task<AgentPluginSummary> InstallAsync(string userId, InstallAgentPluginRequest request, CancellationToken ct = default)
     {
@@ -78,17 +245,25 @@ public sealed class AgentPluginService(
     {
         await permissions.RequireAsync(userId, UserPermissionKeys.ManageCustomSkills, ct).ConfigureAwait(false);
         await ValidateProjectAsync(userId, projectId, ct).ConfigureAwait(false);
+        var staging = await ExtractAsync(userId, archive, exported: false, ct).ConfigureAwait(false);
+
+        // A local upload takes its name from the same manifest that will be published.
+        return await PublishAsync(userId, staging, null, LocalMarketplace, projectId, acceptHooks,
+            install => install.Origin = $"local:{install.Name}", ct).ConfigureAwait(false);
+    }
+
+    // Skill exports include the source directory as the first path segment.
+    private async Task<string> ExtractAsync(string userId, Stream archive, bool exported, CancellationToken ct)
+    {
         var staging = StagingFolder(userId);
 
         using (var zip = new ZipArchive(archive, ZipArchiveMode.Read))
         {
             await ZipArchiveExtractionPlan.ExtractAsync(ZipArchiveExtractionPlan.Create(zip, staging, SkillImportLimits.MaxUncompressedZipSizeBytes,
-                entry => PathHelper.ToSlashSeparatedRelativePath(entry.FullName)), ct).ConfigureAwait(false);
+                entry => PathHelper.ToSlashSeparatedRelativePath(exported ? entry.FullName[(entry.FullName.IndexOf('/') + 1)..] : entry.FullName)), ct).ConfigureAwait(false);
         }
 
-        // A local upload takes its name from the same manifest that will be published.
-        return await PublishAsync(userId, staging, null, LocalMarketplace, projectId, acceptHooks,
-            install => install.Origin = $"local:{install.Name}", ct).ConfigureAwait(false);
+        return staging;
     }
 
     /// <inheritdoc />
@@ -118,8 +293,15 @@ public sealed class AgentPluginService(
         {
             // Check each permission and project once per save. Losing access must never prevent removal.
             var added = selection.Added.Select(id => Find(catalog, id)).ToArray();
-            var marketplace = added.Where(install => install.CatalogUrl is not null).ToArray();
-            if (added.Any(install => install.CatalogUrl is null))
+            // Only a verified local copy of the current publication can bypass installation checks.
+            foreach (var managed in added.Where(item => item.PublicationId.HasValue))
+            {
+                if (!IsCurrent(userId, managed)) { throw new InvalidOperationException("The managed plugin is unavailable. Refresh the plugin list."); }
+            }
+
+            var personal = added.Where(item => !item.PublicationId.HasValue).ToArray();
+            var marketplace = personal.Where(install => install.CatalogUrl is not null).ToArray();
+            if (personal.Any(install => install.CatalogUrl is null))
             {
                 await permissions.RequireAsync(userId, UserPermissionKeys.ManageCustomSkills, ct).ConfigureAwait(false);
             }
@@ -152,10 +334,24 @@ public sealed class AgentPluginService(
     public async Task<IReadOnlyList<AgentPluginSummary>> ListAsync(string userId, CancellationToken ct = default)
     {
         var catalog = await LoadCurrentAsync(userId, ct).ConfigureAwait(false);
-        if (catalog.Installs.Count == 0) { return []; }
-
         var access = await ReviewAccessAsync(userId, ct).ConfigureAwait(false);
-        return [.. catalog.Installs.Select(install => Summarize(access, catalog, install))];
+        var rows = catalog.Installs.Select(install => Summarize(access, catalog, install)).ToList();
+
+        // Keep withdrawal reachable without the source and surface a failed first delivery.
+        var owner = userId == sharing.OperatorId;
+        foreach (var entry in sharing.Plugins.Values)
+        {
+            var source = entry.Source;
+            if (rows.Any(row => owner ? row.Id == source.Id : row.Name == source.Name)) { continue; }
+
+            rows.Add(new AgentPluginSummary
+            {
+                Id = source.Id, Name = source.Name, Version = source.Version, PublicationOnly = true,
+                IsShared = owner, SyncFailed = !owner
+            });
+        }
+
+        return rows;
     }
 
     public async Task<AgentPluginSummary> InspectAsync(string userId, string pluginId, CancellationToken ct = default)
@@ -168,6 +364,7 @@ public sealed class AgentPluginService(
     {
         var install = Find(await LoadAsync(userId, ct).ConfigureAwait(false), pluginId);
 
+        RequirePersonal(install);
         if (install.Marketplace == LocalMarketplace)
         {
             throw new InvalidOperationException($"{pluginId} was uploaded. Install its directory or ZIP again to replace it.");
@@ -232,14 +429,20 @@ public sealed class AgentPluginService(
         await CloseMcpAndUpdateAsync(userId, pluginId, catalog =>
         {
             var install = Find(catalog, pluginId);
-            catalog.Installs.Remove(install);
-
-            // Approvals stay retained so a reinstall of identical code can reuse them with --accept-hooks.
-            foreach (var grant in catalog.Grants.Where(grant => grant.SameScope(install))) { grant.Retained = true; }
-
-            AgentPluginGitSource.TryDelete(Path.Combine(PackagesRoot(userId), install.Id));
+            RemoveInstall(userId, catalog, install);
         }, ct).ConfigureAwait(false);
         logger.LogInformation("Agent plugin {PluginId} uninstalled for user {UserId}.", pluginId, userId);
+    }
+
+    private void RemoveInstall(string userId, AgentPluginCatalog catalog, AgentPluginInstall install)
+    {
+        catalog.Installs.Remove(install);
+
+        // Approvals stay retained so a reinstall of identical code can reuse them with --accept-hooks.
+        foreach (var grant in catalog.Grants.Where(grant => grant.SameScope(install))) { grant.Retained = true; }
+
+        _packages.TryRemove(PackageRoot(userId, install), out _);
+        AgentPluginGitSource.TryDelete(Path.Combine(PackagesRoot(userId), install.Id));
     }
 
     public async Task<IReadOnlyList<AgentPluginHookSummary>> GetPendingHooksAsync(string userId, string agentId, string? projectId, CancellationToken ct = default)
@@ -297,7 +500,7 @@ public sealed class AgentPluginService(
         {
             var install = Find(catalog, pluginId);
             catalog.Grants = [.. catalog.Grants.Where(grant => !grant.SameScope(install))];
-        }, ct).ConfigureAwait(false);
+        }, ct, revokeOnly: true).ConfigureAwait(false);
 
         logger.LogInformation("Hook approvals of agent plugin {PluginId} revoked for user {UserId}.", pluginId, userId);
     }
@@ -348,13 +551,25 @@ public sealed class AgentPluginService(
 
         var skills = new List<DiscoveredSkill>();
         var grants = new List<AllowedDirectory>();
-        var mode = (await permissions.GetGrantedAsync(userId, ct).ConfigureAwait(false)).Contains(UserPermissionKeys.ManageCustomSkills)
+        var result = new AgentPackages(skills, grants);
+        var personalMode = (await permissions.GetGrantedAsync(userId, ct).ConfigureAwait(false)).Contains(UserPermissionKeys.ManageCustomSkills)
             ? WorkspaceAccessMode.ReadWrite : WorkspaceAccessMode.ReadOnly;
 
         // Disabling a component changes what runs, while selection grants the complete revision.
         foreach (var install in selected)
         {
             var (root, package) = await ResolveRevisionAsync(userId, install, ct).ConfigureAwait(false);
+            if (install.PublicationId.HasValue && package is null) { continue; }
+
+            // Capture the revision before the run receives its files or executable components.
+            if (install.PublicationId.HasValue)
+            {
+                var key = PublicationKey(install.Id);
+                var version = executions.GetConfigurationVersion(key);
+                result.TrackUse += scope => scope.Track(executions, key, version);
+            }
+
+            var mode = install.PublicationId.HasValue ? WorkspaceAccessMode.ReadOnly : personalMode;
             grants.Add(new(root, install.Id, DirectorySourceKind.LocalPath, mode, $"/plugin-packages/{install.Id}"));
             grants.Add(new(DataFolder(userId, install), install.Id, DirectorySourceKind.LocalPath, WorkspaceAccessMode.ReadWrite, $"/plugin-data/{install.Id}"));
 
@@ -372,7 +587,7 @@ public sealed class AgentPluginService(
             }
         }
 
-        return new(skills, grants);
+        return result;
     }
 
     public async Task<IReadOnlyList<string>> ResolveMcpServersAsync(string userId, string agentId, string? projectId, CancellationToken ct = default)
@@ -409,6 +624,38 @@ public sealed class AgentPluginService(
         })];
     }
 
+    // Personal and managed updates use the same package directory and approval identity.
+    private void ApplyRevision(string userId, AgentPluginCatalog catalog, AgentPluginInstall published, string staging,
+        AgentPluginPackage package, string digest)
+    {
+        // Repeating the same install publishes nothing new and keeps every user choice.
+        var target = Path.Combine(PackagesRoot(userId), published.Id, digest);
+
+        // An editable revision can still have its old digest as its folder name.
+        if (Directory.Exists(target) && ComputeDigest(target) != digest)
+        {
+            Directory.Delete(target, recursive: true);
+            _packages.TryRemove(target, out _);
+        }
+
+        if (!Directory.Exists(target))
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            Directory.Move(staging, target);
+            _packages[target] = package;
+        }
+
+        // Replacing an installed package requires fresh approval even when switching back to earlier code.
+        if (published.Digest != "" && published.Digest != digest)
+        {
+            catalog.Grants = [.. catalog.Grants.Where(grant => !grant.SameScope(published) || grant.Digest != digest)];
+        }
+
+        published.Digest = digest;
+        published.Version = package.Version;
+        published.Profile = package.Profile;
+    }
+
     private async Task<AgentPluginSummary> PublishAsync(string userId, string staging, string? name, string marketplace,
         string? projectId, bool acceptHooks, Action<AgentPluginInstall> apply, CancellationToken ct,
         AgentPluginPackage? package = null, string? digest = null, bool edited = false)
@@ -441,32 +688,7 @@ public sealed class AgentPluginService(
                     throw new InvalidOperationException($"{id} is already installed from {previousOrigin}. Uninstall it first.");
                 }
 
-                // Repeating the same install publishes nothing new and keeps every user choice.
-                var target = Path.Combine(PackagesRoot(userId), id, digest);
-
-                // An editable revision can still have its old digest as its folder name.
-                if (Directory.Exists(target) && ComputeDigest(target) != digest)
-                {
-                    Directory.Delete(target, recursive: true);
-                    _packages.TryRemove(target, out _);
-                }
-
-                if (!Directory.Exists(target))
-                {
-                    Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                    Directory.Move(staging, target);
-                    _packages[target] = package;
-                }
-
-                // Replacing an installed package requires fresh approval even when switching back to earlier code.
-                if (install is not null && published.Digest != digest)
-                {
-                    catalog.Grants = [.. catalog.Grants.Where(grant => !grant.SameScope(published) || grant.Digest != digest)];
-                }
-
-                published.Digest = digest;
-                published.Version = package.Version;
-                published.Profile = package.Profile;
+                ApplyRevision(userId, catalog, published, staging, package, digest);
                 if (install is null) { catalog.Installs.Add(published); }
 
                 foreach (var grant in catalog.Grants.Where(grant => acceptHooks && grant.Retained && grant.SameScope(published) && grant.Digest == digest))
@@ -500,7 +722,10 @@ public sealed class AgentPluginService(
     {
         var (scope, canManage) = access;
         // An incomplete edit remains listed for repair, without any previously approved components.
-        var package = IsCurrent(scope.UserId, install) ? ReadPackage(PackageRoot(scope.UserId, install))
+        var publication = sharing.Plugins.GetValueOrDefault(install.Name)?.Source;
+        var owner = scope.UserId == sharing.OperatorId;
+        var current = IsCurrent(scope.UserId, install);
+        var package = current ? ReadPackage(PackageRoot(scope.UserId, install))
             : new AgentPluginPackage(install.Name, install.Version, "", null, null, install.Profile, [], [], [],
                 [new("Manifest", "Review the edited plugin files before using this package.")]);
 
@@ -545,13 +770,17 @@ public sealed class AgentPluginService(
         {
             AgentId = agent.Id,
             Scope = Label(agent.Name),
-            Key = $"{install.Id}|{install.Origin}|{install.Digest}|{install.ProjectId}|{agent.Id}|{hook.HandlerId}",
+            Key = $"{install.PublicationId}|{install.Id}|{install.Origin}|{install.Digest}|{install.ProjectId}|{agent.Id}|{hook.HandlerId}",
             State = hook.State == "Disabled" ? "Disabled" : IsApproved(catalog, install, agent.Id, hook.HandlerId) ? "Approved" : "Pending",
             Change = catalog.Grants.Any(grant => grant.AgentId == agent.Id && grant.SameScope(install) && grant.HandlerId == hook.HandlerId) ? "Changed" : "New"
         }));
 
         return new AgentPluginSummary
         {
+            IsShared = owner && publication?.Id == install.Id,
+            IsManaged = install.PublicationId.HasValue,
+            HasConflict = !owner && publication is not null && !install.PublicationId.HasValue,
+            SyncFailed = install.PublicationId.HasValue && !current,
             Id = install.Id,
             Name = package.Name,
             Version = install.Version,
@@ -570,7 +799,7 @@ public sealed class AgentPluginService(
             Enabled = install.Enabled,
             Skills = package.Skills.Select(skill => new AgentPluginSkillSummary(skill.Name, skill.Description, !install.DisabledSkills.Contains(skill.Name))).ToArray(),
             Unsupported = package.Unsupported,
-            UninstallCommand = $"oscova plugins uninstall {install.Id}",
+            UninstallCommand = install.PublicationId.HasValue ? "" : $"oscova plugins uninstall {install.Id}",
             Hooks = hooks,
             Reviews = [.. reviews]
         };
@@ -634,6 +863,7 @@ public sealed class AgentPluginService(
 
     private async Task<AgentPluginCatalog> UpdateCatalogAsync(string userId, Func<AgentPluginCatalog, Task> change, CancellationToken ct)
     {
+        await sharing.GetCatalogAsync(ct).ConfigureAwait(false);
         AgentPluginCatalog catalog;
         await _gate.WaitAsync(ct).ConfigureAwait(false);
 
@@ -653,7 +883,7 @@ public sealed class AgentPluginService(
     }
 
     private async Task<AgentPluginCatalog> CloseMcpAndUpdateAsync(string userId, string pluginId, Action<AgentPluginCatalog> change,
-        CancellationToken ct, string? incomingDigest = null, string? projectId = null)
+        CancellationToken ct, string? incomingDigest = null, string? projectId = null, bool revokeOnly = false)
     {
         var scope = await users.GetOrCreateScopeAsync(userId, ct).ConfigureAwait(false);
         var catalog = await LoadAsync(userId, ct).ConfigureAwait(false);
@@ -665,6 +895,8 @@ public sealed class AgentPluginService(
             var install = _catalogs[userId].Installs.FirstOrDefault(candidate => candidate.Id == pluginId);
             if (install is null) { return []; }
 
+            if (!revokeOnly) { RequirePersonal(install); }
+
             if (projectId is not null && projectId != install.ProjectId)
             {
                 var project = scope.ProjectsSettings.Projects.FirstOrDefault(item => item.Id == install.ProjectId);
@@ -674,26 +906,32 @@ public sealed class AgentPluginService(
             if (install.Digest == incomingDigest && ComputeDigest(PackageRoot(userId, install)) == incomingDigest) { return []; }
 
             CancelHandlers(userId, pluginId);
-
-            // Only previously loaded servers can hold a live connection to the retired revision.
-            if (!_packages.TryGetValue(PackageRoot(userId, install), out var previous)) { return []; }
-
-            return [.. previous.McpServers
-                .Select(server => scope.McpToolSettings.GetResourceKey(McpServerId(userId, install, server.Name)))];
+            return ServerKeys(scope, install);
         }, async () =>
         {
             catalog = await UpdateCatalogAsync(userId, change, ct).ConfigureAwait(false);
             if (incomingDigest is null) { return; }
 
             // The saved catalog now points to the replacement, so its predecessors can be removed.
-            foreach (var folder in Directory.EnumerateDirectories(Path.Combine(PackagesRoot(userId), pluginId)).Where(folder => Path.GetFileName(folder) != incomingDigest))
-            {
-                _packages.TryRemove(folder, out _);
-                AgentPluginGitSource.TryDelete(folder);
-            }
+            RemovePreviousRevisions(userId, pluginId, incomingDigest);
         }, confirmed: true, ct).ConfigureAwait(false);
 
         return catalog;
+    }
+
+    // Only previously loaded servers can hold a connection to the retired revision.
+    private string[] ServerKeys(UserServiceScope scope, AgentPluginInstall install) =>
+        _packages.TryGetValue(PackageRoot(scope.UserId, install), out var previous)
+            ? [.. previous.McpServers.Select(server => scope.McpToolSettings.GetResourceKey(McpServerId(scope.UserId, install, server.Name)))]
+            : [];
+
+    private void RemovePreviousRevisions(string userId, string pluginId, string incomingDigest)
+    {
+        foreach (var folder in Directory.EnumerateDirectories(Path.Combine(PackagesRoot(userId), pluginId)).Where(folder => Path.GetFileName(folder) != incomingDigest))
+        {
+            _packages.TryRemove(folder, out _);
+            AgentPluginGitSource.TryDelete(folder);
+        }
     }
 
     // An incomplete edit cannot authorize execution or prevent other installations from loading.
@@ -708,14 +946,21 @@ public sealed class AgentPluginService(
     }
 
     private bool IsCurrent(string userId, AgentPluginInstall install) =>
-        ReadDigest(PackageRoot(userId, install)) == install.Digest;
+        IsPublished(install) && ReadDigest(PackageRoot(userId, install)) == install.Digest;
+
+    // Retained callbacks must stop using a withdrawn or replaced snapshot before disk cleanup.
+    private bool IsPublished(AgentPluginInstall install) =>
+        !install.PublicationId.HasValue ||
+        (sharing.Plugins.TryGetValue(install.Name, out var entry) &&
+         entry.Source.PublicationId == install.PublicationId && entry.Source.Id == install.Id && entry.Source.Digest == install.Digest);
 
     // Publish completed edits during composition and review. Per-tool hooks keep the current mount stable.
     private async Task<(string Root, AgentPluginPackage? Package)> ResolveRevisionAsync(string userId, AgentPluginInstall install, CancellationToken ct)
     {
         var root = PackageRoot(userId, install);
         var digest = ReadDigest(root);
-        if (digest is null) { return (root, null); }
+        // Only personal edits can become a new revision.
+        if (digest is null || !IsPublished(install) || (install.PublicationId.HasValue && digest != install.Digest)) { return (root, null); }
 
         if (digest == install.Digest) { return (root, ReadPackage(root)); }
 
@@ -737,7 +982,9 @@ public sealed class AgentPluginService(
     private async Task<AgentPluginCatalog> LoadCurrentAsync(string userId, CancellationToken ct)
     {
         var catalog = await LoadAsync(userId, ct).ConfigureAwait(false);
-        foreach (var install in catalog.Installs.Where(install => install.Enabled && install.AgentIds.Count > 0))
+
+        // Only personal edits need a new revision. Summarize checks the published files before use.
+        foreach (var install in catalog.Installs.Where(item => !item.PublicationId.HasValue && item.Enabled && item.AgentIds.Count > 0))
         {
             await ResolveRevisionAsync(userId, install, ct).ConfigureAwait(false);
         }
@@ -747,24 +994,27 @@ public sealed class AgentPluginService(
 
     private async Task<AgentPluginCatalog> LoadAsync(string userId, CancellationToken ct)
     {
-        if (_catalogs.TryGetValue(userId, out var cached)) { return cached; }
+        if (_catalogs.TryGetValue(userId, out var cached) && !NeedsDelivery(userId, cached)) { return cached; }
 
+        await sharing.GetCatalogAsync(ct).ConfigureAwait(false);
         await _gate.WaitAsync(ct).ConfigureAwait(false);
-        try { return await LoadUnlockedAsync(userId, ct).ConfigureAwait(false); }
+        try
+        {
+            if (_catalogs.TryGetValue(userId, out cached) && !NeedsDelivery(userId, cached)) { return cached; }
+
+            return _catalogs[userId] = await ReadCatalogAsync(userId, ct).ConfigureAwait(false);
+        }
         finally { _gate.Release(); }
-    }
-
-    private async Task<AgentPluginCatalog> LoadUnlockedAsync(string userId, CancellationToken ct)
-    {
-        if (_catalogs.TryGetValue(userId, out var cached)) { return cached; }
-
-        return _catalogs[userId] = await ReadCatalogAsync(userId, ct).ConfigureAwait(false);
     }
 
     private async Task<AgentPluginCatalog> ReadCatalogAsync(string userId, CancellationToken ct)
     {
         var yaml = await settings.GetSettingsAsync(userId, SettingsKey, ct).ConfigureAwait(false);
-        return string.IsNullOrWhiteSpace(yaml) ? new() : Yaml.Deserialize<AgentPluginCatalog>(yaml) ?? new();
+        AgentPluginCatalog catalog = string.IsNullOrWhiteSpace(yaml) ? new() : Yaml.Deserialize<AgentPluginCatalog>(yaml) ?? new();
+
+        // Both reads and edits start from the current publications under the catalog gate.
+        await SynchronizeAsync(userId, catalog, ct).ConfigureAwait(false);
+        return catalog;
     }
 
     private static IEnumerable<AgentPluginInstall> InScope(AgentPluginCatalog catalog, string agentId, string? projectId) =>
@@ -807,7 +1057,7 @@ public sealed class AgentPluginService(
         // A retained MCP function may be called again within the turn that edited its package.
         config.ValidatePackage = () =>
         {
-            if (ComputeDigest(root) != install.Digest)
+            if (!IsCurrent(userId, install))
             {
                 throw new InvalidOperationException("Plugin files changed. Review the new revision before running its server.");
             }

@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Oscova.Agents.Infrastructure.Skills;
 using Oscova.Agents.Infrastructure.Memory;
+using Oscova.Agents.Core.AgentPlugins;
+using Oscova.Agents.Infrastructure.AgentPlugins;
 using Oscova.Agents.Core.Settings;
 using Oscova.Agents.Core;
 using Oscova.Agents.Core.ApiContracts.Files;
@@ -33,6 +35,7 @@ public sealed partial class FilesController(
     IAgentCatalog agentCatalog,
     Oscova.Agents.Tasks.IAgentTaskCatalog taskCatalog,
     Oscova.Agents.Settings.IAppSettingsRepository settingsRepository,
+    IAgentPluginService plugins,
     SkillGovernanceService skillGovernance,
     IUserPermissionService permissions,
     OperatorVaultAccess vault,
@@ -79,15 +82,17 @@ public sealed partial class FilesController(
                 if (normalized.StartsWith(settingsPrefix, StringComparison.OrdinalIgnoreCase))
                 {
                     var file = normalized[settingsPrefix.Length..];
-                    if (new[] { ModelProviderSettings.Key, McpToolSettings.Key, SharedSkillSettings.Key }
+                    if (new[] { ModelProviderSettings.Key, McpToolSettings.Key, SharedSkillSettings.Key, AgentPluginService.SettingsKey }
                         .Any(key => string.Equals(file, key + ".yaml.enc", StringComparison.OrdinalIgnoreCase)))
                     {
                         throw new UnauthorizedAccessException("Edit this configuration through Settings so its permissions and active work are checked.");
                     }
                 }
 
-                await skillGovernance.RequirePathEditableAsync(userId,
-                    Path.Combine(userDirectoryService.GetUserDirectoryPath(userId), normalized), context.HttpContext.RequestAborted);
+                // Ownership is recorded in the encrypted catalog, independently of custom skill privileges.
+                var pathToEdit = Path.Combine(userDirectoryService.GetUserDirectoryPath(userId), normalized);
+                await skillGovernance.RequirePathEditableAsync(userId, pathToEdit, context.HttpContext.RequestAborted);
+                await plugins.RequireEditableAsync(userId, pathToEdit, context.HttpContext.RequestAborted);
             }
             catch (Exception ex) when (TryCreateProblem(ex, out var result))
             {
