@@ -12,7 +12,7 @@ public interface ISkillImportService
     /// <summary>
     /// Imports a single markdown or zip skill package for the specified user.
     /// </summary>
-    Task<SkillImportResult> ImportAsync(string userId, string fileName, Stream content, CancellationToken cancellationToken = default);
+    Task<SkillImportResult> ImportAsync(string userId, string fileName, Stream content, CancellationToken cancellationToken = default, string? replaceName = null);
 
     /// <summary>
     /// Imports a complete agent-authored SKILL.md document after stamping trusted provenance.

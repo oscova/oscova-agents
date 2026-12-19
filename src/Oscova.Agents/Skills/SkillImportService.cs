@@ -1,3 +1,4 @@
+using Oscova.Agents.Workspace;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -26,6 +27,9 @@ public sealed class SkillImportService : ISkillImportService
     private readonly Func<string, string> _skillsRootResolver;
     private readonly ILogger<SkillImportService> _logger;
 
+    // The host retires sandbox mounts when a replacement changes the directory behind a stable path.
+    internal Func<string, Task>? DirectoryReplacedAsync { get; init; }
+
     /// <summary>Creates a skill importer beneath a caller-selected skills root.</summary>
     public SkillImportService(
         Func<string, string> skillsRootResolver,
@@ -40,15 +44,16 @@ public sealed class SkillImportService : ISkillImportService
         string userId,
         string fileName,
         Stream content,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default, string? replaceName = null)
     {
         string skillsRoot = ResolveSkillsRoot(userId);
         return await ImportCoreAsync(
             skillsRoot,
             fileName,
             content,
-            ImportConflictMode.FailIfExists,
-            expectedSkillName: null,
+            // Custom replacements retain the upload checks and must match the selected identity.
+            replaceName is null ? ImportConflictMode.FailIfExists : ImportConflictMode.ReplaceExisting,
+            expectedSkillName: replaceName,
             allowReservedOscovaMetadata: false,
             cancellationToken).ConfigureAwait(false);
     }
@@ -161,45 +166,40 @@ public sealed class SkillImportService : ISkillImportService
     }
 
     /// <summary>Exports one skill under the caller's installation root with the same link and size limits.</summary>
-    public static async Task<byte[]> ExportDirectoryAsync(string root, string directory, CancellationToken ct = default)
+    public static Task<byte[]> ExportDirectoryAsync(string root, string directory, CancellationToken ct = default)
     {
         if (!PathHelper.IsPathWithinDirectory(directory, root))
         {
             throw new UnauthorizedAccessException("The script must belong to the selected account's installed skill.");
         }
 
-        var skillName = Path.GetFileName(directory);
+        var files = new WorkspaceFileAccess(() => [new(root, "Skills", DirectorySourceKind.LocalPath, WorkspaceAccessMode.ReadOnly)]);
+        return ExportDirectoryAsync(files, directory, Path.GetFileName(directory), ct);
+    }
+
+    // Node staging, distribution and custom import share contained reads and both package size limits.
+    internal static async Task<byte[]> ExportDirectoryAsync(IWorkspaceFileAccess files, string directory, string skillName, CancellationToken ct)
+    {
         using var output = new MemoryStream();
         long expanded = 0;
         using (var archive = new ZipArchive(output, ZipArchiveMode.Create, leaveOpen: true))
         {
-            var pending = new Stack<string>();
-            pending.Push(directory);
-            while (pending.TryPop(out var current))
+            var buffer = new byte[81920];
+            foreach (var path in WorkspaceFileAccess.EnumeratePackageFiles(files, directory))
             {
-                foreach (var path in Directory.EnumerateFileSystemEntries(current))
+                var relative = PathHelper.ToSlashSeparatedRelativePath(Path.GetRelativePath(directory, path));
+                var entry = archive.CreateEntry(skillName + "/" + relative);
+                using var input = files.OpenRead(path);
+                await using var target = entry.Open();
+                int count;
+                while ((count = await input.ReadAsync(buffer, ct).ConfigureAwait(false)) != 0)
                 {
-                    ct.ThrowIfCancellationRequested();
-                    if (PathHelper.HasSymlinkInPath(path, root))
+                    expanded += count;
+                    if (expanded > SkillImportLimits.MaxUncompressedZipSizeBytes)
                     {
-                        throw new InvalidOperationException("Skill packages cannot contain symbolic links.");
+                        throw new ArgumentException("The skill exceeds the expanded package size limit.");
                     }
-                    if (Directory.Exists(path)) { pending.Push(path); continue; }
-                    var entry = archive.CreateEntry(skillName + "/" +
-                        PathHelper.ToSlashSeparatedRelativePath(Path.GetRelativePath(directory, path)));
-                    await using var input = File.OpenRead(path);
-                    await using var target = entry.Open();
-                    var buffer = new byte[81920];
-                    int count;
-                    while ((count = await input.ReadAsync(buffer, ct).ConfigureAwait(false)) != 0)
-                    {
-                        expanded += count;
-                        if (expanded > SkillImportLimits.MaxUncompressedZipSizeBytes)
-                        {
-                            throw new ArgumentException("The skill exceeds the expanded package size limit.");
-                        }
-                        await target.WriteAsync(buffer.AsMemory(0, count), ct).ConfigureAwait(false);
-                    }
+                    await target.WriteAsync(buffer.AsMemory(0, count), ct).ConfigureAwait(false);
                 }
             }
         }
@@ -272,9 +272,6 @@ public sealed class SkillImportService : ISkillImportService
                 AgentAuthoredSkillFrontmatter.ThrowIfReservedMetadataPresent(skillContent);
             }
 
-            // Reject unsupported resources, but leave script executability to runtime discovery.
-            ValidateDiscoveredFiles(normalizedSkillDirectory);
-
             // SkillDiscoverer remains the final authority for slug, description, and directory matching.
             DiscoveredSkill discoveredSkill = DiscoverSingleSkill(normalizedRoot);
             string discoveredName = ValidateSkillDirectorySegment(discoveredSkill.Name, "discovered skill name");
@@ -302,11 +299,12 @@ public sealed class SkillImportService : ISkillImportService
                 EnsureReplaceTargetSafe(skillsRoot, destinationDirectory, discoveredName);
             }
 
-            SkillImportResult result = CollectCompatibilityFacts(normalizedSkillDirectory, skillContent, discoveredSkill);
+            SkillImportResult result = CollectCompatibilityFacts(skillContent, discoveredSkill);
 
             if (conflictMode == ImportConflictMode.ReplaceExisting)
             {
                 ReplaceSkillDirectory(normalizedSkillDirectory, destinationDirectory, importRoot);
+                if (DirectoryReplacedAsync is not null) { await DirectoryReplacedAsync(destinationDirectory).ConfigureAwait(false); }
             }
             else
             {
@@ -447,32 +445,12 @@ public sealed class SkillImportService : ISkillImportService
         string rootSkillFile = Path.Combine(extractedRoot, SkillFileName);
         if (File.Exists(rootSkillFile))
         {
-            bool hasExtraRootFiles = topLevelFiles.Any(filePath =>
-                !string.Equals(Path.GetFileName(filePath), SkillFileName, StringComparison.OrdinalIgnoreCase));
-            if (hasExtraRootFiles)
-            {
-                throw new ArgumentException("The archive root contains files alongside SKILL.md that are not supported.");
-            }
-
             string content = await File.ReadAllTextAsync(rootSkillFile, Encoding.UTF8, cancellationToken).ConfigureAwait(false);
             string name = ReadSkillName(content, rootSkillFile);
 
             string normalizedSkillDirectory = Path.Combine(normalizedRoot, name);
-            Directory.CreateDirectory(normalizedSkillDirectory);
-
-            foreach (string entryPath in Directory.EnumerateFileSystemEntries(extractedRoot))
-            {
-                string destinationPath = Path.Combine(normalizedSkillDirectory, Path.GetFileName(entryPath));
-                if (Directory.Exists(entryPath))
-                {
-                    Directory.Move(entryPath, destinationPath);
-                }
-                else
-                {
-                    File.Move(entryPath, destinationPath);
-                }
-            }
-
+            // Keep companion files and nested assets together with the flat archive's manifest.
+            Directory.Move(extractedRoot, normalizedSkillDirectory);
             return normalizedSkillDirectory;
         }
 
@@ -571,6 +549,7 @@ public sealed class SkillImportService : ISkillImportService
         return discoveredSkills[0];
     }
 
+    /// <summary>Reads the single directory name used for approval and installation.</summary>
     private static string ReadSkillName(string content, string sourceLabel)
     {
         if (!SkillFrontmatter.TryRead(content, out IReadOnlyDictionary<string, string> values))
@@ -600,66 +579,8 @@ public sealed class SkillImportService : ISkillImportService
         return name;
     }
 
-    private static void ValidateDiscoveredFiles(string normalizedSkillDirectory)
+    private static SkillImportResult CollectCompatibilityFacts(string skillContent, DiscoveredSkill discoveredSkill)
     {
-        (string Directory, IReadOnlyList<string> AllowedExtensions)[] resourceRules =
-        [
-            ("references", SkillFileDiscoveryOptions.ResourceExtensions),
-            ("assets", SkillFileDiscoveryOptions.ResourceExtensions)
-        ];
-
-        foreach (string filePath in Directory.EnumerateFiles(normalizedSkillDirectory, "*", SearchOption.AllDirectories))
-        {
-            string relativePath = PathHelper.ToSlashSeparatedRelativePath(Path.GetRelativePath(normalizedSkillDirectory, filePath));
-            if (string.Equals(relativePath, SkillFileName, StringComparison.OrdinalIgnoreCase))
-            {
-                continue;
-            }
-
-            string topLevelSegment = relativePath.Split('/')[0];
-            string extension = Path.GetExtension(filePath);
-
-            foreach (var (directoryName, allowedExtensions) in resourceRules)
-            {
-                if (!string.Equals(topLevelSegment, directoryName, StringComparison.OrdinalIgnoreCase))
-                {
-                    continue;
-                }
-
-                if (!allowedExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase))
-                {
-                    throw new ArgumentException(
-                        $"Unsupported file '{relativePath}'. Allowed extensions under '{directoryName}/': {string.Join(", ", allowedExtensions)}.");
-                }
-
-                break;
-            }
-        }
-    }
-
-    private static SkillImportResult CollectCompatibilityFacts(
-        string normalizedSkillDirectory,
-        string skillContent,
-        DiscoveredSkill discoveredSkill)
-    {
-        var allowedTopLevelNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { SkillFileName };
-        foreach (string directoryName in SkillFileDiscoveryOptions.ScriptDirectories)
-        {
-            allowedTopLevelNames.Add(directoryName);
-        }
-        foreach (string directoryName in SkillFileDiscoveryOptions.ResourceDirectories)
-        {
-            allowedTopLevelNames.Add(directoryName);
-        }
-
-        List<string> extraTopLevelPaths =
-        [
-            .. Directory.EnumerateFileSystemEntries(normalizedSkillDirectory)
-                .Select(path => Path.GetFileName(path) ?? string.Empty)
-                .Where(name => !string.IsNullOrWhiteSpace(name) && !allowedTopLevelNames.Contains(name))
-                .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
-        ];
-
         bool declaresAllowedTools = false;
         var ignoredFrontmatterKeys = new List<string>();
         if (SkillFrontmatter.TryRead(skillContent, out IReadOnlyDictionary<string, string> frontmatter))
@@ -680,7 +601,6 @@ public sealed class SkillImportService : ISkillImportService
         {
             Name = discoveredSkill.Name,
             Description = discoveredSkill.Description,
-            UnusedTopLevelPaths = extraTopLevelPaths,
             DeclaresAllowedTools = declaresAllowedTools,
             IgnoredFrontmatterKeys = ignoredFrontmatterKeys
         };

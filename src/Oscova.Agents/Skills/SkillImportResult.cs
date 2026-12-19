@@ -11,9 +11,6 @@ public sealed class SkillImportResult
     /// <summary>Gets the validated skill description.</summary>
     public string Description { get; init; } = string.Empty;
 
-    /// <summary>Gets top-level paths that runtime discovery does not use.</summary>
-    public IReadOnlyList<string> UnusedTopLevelPaths { get; init; } = [];
-
     /// <summary>Gets whether the skill declares the allowed-tools frontmatter key.</summary>
     public bool DeclaresAllowedTools { get; init; }
 

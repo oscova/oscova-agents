@@ -218,6 +218,11 @@ public static class PathHelper
         return dir is null ? null : ResolveToAgentPath(dir.Value, [dir]);
     }
 
+    /// <summary>Identifies server package paths that depend on the agent's current selections.</summary>
+    public static bool IsPackagePath(string? path) =>
+        path is not null && (path.StartsWith("/skills/", StringComparison.Ordinal) ||
+            path.StartsWith("/plugin-packages/", StringComparison.Ordinal) || path.StartsWith("/plugin-data/", StringComparison.Ordinal));
+
     private static AllowedDirectory? FindWorkingDirectory(IReadOnlyList<AllowedDirectory> allowedDirectories)
     {
         ArgumentNullException.ThrowIfNull(allowedDirectories);
@@ -243,6 +248,7 @@ public static class PathHelper
 
         // Fallback selection honors the same effective permissions as an explicitly selected root.
         var writableDirectories = allowedDirectories.Where(directory =>
+            !IsPackagePath(directory.AgentPath) &&
             directory.Kind == DirectorySourceKind.LocalPath &&
             directory.AccessMode == WorkspaceAccessMode.ReadWrite &&
             TryGetContainingDirectory(directory.Value, allowedDirectories, out var effective) &&
@@ -358,7 +364,10 @@ public static class PathHelper
         foreach (var directory in allowedDirectories)
         {
             if (directory.Kind != DirectorySourceKind.LocalPath || string.IsNullOrWhiteSpace(directory.AgentPath)) { continue; }
-            if (directory.AgentPath == SharedAgentPath && IsRelativeSharedPath(normalized)) { continue; }
+
+            // Relative installer paths such as skills/guide stay in the project after assignment.
+            if (!normalized.StartsWith('/') && (directory.AgentPath == SharedAgentPath || IsPackagePath(directory.AgentPath))) { continue; }
+
             string alias = NormalizeAgentPath(directory.AgentPath).Trim('/');
             if (logicalPath != alias && !logicalPath.StartsWith(alias + "/", StringComparison.Ordinal)) { continue; }
             if (alias.Length < longest) { continue; }
@@ -548,10 +557,10 @@ public static class PathHelper
     }
 
     /// <summary>
-    /// Returns <see langword="true"/> when <paramref name="relativePath"/> is a direct file child of
+    /// Returns <see langword="true"/> when <paramref name="relativePath"/> is a file under
     /// any supplied top-level directory name.
     /// </summary>
-    public static bool IsDirectChildOfAnyDirectory(string relativePath, IEnumerable<string> directoryNames)
+    public static bool IsUnderAnyDirectory(string relativePath, IEnumerable<string> directoryNames)
     {
         string normalizedPath = ToSlashSeparatedRelativePath(relativePath);
 
@@ -564,7 +573,7 @@ public static class PathHelper
             }
 
             string childPath = normalizedPath[directoryPrefix.Length..];
-            return childPath.Length > 0 && !childPath.Contains('/');
+            return childPath.Length > 0 && !childPath.EndsWith('/');
         }
 
         return false;
