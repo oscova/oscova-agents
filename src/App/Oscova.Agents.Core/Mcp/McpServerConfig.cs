@@ -1,5 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.RegularExpressions;
+using System.Text.Json.Serialization;
+using YamlDotNet.Serialization;
 using Oscova.Agents.Policies;
 
 namespace Oscova.Agents.Core.Mcp;
@@ -52,6 +54,10 @@ public sealed partial class McpServerConfig
     public IList<string>? Arguments { get; set; }
 
     public string? WorkingDirectory { get; set; }
+
+    /// <summary>Checks the live revision of a plugin-owned server before starting it or invoking its tools.</summary>
+    [JsonIgnore, YamlIgnore]
+    public Action? ValidatePackage { get; set; }
 
     public IDictionary<string, string?>? EnvironmentVariables { get; set; }
 
@@ -107,6 +113,7 @@ public sealed partial class McpServerConfig
             ExecutionEnvironment = ExecutionEnvironment,
             Arguments = Arguments is null ? null : new List<string>(Arguments),
             WorkingDirectory = WorkingDirectory,
+            ValidatePackage = ValidatePackage,
             EnvironmentVariables = EnvironmentVariables is null ? null
                 : new Dictionary<string, string?>(EnvironmentVariables, StringComparer.OrdinalIgnoreCase),
         };

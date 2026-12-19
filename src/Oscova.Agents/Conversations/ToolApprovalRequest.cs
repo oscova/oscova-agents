@@ -57,6 +57,15 @@ public sealed class ToolApprovalReview
     /// <summary>Gets or sets the operation description.</summary>
     public string? Description { get; set; }
 
+    /// <summary>Gets or sets the granted source folder shown for a skill import.</summary>
+    public string? SourcePath { get; set; }
+
+    /// <summary>Gets or sets the resolved plugin installation ID.</summary>
+    public string? PluginId { get; set; }
+
+    /// <summary>Gets or sets the project that restricts the plugin selection.</summary>
+    public string? ProjectName { get; set; }
+
     /// <summary>Gets or sets the related task name.</summary>
     public string? TaskName { get; set; }
 

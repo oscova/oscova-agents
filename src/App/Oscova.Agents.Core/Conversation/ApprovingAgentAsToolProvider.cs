@@ -96,11 +96,6 @@ public sealed class ApprovingAgentAsToolProvider(
     {
         var parent = accessor.Current
             ?? throw new InvalidOperationException("Delegation requires an active conversation.");
-        if (parent.ToolApproval is not { Channel: ToolApprovalChannel.WebUI } approval)
-        {
-            throw new InvalidOperationException("Delegated approval is unavailable. Start a new web conversation run.");
-        }
-
         var child = _builtDefinitions.FirstOrDefault(definition => definition.Id == agent.Id)
             ?? throw new InvalidOperationException("The delegated agent is unavailable. Start a fresh run.");
         // A same-agent worker runs under its parent's identity, chain and grants.
@@ -112,15 +107,19 @@ public sealed class ApprovingAgentAsToolProvider(
             (0, false) => [parent.CurrentAgentId!, child.Id],
             _ => [.. parent.DelegationAgentIds, child.Id]
         };
+        // A delegated agent uses its own selections in the parent's project.
+        var packages = isSelf ? parent.Packages :
+            await crew.ResolvePackagesAsync(parent.UserId, child, parent.ProjectId, cancellationToken).ConfigureAwait(false);
         var grants = isSelf
             ? parent.AllowedDirectories
-            : crew.ResolveDelegatedDirectories(parent.UserId, child, parent.AllowedDirectories);
+            : crew.ResolveDelegatedDirectories(parent.UserId, child, parent.AllowedDirectories, packages);
         var localOnly = privacy.IsLocalOnly;
         var childContext = parent.With(
             airGapped: parent.AirGapped || localOnly || child.IsLocalOnly,
             currentAgentId: child.Id,
             currentAgentName: child.Name,
             allowedDirectories: grants,
+            packages: packages,
             delegationAgentIds: chain);
 
         async Task ValidateAsync(CancellationToken ct)
@@ -143,20 +142,31 @@ public sealed class ApprovingAgentAsToolProvider(
                     throw PolicyChanged();
                 }
 
+                var selected = await crew.ResolvePackagesAsync(parent.UserId, current, parent.ProjectId, ct).ConfigureAwait(false);
                 currentGrants = currentGrants is null
-                    ? crew.ResolveAllowedDirectories(parent.UserId, current, standard)
-                    : crew.ResolveDelegatedDirectories(parent.UserId, current, currentGrants);
+                    ? crew.ResolveAllowedDirectories(parent.UserId, current, standard, selected)
+                    : crew.ResolveDelegatedDirectories(parent.UserId, current, currentGrants, selected);
                 previous = current;
             }
 
             if (currentGrants?.SequenceEqual(grants) != true) { throw PolicyChanged(); }
         }
 
+        // The parent owns SubagentStart and its mounts. Only its output belongs to the child.
+        if (parent.ToolApproval is { Channel: ToolApprovalChannel.WebUI })
+        {
+            await crew.StartPluginChildAsync(parent.UserId, parentDefinition.Id, child, session, cancellationToken).ConfigureAwait(false);
+        }
+
         var scope = accessor.SetContext(childContext);
         await using (scope.ConfigureAwait(false))
         {
-            // The parent's plugins prime the child. The stored context marks the session so a retry never repeats it.
-            await crew.StartPluginChildAsync(parent.UserId, parentDefinition.Id, child, session, cancellationToken).ConfigureAwait(false);
+            // Channel and task delegates still run without an interactive approval route.
+            if (parent.ToolApproval is not { Channel: ToolApprovalChannel.WebUI } approval)
+            {
+                return await base.RunAgentAsync(agent, messages, session, options, onUpdate, cancellationToken).ConfigureAwait(false);
+            }
+
             // A worker reports progress to its own state, never to a consultation card.
             var update = onUpdate ?? (childContext.Consultation?.StreamingAgentId == agent.Id ? childContext.Consultation.OnUpdate : null);
 

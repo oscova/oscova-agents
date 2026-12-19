@@ -95,9 +95,10 @@ public static class ThreadArtifactProjector
         path = NormalizeAgentPath(path);
         if (path.Length == 0) { return null; }
 
-        // Uploaded originals stay on the server even when the chat uses a device project.
+        // Uploads and selected packages stay on the server even in a device project.
         var environment = projectSelected && !path.StartsWith(PathHelper.ToExtraMountAgentPath(ChatRunAccess.AttachmentDirectoryLabel) + "/", StringComparison.Ordinal) &&
             !path.StartsWith(PathHelper.ToExtraMountAgentPath(ChatGeneratedImageFiles.DirectoryLabel) + "/", StringComparison.Ordinal) &&
+            !PathHelper.IsPackagePath(path) &&
             !path.StartsWith("/workspace/", StringComparison.Ordinal) &&
             !path.StartsWith(PathHelper.SelfAgentPath + "/", StringComparison.Ordinal) &&
             !path.StartsWith("/private/", StringComparison.Ordinal)

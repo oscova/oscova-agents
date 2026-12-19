@@ -1,3 +1,4 @@
+using Oscova.Agents.Core.AgentPlugins;
 using System.Diagnostics.CodeAnalysis;
 using Oscova.Agents.Browsing;
 using Oscova.Agents.Infrastructure.Projects;
@@ -526,6 +527,11 @@ public sealed class UserServiceManager(
                 services.GetRequiredService<RunContextAccessor>(),
                 services.GetRequiredService<ILogger<SkillRegistryToolset>>());
 
+            // Reviews and invocation share the same account-bound toolsets.
+            var skillAuthoring = new SkillAuthoringToolset(userId, services.GetRequiredService<ISkillImportService>(),
+                agentDefinitionStore, agentOrchestrator, runContextAccessor, workspaceFiles, services.GetRequiredService<ILogger<SkillAuthoringToolset>>());
+            var agentPluginTools = new AgentPluginToolset(services.GetRequiredService<IAgentPluginService>(), runContextAccessor, agentOrchestrator);
+
             var builtInContributions = new AgentPluginBuilder()
                 .AddToolset(_ => ActivatorUtilities.CreateInstance<SpeechToolset>(services, workspaceFiles))
                 .AddToolset(_ => ActivatorUtilities.CreateInstance<VisualizationToolset>(services, workspaceFiles))
@@ -575,13 +581,8 @@ public sealed class UserServiceManager(
                 new(new NotificationToolset(
                     services.GetRequiredService<RunContextAccessor>(),
                     notificationServices)),
-                new(new SkillAuthoringToolset(
-                    userId,
-                    services.GetRequiredService<ISkillImportService>(),
-                    agentDefinitionStore,
-                    agentOrchestrator,
-                    services.GetRequiredService<RunContextAccessor>(),
-                    services.GetRequiredService<ILogger<SkillAuthoringToolset>>())),
+                new(skillAuthoring),
+                new(agentPluginTools),
                 new(skillRegistryToolset),
                 new(agentTaskToolset),
                 new(mcpRegistryToolset),
@@ -741,6 +742,9 @@ public sealed class UserServiceManager(
 
             crewService.ResolveRuntimeToolsAsync = mcpServerHub.GetRunToolsAsync;
             var skillGovernance = services.GetRequiredService<SkillGovernanceService>();
+            // The operator edits originals. Recipients only read distributed copies.
+            crewService.ReadOnlySkillsAsync = async ct => await services.GetRequiredService<IUserPermissionService>().IsOperatorAsync(userId, ct).ConfigureAwait(false)
+                ? [] : await skillGovernance.GetSharedNamesAsync(userId, ct).ConfigureAwait(false);
             crewService.CaptureManagedSkillUse = (name, ct) => skillGovernance.CaptureUseAsync(userId, name,
                 services.GetRequiredService<RunContextAccessor>(), ct);
 
@@ -804,12 +808,13 @@ public sealed class UserServiceManager(
             // Set after construction because the composition service already depends on the router's scope.
             if (toolApprovalRouter is ToolApprovalRouter router)
             {
-                router.FindMissingSkillScriptAsync = (skill, script, ct) =>
-                    crewService.FindMissingSkillScriptAsync(userId, skill, script, ct);
+                router.FindMissingSkillScript = (skill, script) => crewService.FindMissingSkillScript(userId, skill, script);
                 // Registry installs show what the registry will install, not only what the model typed.
                 router.DescribeAsync = async (call, ct) =>
                     await mcpRegistryToolset.DescribeInstallAsync(call, ct).ConfigureAwait(false)
-                    ?? skillRegistryToolset.DescribeInstall(call);
+                    ?? skillRegistryToolset.DescribeInstall(call)
+                    ?? skillAuthoring.DescribeImport(call)
+                    ?? await agentPluginTools.DescribeAsync(call, ct).ConfigureAwait(false);
             }
 
             var userScope = new UserServiceScope(

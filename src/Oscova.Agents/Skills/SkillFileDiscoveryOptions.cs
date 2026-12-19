@@ -7,7 +7,7 @@ using Oscova.Agents.Utils;
 
 namespace Oscova.Agents.Skills;
 
-/// <summary>Provides canonical file-skill discovery rules shared by runtime discovery and import validation.</summary>
+/// <summary>Provides canonical file-skill discovery rules for dedicated resource and script tools.</summary>
 public static class SkillFileDiscoveryOptions
 {
     /// <summary>Gets the supported resource file extensions.</summary>
@@ -31,9 +31,9 @@ public static class SkillFileDiscoveryOptions
         {
             AllowedScriptExtensions = scriptsEnabled ? ScriptExtensions : [],
             AllowedResourceExtensions = ResourceExtensions,
-            SearchDepth = 2,
-            ScriptFilter = context => PathHelper.IsDirectChildOfAnyDirectory(context.RelativeFilePath, ScriptDirectories),
-            ResourceFilter = context => PathHelper.IsDirectChildOfAnyDirectory(context.RelativeFilePath, ResourceDirectories)
+            SearchDepth = int.MaxValue,
+            ScriptFilter = context => PathHelper.IsUnderAnyDirectory(context.RelativeFilePath, ScriptDirectories),
+            ResourceFilter = context => PathHelper.IsUnderAnyDirectory(context.RelativeFilePath, ResourceDirectories)
         };
     }
 }

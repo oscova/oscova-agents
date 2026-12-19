@@ -143,6 +143,9 @@ public sealed class AgentDefinitionRepository(
                 ToolNaming.BuildToolsetQualifiedName<AgentTaskToolset>(nameof(AgentTaskToolset.RunTaskAsync)),
                 ToolNaming.BuildToolsetQualifiedName<SkillAuthoringToolset>(nameof(SkillAuthoringToolset.CreateSkillAsync)),
                 ToolNaming.BuildToolsetQualifiedName<SkillAuthoringToolset>(nameof(SkillAuthoringToolset.UpdateSkillAsync)),
+                // These occasional requests are discoverable and unpinned.
+                SkillAuthoringToolset.ImportToolName,
+                AgentPluginToolset.AssignToolName,
                 ToolNaming.BuildToolsetQualifiedName<SkillRegistryToolset>(nameof(SkillRegistryToolset.SearchSkillsAsync)),
                 ToolNaming.BuildToolsetQualifiedName<SkillRegistryToolset>(nameof(SkillRegistryToolset.InspectSkillAsync)),
                 ToolNaming.BuildToolsetQualifiedName<SkillRegistryToolset>(nameof(SkillRegistryToolset.InstallSkillAsync)),

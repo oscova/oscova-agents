@@ -24,9 +24,10 @@ internal sealed class AgentPluginGitSource(string origin, string directory, Repo
     }
 
     /// <summary>Fetches branches and tags of an origin into a private temporary repository.</summary>
-    public static Task<AgentPluginGitSource> OpenAsync(string origin, string workRoot, CancellationToken ct) => Task.Run(() =>
+    public static Task<AgentPluginGitSource> OpenAsync(string origin, CancellationToken ct) => Task.Run(() =>
     {
-        var directory = Path.Combine(workRoot, Guid.NewGuid().ToString("N"));
+        // Keep Git's branch paths short on Windows, even for deeply nested account folders.
+        var directory = Directory.CreateTempSubdirectory().FullName;
         Repository.Init(directory, isBare: true);
         var repository = new Repository(directory);
 
@@ -35,6 +36,7 @@ internal sealed class AgentPluginGitSource(string origin, string directory, Repo
             var url = origin + ".git";
             string[] refSpecs = ["+refs/heads/*:refs/remotes/origin/*", "+refs/tags/*:refs/tags/*"];
             repository.Network.Remotes.Add("origin", url, refSpecs[0]);
+
             Commands.Fetch(repository, "origin", refSpecs, new FetchOptions
             {
                 OnTransferProgress = _ => !ct.IsCancellationRequested,

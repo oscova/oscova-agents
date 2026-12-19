@@ -110,7 +110,9 @@ public sealed class TextChannelToolApprovalService : ITextChannelToolApprovalSer
     private static string BuildPrompt(ToolApprovalRequest displayRequest)
     {
         var prompt = $"Tool approval required: {displayRequest.Message}";
-        if (displayRequest.Review?.Kind == "skill-authoring")
+        // The text channel has no separate agent header on its approval card.
+        if (displayRequest.Review?.Kind == "package") { prompt += $"\nAgent: {displayRequest.AgentName}"; }
+        else if (displayRequest.Review?.Kind == "skill-authoring")
         {
             prompt +=
                 $"\nOperation: {displayRequest.Review.Operation}" +

@@ -694,6 +694,10 @@
 	<data name="Chat.ToolApprovalSubmitFailed"><value>Unable to submit that approval.</value></data>
 	<data name="Chat.ToolApprovalSkillCreateMessage"><value>Approve creating this skill?</value></data>
 	<data name="Chat.ToolApprovalSkillUpdateMessage"><value>Approve updating this skill?</value></data>
+	<data name="Chat.ToolApprovalImportSkill"><value>Import skill {0} from {1} without replacement?</value></data>
+	<data name="Chat.ToolApprovalReplaceSkill"><value>Replace skill {0} from {1}?</value></data>
+	<data name="Chat.ToolApprovalAssignPlugin"><value>Keep {0} selected for this agent? When enabled, it grants access to {2} and writable {3} in {1}. Hook and MCP approvals are separate.</value></data>
+	<data name="Chat.ToolApprovalAllChats"><value>all chats</value></data>
 	<data name="Chat.ToolApprovalSkillNameLabel"><value>Skill</value></data>
 	<data name="Chat.ToolApprovalSkillDescriptionLabel"><value>Description</value></data>
 	<data name="Chat.ToolApprovalRegistrySkillMessage"><value>Approve installing this skill?</value></data>

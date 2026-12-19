@@ -80,6 +80,9 @@ public sealed record AgentPluginPackage(
 {
     /// <summary>The component name an MCP server shares with hook handlers for approval and enabling.</summary>
     public static string McpComponentId(string name) => $"mcp:{name}";
+
+    /// <summary>Distinguishes MCP approvals from command hooks before opening a package.</summary>
+    public static bool IsMcpComponent(string id) => id.StartsWith(McpComponentId(""), StringComparison.Ordinal);
 }
 
 /// <summary>A skill folder bundled in a package, relative to the package root.</summary>

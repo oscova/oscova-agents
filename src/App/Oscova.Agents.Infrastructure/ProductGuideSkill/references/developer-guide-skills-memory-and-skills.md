@@ -129,9 +129,9 @@ Runtime file discovery applies these filters:
 
 | Files | Discovery limits |
 | --- | --- |
-| Resources | Only direct children of `references/` or `assets/` with extensions `.md`, `.json`, `.yaml`, `.yml`, `.csv`, `.xml`, or `.txt`. |
-| Scripts | Only direct children of `scripts/`. Disabled mode exposes no extensions. Enabled modes allow `.py`, `.js`, `.sh`, `.ps1`, `.cs`, and `.csx`. |
-| Search depth | Two levels cover the skill root and one support directory. Deeper trees stay outside discovery. |
+| Resources | Files at any depth under `references/` or `assets/` with extensions `.md`, `.json`, `.yaml`, `.yml`, `.csv`, `.xml`, or `.txt`. |
+| Scripts | Files at any depth under `scripts/`. Disabled mode exposes no extensions. Enabled modes allow `.py`, `.js`, `.sh`, `.ps1`, `.cs`, and `.csx`. |
+| Search depth | Use the path relative to the skill root for discovery, approval and execution, including nested folders. |
 
 The reader normalizes relative paths and skips files that escape the skill directory, traverse through symlinks/reparse points, use disallowed extensions, or fail the configured directory filters. The configured skills root is trusted. Skill bodies, names, and descriptions are still inserted into model context as supplied. Treat imported skills as instruction-bearing code, and never enable script execution for an untrusted package.
 
@@ -145,9 +145,11 @@ The framework's `ISkillImportService` contract and `SkillImportService` implemen
 | Expanded zip content | Up to 30 MB |
 | Archive layout | Exactly one skill at the archive root or inside one wrapper directory. Extraction uses a containment-checked plan. |
 
-Import stages content beside the selected skills root, rejects path-shaped skill names, unsupported resource extensions, reserved Oscova provenance from ordinary imports, invalid metadata, and installed-name conflicts. `SkillImportResult` reports neutral compatibility facts for extra top-level paths and recognized frontmatter such as `allowed-tools`, `user-invocable`, and `disable-model-invocation`. The Host maps those facts into application warning sentences without changing the agent's tool policy.
+Import preserves companion files regardless of extension. Oscova rejects paths that escape the package, invalid metadata, reserved Oscova provenance and duplicate names. `SkillImportResult` reports frontmatter such as `allowed-tools`, `user-invocable` and `disable-model-invocation` without changing tool policy.
 
-Agent-authored creation and update use the same import pipeline instead of raw filesystem tools. The approval-gated authoring path may stamp trusted Oscova provenance. Updates are limited to skills with that provenance. Registry-installed, user-imported, and manually authored skills are rejected.
+The `skillauthoring__import` tool takes a granted folder in `path` and defaults `replace` to `false`. A replacement requires an assigned, editable skill with the same name. The `agentplugin__assign` tool takes an installed plugin ID or unique name in `plugin` and saves the calling agent's selection.
+
+Agent-authored creation and update use the same import pipeline instead of raw filesystem tools. The approval-gated authoring path may stamp trusted Oscova provenance. The `skillauthoring__update` tool accepts only skills with that provenance.
 
 > **Tip:**
 > Use memory for user-specific facts and decisions. Use skills for reusable procedures, reference material, and domain knowledge that should be assigned deliberately.

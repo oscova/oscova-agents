@@ -766,6 +766,10 @@
 	<data name="Chat.ToolApprovalSubmitFailed"><value>无法提交该审批。</value></data>
 	<data name="Chat.ToolApprovalSkillCreateMessage"><value>批准创建此技能？</value></data>
 	<data name="Chat.ToolApprovalSkillUpdateMessage"><value>批准更新此技能？</value></data>
+	<data name="Chat.ToolApprovalImportSkill"><value>从 {1} 导入技能 {0}，保留同名技能？</value></data>
+	<data name="Chat.ToolApprovalReplaceSkill"><value>使用 {1} 中的技能替换 {0}？</value></data>
+	<data name="Chat.ToolApprovalAssignPlugin"><value>为此智能体保留对 {0} 的选择？启用后，智能体可在{1}中访问 {2} 并写入 {3}。钩子和 MCP 需要单独批准。</value></data>
+	<data name="Chat.ToolApprovalAllChats"><value>所有聊天</value></data>
 	<data name="Chat.ToolApprovalSkillNameLabel"><value>技能</value></data>
 	<data name="Chat.ToolApprovalSkillDescriptionLabel"><value>说明</value></data>
 	<data name="Chat.ToolApprovalRegistrySkillMessage"><value>批准安装此技能？</value></data>

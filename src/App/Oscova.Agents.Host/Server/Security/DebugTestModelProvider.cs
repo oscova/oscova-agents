@@ -163,6 +163,12 @@ internal sealed class DebugTestModelProvider : IModelProvider
             {
                 response = Call(AgentSkillsProvider.LoadSkillToolName, new() { ["skillName"] = ProductGuideSkillSeed.SkillName });
             }
+            else if (last?.Role == ChatRole.User && last.Text.Trim() == "test plugin assignment")
+            {
+                // Exercise the same discovery step as a fresh main agent.
+                response = Call(ToolSearchProvider.SearchToolName,
+                    new() { ["query"] = ToolNaming.BuildToolsetQualifiedName<AgentPluginToolset>(nameof(AgentPluginToolset.AssignAsync)) });
+            }
             else if (last?.Role == ChatRole.User && last.Text.Trim() == "test registry install")
             {
                 // Fresh main agents discover the installer before invoking it.
@@ -222,8 +228,10 @@ internal sealed class DebugTestModelProvider : IModelProvider
             {
                 if (snapshot.SelectMany(message => message.Contents).OfType<FunctionCallContent>().LastOrDefault()?.Name == ToolSearchProvider.SearchToolName)
                 {
-                    response = Call(ToolNaming.BuildToolsetQualifiedName<SkillRegistryToolset>(nameof(SkillRegistryToolset.InstallSkillAsync)),
-                        new() { ["owner"] = "sickn33", ["repo"] = "agentic-awesome-skills", ["branch"] = "main", ["skillPath"] = "skills/pdf-official" });
+                    response = userText >= 0 && snapshot[userText].Text.Trim() == "test plugin assignment"
+                        ? Call(ToolNaming.BuildToolsetQualifiedName<AgentPluginToolset>(nameof(AgentPluginToolset.AssignAsync)), new() { ["plugin"] = "checklist" })
+                        : Call(ToolNaming.BuildToolsetQualifiedName<SkillRegistryToolset>(nameof(SkillRegistryToolset.InstallSkillAsync)),
+                        new() { ["owner"] = "sickn33", ["repo"] = "agentic-awesome-skills", ["branch"] = "v18.0.0", ["skillPath"] = "skills/pdf-official" });
                 }
                 else
                 {

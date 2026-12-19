@@ -40,7 +40,7 @@ public sealed class ProjectToolRouter(RunContextAccessor runs, ProjectAccessServ
             return new RoutedFunction(tool, this, file, pluginId);
         }
 
-        return GetWorkspacePathParameters(tool).Any() ? new SharedFolderFunction(tool, this) : tool;
+        return GetWorkspacePathParameters(tool).Any() ? new WorkspacePermissionFunction(tool, this) : tool;
     }
 
     /// <summary>Reports whether a toolset type runs shell commands and therefore needs a shell grant.</summary>
@@ -69,7 +69,7 @@ public sealed class ProjectToolRouter(RunContextAccessor runs, ProjectAccessServ
             }
 
             WorkspacePathValidationMiddleware.ValidateWorkspaceArguments(tool, arguments, run.AllowedDirectories);
-            return await InvokeHoldingSharedFolderAsync(tool, arguments, ct).ConfigureAwait(false);
+            return await InvokeHoldingPermissionsAsync(tool, arguments, ct).ConfigureAwait(false);
         }
 
         var values = new Dictionary<string, object?>(arguments, StringComparer.Ordinal);
@@ -134,10 +134,7 @@ public sealed class ProjectToolRouter(RunContextAccessor runs, ProjectAccessServ
         IReadOnlyList<string> required = file
             ? project is null ? [] : [UserPermissionKeys.Projects]
             : UserPermissionKeys.ForShell(project is not null, run.AllowedDirectories);
-        if (file && TargetsSharedFolder(tool, values, run.AllowedDirectories))
-        {
-            required = [.. required, UserPermissionKeys.SharedFolder];
-        }
+        if (file) { required = [.. required, .. FilePermissions(tool, values, run.AllowedDirectories)]; }
 
         if (!file)
         {
@@ -168,7 +165,12 @@ public sealed class ProjectToolRouter(RunContextAccessor runs, ProjectAccessServ
         using var execution = executions.Register(run.UserId, required, ct);
         foreach (var key in required)
         {
-            await permissions.RequireAsync(run.UserId, key, execution.Token).ConfigureAwait(false);
+            // Tell the agent which authority was withdrawn even if the turn still holds its old mounts.
+            try { await permissions.RequireAsync(run.UserId, key, execution.Token).ConfigureAwait(false); }
+            catch (UnauthorizedAccessException) when (key == UserPermissionKeys.ManageCustomSkills)
+            {
+                throw PackageEditingDenied();
+            }
         }
 
         if (project is not null) { await projects.AuthorizeAsync(project.Id, execution.Token).ConfigureAwait(false); }
@@ -192,22 +194,28 @@ public sealed class ProjectToolRouter(RunContextAccessor runs, ProjectAccessServ
         return await tool.InvokeAsync(forwarded, execution.Token).ConfigureAwait(false);
     }
 
-    // Calls that reach the shared folder hold its permission, so revoking it cancels them like other grants.
-    private async ValueTask<object?> InvokeHoldingSharedFolderAsync(AIFunction tool, AIFunctionArguments arguments, CancellationToken ct)
+    // Revocation cancels a path tool while it holds the affected grant.
+    private async ValueTask<object?> InvokeHoldingPermissionsAsync(AIFunction tool, AIFunctionArguments arguments, CancellationToken ct)
     {
         var run = runs.Current ?? throw new InvalidOperationException("Tool execution requires an active run.");
-        if (!TargetsSharedFolder(tool, arguments, run.AllowedDirectories))
+        var required = FilePermissions(tool, arguments, run.AllowedDirectories);
+        if (required.Count == 0)
         {
             return await tool.InvokeAsync(arguments, ct).ConfigureAwait(false);
         }
 
-        using var execution = executions.Register(run.UserId, [UserPermissionKeys.SharedFolder], ct);
+        using var execution = executions.Register(run.UserId, required, ct);
         try
         {
-            await permissions.RequireAsync(run.UserId, UserPermissionKeys.SharedFolder, execution.Token).ConfigureAwait(false);
+            foreach (var key in required)
+            {
+                await permissions.RequireAsync(run.UserId, key, execution.Token).ConfigureAwait(false);
+            }
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException || (ex is OperationCanceledException && !ct.IsCancellationRequested))
         {
+            if (required.Contains(UserPermissionKeys.ManageCustomSkills)) { throw PackageEditingDenied(); }
+
             // A revocation that lands during the check refuses the call like a missing permission.
             throw new ToolFailureException("The shared folder is not available to this account.", "Ask the operator to turn on Shared folder for this user.");
         }
@@ -218,37 +226,51 @@ public sealed class ProjectToolRouter(RunContextAccessor runs, ProjectAccessServ
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
+            if (required.Contains(UserPermissionKeys.ManageCustomSkills)) { throw PackageEditingDenied(); }
+
             // Revoking the permission cancels this call alone, so the run continues with a tool failure.
             throw new ToolFailureException("The shared folder stopped being available. Partial file changes may have occurred.", "Ask the operator to turn on Shared folder for this user.");
         }
     }
 
-    private static bool TargetsSharedFolder(AIFunction tool, IReadOnlyDictionary<string, object?> values,
+    // File and plugin tools give the same correction when package editing is revoked.
+    private static ToolFailureException PackageEditingDenied() =>
+        new("Package editing requires custom skill management.", "Ask the operator to grant custom skill management.");
+
+    // A run can outlive its grants. Recheck only those used by the requested paths.
+    private static IReadOnlyList<string> FilePermissions(AIFunction tool, IReadOnlyDictionary<string, object?> values,
         IReadOnlyList<AllowedDirectory> directories)
     {
-        var shared = directories.FirstOrDefault(directory => directory.AgentPath == PathHelper.SharedAgentPath);
-        if (shared is null)
+        var required = new HashSet<string>();
+        var workingDirectory = PathHelper.ResolveWorkingDirectoryHostPath(directories);
+        foreach (var parameter in GetWorkspacePathParameters(tool))
         {
-            return false;
+            foreach (var path in WorkspacePathValidationMiddleware.GetPathArguments(parameter.Name!, values))
+            {
+                if (!PathHelper.TryResolveToHostPath(path, directories, workingDirectory, out var host) ||
+                    !PathHelper.TryGetContainingDirectory(host, directories, out var grant) || grant is null) { continue; }
+
+                if (grant.AgentPath == PathHelper.SharedAgentPath) { required.Add(UserPermissionKeys.SharedFolder); }
+
+                if (UserPermissionKeys.CanEditPackage(grant) && parameter.GetCustomAttribute<WorkspacePathAttribute>()!.Access == WorkspacePathAccess.Write)
+                {
+                    required.Add(UserPermissionKeys.ManageCustomSkills);
+                }
+            }
         }
 
-        var workingDirectory = PathHelper.ResolveWorkingDirectoryHostPath(directories);
-        return GetWorkspacePathParameters(tool)
-            .SelectMany(name => WorkspacePathValidationMiddleware.GetPathArguments(name, values))
-            .Any(path => PathHelper.TryResolveToHostPath(path, directories, workingDirectory, out var hostPath) &&
-                PathHelper.IsPathWithinDirectory(hostPath, shared.Value));
+        return [.. required];
     }
 
-    private static IEnumerable<string> GetWorkspacePathParameters(AIFunction tool) =>
+    private static IEnumerable<ParameterInfo> GetWorkspacePathParameters(AIFunction tool) =>
         tool.UnderlyingMethod?.GetParameters()
-            .Where(parameter => parameter.Name is not null && parameter.GetCustomAttribute<WorkspacePathAttribute>() is not null)
-            .Select(parameter => parameter.Name!) ?? [];
+            .Where(parameter => parameter.Name is not null && parameter.GetCustomAttribute<WorkspacePathAttribute>() is not null) ?? [];
 
-    /// <summary>Holds the shared folder permission for other path tools while they work in the shared folder.</summary>
-    private sealed class SharedFolderFunction(AIFunction inner, ProjectToolRouter router) : DelegatingAIFunction(inner)
+    /// <summary>Holds the permissions used by other workspace tools until the call finishes.</summary>
+    private sealed class WorkspacePermissionFunction(AIFunction inner, ProjectToolRouter router) : DelegatingAIFunction(inner)
     {
         protected override ValueTask<object?> InvokeCoreAsync(AIFunctionArguments arguments, CancellationToken cancellationToken) =>
-            router.InvokeHoldingSharedFolderAsync(InnerFunction, arguments, cancellationToken);
+            router.InvokeHoldingPermissionsAsync(InnerFunction, arguments, cancellationToken);
     }
 
     /// <summary>Exposes one routed function with an optional file-environment selector.</summary>

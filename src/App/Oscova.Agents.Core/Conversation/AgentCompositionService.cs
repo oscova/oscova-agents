@@ -66,16 +66,26 @@ public partial class AgentCompositionService(
     private const string AgentPrivateLabel = UserFileNames.AgentPrivateDirectory;
     private const string SharedFolderLabel = "shared";
 
-    /// <summary>Resolves the skills available to this agent and project for both composition and the chat menu.</summary>
-    public async Task<IReadOnlyList<DiscoveredSkill>> ResolveSkillsAsync(string userId, AgentDefinition definition, string? projectId, CancellationToken ct)
+    /// <summary>Returns the executing account's operator-managed copies.</summary>
+    public Func<CancellationToken, Task<IReadOnlyList<string>>>? ReadOnlySkillsAsync { get; set; }
+
+    /// <summary>Grants only installed selections, using the same account and project as skill discovery.</summary>
+    public async Task<AgentPackages> ResolvePackagesAsync(string userId, AgentDefinition definition, string? projectId, CancellationToken ct)
     {
-        var packageSkills = agentPlugins is null ? [] :
-            await agentPlugins.ResolveSkillsAsync(userId, definition.Id, projectId, ct).ConfigureAwait(false);
-        if (definition.AllowedSkillNames.Count == 0) { return packageSkills; }
+        var plugins = agentPlugins is null ? new AgentPackages([], []) :
+            await agentPlugins.ResolvePackagesAsync(userId, definition.Id, projectId, ct).ConfigureAwait(false);
+        if (definition.AllowedSkillNames.Count == 0) { return plugins; }
 
         var assigned = definition.AllowedSkillNames.ToHashSet(SkillDiscoverer.NameComparer);
-        var personal = new SkillDiscoverer().Discover(userDirectoryService.GetSkillsDirectoryPath(userId));
-        return [.. personal.Where(skill => assigned.Contains(skill.Name)), .. packageSkills];
+        var personal = new SkillDiscoverer().Discover(userDirectoryService.GetSkillsDirectoryPath(userId))
+            .Where(skill => assigned.Contains(skill.Name)).ToArray();
+        var canEdit = (await permissions.GetGrantedAsync(userId, ct).ConfigureAwait(false)).Contains(UserPermissionKeys.ManageCustomSkills);
+        var managed = canEdit && ReadOnlySkillsAsync is not null ? await ReadOnlySkillsAsync(ct).ConfigureAwait(false) : [];
+        var grants = personal.Select(skill => new AllowedDirectory(skill.DirectoryPath, skill.Name, DirectorySourceKind.LocalPath,
+            canEdit && !managed.Contains(skill.Name, SkillDiscoverer.NameComparer) ? WorkspaceAccessMode.ReadWrite : WorkspaceAccessMode.ReadOnly,
+            $"/skills/{skill.Name}"));
+
+        return new([.. personal, .. plugins.Skills], [.. grants, .. plugins.Directories]);
     }
 
     public AgentToolCollection Tools => agentOrchestrator.Tools;
@@ -199,7 +209,7 @@ public partial class AgentCompositionService(
         bool activeRunAirGapped = privacySettings.IsLocalOnly || agentDefinition.IsLocalOnly || runContextAccessor.Current?.AirGapped == true;
         IReadOnlyList<AllowedDirectory> ResolveDirectories(AgentDefinition definition)
         {
-            if (runContextAccessor.Current is { DelegationAgentIds.Count: > 0 } invocation &&
+            if (runContextAccessor.Current is { } invocation &&
                 string.Equals(invocation.CurrentAgentId, definition.Id, StringComparison.Ordinal))
             {
                 return invocation.AllowedDirectories;
@@ -443,7 +453,7 @@ public partial class AgentCompositionService(
             // A non-web worker has no approval route, so it keeps the restrictions of a delegated agent.
             bool suppressApprovalTools = (!isActiveAgent || worker) && !hasWebApprovalRoute;
             Func<IReadOnlyList<AllowedDirectory>> workspaceResolver = () =>
-                runContextAccessor.Current is { DelegationAgentIds.Count: > 0 } invocation &&
+                runContextAccessor.Current is { } invocation &&
                 string.Equals(invocation.CurrentAgentId, definition.Id, StringComparison.Ordinal)
                     ? invocation.AllowedDirectories
                     : isActiveAgent && activeRunDirectories is not null
@@ -483,8 +493,8 @@ public partial class AgentCompositionService(
                 var instructions = createSelfWorker is null ? null
                     : await ReadPromptInstructionAsync(userId, PromptFileNames.SubagentsPrompt).ConfigureAwait(false)
                         ?? AgentAsToolProvider.DefaultInstructions;
-                providers.Add(hasWebApprovalRoute
-                    ? new ApprovingAgentAsToolProvider(definition, buildDefinitions!, agentOrchestrator.AIAgents,
+                providers.Add(buildDefinitions is not null
+                    ? new ApprovingAgentAsToolProvider(definition, buildDefinitions, agentOrchestrator.AIAgents,
                         this, agentDefinitions, projectAccess, privacySettings, runContextAccessor, approvalLoop, createSelfWorker)
                     { Instructions = instructions }
                     : new AgentAsToolProvider(definition.AgentToolIds, agentOrchestrator.AIAgents,
@@ -492,15 +502,21 @@ public partial class AgentCompositionService(
                     { Instructions = instructions });
             }
 
-            var skills = isActiveAgent && !string.IsNullOrEmpty(userId)
-                ? await ResolveSkillsAsync(userId, definition, runContextAccessor.Current?.ProjectId, cancellationToken).ConfigureAwait(false) : [];
-            if (skills.Count > 0 && !string.IsNullOrEmpty(userId))
+            // Delegates get their own folders. Only the active agent gets skill instructions and tools.
+            if (isActiveAgent && !string.IsNullOrEmpty(userId))
             {
                 var home = userDirectoryService.GetUserDirectoryPath(userId);
                 var prompt = await ReadPromptInstructionAsync(userId, PromptFileNames.SkillsPrompt).ConfigureAwait(false);
-                providers.Add(await AssignedSkillsProvider.CreateAsync(home, skills, prompt,
-                    ExecutionProviderId is not null && !suppressApprovalTools, suppressApprovalTools,
-                    skillScriptRunner, CaptureManagedSkillUse, cancellationToken).ConfigureAwait(false));
+                providers.Add(new AssignedSkillsProvider(async ct =>
+                {
+                    var run = runContextAccessor.Current;
+                    var packages = run?.Packages ?? await ResolvePackagesAsync(userId, definition, run?.ProjectId, ct).ConfigureAwait(false);
+                    if (packages.Skills.Count == 0) { return new AIContext(); }
+
+                    return await AssignedSkillsProvider.CreateContextAsync(home, packages.Skills, prompt,
+                        ExecutionProviderId is not null && !suppressApprovalTools, suppressApprovalTools,
+                        skillScriptRunner, CaptureManagedSkillUse, ct).ConfigureAwait(false);
+                }));
             }
 
             if (isActiveAgent && definition.IsMemoryEnabled && !string.IsNullOrEmpty(userId) && memoryTools is not null)
@@ -564,23 +580,13 @@ public partial class AgentCompositionService(
         }
 
     /// <summary>Returns the skill tool's not-found error for a skill script that cannot run, or null to ask the user.</summary>
-    public async Task<string?> FindMissingSkillScriptAsync(string userId, string skillName, string scriptName,
-        CancellationToken cancellationToken)
+    public string? FindMissingSkillScript(string userId, string skillName, string scriptName)
     {
-        var root = UserFileNames.SkillRoot(userDirectoryService.GetUserDirectoryPath(userId), skillName);
-        var agentId = runContextAccessor.Current?.CurrentAgentId;
-        var agent = agentId is null ? null : await agentDefinitions.GetAgentAsync(userId, agentId, cancellationToken).ConfigureAwait(false);
-        // A qualified plugin:skill comes from the run's installed plugins. Other names must be assigned standalone skills.
-        var skill = skillName.Contains(':')
-            ? agentPlugins is null || agentId is null ? null : (await agentPlugins.ResolveSkillsAsync(userId, agentId,
-                runContextAccessor.Current?.ProjectId, cancellationToken).ConfigureAwait(false)).FirstOrDefault(s => s.Name == skillName)
-            : new SkillDiscoverer().Discover(root).FirstOrDefault(s => s.Name == skillName &&
-                agent?.AllowedSkillNames.Contains(skillName, SkillDiscoverer.NameComparer) != false);
-        if (skill is null)
-        {
-            return $"Error: Skill '{skillName}' not found.";
-        }
+        // Approval checks the same selection and relative name the active provider advertised.
+        var skill = runContextAccessor.Current?.Packages?.Skills.FirstOrDefault(s => s.Name == skillName);
+        if (skill is null) { return $"Error: Skill '{skillName}' not found."; }
 
+        var root = UserFileNames.SkillRoot(userDirectoryService.GetUserDirectoryPath(userId), skillName);
         return ExecutionProviderId is not null && AssignedSkillsProvider.Files(root, skill, scripts: true).Any(file => file.Name == scriptName)
             ? null : $"Error: Script '{scriptName}' not found in skill '{skillName}'.";
     }
@@ -833,7 +839,7 @@ public partial class AgentCompositionService(
     public IReadOnlyList<AllowedDirectory> ResolveAllowedDirectories(
         string userId,
         AgentDefinition agentDefinition,
-        IReadOnlyList<AllowedDirectory>? standardRunDirectories = null)
+        IReadOnlyList<AllowedDirectory>? standardRunDirectories = null, AgentPackages? packages = null)
     {
         if (string.IsNullOrWhiteSpace(userId))
         {
@@ -925,6 +931,9 @@ public partial class AgentCompositionService(
             directories.Add(grant with { Label = label, AgentPath = alias });
         }
 
+        // Package roots are always scoped to this agent, including when a parent supplies other grants.
+        if (packages is not null) { directories.AddRange(packages.Directories); }
+
         ValidateAgentPathCollisions(directories);
         if (directories.Any(directory => directory.IsWorkingDirectory))
         {
@@ -936,8 +945,9 @@ public partial class AgentCompositionService(
 
     /// <summary>Combines a child's configured access with its parent's shared roots, excluding private data.</summary>
     public IReadOnlyList<AllowedDirectory> ResolveDelegatedDirectories(
-        string userId, AgentDefinition child, IReadOnlyList<AllowedDirectory> parentDirectories) =>
-        ResolveAllowedDirectories(userId, child, parentDirectories.Where(directory => directory.AgentPath != PathHelper.SelfAgentPath).ToArray());
+        string userId, AgentDefinition child, IReadOnlyList<AllowedDirectory> parentDirectories, AgentPackages? packages = null) =>
+        ResolveAllowedDirectories(userId, child, parentDirectories.Where(directory =>
+            directory.AgentPath != PathHelper.SelfAgentPath && !PathHelper.IsPackagePath(directory.AgentPath)).ToArray(), packages);
 
     /// <summary>Rejects aliases that duplicate another alias or conflict with a native grant.</summary>
     private static void ValidateAgentPathCollisions(IReadOnlyList<AllowedDirectory> directories)

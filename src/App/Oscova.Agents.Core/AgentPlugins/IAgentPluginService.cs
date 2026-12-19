@@ -1,5 +1,5 @@
+using Oscova.Agents.Core.Conversation;
 using Oscova.Agents.Core.ApiContracts.AgentPlugins;
-using Oscova.Agents.Skills;
 using Oscova.Agents.Hooks;
 
 namespace Oscova.Agents.Core.AgentPlugins;
@@ -49,8 +49,8 @@ public interface IAgentPluginService
     /// <summary>Resolves approved, enabled handlers for an event in the given scope.</summary>
     Task<IReadOnlyList<AgentPluginRunnableHandler>> ResolveHandlersAsync(string userId, string agentId, string? projectId, HookEventKind hookEvent, CancellationToken ct = default);
 
-    /// <summary>Resolves enabled bundled skills for an agent and optional project, named <c>package:skill</c>.</summary>
-    Task<IReadOnlyList<DiscoveredSkill>> ResolveSkillsAsync(string userId, string agentId, string? projectId, CancellationToken ct = default);
+    /// <summary>Resolves selected package and data directories with enabled bundled skills for one agent and project.</summary>
+    Task<AgentPackages> ResolvePackagesAsync(string userId, string agentId, string? projectId, CancellationToken ct = default);
 
     /// <summary>Refreshes the account's runnable plugin MCP servers and returns the IDs of those scoped to this agent and project.</summary>
     Task<IReadOnlyList<string>> ResolveMcpServersAsync(string userId, string agentId, string? projectId, CancellationToken ct = default);

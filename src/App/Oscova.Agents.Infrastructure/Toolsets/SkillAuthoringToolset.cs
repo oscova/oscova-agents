@@ -1,3 +1,9 @@
+using Microsoft.Extensions.AI;
+using Oscova.Agents.Conversations;
+using Oscova.Agents.Infrastructure.AgentPlugins;
+using Oscova.Agents.Utils;
+using Oscova.Agents.Toolsets;
+using Oscova.Agents.Workspace;
 using System.ComponentModel;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
@@ -13,7 +19,7 @@ using Oscova.Agents.Skills;
 namespace Oscova.Agents.Infrastructure.Toolsets;
 
 /// <summary>
-/// Lets an approved agent create or update markdown-only skills for future runs.
+/// Lets an approved agent create, update or import skills for future runs.
 /// </summary>
 public sealed class SkillAuthoringToolset(
     string userId,
@@ -21,8 +27,120 @@ public sealed class SkillAuthoringToolset(
     IAgentDefinitionRepository agentDefinitions,
     IAgentCacheInvalidator cacheInvalidator,
     RunContextAccessor runContext,
+    IWorkspaceFileAccess files,
     ILogger<SkillAuthoringToolset> logger) : IAgentToolset
 {
+    internal static readonly string ImportToolName = ToolNaming.BuildToolsetQualifiedName<SkillAuthoringToolset>(nameof(ImportAsync));
+
+    // Resolve the approved identity from the granted folder, independently of the installer layout.
+    private (string Root, string Name) ReadSource(string path)
+    {
+        try
+        {
+            var root = PathHelper.ResolveAuthorizedHostPath(path, runContext.Current!.AllowedDirectories, WorkspacePathAccess.Read);
+            if (AgentPluginProfile.HasManifest(root, files)) { throw Failed("path contains a plugin. Choose one standalone skill folder."); }
+
+            using var manifest = files.OpenRead(Path.Combine(root, "SKILL.md"));
+            using var reader = new StreamReader(manifest);
+            // Use the discovery rules before showing the identity on the approval card.
+            if (!SkillFrontmatter.TryRead(reader.ReadToEnd(), out var fields))
+            {
+                throw Failed("Start SKILL.md with YAML frontmatter between --- lines.");
+            }
+
+            if (!fields.TryGetValue("name", out var name) || !SkillDiscoverer.IsValidName(name))
+            {
+                throw Failed("Use 1–64 lowercase letters or numbers in name, with single hyphens between words.");
+            }
+
+            if (!fields.TryGetValue("description", out var description) || !SkillDiscoverer.IsValidDescription(description))
+            {
+                throw Failed("Set description to 1–1024 nonblank characters in SKILL.md.");
+            }
+
+            return (root, name);
+        }
+        catch (Exception ex) when (ex is ArgumentException or IOException or UnauthorizedAccessException)
+        {
+            // Exception messages can include the source path or manifest content.
+            logger.LogWarning("Skill manifest rejected. {ExceptionType}: {ExceptionStackTrace}", ex.GetType().Name, ex.StackTrace);
+            throw Failed("path must be a granted folder with a readable SKILL.md containing a skill name.");
+        }
+    }
+
+    /// <summary>Shows only the requested source, verified name and replacement intent alongside the calling agent.</summary>
+    public ToolApprovalReview? DescribeImport(FunctionCallContent call)
+    {
+        if (call.Name != ImportToolName) { return null; }
+
+        var path = ToolApprovalRequestBuilder.TryGetString(call.Arguments, "path") ?? "";
+        var replace = bool.TryParse(ToolApprovalRequestBuilder.TryGetString(call.Arguments, "replace"), out var value) && value;
+        var (_, name) = ReadSource(path);
+        runContext.Current!.ReviewPackage(call.CallId, name);
+        return new ToolApprovalReview
+        {
+            Kind = "package", Operation = replace ? "replace" : "import", SkillName = name, SourcePath = path,
+            Description = replace ? $"Replace skill {name} from {path}?" : $"Import skill {name} from {path} without replacement?"
+        };
+    }
+
+    /// <summary>Copies one complete skill from the run's granted directories and selects it for future turns.</summary>
+    [DisplayName("import")]
+    [AgentTool]
+    [Description("Install an external skill from a folder for future use and assign it to you.\nRequires custom skill management.\nRoot SKILL.md needs YAML frontmatter between --- lines.\nname: 1–64 lowercase letters or numbers with single hyphens between words.\ndescription: 1–1024 characters, not blank.\nExclude plugin manifests, links and metadata.oscova-* keys.\nMaximum 10 MiB zipped and 30 MiB expanded.\nAvailable next turn.")]
+    [ToolPolicy(ApprovalMode = ToolApprovalMode.RequireApproval)]
+    public async Task<string> ImportAsync(
+        // Hold the shared folder permission through the copy, including after a manual approval.
+        [WorkspacePath(Access = WorkspacePathAccess.Read)]
+        [Description("Path to one standalone skill folder in a granted directory.")] string path,
+        [Description("Set true only to replace an assigned editable skill with the same name. Defaults to false.")] bool replace = false,
+        CancellationToken cancellationToken = default)
+    {
+        if (runContext.Current?.CurrentAgentId is not { } id) { throw Failed("An active agent is required."); }
+
+        var (root, name) = ReadSource(path);
+        runContext.Current.VerifyPackage(name);
+
+        if (replace)
+        {
+            var agent = await agentDefinitions.GetAgentAsync(userId, id, cancellationToken).ConfigureAwait(false);
+            if (agent?.AllowedSkillNames.Contains(name, SkillDiscoverer.NameComparer) != true ||
+                runContext.Current.Packages?.Skills.Any(skill => SkillDiscoverer.NameComparer.Equals(skill.Name, name)) != true)
+            {
+                throw Failed("replace requires an installed skill assigned to this agent with the same name.");
+            }
+        }
+
+        // Wrapping in the reviewed name also rejects a manifest renamed during the copy.
+        SkillImportResult result;
+        try
+        {
+            var bytes = await SkillImportService.ExportDirectoryAsync(files, root, name, cancellationToken).ConfigureAwait(false);
+            using var content = new MemoryStream(bytes);
+            result = await skillImportService.ImportAsync(userId, name + ".zip", content, cancellationToken, replace ? name : null)
+                .ConfigureAwait(false);
+        }
+        catch (SkillImportConflictException)
+        {
+            throw Failed("This skill is installed. Use replace=true only for an assigned editable skill.");
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or IOException or UnauthorizedAccessException)
+        {
+            logger.LogWarning("Skill import rejected. {ExceptionType}: {ExceptionStackTrace}", ex.GetType().Name, ex.StackTrace);
+            throw Failed(ex switch
+            {
+                ArgumentException { ParamName: "metadata" } => "Remove metadata.oscova-* keys from SKILL.md.",
+                UnauthorizedAccessException => "Custom skill management is required. Operator-managed copies are read-only.",
+                ArgumentException => "Check the package under path. Limit it to 10 MiB zipped and 30 MiB expanded.",
+                InvalidOperationException => "Remove links from the skill folder before importing.",
+                _ => "Check that path and its files are readable and the installation is writable."
+            });
+        }
+
+        return await CompleteSafelyAsync(replace ? "replaced" : "imported", SkillImportResultMapper.ToImportedSkillResult(result),
+            cancellationToken).ConfigureAwait(false);
+    }
+
     [DisplayName("create")]
     [AgentTool]
     [Description("Create a markdown-only skill from a complete SKILL.md document and assign it to you.\nRequires user approval.\nThe skill becomes available on your next run.")]

@@ -207,7 +207,10 @@ namespace Oscova.Agents.Infrastructure.Tasks
                         runDirectories),
                     validationCatalog);
                 var effectiveAgentDefinition = runSurface.EffectiveAgent;
-                var templateContext = userScope.CrewService.TemplateContext with { AllowedDirectories = () => runSurface.Directories };
+                // Task scope selects the effective skills before file access is granted.
+                var packages = await userScope.CrewService.ResolvePackagesAsync(task.UserId, effectiveAgentDefinition, null, ct).ConfigureAwait(false);
+                IReadOnlyList<AllowedDirectory> grants = [.. runSurface.Directories, .. packages.Directories];
+                var templateContext = userScope.CrewService.TemplateContext with { AllowedDirectories = () => grants };
 
                 // The task context is the app-owned execution identity used by
                 // sandbox/container lookup and task-only tools such as notification__notify.
@@ -222,7 +225,8 @@ namespace Oscova.Agents.Infrastructure.Tasks
                     AirGapped = userScope.PrivacySettings.IsLocalOnly || effectiveAgentDefinition.IsLocalOnly,
                     ExecutionProviderId = shellExecutionMode,
                     StandardRunDirectories = runDirectories,
-                    AllowedDirectories = runSurface.Directories,
+                    Packages = packages,
+                    AllowedDirectories = grants,
                     ToolApprovalRunMode = task.ToolApprovalRunMode,
                     EgressLedger = egressLedger,
                     UsageLedger = usageLedger,

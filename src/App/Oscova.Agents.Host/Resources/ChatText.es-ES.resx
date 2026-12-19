@@ -694,6 +694,10 @@
 	<data name="Chat.ToolApprovalSubmitFailed"><value>No se pudo enviar la aprobación.</value></data>
 	<data name="Chat.ToolApprovalSkillCreateMessage"><value>¿Aprobar la creación de esta habilidad?</value></data>
 	<data name="Chat.ToolApprovalSkillUpdateMessage"><value>¿Aprobar la actualización de esta habilidad?</value></data>
+	<data name="Chat.ToolApprovalImportSkill"><value>¿Importar la habilidad {0} desde {1} sin sustituir la existente?</value></data>
+	<data name="Chat.ToolApprovalReplaceSkill"><value>¿Sustituir la habilidad {0} por la de {1}?</value></data>
+	<data name="Chat.ToolApprovalAssignPlugin"><value>¿Mantener {0} seleccionado para este agente? Al activarlo, permite acceder a {2} y escribir en {3} en {1}. Los hooks y MCP se aprueban por separado.</value></data>
+	<data name="Chat.ToolApprovalAllChats"><value>todos los chats</value></data>
 	<data name="Chat.ToolApprovalSkillNameLabel"><value>Habilidad</value></data>
 	<data name="Chat.ToolApprovalSkillDescriptionLabel"><value>Descripción</value></data>
 	<data name="Chat.ToolApprovalRegistrySkillMessage"><value>¿Aprobar la instalación de esta habilidad?</value></data>

@@ -11,11 +11,6 @@ public static class SkillImportResultMapper
     {
         var warnings = new List<string>();
 
-        if (result.UnusedTopLevelPaths.Count > 0)
-        {
-            warnings.Add($"Extra top-level paths are not used by this app: {string.Join(", ", result.UnusedTopLevelPaths)}.");
-        }
-
         if (result.DeclaresAllowedTools)
         {
             warnings.Add("This app does not currently auto-apply SKILL.md allowed-tools. Make sure the target agent already allows the tools this skill needs.");

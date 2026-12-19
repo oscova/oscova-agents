@@ -62,6 +62,7 @@ public sealed class RecordFormatMigration(
     private const int EncryptedInboxVersion = 10;
     private const int PluginStorageVersion = 11;
     private const int PluginSelectionVersion = 12;
+    private const int PackageToolsVersion = 13;
 
     // Folder key of the retired Reflection task, kept only to remove it from older installs.
     private const string RetiredReflectionTask = "reflection";
@@ -207,6 +208,25 @@ public sealed class RecordFormatMigration(
             {
                 await MigratePluginSelectionsAsync(scope.UserId, ct).ConfigureAwait(false);
                 settings.Version = PluginSelectionVersion;
+                await settings.SaveAsync().ConfigureAwait(false);
+            }
+
+            // Add only the new selections once so a later unlock respects manual removal.
+            if (settings.Version < PackageToolsVersion)
+            {
+                var main = await scope.AgentDefinitionStore.GetMainAgentAsync(scope.UserId, ct).ConfigureAwait(false);
+                if (main is not null)
+                {
+                    var tools = new[] { SkillAuthoringToolset.ImportToolName, AgentPluginToolset.AssignToolName };
+                    var missing = tools.Except(main.AllowedToolNames, StringComparer.OrdinalIgnoreCase).ToArray();
+                    if (missing.Length > 0)
+                    {
+                        main.AllowedToolNames = [.. main.AllowedToolNames, .. missing];
+                        await scope.AgentDefinitionStore.SaveAgentAsync(scope.UserId, main, ct).ConfigureAwait(false);
+                    }
+                }
+
+                settings.Version = PackageToolsVersion;
                 await settings.SaveAsync().ConfigureAwait(false);
             }
 

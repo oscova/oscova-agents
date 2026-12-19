@@ -214,6 +214,10 @@
                         </dl>
                     </div>
                 }
+                else if (Request.Review?.Kind == "package")
+                {
+                    <p class="text-base-content/80 break-words text-sm [overflow-wrap:anywhere]" dir="auto">@PackageMessage(Request.Review)</p>
+                }
                 else
                 {
                     <p class="text-base-content/80 text-sm" dir="auto">@Request.Message</p>
@@ -274,6 +278,24 @@
 
     private static readonly JsonSerializerOptions _jsonOptions = new() { WriteIndented = true };
     private bool _isSubmitting;
+
+    // Format verified package details using the approving user's language.
+    private string PackageMessage(ToolApprovalReview review)
+    {
+        if (review.PluginId is { } plugin)
+        {
+            var project = review.ProjectName ?? Loc.GetOrDefault(ChatTextKeys.ToolApprovalAllChats, "all chats");
+            // Keep complete technical paths left-to-right inside Arabic and Urdu sentences.
+            return string.Format(CultureInfo.CurrentCulture, Loc.GetOrDefault(ChatTextKeys.ToolApprovalAssignPlugin,
+                "Keep {0} selected for this agent? When enabled, it grants access to {2} and writable {3} in {1}. Hook and MCP approvals are separate."),
+                plugin, project, $"\u2066/plugin-packages/{plugin}\u2069", $"\u2066/plugin-data/{plugin}\u2069");
+        }
+
+        var format = review.Operation == "replace"
+            ? Loc.GetOrDefault(ChatTextKeys.ToolApprovalReplaceSkill, "Replace skill {0} from {1}?")
+            : Loc.GetOrDefault(ChatTextKeys.ToolApprovalImportSkill, "Import skill {0} from {1} without replacement?");
+        return string.Format(CultureInfo.CurrentCulture, format, review.SkillName, $"\u2066{review.SourcePath}\u2069");
+    }
 
     private string GetSkillApprovalMessage(string operation) => operation switch
     {

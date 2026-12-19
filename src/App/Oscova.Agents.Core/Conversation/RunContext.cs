@@ -1,4 +1,7 @@
+using Oscova.Agents.Harness;
+using System.Collections.Concurrent;
 using Microsoft.Extensions.AI;
+using Oscova.Agents.Skills;
 using Oscova.Agents.Core.ApiContracts.Chat;
 using Oscova.Agents.Policies;
 using Oscova.Agents.Providers;
@@ -6,6 +9,9 @@ using Oscova.Agents.Tasks;
 using Oscova.Agents.Workspace;
 
 namespace Oscova.Agents.Core.Conversation;
+
+/// <summary>Keeps the skill listing and directory grants together for one agent run.</summary>
+public sealed record AgentPackages(IReadOnlyList<DiscoveredSkill> Skills, IReadOnlyList<AllowedDirectory> Directories);
 
 /// <summary>
 /// Carries the current live run metadata that app-owned tools and infrastructure can read during execution.
@@ -66,6 +72,25 @@ public sealed class RunContext
     /// Final resolved access policy used by tools, MCP, and script execution.
     /// </summary>
     public IReadOnlyList<AllowedDirectory> AllowedDirectories { get; init; } = [];
+
+    /// <summary>The executing agent's package selection for this turn.</summary>
+    public AgentPackages? Packages { get; init; }
+
+    // Manual decisions belong to this run. Consume each reviewed identity when its tool actually executes.
+    private ConcurrentDictionary<string, (string Name, string? Project)> ReviewedPackages { get; init; } = new();
+
+    /// <summary>Binds a pending decision to the resolved skill or installed plugin.</summary>
+    public void ReviewPackage(string callId, string name, string? project = null) => ReviewedPackages[callId] = (name, project);
+
+    /// <summary>Refuses a different target after approval, including when other decisions delayed the call.</summary>
+    public void VerifyPackage(string name, string? project = null)
+    {
+        if (FunctionInvokingChatClient.CurrentContext?.CallContent.CallId is { } id &&
+            ReviewedPackages.TryRemove(id, out var reviewed) && reviewed != (name, project))
+        {
+            throw new ToolFailureException("The package changed. Request approval again.");
+        }
+    }
 
     public ToolApprovalRunMode ToolApprovalRunMode { get; init; } =
         ToolApprovalRunMode.UseAgentPolicy;
@@ -142,7 +167,8 @@ public sealed class RunContext
         string? currentAgentId = null,
         IReadOnlyList<AllowedDirectory>? allowedDirectories = null,
         IReadOnlyList<string>? delegationAgentIds = null,
-        DelegatedWorkState? delegatedWork = null) => new()
+        DelegatedWorkState? delegatedWork = null,
+        AgentPackages? packages = null) => new()
     {
         UserId = UserId,
         ConfigurationScope = configurationScope ?? ConfigurationScope,
@@ -163,6 +189,8 @@ public sealed class RunContext
         AirGapped = airGapped ?? AirGapped,
         StandardRunDirectories = StandardRunDirectories,
         AllowedDirectories = allowedDirectories ?? AllowedDirectories,
+        Packages = packages ?? Packages,
+        ReviewedPackages = ReviewedPackages,
         ToolApprovalRunMode = ToolApprovalRunMode,
         ExecutionProviderId = ExecutionProviderId,
         ConfiguredExecutionProviderId = ConfiguredExecutionProviderId,

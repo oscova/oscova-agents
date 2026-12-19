@@ -134,21 +134,9 @@ public sealed class ShellExecutorFactory : IShellExecutorProvider, IAsyncDisposa
 
             if (!run.AllowedDirectories.Any(directory => directory.IsWorkingDirectory)) { Directory.CreateDirectory(workspace); }
 
-            // Hooks need read-only code and writable data in the session. Neither path is a file-tool grant.
-            var sessionDirectories = run.AllowedDirectories;
-            if (_userDirectoryService is not null)
-            {
-                var home = _userDirectoryService.GetUserDirectoryPath(run.UserId);
-                var packages = Directory.CreateDirectory(Path.Combine(home, UserFileNames.PluginPackagesDirectory));
-                var data = Directory.CreateDirectory(Path.Combine(home, UserFileNames.PluginDataDirectory));
-                sessionDirectories = [.. sessionDirectories,
-                    new(packages.FullName, "plugin-packages", DirectorySourceKind.LocalPath, WorkspaceAccessMode.ReadOnly, "/plugin-packages"),
-                    new(data.FullName, "plugin-data", DirectorySourceKind.LocalPath, WorkspaceAccessMode.ReadWrite, "/plugin-data")];
-            }
-
+            // Mount exactly the directories authorized for file tools in this run.
             IExecutionSession session = await provider.CreateSessionAsync(new(
-                run.ExecutionId, run.CurrentAgentId ?? string.Empty, workspace, sessionDirectories,
-                _userDirectoryService?.GetSkillsDirectoryPath(run.UserId),
+                run.ExecutionId, run.CurrentAgentId ?? string.Empty, workspace, run.AllowedDirectories,
                 CreateExecutionEnvironment(run.AllowedDirectories, definition.UsesHostPaths),
                 ShellCommandPolicy.For(run), run.AirGapped, allowNetwork,
                 BoundedOutputBuffer.DefaultCapacityBytes - 1024, TimeSpan.FromSeconds(ShellToolset.MaxTimeoutSeconds)), cancellationToken).ConfigureAwait(false);
@@ -307,6 +295,15 @@ public sealed class ShellExecutorFactory : IShellExecutorProvider, IAsyncDisposa
         }
 
         return "eval \"$(printf '%b' '" + encoded + "')\"";
+    }
+
+    // Refresh only sessions that mounted the replaced directory, including other selected agents.
+    internal async Task EvictPackageAsync(string path)
+    {
+        foreach (var entry in _byExecutionId.Where(entry => entry.Value.AllowedDirectories.Any(grant => PathHelper.ArePathsEqual(grant.Value, path))))
+        {
+            await EvictAgentAsync(entry.Key).ConfigureAwait(false);
+        }
     }
 
     /// <summary>
@@ -497,6 +494,7 @@ public sealed class ShellExecutorFactory : IShellExecutorProvider, IAsyncDisposa
 
         var writableDirectories = allowedDirectories
             .Where(directory =>
+                !PathHelper.IsPackagePath(directory.AgentPath) &&
                 directory.Kind == DirectorySourceKind.LocalPath &&
                 directory.AccessMode == WorkspaceAccessMode.ReadWrite)
             .ToList();

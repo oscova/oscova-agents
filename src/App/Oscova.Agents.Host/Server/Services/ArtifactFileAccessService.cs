@@ -109,6 +109,15 @@ public sealed class ArtifactFileAccessService(
 
             var directories = await userScope.ProjectAccess.ResolveThreadDirectoriesAsync(
                 thread, userScope.CrewService, agentDefinitionRepository, agent.Id, cancellationToken).ConfigureAwait(false);
+
+            // A package link remains usable only while the producing agent still has access.
+            if (PathHelper.IsPackagePath(path))
+            {
+                var packages = await userScope.CrewService.ResolvePackagesAsync(userId, agent, thread.ProjectId, cancellationToken)
+                    .ConfigureAwait(false);
+                directories = [.. directories, .. packages.Directories];
+            }
+
             // Uploaded originals retain the same thread-owned read grant outside an active run.
             if (ChatRunAccess.GetAttachmentDirectory(chatAttachmentService, userId, thread) is { } attachments)
             {

@@ -766,6 +766,10 @@
 	<data name="Chat.ToolApprovalSubmitFailed"><value>Tidak dapat mengirimkan persetujuan tersebut.</value></data>
 	<data name="Chat.ToolApprovalSkillCreateMessage"><value>Setujui pembuatan keterampilan ini?</value></data>
 	<data name="Chat.ToolApprovalSkillUpdateMessage"><value>Setujui pembaruan keterampilan ini?</value></data>
+	<data name="Chat.ToolApprovalImportSkill"><value>Impor keterampilan {0} dari {1} tanpa mengganti yang ada?</value></data>
+	<data name="Chat.ToolApprovalReplaceSkill"><value>Ganti keterampilan {0} dengan yang ada di {1}?</value></data>
+	<data name="Chat.ToolApprovalAssignPlugin"><value>Tetap pilih {0} untuk agen ini? Saat aktif, plugin memberi akses ke {2} dan izin menulis ke {3} di {1}. Hook dan MCP memerlukan persetujuan terpisah.</value></data>
+	<data name="Chat.ToolApprovalAllChats"><value>semua obrolan</value></data>
 	<data name="Chat.ToolApprovalSkillNameLabel"><value>Keterampilan</value></data>
 	<data name="Chat.ToolApprovalSkillDescriptionLabel"><value>Deskripsi</value></data>
 	<data name="Chat.ToolApprovalRegistrySkillMessage"><value>Setujui pemasangan keterampilan ini?</value></data>

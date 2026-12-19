@@ -17,15 +17,16 @@ public delegate Task<object?> RunSkillScript(DiscoveredSkill skill, string file,
 public delegate Task<Func<CancellationToken, ExecutionPermissionRegistry.Registration>?> CaptureSkillUse(string name, CancellationToken ct);
 
 /// <summary>Exposes assigned file skills using the same Unicode metadata reader as Settings and Import.</summary>
-internal sealed class AssignedSkillsProvider(AIContext skillsContext) : AIContextProvider
+internal sealed class AssignedSkillsProvider(Func<CancellationToken, ValueTask<AIContext>> createContext) : AIContextProvider
 {
-    private static readonly EnumerationOptions SupportFiles = new() { IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint };
+    // Approval and invocation use the same nested names advertised by load_skill.
+    private static readonly EnumerationOptions SupportFiles = new() { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint };
 
     protected override ValueTask<AIContext> ProvideAIContextAsync(InvokingContext context, CancellationToken cancellationToken = default) =>
-        new(skillsContext);
+        createContext(cancellationToken);
 
-    /// <summary>Capture the assigned definitions and publication versions for the lifetime of the configured agent.</summary>
-    internal static async Task<AssignedSkillsProvider> CreateAsync(string home, IReadOnlyList<DiscoveredSkill> assigned, string? prompt,
+    /// <summary>Capture the executing agent's assigned skills and publication versions.</summary>
+    internal static async Task<AIContext> CreateContextAsync(string home, IReadOnlyList<DiscoveredSkill> assigned, string? prompt,
         bool scriptsEnabled, bool suppressApproval, RunSkillScript? runner, CaptureSkillUse? captureUse,
         CancellationToken cancellationToken)
     {
@@ -55,11 +56,11 @@ internal sealed class AssignedSkillsProvider(AIContext skillsContext) : AIContex
         var run = AIFunctionFactory.Create((string skillName, string scriptName, JsonElement? arguments = null, CancellationToken ct = default) =>
             InvokeAsync(skillName, Operation.Script, scriptName, arguments, ct), AgentSkillsProvider.RunSkillScriptToolName, "Runs a script listed by the skill.");
 
-        return new AssignedSkillsProvider(new AIContext
+        return new AIContext
         {
             Instructions = template.Replace("{skills}", string.Join("\n", listing), StringComparison.Ordinal),
             Tools = [load, read, suppressApproval ? run : new ApprovalRequiredAIFunction(run)]
-        });
+        };
 
         async Task<object?> InvokeAsync(string skillName, Operation operation, string? file, JsonElement? arguments, CancellationToken ct)
         {
@@ -113,14 +114,14 @@ internal sealed class AssignedSkillsProvider(AIContext skillsContext) : AIContex
 
     private enum Operation { Load, Resource, Script }
 
-    /// <summary>Enumerates direct, supported files inside the skill's resource or script folders.</summary>
+    /// <summary>Enumerates supported files inside the skill's resource or script folders.</summary>
     internal static IEnumerable<(string Name, string Path)> Files(string root, DiscoveredSkill skill, bool scripts)
     {
         var folders = scripts ? SkillFileDiscoveryOptions.ScriptDirectories : SkillFileDiscoveryOptions.ResourceDirectories;
         var extensions = scripts ? SkillFileDiscoveryOptions.ScriptExtensions : SkillFileDiscoveryOptions.ResourceExtensions;
         if (!PathHelper.IsPathWithinDirectory(skill.DirectoryPath, root) || PathHelper.HasSymlinkInPath(skill.DirectoryPath, root)) { yield break; }
 
-        foreach (var directory in Directory.EnumerateDirectories(skill.DirectoryPath, "*", SupportFiles))
+        foreach (var directory in Directory.EnumerateDirectories(skill.DirectoryPath))
         {
             if (!folders.Contains(Path.GetFileName(directory), StringComparer.OrdinalIgnoreCase) ||
                 PathHelper.HasSymlinkInPath(directory, root)) { continue; }

@@ -766,6 +766,10 @@
 	<data name="Chat.ToolApprovalSubmitFailed"><value>وہ منظوری جمع کروانے سے قاصر۔</value></data>
 	<data name="Chat.ToolApprovalSkillCreateMessage"><value>کیا یہ مہارت بنانے کی منظوری دیں؟</value></data>
 	<data name="Chat.ToolApprovalSkillUpdateMessage"><value>کیا یہ مہارت اپ ڈیٹ کرنے کی منظوری دیں؟</value></data>
+	<data name="Chat.ToolApprovalImportSkill"><value>موجودہ مہارت کو بدلے بغیر {1} سے مہارت {0} درآمد کریں؟</value></data>
+	<data name="Chat.ToolApprovalReplaceSkill"><value>مہارت {0} کو {1} کی مہارت سے بدلیں؟</value></data>
+	<data name="Chat.ToolApprovalAssignPlugin"><value>اس ایجنٹ کے لیے {0} کو منتخب رکھیں؟ فعال ہونے پر ایجنٹ {1} میں {2} تک رسائی اور {3} میں لکھنے کی اجازت پاتا ہے۔ ہکس اور MCP کی منظوری الگ ہوتی ہے۔</value></data>
+	<data name="Chat.ToolApprovalAllChats"><value>تمام چیٹس</value></data>
 	<data name="Chat.ToolApprovalSkillNameLabel"><value>مہارت</value></data>
 	<data name="Chat.ToolApprovalSkillDescriptionLabel"><value>تفصیل</value></data>
 	<data name="Chat.ToolApprovalRegistrySkillMessage"><value>کیا یہ مہارت انسٹال کرنے کی منظوری دیں؟</value></data>

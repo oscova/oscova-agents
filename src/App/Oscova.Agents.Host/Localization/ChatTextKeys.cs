@@ -314,6 +314,10 @@ public static class ChatTextKeys
     public const string ToolApprovalSubmitFailed = "Chat.ToolApprovalSubmitFailed";
     public const string ToolApprovalSkillCreateMessage = "Chat.ToolApprovalSkillCreateMessage";
     public const string ToolApprovalSkillUpdateMessage = "Chat.ToolApprovalSkillUpdateMessage";
+    public const string ToolApprovalImportSkill = "Chat.ToolApprovalImportSkill";
+    public const string ToolApprovalReplaceSkill = "Chat.ToolApprovalReplaceSkill";
+    public const string ToolApprovalAssignPlugin = "Chat.ToolApprovalAssignPlugin";
+    public const string ToolApprovalAllChats = "Chat.ToolApprovalAllChats";
     public const string ToolApprovalSkillNameLabel = "Chat.ToolApprovalSkillNameLabel";
     public const string ToolApprovalSkillDescriptionLabel = "Chat.ToolApprovalSkillDescriptionLabel";
     public const string ToolApprovalRegistrySkillMessage = "Chat.ToolApprovalRegistrySkillMessage";

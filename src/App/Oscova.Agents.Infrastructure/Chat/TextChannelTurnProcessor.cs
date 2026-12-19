@@ -219,6 +219,8 @@ public sealed class TextChannelTurnProcessor(
             chatAttachmentService,
             ownerUserId,
             thread).Concat(projectDirectories).ToArray();
+        // The channel builds and executes the turn with one selection.
+        var packages = await appService.CrewService.ResolvePackagesAsync(ownerUserId, agentDefinition, thread.ProjectId, ct).ConfigureAwait(false);
         var preflightRunContext = CreateRunContext(preflightDirectories);
         await using var preparationScope = runContextAccessor.SetContext(preflightRunContext).ConfigureAwait(false);
         var selectedProvider = appService.ResolveChatModelProvider(agentDefinition);
@@ -555,10 +557,11 @@ public sealed class TextChannelTurnProcessor(
             AirGapped = airGapped,
             ExecutionProviderId = shellExecutionMode,
             StandardRunDirectories = directories,
+            Packages = packages,
             AllowedDirectories = appService.CrewService.ResolveAllowedDirectories(
                 ownerUserId,
                 agentDefinition,
-                directories),
+                directories, packages),
             EgressLedger = egressLedger,
             UsageLedger = usageLedger,
             ToolInvocationLedger = toolInvocationLedger,

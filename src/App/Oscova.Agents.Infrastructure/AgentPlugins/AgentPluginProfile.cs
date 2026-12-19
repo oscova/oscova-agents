@@ -1,3 +1,4 @@
+using Oscova.Agents.Workspace;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
@@ -27,6 +28,10 @@ internal abstract class AgentPluginProfile
 
     public abstract string Id { get; }
     protected abstract string ManifestPath { get; }
+
+    // Folder import accepts standalone skills only.
+    internal static bool HasManifest(string root, IWorkspaceFileAccess files) =>
+        All.Any(profile => files.GetEntry(Path.Combine(root, profile.ManifestPath)) is not null);
 
     /// <summary>Reads a package with the first profile whose manifest it declares.</summary>
     public static AgentPluginPackage Load(string root) =>

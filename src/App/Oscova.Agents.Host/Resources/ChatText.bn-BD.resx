@@ -766,6 +766,10 @@
 	<data name="Chat.ToolApprovalSubmitFailed"><value>সেই অনুমোদন জমা দেওয়া যায়নি।</value></data>
 	<data name="Chat.ToolApprovalSkillCreateMessage"><value>এই স্কিলটি তৈরি করার অনুমোদন দেবেন?</value></data>
 	<data name="Chat.ToolApprovalSkillUpdateMessage"><value>এই স্কিলটি আপডেট করার অনুমোদন দেবেন?</value></data>
+	<data name="Chat.ToolApprovalImportSkill"><value>বর্তমান দক্ষতা না বদলে {1} থেকে {0} দক্ষতা আমদানি করবেন?</value></data>
+	<data name="Chat.ToolApprovalReplaceSkill"><value>{1} এর দক্ষতা দিয়ে {0} দক্ষতা প্রতিস্থাপন করবেন?</value></data>
+	<data name="Chat.ToolApprovalAssignPlugin"><value>এই এজেন্টের জন্য {0} নির্বাচন করে রাখবেন? চালু হলে এজেন্ট {1} জুড়ে {2} ব্যবহার করতে এবং {3} এ লিখতে পারবে। হুক ও MCP আলাদাভাবে অনুমোদন করতে হয়।</value></data>
+	<data name="Chat.ToolApprovalAllChats"><value>সব চ্যাট</value></data>
 	<data name="Chat.ToolApprovalSkillNameLabel"><value>স্কিল</value></data>
 	<data name="Chat.ToolApprovalSkillDescriptionLabel"><value>বিবরণ</value></data>
 	<data name="Chat.ToolApprovalRegistrySkillMessage"><value>এই স্কিল ইনস্টল করার অনুমোদন দেবেন?</value></data>

@@ -399,7 +399,11 @@ public static class DependencyInjection
         serviceCollection.AddScoped<IAgentTaskExecutor, AgentTaskExecutor>();
         serviceCollection.AddSingleton<SkillImportService>(sp => new SkillImportService(
             userId => sp.GetRequiredService<IUserDirectoryService>().GetSkillsDirectoryPath(userId),
-            sp.GetRequiredService<ILogger<SkillImportService>>()));
+            sp.GetRequiredService<ILogger<SkillImportService>>())
+        {
+            // Folder imports, authored updates and recipient publication all replace mounted directories.
+            DirectoryReplacedAsync = sp.GetRequiredService<ShellExecutorFactory>().EvictPackageAsync
+        });
         serviceCollection.AddSingleton<SkillGovernanceService>(sp => new SkillGovernanceService(
             sp.GetRequiredService<Oscova.Agents.Core.Interfaces.IUserPermissionService>(),
             sp.GetRequiredService<IAppSettingsRepository>(),

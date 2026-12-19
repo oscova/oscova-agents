@@ -24,9 +24,20 @@ public static class UserPermissionKeys
         ? [Projects, ProjectShell]
         : [WorkspaceShell];
 
-    /// <summary>Gets the shell grants plus the shared folder grant when the run holds the shared root.</summary>
-    public static IReadOnlyList<string> ForShell(bool project, IEnumerable<AllowedDirectory> directories) =>
-        directories.Any(directory => directory.AgentPath == PathHelper.SharedAgentPath)
-            ? [.. ForShell(project), SharedFolder]
-            : ForShell(project);
+    // Plugin state remains writable independently of permission to edit installed code.
+    internal static bool CanEditPackage(AllowedDirectory directory) =>
+        directory.AccessMode == WorkspaceAccessMode.ReadWrite && PathHelper.IsPackagePath(directory.AgentPath) &&
+        !directory.AgentPath!.StartsWith("/plugin-data/", StringComparison.Ordinal);
+
+    /// <summary>Holds every revocable permission exposed by the shell's mounts for the command lifetime.</summary>
+    public static IReadOnlyList<string> ForShell(bool project, IEnumerable<AllowedDirectory> directories)
+    {
+        var keys = ForShell(project).ToList();
+
+        if (directories.Any(directory => directory.AgentPath == PathHelper.SharedAgentPath)) { keys.Add(SharedFolder); }
+
+        if (directories.Any(CanEditPackage)) { keys.Add(ManageCustomSkills); }
+
+        return keys;
+    }
 }

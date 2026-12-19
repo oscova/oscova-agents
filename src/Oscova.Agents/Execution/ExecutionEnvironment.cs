@@ -16,7 +16,7 @@ public sealed record ExecutionEnvironmentDefinition(string Id, string Title, str
 
 /// <summary>Supplies the authorized inputs for one execution session.</summary>
 public sealed record ExecutionSessionRequest(string ExecutionId, string AgentId, string WorkingDirectory,
-    IReadOnlyList<AllowedDirectory> Directories, string? SkillsDirectory,
+    IReadOnlyList<AllowedDirectory> Directories,
     IReadOnlyDictionary<string, string?> Environment, ShellPolicy Policy,
     bool Offline, bool AllowNetwork, int MaxOutputBytes, TimeSpan Timeout);
 

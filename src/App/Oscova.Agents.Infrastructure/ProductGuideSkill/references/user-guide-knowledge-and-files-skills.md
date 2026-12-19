@@ -15,14 +15,22 @@ Select **Create** to save `skills/<name>/SKILL.md` in your user directory. Open 
 ## Import a skill
 
 1. Open Skills and select **Import Skill**.
-2. Choose a raw `SKILL.md` file or a `.zip` package up to 10 MB. Other file types are rejected before upload.
+2. Choose a raw `SKILL.md` file or a `.zip` package up to 10 MiB. Other file types are rejected before upload.
 3. Assign the skill to an agent in the agent editor before expecting that agent to use it.
 
-Imported skills appear in **Installed Skills** and are stored in your user workspace. Duplicate skill names are rejected, so an import cannot silently overwrite an installed skill.
+Oscova copies the package into your account library. Keep one `SKILL.md` at the ZIP root or inside a single wrapper folder. Include guides, licenses and binary templates alongside it.
+
+You can also ask an agent to import a skill that an installer downloaded to a folder the agent can read. The agent needs permission to manage custom skills. If prompted, check the source folder, skill name, requesting agent and whether the request replaces an existing skill.
+
+- A successful folder import selects the skill for the requesting agent on its next turn.
+- To update a copy, update the source folder and ask the agent to replace its assigned skill with the same name.
+- An ordinary import rejects duplicates. A declined or failed replacement keeps the existing copy.
+
+If you can manage custom skills, an agent with file editing tools can edit the files of an assigned skill, including one you imported or installed from a registry. Copies shared with you by an operator are read-only.
 
 If an import succeeds with warnings, the dialog keeps them visible before it closes.
 
-Zip imports are also limited to 30 MB after expansion. A package may upload within 10 MB and still fail validation when its uncompressed content is too large or unsafe.
+Zip imports are also limited to 30 MiB after expansion. A package may upload within 10 MiB and still fail validation when its uncompressed content is too large or unsafe.
 
 To uninstall a skill, use the delete icon in **Installed Skills**. Uninstalling removes the skill directory and the skill name from every agent allowed-skill list.
 
@@ -36,7 +44,7 @@ If uninstall fails, correct the reported problem and retry. Bundled skills have 
 
 Oscova discovers a skill from a valid `SKILL.md` file.
 
-Discovery searches two levels deep, so keep packages simple: one skill folder, one `SKILL.md` and predictable support folders. A package may also include:
+The dedicated skill tools list supported files at any depth inside these folders.
 
 | Folder | Contents |
 |---|---|
@@ -48,8 +56,8 @@ Resource discovery and script approval have the following limits.
 
 | Area | Limit |
 |---|---|
-| Readable resources | Readable resources are limited to `.md`, `.json`, `.yaml`, `.yml`, `.csv`, `.xml` and `.txt`, and only as direct children of `references/` and `assets/`. Files nested deeper are not exposed as skill resources. |
-| Bundled scripts | Bundled scripts are discovered only as direct children of `scripts/`. |
+| Readable resources | The resource reader opens `.md`, `.json`, `.yaml`, `.yml`, `.csv`, `.xml` and `.txt` files under `references/` or `assets/`. Binary templates stay in the package. |
+| Bundled scripts | Use a script's full relative path, such as `scripts/office/validate.py`. |
 | Approval | Approving a skill script runs the whole script. Commands inside it are not approved separately. |
 
 ### Where scripts run
@@ -139,7 +147,7 @@ Every request needs your approval. The prompt shows the operation, parsed skill 
 |---|---|
 | Package | Agent-authored skills are markdown-only: a complete `SKILL.md` with valid `name` and `description` frontmatter. The agent cannot create bundled scripts, resources, zip packages or registry entries through these tools. |
 | Approval and assignment | Oscova records trusted provenance in the skill frontmatter, saves the skill in the installed-skills directory and assigns it to the requesting agent. The current run continues as configured. The next run can use the skill. |
-| Updates | Agents can update only skills with agent-authored provenance. User imports and registry installs are protected. Manual edits keep that eligibility while the provenance remains. Check the update request before approving replacement of your edits. |
+| Updates | The `skillauthoring__update` tool can update only skills marked as agent-authored. If you edit a skill by hand and keep that marker, review the proposed update before approving it. |
 
 > **Warning:**
 > Do not approve skills that contain secrets, tokens, private personal data, one-off task notes or temporary troubleshooting logs. A skill should describe a durable procedure that is useful beyond the current conversation.

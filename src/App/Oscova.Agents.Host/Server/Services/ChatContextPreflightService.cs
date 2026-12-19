@@ -67,6 +67,8 @@ public sealed class ChatContextPreflightService(
             userScope.ModelProviderSettings.SelectedChatModelProviderId?.ToString());
         var standardDirectories = userScope.ProjectAccess.ResolveRunDirectories(
             thread.ProjectId, userScope.ExecutionSettings.ProviderId);
+        // Resolve package access for the same project as the chat.
+        var packages = await userScope.CrewService.ResolvePackagesAsync(userId, agentDefinition, thread.ProjectId, ct).ConfigureAwait(false);
         await using var previewScope = runContextAccessor.SetContext(new RunContext
         {
             UserId = userId,
@@ -79,7 +81,8 @@ public sealed class ChatContextPreflightService(
             CurrentAgentId = agentDefinition.Id,
             CurrentAgentName = agentDefinition.Name,
             StandardRunDirectories = standardDirectories,
-            AllowedDirectories = userScope.CrewService.ResolveAllowedDirectories(userId, agentDefinition, standardDirectories)
+            Packages = packages,
+            AllowedDirectories = userScope.CrewService.ResolveAllowedDirectories(userId, agentDefinition, standardDirectories, packages)
         });
         ModelProviderConfig selectedProvider;
         (IChatClient Client, ModelProviderConfig EffectiveProvider) clientResolution;

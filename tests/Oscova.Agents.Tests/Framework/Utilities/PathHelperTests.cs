@@ -157,15 +157,15 @@ public sealed class PathHelperTests
     }
 
     [Fact]
-    public void IsDirectChildOfAnyDirectory_MatchesOnlyDirectChildren()
+    public void IsUnderAnyDirectory_MatchesNestedFiles()
     {
         string[] directories = ["scripts", "references"];
 
-        Assert.True(PathHelper.IsDirectChildOfAnyDirectory("scripts/run.py", directories));
-        Assert.True(PathHelper.IsDirectChildOfAnyDirectory(@"references\guide.md", directories));
-        Assert.False(PathHelper.IsDirectChildOfAnyDirectory("scripts/nested/run.py", directories));
-        Assert.False(PathHelper.IsDirectChildOfAnyDirectory("assets/config.json", directories));
-        Assert.False(PathHelper.IsDirectChildOfAnyDirectory("SKILL.md", directories));
+        Assert.True(PathHelper.IsUnderAnyDirectory("scripts/run.py", directories));
+        Assert.True(PathHelper.IsUnderAnyDirectory(@"references\guide.md", directories));
+        Assert.True(PathHelper.IsUnderAnyDirectory("scripts/nested/run.py", directories));
+        Assert.False(PathHelper.IsUnderAnyDirectory("assets/config.json", directories));
+        Assert.False(PathHelper.IsUnderAnyDirectory("SKILL.md", directories));
     }
 
     [Fact]

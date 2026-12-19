@@ -766,6 +766,10 @@
 	<data name="Chat.ToolApprovalSubmitFailed"><value>تعذر إرسال هذا الاعتماد.</value></data>
 	<data name="Chat.ToolApprovalSkillCreateMessage"><value>هل توافق على إنشاء هذه المهارة؟</value></data>
 	<data name="Chat.ToolApprovalSkillUpdateMessage"><value>هل توافق على تحديث هذه المهارة؟</value></data>
+	<data name="Chat.ToolApprovalImportSkill"><value>هل تريد استيراد المهارة {0} من {1} دون استبدال المهارة الحالية؟</value></data>
+	<data name="Chat.ToolApprovalReplaceSkill"><value>هل تريد استبدال المهارة {0} بالمهارة من {1}؟</value></data>
+	<data name="Chat.ToolApprovalAssignPlugin"><value>هل تريد إبقاء {0} محددًا لهذا الوكيل؟ عند التفعيل، يمكنه الوصول إلى {2} والكتابة في {3} ضمن {1}. تتطلب الخطافات وMCP موافقات منفصلة.</value></data>
+	<data name="Chat.ToolApprovalAllChats"><value>جميع المحادثات</value></data>
 	<data name="Chat.ToolApprovalSkillNameLabel"><value>المهارة</value></data>
 	<data name="Chat.ToolApprovalSkillDescriptionLabel"><value>الوصف</value></data>
 	<data name="Chat.ToolApprovalRegistrySkillMessage"><value>هل توافق على تثبيت هذه المهارة؟</value></data>

@@ -152,7 +152,9 @@ public sealed class SkillImportServiceTests : IDisposable
                 ---
                 # Root Skill
                 """),
-            ("references/readme.txt", "reference")
+            ("LICENSE.txt", "license"),
+            ("references/readme.txt", "reference"),
+            ("assets/templates/form.docx", "template")
         ]);
 
         var result = await _service.ImportAsync(UserId, "root-skill.zip", zipStream);
@@ -161,6 +163,8 @@ public sealed class SkillImportServiceTests : IDisposable
         string skillRoot = Path.Combine(_skillsRootPath, "root-skill");
         Assert.True(File.Exists(Path.Combine(skillRoot, "SKILL.md")));
         Assert.True(File.Exists(Path.Combine(skillRoot, "references", "readme.txt")));
+        Assert.Equal("license", await File.ReadAllTextAsync(Path.Combine(skillRoot, "LICENSE.txt")));
+        Assert.Equal("template", await File.ReadAllTextAsync(Path.Combine(skillRoot, "assets", "templates", "form.docx")));
     }
 
     [Fact]

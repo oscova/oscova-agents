@@ -63,11 +63,13 @@ Install Docker Desktop or Docker Engine on the server or node that will execute 
 | Docker setup | What to expect |
 |---|---|
 | Readiness check | Selection and Save check Docker readiness with a ten-second deadline. They do not build an image. Each execution checks readiness on its own device too. |
-| Tools and folders | Commands run inside Docker with the granted folders mounted. Host-installed programs are not automatically available. Granted read-only folders stay read-only. Skill files are readable under `/skills`, and a node project is writable at `/project`. |
+| Tools and folders | Commands run inside Docker with the granted folders mounted. Host-installed programs are not automatically available. Granted read-only folders stay read-only. Each selected skill mounts at `/skills/<name>`. Selected plugins mount at `/plugin-packages/<install-id>` with writable state at `/plugin-data/<install-id>`. A node project is writable at `/project`. |
 | Host Shell | Docker also supports an explicit foreground **Host Shell** action under the normal approval policy. It is unavailable to unattended tasks and offline runs. |
 | Script invocation | Scripts must use an invocation supported by the environment, including a suitable shebang when invoked directly in Docker. |
 
 ### Manage the shared image
+
+Package edits require permission to manage custom skills. Copies distributed by the operator stay read-only for recipients. Removing a selection withdraws access on the next turn.
 
 Selecting an environment shows its plugin settings when available. Host and Disabled show no plugin panel. Select Docker to manage its image as the operator.
 

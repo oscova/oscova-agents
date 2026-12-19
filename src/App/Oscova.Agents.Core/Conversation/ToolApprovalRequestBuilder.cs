@@ -45,10 +45,11 @@ public static class ToolApprovalRequestBuilder
                 AgentId = runContext?.CurrentAgentId,
                 AgentName = runContext?.CurrentAgentName,
                 ToolName = functionCall.Name,
-                Message = review?.Kind is "shell" or "skill-script"
+                Message = review?.Kind is "shell" or "skill-script" or "package"
                     ? review.Description ?? $"Approve execution of '{functionCall.Name}'?"
                     : $"Approve execution of '{functionCall.Name}'?",
-                Arguments = arguments,
+                // Package reviews show the verified target instead of raw model arguments.
+                Arguments = review?.Kind == "package" ? null : arguments,
                 Review = review
             };
         }

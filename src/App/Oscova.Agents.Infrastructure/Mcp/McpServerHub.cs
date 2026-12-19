@@ -454,10 +454,13 @@ public sealed class McpServerHub : IMcpServerHub
                 _executions.RegisterConfiguration(containerKey, containerVersion, _userId, cancellationToken);
             cancellationToken = containerAdmission?.Token ?? cancellationToken;
             var setup = server.NodeId is not null && _project is null;
+            // The approval must still cover the files on disk at launch.
+            server.ValidatePackage?.Invoke();
             var transport = await CreateTransportAsync(server, cancellationToken, setup).ConfigureAwait(false);
             var calls = new ConnectionCalls
             {
                 ResourceKey = resourceKey, Version = version, Definition = JsonSerializer.Serialize(server),
+                ValidatePackage = server.ValidatePackage,
                 ContainerKey = containerKey, ContainerVersion = containerVersion,
                 Destination = server.NodeId is not null
                     ? $"Device {server.NodeId}" : "Server"
@@ -749,6 +752,7 @@ public sealed class McpServerHub : IMcpServerHub
         public long Version;
         public string Destination = "Server";
         public string Definition = "";
+        public Action? ValidatePackage;
     }
 
     /// <summary>Retains the exact input route until this call finishes or is cancelled.</summary>
@@ -768,6 +772,9 @@ public sealed class McpServerHub : IMcpServerHub
         {
             var run = owner._runContextAccessor.Current;
             var definition = owner._settings?.GetAvailable().FirstOrDefault(server => server.Id == serverId);
+            // A retained tool must check its original revision even after a catalog refresh removes the server.
+            calls.ValidatePackage?.Invoke();
+
             if (definition?.NodeId is not null && owner._project?.NodeId != definition.NodeId)
             {
                 throw new InvalidOperationException("Select a project on this MCP connection's device before using its tools.");

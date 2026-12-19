@@ -1,3 +1,4 @@
+using Oscova.Agents.Harness;
 using Oscova.Agents.Conversations;
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
@@ -15,7 +16,7 @@ public sealed class ToolApprovalRouter(
     ILogger<ToolApprovalRouter> logger) : IToolApprovalRouter
 {
     /// <summary>Returns the not-found error for a skill script that cannot run, or null when approval is needed.</summary>
-    public Func<string, string, CancellationToken, Task<string?>>? FindMissingSkillScriptAsync { get; set; }
+    public Func<string, string, string?>? FindMissingSkillScript { get; set; }
 
     /// <summary>Resolves a review from trusted toolset data, or null to describe the call from its arguments.</summary>
     public Func<FunctionCallContent, CancellationToken, Task<ToolApprovalReview?>>? DescribeAsync { get; set; }
@@ -26,92 +27,76 @@ public sealed class ToolApprovalRouter(
         CancellationToken cancellationToken)
     {
         // A script that does not exist cannot run, so the model gets the framework's error instead of an approval card.
-        if (FindMissingSkillScriptAsync is { } findMissing &&
+        if (FindMissingSkillScript is { } findMissing &&
             request.ToolCall is FunctionCallContent { Name: AgentSkillsProvider.RunSkillScriptToolName } call &&
             ToolApprovalRequestBuilder.TryGetString(call.Arguments, "skillName") is { } skillName &&
             ToolApprovalRequestBuilder.TryGetString(call.Arguments, "scriptName") is { } scriptName &&
-            await findMissing(skillName, scriptName, cancellationToken).ConfigureAwait(false) is { } missing)
+            findMissing(skillName, scriptName) is { } missing)
         {
             return AutoDecision(request, approved: false, missing);
         }
 
+        // Automatic decisions never need a display or a second lookup. Execution still checks current permissions.
+        var web = context.ChannelMetadata as WebToolApprovalMetadata;
         if (context.Channel == ToolApprovalChannel.WebUI)
         {
-            return await HandleWebAsync(request, context, cancellationToken).ConfigureAwait(false);
+            if (web is null)
+            {
+                logger.LogError("Missing WebToolApprovalMetadata for web UI tool approval.");
+                return AutoDecision(request, false, "Missing web metadata");
+            }
+
+            cancellationToken.ThrowIfCancellationRequested();
+            var automatic = webToolApprovalService.TryAutoApprove(request, web.ChatThread, web.OnStateChanged, context.RunMode,
+                context.RecordsAutomaticApprovals);
+            if (automatic is not null) { return automatic; }
+        }
+        else if (context.RunMode == ToolApprovalRunMode.AutoApproveRequired)
+        {
+            return AutoDecision(request, true, "Auto-approved by run mode");
+        }
+        else if (context.RunMode == ToolApprovalRunMode.AutoRejectRequired)
+        {
+            return AutoDecision(request, false, "Auto-rejected by run mode");
+        }
+        else if (context.Channel == ToolApprovalChannel.BackgroundTask)
+        {
+            return AutoDecision(request, false, "Background task auto-rejected");
+        }
+        else if (context.Channel != ToolApprovalChannel.Plugin)
+        {
+            throw new NotSupportedException($"Tool approval channel {context.Channel} is not supported.");
         }
 
-        if (context.RunMode == ToolApprovalRunMode.AutoApproveRequired)
+        var displaySource = await CreateDisplaySourceAsync(request, context.UserId, cancellationToken).ConfigureAwait(false);
+
+        try
         {
-            return AutoDecision(request, approved: true, "Auto-approved by run mode");
+            var review = await DescribeCallAsync(request, cancellationToken).ConfigureAwait(false);
+            ToolApprovalSubmission answer;
+            if (web is not null && context.Channel == ToolApprovalChannel.WebUI)
+            {
+                // The displayed ID uniquely binds the card to its pending request across concurrent chats.
+                var display = webToolApprovalService.RegisterToolApproval(request, displaySource, review, web.ChatThread, web.OnStateChanged);
+                answer = await webToolApprovalService.WaitForToolApprovalAsync(display.RequestId, cancellationToken).ConfigureAwait(false);
+            }
+            else if (context.ChannelMetadata is TextChannelToolApprovalMetadata text && context.Channel == ToolApprovalChannel.Plugin)
+            {
+                answer = await textChannelToolApprovalService.HandleApprovalAsync(request, displaySource, review, text.ChannelOriginator,
+                    cancellationToken).ConfigureAwait(false);
+            }
+            else
+            {
+                logger.LogError("Missing TextChannelToolApprovalMetadata for {Channel} tool approval.", context.Channel);
+                return AutoDecision(request, false, "Missing text metadata");
+            }
+
+            return answer;
         }
-
-        if (context.RunMode == ToolApprovalRunMode.AutoRejectRequired)
+        catch (ToolFailureException ex)
         {
-            return AutoDecision(request, approved: false, "Auto-rejected by run mode");
+            return AutoDecision(request, false, ex.Message);
         }
-
-        return context.Channel switch
-        {
-            ToolApprovalChannel.Plugin =>
-                await HandleTextAsync(request, context, cancellationToken).ConfigureAwait(false),
-            ToolApprovalChannel.BackgroundTask => AutoDecision(request, approved: false, "Background task auto-rejected"),
-            _ => throw new NotSupportedException($"Tool approval channel {context.Channel} is not supported.")
-        };
-    }
-
-    private async Task<ToolApprovalSubmission> HandleWebAsync(
-        ToolApprovalRequestContent request,
-        ToolApprovalContext context,
-        CancellationToken cancellationToken)
-    {
-        if (context.ChannelMetadata is not WebToolApprovalMetadata metadata)
-        {
-            logger.LogError("Missing WebToolApprovalMetadata for web UI tool approval.");
-            return AutoDecision(request, approved: false, "Missing web metadata");
-        }
-
-        cancellationToken.ThrowIfCancellationRequested();
-        if (webToolApprovalService.TryAutoApprove(request, metadata.ChatThread, metadata.OnStateChanged, context.RunMode, context.RecordsAutomaticApprovals) is { } automatic)
-        {
-            return automatic;
-        }
-
-        var displaySource = await CreateDisplaySourceAsync(
-            request, context.UserId, cancellationToken).ConfigureAwait(false);
-
-        // The displayed ID uniquely binds this card to its pending request across concurrent chats.
-        var displayRequest = webToolApprovalService.RegisterToolApproval(
-            request,
-            displaySource,
-            await DescribeCallAsync(request, cancellationToken).ConfigureAwait(false),
-            metadata.ChatThread,
-            metadata.OnStateChanged);
-
-        return await webToolApprovalService
-            .WaitForToolApprovalAsync(displayRequest.RequestId, cancellationToken)
-            .ConfigureAwait(false);
-    }
-
-    private async Task<ToolApprovalSubmission> HandleTextAsync(
-        ToolApprovalRequestContent request,
-        ToolApprovalContext context,
-        CancellationToken cancellationToken)
-    {
-        if (context.ChannelMetadata is not TextChannelToolApprovalMetadata metadata)
-        {
-            logger.LogError("Missing TextChannelToolApprovalMetadata for {Channel} tool approval.", context.Channel);
-            return AutoDecision(request, approved: false, "Missing text metadata");
-        }
-
-        var displaySource = await CreateDisplaySourceAsync(
-            request, context.UserId, cancellationToken).ConfigureAwait(false);
-
-        return await textChannelToolApprovalService.HandleApprovalAsync(
-            request,
-            displaySource,
-            await DescribeCallAsync(request, cancellationToken).ConfigureAwait(false),
-            metadata.ChannelOriginator,
-            cancellationToken).ConfigureAwait(false);
     }
 
     private async Task<ToolApprovalReview?> DescribeCallAsync(ToolApprovalRequestContent request, CancellationToken cancellationToken) =>

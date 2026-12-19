@@ -22,7 +22,9 @@ internal sealed class AgentPluginHookRunner(
         if (runs.Current is not { } run) { return HookDispatchResult.Allow(); }
 
         var handlers = await plugins.ResolveHandlersAsync(hookEvent.UserId, hookEvent.AgentId, run.ProjectId, hookEvent.Event, ct).ConfigureAwait(false);
-        var matching = handlers.Where(handler => AgentPluginProfile.Find(handler.Profile)!.Matches(handler.Handler, hookEvent)).ToArray();
+        // A selection saved by this turn takes effect only after the next turn grants the revision.
+        var matching = handlers.Where(handler => run.Packages?.Directories.Any(grant => grant.Value == handler.PackageRoot) == true &&
+            AgentPluginProfile.Find(handler.Profile)!.Matches(handler.Handler, hookEvent)).ToArray();
         if (matching.Length == 0) { return HookDispatchResult.Allow(); }
 
         IExecutionSession session;

@@ -766,6 +766,10 @@
 	<data name="Chat.ToolApprovalSubmitFailed"><value>वह स्वीकृति सबमिट करने में असमर्थ।</value></data>
 	<data name="Chat.ToolApprovalSkillCreateMessage"><value>इस कौशल को बनाने की स्वीकृति दें?</value></data>
 	<data name="Chat.ToolApprovalSkillUpdateMessage"><value>इस कौशल को अपडेट करने की स्वीकृति दें?</value></data>
+	<data name="Chat.ToolApprovalImportSkill"><value>मौजूदा कौशल को बदले बिना {1} से कौशल {0} आयात करें?</value></data>
+	<data name="Chat.ToolApprovalReplaceSkill"><value>कौशल {0} को {1} के कौशल से बदलें?</value></data>
+	<data name="Chat.ToolApprovalAssignPlugin"><value>इस एजेंट के लिए {0} को चयनित रखें? सक्षम होने पर एजेंट {1} में {2} का उपयोग कर सकता है और {3} में लिख सकता है। हुक और MCP के लिए अलग से मंज़ूरी चाहिए।</value></data>
+	<data name="Chat.ToolApprovalAllChats"><value>सभी चैट</value></data>
 	<data name="Chat.ToolApprovalSkillNameLabel"><value>कौशल</value></data>
 	<data name="Chat.ToolApprovalSkillDescriptionLabel"><value>विवरण</value></data>
 	<data name="Chat.ToolApprovalRegistrySkillMessage"><value>इस कौशल को इंस्टॉल करने की स्वीकृति दें?</value></data>

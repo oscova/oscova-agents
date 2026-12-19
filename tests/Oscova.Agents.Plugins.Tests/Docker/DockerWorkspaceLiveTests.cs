@@ -28,7 +28,7 @@ public sealed class DockerWorkspaceLiveTests
             IReadOnlyList<AllowedDirectory> grants =
                 [new(root.FullName, "output", DirectorySourceKind.LocalPath, WorkspaceAccessMode.ReadWrite, "/workspace/output", true)];
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
-            await using var session = await provider.CreateSessionAsync(new("test", "test", root.FullName, grants, null,
+            await using var session = await provider.CreateSessionAsync(new("test", "test", root.FullName, grants,
                 new Dictionary<string, string?>(), new ShellPolicy(), true, false, 8192, TimeSpan.FromSeconds(30)), timeout.Token);
             await using var retained = await session.StartBackgroundAsync("printf retained", new BoundedOutputBuffer(), null, timeout.Token);
             await retained.Completion.WaitAsync(timeout.Token);
@@ -82,7 +82,7 @@ public sealed class DockerWorkspaceLiveTests
             IReadOnlyList<AllowedDirectory> grants =
                 [new(root.FullName, "output", DirectorySourceKind.LocalPath, WorkspaceAccessMode.ReadWrite, "/workspace/output", true)];
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
-            await using var session = await provider.CreateSessionAsync(new("test", "test", root.FullName, grants, null,
+            await using var session = await provider.CreateSessionAsync(new("test", "test", root.FullName, grants,
                 new Dictionary<string, string?>(), new ShellPolicy(), true, false, 8192, TimeSpan.FromSeconds(30)), timeout.Token);
             var buffer = new BoundedOutputBuffer();
             var command = lines
@@ -150,7 +150,7 @@ public sealed class DockerWorkspaceLiveTests
             var command = $"printf allowed > /workspace/safe/allowed.txt; if printf denied > {target}; then exit 9; fi";
             if (shellSession)
             {
-                await using var session = await provider.CreateSessionAsync(new("test", "test", safe, grants, null,
+                await using var session = await provider.CreateSessionAsync(new("test", "test", safe, grants,
                     new Dictionary<string, string?>(), new ShellPolicy(), true, false, 8192, TimeSpan.FromSeconds(30)), CancellationToken.None);
                 var result = await session.Executor.RunAsync(command);
                 Assert.True(result.ExitCode == 0, result.Stderr);

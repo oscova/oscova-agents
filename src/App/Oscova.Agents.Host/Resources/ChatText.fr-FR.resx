@@ -766,6 +766,10 @@
 	<data name="Chat.ToolApprovalSubmitFailed"><value>Impossible d'envoyer cette approbation.</value></data>
 	<data name="Chat.ToolApprovalSkillCreateMessage"><value>Approuver la création de cette compétence ?</value></data>
 	<data name="Chat.ToolApprovalSkillUpdateMessage"><value>Approuver la mise à jour de cette compétence ?</value></data>
+	<data name="Chat.ToolApprovalImportSkill"><value>Importer la compétence {0} depuis {1} sans remplacement ?</value></data>
+	<data name="Chat.ToolApprovalReplaceSkill"><value>Remplacer la compétence {0} par celle de {1} ?</value></data>
+	<data name="Chat.ToolApprovalAssignPlugin"><value>Garder {0} sélectionné pour cet agent ? Une fois activé, il permet d’accéder à {2} et d’écrire dans {3} dans {1}. Les hooks et MCP nécessitent des autorisations distinctes.</value></data>
+	<data name="Chat.ToolApprovalAllChats"><value>toutes les discussions</value></data>
 	<data name="Chat.ToolApprovalSkillNameLabel"><value>Compétence</value></data>
 	<data name="Chat.ToolApprovalSkillDescriptionLabel"><value>Description</value></data>
 	<data name="Chat.ToolApprovalRegistrySkillMessage"><value>Approuver l&apos;installation de cette compétence ?</value></data>

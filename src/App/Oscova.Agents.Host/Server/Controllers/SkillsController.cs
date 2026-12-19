@@ -69,7 +69,7 @@ public sealed class SkillsController(UserServiceManager userServiceManager,
         if (projectId is not null) { await scope.ProjectAccess.AuthorizeAsync(projectId, ct); }
 
         var agent = scope.AppService.ResolveAgentDefinition(agentId);
-        var skills = await scope.CrewService.ResolveSkillsAsync(scope.UserId, agent, projectId, ct);
+        var skills = (await scope.CrewService.ResolvePackagesAsync(scope.UserId, agent, projectId, ct)).Skills;
         return Ok(ChatSlashCommands.ForSkills(skills).Select(command => new SkillDefinition { Name = command.Key, Description = command.Value.Description }).ToArray());
     }
 

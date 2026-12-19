@@ -199,6 +199,8 @@ public sealed class ChatSessionService(
         var fallbackSignal = new FallbackActivationSignal();
         // Compaction hooks run on the shell, which admits only runs that name their execution provider and directories.
         var standardDirectories = userScope.ProjectAccess.ResolveRunDirectories(thread.ProjectId, userScope.ExecutionSettings.ProviderId);
+        // Resolve package access for the same project as the chat.
+        var packages = await userScope.CrewService.ResolvePackagesAsync(userId, agentDefinition, thread.ProjectId, ct).ConfigureAwait(false);
         var runContext = new RunContext
         {
             UserId = userId,
@@ -213,7 +215,8 @@ public sealed class ChatSessionService(
             CurrentAgentId = agentDefinition.Id,
             ExecutionProviderId = userScope.ExecutionSettings.ProviderId,
             StandardRunDirectories = standardDirectories,
-            AllowedDirectories = userScope.CrewService.ResolveAllowedDirectories(userId, agentDefinition, standardDirectories)
+            Packages = packages,
+            AllowedDirectories = userScope.CrewService.ResolveAllowedDirectories(userId, agentDefinition, standardDirectories, packages)
         };
 
         await using var runScope = runContextAccessor.SetContext(runContext);

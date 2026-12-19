@@ -703,10 +703,11 @@ public sealed class ChatDispatchAgent(
             PermissionPreset = prep.PermissionPreset,
             ExecutionDevice = prep.ExecutionDevice,
             StandardRunDirectories = standardRunDirectories,
+            Packages = prep.Packages,
             AllowedDirectories = prep.UserScope.AppService.CrewService.ResolveAllowedDirectories(
                 prep.UserScope.UserId,
                 prep.AgentDefinition,
-                standardRunDirectories),
+                standardRunDirectories, prep.Packages),
             ToolApprovalRunMode = prep.ApprovalRunMode,
             EgressLedger = egressLedger,
             UsageLedger = usageLedger,
@@ -1317,6 +1318,8 @@ public sealed class ChatDispatchAgent(
         var agentDefinition = await AgentSelectionResolver.ResolveRecipientAsync(userScope, thread, ownerDefinition, recipientId, ct).ConfigureAwait(false);
         modelProviderId = AgentSelectionResolver.ResolveModelProviderId(ownerDefinition, agentDefinition, chatModelProviderId,
             userScope.ModelProviderSettings.SelectedChatModelProviderId?.ToString());
+        // Reuse this turn's selections for the slash command, agent build and execution.
+        var packages = await userScope.CrewService.ResolvePackagesAsync(userId, agentDefinition, thread.ProjectId, ct).ConfigureAwait(false);
         await using var preparationContextScope = runContextAccessor.SetContext(new RunContext
         {
             UserId = userId,
@@ -1325,7 +1328,8 @@ public sealed class ChatDispatchAgent(
             ProjectId = thread.ProjectId,
             IsIncognito = thread.IsIncognito,
             StandardRunDirectories = projectDirectories,
-            AllowedDirectories = userScope.CrewService.ResolveAllowedDirectories(userId, agentDefinition, projectDirectories),
+            Packages = packages,
+            AllowedDirectories = userScope.CrewService.ResolveAllowedDirectories(userId, agentDefinition, projectDirectories, packages),
             AirGapped = userScope.PrivacySettings.IsLocalOnly || ownerDefinition.IsLocalOnly || agentDefinition.IsLocalOnly,
             ExecutionProviderId = shellExecutionMode,
             ConfiguredExecutionProviderId = configuredProviderId,
@@ -1374,16 +1378,12 @@ public sealed class ChatDispatchAgent(
         }
 
         string? skillCommand = null;
-        if (command is not null)
+        if (command is not null && ChatSlashCommands.ForSkills(packages.Skills).TryGetValue(command, out var skill))
         {
-            var assigned = await userScope.CrewService.ResolveSkillsAsync(userId, agentDefinition, thread.ProjectId, ct).ConfigureAwait(false);
-            if (ChatSlashCommands.ForSkills(assigned).TryGetValue(command, out var skill))
-            {
-                // Keep command resolution in this turn's model context. Hooks and chat history receive the literal draft.
-                skillCommand = command;
-                extraProviders.Add(new AgentPersonalContextProvider("The user invoked {{ command }}. Call load_skill with skillName {{ name }} before answering.",
-                    _ => Task.FromResult<object>(new { command, name = skill.Name })));
-            }
+            // Keep command resolution in this turn's model context. Hooks and chat history receive the literal draft.
+            skillCommand = command;
+            extraProviders.Add(new AgentPersonalContextProvider("The user invoked {{ command }}. Call load_skill with skillName {{ name }} before answering.",
+                _ => Task.FromResult<object>(new { command, name = skill.Name })));
         }
 
         if (runOptions.Goal is { } goal)
@@ -1472,6 +1472,7 @@ public sealed class ChatDispatchAgent(
 
         return new RunPreparation
         {
+            Packages = packages,
             Goal = runOptions.Goal,
             AllowUserQuestions = runOptions.AllowUserQuestions,
             ContinueSession = runOptions.ContinueSession,
@@ -2154,6 +2155,7 @@ public sealed class ChatDispatchAgent(
         public ChatGoal? Goal { get; init; }
         public bool AllowUserQuestions { get; init; }
         public bool ContinueSession { get; init; }
+        public required AgentPackages Packages { get; init; }
         public required UserServiceScope UserScope { get; init; }
         public required IChatClient ChatClient { get; init; }
         public required Guid EffectiveProviderId { get; init; }
