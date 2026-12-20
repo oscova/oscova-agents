@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="assets/branding/oscova-logo.svg" alt="Oscova のロゴ" width="112" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/oscova-silver.svg" />
+    <img src="assets/branding/oscova-ink.svg" alt="Oscova のロゴ" width="112" />
+  </picture>
 </p>
 
 <h1 align="center">Oscova Agents：自分のパスワードで暗号化されたプライベートな AI エージェント OS</h1>
@@ -22,7 +25,12 @@
   <a href="https://oscova.ai/docs/">ドキュメント（英語）</a>
 </p>
 
-![Oscova のチャット画面の横に表示された Oscova Avatar Engine のアバター](assets/screenshots/oscova-avatar-and-chat.webp)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/oscova-avatar-and-chat-nightfall.webp" />
+    <img src="assets/screenshots/oscova-avatar-and-chat-paper-lake.webp" alt="Oscova のチャット画面の横に表示された Oscova Avatar Engine のアバター" />
+  </picture>
+</p>
 
 <p align="center">
   <a href="https://youtu.be/K1Q4p3Ner5M">YouTube で紹介動画を見る（英語）</a>

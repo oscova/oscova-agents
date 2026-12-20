@@ -21,24 +21,24 @@
   <rect x=".5" y=".5" width="879" height="371" rx="12" fill="#0b1016" stroke="#263041"/>
 
   <text x="32" y="78" class="h">Vault Password</text>
-  <rect x="32" y="96" width="252" height="46" rx="8" fill="#131a23" stroke="#a585ff" stroke-width="1.6"/>
+  <rect x="32" y="96" width="252" height="46" rx="8" fill="#131a23" stroke="#bdd7e5" stroke-width="1.6"/>
   <g fill="#e6edf3"><circle cx="54" cy="119" r="4.5"/><circle cx="72" cy="119" r="4.5"/><circle cx="90" cy="119" r="4.5"/><circle cx="108" cy="119" r="4.5"/><circle cx="126" cy="119" r="4.5"/><circle cx="144" cy="119" r="4.5"/><circle cx="162" cy="119" r="4.5"/><circle cx="180" cy="119" r="4.5"/><circle cx="198" cy="119" r="4.5"/></g>
   <text x="32" y="170" class="note">Only you hold it.</text>
   <text x="32" y="190" class="note">Oscova cannot recover it.</text>
 
-  <rect x="32" y="222" width="252" height="68" rx="8" fill="#1b1630"/>
+  <rect x="32" y="222" width="252" height="68" rx="8" fill="#15252f"/>
   <text x="48" y="250" class="spec">AES-256-GCM</text>
   <text x="48" y="274" class="note">On by default</text>
 
-  <path d="M284 119H318V78M318 78V310M318 78H352M318 136H352M318 194H352M318 252H352M318 310H352" fill="none" stroke="#a585ff" stroke-width="1.4" stroke-linejoin="round"/>
+  <path d="M284 119H318V78M318 78V310M318 78H352M318 136H352M318 194H352M318 252H352M318 310H352" fill="none" stroke="#bdd7e5" stroke-width="1.4" stroke-linejoin="round"/>
 
   <rect x="352" y="54" width="496" height="48" rx="8" fill="#131a23" stroke="#2a3442"/>
   <text x="370" y="83" class="label">Chats and task runs</text>
   <g class="plain d0"><rect x="612" y="74" width="70" height="8" rx="4" fill="#3a4656"/><rect x="690" y="74" width="46" height="8" rx="4" fill="#3a4656"/><rect x="744" y="74" width="58" height="8" rx="4" fill="#3a4656"/></g>
   <g class="sealed d0">
     <text x="612" y="83" class="hex">4f a1 9c 07 e2 5b d8 33</text>
-    <g transform="translate(818 68)" fill="none" stroke="#a585ff" stroke-width="1.6">
-      <rect x="0" y="8" width="14" height="11" rx="2.5" fill="#1b1630"/>
+    <g transform="translate(818 68)" fill="none" stroke="#bdd7e5" stroke-width="1.6">
+      <rect x="0" y="8" width="14" height="11" rx="2.5" fill="#15252f"/>
       <path d="M3 8V5a4 4 0 0 1 8 0v3"/>
     </g>
   </g>
@@ -47,8 +47,8 @@
   <g class="plain d1"><rect x="612" y="132" width="70" height="8" rx="4" fill="#3a4656"/><rect x="690" y="132" width="46" height="8" rx="4" fill="#3a4656"/><rect x="744" y="132" width="58" height="8" rx="4" fill="#3a4656"/></g>
   <g class="sealed d1">
     <text x="612" y="141" class="hex">b3 0d 7f e9 15 a8 42 c6</text>
-    <g transform="translate(818 126)" fill="none" stroke="#a585ff" stroke-width="1.6">
-      <rect x="0" y="8" width="14" height="11" rx="2.5" fill="#1b1630"/>
+    <g transform="translate(818 126)" fill="none" stroke="#bdd7e5" stroke-width="1.6">
+      <rect x="0" y="8" width="14" height="11" rx="2.5" fill="#15252f"/>
       <path d="M3 8V5a4 4 0 0 1 8 0v3"/>
     </g>
   </g>
@@ -57,8 +57,8 @@
   <g class="plain d2"><rect x="612" y="190" width="70" height="8" rx="4" fill="#3a4656"/><rect x="690" y="190" width="46" height="8" rx="4" fill="#3a4656"/><rect x="744" y="190" width="58" height="8" rx="4" fill="#3a4656"/></g>
   <g class="sealed d2">
     <text x="612" y="199" class="hex">e7 58 2a 91 cd 06 f4 3b</text>
-    <g transform="translate(818 184)" fill="none" stroke="#a585ff" stroke-width="1.6">
-      <rect x="0" y="8" width="14" height="11" rx="2.5" fill="#1b1630"/>
+    <g transform="translate(818 184)" fill="none" stroke="#bdd7e5" stroke-width="1.6">
+      <rect x="0" y="8" width="14" height="11" rx="2.5" fill="#15252f"/>
       <path d="M3 8V5a4 4 0 0 1 8 0v3"/>
     </g>
   </g>
@@ -67,8 +67,8 @@
   <g class="plain d3"><rect x="612" y="248" width="70" height="8" rx="4" fill="#3a4656"/><rect x="690" y="248" width="46" height="8" rx="4" fill="#3a4656"/><rect x="744" y="248" width="58" height="8" rx="4" fill="#3a4656"/></g>
   <g class="sealed d3">
     <text x="612" y="257" class="hex">1c 94 d5 63 0a be 47 f2</text>
-    <g transform="translate(818 242)" fill="none" stroke="#a585ff" stroke-width="1.6">
-      <rect x="0" y="8" width="14" height="11" rx="2.5" fill="#1b1630"/>
+    <g transform="translate(818 242)" fill="none" stroke="#bdd7e5" stroke-width="1.6">
+      <rect x="0" y="8" width="14" height="11" rx="2.5" fill="#15252f"/>
       <path d="M3 8V5a4 4 0 0 1 8 0v3"/>
     </g>
   </g>
@@ -77,8 +77,8 @@
   <g class="plain d4"><rect x="612" y="306" width="70" height="8" rx="4" fill="#3a4656"/><rect x="690" y="306" width="46" height="8" rx="4" fill="#3a4656"/><rect x="744" y="306" width="58" height="8" rx="4" fill="#3a4656"/></g>
   <g class="sealed d4">
     <text x="612" y="315" class="hex">9a 26 f0 4d b7 13 c8 5e</text>
-    <g transform="translate(818 300)" fill="none" stroke="#a585ff" stroke-width="1.6">
-      <rect x="0" y="8" width="14" height="11" rx="2.5" fill="#1b1630"/>
+    <g transform="translate(818 300)" fill="none" stroke="#bdd7e5" stroke-width="1.6">
+      <rect x="0" y="8" width="14" height="11" rx="2.5" fill="#15252f"/>
       <path d="M3 8V5a4 4 0 0 1 8 0v3"/>
     </g>
   </g>

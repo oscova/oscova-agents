@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="assets/branding/oscova-logo.svg" alt="Logotipo de Oscova" width="112" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/oscova-silver.svg" />
+    <img src="assets/branding/oscova-ink.svg" alt="Logotipo de Oscova" width="112" />
+  </picture>
 </p>
 
 <h1 align="center">Oscova Agents: sistema operativo privado para agentes de IA, cifrado con tu contraseña</h1>
@@ -22,7 +25,12 @@
   <a href="https://oscova.ai/docs/">Documentación (en inglés)</a>
 </p>
 
-![Un avatar de Oscova Avatar Engine junto al espacio de chat de Oscova](assets/screenshots/oscova-avatar-and-chat.webp)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/oscova-avatar-and-chat-nightfall.webp" />
+    <img src="assets/screenshots/oscova-avatar-and-chat-paper-lake.webp" alt="Un avatar de Oscova Avatar Engine junto al espacio de chat de Oscova" />
+  </picture>
+</p>
 
 <p align="center">
   <a href="https://youtu.be/K1Q4p3Ner5M">Mira la presentación en YouTube (en inglés)</a>

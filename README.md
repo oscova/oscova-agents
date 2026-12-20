@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="assets/branding/oscova-logo.svg" alt="Oscova logo" width="112" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/oscova-silver.svg" />
+    <img src="assets/branding/oscova-ink.svg" alt="Oscova logo" width="112" />
+  </picture>
 </p>
 
 <h1 align="center">Oscova Agents: Private AI Agent OS, Encrypted Under Your Password</h1>
@@ -27,7 +30,12 @@
   <a href="README.es.md">Español</a>
 </p>
 
-![An Oscova Avatar Engine avatar beside the Oscova chat workspace](assets/screenshots/oscova-avatar-and-chat.webp)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/oscova-avatar-and-chat-nightfall.webp" />
+    <img src="assets/screenshots/oscova-avatar-and-chat-paper-lake.webp" alt="An Oscova Avatar Engine avatar beside the Oscova chat workspace" />
+  </picture>
+</p>
 
 https://github.com/user-attachments/assets/aa69fee6-bbf9-42dd-b272-fce347194f89
 
