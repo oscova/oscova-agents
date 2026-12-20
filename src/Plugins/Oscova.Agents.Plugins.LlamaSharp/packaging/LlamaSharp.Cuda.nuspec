@@ -7,6 +7,7 @@
     <description>Local GGUF inference with NVIDIA CUDA 13 on Windows x64 and Linux x64. Requires a compatible GPU, driver and CUDA runtime. Replaces the base LLamaSharp edition after restarting Oscova.</description>
     <license type="expression">Apache-2.0</license>
     <readme>README.md</readme>
+    <icon>oscova-package-icon.png</icon>
     <repository type="git" url="https://github.com/oscova/oscova-agents" />
     <tags>$tags$</tags>
     <packageTypes><packageType name="OscovaPlugin" /></packageTypes>
@@ -32,6 +33,8 @@
     <file src="$satellites$" target="lib/net10.0" />
     <file src="$manifest$" target="oscova-plugin.json" />
     <file src="$readme$" target="README.md" />
+    <!-- The custom CUDA manifest must include the shared package icon explicitly. -->
+    <file src="$icon$" target="oscova-package-icon.png" />
     <file src="$licenses$" target="licenses" />
   </files>
 </package>
