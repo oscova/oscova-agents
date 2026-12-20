@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="assets/branding/oscova-logo.svg" alt="Oscova 标志" width="112" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/oscova-silver.svg" />
+    <img src="assets/branding/oscova-ink.svg" alt="Oscova 标志" width="112" />
+  </picture>
 </p>
 
 <h1 align="center">Oscova Agents：注重隐私的 AI 智能体操作系统，用你的密码加密</h1>
@@ -22,7 +25,12 @@
   <a href="https://oscova.ai/docs/">文档（英文）</a>
 </p>
 
-![Oscova 聊天工作区旁的 Oscova Avatar Engine 虚拟形象](assets/screenshots/oscova-avatar-and-chat.webp)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/oscova-avatar-and-chat-nightfall.webp" />
+    <img src="assets/screenshots/oscova-avatar-and-chat-paper-lake.webp" alt="Oscova 聊天工作区旁的 Oscova Avatar Engine 虚拟形象" />
+  </picture>
+</p>
 
 <p align="center">
   <a href="https://youtu.be/K1Q4p3Ner5M">在 YouTube 上观看介绍视频（英文）</a>

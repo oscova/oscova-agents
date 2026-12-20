@@ -1,0 +1,14 @@
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" style="display: block;" viewBox="0 0 2048 2048" width="1024" height="1024" preserveAspectRatio="xMidYMid meet">
+<defs>
+	<mask id="center-cutout" maskUnits="userSpaceOnUse">
+		<rect x="0" y="0" width="2048" height="2048" fill="white"/>
+		<circle cx="1024" cy="1104" r="190" fill="black"/>
+	</mask>
+</defs>
+<g transform="translate(1024 1024) scale(1.75) translate(-1024 -1024)" mask="url(#center-cutout)">
+	<polygon fill="rgb(196,208,214)" points="1024,1104 528,1200 1024,1528"/>
+	<polygon fill="rgb(248,250,251)" points="1024,520 528,1200 1024,1104"/>
+	<polygon fill="rgb(216,226,231)" points="1024,520 1024,1104 1520,1200"/>
+	<polygon fill="rgb(122,140,151)" points="1024,1104 1520,1200 1024,1528"/>
+</g>
+</svg>
