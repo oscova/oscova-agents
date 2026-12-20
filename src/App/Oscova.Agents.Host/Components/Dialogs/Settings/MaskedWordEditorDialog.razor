@@ -1,0 +1,81 @@
+@using System.Security.Cryptography
+@inject IStringLocalizer<SettingsText> Loc
+@inject IStringLocalizer<CommonText> CommonLoc
+
+@* Edits one masked word while the Privacy settings page owns saving. *@
+<AppDialogShell Title="@DialogTitle"
+                Icon="lucide:eye-off"
+                MaxWidthClass="max-w-md"
+                HelpTopic="@HelpTopics.MaskedWordEditor"
+                CloseResult="@DialogResult.Cancel"
+                ShowBackdropClose="true">
+    <ChildContent>
+        <div class="space-y-3">
+            <div class="form-control">
+                <label class="label py-1" for="masked-word-text"><span class="label-text text-xs">@Loc.GetOrDefault(SettingsTextKeys.PrivacyMaskedWordsTextLabel, "Text to hide")</span></label>
+                <label class="input input-sm w-full">
+                    <iconify-icon icon="lucide:eye-off" width="16" height="16" class="text-base-content/60"></iconify-icon>
+                    <input id="masked-word-text" class="grow focus:outline-0" dir="auto" autocomplete="off" @bind-value="_word.Text" @bind-value:event="oninput" />
+                </label>
+            </div>
+            <div class="form-control">
+                <label class="label py-1" for="masked-word-replacement"><span class="label-text text-xs">@Loc.GetOrDefault(SettingsTextKeys.PrivacyMaskedWordsReplacementLabel, "Replace with")</span></label>
+                <div class="flex gap-2">
+                    <label class="input input-sm min-w-0 grow">
+                        <iconify-icon icon="lucide:replace" width="16" height="16" class="text-base-content/60"></iconify-icon>
+                        <input id="masked-word-replacement" class="grow focus:outline-0" dir="auto" autocomplete="off" aria-describedby="masked-word-replacement-hint" @bind-value="_word.Replacement" @bind-value:event="oninput" />
+                    </label>
+                    <button type="button" class="btn btn-outline btn-sm shrink-0" @onclick="Generate">
+                        <span class="iconify lucide--refresh-cw size-4" aria-hidden="true"></span>
+                        @Loc.GetOrDefault(SettingsTextKeys.PrivacyMaskedWordsGenerateButton, "Generate")
+                    </button>
+                </div>
+                <p id="masked-word-replacement-hint" class="mt-1 text-xs opacity-70">@Loc.GetOrDefault(SettingsTextKeys.PrivacyMaskedWordsReplacementHint, "Use text that does not appear in your files, or generate one.")</p>
+            </div>
+        </div>
+    </ChildContent>
+    <FooterContent>
+        <button type="button" class="btn btn-ghost btn-sm" @onclick="Cancel">@CommonLoc.GetOrDefault(CommonTextKeys.Cancel, "Cancel")</button>
+        <button type="button" class="btn btn-primary btn-sm" disabled="@(!CanSave)" @onclick="Save">
+            <span class="iconify lucide--save size-4" aria-hidden="true"></span>
+            @CommonLoc.GetOrDefault(CommonTextKeys.Save, "Save")
+        </button>
+    </FooterContent>
+</AppDialogShell>
+
+@code {
+    [CascadingParameter]
+    public DialogInstance DialogInstance { get; set; } = default!;
+
+    private MaskedWord _word = new();
+    private bool _isEditing;
+
+    private string DialogTitle => _isEditing
+        ? Loc.GetOrDefault(SettingsTextKeys.PrivacyMaskedWordsEditDialogTitle, "Edit masked word")
+        : Loc.GetOrDefault(SettingsTextKeys.PrivacyMaskedWordsAddDialogTitle, "Add masked word");
+
+    // Both fields are required, the same rule the server applies on save.
+    private bool CanSave => !string.IsNullOrWhiteSpace(_word.Text) && !string.IsNullOrWhiteSpace(_word.Replacement);
+
+    protected override void OnInitialized()
+    {
+        _word = DialogInstance.Get<MaskedWord>("Word") ?? new MaskedWord();
+        _isEditing = DialogInstance.Get("IsEditing", false);
+    }
+
+    // A short random token is unlikely to appear in a file: the letter m and 7 hex digits.
+    private void Generate()
+    {
+        _word.Replacement = "m" + RandomNumberGenerator.GetHexString(7, lowercase: true);
+    }
+
+    private void Save()
+    {
+        DialogInstance.Close(DialogResult.Ok, _word);
+    }
+
+    private void Cancel()
+    {
+        DialogInstance.Close<MaskedWord>(DialogResult.Cancel, null);
+    }
+}

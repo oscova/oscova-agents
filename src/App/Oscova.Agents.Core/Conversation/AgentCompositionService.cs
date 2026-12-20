@@ -154,7 +154,7 @@ public partial class AgentCompositionService(
             ExecutionEnvironments?.Find(ExecutionProviderId)?.AllowsHostCommand == true
                 ? toolsets
                 : toolsets.Where(registration => registration.Toolset is not HostShellToolset);
-        agentOrchestrator.SyncTools(availableToolsets, mcpTools, mcpMetadata, projectTools.Decorate);
+        agentOrchestrator.SyncTools(availableToolsets, mcpTools, mcpMetadata, tool => projectTools.Decorate(tool, privacySettings));
     }
 
     private ToolGovernanceSettings? _toolGovernance;

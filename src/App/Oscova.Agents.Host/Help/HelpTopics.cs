@@ -67,6 +67,7 @@ public static class HelpTopics
     public const string PromptVariables = "dialog.prompt-variables";
     public const string PromptEditor = "dialog.prompt-editor";
     public const string HookEditor = "dialog.hook-editor";
+    public const string MaskedWordEditor = "dialog.masked-word-editor";
     public const string HookApiKeyEditor = "dialog.hook-api-key-editor";
     public const string HookSecretEditor = "dialog.hook-secret-editor";
     public const string AgentImport = "dialog.agent-import";

@@ -1,5 +1,8 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
+using Oscova.Agents.Host.Localization;
 using Oscova.Agents.Core.ApiContracts.Privacy;
 using Oscova.Agents.Core.Settings;
 using Oscova.Agents.Infrastructure.Users;
@@ -15,6 +18,7 @@ namespace Oscova.Agents.Host.Server.Controllers;
 public sealed class PrivacySettingsController(
     UserServiceManager userServiceManager,
     IModelProviderCatalog modelProviderCatalog,
+    IStringLocalizer<SettingsText> localizer,
     ILogger<PrivacySettingsController> logger)
     : UserScopeControllerBase(userServiceManager)
 {
@@ -55,6 +59,25 @@ public sealed class PrivacySettingsController(
             return BadRequest("Automatic sign-out must be Off, 5, 15, or 30 minutes.");
         }
 
+        // Name the field to correct and never repeat the text an account wants hidden.
+        var words = request.MaskedWords;
+        if (words.Any(word => string.IsNullOrWhiteSpace(word.Text) || string.IsNullOrWhiteSpace(word.Replacement)))
+        {
+            return BadRequest("Each masked word needs both Text to hide and Replace with.");
+        }
+
+        // The page shows this message, so it names the repeated field by the label the person sees.
+        var repeated = words.DistinctBy(word => word.Text, StringComparer.Ordinal).Count() != words.Count
+            ? localizer.GetOrDefault(SettingsTextKeys.PrivacyMaskedWordsTextLabel, "Text to hide")
+            : words.DistinctBy(word => word.Replacement, StringComparer.Ordinal).Count() != words.Count
+                ? localizer.GetOrDefault(SettingsTextKeys.PrivacyMaskedWordsReplacementLabel, "Replace with")
+                : null;
+        if (repeated is not null)
+        {
+            return BadRequest(string.Format(CultureInfo.CurrentCulture, localizer.GetOrDefault(
+                SettingsTextKeys.PrivacyMaskedWordsDuplicateError, "{0}: two masked words have the same value. Change one of them."), repeated));
+        }
+
         try
         {
             var userScope = await GetUserScopeAsync(ct);
@@ -64,7 +87,8 @@ public sealed class PrivacySettingsController(
             settings.ApplyFrom(new PrivacySettings.Snapshot
             {
                 IsLocalOnly = request.IsLocalOnly,
-                IdleLogoutMinutes = request.IdleLogoutMinutes
+                IdleLogoutMinutes = request.IdleLogoutMinutes,
+                MaskedWords = [.. words]
             });
 
             await settings.SaveAsync();
@@ -88,6 +112,7 @@ public sealed class PrivacySettingsController(
         {
             IsLocalOnly = userScope.PrivacySettings.IsLocalOnly,
             IdleLogoutMinutes = userScope.PrivacySettings.IdleLogoutMinutes,
+            MaskedWords = userScope.PrivacySettings.MaskedWords,
             DisabledNetworkToolCount = userScope.CrewService.Tools
                 .Count(tool => userScope.CrewService.Tools.GetNetworkScope(tool.Name) == NetworkScope.Egress),
             CloudProviderNames = [.. userScope.ModelProviderSettings.ModelProviderConfigs

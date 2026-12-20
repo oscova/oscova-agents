@@ -69,6 +69,7 @@ public static class HelpTopicRegistry
         [HelpTopics.PromptVariables] = new("dialog.prompt-variables.md"),
         [HelpTopics.PromptEditor] = new("dialog.prompt-editor.md"),
         [HelpTopics.HookEditor] = new("dialog.hook-editor.md"),
+        [HelpTopics.MaskedWordEditor] = new("dialog.masked-word-editor.md"),
         [HelpTopics.HookApiKeyEditor] = new("dialog.hook-api-key-editor.md"),
         [HelpTopics.HookSecretEditor] = new("dialog.hook-secret-editor.md"),
         [HelpTopics.AgentImport] = new("dialog.agent-import.md"),

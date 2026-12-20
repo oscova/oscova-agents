@@ -30,6 +30,26 @@ Local model providers, local tools, loopback services and LAN endpoints remain a
 > **Important:**
 > Offline mode is an agent-run policy, not a host-wide network switch. Settings operations and explicitly enabled external channel transports have their own behavior.
 
+## Hide text from agents
+
+**Masked words** keep text such as a person's name away from the model when an agent works with your files. The agent reads a replacement, and your files keep the real text.
+
+1. Open **Settings > Accounts & Access > Privacy**.
+2. Under **Masked words**, select **Add word**.
+3. Enter the exact text in **Text to hide**.
+4. Enter what agents see in **Replace with**, or select **Generate** for a short random code.
+5. Select **Save**, then **Save Privacy Settings**.
+
+| When the agent | What happens |
+|---|---|
+| Reads, searches or lists files, or extracts text from a PDF | Each match shows the replacement, including in file names. |
+| Writes, edits or patches a file | The replacement it wrote is saved as the real text. |
+
+Matching is exact and case-sensitive. Use a replacement that does not appear in your files, because every occurrence of it is written back as the real text.
+
+> **Important:**
+> Masked words cover the built-in file tools, including encrypted files and files on a paired device. Text you type in chat, attachments, images, shell commands and plugin or MCP tools are sent as they are.
+
 ## Sign out an idle browser
 
 **Automatic sign-out** ends this browser profile's session after a period without human activity.

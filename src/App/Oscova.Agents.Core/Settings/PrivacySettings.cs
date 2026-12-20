@@ -12,6 +12,7 @@ public sealed class PrivacySettings : SettingsBase
 
     private bool _isLocalOnly;
     private int _idleLogoutMinutes;
+    private IReadOnlyList<MaskedWord> _maskedWords = [];
 
     public static IReadOnlyList<int> AllowedIdleLogoutMinutes { get; } = [0, 5, 15, 30];
 
@@ -42,16 +43,27 @@ public sealed class PrivacySettings : SettingsBase
             AllowedIdleLogoutMinutes.Contains(value) ? value : 0);
     }
 
+    /// <summary>
+    /// Texts the built-in file tools replace for the agent and put back when it writes.
+    /// </summary>
+    public IReadOnlyList<MaskedWord> MaskedWords
+    {
+        get => _maskedWords;
+        set => SetProperty(ref _maskedWords, value);
+    }
+
     public Snapshot CreateSnapshot() => new()
     {
         IsLocalOnly = IsLocalOnly,
-        IdleLogoutMinutes = IdleLogoutMinutes
+        IdleLogoutMinutes = IdleLogoutMinutes,
+        MaskedWords = [.. MaskedWords]
     };
 
     public void ApplyFrom(Snapshot data)
     {
         IsLocalOnly = data.IsLocalOnly;
         IdleLogoutMinutes = data.IdleLogoutMinutes;
+        MaskedWords = data.MaskedWords;
     }
 
     public override string ToYaml() => Yaml.Serialize(CreateSnapshot());
@@ -69,5 +81,8 @@ public sealed class PrivacySettings : SettingsBase
     {
         public bool IsLocalOnly { get; set; }
         public int IdleLogoutMinutes { get; set; }
+
+        // Settings saved before masked words existed have no list and load as empty.
+        public List<MaskedWord> MaskedWords { get; set; } = [];
     }
 }

@@ -442,6 +442,17 @@ public static class SettingsTextKeys
     public const string PrivacySaveSuccessToast = "Settings.Privacy.SaveSuccessToast";
     public const string PrivacySaveFailedToast = "Settings.Privacy.SaveFailedToast";
     public const string PrivacySaveFailedWithMessageToast = "Settings.Privacy.SaveFailedWithMessageToast";
+    public const string PrivacyMaskedWordsTitle = "Settings.Privacy.MaskedWords.Title";
+    public const string PrivacyMaskedWordsDescription = "Settings.Privacy.MaskedWords.Description";
+    public const string PrivacyMaskedWordsAddButton = "Settings.Privacy.MaskedWords.AddButton";
+    public const string PrivacyMaskedWordsEmpty = "Settings.Privacy.MaskedWords.Empty";
+    public const string PrivacyMaskedWordsTextLabel = "Settings.Privacy.MaskedWords.TextLabel";
+    public const string PrivacyMaskedWordsReplacementLabel = "Settings.Privacy.MaskedWords.ReplacementLabel";
+    public const string PrivacyMaskedWordsGenerateButton = "Settings.Privacy.MaskedWords.GenerateButton";
+    public const string PrivacyMaskedWordsReplacementHint = "Settings.Privacy.MaskedWords.ReplacementHint";
+    public const string PrivacyMaskedWordsAddDialogTitle = "Settings.Privacy.MaskedWords.AddDialogTitle";
+    public const string PrivacyMaskedWordsEditDialogTitle = "Settings.Privacy.MaskedWords.EditDialogTitle";
+    public const string PrivacyMaskedWordsDuplicateError = "Settings.Privacy.MaskedWords.DuplicateError";
     public const string ConnectedAccountsAvailableBadge = "Settings.ConnectedAccounts.AvailableBadge";
     public const string ConnectedAccountsNoProvidersMessage = "Settings.ConnectedAccounts.NoProvidersMessage";
     public const string ConnectedAccountsUnavailableBadge = "Settings.ConnectedAccounts.UnavailableBadge";

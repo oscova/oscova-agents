@@ -1,8 +1,10 @@
 @using Oscova.Agents.Core.ApiContracts.Privacy
 @inject SettingsApiClient SettingsApiClient
+@inject IDialogService DialogService
 @inject IToastService ToastService
 @inject ILogger<SettingsPrivacySection> Logger
 @inject IStringLocalizer<SettingsText> Loc
+@inject IStringLocalizer<CommonText> CommonLoc
 
 <UnsavedChangesGuard IsDirty="@IsDirty" />
 
@@ -120,6 +122,59 @@ else
         </div>
 
 
+        @* Masked words join the page draft, so Save and Reset below cover them. *@
+        <section class="custom-settings-group custom-settings-form space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 sm:flex-nowrap">
+                <div class="min-w-0">
+                    <h4 class="font-semibold mb-2">@Loc.GetOrDefault(SettingsTextKeys.PrivacyMaskedWordsTitle, "Masked words")</h4>
+                    <p class="text-sm opacity-70">@Loc.GetOrDefault(SettingsTextKeys.PrivacyMaskedWordsDescription, "When an agent reads your files, it sees the replacement. Your files keep the real text, and text you type in chat is not replaced.")</p>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm shrink-0" @onclick="() => EditMaskedWordAsync(null)">
+                    <span class="iconify lucide--plus size-4" aria-hidden="true"></span>
+                    @Loc.GetOrDefault(SettingsTextKeys.PrivacyMaskedWordsAddButton, "Add word")
+                </button>
+            </div>
+
+            @if (_draft.MaskedWords.Count == 0)
+            {
+                <p class="text-sm opacity-70">@Loc.GetOrDefault(SettingsTextKeys.PrivacyMaskedWordsEmpty, "No masked words yet.")</p>
+            }
+            else
+            {
+                @* A long list scrolls inside the group under its pinned header, so the page actions stay in reach. *@
+                <div class="custom-settings-table-container max-h-96 overflow-auto">
+                    <table class="table table-pin-rows custom-settings-adaptive-table">
+                        <thead>
+                            <tr>
+                                <th>@Loc.GetOrDefault(SettingsTextKeys.PrivacyMaskedWordsTextLabel, "Text to hide")</th>
+                                <th>@Loc.GetOrDefault(SettingsTextKeys.PrivacyMaskedWordsReplacementLabel, "Replace with")</th>
+                                <th class="custom-settings-actions text-right">@CommonLoc.GetOrDefault(CommonTextKeys.Actions, "Actions")</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var word in _draft.MaskedWords)
+                            {
+                                <tr>
+                                    <td data-label="@Loc.GetOrDefault(SettingsTextKeys.PrivacyMaskedWordsTextLabel, "Text to hide")">
+                                        <div class="max-w-xs [overflow-wrap:anywhere] font-medium" dir="auto">@word.Text</div>
+                                    </td>
+                                    <td data-label="@Loc.GetOrDefault(SettingsTextKeys.PrivacyMaskedWordsReplacementLabel, "Replace with")">
+                                        <div class="max-w-xs [overflow-wrap:anywhere]" dir="auto">@word.Replacement</div>
+                                    </td>
+                                    <td class="custom-settings-actions" data-label="@CommonLoc.GetOrDefault(CommonTextKeys.Actions, "Actions")">
+                                        <div class="flex flex-wrap justify-end gap-2">
+                                            <button type="button" class="btn btn-ghost btn-xs btn-square" title="@CommonLoc.GetOrDefault(CommonTextKeys.Edit, "Edit")" aria-label="@CommonLoc.GetOrDefault(CommonTextKeys.Edit, "Edit")" @onclick="() => EditMaskedWordAsync(word)"><span class="iconify lucide--pencil size-4" aria-hidden="true"></span></button>
+                                            <button type="button" class="btn btn-ghost text-error btn-xs btn-square" title="@CommonLoc.GetOrDefault(CommonTextKeys.Remove, "Remove")" aria-label="@CommonLoc.GetOrDefault(CommonTextKeys.Remove, "Remove")" @onclick="() => RemoveMaskedWord(word)"><span class="iconify lucide--trash-2 size-4" aria-hidden="true"></span></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+
         <section class="custom-settings-group custom-settings-form">
             <h4 class="font-semibold mb-2">@Loc.GetOrDefault(SettingsTextKeys.PrivacyAutoLogoutTitle, "Automatic sign-out")</h4>
             <p class="text-sm opacity-70 mb-4">
@@ -166,7 +221,8 @@ else
 
     private bool IsDirty =>
         _saved.IsLocalOnly != _draft.IsLocalOnly ||
-        _saved.IdleLogoutMinutes != _draft.IdleLogoutMinutes;
+        _saved.IdleLogoutMinutes != _draft.IdleLogoutMinutes ||
+        !_saved.MaskedWords.SequenceEqual(_draft.MaskedWords);
 
     protected override async Task OnInitializedAsync()
     {
@@ -204,6 +260,7 @@ else
             var request = CreateRequest(await SettingsApiClient.GetPrivacySettingsAsync());
             if (_draft.IsLocalOnly != _saved.IsLocalOnly) { request.IsLocalOnly = _draft.IsLocalOnly; }
             if (_draft.IdleLogoutMinutes != _saved.IdleLogoutMinutes) { request.IdleLogoutMinutes = _draft.IdleLogoutMinutes; }
+            if (!_draft.MaskedWords.SequenceEqual(_saved.MaskedWords)) { request.MaskedWords = _draft.MaskedWords; }
 
             await SettingsApiClient.SavePrivacySettingsAsync(request);
             ToastService.Show(Loc.GetOrDefault(SettingsTextKeys.PrivacySaveSuccessToast, "Privacy settings saved"), ToastType.Success);
@@ -227,12 +284,36 @@ else
         _draft = CreateRequest(_summary);
     }
 
+    // The dialog edits a copy. Its Save changes only the page draft, and a null word adds a new entry.
+    private async Task EditMaskedWordAsync(MaskedWord? word)
+    {
+        var result = await DialogService.ShowAsync<MaskedWordEditorDialog, MaskedWord>(
+            new Dictionary<string, object?>
+            {
+                ["Word"] = word is null ? new MaskedWord() : word with { },
+                ["IsEditing"] = word is not null
+            });
+
+        if (result.IsOk && result.Data is { } edited)
+        {
+            _draft.MaskedWords = word is null
+                ? [.. _draft.MaskedWords, edited]
+                : [.. _draft.MaskedWords.Select(existing => ReferenceEquals(existing, word) ? edited : existing)];
+        }
+    }
+
+    private void RemoveMaskedWord(MaskedWord word)
+    {
+        _draft.MaskedWords = [.. _draft.MaskedWords.Where(existing => !ReferenceEquals(existing, word))];
+    }
+
     private static UpdatePrivacySettingsRequest CreateRequest(PrivacySettingsSummary? summary)
     {
         return new UpdatePrivacySettingsRequest
         {
             IsLocalOnly = summary?.IsLocalOnly ?? false,
-            IdleLogoutMinutes = summary?.IdleLogoutMinutes ?? 0
+            IdleLogoutMinutes = summary?.IdleLogoutMinutes ?? 0,
+            MaskedWords = summary?.MaskedWords ?? []
         };
     }
 

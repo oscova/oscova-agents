@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net.Http.Headers;
 
 namespace Oscova.Agents.Host.Services.Api;
@@ -14,6 +15,9 @@ public sealed class ApiAuthorizationHandler(ApiAccessTokenProvider accessTokenPr
                 request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
             }
         }
+
+        // The page's language travels with its API calls, so a message the server writes reaches the page in that language.
+        request.Headers.AcceptLanguage.TryParseAdd(CultureInfo.CurrentUICulture.Name);
 
         return await base.SendAsync(request, cancellationToken).ConfigureAwait(false);
     }

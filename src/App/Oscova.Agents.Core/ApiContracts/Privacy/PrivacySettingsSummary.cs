@@ -1,3 +1,5 @@
+using Oscova.Agents.Core.Settings;
+
 namespace Oscova.Agents.Core.ApiContracts.Privacy;
 
 /// <summary>
@@ -12,4 +14,7 @@ public sealed class PrivacySettingsSummary
     public int DisabledNetworkToolCount { get; set; }
 
     public IReadOnlyList<string> CloudProviderNames { get; set; } = [];
+
+    /// <summary>The account's full masked words list.</summary>
+    public IReadOnlyList<MaskedWord> MaskedWords { get; set; } = [];
 }

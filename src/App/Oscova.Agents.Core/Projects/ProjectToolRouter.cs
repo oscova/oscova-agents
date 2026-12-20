@@ -31,10 +31,21 @@ public sealed class ProjectToolRouter(RunContextAccessor runs, ProjectAccessServ
     public static void SetFileMetadata(FunctionCallContent call, string key, string value) =>
         call.AdditionalProperties = new(call.AdditionalProperties ?? []) { [key] = value };
 
-    /// <summary>Adds routing only to the existing file and shell toolsets shared with device projects.</summary>
-    public AIFunction Decorate(AIFunction tool)
+    /// <summary>Adds routing to a tool, and the account's masked words to the built-in text file, directory and PDF tools.</summary>
+    public AIFunction Decorate(AIFunction tool, PrivacySettings privacy)
     {
         var owner = tool.UnderlyingMethod?.DeclaringType;
+        var routed = Route(tool, owner);
+
+        // Masked words wrap the routed tool, so the replacement covers server and paired-device execution alike.
+        return typeof(TextFileToolsetBase).IsAssignableFrom(owner) || owner == typeof(DirectoryToolset) || owner == typeof(PdfToolset)
+            ? new MaskedWordsFunction(routed, privacy)
+            : routed;
+    }
+
+    // Adds routing only to the existing file and shell toolsets shared with device projects.
+    private AIFunction Route(AIFunction tool, Type? owner)
+    {
         var file = owner == typeof(CodingToolset) || owner == typeof(DirectoryToolset);
         var shell = IsShellToolset(owner);
         var pluginId = plugins.Plugins.FirstOrDefault(plugin => plugin.Toolsets.Any(contribution =>

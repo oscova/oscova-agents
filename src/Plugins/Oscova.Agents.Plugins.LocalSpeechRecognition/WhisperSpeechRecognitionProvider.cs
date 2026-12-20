@@ -192,7 +192,9 @@ internal sealed class WhisperSpeechRecognitionProvider : ISpeechRecognitionProvi
                 // The selected distribution alone does not prove that the CUDA backend registered.
                 if (RuntimeOptions.LoadedLibrary != RuntimeLibrary.Cuda ||
                     runtimeInfo?.Contains("CUDA : ", StringComparison.Ordinal) != true)
+                {
                     throw new InvalidOperationException("Whisper did not register its CUDA backend.");
+                }
 
                 _factory = WhisperFactory.FromPath(ModelPath);
             }
