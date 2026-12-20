@@ -7,9 +7,9 @@
     .label { font-size: 14px; font-weight: 600; }
     .note { font-size: 12.5px; fill: #5b6472; }
     .line { fill: none; stroke: #d0d7e0; stroke-width: 1.4; }
-    .local { fill: none; stroke: #7c31f6; stroke-width: 1.6; }
-    .optin { fill: none; stroke: #9a6a12; stroke-width: 1.6; stroke-dasharray: 5 5; }
-    .dot { fill: #7c31f6; animation: run 10s linear infinite; }
+    .local { fill: none; stroke: #254354; stroke-width: 1.6; }
+    .optin { fill: none; stroke: #19745f; stroke-width: 1.6; stroke-dasharray: 5 5; }
+    .dot { fill: #254354; animation: run 10s linear infinite; }
     @keyframes run {
       0%, 4% { transform: translate(182px, 180px); opacity: 0; }
       6% { transform: translate(182px, 180px); opacity: 1; }
@@ -33,7 +33,7 @@
   <text x="48" y="176" class="label">Your browser</text>
   <text x="48" y="196" class="note">any device you allow</text>
 
-  <rect x="230" y="40" width="380" height="320" rx="12" fill="#f4f2fe" stroke="#7c31f6" stroke-width="1.4"/>
+  <rect x="230" y="40" width="380" height="320" rx="12" fill="#ebf0f3" stroke="#254354" stroke-width="1.4"/>
   <text x="250" y="70" class="h">Hardware you own</text>
 
   <rect x="262" y="140" width="316" height="80" rx="8" fill="#ffffff" stroke="#d0d7e0"/>
@@ -66,7 +66,7 @@
   <text x="660" y="205" class="note">model downloads</text>
 
   <path class="optin" d="M578 198H636V258"/>
-  <rect x="584" y="258" width="104" height="28" rx="14" fill="#fbfbfd" stroke="#9a6a12" stroke-width="1.4"/>
+  <rect x="584" y="258" width="104" height="28" rx="14" fill="#fbfbfd" stroke="#19745f" stroke-width="1.4"/>
   <text x="636" y="277" text-anchor="middle" class="label" style="font-size:12.5px">Egress Audit</text>
   <text x="700" y="268" class="label">Only when you use them</text>
   <text x="700" y="288" class="note">cloud models, Internet</text>
