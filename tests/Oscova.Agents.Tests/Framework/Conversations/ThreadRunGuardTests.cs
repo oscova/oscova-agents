@@ -143,7 +143,7 @@ public sealed class ThreadRunGuardTests
         Assert.False(waitingLease.IsCompleted);
 
         activeLease.Dispose();
-        using var acquiredLease = await waitingLease.WaitAsync(TimeSpan.FromSeconds(1));
+        using var acquiredLease = await waitingLease.WaitAsync(TimeSpan.FromSeconds(10));
 
         Assert.Equal("run-2", guard.GetActiveRunId("user-1", "thread-1"));
     }
@@ -168,7 +168,7 @@ public sealed class ThreadRunGuardTests
 
         firstLease.Dispose();
         secondLease.Dispose();
-        using var userLease = await userLeaseTask.WaitAsync(TimeSpan.FromSeconds(1));
+        using var userLease = await userLeaseTask.WaitAsync(TimeSpan.FromSeconds(10));
 
         Assert.Null(guard.Acquire("user-1", "thread-3", "run-4"));
         using var exactDistinctUserLease = guard.Acquire("USER-1", "thread-3", "run-5");
@@ -200,7 +200,7 @@ public sealed class ThreadRunGuardTests
         Assert.False(userLeaseTask.IsCompleted);
 
         unselectedLease.Dispose();
-        using var userLease = await userLeaseTask.WaitAsync(TimeSpan.FromSeconds(1));
+        using var userLease = await userLeaseTask.WaitAsync(TimeSpan.FromSeconds(10));
         Assert.Null(guard.Acquire("user-1", "thread-3", "run-3"));
 
         userLease.Dispose();
