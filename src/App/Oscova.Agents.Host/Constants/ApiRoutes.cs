@@ -15,8 +15,9 @@ public static class ApiRoutes
 
     public static class Projects
     {
-        public static string Download(string? projectId, string? threadId, string rootId, string path, string? agentId = null) =>
-            $"{Read(projectId, threadId, "download", agentId)}?rootId={Uri.EscapeDataString(rootId)}&path={Uri.EscapeDataString(path)}";
+        public static string WorkspaceFile(string? projectId, string? threadId, string rootId, string path, string? agentId, string action, string? source = null) =>
+            $"{Read(projectId, threadId, action, agentId)}?rootId={Uri.EscapeDataString(rootId)}&path={Uri.EscapeDataString(path)}" +
+            (source is null ? "" : $"&source={Uri.EscapeDataString(source)}");
         public const string Catalog = "api/projects";
         public static string Project(string id) => $"{Catalog}/{Uri.EscapeDataString(id)}";
         public static string Read(string? projectId, string? threadId, string action, string? agentId = null)

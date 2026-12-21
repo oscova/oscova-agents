@@ -856,9 +856,6 @@
 	<data name="Chat.Artifacts.EmptyTitle"><value>Nenhum artefato ainda</value></data>
 	<data name="Chat.Artifacts.EmptyDescription"><value>Os arquivos criados ou atualizados por esta conversa aparecerão aqui.</value></data>
 	<data name="Chat.Artifacts.Download"><value>Baixar artefato</value></data>
-	<data name="Chat.Artifacts.Loading"><value>Carregando pré-visualização do artefato</value></data>
-	<data name="Chat.Artifacts.UpdatedFormat"><value>Atualizado em {0}</value></data>
-	<data name="Chat.Artifacts.PreviewTooLarge"><value>Este arquivo é grande demais para ser pré-visualizado aqui.</value></data>
 	<data name="Chat.Artifacts.PreviewUnavailable"><value>Esta pré-visualização não está mais disponível.</value></data>
 	<data name="Chat.Artifacts.DownloadOnly"><value>A pré-visualização não está disponível para este tipo de arquivo.</value></data>
 	<data name="Chat.Artifacts.FileType"><value>Arquivo</value></data>

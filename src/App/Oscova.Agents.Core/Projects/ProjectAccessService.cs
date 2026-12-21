@@ -193,7 +193,7 @@ public sealed class ProjectAccessService(
     public static IReadOnlyList<ProjectFileRoot> GetRoots(IReadOnlyList<AllowedDirectory> directories) =>
         directories.Select(directory => new ProjectFileRoot(GetRootId(directory),
             directory.Label, directory.IsWorkingDirectory, directory.AgentPath == PathHelper.SelfAgentPath,
-            directory.AccessMode == WorkspaceAccessMode.ReadOnly)).OrderByDescending(root => root.IsProject).ToArray();
+            directory.AccessMode == WorkspaceAccessMode.ReadOnly, directory.AgentPath)).OrderByDescending(root => root.IsProject).ToArray();
 
     /// <summary>Lists direct children through the same held-handle boundary used by file tools.</summary>
     public static ProjectFileListing ListFiles(IReadOnlyList<AllowedDirectory> directories, string rootId, string? path)
@@ -227,8 +227,19 @@ public sealed class ProjectAccessService(
             ?? throw new KeyNotFoundException("The selected folder is unavailable. Refresh the folder list.");
     }
 
-    private static string GetRootId(AllowedDirectory directory) =>
-        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(directory.Value)));
+    /// <summary>Uses the owning filesystem's comparison rules and most specific grant for every preview.</summary>
+    public static ProjectFileLocation DescribeFile(IReadOnlyList<AllowedDirectory> directories, string path)
+    {
+        if (!PathHelper.TryGetContainingDirectory(path, directories, out var root) || root?.AgentPath is null)
+        { throw new UnauthorizedAccessException("The file has no workspace root."); }
+
+        return new(GetRootId(root), PathHelper.ResolveToAgentPath(path, [root]),
+            PathHelper.ToSlashSeparatedRelativePath(Path.GetRelativePath(root.Value, path)), PathId(PathHelper.GetPathComparisonKey(path)));
+    }
+
+    private static string GetRootId(AllowedDirectory directory) => PathId(directory.Value);
+
+    private static string PathId(string path) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(path)));
 
     /// <summary>Reads a held stream within the text byte and line limits without returning partial file contents.</summary>
     public static async Task<ProjectFilePreview> ReadTextAsync(Stream stream, CancellationToken ct)

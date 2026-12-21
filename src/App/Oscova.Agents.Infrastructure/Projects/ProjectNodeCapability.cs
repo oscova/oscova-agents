@@ -74,9 +74,12 @@ public sealed class ProjectNodeCapability : INodeCapability
             git.GetChangeAsync(CurrentProject, selection, directories(), ct), name: ProjectCapability.Change));
         _tools.Add(AIFunctionFactory.Create(GetEnvironmentAsync, name: ProjectCapability.Environment));
         _tools.Add(AIFunctionFactory.Create(ReadFileChunkAsync, name: ProjectCapability.ReadFileChunk));
-        _tools.Add(AIFunctionFactory.Create((string path, CancellationToken ct) =>
-            StoredFileEditing.ReadAsync(directories(), ResolveEditablePath(path), ct),
-            name: ProjectCapability.ReadEditableFile));
+        _tools.Add(AIFunctionFactory.Create(async (string path, CancellationToken ct) =>
+        {
+            var file = ResolveEditablePath(path);
+            var snapshot = await StoredFileEditing.ReadAsync(directories(), file, ct).ConfigureAwait(false);
+            return snapshot with { Location = ProjectAccessService.DescribeFile(directories(), file) };
+        }, name: ProjectCapability.ReadEditableFile));
         _tools.Add(AIFunctionFactory.Create((string path, byte[] bytes, string expectedRevision, CancellationToken ct) =>
             StoredFileEditing.SaveAsync(directories(), ResolveEditablePath(path),
                 bytes, expectedRevision, ct), name: ProjectCapability.SaveEditableFile));
@@ -196,7 +199,7 @@ public sealed class ProjectNodeCapability : INodeCapability
         }
 
         var directories = _runs.Current!.AllowedDirectories;
-        var hostPath = PathHelper.ResolveAuthorizedHostPath(path, directories, WorkspacePathAccess.Read);
+        var hostPath = ResolveEditablePath(path);
         using var stream = new WorkspaceFileAccess(() => directories).OpenRead(hostPath);
         var length = stream.Length;
         var revision = File.GetLastWriteTimeUtc(hostPath).Ticks;
@@ -205,7 +208,8 @@ public sealed class ProjectNodeCapability : INodeCapability
         stream.Position = offset;
         var bytes = new byte[(int)Math.Min(count, length - offset)];
         await stream.ReadExactlyAsync(bytes, ct).ConfigureAwait(false);
-        return new(length, revision, bytes);
+        // Only the metadata request needs the node's canonical path and comparison rules.
+        return new(length, revision, bytes, count == 0 ? ProjectAccessService.DescribeFile(directories, hostPath) : null);
     }
 
     /// <summary>Runs a bounded copy of the selected skill with the existing project shell executor.</summary>

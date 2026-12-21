@@ -784,9 +784,6 @@
 	<data name="Chat.Artifacts.EmptyTitle"><value>Aún no hay artefactos</value></data>
 	<data name="Chat.Artifacts.EmptyDescription"><value>Los archivos creados o actualizados por este hilo aparecerán aquí.</value></data>
 	<data name="Chat.Artifacts.Download"><value>Descargar artefacto</value></data>
-	<data name="Chat.Artifacts.Loading"><value>Cargando vista previa del artefacto</value></data>
-	<data name="Chat.Artifacts.UpdatedFormat"><value>Actualizado {0}</value></data>
-	<data name="Chat.Artifacts.PreviewTooLarge"><value>Este archivo es demasiado grande para mostrarlo aquí.</value></data>
 	<data name="Chat.Artifacts.PreviewUnavailable"><value>Esta vista previa ya no está disponible.</value></data>
 	<data name="Chat.Artifacts.DownloadOnly"><value>La vista previa no está disponible para este tipo de archivo.</value></data>
 	<data name="Chat.Artifacts.FileType"><value>Archivo</value></data>

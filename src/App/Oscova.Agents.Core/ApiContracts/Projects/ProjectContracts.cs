@@ -7,7 +7,7 @@ public sealed record CreateProjectRequest(string Name, string RootPath, string? 
 public sealed record ValidatedProjectRoot(string Path, string Key);
 
 /// <summary>Describes a selectable folder without accepting host paths in file requests.</summary>
-public sealed record ProjectFileRoot(string Id, string Name, bool IsProject, bool IsPrivate, bool IsReadOnly);
+public sealed record ProjectFileRoot(string Id, string Name, bool IsProject, bool IsPrivate, bool IsReadOnly, string? AgentPath = null);
 
 /// <summary>Describes a direct child of the selected folder.</summary>
 public sealed record ProjectFileEntry(string Name, string Path, bool IsDirectory, long Length, string FullPath, string AgentPath);
@@ -18,9 +18,12 @@ public sealed record ProjectFileListing(IReadOnlyList<ProjectFileEntry> Entries,
 /// <summary>Distinguishes displayable text from status-only file and repository responses.</summary>
 public enum ProjectReadState { Ready, Binary, TooLarge, Unavailable, NotRepository, GitMissing, Unsupported, RefreshRequired }
 
+/// <summary>Identifies the authorized file on its owning device without disclosing a native path.</summary>
+public sealed record ProjectFileLocation(string RootId, string AgentPath, string RelativePath, string FileId);
+
 /// <summary>Returns bounded text, current editing access and its stored format.</summary>
 public sealed record ProjectFilePreview(ProjectReadState State, string Text = "", string? Revision = null,
-    bool CanEdit = false, bool HasUtf8Bom = false, string NewLine = "\n");
+    bool CanEdit = false, bool HasUtf8Bom = false, string NewLine = "\n", ProjectFileLocation? Location = null);
 
 /// <summary>Replaces existing text only when the originally loaded stored revision still matches.</summary>
 public sealed record SaveProjectFileRequest(string Text, string ExpectedRevision);

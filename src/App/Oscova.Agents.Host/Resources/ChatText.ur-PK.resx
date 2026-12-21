@@ -856,9 +856,6 @@
 	<data name="Chat.Artifacts.EmptyTitle"><value>ابھی تک کوئی آرٹیفیکٹ نہیں</value></data>
 	<data name="Chat.Artifacts.EmptyDescription"><value>اس تھریڈ کی تخلیق کردہ یا اپ ڈیٹ کردہ فائلیں یہاں ظاہر ہوں گی۔</value></data>
 	<data name="Chat.Artifacts.Download"><value>آرٹیفیکٹ ڈاؤن لوڈ کریں</value></data>
-	<data name="Chat.Artifacts.Loading"><value>آرٹیفیکٹ کا پیش نظارہ لوڈ ہو رہا ہے</value></data>
-	<data name="Chat.Artifacts.UpdatedFormat"><value>{0} کو اپ ڈیٹ کیا گیا</value></data>
-	<data name="Chat.Artifacts.PreviewTooLarge"><value>یہ فائل اتنی بڑی ہے کہ یہاں اس کا پیش نظارہ نہیں کیا جا سکتا۔</value></data>
 	<data name="Chat.Artifacts.PreviewUnavailable"><value>یہ پیش نظارہ اب دستیاب نہیں ہے۔</value></data>
 	<data name="Chat.Artifacts.DownloadOnly"><value>اس قسم کی فائل کے لیے پیش نظارہ دستیاب نہیں ہے۔</value></data>
 	<data name="Chat.Artifacts.FileType"><value>فائل</value></data>

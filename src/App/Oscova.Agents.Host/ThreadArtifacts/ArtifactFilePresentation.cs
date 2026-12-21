@@ -1,3 +1,5 @@
+using Oscova.Agents.Secrets;
+
 namespace Oscova.Agents.Host.Artifacts;
 
 /// <summary>
@@ -28,6 +30,17 @@ public static class ArtifactFilePresentation
     /// Selects the renderer for a file without executing active content.
     /// </summary>
     public static ArtifactPreviewKind GetPreviewKind(string fileName) => Resolve(fileName).Kind;
+
+    /// <summary>The inner filename determines syntax highlighting and Markdown rendering after decryption.</summary>
+    public static string PresentationName(string fileName) => EncryptedFileContent.IsEncryptedPath(fileName)
+        ? fileName[..^EncryptedFileContent.FileExtension.Length] : fileName;
+
+    /// <summary>Decrypted Markdown keeps the same document-relative links as its plaintext form.</summary>
+    public static bool IsMarkdown(string fileName) =>
+        GetPreviewKind(PresentationName(fileName)) == ArtifactPreviewKind.Markdown;
+
+    /// <summary>Identifies original bytes that may stream directly into a Workspace viewer.</summary>
+    public static bool IsMedia(string fileName) => GetPreviewKind(fileName) is ArtifactPreviewKind.Image or ArtifactPreviewKind.Pdf;
 
     /// <summary>
     /// Returns whether a plain browser tab can show the file safely without an in-app viewer.

@@ -1,3 +1,4 @@
+using System.Net;
 using Oscova.Agents.Core.ApiContracts.Projects;
 using Oscova.Agents.Core.Settings;
 using Oscova.Agents.Host.Constants;
@@ -27,21 +28,27 @@ public sealed class ProjectsApiClient(HttpClient httpClient) : ApiClientBase
     }
 
     /// <summary>Lists the server-authorized folders of a conversation or the selected agent.</summary>
-    public Task<IReadOnlyList<ProjectFileRoot>> GetRootsAsync(string? projectId, string? threadId, CancellationToken ct, string? agentId = null) =>
-        GetAsync<IReadOnlyList<ProjectFileRoot>>(ApiRoutes.Projects.Read(projectId, threadId, "roots", agentId), ct);
+    public Task<IReadOnlyList<ProjectFileRoot>> GetRootsAsync(string? projectId, string? threadId, CancellationToken ct, string? agentId = null, string? source = null) =>
+        GetAsync<IReadOnlyList<ProjectFileRoot>>(ApiRoutes.Projects.Read(projectId, threadId, "roots", agentId) +
+            (source is null ? "" : $"?source={Uri.EscapeDataString(source)}"), ct);
 
     /// <summary>Lists bounded direct children of the selected root.</summary>
     public Task<ProjectFileListing> ListFilesAsync(string? projectId, string? threadId, string rootId, string path, CancellationToken ct, string? agentId = null) =>
-        GetAsync<ProjectFileListing>($"{ApiRoutes.Projects.Read(projectId, threadId, "files", agentId)}?rootId={Uri.EscapeDataString(rootId)}&path={Uri.EscapeDataString(path)}", ct);
+        GetAsync<ProjectFileListing>(ApiRoutes.Projects.WorkspaceFile(projectId, threadId, rootId, path, agentId, "files"), ct);
 
-    /// <summary>Loads bounded text from the selected root.</summary>
-    public Task<ProjectFilePreview> ReadFileAsync(string? projectId, string? threadId, string rootId, string path, CancellationToken ct, string? agentId = null) =>
-        GetAsync<ProjectFilePreview>($"{ApiRoutes.Projects.Read(projectId, threadId, "file", agentId)}?rootId={Uri.EscapeDataString(rootId)}&path={Uri.EscapeDataString(path)}", ct);
+    /// <summary>Reads the authorized location and bounded preview through the originating file route.</summary>
+    public Task<ProjectFilePreview> ReadFileAsync(string route, CancellationToken ct) =>
+        GetAsync<ProjectFilePreview>(route, ct);
 
-    /// <summary>Replaces existing selected text only when its stored revision still matches.</summary>
-    public Task<ProjectFileSaveResult> SaveFileAsync(string? projectId, string? threadId, string rootId,
-        string path, SaveProjectFileRequest request, CancellationToken ct, string? agentId = null) =>
-        SaveTextAsync(httpClient, $"{ApiRoutes.Projects.Read(projectId, threadId, "file", agentId)}?rootId={Uri.EscapeDataString(rootId)}&path={Uri.EscapeDataString(path)}", request, ct);
+    /// <summary>Retains a revision conflict as a recoverable result instead of a failed transport.</summary>
+    public async Task<ProjectFileSaveResult> SaveFileAsync(string route, SaveProjectFileRequest request, CancellationToken ct)
+    {
+        using var response = await httpClient.PutAsJsonAsync(route, request, ct).ConfigureAwait(false);
+        if (response.StatusCode != HttpStatusCode.Conflict) { await EnsureSuccessAsync(response).ConfigureAwait(false); }
+
+        return await response.Content.ReadFromJsonAsync<ProjectFileSaveResult>(ct).ConfigureAwait(false)
+            ?? throw new InvalidDataException("The server returned no confirmed file save result.");
+    }
 
     /// <summary>Loads repository-wide change status.</summary>
     public Task<ProjectChanges> GetChangesAsync(string projectId, string? threadId, CancellationToken ct) =>

@@ -6,6 +6,8 @@ Select **Open workspace** in chat. Files, artifacts, changes and browser pages s
 
 - In General drafts, **Files** shows the selected agent's allowed folders. Project drafts show only the project folder. Select a file to open its tab.
 - **Artifacts** lists files the agent created, changed or linked in this chat.
+- Open a file from a reply, **Files** or a Markdown link to return to the same tab and draft. The header shows the full path you can give the agent.
+- Markdown links and images use the document's folder. Images and PDFs open for viewing.
 - In the file menu, **Add to chat** places a removable card above your draft showing the file's name and path.
 - **Download** saves a copy to your device.
 - **Edit** opens writable text files (512 KiB and 5,000 lines maximum). **Save** appears when you change the text. Select it to update the original.

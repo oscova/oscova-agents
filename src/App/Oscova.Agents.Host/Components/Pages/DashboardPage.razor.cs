@@ -820,8 +820,10 @@ public partial class DashboardPage : ComponentBase, IDisposable
     {
         if (_workspace is null) { return; }
 
-        await _workspace.OpenArtifactAsync(artifactId);
+        // Show the panel while the selected file is being read from its owning device.
+        var opening = _workspace.OpenArtifactAsync(artifactId);
         await OpenActivityAsync();
+        await opening;
     }
 
     private async Task ToggleActivityWideAsync()

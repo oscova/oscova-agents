@@ -784,9 +784,6 @@
 	<data name="Chat.Artifacts.EmptyTitle"><value>No artifacts yet</value></data>
 	<data name="Chat.Artifacts.EmptyDescription"><value>Files created or updated by this thread will appear here.</value></data>
 	<data name="Chat.Artifacts.Download"><value>Download artifact</value></data>
-	<data name="Chat.Artifacts.Loading"><value>Loading artifact preview</value></data>
-	<data name="Chat.Artifacts.UpdatedFormat"><value>Updated {0}</value></data>
-	<data name="Chat.Artifacts.PreviewTooLarge"><value>This file is too large to preview here.</value></data>
 	<data name="Chat.Artifacts.PreviewUnavailable"><value>This preview is no longer available.</value></data>
 	<data name="Chat.Artifacts.DownloadOnly"><value>Preview is not available for this file type.</value></data>
 	<data name="Chat.Artifacts.FileType"><value>File</value></data>

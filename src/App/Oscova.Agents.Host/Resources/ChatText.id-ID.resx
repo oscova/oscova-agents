@@ -856,9 +856,6 @@
 	<data name="Chat.Artifacts.EmptyTitle"><value>Belum ada artefak</value></data>
 	<data name="Chat.Artifacts.EmptyDescription"><value>Berkas yang dibuat atau diperbarui oleh utas ini akan muncul di sini.</value></data>
 	<data name="Chat.Artifacts.Download"><value>Unduh artefak</value></data>
-	<data name="Chat.Artifacts.Loading"><value>Memuat pratinjau artefak</value></data>
-	<data name="Chat.Artifacts.UpdatedFormat"><value>Diperbarui {0}</value></data>
-	<data name="Chat.Artifacts.PreviewTooLarge"><value>Berkas ini terlalu besar untuk dipratinjau di sini.</value></data>
 	<data name="Chat.Artifacts.PreviewUnavailable"><value>Pratinjau ini tidak lagi tersedia.</value></data>
 	<data name="Chat.Artifacts.DownloadOnly"><value>Pratinjau tidak tersedia untuk jenis berkas ini.</value></data>
 	<data name="Chat.Artifacts.FileType"><value>Berkas</value></data>

@@ -383,9 +383,6 @@ public static class ChatTextKeys
     public const string ArtifactsEmptyTitle = "Chat.Artifacts.EmptyTitle";
     public const string ArtifactsEmptyDescription = "Chat.Artifacts.EmptyDescription";
     public const string ArtifactsDownload = "Chat.Artifacts.Download";
-    public const string ArtifactsLoading = "Chat.Artifacts.Loading";
-    public const string ArtifactsUpdatedFormat = "Chat.Artifacts.UpdatedFormat";
-    public const string ArtifactsPreviewTooLarge = "Chat.Artifacts.PreviewTooLarge";
     public const string ArtifactsPreviewUnavailable = "Chat.Artifacts.PreviewUnavailable";
     public const string ArtifactsDownloadOnly = "Chat.Artifacts.DownloadOnly";
     public const string ArtifactsFileType = "Chat.Artifacts.FileType";

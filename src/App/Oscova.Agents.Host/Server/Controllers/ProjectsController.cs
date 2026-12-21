@@ -65,14 +65,14 @@ public sealed class ProjectsController(UserServiceManager users, ProjectGitServi
 
     /// <summary>Lists server workspace roots and the separately addressed node project.</summary>
     [HttpGet("{projectId}/threads/{threadId}/roots")]
-    public async Task<IActionResult> Roots(string projectId, string threadId, CancellationToken ct)
+    public async Task<IActionResult> Roots(string projectId, string threadId, CancellationToken ct, string? source = null)
     {
         try
         {
-            var (project, directories) = await ResolveAsync(projectId, threadId, ct);
+            var (project, directories) = await ResolveAsync(projectId, threadId, ct, source);
             var roots = ProjectAccessService.GetRoots(directories);
             return Ok(project.NodeId is null ? roots :
-                new[] { new ProjectFileRoot(NodeProjectRoot, project.Name, true, false, false) }.Concat(roots).ToArray());
+                new[] { new ProjectFileRoot(NodeProjectRoot, project.Name, true, false, false, "/project") }.Concat(roots).ToArray());
         }
         catch (Exception ex) when (TryProblem(ex, out var response)) { return response; }
     }
@@ -99,20 +99,13 @@ public sealed class ProjectsController(UserServiceManager users, ProjectGitServi
     /// <summary>Reads a bounded text preview from the selected root's owning machine.</summary>
     [HttpGet("{projectId}/file")]
     [HttpGet("{projectId}/threads/{threadId}/file")]
-    public async Task<IActionResult> FilePreview(string projectId, string? threadId, string? rootId, string path, CancellationToken ct)
+    public async Task<IActionResult> FilePreview(string projectId, string? threadId, string? rootId, string path, CancellationToken ct, string? source = null)
     {
         try
         {
-            var (project, directories) = await ResolveAsync(projectId, threadId, ct);
             ApplyPrivateFileHeaders();
-            if (project.NodeId is not null && (rootId is null || rootId == NodeProjectRoot))
-            {
-                ValidateNodeFilePath(project, path);
-                return Ok(await editing.ReadAsync(GetUserId(), new(path, [], project), ct));
-            }
-
-            var root = ProjectAccessService.SelectRoot(directories, rootId ?? ProjectAccessService.GetRoots(directories)[0].Id);
-            return Ok(await editing.ReadAsync(GetUserId(), new(ProjectAccessService.ResolveRelativePath(root, path), directories), ct));
+            var target = await ResolveFileAsync(projectId, threadId, rootId, path, source, ct);
+            return Ok(await editing.ReadAsync(GetUserId(), target, ct));
         }
         catch (Exception ex) when (TryProblem(ex, out var response)) { return response; }
     }
@@ -120,26 +113,12 @@ public sealed class ProjectsController(UserServiceManager users, ProjectGitServi
     /// <summary>Downloads the selected original from its owning device under current project grants.</summary>
     [HttpGet("{projectId}/download")]
     [HttpGet("{projectId}/threads/{threadId}/download")]
-    public async Task<IActionResult> Download(string projectId, string? threadId, string? rootId, string path, CancellationToken ct)
+    public async Task<IActionResult> Download(string projectId, string? threadId, string? rootId, string path, CancellationToken ct, bool inline = false, string? source = null)
     {
         try
         {
-            var (project, directories) = await ResolveAsync(projectId, threadId, ct);
-            ApplyPrivateFileHeaders();
-            WorkspaceFileTarget target;
-            if (project.NodeId is not null && (rootId is null || rootId == NodeProjectRoot))
-            {
-                ValidateNodeFilePath(project, path);
-                target = new(path, [], project);
-            }
-            else
-            {
-                var root = ProjectAccessService.SelectRoot(directories, rootId ?? ProjectAccessService.GetRoots(directories)[0].Id);
-                target = new(ProjectAccessService.ResolveRelativePath(root, path), directories);
-            }
-
-            return File(await files.OpenReadAsync(GetUserId(), target, ct), "application/octet-stream",
-                path.Split('/').Last(), enableRangeProcessing: true);
+            var target = await ResolveFileAsync(projectId, threadId, rootId, path, source, ct);
+            return await WorkspaceDownloadAsync(files, target, inline, ct);
         }
         catch (Exception ex) when (TryProblem(ex, out var response)) { return response; }
     }
@@ -149,24 +128,12 @@ public sealed class ProjectsController(UserServiceManager users, ProjectGitServi
     [ChatWrite]
     [HttpPut("{projectId}/threads/{threadId}/file")]
     public async Task<IActionResult> SaveFile(string projectId, string? threadId, string? rootId, string path,
-        SaveProjectFileRequest request, CancellationToken ct)
+        SaveProjectFileRequest request, CancellationToken ct, string? source = null)
     {
         try
         {
-            var (project, directories) = await ResolveAsync(projectId, threadId, ct);
             ApplyPrivateFileHeaders();
-            WorkspaceFileTarget target;
-            if (project.NodeId is not null && (rootId is null || rootId == NodeProjectRoot))
-            {
-                ValidateNodeFilePath(project, path);
-                target = new(path, [], project);
-            }
-            else
-            {
-                var root = ProjectAccessService.SelectRoot(directories, rootId ?? ProjectAccessService.GetRoots(directories)[0].Id);
-                target = new(ProjectAccessService.ResolveRelativePath(root, path), directories);
-            }
-
+            var target = await ResolveFileAsync(projectId, threadId, rootId, path, source, ct);
             var result = await editing.SaveAsync(GetUserId(), target, request, ct);
             return result.Conflict ? Conflict(result) : Ok(result);
         }
@@ -210,6 +177,21 @@ public sealed class ProjectsController(UserServiceManager users, ProjectGitServi
         return result.Deserialize<T>(Microsoft.Extensions.AI.AIJsonUtilities.DefaultOptions) ?? throw new InvalidDataException("The node returned no project response.");
     }
 
+    // Resolve the selected device once under the current grants for reads, streaming and saves.
+    private async Task<WorkspaceFileTarget> ResolveFileAsync(string projectId, string? threadId, string? rootId,
+        string path, string? source, CancellationToken ct)
+    {
+        var (project, directories) = await ResolveAsync(projectId, threadId, ct, source);
+        if (project.NodeId is not null && (rootId is null || rootId == NodeProjectRoot))
+        {
+            ValidateNodeFilePath(project, path);
+            return new(path, [], project);
+        }
+
+        var root = ProjectAccessService.SelectRoot(directories, rootId ?? ProjectAccessService.GetRoots(directories)[0].Id);
+        return new(ProjectAccessService.ResolveRelativePath(root, path), directories);
+    }
+
     // Invalid browser-relative paths remain request errors before any node operation is dispatched.
     private static void ValidateNodeFilePath(ProjectDefinition project, string path)
     {
@@ -218,7 +200,7 @@ public sealed class ProjectsController(UserServiceManager users, ProjectGitServi
     }
 
     private async Task<(ProjectDefinition Project, IReadOnlyList<AllowedDirectory> Directories)> ResolveAsync(
-        string projectId, string? threadId, CancellationToken ct)
+        string projectId, string? threadId, CancellationToken ct, string? source = null)
     {
         var scope = await GetUserScopeAsync(ct);
         var project = await scope.ProjectAccess.AuthorizeAsync(projectId, ct);
@@ -230,8 +212,7 @@ public sealed class ProjectsController(UserServiceManager users, ProjectGitServi
         var thread = await scope.ChatThreadRepository.GetThreadAsync(scope.UserId, threadId, ct);
         if (thread is null || thread.ProjectId != projectId) { throw new KeyNotFoundException(); }
 
-        var directories = await scope.ProjectAccess.ResolveThreadDirectoriesAsync(thread, scope.CrewService,
-            scope.AgentDefinitionStore, ct: ct);
+        var directories = await WorkspaceDirectoriesAsync(scope, thread, source, ct);
         return (project, directories);
     }
 

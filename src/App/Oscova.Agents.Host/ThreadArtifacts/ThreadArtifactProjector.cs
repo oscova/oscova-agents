@@ -82,10 +82,10 @@ public static class ThreadArtifactProjector
         // Links to app pages such as /tasks navigate in place instead of resolving as files.
         if (string.IsNullOrWhiteSpace(url) || IsPageLink(url.Trim())) { return null; }
 
-        var path = Uri.UnescapeDataString(url.Trim());
-        if (path.StartsWith('#') || path.StartsWith("//", StringComparison.Ordinal)) { return null; }
+        var path = Uri.UnescapeDataString(url.Trim().Split('?', '#')[0]);
+        if (path.StartsWith("//", StringComparison.Ordinal)) { return null; }
 
-        if (!IsDriveQualified(path) && Uri.TryCreate(path, UriKind.Absolute, out var uri))
+        if (!path.StartsWith('/') && !IsDriveQualified(path) && Uri.TryCreate(path, UriKind.Absolute, out var uri))
         {
             if (!uri.IsFile) { return null; }
 
@@ -96,10 +96,9 @@ public static class ThreadArtifactProjector
         if (path.Length == 0) { return null; }
 
         // Uploads and selected packages stay on the server even in a device project.
-        var environment = projectSelected && !path.StartsWith(PathHelper.ToExtraMountAgentPath(ChatRunAccess.AttachmentDirectoryLabel) + "/", StringComparison.Ordinal) &&
-            !path.StartsWith(PathHelper.ToExtraMountAgentPath(ChatGeneratedImageFiles.DirectoryLabel) + "/", StringComparison.Ordinal) &&
-            !PathHelper.IsPackagePath(path) &&
+        var environment = projectSelected && !IsArtifactOnly(path) &&
             !path.StartsWith("/workspace/", StringComparison.Ordinal) &&
+            !path.StartsWith(PathHelper.SharedAgentPath + "/", StringComparison.Ordinal) &&
             !path.StartsWith(PathHelper.SelfAgentPath + "/", StringComparison.Ordinal) &&
             !path.StartsWith("/private/", StringComparison.Ordinal)
             ? "project" : "workspace";
@@ -118,6 +117,11 @@ public static class ThreadArtifactProjector
 
         return new ArtifactBuilder(agentId, path).ToArtifact(environment);
     }
+
+    // Thread files and packages have their own grants outside the browsable workspace.
+    internal static bool IsArtifactOnly(string path) => PathHelper.IsPackagePath(path) ||
+        path.StartsWith(PathHelper.ToExtraMountAgentPath(ChatRunAccess.AttachmentDirectoryLabel) + "/", StringComparison.Ordinal) ||
+        path.StartsWith(PathHelper.ToExtraMountAgentPath(ChatGeneratedImageFiles.DirectoryLabel) + "/", StringComparison.Ordinal);
 
     private static void ApplySegment(
         string? agentId,
@@ -318,7 +322,8 @@ public static class ThreadArtifactProjector
         return NormalizeAgentPath($"{baseDirectory.TrimEnd('/', '\\')}/{path}");
     }
 
-    private static string NormalizeAgentPath(string path)
+    // Document links normalize only the relative part after selecting a mount, so excess parents survive.
+    internal static string NormalizeAgentPath(string path)
     {
         var normalized = PathHelper.ToSlashSeparatedRelativePath(path.Trim());
         var uncRooted = normalized.StartsWith("//", StringComparison.Ordinal);
@@ -327,6 +332,8 @@ public static class ThreadArtifactProjector
         var contentStart = uncRooted ? 2 : rooted ? 1 : drivePrefix.Length;
         var segments = normalized[contentStart..]
             .Split('/', StringSplitOptions.RemoveEmptyEntries);
+        // Keep excess parents for the file resolver to reject. Named mounts include the folder name.
+        var rootDepth = !rooted ? 0 : segments.FirstOrDefault() is "workspace" or "mnt" ? 2 : 1;
         var stack = new List<string>();
 
         foreach (var segment in segments)
@@ -336,7 +343,7 @@ public static class ThreadArtifactProjector
                 continue;
             }
 
-            if (segment == ".." && stack.Count > 0 && stack[^1] != "..")
+            if (segment == ".." && stack.Count > rootDepth && stack[^1] != "..")
             {
                 stack.RemoveAt(stack.Count - 1);
                 continue;

@@ -1,5 +1,6 @@
 using Oscova.Agents.Core.ApiContracts.Nodes;
 using Oscova.Agents.Core.Nodes;
+using Oscova.Agents.Core.ApiContracts.Projects;
 
 namespace Oscova.Agents.Host.Server.Services;
 
@@ -8,6 +9,8 @@ internal sealed class NodeArtifactStream(NodeFileChunk metadata,
     Func<long, int, CancellationToken, Task<NodeFileChunk>> read) : Stream
 {
     private long _position;
+    public long LastWriteTicks => metadata.LastWriteTicks;
+    public ProjectFileLocation? Location => metadata.Location;
     public override bool CanRead => true;
     public override bool CanSeek => true;
     public override bool CanWrite => false;

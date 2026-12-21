@@ -856,9 +856,6 @@
 	<data name="Chat.Artifacts.EmptyTitle"><value>لا توجد عناصر ناتجة بعد</value></data>
 	<data name="Chat.Artifacts.EmptyDescription"><value>ستظهر الملفات التي تم إنشاؤها أو تحديثها بواسطة هذه المحادثة هنا.</value></data>
 	<data name="Chat.Artifacts.Download"><value>تنزيل العنصر الناتج</value></data>
-	<data name="Chat.Artifacts.Loading"><value>جارٍ تحميل معاينة العنصر الناتج</value></data>
-	<data name="Chat.Artifacts.UpdatedFormat"><value>تم التحديث {0}</value></data>
-	<data name="Chat.Artifacts.PreviewTooLarge"><value>هذا الملف كبير جداً ولا يمكن معاينته هنا.</value></data>
 	<data name="Chat.Artifacts.PreviewUnavailable"><value>هذه المعاينة لم تعد متوفرة.</value></data>
 	<data name="Chat.Artifacts.DownloadOnly"><value>المعاينة غير متوفرة لهذا النوع من الملفات.</value></data>
 	<data name="Chat.Artifacts.FileType"><value>ملف</value></data>

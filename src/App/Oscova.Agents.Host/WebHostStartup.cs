@@ -252,7 +252,6 @@ public static class WebHostStartup
         builder.Services.AddScoped<NodesApiClient>();
 
         builder.Services.AddScoped<ProjectsApiClient>();
-        builder.Services.AddScoped<ArtifactApiClient>();
         builder.Services.AddScoped<SystemHubClient>();
         builder.Services.AddSingleton<RuntimeVersionService>();
         builder.Services.AddSingleton<ApplicationUpdateService>();

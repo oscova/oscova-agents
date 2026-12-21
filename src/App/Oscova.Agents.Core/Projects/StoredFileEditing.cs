@@ -9,7 +9,7 @@ using Oscova.Agents.Workspace;
 namespace Oscova.Agents.Core.Projects;
 
 /// <summary>Transfers one complete bounded file without rereading independent chunks.</summary>
-public sealed record StoredFileSnapshot(ProjectReadState State, byte[] Bytes, string? Revision, bool CanEdit);
+public sealed record StoredFileSnapshot(ProjectReadState State, byte[] Bytes, string? Revision, bool CanEdit, ProjectFileLocation? Location = null);
 
 /// <summary>Shares bounded snapshots and contained conditional replacement between server and node.</summary>
 public static class StoredFileEditing

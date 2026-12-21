@@ -102,7 +102,7 @@
 }
 .custom-workspace-dirty { flex-shrink: 0; color: var(--color-warning); }
 .custom-workspace-document-content { display: flex; flex: 1; min-height: 0; flex-direction: column; overflow: hidden; }
-.custom-workspace-empty { display: flex; flex: 1; flex-direction: column; justify-content: center; align-items: center; gap: .5rem; padding: 1rem; text-align: center; }
+.activity-side-panel ::deep .custom-workspace-empty { display: flex; flex: 1; flex-direction: column; justify-content: center; align-items: center; gap: .5rem; padding: 1rem; text-align: center; }
 
 .custom-workspace-return {
     position: absolute;

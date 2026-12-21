@@ -856,9 +856,6 @@
 	<data name="Chat.Artifacts.EmptyTitle"><value>尚无工件</value></data>
 	<data name="Chat.Artifacts.EmptyDescription"><value>由此会话创建或更新的文件将显示在此处。</value></data>
 	<data name="Chat.Artifacts.Download"><value>下载工件</value></data>
-	<data name="Chat.Artifacts.Loading"><value>正在加载工件预览</value></data>
-	<data name="Chat.Artifacts.UpdatedFormat"><value>更新于 {0}</value></data>
-	<data name="Chat.Artifacts.PreviewTooLarge"><value>此文件过大，无法在此处预览。</value></data>
 	<data name="Chat.Artifacts.PreviewUnavailable"><value>此预览已不再可用。</value></data>
 	<data name="Chat.Artifacts.DownloadOnly"><value>此文件类型不支持预览。</value></data>
 	<data name="Chat.Artifacts.FileType"><value>文件</value></data>

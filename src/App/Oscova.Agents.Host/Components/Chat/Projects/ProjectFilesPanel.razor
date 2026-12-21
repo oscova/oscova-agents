@@ -6,75 +6,82 @@
 @inject IDialogService Dialogs
 @inject IJSRuntime JS
 
-@* Browses authorized roots and keeps file drafts in the current Workspace. *@
+@* Maps document references through the available roots independently of the folder shown in the tree. *@
 <div @ref="_root" class="custom-workspace-browser">
-    <div class="custom-workspace-content @(_selectedPath is not null ? "custom-workspace-has-preview" : null)">
-        <nav class="custom-workspace-tree" aria-label="@Loc[ChatTextKeys.ProjectFiles]">
-            <div class="custom-workspace-tree-resizer" role="separator" tabindex="0" aria-orientation="vertical"
-                 aria-label="@Loc[ChatTextKeys.WorkspaceResizeFiles]" aria-valuemax="60" data-dashboard-resizer="tree"></div>
-            <div class="custom-workspace-toolbar custom-workspace-tree-toolbar">
-                <DropdownMenu RootClass="custom-workspace-root" TriggerClass="custom-workspace-root-select btn btn-ghost btn-sm" Placement="dropdown-bottom"
-                              Title="@Loc[ChatTextKeys.ProjectFiles]" Disabled="@(_roots.Count == 0)" ContentClass="w-64 max-w-[calc(100vw-1.5rem)] p-1" CloseOnContentClick="@true">
-                    <TriggerContent>
-                        <span class="iconify lucide--folder-open size-4" aria-hidden="true"></span>
-                        @if (_roots.FirstOrDefault(root => root.Id == _rootId) is { } selectedRoot)
-                        {
-                            <span class="truncate">@(selectedRoot.IsProject ? Project?.Name ?? selectedRoot.Name : selectedRoot.Name)</span>
-                            @if (selectedRoot.IsPrivate || selectedRoot.IsReadOnly)
-                            {
-                                <span class="custom-workspace-root-state">@Loc[selectedRoot.IsPrivate ? ChatTextKeys.ProjectPrivateData : ChatTextKeys.AgentConversationReadOnly]</span>
-                            }
-                        }
-                        <span class="iconify lucide--chevron-down size-3" aria-hidden="true"></span>
-                    </TriggerContent>
-                    <ChildContent>
-                        <ul class="menu max-h-80 overflow-y-auto p-0">
-                            @foreach (var root in _roots)
-                            {
-                                <li><button type="button" aria-pressed="@(root.Id == _rootId ? "true" : "false")" @onclick="() => ChangeRootAsync(root.Id)">
-                                    <span class="truncate">@(root.IsProject ? Project?.Name ?? root.Name : root.Name)</span>
-                                    @if (root.IsPrivate || root.IsReadOnly)
-                                    {
-                                        <span class="text-xs">@Loc[root.IsPrivate ? ChatTextKeys.ProjectPrivateData : ChatTextKeys.AgentConversationReadOnly]</span>
-                                    }
-                                </button></li>
-                            }
-                        </ul>
-                    </ChildContent>
-                </DropdownMenu>
-                <button type="button" class="btn btn-ghost btn-sm btn-square shrink-0" title="@CommonLoc[CommonTextKeys.Refresh]" aria-label="@CommonLoc[CommonTextKeys.Refresh]" @onclick="RefreshAsync" disabled="@_loading">
-                    <span class="@(_loading ? "loading loading-spinner loading-xs" : "iconify lucide--refresh-cw size-4")" aria-hidden="true"></span>
-                </button>
-            </div>
-            <div class="custom-workspace-tree-scroll custom-scrollbar">
-                @if (_error is not null) { <p class="text-error wrap-anywhere text-sm" role="alert">@_error</p> }
-                @Tree(string.Empty)
-            </div>
-        </nav>
-        @if (_selectedPath is not null)
+    <div class="custom-workspace-content @(EditingState.SelectedFile is not null || !ShowTree && EditingState.IsOpening ? "custom-workspace-has-preview" : null)">
+        @if (ShowTree)
         {
-            <section class="custom-workspace-preview">
-                <div class="custom-workspace-path">
-                    <button type="button" class="custom-workspace-back btn btn-ghost btn-sm btn-square" title="@CommonLoc[CommonTextKeys.Back]" aria-label="@CommonLoc[CommonTextKeys.Back]" @onclick="BrowseAsync">
-                        <span class="iconify lucide--arrow-left size-4" aria-hidden="true"></span>
+            <nav class="custom-workspace-tree" aria-label="@Loc[ChatTextKeys.ProjectFiles]">
+                <div class="custom-workspace-tree-resizer" role="separator" tabindex="0" aria-orientation="vertical"
+                     aria-label="@Loc[ChatTextKeys.WorkspaceResizeFiles]" aria-valuemax="60" data-dashboard-resizer="tree"></div>
+                <div class="custom-workspace-toolbar custom-workspace-tree-toolbar">
+                    <DropdownMenu RootClass="custom-workspace-root" TriggerClass="custom-workspace-root-select btn btn-ghost btn-sm" Placement="dropdown-bottom"
+                                  Title="@Loc[ChatTextKeys.ProjectFiles]" Disabled="@(_roots.Count == 0)" ContentClass="w-64 max-w-[calc(100vw-1.5rem)] p-1" CloseOnContentClick="@true">
+                        <TriggerContent>
+                            <span class="iconify lucide--folder-open size-4" aria-hidden="true"></span>
+                            @if (_roots.FirstOrDefault(root => root.Id == _rootId) is { } selectedRoot)
+                            {
+                                <span class="truncate">@(selectedRoot.IsProject ? Project?.Name ?? selectedRoot.Name : selectedRoot.Name)</span>
+                                @if (selectedRoot.IsPrivate || selectedRoot.IsReadOnly)
+                                {
+                                    <span class="custom-workspace-root-state">@Loc[selectedRoot.IsPrivate ? ChatTextKeys.ProjectPrivateData : ChatTextKeys.AgentConversationReadOnly]</span>
+                                }
+                            }
+                            <span class="iconify lucide--chevron-down size-3" aria-hidden="true"></span>
+                        </TriggerContent>
+                        <ChildContent>
+                            <ul class="menu max-h-80 overflow-y-auto p-0">
+                                @foreach (var root in _roots)
+                                {
+                                    <li><button type="button" aria-pressed="@(root.Id == _rootId ? "true" : "false")" @onclick="() => ChangeRootAsync(root.Id)">
+                                        <span class="truncate">@(root.IsProject ? Project?.Name ?? root.Name : root.Name)</span>
+                                        @if (root.IsPrivate || root.IsReadOnly)
+                                        {
+                                            <span class="text-xs">@Loc[root.IsPrivate ? ChatTextKeys.ProjectPrivateData : ChatTextKeys.AgentConversationReadOnly]</span>
+                                        }
+                                    </button></li>
+                                }
+                            </ul>
+                        </ChildContent>
+                    </DropdownMenu>
+                    <button type="button" class="btn btn-ghost btn-sm btn-square shrink-0" title="@CommonLoc[CommonTextKeys.Refresh]" aria-label="@CommonLoc[CommonTextKeys.Refresh]" @onclick="RefreshAsync" disabled="@_loading">
+                        <span class="@(_loading ? "loading loading-spinner loading-xs" : "iconify lucide--refresh-cw size-4")" aria-hidden="true"></span>
                     </button>
-                    <p class="truncate text-xs" title="@_selectedPath">@_selectedPath</p>
                 </div>
-                @if (_selectedFile is not null)
-                {
-                    <WorkspaceTextEditor File="@_selectedFile" RefreshVersion="@(RefreshVersion + _refreshVersion)" ImageUrl="@ImageUrl" />
-                }
-                else if (_selectedImageUrl is { } imageUrl)
-                {
-                    <FileImagePreview @key="(imageUrl, _refreshVersion)" Src="@imageUrl" FileName="@Path.GetFileName(_selectedPath)" />
-                }
-            </section>
+                <div class="custom-workspace-tree-scroll custom-scrollbar">
+                    @if (_error is not null) { <p class="text-error wrap-anywhere text-sm" role="alert">@_error</p> }
+                    @Tree(string.Empty)
+                </div>
+            </nav>
         }
-        else
+        @* Wait for the first mount lookup so the browser never resolves images against the app page. *@
+        @if (EditingState.SelectedFile is null ? EditingState.IsOpening : _loading && _referenceRoots.Count == 0)
+        {
+            <div class="custom-workspace-preview custom-workspace-placeholder" role="status">
+                <span class="loading loading-spinner shrink-0" aria-label="@CommonLoc[CommonTextKeys.Loading]"></span>
+            </div>
+        }
+        else if (EditingState.SelectedFile is { } file)
+        {
+            <div class="custom-workspace-preview">
+                @if (_unavailable) { <p role="status">@Loc[ChatTextKeys.ArtifactsPreviewUnavailable]</p> }
+                <ArtifactPreview @key="@file" File="@file" RefreshVersion="@(RefreshVersion + _refreshVersion)" ImageUrl="@ImageUrl" OnRetry="@RetryAsync"
+                                 OnBrowse="@(ShowTree ? OnBrowse : default)" />
+            </div>
+        }
+        else if (ShowTree)
         {
             <div class="custom-workspace-preview custom-workspace-placeholder">
                 <span class="iconify lucide--folder-open size-7" aria-hidden="true"></span>
                 <p>@Loc[ChatTextKeys.WorkspaceSelectFile]</p>
+            </div>
+        }
+        else
+        {
+            <div class="custom-workspace-empty" role="status">
+                <span class="iconify lucide--files size-8" aria-hidden="true"></span>
+                <p>@Loc[ChatTextKeys.ArtifactsEmptyTitle]</p>
+                <p class="text-sm text-base-content/60">@Loc[ChatTextKeys.ArtifactsEmptyDescription]</p>
             </div>
         }
     </div>
@@ -86,38 +93,45 @@
     [Parameter] public string? ProjectId { get; set; }
     [Parameter] public ProjectDefinition? Project { get; set; }
     [Parameter] public long RefreshVersion { get; set; }
-    [Parameter] public EventCallback OnDocumentOpened { get; set; }
+    [Parameter] public bool ShowTree { get; set; } = true;
+    [Parameter] public EventCallback<WorkspaceFileDraft> OnDocumentOpened { get; set; }
+    [Parameter] public EventCallback OnRootChanged { get; set; }
     [Parameter] public EventCallback OnBrowse { get; set; }
     [Parameter] public EventCallback<WorkspaceFileReference> OnAddToChat { get; set; }
     [CascadingParameter] public WorkspaceEditingState EditingState { get; set; } = default!;
-    private (WorkspaceEditingState, string?, string?, long, string?)? _scope;
+    private (WorkspaceEditingState, string?, string?, long, string?, string? Source)? _scope;
+    private IReadOnlyList<ProjectFileRoot> _referenceRoots = [];
     private IReadOnlyList<ProjectFileRoot> _roots = [];
     private readonly Dictionary<string, ProjectFileListing> _folders = new(StringComparer.Ordinal);
-    private readonly List<ProjectFileEntry> _openFiles = [];
     private long _refreshVersion;
     private string _rootId = string.Empty;
-    private string? _selectedPath;
-    private string? _selectedImageUrl;
-    private WorkspaceFileDraft? _selectedFile;
     private string? _error;
     private bool _loading;
     private CancellationTokenSource? _request;
     private ElementReference _root;
     private DotNetObjectReference<ProjectFilesPanel>? _dotNet;
     private bool _disposed;
+    private bool _unavailable;
+    private WorkspaceFileDraft? _current;
 
     protected override async Task OnParametersSetAsync()
     {
-        var scope = (EditingState, ProjectId, ThreadId, RefreshVersion, AgentId);
-        if (_scope == scope) { return; }
-        if (_scope?.Item1 != EditingState || _scope?.Item2 != ProjectId || _scope?.Item5 != AgentId)
+        if (_current != EditingState.SelectedFile) { _current = EditingState.SelectedFile; _unavailable = false; }
+
+        var source = _current?.Artifact;
+        var scope = (EditingState, ProjectId, ThreadId, RefreshVersion, AgentId,
+            Source: source?.AgentId is { } producer && producer != AgentId && ArtifactFilePresentation.IsMarkdown(_current!.Name) ? source.Id : null);
+        if (_scope == scope)
         {
-            ClearOpenFiles(_scope?.Item2);
-            _selectedPath = null;
-            _selectedFile = null;
+            if (ShowTree && !_loading && _folders.Count == 0 && _roots.Count > 0 && _error is null)
+            { await RequestAsync(ct => LoadFolderAsync(string.Empty, ct)); }
+
+            return;
         }
+        if (_scope?.Source != scope.Source) { _referenceRoots = []; }
+
         _scope = scope;
-        await RefreshAsync();
+        await LoadRootsAsync();
     }
 
     private RenderFragment Tree(string path) => @<ul class="custom-workspace-tree-list">
@@ -126,9 +140,9 @@
             @foreach (var entry in listing.Entries)
             {
                 <li @key="entry.Path">
-                    <WorkspaceFileMenu File="@entry" DownloadUrl="@DownloadUrl(entry.Path)"
+                    <WorkspaceFileMenu File="@entry" DownloadUrl="@Route(_rootId, entry.Path, "download")"
                                        OnAddToChat="@(file => OnAddToChat.InvokeAsync(new WorkspaceFileReference(file.Name, file.AgentPath, Project?.Name ?? _roots.First(root => root.Id == _rootId).Name)))">
-                    <button type="button" class="custom-workspace-tree-entry" title="@entry.Path" aria-current="@(!entry.IsDirectory && entry.Path == _selectedPath ? "page" : null)" aria-expanded="@(entry.IsDirectory ? (_folders.ContainsKey(entry.Path) ? "true" : "false") : null)" @onclick="() => SelectAsync(entry)">
+                    <button type="button" class="custom-workspace-tree-entry" title="@entry.Path" aria-current="@(!entry.IsDirectory && entry.AgentPath == EditingState.SelectedFile?.Path ? "page" : null)" aria-expanded="@(entry.IsDirectory ? (_folders.ContainsKey(entry.Path) ? "true" : "false") : null)" @onclick="() => SelectAsync(entry)">
                         <span class="custom-workspace-disclosure" aria-hidden="true">
                             @if (entry.IsDirectory) { <span class="iconify lucide--chevron-right size-3"></span> }
                         </span>
@@ -146,17 +160,26 @@
 
     private async Task RefreshAsync()
     {
-        _folders.Clear();
         _refreshVersion++;
+        await LoadRootsAsync();
+    }
+
+    private async Task LoadRootsAsync()
+    {
+        _folders.Clear();
         await RequestAsync(async ct =>
         {
             var roots = ThreadId is not null || ProjectId is null
                 ? await Api.GetRootsAsync(ProjectId, ThreadId, ct, AgentId)
-                : new ProjectFileRoot[] { new(string.Empty, Project?.Name ?? Loc[ChatTextKeys.ProjectUnavailable], true, false, false) };
+                : new ProjectFileRoot[] { new(string.Empty, Project?.Name ?? Loc[ChatTextKeys.ProjectUnavailable], true, false, false, "/project") };
+            // After an agent switch the tree belongs to the active agent, but a document keeps its producer's mounts.
+            var references = _scope?.Source is { } source
+                ? await Api.GetRootsAsync(ProjectId, ThreadId, ct, AgentId, source) : roots;
             ct.ThrowIfCancellationRequested();
+            _referenceRoots = references;
             _roots = roots;
             if (!roots.Any(root => root.Id == _rootId)) { _rootId = roots.FirstOrDefault()?.Id ?? string.Empty; }
-            if (roots.Count > 0) { await LoadFolderAsync(string.Empty, ct); }
+            if (ShowTree && roots.Count > 0) { await LoadFolderAsync(string.Empty, ct); }
         });
     }
 
@@ -164,59 +187,43 @@
     {
         if (rootId == _rootId) { return; }
         if (!await EditingState.ConfirmAsync(Dialogs)) { return; }
-        ClearOpenFiles(ProjectId);
+        await OnRootChanged.InvokeAsync();
         _rootId = rootId;
         _folders.Clear();
-        _selectedPath = null;
-        _selectedFile = null;
-        await EditingState.Changed.InvokeAsync();
+        _error = null;
         await OnBrowse.InvokeAsync();
-        await RequestAsync(ct => LoadFolderAsync(string.Empty, ct));
     }
 
     private async Task SelectAsync(ProjectFileEntry entry)
     {
         if (EditingState.IsBusy) { return; }
-        await EditingState.CaptureAsync();
         if (entry.IsDirectory)
         {
             if (_folders.Remove(entry.Path)) { return; }
             await RequestAsync(ct => LoadFolderAsync(entry.Path, ct));
             return;
         }
-        if (!_openFiles.Any(file => string.Equals(file.Path, entry.Path, StringComparison.Ordinal)))
-        {
-            _openFiles.Add(entry);
-        }
-        _selectedPath = entry.Path;
-        var projectId = ProjectId;
-        var threadId = ThreadId;
-        var agentId = AgentId;
-        var rootId = _rootId;
-        var path = entry.Path;
-        var key = FileKey(path, ProjectId);
-        // The shared header routes back through this file's existing selection and close guards.
-        if (!EditingState.Documents.Any(document => document.Key == key))
-        {
-            EditingState.Documents.Add(new(key, entry.Name, path, FileIconResolver.Resolve(entry.Name),
-                () => SelectAsync(entry), () => CloseFileAsync(entry)));
-        }
-        EditingState.SelectedDocumentKey = key;
+        await OpenAsync(_rootId, entry.Path, entry.AgentPath);
+    }
 
-        // Only text files need a draft. Images stream directly from the selected root.
-        if (ArtifactFilePresentation.GetPreviewKind(entry.Name) == ArtifactPreviewKind.Image)
-        {
-            _selectedFile = null;
-            _selectedImageUrl = DownloadUrl(path);
-        }
-        else if (!EditingState.Files.TryGetValue(key, out _selectedFile))
-        {
-            _selectedFile = new(key, entry.Name,
-                ct => Api.ReadFileAsync(projectId, threadId, rootId, path, ct, agentId),
-                (request, ct) => Api.SaveFileAsync(projectId, threadId, rootId, path, request, ct, agentId));
-            EditingState.Files.Add(key, _selectedFile);
-        }
-        await OnDocumentOpened.InvokeAsync();
+    private string Route(string rootId, string path, string action, ThreadArtifact? source = null) =>
+        ApiRoutes.Projects.WorkspaceFile(ProjectId, ThreadId, rootId, path, AgentId, action, source?.Id);
+
+    private async Task OpenAsync(string rootId, string path, string displayPath, ThreadArtifact? source = null)
+    {
+        var scope = _scope;
+        var download = Route(rootId, path, "download", source);
+        var file = await EditingState.OpenAsync(Api, displayPath, Route(rootId, path, "file", source), download,
+            download + "&inline=true",
+            Project?.NodeId is not null && _referenceRoots.Any(root => root.Id == rootId && root.IsProject), source);
+        if (!_disposed && scope == _scope) { await OnDocumentOpened.InvokeAsync(file); }
+    }
+
+    private async Task RetryAsync(WorkspaceFileDraft failed)
+    {
+        var file = await EditingState.OpenAsync(Api, failed.Path, failed.Route, failed.DownloadUrl, failed.ContentUrl,
+            failed.NodeProject, failed.Artifact);
+        if (!_disposed && failed == EditingState.SelectedFile) { await OnDocumentOpened.InvokeAsync(file); }
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -232,48 +239,57 @@
         await utils.InvokeVoidAsync("initializeWorkspaceLinks", _root, _dotNet);
     }
 
-    /// <summary>Opens a relative Markdown link from the selected file as a file in the same root.</summary>
+    /// <summary>Keeps file clicks in the workspace, including an unavailable destination.</summary>
     [JSInvokable]
-    public Task OpenMarkdownLink(string href) => ResolveFilePath(href) is { } path
-        ? SelectAsync(new ProjectFileEntry(Path.GetFileName(path), path, false, 0, string.Empty, string.Empty))
-        : Task.CompletedTask;
-
-    // Serves a relative Markdown image from the selected file's root through the authorized download route.
-    private string? ImageUrl(string href) => ResolveFilePath(href) is { } path
-        ? "/" + DownloadUrl(path)
-        : null;
-
-    private string DownloadUrl(string path) => ApiRoutes.Projects.Download(ProjectId, ThreadId, _rootId, path, AgentId);
-
-    // Returns the root-relative file a Markdown reference points at, or null when it leaves the root.
-    private string? ResolveFilePath(string href)
+    public async Task OpenMarkdownLink(string href)
     {
-        if (_selectedPath is null) { return null; }
+        if (EditingState.IsBusy || EditingState.SelectedFile is null) { return; }
 
-        // URI resolution applies the reference's dot segments relative to the file's folder and drops its query and fragment.
-        var current = new Uri("http://workspace/" + string.Join('/', _selectedPath.Split('/').Select(Uri.EscapeDataString)));
-        if (!Uri.TryCreate(current, href, out var target) || target.Scheme != current.Scheme || target.Authority != current.Authority) { return null; }
+        if (ResolveReference(href) is { } target)
+        {
+            await OpenAsync(target.Root.Id, target.Path, $"{target.Root.AgentPath}/{target.Path}", EditingState.SelectedFile.Artifact);
+            return;
+        }
 
-        var path = Uri.UnescapeDataString(target.AbsolutePath.TrimStart('/'));
-        return Path.GetFileName(path).Length == 0 ? null : path;
+        _unavailable = true;
+        await InvokeAsync(StateHasChanged);
     }
 
-    // A project root receives its API ID after chat persistence, retain the same draft and original destination.
-    private string FileKey(string path, string? projectId) =>
-        $"file:{projectId}:{(_roots.Any(root => root.Id == _rootId && root.IsProject) ? string.Empty : _rootId)}:{path}";
+    private string? ImageUrl(string href) => ResolveReference(href) is { } target
+        ? "/" + Route(target.Root.Id, target.Path, "download", EditingState.SelectedFile?.Artifact) + "&inline=true"
+        : null;
 
-    // Remove shared tabs with their original root identity before changing the file-browser scope.
-    private void ClearOpenFiles(string? projectId)
+    // Select a mount before collapsing dot segments. A parent above that mount cannot select another root.
+    private (ProjectFileRoot Root, string Path)? ResolveReference(string href)
     {
-        foreach (var file in _openFiles)
+        var file = EditingState.SelectedFile;
+        if (file?.Snapshot?.Location is not { } source ||
+            Uri.TryCreate(href, UriKind.Absolute, out var uri) && !uri.IsFile) { return null; }
+
+        var path = Uri.UnescapeDataString(href.Split('?', '#')[0]);
+        var owner = _referenceRoots.FirstOrDefault(root => root.Id == source.RootId ||
+            root.IsProject && (file.NodeProject || ThreadId is null));
+        if (owner is null || path.Length == 0) { return null; }
+
+        if (path.StartsWith('/'))
         {
-            var document = EditingState.Documents.FirstOrDefault(tab => tab.Key == FileKey(file.Path, projectId));
-            if (document is null) { continue; }
-            EditingState.Documents.Remove(document);
-            EditingState.Files.Remove(document.Key);
-            if (EditingState.SelectedDocumentKey == document.Key) { EditingState.SelectedDocumentKey = null; }
+            // A managed workspace retains its own alias when it is also the selected project.
+            var project = path.StartsWith("/project/", StringComparison.Ordinal);
+            var root = project ? _referenceRoots.FirstOrDefault(root => root.IsProject)
+                : _referenceRoots.Where(root => root.AgentPath is not null && path.StartsWith(root.AgentPath + "/", StringComparison.Ordinal))
+                    .MaxBy(root => root.AgentPath!.Length);
+            if (root is null) { return null; }
+
+            owner = root;
+            path = path[(project ? "/project/".Length : root.AgentPath!.Length + 1)..];
         }
-        _openFiles.Clear();
+        else
+        {
+            path = source.RelativePath[..(source.RelativePath.LastIndexOf('/') + 1)] + path;
+        }
+
+        path = ThreadArtifactProjector.NormalizeAgentPath(path);
+        return path.Length == 0 || path.Split('/').Contains("..", StringComparer.Ordinal) ? null : (owner, path);
     }
 
     private async Task LoadFolderAsync(string path, CancellationToken ct)
@@ -303,43 +319,6 @@
         finally
         {
             if (ReferenceEquals(_request, request)) { _request = null; _loading = false; }
-        }
-    }
-
-    /// <summary>Shows file discovery while retaining open documents and their captured drafts.</summary>
-    public async Task BrowseAsync()
-    {
-        await EditingState.CaptureAsync();
-        _selectedPath = null;
-        _selectedFile = null;
-        EditingState.SelectedDocumentKey = null;
-        await EditingState.Changed.InvokeAsync();
-        await OnBrowse.InvokeAsync();
-    }
-
-    // Closing the current file selects its neighbor without changing files on disk.
-    private async Task CloseFileAsync(ProjectFileEntry file)
-    {
-        var key = FileKey(file.Path, ProjectId);
-        if (EditingState.Files.TryGetValue(key, out var draft) && !await EditingState.ConfirmAsync(Dialogs, [draft])) { return; }
-        var wasSelected = EditingState.SelectedDocumentKey == key;
-        EditingState.Files.Remove(key);
-        var document = EditingState.Documents.FirstOrDefault(tab => tab.Key == key);
-        var index = document is null ? -1 : EditingState.Documents.IndexOf(document);
-        if (document is not null) { EditingState.Documents.Remove(document); }
-        _openFiles.Remove(file);
-        if (_selectedPath != file.Path) { return; }
-        // Closing an inactive file must not replace the artifact or Changes view currently on screen.
-        if (!wasSelected)
-        {
-            _selectedPath = null;
-            _selectedFile = null;
-            return;
-        }
-        await BrowseAsync();
-        if (EditingState.Documents.Count > 0)
-        {
-            await EditingState.Documents[Math.Clamp(index, 0, EditingState.Documents.Count - 1)].Select();
         }
     }
 

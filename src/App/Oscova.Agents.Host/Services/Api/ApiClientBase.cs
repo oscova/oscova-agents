@@ -1,21 +1,9 @@
 using Oscova.Agents.Core.ApiContracts.Common;
-using Oscova.Agents.Core.ApiContracts.Projects;
-using System.Net;
 
 namespace Oscova.Agents.Host.Services.Api;
 
 public abstract class ApiClientBase
 {
-    /// <summary>Retains a revision conflict as a recoverable result instead of a failed transport.</summary>
-    protected static async Task<ProjectFileSaveResult> SaveTextAsync(HttpClient client, string route,
-        SaveProjectFileRequest request, CancellationToken ct)
-    {
-        using var response = await client.PutAsJsonAsync(route, request, ct).ConfigureAwait(false);
-        if (response.StatusCode != HttpStatusCode.Conflict) { await EnsureSuccessAsync(response).ConfigureAwait(false); }
-
-        return await response.Content.ReadFromJsonAsync<ProjectFileSaveResult>(ct).ConfigureAwait(false)
-            ?? throw new InvalidDataException("The server returned no confirmed file save result.");
-    }
     private static readonly System.Text.Json.JsonSerializerOptions _caseInsensitive = new()
     {
         PropertyNameCaseInsensitive = true

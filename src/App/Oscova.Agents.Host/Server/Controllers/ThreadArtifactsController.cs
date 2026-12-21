@@ -37,7 +37,13 @@ public sealed class ThreadArtifactsController(
             var target = await artifactFileAccessService.ResolveTargetAsync(GetUserId(), threadId, artifactId, ct);
             if (target is null) { return NotFound(); }
 
-            return Ok(await editing.ReadAsync(GetUserId(), target.File, ct));
+            var preview = await editing.ReadAsync(GetUserId(), target.File, ct);
+            // Only workspace files get the bounded text fallback for an unregistered extension.
+            if (target.Artifact.PreviewKind == ArtifactPreviewKind.DownloadOnly && preview.Location is { } location &&
+                ThreadArtifactProjector.IsArtifactOnly(location.AgentPath))
+            { return Ok(new ProjectFilePreview(ProjectReadState.Unsupported, Location: location)); }
+
+            return Ok(preview);
         }
         catch (Exception ex) when (TryEditingProblem(ex, out var response)) { return response; }
     }
@@ -136,7 +142,6 @@ public sealed class ThreadArtifactsController(
     /// Downloads a genuine current thread artifact using its current filename.
     /// </summary>
     [HttpGet("{artifactId}/download")]
-    [HttpHead("{artifactId}/download")]
     public async Task<IActionResult> Download(
         string threadId,
         string artifactId,

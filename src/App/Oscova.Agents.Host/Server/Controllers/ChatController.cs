@@ -1039,9 +1039,9 @@ public sealed class ChatController(
     [HttpGet("threads/{threadId}/roots")]
     [HttpGet("agents/{agentId}/roots")]
     [HttpGet("roots")]
-    public async Task<IActionResult> FileRoots(string? threadId, CancellationToken ct, string? agentId = null)
+    public async Task<IActionResult> FileRoots(string? threadId, CancellationToken ct, string? agentId = null, string? source = null)
     {
-        try { return Ok(ProjectAccessService.GetRoots(await GetGeneralDirectoriesAsync(threadId, ct, agentId))); }
+        try { return Ok(ProjectAccessService.GetRoots(await GetGeneralDirectoriesAsync(threadId, ct, agentId, source))); }
         catch (Exception ex) when (TryProjectProblem(ex, out var response)) { return response; }
     }
 
@@ -1063,14 +1063,13 @@ public sealed class ChatController(
     [HttpGet("threads/{threadId}/file")]
     [HttpGet("agents/{agentId}/file")]
     [HttpGet("file")]
-    public async Task<IActionResult> FilePreview(string? threadId, string rootId, string path, CancellationToken ct, string? agentId = null)
+    public async Task<IActionResult> FilePreview(string? threadId, string rootId, string path, CancellationToken ct, string? agentId = null, string? source = null)
     {
         try
         {
             ApplyPrivateFileHeaders();
-            var directories = await GetGeneralDirectoriesAsync(threadId, ct, agentId);
-            var root = ProjectAccessService.SelectRoot(directories, rootId);
-            return Ok(await editing.ReadAsync(GetUserId(), new(ProjectAccessService.ResolveRelativePath(root, path), directories), ct));
+            var target = await ResolveFileAsync(threadId, agentId, source, rootId, path, ct);
+            return Ok(await editing.ReadAsync(GetUserId(), target, ct));
         }
         catch (Exception ex) when (TryProjectProblem(ex, out var response)) { return response; }
     }
@@ -1079,16 +1078,12 @@ public sealed class ChatController(
     [HttpGet("threads/{threadId}/download")]
     [HttpGet("agents/{agentId}/download")]
     [HttpGet("download")]
-    public async Task<IActionResult> Download(string? threadId, string rootId, string path, CancellationToken ct, string? agentId = null)
+    public async Task<IActionResult> Download(string? threadId, string rootId, string path, CancellationToken ct, string? agentId = null, bool inline = false, string? source = null)
     {
         try
         {
-            ApplyPrivateFileHeaders();
-            var directories = await GetGeneralDirectoriesAsync(threadId, ct, agentId);
-            var root = ProjectAccessService.SelectRoot(directories, rootId);
-            var target = new WorkspaceFileTarget(ProjectAccessService.ResolveRelativePath(root, path), directories);
-            return File(await files.OpenReadAsync(GetUserId(), target, ct), "application/octet-stream",
-                path.Split('/').Last(), enableRangeProcessing: true);
+            var target = await ResolveFileAsync(threadId, agentId, source, rootId, path, ct);
+            return await WorkspaceDownloadAsync(files, target, inline, ct);
         }
         catch (Exception ex) when (TryProjectProblem(ex, out var response)) { return response; }
     }
@@ -1099,28 +1094,35 @@ public sealed class ChatController(
     [HttpPut("agents/{agentId}/file")]
     [HttpPut("file")]
     public async Task<IActionResult> SaveFile(string? threadId, string rootId, string path,
-        SaveProjectFileRequest request, CancellationToken ct, string? agentId = null)
+        SaveProjectFileRequest request, CancellationToken ct, string? agentId = null, string? source = null)
     {
         try
         {
             ApplyPrivateFileHeaders();
-            var directories = await GetGeneralDirectoriesAsync(threadId, ct, agentId);
-            var root = ProjectAccessService.SelectRoot(directories, rootId);
-            var result = await editing.SaveAsync(GetUserId(),
-                new(ProjectAccessService.ResolveRelativePath(root, path), directories), request, ct);
+            var target = await ResolveFileAsync(threadId, agentId, source, rootId, path, ct);
+            var result = await editing.SaveAsync(GetUserId(), target, request, ct);
             return result.Conflict ? Conflict(result) : Ok(result);
         }
         catch (Exception ex) when (TryProjectProblem(ex, out var response)) { return response; }
     }
 
-    private async Task<IReadOnlyList<AllowedDirectory>> GetGeneralDirectoriesAsync(string? threadId, CancellationToken ct, string? agentId = null)
+    // General chat uses the same selected root for previews, downloads and saves.
+    private async Task<WorkspaceFileTarget> ResolveFileAsync(string? threadId, string? agentId, string? source,
+        string rootId, string path, CancellationToken ct)
+    {
+        var directories = await GetGeneralDirectoriesAsync(threadId, ct, agentId, source);
+        var root = ProjectAccessService.SelectRoot(directories, rootId);
+        return new(ProjectAccessService.ResolveRelativePath(root, path), directories);
+    }
+
+    private async Task<IReadOnlyList<AllowedDirectory>> GetGeneralDirectoriesAsync(string? threadId, CancellationToken ct, string? agentId, string? source = null)
     {
         var scope = await GetUserScopeAsync(ct);
         var thread = threadId is null ? new ChatThread { AgentId = agentId }
             : await scope.ChatThreadRepository.GetThreadAsync(scope.UserId, threadId, ct);
         if (thread is null || thread.ProjectId is not null) { throw new KeyNotFoundException(); }
 
-        return await scope.ProjectAccess.ResolveThreadDirectoriesAsync(thread, scope.CrewService, scope.AgentDefinitionStore, ct: ct);
+        return await WorkspaceDirectoriesAsync(scope, thread, source, ct);
     }
 
     private bool TryProjectProblem(Exception exception, out ObjectResult response)

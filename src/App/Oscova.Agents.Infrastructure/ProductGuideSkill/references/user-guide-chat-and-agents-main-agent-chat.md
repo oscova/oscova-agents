@@ -380,8 +380,8 @@ The layout depends on the available space.
 
 You can browse **Files** before sending a message. A General chat shows the selected agent's allowed folders, and a project chat starts at its project folder. Choose a root at the top of the list.
 
-- Selecting a file opens a document tab, and selecting it again reuses that tab.
-- JPG/JPEG, PNG, GIF and WebP files open as read-only images. You can also open an image by following a relative link in a workspace Markdown file.
+- Open a file from a reply, **Artifacts**, **Files** or another document. Each route selects the same tab and keeps your unsaved edits. The header shows the full path you can give the agent.
+- Markdown links and images use the document's folder. For example, a link to `notes.md` in `/project/Trips/trip.md` opens `/project/Trips/notes.md`. You can also use the full path.
 - Close a tab with **Close**. Closing the active tab selects another open document, or returns to folder browsing when none remain.
 - Switching to Changes, refreshing or hiding the panel keeps open tabs and unsaved drafts. Arrow keys, Home and End move between document tabs.
 
@@ -424,20 +424,20 @@ If another writer changed the file, Save opens a conflict dialog.
 
 A file link in a reply opens its document tab. Local image references display in the reply, and selecting one opens its preview. The conversation's file permissions still apply.
 
-The viewer depends on the file format.
+The same previews apply when you open a file from **Files**.
 
 | Format | Preview |
 |---|---|
 | Markdown | Uses the same safe renderer as chat. |
 | Plain text, source code, JSON, YAML, CSV, XML and similar text | Uses the source viewer. You can edit writable files. |
 | Encrypted `.enc` text | Unlock your vault to preview or edit. Downloads stay encrypted. |
-| PNG, JPEG, GIF and WebP | Opens in the browser's image viewer. |
+| PNG, JPG/JPEG, GIF and WebP | Opens as a read-only image. |
 | PDF | Opens in the browser's PDF viewer. |
-| SVG and other formats | Shows file details and a download action only. |
+| Other workspace files, including files without an extension | Valid UTF-8 text opens as source. You can download binary files. |
 
 Markdown and text previews are limited to 512 KiB (524,288 bytes) and 5,000 lines. Larger files remain downloadable.
 
-The preview header offers **Copy** for the original source and **Download artifact**, with the update time in the path's tooltip.
+In the preview header, **Copy** copies the text including unsaved edits. **Download artifact** saves the original file.
 
 Creating or changing a file does not force Workspace open. Closing the panel or a tab does not remove files. If a file is moved, deleted or no longer permitted by the agent's workspace access, the preview stops serving it.
 

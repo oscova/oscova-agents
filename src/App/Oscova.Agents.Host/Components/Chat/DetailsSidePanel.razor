@@ -4,6 +4,7 @@
 @inject ILogger<WorkspaceEditingState> EditingLogger
 @inject UserServiceScope UserScope
 @inject ChatApiClient ChatApi
+@inject ProjectsApiClient FileApi
 @inject IToastService ToastService
 @inject BrowserViewerAccess BrowserAccess
 @inject IJSRuntime JS
@@ -34,7 +35,7 @@
                                             title="@document.Path" @onclick="document.Select" @onkeydown="e => HandleDocumentKeyDown(document.Key, e)">
                                         <iconify-icon icon="@document.Icon" width="14" height="14" aria-hidden="true"></iconify-icon>
                                         <span class="truncate">@document.Name</span>
-                                        @if (_editing.Files.TryGetValue(document.Key, out var draft) && draft.IsDirty)
+                                        @if (document.File?.IsDirty == true)
                                         {
                                             <span class="custom-workspace-dirty" aria-label="@Loc[ChatTextKeys.WorkspaceUnsavedTitle]">•</span>
                                         }
@@ -70,7 +71,7 @@
                                         {
                                             <li @key="artifact.Id">
                                                 <button type="button" class="workspace-artifact-choice" title="@artifact.AgentPath"
-                                                        aria-pressed="@(artifact.Id == _selectedArtifactId && _selectedTab == DetailsTab.Artifacts ? "true" : "false")"
+                                                        aria-pressed="@(_editing.SelectedFile?.SelectedArtifactId == artifact.Id ? "true" : "false")"
                                                         @onclick="() => SelectArtifact(artifact.Id)">
                                                     <iconify-icon icon="@FileIconResolver.Resolve(artifact.FileName)" width="14" height="14"></iconify-icon>
                                                     <span class="truncate">@artifact.FileName</span>
@@ -104,29 +105,14 @@
                         {
                             <BrowserViewer @key="browserPage.Id" ThreadId="@Thread.Id" Page="browserPage" />
                         }
-                        <div class="@(_selectedTab == DetailsTab.Artifacts ? "contents" : "hidden")">
-                            @if (SelectedArtifact is { } artifact)
-                            {
-                                <ArtifactPreview @key="@($"{Thread.Id}:{artifact.Id}")" ThreadId="@Thread.Id" Artifact="@artifact"
-                                                 RefreshVersion="@(RefreshVersion + _editing.SaveVersion + _artifactVersion)"
-                                                 NodeProject="@(Project?.NodeId is not null && artifact.Environment == "project")" />
-                            }
-                            else
-                            {
-                                <div class="custom-workspace-empty" role="status">
-                                    <span class="iconify lucide--files size-8" aria-hidden="true"></span>
-                                    <p>@Loc[ChatTextKeys.ArtifactsEmptyTitle]</p>
-                                    <p class="text-sm text-base-content/60">@Loc[ChatTextKeys.ArtifactsEmptyDescription]</p>
-                                </div>
-                            }
-                        </div>
-                        <div id="activity-tabpanel-files" class="@(_selectedTab == DetailsTab.Files ? "contents" : "hidden")">
-                            <ProjectFilesPanel @ref="_filesPanel" ThreadId="@(IsDraft ? null : Thread.Id)" ProjectId="@Thread.ProjectId" Project="@Project" AgentId="@Thread.AgentId"
-                                               RefreshVersion="@(RefreshVersion + _editing.SaveVersion + _artifactVersion)" OnDocumentOpened="FileOpened" OnBrowse="@(() => OpenSection(DetailsTab.Files))" OnAddToChat="@OnAddToChat" />
+                        <div id="activity-tabpanel-files" class="@(_selectedTab is DetailsTab.Files or DetailsTab.Artifacts ? "contents" : "hidden")">
+                            <ProjectFilesPanel ThreadId="@(IsDraft ? null : Thread.Id)" ProjectId="@Thread.ProjectId" Project="@Project" AgentId="@Thread.AgentId"
+                                               ShowTree="@(_selectedTab == DetailsTab.Files)" RefreshVersion="@FileVersion"
+                                               OnDocumentOpened="@OpenFile" OnRootChanged="@ClearTreeFiles" OnBrowse="@BrowseFilesAsync" OnAddToChat="@OnAddToChat" />
                         </div>
                         <div class="@(_selectedTab == DetailsTab.Changes ? "contents" : "hidden")">
                             <ProjectChangesPanel ThreadId="@(IsDraft ? null : Thread.Id)" ProjectId="@Thread.ProjectId"
-                                                 RefreshVersion="@(RefreshVersion + _editing.SaveVersion + _artifactVersion)" />
+                                                 RefreshVersion="@FileVersion" />
                         </div>
                     </div>
                     @if (IsWide)
@@ -155,7 +141,6 @@
 
     private IReadOnlyList<ThreadArtifact> Artifacts { get; set; } = [];
     private readonly Dictionary<string, ElementReference> _documentButtons = new(StringComparer.Ordinal);
-    private ProjectFilesPanel? _filesPanel;
     private ElementReference _panel;
     private IJSObjectReference? _resizeModule;
 
@@ -184,13 +169,13 @@
         }
     }
     private string? _threadId;
-    private string? _selectedArtifactId;
     private DetailsTab _selectedTab = DetailsTab.Artifacts;
+    private string? _agentId;
     private bool _hasOpened;
     private bool _artifactInitialized;
     private long _artifactVersion;
     private WorkspaceEditingState _editing = default!;
-    private ThreadArtifact? SelectedArtifact => Artifacts.FirstOrDefault(artifact => artifact.Id == _selectedArtifactId);
+    private long FileVersion => RefreshVersion + _editing.SaveVersion + _artifactVersion;
     private bool HasSelectedDocument => _editing.Documents.Any(IsDocumentSelected);
     private string DetailsLabel => Loc.GetOrDefault(ChatTextKeys.ActivityDetailsTitle, "Workspace");
     private string CollapseLabel => Loc.GetOrDefault(ChatTextKeys.ActivityCollapse, "Close workspace");
@@ -215,53 +200,35 @@
                 HistoryWarning = () => ToastService.Show(Loc[ChatTextKeys.WorkspaceHistoryIncomplete], ToastType.Warning)
             };
             _documentButtons.Clear();
-            _selectedArtifactId = null;
             _artifactInitialized = false;
             _selectedTab = DetailsTab.Artifacts;
         }
+        else if (_agentId != Thread.AgentId) { ClearTreeFiles(); }
+
+        _agentId = Thread.AgentId;
         var artifacts = ThreadArtifactProjector.Project(Thread.DisplayMessages, Thread.ProjectId is not null).Artifacts;
-        // A removed or moved file can still own an unresolved draft until the user saves or discards it.
-        var retainedDrafts = Artifacts.Where(artifact => !artifacts.Any(current => current.Id == artifact.Id) &&
-            _editing.Files.TryGetValue(ArtifactKey(artifact.Id), out var draft) && draft.IsDirty);
-        artifacts = artifacts.Concat(retainedDrafts).ToArray();
         if (!Artifacts.Select(file => (file.Id, file.UpdatedAt)).SequenceEqual(artifacts.Select(file => (file.Id, file.UpdatedAt))))
         { _artifactVersion++; }
         Artifacts = artifacts;
-        var activeRemoved = false;
-        foreach (var previous in _editing.Documents.Where(document => document.Key.StartsWith($"artifact:{Thread.Id}:", StringComparison.Ordinal)).ToArray())
-        {
-            if (Artifacts.Any(artifact => ArtifactKey(artifact.Id) == previous.Key)) { continue; }
-            _editing.Documents.Remove(previous);
-            _documentButtons.Remove(previous.Key);
-            _editing.Files.Remove(previous.Key);
-            if (_editing.SelectedDocumentKey == previous.Key)
-            {
-                activeRemoved = true;
-                _editing.SelectedDocumentKey = null;
-            }
-        }
-        if (_selectedArtifactId is not null && !Artifacts.Any(artifact => artifact.Id == _selectedArtifactId)) { _selectedArtifactId = null; }
-        if (activeRemoved)
-        {
-            if (Artifacts.FirstOrDefault() is { } remaining)
-            {
-                OpenArtifact(remaining);
-                _selectedArtifactId = remaining.Id;
-                _editing.SelectedDocumentKey = ArtifactKey(remaining.Id);
-                _selectedTab = DetailsTab.Artifacts;
-            }
-            else if (_editing.Documents.LastOrDefault() is { } neighbor) { await neighbor.Select(); }
-            else { _selectedTab = DetailsTab.Files; }
-        }
-        if (!_artifactInitialized && Artifacts.FirstOrDefault() is { } firstArtifact)
-        {
-            _artifactInitialized = true;
-            _selectedArtifactId = firstArtifact.Id;
-            OpenArtifact(firstArtifact);
-            if (_selectedTab == DetailsTab.Artifacts) { _editing.SelectedDocumentKey = ArtifactKey(firstArtifact.Id); }
-        }
         var restoreBrowserSelection = _threadId != Thread.Id;
         _threadId = Thread.Id;
+
+        // Discovery can change while an editor still owns a draft. Keep it until Save or Discard.
+        foreach (var file in _editing.Files.Where(file => file.Artifact is { } owner && !file.IsDirty &&
+                     !artifacts.Any(artifact => artifact.Id == owner.Id)).ToArray())
+        {
+            RemoveDocument(file.Key);
+            if (_editing.SelectedDocumentKey != file.Key) { continue; }
+
+            _editing.SelectedDocumentKey = null;
+            _artifactInitialized = false;
+        }
+
+        if (IsOpen && !_artifactInitialized && _selectedTab == DetailsTab.Artifacts && artifacts.FirstOrDefault() is { } first)
+        {
+            await SelectArtifact(first.Id);
+        }
+
         await RefreshBrowserDocumentsAsync(restoreBrowserSelection);
     }
 
@@ -275,6 +242,8 @@
     /// <summary>Selects a referenced file in the existing workspace tabs while retaining editor drafts.</summary>
     public async Task OpenArtifactAsync(string artifactId)
     {
+        // Opening the panel must not also select the first artifact while a chat link is pending.
+        _artifactInitialized = true;
         await RefreshDocumentsAsync();
         await SelectArtifact(artifactId);
         await InvokeAsync(StateHasChanged);
@@ -290,20 +259,44 @@
         {
             var name = Loc[tab == DetailsTab.Files ? ChatTextKeys.ProjectFiles : ChatTextKeys.ProjectChanges];
             _editing.Documents.Add(new(key, name, name, tab == DetailsTab.Files ? "lucide:folder-open" : "lucide:folder-git-2",
-                tab == DetailsTab.Files ? BrowseFilesAsync : () => SelectTab(tab), () => CloseSectionAsync(key)));
+                () => SelectTab(tab), () => CloseDocumentAsync(key)));
         }
         _editing.SelectedDocumentKey = key;
         _selectedTab = tab;
     }
 
-    private async Task CloseSectionAsync(string key)
+    // The switch guard has resolved drafts. Only artifact routes retain their producer across scopes.
+    private void ClearTreeFiles()
     {
-        var document = _editing.Documents.First(item => item.Key == key);
-        _editing.Documents.Remove(document);
+        foreach (var file in _editing.Files.Where(file => file.Artifact is null).ToArray())
+        {
+            RemoveDocument(file.Key);
+            if (_editing.SelectedDocumentKey == file.Key) { _editing.SelectedDocumentKey = null; }
+        }
+    }
+
+    private void RemoveDocument(string key)
+    {
+        _editing.Documents.Remove(_editing.Documents.First(tab => tab.Key == key));
         _documentButtons.Remove(key);
+    }
+
+    private async Task CloseDocumentAsync(string key)
+    {
+        if (_editing.IsBusy) { return; }
+
+        var document = _editing.Documents.First(item => item.Key == key);
+        if (document.File is { } file && !await _editing.ConfirmAsync(Dialogs, [file])) { return; }
+
+        var index = _editing.Documents.IndexOf(document);
+        if (index < 0) { return; }
+
+        RemoveDocument(key);
         if (_editing.SelectedDocumentKey != key) { return; }
+
         _editing.SelectedDocumentKey = null;
-        if (_editing.Documents.LastOrDefault() is { } neighbor) { await neighbor.Select(); }
+        if (_editing.Documents.Count > 0) { await _editing.Documents[Math.Min(index, _editing.Documents.Count - 1)].Select(); }
+        else if (document.File is not null) { await BrowseFilesAsync(); }
         else { await OnCollapse.InvokeAsync(); }
     }
 
@@ -315,60 +308,52 @@
         OpenSection(tab);
     }
 
-    private async Task BrowseFilesAsync()
-    {
-        if (_editing.IsBusy) { return; }
-        if (_filesPanel is not null) { await _filesPanel.BrowseAsync(); }
-        await ClearBrowserSelectionAsync();
-        OpenSection(DetailsTab.Files);
-    }
+    private Task BrowseFilesAsync() => SelectTab(DetailsTab.Files);
 
-    private async Task FileOpened()
-    {
-        await ClearBrowserSelectionAsync();
-        _selectedTab = DetailsTab.Files;
-    }
-    private string ArtifactKey(string artifactId) => $"artifact:{Thread.Id}:{artifactId}";
-
-    // Artifact and file tabs share chrome while each preview retains its original reader and draft identity.
-    private void OpenArtifact(ThreadArtifact artifact)
-    {
-        var key = ArtifactKey(artifact.Id);
-        if (_editing.Documents.Any(document => document.Key == key)) { return; }
-        _editing.Documents.Add(new(key, artifact.FileName, artifact.AgentPath, FileIconResolver.Resolve(artifact.FileName),
-            () => SelectArtifact(artifact.Id), () => CloseArtifact(artifact.Id)));
-    }
-
+    // Chat and the artifact menu retain the producer's opaque route for every subsequent read and save.
     private async Task SelectArtifact(string artifactId)
     {
-        if (_editing.IsBusy) { return; }
-        await _editing.CaptureAsync();
-        if (Artifacts.FirstOrDefault(artifact => artifact.Id == artifactId) is { } artifact)
-        {
-            await ClearBrowserSelectionAsync();
-            OpenArtifact(artifact);
-            _selectedArtifactId = artifactId;
-            _editing.SelectedDocumentKey = ArtifactKey(artifactId);
-            _selectedTab = DetailsTab.Artifacts;
-        }
+        if (_editing.IsBusy || Artifacts.FirstOrDefault(item => item.Id == artifactId) is not { } artifact) { return; }
+
+        _artifactInitialized = true;
+        var editing = _editing;
+        var file = await editing.OpenAsync(FileApi, artifact.CanonicalPath ?? artifact.AgentPath,
+            ApiRoutes.Chat.ArtifactEdit(Thread.Id, artifactId), ApiRoutes.Chat.ArtifactDownload(Thread.Id, artifactId),
+            ApiRoutes.Chat.ArtifactContent(Thread.Id, artifactId),
+            Project?.NodeId is not null && artifact.Environment == "project", artifact);
+        // A draft opened from Files keeps its save route when selected through the Artifacts menu.
+        file.SelectedArtifactId = artifactId;
+        if (editing == _editing && !_disposed) { await OpenFile(file, DetailsTab.Artifacts); }
     }
 
-    private async Task CloseArtifact(string artifactId)
+    // The same document can be opened with the tree beside it or with the full preview width.
+    private Task OpenFile(WorkspaceFileDraft file) => OpenFile(file, _selectedTab);
+
+    private async Task OpenFile(WorkspaceFileDraft file, DetailsTab view)
     {
-        if (_editing.IsBusy) { return; }
-        var key = ArtifactKey(artifactId);
-        if (_editing.Files.TryGetValue(key, out var draft) && !await _editing.ConfirmAsync(Dialogs, [draft])) { return; }
-        var document = _editing.Documents.FirstOrDefault(tab => tab.Key == key);
-        if (document is null) { return; }
-        _editing.Documents.Remove(document);
-        _documentButtons.Remove(key);
-        _editing.Files.Remove(key);
-        // Unmount a closed preview even when Files or Changes currently hides it.
-        if (_selectedArtifactId == artifactId) { _selectedArtifactId = null; }
-        if (_editing.SelectedDocumentKey != key) { return; }
-        _editing.SelectedDocumentKey = null;
-        if (_editing.Documents.LastOrDefault() is { } neighbor) { await neighbor.Select(); }
-        else { await BrowseFilesAsync(); }
+        // Backlinks and retries keep the menu selection even when the read uses another grant.
+        file.SelectedArtifactId ??= _editing.Files.FirstOrDefault(item => item.Key == file.Key ||
+            item.DownloadUrl == file.DownloadUrl)?.SelectedArtifactId;
+
+        // Replace a previously unavailable tab when the same route resolves to a real file.
+        foreach (var previousFile in _editing.Files.Where(item => !item.IsDirty && item.Key != file.Key &&
+                     item.DownloadUrl == file.DownloadUrl).ToArray())
+        { RemoveDocument(previousFile.Key); }
+
+        var document = new WorkspaceDocumentTab(file.Key, file.Name, file.Path, FileIconResolver.Resolve(file.Name),
+            async () => { await _editing.CaptureAsync(); await SelectFile(file, view); }, () => CloseDocumentAsync(file.Key), file);
+        var previous = _editing.Documents.ToList().FindIndex(tab => tab.Key == file.Key);
+        if (previous < 0) { _editing.Documents.Add(document); }
+        else { _editing.Documents[previous] = document; }
+
+        await SelectFile(file, view);
+    }
+
+    private async Task SelectFile(WorkspaceFileDraft file, DetailsTab view)
+    {
+        await ClearBrowserSelectionAsync();
+        _editing.SelectedDocumentKey = file.Key;
+        _selectedTab = view;
     }
 
     private async Task HandleDocumentKeyDown(string key, KeyboardEventArgs e)

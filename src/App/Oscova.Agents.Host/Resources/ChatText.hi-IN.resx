@@ -856,9 +856,6 @@
 	<data name="Chat.Artifacts.EmptyTitle"><value>अभी तक कोई आर्टिफ़ैक्ट नहीं</value></data>
 	<data name="Chat.Artifacts.EmptyDescription"><value>इस थ्रेड द्वारा बनाई या अपडेट की गई फ़ाइलें यहाँ दिखाई देंगी।</value></data>
 	<data name="Chat.Artifacts.Download"><value>आर्टिफ़ैक्ट डाउनलोड करें</value></data>
-	<data name="Chat.Artifacts.Loading"><value>आर्टिफ़ैक्ट पूर्वावलोकन लोड हो रहा है</value></data>
-	<data name="Chat.Artifacts.UpdatedFormat"><value>{0} को अपडेट किया गया</value></data>
-	<data name="Chat.Artifacts.PreviewTooLarge"><value>यह फ़ाइल यहाँ पूर्वावलोकन करने के लिए बहुत बड़ी है।</value></data>
 	<data name="Chat.Artifacts.PreviewUnavailable"><value>यह पूर्वावलोकन अब उपलब्ध नहीं है।</value></data>
 	<data name="Chat.Artifacts.DownloadOnly"><value>इस फ़ाइल प्रकार के लिए पूर्वावलोकन उपलब्ध नहीं है।</value></data>
 	<data name="Chat.Artifacts.FileType"><value>फ़ाइल</value></data>

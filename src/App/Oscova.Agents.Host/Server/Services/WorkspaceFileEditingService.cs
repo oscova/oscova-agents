@@ -6,6 +6,7 @@ using Oscova.Agents.Core.Auth;
 using Oscova.Agents.Core.Nodes;
 using Oscova.Agents.Core.Projects;
 using Oscova.Agents.Core.Settings;
+using Oscova.Agents.Host.Artifacts;
 using Oscova.Agents.Infrastructure.Users;
 using Oscova.Agents.Infrastructure.Memory;
 using Oscova.Agents.Secrets;
@@ -19,7 +20,7 @@ public sealed record WorkspaceFileTarget(string Path, IReadOnlyList<AllowedDirec
 
 /// <summary>Opens and protects editable text while keeping node vault keys on the server.</summary>
 public sealed class WorkspaceFileEditingService(NodeProjectExecutor nodes, IContentProtector protector, OperatorVaultAccess vault,
-    PersonalKnowledgeFiles knowledge)
+    PersonalKnowledgeFiles knowledge, ArtifactFileAccessService files)
 {
     /// <summary>Returns how the target is protected. Node projects never hold the server-owned shared folder.</summary>
     public async Task<FileProtection> GetProtectionAsync(string userId, WorkspaceFileTarget target, CancellationToken ct) =>
@@ -30,8 +31,20 @@ public sealed class WorkspaceFileEditingService(NodeProjectExecutor nodes, ICont
     /// <summary>Loads complete editable text from its original machine and current user vault.</summary>
     public async Task<ProjectFilePreview> ReadAsync(string userId, WorkspaceFileTarget target, CancellationToken ct)
     {
+        // A media preview needs only an availability check and the location, never a text snapshot.
+        var location = target.NodeProject is null ? ProjectAccessService.DescribeFile(target.Directories, target.Path) : null;
+        if (ArtifactFilePresentation.IsMedia(target.Path))
+        {
+            using var stream = await files.OpenReadAsync(userId, target, ct).ConfigureAwait(false);
+            // Keep the viewer's position across chat updates unless the underlying bytes have changed.
+            var node = stream as NodeArtifactStream;
+            var ticks = node?.LastWriteTicks ?? File.GetLastWriteTimeUtc(((FileStream)stream).SafeFileHandle).Ticks;
+            return new(ProjectReadState.Ready, Revision: $"{ticks}-{stream.Length}", Location: location ?? node?.Location);
+        }
+
         var stored = await ReadStoredAsync(userId, target, ct).ConfigureAwait(false);
-        return Open(await GetProtectionAsync(userId, target, ct).ConfigureAwait(false), target.Path, stored);
+        var preview = Open(await GetProtectionAsync(userId, target, ct).ConfigureAwait(false), target.Path, stored);
+        return preview with { Location = location ?? stored.Location };
     }
 
     /// <summary>Preserves trusted storage format and rechecks the stored revision at replacement.</summary>
