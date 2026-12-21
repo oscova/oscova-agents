@@ -97,6 +97,10 @@
     text-decoration: underline;
 }
 
+/* Keep long user text and links inside the chat pane. */
+.chat-scroll-body .chat-end .whitespace-pre-wrap,
+.chat-scroll-body .markdown-content a { overflow-wrap: anywhere; }
+
 .markdown-content code {
     font-size: 0.875em;
     padding: 0.1em 0.35em;

@@ -24,7 +24,7 @@ public sealed class SpeechToolset(UserServiceManager users, RunContextAccessor r
     [AgentTool]
     [Description("""
         Speak the supplied text using the user's selected speech provider, voice, and output destination.
-        Text must contain nonblank speakable content.
+        Never share the playback URL.
         Requires an authenticated active web conversation.
         Requires the directly selected chat agent, delegated agents cannot deliver speech.
         Requires an available provider configured in Speech settings.
