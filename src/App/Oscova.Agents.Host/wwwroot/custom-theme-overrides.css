@@ -1344,7 +1344,7 @@ body:has(#layout-sidebar) .app-aurora-dialog .modal-box {
         cursor: col-resize;
         touch-action: none;
     }
-    .workspace-rail-edge:is(:hover, :focus-visible) { background-size: 2px 100%; outline: none; }
+    .workspace-rail-edge:is(:hover, :focus-visible) { background-size: 2px 100%; }
     .workspace-rail-edge iconify-icon {
         display: grid;
         place-items: center;
