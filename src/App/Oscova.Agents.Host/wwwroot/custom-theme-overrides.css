@@ -1314,8 +1314,6 @@ body:has(#layout-sidebar) .app-aurora-dialog .modal-box {
 /* Desktop shows names beside the icons after the rail is opened from its edge. Small screens keep the icon rail. */
 @media (min-width: 1024px) {
     .workspace-rail { interpolate-size: allow-keywords; transition: width .16s ease; }
-    /* The current page stays distinct from a hovered entry. */
-    .workspace-rail-button:is(.active, [aria-current="page"]) { background: color-mix(in srgb, var(--color-primary) 28%, transparent); }
     /* The longest name in the current language and font sets the width. */
     html[data-rail-open] .workspace-rail { width: max-content; align-items: stretch; }
     html[data-rail-open] .workspace-rail :is(.workspace-rail-button, .btn):has(> .workspace-rail-label) {
@@ -1341,7 +1339,8 @@ body:has(#layout-sidebar) .app-aurora-dialog .modal-box {
         flex-shrink: 0;
         width: 12px;
         margin-inline: -6px;
-        background: linear-gradient(var(--color-primary), var(--color-primary)) center / 0 100% no-repeat;
+        --edge-color: color-mix(in oklab, var(--color-base-content) 35%, transparent);
+        background: linear-gradient(var(--edge-color), var(--edge-color)) center / 0 100% no-repeat;
         cursor: col-resize;
         touch-action: none;
     }
