@@ -833,4 +833,16 @@
   <data name="Common.SystemActivity.LibrariesIndexing" xml:space="preserve"><value>Bibliotecas em indexação</value></data>
   <data name="Common.SystemActivity.ManagedDownloads" xml:space="preserve"><value>Downloads gerenciados</value></data>
   <data name="Common.SystemActivity.BackgroundCommands" xml:space="preserve"><value>Comandos em segundo plano</value></data>
+  <data name="Common.Task.RunConditionLabel" xml:space="preserve"><value>Executar somente se</value></data>
+  <data name="Common.Task.RunConditionHint" xml:space="preserve"><value>Opcional. Executar agora e webhooks ignoram esta verificação.</value></data>
+  <data name="Common.Task.RunConditionNotSet" xml:space="preserve"><value>Não definida</value></data>
+  <data name="Common.Task.RunConditionRemoved" xml:space="preserve"><value>Removida</value></data>
+  <data name="Common.Task.RunConditionInvalid" xml:space="preserve"><value>A condição não é uma expressão válida. {0}</value></data>
+  <data name="Common.Task.RunConditionUnknownName" xml:space="preserve"><value>'{0}' não é um valor nem uma função disponível. Use um nome da lista de valores e funções de modelo.</value></data>
+  <data name="Common.Task.RunConditionMissingTool" xml:space="preserve"><value>'{0}' precisa destas ferramentas no agente da tarefa: {1}.</value></data>
+  <data name="Common.Task.RunConditionArguments" xml:space="preserve"><value>'{0}' tem argumentos incorretos. Escreva como {1}, por exemplo {2}.</value></data>
+  <data name="Common.Task.RunConditionNotAllowed" xml:space="preserve"><value>'{0}' não é permitido em uma condição. Use apenas verificações, valores, parênteses, !, &amp;&amp; e ||.</value></data>
+  <data name="Common.Task.RunConditionNotBoolean" xml:space="preserve"><value>'{0}' não é uma verificação de verdadeiro ou falso. Use-o como argumento de uma verificação.</value></data>
+  <data name="Common.Task.RunConditionSchedule" xml:space="preserve"><value>Uma tarefa de uma única vez não pode ter uma condição. Limpe a condição ou escolha outro agendamento.</value></data>
+  <data name="Notifications.Task.RunConditionNotMet" xml:space="preserve"><value>A condição de execução não foi atendida.</value></data>
 </root>

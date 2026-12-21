@@ -833,4 +833,16 @@
   <data name="Common.SystemActivity.LibrariesIndexing" xml:space="preserve"><value>Pustaka yang sedang diindeks</value></data>
   <data name="Common.SystemActivity.ManagedDownloads" xml:space="preserve"><value>Unduhan terkelola</value></data>
   <data name="Common.SystemActivity.BackgroundCommands" xml:space="preserve"><value>Perintah latar belakang</value></data>
+  <data name="Common.Task.RunConditionLabel" xml:space="preserve"><value>Jalankan hanya jika</value></data>
+  <data name="Common.Task.RunConditionHint" xml:space="preserve"><value>Opsional. Jalankan sekarang dan webhook melewati pemeriksaan ini.</value></data>
+  <data name="Common.Task.RunConditionNotSet" xml:space="preserve"><value>Belum diatur</value></data>
+  <data name="Common.Task.RunConditionRemoved" xml:space="preserve"><value>Dihapus</value></data>
+  <data name="Common.Task.RunConditionInvalid" xml:space="preserve"><value>Kondisi bukan ekspresi yang valid. {0}</value></data>
+  <data name="Common.Task.RunConditionUnknownName" xml:space="preserve"><value>'{0}' bukan nilai atau fungsi yang tersedia. Gunakan nama dari daftar nilai dan fungsi templat.</value></data>
+  <data name="Common.Task.RunConditionMissingTool" xml:space="preserve"><value>'{0}' memerlukan alat berikut pada agen tugas: {1}.</value></data>
+  <data name="Common.Task.RunConditionArguments" xml:space="preserve"><value>Argumen '{0}' salah. Tulis sebagai {1}, misalnya {2}.</value></data>
+  <data name="Common.Task.RunConditionNotAllowed" xml:space="preserve"><value>'{0}' tidak diizinkan dalam kondisi. Gunakan hanya pemeriksaan, nilai, tanda kurung, !, &amp;&amp; dan ||.</value></data>
+  <data name="Common.Task.RunConditionNotBoolean" xml:space="preserve"><value>'{0}' bukan pemeriksaan benar atau salah. Gunakan sebagai argumen sebuah pemeriksaan.</value></data>
+  <data name="Common.Task.RunConditionSchedule" xml:space="preserve"><value>Tugas sekali jalan tidak dapat memiliki kondisi. Kosongkan kondisi atau pilih jadwal lain.</value></data>
+  <data name="Notifications.Task.RunConditionNotMet" xml:space="preserve"><value>Kondisi jalan tidak terpenuhi.</value></data>
 </root>

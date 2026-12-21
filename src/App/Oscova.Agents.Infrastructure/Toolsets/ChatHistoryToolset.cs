@@ -25,7 +25,7 @@ public sealed partial class ChatHistoryToolset(
     ILogger<ChatHistoryToolset> logger) : IAgentToolset
 {
     private const string SinceDescription =
-        "Optional ISO 8601 date and time with offset, for example 2026-12-04T13:00:00+05:30. Blank means omitted.";
+        "Optional ISO 8601 date and time with offset, for example 2026-12-04T13:00:00+05:30, or a date such as 2026-12-04 for midnight in userTimeZone. Blank means omitted.";
 
     /// <summary>Lists saved chat metadata with bounded evidence for keyword matches.</summary>
     [DisplayName("list")]
@@ -215,6 +215,29 @@ public sealed partial class ChatHistoryToolset(
         }
     }
 
+    /// <summary>
+    /// Returns whether a visible saved chat holds a message the user wrote after the given time.
+    /// Assistant messages are not counted, so a notification that opens a chat does not qualify on its own.
+    /// </summary>
+    internal async Task<bool> HasNewMessagesAsync(string since)
+    {
+        var after = ParseSince(since) ?? throw new ToolFailureException("since is required.",
+            "Use ISO 8601 with offset, for example 2026-12-04T13:00:00+05:30, or a date such as 2026-12-04.");
+        EnsureUnlocked();
+        var summaries = await VisibleAsync(await repository.GetThreadsAsync(userId).ConfigureAwait(false), default).ConfigureAwait(false);
+        // Only a chat updated after the cutoff can hold a newer message, so older chats are never opened.
+        foreach (var summary in summaries.Where(thread => thread.UpdatedAt > after))
+        {
+            var thread = await repository.GetThreadAsync(userId, summary.Id).ConfigureAwait(false);
+            if (thread?.DisplayMessages.Any(message => message.From == MessageOwner.User && message.CreatedAt > after) == true)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Returns every message in one saved chat that matches the query, with its entry number.</summary>
     private async Task<string> SearchChatAsync(string query, string threadId, DateTimeOffset? after, int limit, int offset,
         CancellationToken ct)
@@ -267,16 +290,24 @@ public sealed partial class ChatHistoryToolset(
         return threads.Where(thread => cloudSafe.Contains(thread.AgentId ?? mainId)).ToArray();
     }
 
-    private static DateTimeOffset? ParseSince(string? since)
+    private DateTimeOffset? ParseSince(string? since)
     {
         if (string.IsNullOrWhiteSpace(since)) { return null; }
 
-        // An offset is required, so the cutoff never shifts with the server's time zone.
+        // A time needs an offset and a plain date is midnight in the owner's time zone,
+        // so the cutoff never shifts with the server's time zone.
         var text = since.Trim();
+        if (DateOnly.TryParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
+        {
+            var zone = uiSettings.GetTimeZone();
+            var midnight = date.ToDateTime(TimeOnly.MinValue);
+            return new DateTimeOffset(midnight, zone.GetUtcOffset(midnight));
+        }
+
         return SinceOffset().IsMatch(text) && DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out var value)
             ? value
             : throw new ToolFailureException($"since '{since}' is not a date and time.",
-                "Use ISO 8601 with offset, for example 2026-12-04T13:00:00+05:30, or leave since blank.");
+                "Use ISO 8601 with offset, for example 2026-12-04T13:00:00+05:30, a date such as 2026-12-04, or leave since blank.");
     }
 
     [GeneratedRegex(@"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$", RegexOptions.IgnoreCase | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]

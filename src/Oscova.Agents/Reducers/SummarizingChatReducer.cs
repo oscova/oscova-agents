@@ -64,6 +64,9 @@ public class SummarizingChatReducer(
     /// </summary>
     public string SummarizationPrompt { get; set; } = DefaultSummarizationPrompt;
 
+    /// <summary>Supplies the template functions' clock and the registered functions this prompt may call.</summary>
+    public PromptTemplateContext? TemplateContext { get; set; }
+
     /// <summary>
     /// Gets the token budget this reducer compacts toward.
     /// </summary>
@@ -289,7 +292,7 @@ public class SummarizingChatReducer(
         CancellationToken cancellationToken)
     {
         var formattedHistory = FormatMessages(messagesToSummarize);
-        var rendered = PromptTemplateRenderer.Render(SummarizationPrompt, new { chat_history = formattedHistory });
+        var rendered = await PromptTemplateRenderer.RenderAsync(SummarizationPrompt, new { chat_history = formattedHistory }, TemplateContext).ConfigureAwait(false);
         var prompt = rendered.Contains(formattedHistory, StringComparison.Ordinal)
             ? rendered
             : $"{rendered}\n\n{formattedHistory}";

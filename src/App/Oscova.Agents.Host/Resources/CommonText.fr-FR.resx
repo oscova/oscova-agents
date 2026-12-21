@@ -833,4 +833,16 @@
   <data name="Common.SystemActivity.LibrariesIndexing" xml:space="preserve"><value>Bibliothèques en cours d’indexation</value></data>
   <data name="Common.SystemActivity.ManagedDownloads" xml:space="preserve"><value>Téléchargements gérés</value></data>
   <data name="Common.SystemActivity.BackgroundCommands" xml:space="preserve"><value>Commandes en arrière-plan</value></data>
+  <data name="Common.Task.RunConditionLabel" xml:space="preserve"><value>Exécuter seulement si</value></data>
+  <data name="Common.Task.RunConditionHint" xml:space="preserve"><value>Facultatif. Exécuter maintenant et les webhooks ignorent cette vérification.</value></data>
+  <data name="Common.Task.RunConditionNotSet" xml:space="preserve"><value>Non définie</value></data>
+  <data name="Common.Task.RunConditionRemoved" xml:space="preserve"><value>Supprimée</value></data>
+  <data name="Common.Task.RunConditionInvalid" xml:space="preserve"><value>La condition n'est pas une expression valide. {0}</value></data>
+  <data name="Common.Task.RunConditionUnknownName" xml:space="preserve"><value>« {0} » n'est ni une valeur ni une fonction disponible. Utilisez un nom de la liste des valeurs et fonctions de modèle.</value></data>
+  <data name="Common.Task.RunConditionMissingTool" xml:space="preserve"><value>« {0} » nécessite ces outils sur l'agent de la tâche : {1}.</value></data>
+  <data name="Common.Task.RunConditionArguments" xml:space="preserve"><value>« {0} » a des arguments incorrects. Écrivez-le sous la forme {1}, par exemple {2}.</value></data>
+  <data name="Common.Task.RunConditionNotAllowed" xml:space="preserve"><value>« {0} » n'est pas autorisé dans une condition. Utilisez uniquement des vérifications, des valeurs, des parenthèses, !, &amp;&amp; et ||.</value></data>
+  <data name="Common.Task.RunConditionNotBoolean" xml:space="preserve"><value>« {0} » n'est pas une vérification vrai ou faux. Utilisez-le comme argument d'une vérification.</value></data>
+  <data name="Common.Task.RunConditionSchedule" xml:space="preserve"><value>Une tâche ponctuelle ne peut pas avoir de condition. Effacez la condition ou choisissez une autre planification.</value></data>
+  <data name="Notifications.Task.RunConditionNotMet" xml:space="preserve"><value>La condition d'exécution n'était pas remplie.</value></data>
 </root>

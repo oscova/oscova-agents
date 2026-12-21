@@ -104,6 +104,7 @@ public static class HelpTopicRegistry
         [HelpTopics.AgentTaskDetails] = new("dialog.agent-task-details.md"),
         [HelpTopics.AgentTaskRuns] = new("dialog.agent-task-runs.md"),
         [HelpTopics.TaskRunScope] = new("dialog.task-run-scope.md"),
+        [HelpTopics.TaskRunCondition] = new("dialog.task-run-condition.md"),
     };
 
     public static HelpTopicDescriptor? Resolve(string? topicKey)

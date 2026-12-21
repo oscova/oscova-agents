@@ -34,6 +34,14 @@ public sealed class UserServiceScope
             ? (registration.Contribution.DefinitionFactory(registration.Context).Instruction, registration.Contribution.UsesTaskInstruction)
             : null;
 
+    /// <summary>
+    /// Returns whether code runs a provisioned task instead of its prompt alone.
+    /// Such a task never checks a run condition, so its editor does not offer one and saving one is refused.
+    /// </summary>
+    public bool HasTaskHandler(string? instructionSource) =>
+        instructionSource is not null && TaskContributions.TryGetValue(instructionSource, out var registration) &&
+        (registration.Contribution.DeterministicHandlerFactory is not null || registration.Contribution.AgentHandlerFactory is not null);
+
     private readonly IServiceScope _serviceScope;
     private readonly SemaphoreSlim _initializationGate = new(1, 1);
     private int _disposed;

@@ -2,9 +2,7 @@ Save useful short-term information from recent chats into today's daily notes.
 
 ## Find new chats
 
-1. You are running as the scheduled task "Daily Memory". Find it with {{ tools.agenttask__list }}, then open it with {{ tools.agenttask__inspect }} and runLimit 20.
-2. Runs are listed newest first. Use the startedAt of the newest run with status completed as since. If it has no completed run, use today's midnight: the date and UTC offset from {{ tools.datetime__get_current }}, for example 2026-12-04T00:00:00+05:30.
-3. Call {{ tools.chathistory__list }} with since, then {{ tools.chathistory__read }} with since for each chat returned. Page through every result.
+- Call {{ tools.chathistory__list }} with since {{ task_since }}, then {{ tools.chathistory__read }} with the same since for each chat returned. Page through every result.
 
 ## Save
 

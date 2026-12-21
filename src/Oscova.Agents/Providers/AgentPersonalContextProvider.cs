@@ -33,7 +33,7 @@ public sealed class AgentPersonalContextProvider(
         }
 
         var model = await modelFactory(cancellationToken).ConfigureAwait(false);
-        var instructions = PromptTemplateRenderer.Render(instructionTemplate, model, TemplateContext);
+        var instructions = await PromptTemplateRenderer.RenderAsync(instructionTemplate, model, TemplateContext).ConfigureAwait(false);
         return new AIContext { Instructions = instructions };
     }
 }

@@ -123,5 +123,6 @@ Browser instructions appear when the Browser plugin supplies them. Saving a prom
 ## Related articles
 
 - [Main agent settings](references/user-guide-chat-and-agents-main-agent-settings.md)
+- [Task run conditions](references/user-guide-automation-task-run-conditions.md)
 - [Skills](references/user-guide-knowledge-and-files-skills.md)
 - [Chat memory](references/user-guide-chat-and-agents-chat-memory.md)

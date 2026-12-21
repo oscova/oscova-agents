@@ -128,6 +128,14 @@ public sealed class KnowledgeToolset(
         return $"Deleted {matches.Count} documents." + (historyIncomplete ? EncryptedKnowledgeStore.IndexHistoryWarning : "");
     }, ct);
 
+    /// <summary>Returns whether the folder or its subfolders hold a document whose frontmatter equals every given value.</summary>
+    internal async Task<bool> ExistsAsync(string folder, IDictionary<string, object>? where = null)
+    {
+        var filter = where?.ToDictionary(field => field.Key, field => (object?)field.Value);
+        var documents = await OpenStore(folder, WorkspacePathAccess.Read).FindAsync(null, filter, default).ConfigureAwait(false);
+        return documents.Count > 0;
+    }
+
     // The folder resolves through the run's allowed folders, and its key is the one the encrypted file tools use there.
     private EncryptedKnowledgeStore OpenStore(string folder, WorkspacePathAccess access)
     {

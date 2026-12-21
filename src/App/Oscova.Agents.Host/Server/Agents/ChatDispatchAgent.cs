@@ -1821,6 +1821,7 @@ public sealed class ChatDispatchAgent(
                     chatClient,
                     chatOptions,
                     userId,
+                    prep.AgentDefinition,
                     previousMessages,
                     CancellationToken.None).ConfigureAwait(false);
 
@@ -2113,6 +2114,7 @@ public sealed class ChatDispatchAgent(
         IChatClient chatClient,
         ChatOptions? chatOptions,
         string userId,
+        AgentDefinition agentDefinition,
         string previousMessages,
         CancellationToken ct)
     {
@@ -2120,7 +2122,9 @@ public sealed class ChatDispatchAgent(
         var template = await userScope.CrewService.ReadPromptInstructionAsync(
             userId, PromptFileNames.ChatTitlePrompt, ct).ConfigureAwait(false)
             ?? SeedContentProvider.GetInstruction(PromptFileNames.ChatTitlePrompt);
-        var instructions = PromptTemplateRenderer.Render(template, new { chat_history = previousMessages });
+        // The title prompt may call the registered functions the chat's agent may call.
+        var instructions = await PromptTemplateRenderer.RenderAsync(template, new { chat_history = previousMessages },
+            userScope.CrewService.TemplateContext.ForTools(agentDefinition.AllowedToolNames)).ConfigureAwait(false);
         var titleAgentOptions = new ChatClientAgentOptions
         {
             Id = "title-agent",

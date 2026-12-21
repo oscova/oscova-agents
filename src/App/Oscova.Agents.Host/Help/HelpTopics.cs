@@ -102,4 +102,5 @@ public static class HelpTopics
     public const string AgentTaskDetails = "dialog.agent-task-details";
     public const string AgentTaskRuns = "dialog.agent-task-runs";
     public const string TaskRunScope = "dialog.task-run-scope";
+    public const string TaskRunCondition = "dialog.task-run-condition";
 }

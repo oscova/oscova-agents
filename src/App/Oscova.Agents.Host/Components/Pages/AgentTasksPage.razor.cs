@@ -17,6 +17,7 @@ using Oscova.Agents.Host.Services.Api;
 using Oscova.Agents.Host.Services.Realtime;
 using Oscova.Agents.Host.Services.UI;
 using Oscova.Agents.Tasks;
+using Oscova.Agents.Templating;
 using Oscova.Agents.Utils;
 
 namespace Oscova.Agents.Host.Components.Pages;
@@ -38,6 +39,7 @@ public partial class AgentTasksPage : ComponentBase, IDisposable
     private List<SelectableAgent> _availableAgents = [];
     private List<AgentDefinition> _availableAgentDefinitions = [];
     private List<ToolGroup> _toolGroups = [];
+    private IReadOnlyList<TemplateEntry> _conditionEntries = [];
     private List<AgentReference> _exposableAgents = [];
     private List<SkillDefinition> _availableSkills = [];
     private List<string> _availableWorkspaces = [];
@@ -100,6 +102,7 @@ public partial class AgentTasksPage : ComponentBase, IDisposable
             _availableAgents = configuration.AvailableAgents.ToList();
             _availableAgentDefinitions = configuration.AvailableAgentDefinitions.ToList();
             _toolGroups = configuration.ToolGroups.ToList();
+            _conditionEntries = configuration.ConditionEntries;
             _exposableAgents = configuration.ExposableAgents.ToList();
             _availableSkills = configuration.AvailableSkills.ToList();
             _availableWorkspaces = configuration.AvailableWorkspaces.ToList();
@@ -125,6 +128,7 @@ public partial class AgentTasksPage : ComponentBase, IDisposable
             ["AvailableAgentDefinitions"] = _availableAgentDefinitions,
             ["AvailableTasks"] = BuildSelectableTasks(),
             ["ToolGroups"] = _toolGroups,
+            ["ConditionEntries"] = _conditionEntries,
             ["ExposableAgents"] = _exposableAgents,
             ["AvailableSkills"] = _availableSkills,
             ["AvailableWorkspaces"] = _availableWorkspaces,
@@ -160,6 +164,7 @@ public partial class AgentTasksPage : ComponentBase, IDisposable
             { "AvailableAgentDefinitions", _availableAgentDefinitions },
             { "AvailableTasks", BuildSelectableTasks() },
             { "ToolGroups", _toolGroups },
+            { "ConditionEntries", _conditionEntries },
             { "ExposableAgents", _exposableAgents },
             { "AvailableSkills", _availableSkills },
             { "AvailableWorkspaces", _availableWorkspaces },
@@ -388,9 +393,9 @@ public partial class AgentTasksPage : ComponentBase, IDisposable
         return _lastRuns.GetValueOrDefault(taskId);
     }
 
-    // Skipped runs raise the same "needs attention" notice as failures, so both count here.
+    // Only a failed last run counts, as on the row badge. A skipped run had nothing to do or sent its own notice.
     private bool NeedsAttention(string taskId) =>
-        GetLastRun(taskId)?.Status is AgentTaskStatus.Failed or AgentTaskStatus.Skipped;
+        GetLastRun(taskId)?.Status is AgentTaskStatus.Failed;
 
     private bool IsTaskRunning(string taskId)
     {

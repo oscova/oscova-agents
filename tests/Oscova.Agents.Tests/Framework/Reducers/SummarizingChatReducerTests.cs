@@ -1,5 +1,6 @@
 using Microsoft.Extensions.AI;
 using Microsoft.Agents.AI;
+using Oscova.Agents.Templating;
 using OscovaSummarizingChatReducer = Oscova.Agents.Reducers.SummarizingChatReducer;
 
 namespace Oscova.Agents.Tests.Framework.Reducers;
@@ -44,6 +45,34 @@ public sealed class SummarizingChatReducerTests
         reduced.Add(new ChatMessage(ChatRole.Assistant, [freshReasoning]));
         var unchanged = await reducer.ReduceAsync(reduced, CancellationToken.None);
         Assert.Contains(freshReasoning, unchanged.SelectMany(message => message.Contents));
+    }
+
+    /// <summary>The compaction prompt may call a function registered for prompt templates.</summary>
+    [Fact]
+    public async Task Compaction_PromptCallsARegisteredTemplateFunction()
+    {
+        // Arrange: a custom prompt that calls a registered check, and a model that records what it was asked.
+        string? prompt = null;
+        using var client = new TestChatClient
+        {
+            ResponseAsync = (messages, _, _) =>
+            {
+                prompt = string.Join('\n', messages.Select(message => message.Text));
+                return Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, "summary")));
+            }
+        };
+        var check = TemplateEntry.FromFunction("has_items", "A check.", "has_items()", TemplateEntry.BuiltInSource, [], new Func<bool>(() => true));
+        var reducer = new OscovaSummarizingChatReducer(client, maxTokenCount: 400)
+        {
+            SummarizationPrompt = "Items: {{ has_items }}\n{{ chat_history }}",
+            TemplateContext = new PromptTemplateContext(TimeProvider.System, Functions: [check])
+        };
+
+        // Act
+        await reducer.CompactAsync(CreateToolHeavyHistory(new string('x', 8000)));
+
+        // Assert
+        Assert.Contains("Items: true", prompt, StringComparison.Ordinal);
     }
 
     /// <summary>Supplies the SDK metadata used to distinguish provider replay contracts.</summary>

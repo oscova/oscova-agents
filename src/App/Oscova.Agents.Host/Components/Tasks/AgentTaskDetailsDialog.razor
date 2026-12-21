@@ -49,6 +49,17 @@
                 @RenderSummaryCard(CommonLoc.GetOrDefault(CommonTextKeys.Status, "Status"), GetLatestRunSummary(), "lucide:activity")
             </div>
 
+            @if (!string.IsNullOrWhiteSpace(_task.RunCondition))
+            {
+                <div class="rounded-box border border-base-200 bg-base-100 p-4">
+                    <div class="mb-2 flex items-center gap-2 text-sm font-medium">
+                        <iconify-icon icon="lucide:list-filter" width="16" height="16" class="text-base-content/60"></iconify-icon>
+                        @CommonLoc.GetOrDefault(CommonTextKeys.TaskRunConditionLabel, "Run only if")
+                    </div>
+                    <p id="task-details-run-condition" dir="ltr" class="break-words font-mono text-sm text-base-content/70 [overflow-wrap:anywhere]">@_task.RunCondition</p>
+                </div>
+            }
+
             <div class="rounded-box border border-base-200 bg-base-100 p-4">
                 <div class="mb-2 flex items-center gap-2 text-sm font-medium">
                     <iconify-icon icon="lucide:file-text" width="16" height="16" class="text-base-content/60"></iconify-icon>

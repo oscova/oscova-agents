@@ -46,6 +46,10 @@ public sealed class AgentTaskDefinitionFile
     /// </summary>
     public ScheduleFile Schedule { get; set; } = new();
 
+    /// <summary>Gets or sets the Boolean expression an automatic start must satisfy, omitted when the task always runs.</summary>
+    [YamlMember(DefaultValuesHandling = DefaultValuesHandling.OmitNull)]
+    public string? RunCondition { get; set; }
+
     /// <summary>
     /// Gets or sets optional external trigger settings for task webhooks.
     /// </summary>

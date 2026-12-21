@@ -474,7 +474,7 @@ public partial class AgentCompositionService(
         var delegates = !worker && (definition.AgentToolIds.Count > 0 || createSelfWorker is not null);
         var providers = new List<AIContextProvider>
             {
-                await CreateEnvironmentProviderAsync(userId, workspaceResolver).ConfigureAwait(false),
+                await CreateEnvironmentProviderAsync(userId, definition, workspaceResolver).ConfigureAwait(false),
                 BuildToolExposureProvider(definition, toolResolver, airGapped, toolSearchInstructions, isActiveAgent,
                     suppressApprovalTools, runtimeTools, shellGranted, worker, delegates, listDisabledTools),
                 CreateInstructionProvider(userId, definition, workspaceResolver)
@@ -549,7 +549,8 @@ public partial class AgentCompositionService(
                     .ToList();
                 var libraryProvider = new LibraryContextProvider(
                     PathHelper.ResolveToAgentPath(libraryDirectory.Value, [libraryDirectory]),
-                    availableLibraryTools);
+                    availableLibraryTools)
+                { TemplateContext = TemplateContext.ForTools(definition.AllowedToolNames) };
                 var libraryPrompt = await ReadPromptInstructionAsync(
                     userId,
                     PromptFileNames.LibraryPrompt).ConfigureAwait(false);
@@ -603,7 +604,7 @@ public partial class AgentCompositionService(
         var budget = OscovaSummarizingChatReducer.DeriveHistoryBudget(
             modelProviderConfig?.ContextWindowSize ?? 0,
             modelProviderConfig?.ChatOptions.MaxOutputTokens);
-        var reducer = new OscovaSummarizingChatReducer(chatClient, budget);
+        var reducer = new OscovaSummarizingChatReducer(chatClient, budget) { TemplateContext = TemplateContext.ForTools(definition.AllowedToolNames) };
         // Reducers outlive runs on cached agents, so the signal is read from the active run at call time.
         reducer.OnHistorySummarized += () => runContextAccessor.Current?.HistorySummarizedSignal?.MarkSummarized();
         reducer.OnBeforeCompaction = ct => DispatchCompactionHooksAsync(userId, definition.Id, null, HookEventKind.PreCompact, "auto", null, ct);
@@ -758,10 +759,11 @@ public partial class AgentCompositionService(
     private static partial Regex ToolReference();
 
     private async Task<AIContextProvider> CreateEnvironmentProviderAsync(
-        string userId, Func<IReadOnlyList<AllowedDirectory>> workspaceResolver)
+        string userId, AgentDefinition agentDefinition, Func<IReadOnlyList<AllowedDirectory>> workspaceResolver)
     {
         var provider = EnvironmentContextProvider.FromWorkspaceResolver(workspaceResolver);
-        provider.TemplateContext = TemplateContext;
+        // A prompt may call only the registered functions whose tools this agent already has.
+        provider.TemplateContext = TemplateContext.ForTools(agentDefinition.AllowedToolNames);
         provider.ToolVariables = ToolVariables();
         RuntimeEnvironmentInfo hostEnvironment = await CreateHostRuntimeEnvironmentInfoAsync(workspaceResolver).ConfigureAwait(false);
         provider.HostEnvironment = hostEnvironment;
@@ -832,7 +834,7 @@ public partial class AgentCompositionService(
                 };
             })
         {
-            TemplateContext = TemplateContext with { AllowedDirectories = workspaceResolver }
+            TemplateContext = TemplateContext.ForTools(agentDefinition.AllowedToolNames) with { AllowedDirectories = workspaceResolver }
         };
     }
 

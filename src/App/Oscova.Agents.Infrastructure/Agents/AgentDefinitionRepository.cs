@@ -141,6 +141,7 @@ public sealed class AgentDefinitionRepository(
                 ToolNaming.BuildToolsetQualifiedName<AgentTaskToolset>(nameof(AgentTaskToolset.UpdateTaskAsync)),
                 ToolNaming.BuildToolsetQualifiedName<AgentTaskToolset>(nameof(AgentTaskToolset.DeleteTaskAsync)),
                 ToolNaming.BuildToolsetQualifiedName<AgentTaskToolset>(nameof(AgentTaskToolset.RunTaskAsync)),
+                ToolNaming.BuildToolsetQualifiedName<TemplateToolset>(nameof(TemplateToolset.ListAsync)),
                 ToolNaming.BuildToolsetQualifiedName<SkillAuthoringToolset>(nameof(SkillAuthoringToolset.CreateSkillAsync)),
                 ToolNaming.BuildToolsetQualifiedName<SkillAuthoringToolset>(nameof(SkillAuthoringToolset.UpdateSkillAsync)),
                 // These occasional requests are discoverable and unpinned.
@@ -184,6 +185,7 @@ public sealed class AgentDefinitionRepository(
                 ToolNaming.BuildToolsetQualifiedName<AgentTaskToolset>(nameof(AgentTaskToolset.UpdateTaskAsync)),
                 ToolNaming.BuildToolsetQualifiedName<AgentTaskToolset>(nameof(AgentTaskToolset.DeleteTaskAsync)),
                 ToolNaming.BuildToolsetQualifiedName<AgentTaskToolset>(nameof(AgentTaskToolset.RunTaskAsync)),
+                ToolNaming.BuildToolsetQualifiedName<TemplateToolset>(nameof(TemplateToolset.ListAsync)),
                 ToolNaming.BuildToolsetQualifiedName<KnowledgeToolset>(nameof(KnowledgeToolset.FindAsync)),
                 ToolNaming.BuildToolsetQualifiedName<KnowledgeToolset>(nameof(KnowledgeToolset.ReadAsync)),
                 ToolNaming.BuildToolsetQualifiedName<KnowledgeToolset>(nameof(KnowledgeToolset.SaveAsync)),

@@ -833,4 +833,16 @@
   <data name="Common.SystemActivity.LibrariesIndexing" xml:space="preserve"><value>अनुक्रमित की जा रही लाइब्रेरी</value></data>
   <data name="Common.SystemActivity.ManagedDownloads" xml:space="preserve"><value>प्रबंधित डाउनलोड</value></data>
   <data name="Common.SystemActivity.BackgroundCommands" xml:space="preserve"><value>पृष्ठभूमि में चल रहे कमांड</value></data>
+  <data name="Common.Task.RunConditionLabel" xml:space="preserve"><value>केवल तब चलाएँ जब</value></data>
+  <data name="Common.Task.RunConditionHint" xml:space="preserve"><value>वैकल्पिक। अभी चलाएं और वेबहुक इस जाँच को छोड़ देते हैं।</value></data>
+  <data name="Common.Task.RunConditionNotSet" xml:space="preserve"><value>सेट नहीं है</value></data>
+  <data name="Common.Task.RunConditionRemoved" xml:space="preserve"><value>हटाई गई</value></data>
+  <data name="Common.Task.RunConditionInvalid" xml:space="preserve"><value>शर्त मान्य एक्सप्रेशन नहीं है। {0}</value></data>
+  <data name="Common.Task.RunConditionUnknownName" xml:space="preserve"><value>'{0}' कोई उपलब्ध मान या फ़ंक्शन नहीं है। टेम्पलेट मानों और फ़ंक्शनों की सूची से कोई नाम उपयोग करें।</value></data>
+  <data name="Common.Task.RunConditionMissingTool" xml:space="preserve"><value>'{0}' के लिए कार्य के एजेंट पर ये टूल चाहिए: {1}।</value></data>
+  <data name="Common.Task.RunConditionArguments" xml:space="preserve"><value>'{0}' के आर्ग्युमेंट गलत हैं। इसे {1} के रूप में लिखें, उदाहरण के लिए {2}।</value></data>
+  <data name="Common.Task.RunConditionNotAllowed" xml:space="preserve"><value>शर्त में '{0}' की अनुमति नहीं है। केवल जाँच, मान, कोष्ठक, !, &amp;&amp; और || का उपयोग करें।</value></data>
+  <data name="Common.Task.RunConditionNotBoolean" xml:space="preserve"><value>'{0}' सही या गलत की जाँच नहीं है। इसे किसी जाँच के आर्ग्युमेंट के रूप में उपयोग करें।</value></data>
+  <data name="Common.Task.RunConditionSchedule" xml:space="preserve"><value>एक बार चलने वाले कार्य में शर्त नहीं हो सकती। शर्त हटाएँ या कोई दूसरा शेड्यूल चुनें।</value></data>
+  <data name="Notifications.Task.RunConditionNotMet" xml:space="preserve"><value>चलाने की शर्त पूरी नहीं हुई।</value></data>
 </root>

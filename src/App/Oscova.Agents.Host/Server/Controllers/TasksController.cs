@@ -2,11 +2,14 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Oscova.Agents.Core.ApiContracts.Agents;
 using Oscova.Agents.Core.ApiContracts.Audit;
+using Oscova.Agents.Core.ApiContracts.Common;
 using Oscova.Agents.Core.ApiContracts.Tasks;
 using Oscova.Agents.Core.ApiContracts.Prompts;
 using Oscova.Agents.Core.Conversation;
 using Oscova.Agents.Core.Interfaces;
+using Oscova.Agents.Core.Localization;
 using Oscova.Agents.Core.Tasks;
+using Oscova.Agents.Host.Localization;
 using Oscova.Agents.Infrastructure.Tasks;
 using Oscova.Agents.Infrastructure.Users;
 using Oscova.Agents.Skills;
@@ -27,7 +30,8 @@ public sealed class TasksController(
     AgentTaskSchedulerService taskScheduler,
     IEgressAuditStore egressAuditStore,
     IUserDirectoryService userDirectoryService,
-    IAgentCatalog agentCatalog)
+    IAgentCatalog agentCatalog,
+    IServerTextLocalizer textLocalizer)
     : UserScopeControllerBase(userServiceManager)
 {
     /// <summary>Returns an owned task's selection and its actual contribution default.</summary>
@@ -123,6 +127,7 @@ public sealed class TasksController(
                     Description = agent.Description
                 })],
             ToolGroups = GetToolGroups(appService, taskToolNames),
+            ConditionEntries = userScope.TaskManagementService.ConditionEntries,
             AvailableSkills = GetAvailableSkills(userScope),
             AvailableWorkspaces = [.. userDirectoryService.ListWorkspaces(userScope.UserId)],
             AvailableModelProviders = ChatModelProviderSelection.GetSelectableProviders(userScope).ToList(),
@@ -250,6 +255,25 @@ public sealed class TasksController(
                 string.Equals(line.RunId, runId, StringComparison.Ordinal))
             .Select(line => labels.Label(line))
             .ToList());
+    }
+
+    /// <summary>
+    /// Checks a draft's run condition without saving or running it, and returns the correction in the user's language.
+    /// Saving the task checks the condition again.
+    /// </summary>
+    [HttpPost("run-condition")]
+    public async Task<ActionResult<ErrorResult>> CheckRunCondition([FromBody] AgentTaskDefinition draft, CancellationToken ct)
+    {
+        var userScope = await GetUserScopeAsync(ct);
+        var error = userScope.TaskManagementService.CheckRunCondition(draft.RunCondition, draft.Schedule.Kind, draft.AgentId, draft.RunScope, draft.InstructionSource);
+        // A rejected condition is an answer to the check, so it returns as content the editor shows beside the text.
+        return error is null
+            ? NoContent()
+            : Ok(new ErrorResult
+            {
+                Message = textLocalizer.Localize(userScope.UiSettings.CultureName,
+                    CommonTextKeys.TaskRunConditionErrorPrefix + error.Code, error.Format, [.. error.Arguments])
+            });
     }
 
     [HttpPost]

@@ -94,6 +94,7 @@ public static class ToolApprovalRequestBuilder
                 ScheduleKind = scheduleKind,
                 ScheduleValue = GetScheduleValue(functionCall.Arguments, scheduleKind),
                 TimeZoneId = TryGetString(functionCall.Arguments, "timeZoneId"),
+                RunCondition = tool is "create" or "update" ? TryGetString(functionCall.Arguments, "runCondition") : null,
                 RunMode = tool switch
                 {
                     "create" => requestedRunMode ?? "auto_reject",

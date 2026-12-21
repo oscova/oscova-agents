@@ -33,5 +33,6 @@ public static class NotificationTextKeys
     public const string TaskOutcomeHidden = "Notifications.Task.OutcomeHidden";
     public const string TaskSkippedLocked = "Notifications.Task.SkippedLocked";
     public const string TaskSkippedLowBattery = "Notifications.Task.SkippedLowBattery";
+    public const string TaskRunConditionNotMet = "Notifications.Task.RunConditionNotMet";
     public const string TaskBatteryInformationUnavailable = "Notifications.Task.BatteryInformationUnavailable";
 }

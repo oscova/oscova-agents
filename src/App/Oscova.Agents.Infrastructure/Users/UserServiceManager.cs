@@ -532,28 +532,49 @@ public sealed class UserServiceManager(
                 agentDefinitionStore, agentOrchestrator, runContextAccessor, workspaceFiles, services.GetRequiredService<ILogger<SkillAuthoringToolset>>());
             var agentPluginTools = new AgentPluginToolset(services.GetRequiredService<IAgentPluginService>(), runContextAccessor, agentOrchestrator);
 
+            // The chat and knowledge toolsets also back the template functions registered below.
+            var chatHistoryToolset = new ChatHistoryToolset(
+                userId,
+                chatThreadRepository,
+                services.GetRequiredService<IContentProtector>(),
+                uiSettings,
+                agentDefinitionStore,
+                privacySettings,
+                runContextAccessor,
+                services.GetRequiredService<ILogger<ChatHistoryToolset>>());
+            var knowledgeToolset = new KnowledgeToolset(
+                userId,
+                operatorScope?.UserId ?? userId,
+                services.GetRequiredService<IContentProtector>(),
+                services.GetRequiredService<IUserDirectoryService>(),
+                services.GetRequiredService<IUserFileBackupService>(),
+                workspaceResolver,
+                services.GetRequiredService<ILogger<KnowledgeToolset>>())
+            {
+                Changed = knowledgeRecall.Invalidate,
+                ConceptRead = path =>
+                {
+                    if (knowledgeRecall.SourceId(path) is { } source) { runContextAccessor.Current?.KnowledgeRead?.Invoke(source); }
+                }
+            };
             var builtInContributions = new AgentPluginBuilder()
                 .AddToolset(_ => ActivatorUtilities.CreateInstance<SpeechToolset>(services, workspaceFiles))
                 .AddToolset(_ => ActivatorUtilities.CreateInstance<VisualizationToolset>(services, workspaceFiles))
                 .AddToolset(_ => ActivatorUtilities.CreateInstance<ImageToolset>(services))
                 .AddToolset(_ => new WaitToolset(() => runContextAccessor.Current?.DelegatedWork,
                     services.GetRequiredService<BackgroundShellJobRegistry>().FindCompletion))
-                .AddToolset(_ => new ChatHistoryToolset(
-                    userId,
-                    chatThreadRepository,
-                    services.GetRequiredService<IContentProtector>(),
-                    uiSettings,
-                    agentDefinitionStore,
-                    privacySettings,
-                    runContextAccessor,
-                    services.GetRequiredService<ILogger<ChatHistoryToolset>>()));
+                .AddToolset(_ => chatHistoryToolset);
             var contexts = services.GetRequiredService<PluginContextFactory>();
             var clock = new PluginContextFactory.UserTimeProvider(uiSettings.GetTimeZone);
             var builtInContext = contexts.CreateBuiltIn(
                 new ToolCredentialResolverAdapter(credentialService, new HashSet<string>(), pluginId: null), clock);
             RegisterBuiltInTasks(builtInContributions, services, modelProviderSettings);
+            RegisterBuiltInTemplateFunctions(builtInContributions, workspaceFiles, knowledgeToolset, chatHistoryToolset);
             var taskContributions = new Dictionary<string, (AgentTaskContribution Contribution, AgentPluginContext Context, LoadedAgentPlugin? Plugin)>(StringComparer.Ordinal);
             AddTaskContributions(builtInContributions.Tasks, builtInContext);
+            var pluginCatalog = services.GetRequiredService<IAgentPluginCatalog>();
+            var templateFunctions = new List<TemplateEntry>();
+            AddTemplateFunctions(builtInContributions.TemplateFunctions, builtInContext);
             var instructionDefaults = new Dictionary<string, string>(SeedContentProvider.GetPromptDefaults(), StringComparer.Ordinal);
             var personas = services.GetRequiredService<IAgentPersonaProvider>();
             foreach (var persona in AgentPersonas.Selectable)
@@ -576,6 +597,36 @@ public sealed class UserServiceManager(
                 }
             }
 
+            // Built-ins register first and the first registration of a name wins, so a plugin cannot replace a built-in check.
+            void AddTemplateFunctions(
+                IReadOnlyList<AgentTemplateFunctionContribution> contributions,
+                AgentPluginContext context,
+                LoadedAgentPlugin? plugin = null)
+            {
+                foreach (var contribution in contributions)
+                {
+                    try
+                    {
+                        if (templateFunctions.Concat(PromptTemplateRenderer.BuiltIns).Append(TaskInstructionRenderer.TaskSince)
+                            .Any(entry => entry.Name == contribution.Name))
+                        {
+                            throw new InvalidOperationException($"The name '{contribution.Name}' is already registered.");
+                        }
+
+                        templateFunctions.Add(TemplateEntry.FromFunction(contribution.Name, contribution.Description, contribution.Example,
+                            plugin?.Manifest.Name ?? TemplateEntry.BuiltInSource, contribution.RequiredTools, contribution.Factory(context)));
+                    }
+                    // Mandatory built-ins fail scope creation. Optional plugin failures stay isolated.
+                    catch (Exception ex) when (plugin is not null)
+                    {
+                        logger.LogError(ex, "Plugin {PluginId} template function {FunctionName} could not be registered for user {UserId}.",
+                            plugin.Manifest.Id, contribution.Name, userId);
+                        pluginCatalog.ReportDiagnostic(new(AgentPluginLoadDiagnosticLevel.Warning, plugin.PluginDirectory,
+                            $"Template function '{contribution.Name}' was rejected: {ex.Message}"));
+                    }
+                }
+            }
+
             List<ToolsetRegistration> toolsets =
             [
                 new(new NotificationToolset(
@@ -585,6 +636,7 @@ public sealed class UserServiceManager(
                 new(agentPluginTools),
                 new(skillRegistryToolset),
                 new(agentTaskToolset),
+                new(new TemplateToolset(userId, agentTaskRepository, agentDefinitionStore, runContextAccessor, templateFunctions)),
                 new(mcpRegistryToolset),
                 new(new DateTimeToolset(uiSettings)),
                 new(new WebToolset(
@@ -602,22 +654,7 @@ public sealed class UserServiceManager(
                     workspaceResolver,
                     workspaceFiles,
                     services.GetRequiredService<IToolOutputStore>())),
-                new(new KnowledgeToolset(
-                    userId,
-                    operatorScope?.UserId ?? userId,
-                    services.GetRequiredService<IContentProtector>(),
-                    services.GetRequiredService<IUserDirectoryService>(),
-                    services.GetRequiredService<IUserFileBackupService>(),
-                    workspaceResolver,
-                    services.GetRequiredService<ILogger<KnowledgeToolset>>())
-                {
-                    Changed = knowledgeRecall.Invalidate,
-                    ConceptRead = path =>
-                    {
-                        if (knowledgeRecall.SourceId(path) is { } source) { runContextAccessor.Current?.KnowledgeRead?.Invoke(source); }
-                    }
-                }),
-
+                new(knowledgeToolset),
                 new(new PdfToolset(workspaceResolver, workspaceFiles, services.GetRequiredService<IToolOutputStore>())),
                 .. CreateToolsetRegistrations(builtInContributions.Toolsets, builtInContext),
                 new(new UserQuestionToolset(services.GetRequiredService<RunContextAccessor>())),
@@ -638,7 +675,6 @@ public sealed class UserServiceManager(
 
             // Plugin toolsets are created per user so they resolve only that user's credential slots.
             Func<ILiveVoiceProvider?>? resolveLiveVoice = null;
-            var pluginCatalog = services.GetRequiredService<IAgentPluginCatalog>();
             foreach (var plugin in pluginCatalog.Plugins)
             {
                 var pluginContext = contexts.Create(plugin,
@@ -646,6 +682,7 @@ public sealed class UserServiceManager(
                     clock, oAuthTokenService, userId, browserWorkspace.ResolveToolSessionAsync, browserWorkspace.ExecuteToolAsync);
                 toolsets.AddRange(CreateToolsetRegistrations(plugin.Toolsets, pluginContext, plugin.Manifest.Id));
                 AddTaskContributions(plugin.Tasks, pluginContext, plugin);
+                AddTemplateFunctions(plugin.TemplateFunctions, pluginContext, plugin);
 
                 if (resolveLiveVoice is null && plugin.LiveVoiceProviders.FirstOrDefault() is { } voice)
                 {
@@ -720,7 +757,7 @@ public sealed class UserServiceManager(
             {
                 var protection = OperatorVaultAccess.GetProtection(userId, operatorId, hostPath);
                 return protector.Unprotect(protection.KeyOwner, protection.Purpose, FileUtil.ReadAllTextShared(hostPath));
-            });
+            }, Functions: templateFunctions);
             crewService.InstructionDefaults = instructionDefaults;
 
             var conversationIndexingService = ActivatorUtilities.CreateInstance<ConversationIndexingService>(
@@ -868,6 +905,7 @@ public sealed class UserServiceManager(
             };
             // Task tools share the scope's live contribution lookup with task execution and the editor.
             agentTaskToolset.BindTaskManager(taskManagementService, userScope.GetTaskInstruction);
+            taskManagementService.HasTaskHandler = userScope.HasTaskHandler;
             return userScope;
         }
         catch
@@ -925,6 +963,30 @@ public sealed class UserServiceManager(
         }
     }
 
+    /// <summary>Declares the built-in template functions through the same contract plugins use.</summary>
+    private static void RegisterBuiltInTemplateFunctions(AgentPluginBuilder builder, WorkspaceFileAccess files,
+        KnowledgeToolset knowledge, ChatHistoryToolset chatHistory)
+    {
+        var tools = PromptToolVariables.Common;
+        builder
+            .AddTemplateFunction("file_exists",
+                "True when a file exists at the path. The path must be inside the agent's allowed folders.",
+                "file_exists(\"/workspace/default/ready.txt\")",
+                [],
+                // The entry is read from the folder listing, so the file is never opened.
+                _ => new Func<string, bool>(path => files.GetEntry(path) is { } entry && !entry.Attributes.HasFlag(FileAttributes.Directory)))
+            .AddTemplateFunction("knowledge_exists",
+                "True when the knowledge folder holds a document whose frontmatter equals every value in where.",
+                "knowledge_exists(\"/workspace/knowledge/backlog\", {state: \"open\"})",
+                [tools["knowledge__find"]],
+                _ => new Func<string, IDictionary<string, object>?, Task<bool>>(knowledge.ExistsAsync))
+            .AddTemplateFunction("has_new_messages",
+                "True when a saved chat holds a message the user wrote after since. since is task_since, a date such as 2026-12-04, or a time with offset.",
+                "has_new_messages(since: task_since)",
+                [tools["chathistory__list"], tools["chathistory__read"]],
+                _ => new Func<string, Task<bool>>(chatHistory.HasNewMessagesAsync));
+    }
+
     /// <summary>Declares private maintenance tasks through the shared contribution contract.</summary>
     private static void RegisterBuiltInTasks(AgentPluginBuilder builder, IServiceProvider services, ModelProviderSettings modelProviders)
     {
@@ -950,6 +1012,7 @@ public sealed class UserServiceManager(
                 Instruction = SeedContentProvider.GetInstruction($"{WellKnownTasks.DailyMemory}.md"),
                 WaitForOwnerProviderIdle = true,
                 Schedule = new TaskSchedule { Kind = TaskScheduleKind.Interval, IntervalMinutes = 60 },
+                RunCondition = ReservedTaskRunScopes.RunCondition(WellKnownTasks.DailyMemory),
                 KeepLastRuns = 24,
                 RunScope = ReservedTaskRunScopes.DailyMemory()
             })
@@ -966,6 +1029,7 @@ public sealed class UserServiceManager(
                     CronExpression = "0 3 * * *",
                     TimeZoneId = context.UserTimeZone.Id
                 },
+                RunCondition = ReservedTaskRunScopes.RunCondition(WellKnownTasks.Dreaming),
                 KeepLastRuns = 30,
                 RunScope = ReservedTaskRunScopes.Dreaming()
             })
@@ -977,6 +1041,7 @@ public sealed class UserServiceManager(
                 Instruction = SeedContentProvider.GetInstruction($"{WellKnownTasks.NightShift}.md"),
                 WaitForOwnerProviderIdle = true,
                 Schedule = new TaskSchedule { Kind = TaskScheduleKind.Cron, CronExpression = "0 1 * * *", TimeZoneId = context.UserTimeZone.Id },
+                RunCondition = ReservedTaskRunScopes.RunCondition(WellKnownTasks.NightShift),
                 ToolApprovalRunMode = ToolApprovalRunMode.AutoRejectRequired,
                 KeepLastRuns = 30,
                 RunScope = ReservedTaskRunScopes.NightShift()

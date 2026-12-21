@@ -25,11 +25,16 @@
             {
                 <button type="button" class="block w-full rounded-lg px-3 py-2 text-start hover:bg-base-200 focus-visible:bg-base-200"
                         @onclick="() => DialogInstance.Close(DialogResult.Ok, option.Token)">
-                    @if (option.ToolName is not null)
+                    @* Every row says what it does. A source tells a plugin's entry from a built-in. *@
+                    @if (!string.IsNullOrEmpty(option.Description))
                     {
                         <span class="block text-sm font-medium">@option.Description</span>
                     }
                     <span dir="ltr" class="block break-all font-mono text-xs">@(option.ToolName ?? option.Token)</span>
+                    @if (option.ToolName is null && option.Source is not null)
+                    {
+                        <span class="block text-xs opacity-60">@option.Source</span>
+                    }
                 </button>
             }
             @if (choices.Count == 0)

@@ -833,4 +833,16 @@
   <data name="Common.SystemActivity.LibrariesIndexing" xml:space="preserve"><value>正在编制索引的文库</value></data>
   <data name="Common.SystemActivity.ManagedDownloads" xml:space="preserve"><value>托管下载</value></data>
   <data name="Common.SystemActivity.BackgroundCommands" xml:space="preserve"><value>后台命令</value></data>
+  <data name="Common.Task.RunConditionLabel" xml:space="preserve"><value>仅在满足条件时运行</value></data>
+  <data name="Common.Task.RunConditionHint" xml:space="preserve"><value>可选。立即运行和 Webhook 会跳过此检查。</value></data>
+  <data name="Common.Task.RunConditionNotSet" xml:space="preserve"><value>未设置</value></data>
+  <data name="Common.Task.RunConditionRemoved" xml:space="preserve"><value>已移除</value></data>
+  <data name="Common.Task.RunConditionInvalid" xml:space="preserve"><value>条件不是有效的表达式。{0}</value></data>
+  <data name="Common.Task.RunConditionUnknownName" xml:space="preserve"><value>“{0}”不是可用的值或函数。请使用模板值和函数列表中的名称。</value></data>
+  <data name="Common.Task.RunConditionMissingTool" xml:space="preserve"><value>“{0}”需要任务的代理具备这些工具：{1}。</value></data>
+  <data name="Common.Task.RunConditionArguments" xml:space="preserve"><value>“{0}”的参数不正确。请写成 {1}，例如 {2}。</value></data>
+  <data name="Common.Task.RunConditionNotAllowed" xml:space="preserve"><value>条件中不允许使用“{0}”。只能使用检查、值、括号、!、&amp;&amp; 和 ||。</value></data>
+  <data name="Common.Task.RunConditionNotBoolean" xml:space="preserve"><value>“{0}”不是真或假的检查。请将它用作某个检查的参数。</value></data>
+  <data name="Common.Task.RunConditionSchedule" xml:space="preserve"><value>一次性任务不能设置运行条件。请清除条件，或选择其他计划。</value></data>
+  <data name="Notifications.Task.RunConditionNotMet" xml:space="preserve"><value>未满足运行条件。</value></data>
 </root>

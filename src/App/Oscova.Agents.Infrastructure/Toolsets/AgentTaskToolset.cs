@@ -227,6 +227,7 @@ public sealed class AgentTaskToolset(
                 ["toolApprovalRunMode"] = FormatRunMode(task.ToolApprovalRunMode),
                 ["sessionMode"] = TaskFileValueFormatter.ToSnakeCase(task.SessionMode.ToString()),
                 ["keepLastRuns"] = task.KeepLastRuns,
+                ["runCondition"] = task.RunCondition,
                 ["createdByAgentId"] = task.CreatedByAgentId,
                 ["createdAt"] = task.CreatedAt,
                 ["runs"] = runs.Take(limit).Select(run => new
@@ -320,7 +321,7 @@ public sealed class AgentTaskToolset(
     /// <summary>Creates a scheduled task owned by the active agent.</summary>
     [DisplayName("create")]
     [AgentTool]
-    [Description("Create a scheduled task that this agent runs in the background.\nAgree on a concrete schedule with the user before calling.\nRequires user approval. The approval card shows the schedule and tool approval run mode.")]
+    [Description("Create a scheduled task that this agent runs in the background.\nAgree on a concrete schedule with the user before calling.\nRequires user approval. The approval card shows the schedule, run condition and tool approval run mode.")]
     [ToolPolicy(ApprovalMode = ToolApprovalMode.RequireApproval)]
     public Task<string> CreateTaskAsync(
         [Description("Short task name shown in the task list.")] string name,
@@ -336,6 +337,7 @@ public sealed class AgentTaskToolset(
         [Description("How approval-required tools behave during unattended runs: 'auto_reject' (default) or 'auto_approve'. Only use 'auto_approve' when the task genuinely needs restricted tools; the user sees this choice on the approval card.")] string? toolApprovalRunMode = null,
         [Description("Wait before a scheduled start while your foreground request uses this task's provider. Defaults to true.\nManual, webhook and chained starts always bypass this wait.")] bool waitForOwnerProviderIdle = true,
         [Description("How many of the newest finished runs to keep.\nOlder runs are deleted after each run finishes.\nOmit or use 0 to keep every run.")] int? keepLastRuns = null,
+        [Description(CreateRunConditionDescription)] string? runCondition = null,
         CancellationToken cancellationToken = default)
         => ExecuteMutationSafelyAsync("create", null, async () =>
         {
@@ -382,9 +384,11 @@ public sealed class AgentTaskToolset(
                 NotifyOnCompletion = notifyOnCompletion,
                 WaitForOwnerProviderIdle = waitForOwnerProviderIdle,
                 ToolApprovalRunMode = parsedRunMode,
-                KeepLastRuns = parsedKeepLastRuns
+                KeepLastRuns = parsedKeepLastRuns,
+                RunCondition = runCondition
             };
 
+            EnsureRunConditionUsable(manager, request);
             var (savedTask, _) = await manager
                 .SaveAsync(request, existing: null, createdByAgentId: currentAgentId, ct: cancellationToken)
                 .ConfigureAwait(false);
@@ -432,6 +436,7 @@ public sealed class AgentTaskToolset(
         [Description("New restricted-tool behavior: 'auto_reject' or 'auto_approve'.")] string? toolApprovalRunMode = null,
         [Description("Wait before a scheduled start while your foreground request uses this task's provider.\nOmit to preserve the value. Manual, webhook and chained starts bypass this wait.")] bool? waitForOwnerProviderIdle = null,
         [Description("New count of newest finished runs to keep.\nOlder runs are deleted after the next run finishes.\nOmit to keep the current value. Use 0 to keep every run.")] int? keepLastRuns = null,
+        [Description("New run condition, written as for agenttask__create.\nOmit to keep the current condition. Use an empty string to remove it.")] string? runCondition = null,
         CancellationToken cancellationToken = default)
         => ExecuteMutationSafelyAsync("update", taskId, async () =>
         {
@@ -566,6 +571,12 @@ public sealed class AgentTaskToolset(
                 task.ToolApprovalRunMode = parsedRunMode;
             }
 
+            if (runCondition is not null)
+            {
+                task.RunCondition = runCondition;
+            }
+
+            EnsureRunConditionUsable(manager, task);
             var (savedTask, _) = await manager
                 .SaveAsync(task, expectedTask, createdByAgentId: null, ct: cancellationToken)
                 .ConfigureAwait(false);
@@ -743,6 +754,22 @@ public sealed class AgentTaskToolset(
             : await taskRepository.GetTaskAsync(userId, taskId.Trim(), cancellationToken).ConfigureAwait(false);
         return task ?? throw new ToolFailureException($"taskId '{taskId}' is not one of your tasks.",
             $"Use a task id returned by {ToolNaming.BuildToolsetQualifiedName<AgentTaskToolset>(nameof(ListTasksAsync))}.");
+    }
+
+    private const string CreateRunConditionDescription =
+        "Optional. One true or false expression checked before each scheduled or chained start.\n" +
+        "When it is false the run is skipped and no model request is made. Manual and webhook starts never check it.\n" +
+        "Call template__list for the names you may use. Not allowed on a one_shot schedule.\n" +
+        "Use it only when the work depends on something being present or new. A plain reminder needs none.";
+
+    // Names the wrong part and its correction, where the shared save boundary returns one stock failure.
+    private static void EnsureRunConditionUsable(AgentTaskManagementService manager, AgentTaskDefinition task)
+    {
+        if (manager.CheckRunCondition(task.RunCondition, task.Schedule.Kind, task.AgentId, task.RunScope, task.InstructionSource) is { } error)
+        {
+            throw new ToolFailureException(error.Message,
+                $"Correct runCondition with a name from {ToolNaming.BuildToolsetQualifiedName<TemplateToolset>(nameof(TemplateToolset.ListAsync))}, or set runCondition to an empty string.");
+        }
     }
 
     private static string? GetInstructionError(bool? usesTaskInstruction) => usesTaskInstruction switch

@@ -21,6 +21,7 @@ using Oscova.Agents.Definitions;
 using Oscova.Agents.Hooks;
 using Oscova.Agents.Llm;
 using Oscova.Agents.Tasks;
+using Oscova.Agents.Templating;
 using Oscova.Agents.Middleware;
 using Oscova.Agents.Notifications;
 using Oscova.Agents.Policies;
@@ -210,7 +211,7 @@ namespace Oscova.Agents.Infrastructure.Tasks
                 // Task scope selects the effective skills before file access is granted.
                 var packages = await userScope.CrewService.ResolvePackagesAsync(task.UserId, effectiveAgentDefinition, null, ct).ConfigureAwait(false);
                 IReadOnlyList<AllowedDirectory> grants = [.. runSurface.Directories, .. packages.Directories];
-                var templateContext = userScope.CrewService.TemplateContext with { AllowedDirectories = () => grants };
+                var templateContext = userScope.CrewService.TemplateContext.ForTools(effectiveAgentDefinition.AllowedToolNames) with { AllowedDirectories = () => grants };
 
                 // The task context is the app-owned execution identity used by
                 // sandbox/container lookup and task-only tools such as notification__notify.
@@ -276,6 +277,27 @@ namespace Oscova.Agents.Infrastructure.Tasks
                         return agentTaskRun;
                     }
 
+                    // task_since dates what is new for this task: the start of its newest Completed run, or its creation time.
+                    var savedRuns = await userScope.AgentTaskRepository.GetRunSummariesAsync(task.UserId, task.Id, int.MaxValue, ct).ConfigureAwait(false);
+                    var taskSince = TaskInstructionRenderer.FormatTaskSince(
+                        savedRuns.FirstOrDefault(savedRun => savedRun.Status == AgentTaskStatus.Completed)?.StartedAt, task.CreatedAt);
+
+                    // Only automatic starts check the condition. A manual or webhook start never reads it.
+                    if (agentTaskHandler is null && !string.IsNullOrWhiteSpace(task.RunCondition) &&
+                        agentTaskRun.TriggerSource is TaskTriggerSource.Schedule or TaskTriggerSource.AfterTask)
+                    {
+                        var isMet = await PromptTemplateRenderer.EvaluateConditionAsync(
+                            task.RunCondition,
+                            userScope.TaskManagementService.ConditionEntries,
+                            effectiveAgentDefinition.AllowedToolNames,
+                            new Dictionary<string, object?> { [TaskInstructionRenderer.TaskSince.Name] = taskSince }).ConfigureAwait(false);
+                        if (!isMet)
+                        {
+                            // A false condition uses up this occurrence before any model request, without an attention notice.
+                            throw new AgentTaskSkippedException(NotificationTextKeys.TaskRunConditionNotMet, "Run condition not met.");
+                        }
+                    }
+
                     // Model-backed tasks require a provider even when preparation finds no work.
                     ModelProviderConfig selectedProvider;
                     try
@@ -306,9 +328,9 @@ namespace Oscova.Agents.Infrastructure.Tasks
                     }
 
                     var toolVariables = PromptToolVariables.ForRun(validationCatalog.ToolNames ?? Enumerable.Empty<string>(), PromptToolVariables.Common);
-                    instruction = TaskInstructionRenderer.Render(
+                    instruction = await TaskInstructionRenderer.RenderAsync(
                         agentPlan?.Instruction ?? task.Instruction,
-                        new Dictionary<string, JsonElement>(agentTaskRun.TriggerParameters, StringComparer.OrdinalIgnoreCase), templateContext, toolVariables);
+                        new Dictionary<string, JsonElement>(agentTaskRun.TriggerParameters, StringComparer.OrdinalIgnoreCase), templateContext, toolVariables, taskSince).ConfigureAwait(false);
 
                     // Task scopes are task-local runtime settings; never save the effective view back to agent.md.
                     // Task instructions are run-specific, so always build a fresh agent instead of
@@ -372,8 +394,8 @@ namespace Oscova.Agents.Infrastructure.Tasks
                                 taskChatOptions.MaxOutputTokens is { } output && provider.ChatOptions.MaxOutputTokens is { } providerOutput
                                     ? Math.Min(output, providerOutput) : taskChatOptions.MaxOutputTokens ?? provider.ChatOptions.MaxOutputTokens));
                         agentPlan = await finalize(allowance, ct).ConfigureAwait(false);
-                        instruction = TaskInstructionRenderer.Render(agentPlan.Instruction,
-                            new Dictionary<string, JsonElement>(agentTaskRun.TriggerParameters, StringComparer.OrdinalIgnoreCase), templateContext, toolVariables);
+                        instruction = await TaskInstructionRenderer.RenderAsync(agentPlan.Instruction,
+                            new Dictionary<string, JsonElement>(agentTaskRun.TriggerParameters, StringComparer.OrdinalIgnoreCase), templateContext, toolVariables, taskSince).ConfigureAwait(false);
                     }
 
                     taskContext.SerializeLiveSessionAsync = async (toolResult, cancellationToken) =>
@@ -480,7 +502,16 @@ namespace Oscova.Agents.Infrastructure.Tasks
                     ["notificationHandled"] = true
                 }))
                 {
-                    logger.LogError(ex, "Failed to execute task {TaskId}", task.Id);
+                    // A condition's failure reason can quote one of its arguments, so the log gets only the kind of failure.
+                    // The reason itself is saved with the run.
+                    if (ex is TemplateConditionException)
+                    {
+                        logger.LogError("Run condition failed for task {TaskId}: {FailureType}", task.Id, (ex.InnerException ?? ex).GetType().Name);
+                    }
+                    else
+                    {
+                        logger.LogError(ex, "Failed to execute task {TaskId}", task.Id);
+                    }
                 }
 
                 agentTaskRun.Status = AgentTaskStatus.Failed;
@@ -746,8 +777,8 @@ namespace Oscova.Agents.Infrastructure.Tasks
             {
                 AgentTaskStatus.Completed => task.NotifyOnCompletion,
                 AgentTaskStatus.Failed => true,
-                // Embeddings are optional: memory and Dreaming work without them, so only this skip stays in task history.
-                AgentTaskStatus.Skipped => skipMessageKey != NotificationTextKeys.TaskMissingEmbeddingProvider,
+                // Embeddings are optional and an unmet run condition is the expected quiet case, so these skips stay in task history only.
+                AgentTaskStatus.Skipped => skipMessageKey is not (NotificationTextKeys.TaskMissingEmbeddingProvider or NotificationTextKeys.TaskRunConditionNotMet),
                 _ => false
             };
 

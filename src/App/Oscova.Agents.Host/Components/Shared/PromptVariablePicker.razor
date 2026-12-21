@@ -3,21 +3,21 @@
 
 <div class="mt-2 min-w-0 shrink-0 space-y-2">
     <p class="text-xs opacity-60">@Loc[SettingsTextKeys.PromptsVariablePickerHelperText]</p>
-    <div class="flex min-w-0 items-center gap-2">
-        @foreach (var option in Variables.Concat(Tools).Take(ShortcutCount))
+    <div class="flex min-w-0 flex-wrap items-center gap-2">
+        @* Plain values and tools get the shortcuts first. An entry with a description is read in the searchable list. *@
+        @foreach (var option in Variables.Where(option => option.Source is null).Concat(Tools)
+            .Concat(Variables.Where(option => option.Source is not null)).Take(ShortcutCount))
         {
-            <button type="button" class="btn btn-xs btn-outline min-w-0 rounded-full font-mono normal-case @(HasMore ? "hidden sm:inline-flex" : null)"
+            <button type="button" class="btn btn-xs btn-outline max-w-full min-w-0 rounded-full font-mono normal-case @(HasMore ? "hidden sm:inline-flex" : null)"
                     title="@option.Token" @onclick="() => InsertRequested.InvokeAsync(option.Token)">
                 <span dir="ltr" class="truncate">@option.Token</span>
             </button>
         }
-        @if (HasMore)
-        {
-            <button type="button" class="btn btn-xs btn-ghost shrink-0" @onclick="BrowseAsync">
-                <iconify-icon icon="lucide:search" aria-hidden="true"></iconify-icon>
-                @(Loc[SettingsTextKeys.PromptsInsertVariable].Value + "…")
-            </button>
-        }
+        @* The searchable list is always offered: it shows what each entry does and where it comes from. *@
+        <button type="button" class="btn btn-xs btn-ghost shrink-0" @onclick="BrowseAsync">
+            <iconify-icon icon="lucide:search" aria-hidden="true"></iconify-icon>
+            @(Loc[SettingsTextKeys.PromptsInsertVariable].Value + "…")
+        </button>
     </div>
 </div>
 

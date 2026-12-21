@@ -1,5 +1,5 @@
-using System.Text.Json;
 using Oscova.Agents.Infrastructure;
+using Oscova.Agents.Templating;
 using Oscova.Agents.Core.ApiContracts.Agents;
 
 namespace Oscova.Agents.Host.Components.Shared;
@@ -31,9 +31,5 @@ public sealed record PromptVariableOption(string Token, string Description, stri
         return [.. options.Values];
     }
 
-    // Scriban requires a quoted lookup for names such as "event-title" and hyphenated plugin names.
-    internal static string MemberToken(string group, string name) =>
-        char.IsDigit(name[0]) || name.Any(c => c != '_' && !char.IsLetterOrDigit(c))
-            ? "{{ " + group + "[" + JsonSerializer.Serialize(name) + "] }}"
-            : "{{ " + group + "." + name + " }}";
+    internal static string MemberToken(string group, string name) => "{{ " + TemplateEntry.MemberPath(group, name) + " }}";
 }

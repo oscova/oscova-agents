@@ -602,6 +602,16 @@ public sealed class ManagementApiClient(HttpClient httpClient) : ApiClientBase
         return await response.Content.ReadFromJsonAsync<AgentTaskDefinition>(cancellationToken: ct).ConfigureAwait(false);
     }
 
+    /// <summary>Checks a draft's run condition on the server and returns the correction to show, or null when it is usable.</summary>
+    public async Task<string?> CheckTaskRunConditionAsync(AgentTaskDefinition draft, CancellationToken ct = default)
+    {
+        using var response = await httpClient.PostAsJsonAsync(ApiRoutes.Tasks.RunCondition, draft, ct).ConfigureAwait(false);
+        await EnsureSuccessAsync(response).ConfigureAwait(false);
+        return response.StatusCode == HttpStatusCode.NoContent
+            ? null
+            : (await response.Content.ReadFromJsonAsync<ErrorResult>(cancellationToken: ct).ConfigureAwait(false))?.Message;
+    }
+
     public async Task<AgentTaskDefinition> CreateTaskAsync(AgentTaskDefinition definition, CancellationToken ct = default)
     {
         using var response = await httpClient.PostAsJsonAsync(ApiRoutes.Tasks.Base, definition, ct).ConfigureAwait(false);

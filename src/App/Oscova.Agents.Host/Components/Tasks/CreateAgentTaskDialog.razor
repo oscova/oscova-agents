@@ -9,7 +9,9 @@
 @using Oscova.Agents.Persistence
 @using Oscova.Agents.Policies
 @using Oscova.Agents.Tasks
+@using Oscova.Agents.Templating
 @using Oscova.Agents.Utils
+@using System.ComponentModel.DataAnnotations
 @inject IStringLocalizer<CommonText> CommonLoc
 @inject IStringLocalizer<SettingsText> SettingsLoc
 @inject IDialogService DialogService
@@ -192,6 +194,28 @@
             }
         </div>
 
+        @if (ShowRunCondition)
+        {
+            <!-- Run only if -->
+            <fieldset class="fieldset">
+                <legend class="fieldset-legend" id="task-run-condition-label">@CommonLoc.GetOrDefault(CommonTextKeys.TaskRunConditionLabel, "Run only if")</legend>
+                <div class="flex min-w-0 items-center gap-3">
+                    @if (string.IsNullOrWhiteSpace(_runCondition))
+                    {
+                        <span id="task-run-condition" class="min-w-0 flex-1 text-sm text-base-content/50">@CommonLoc.GetOrDefault(CommonTextKeys.TaskRunConditionNotSet, "Not set")</span>
+                    }
+                    else
+                    {
+                        <span id="task-run-condition" dir="ltr" class="min-w-0 flex-1 truncate font-mono text-sm text-base-content/80" title="@_runCondition">@_runCondition</span>
+                    }
+                    <button type="button" id="task-run-condition-edit" class="btn btn-ghost btn-sm shrink-0" aria-describedby="task-run-condition-label" @onclick="OpenRunConditionEditorAsync">
+                        <span class="iconify lucide--pencil size-4" aria-hidden="true"></span>
+                        @CommonLoc.GetOrDefault(CommonTextKeys.Edit, "Edit")
+                    </button>
+                </div>
+            </fieldset>
+        }
+
         <fieldset class="fieldset">
             <div class="flex items-center gap-3">
                 <input id="task-wait-for-provider" type="checkbox" class="toggle toggle-primary toggle-sm" @bind="_waitForOwnerProviderIdle" />
@@ -352,6 +376,9 @@
     public IReadOnlyList<ToolGroup> ToolGroups { get; set; } = [];
 
     [Parameter]
+    public IReadOnlyList<TemplateEntry> ConditionEntries { get; set; } = [];
+
+    [Parameter]
     public IReadOnlyList<AgentReference> ExposableAgents { get; set; } = [];
 
     [Parameter]
@@ -374,6 +401,7 @@
     private string _instruction = string.Empty;
     private string? _instructionSource;
     private string? _instructionMode;
+    private string _runCondition = string.Empty;
     private string _agentId = string.Empty;
     private string _modelOverrideId = string.Empty;
     private TaskScheduleKind _scheduleKind = TaskScheduleKind.Interval;
@@ -425,6 +453,10 @@
             ? CommonLoc.GetOrDefault(CommonTextKeys.TaskInstructionPlaceholder, "What should the agent do?")
             : _instruction;
 
+    // A one-time task has no condition, but one already set stays visible until the user clears it.
+    private bool ShowRunCondition => !UserScope.HasTaskHandler(_instructionSource) &&
+        (_scheduleKind != TaskScheduleKind.OneShot || !string.IsNullOrWhiteSpace(_runCondition));
+
     private string InstructionPreviewClass => string.IsNullOrWhiteSpace(_instruction) ? "text-base-content/50" : "text-base-content/80";
 
     protected override void OnInitialized()
@@ -447,6 +479,7 @@
             _instruction = existing.Instruction;
             _instructionSource = existing.InstructionSource;
             _instructionMode = existing.InstructionMode;
+            _runCondition = existing.RunCondition ?? string.Empty;
             _agentId = existing.AgentId;
             _modelOverrideId = existing.ModelOverrideId ?? string.Empty;
             _scheduleKind = existing.Schedule.Kind;
@@ -518,6 +551,13 @@
             toolGroups is not null)
         {
             ToolGroups = toolGroups;
+        }
+
+        if (ConditionEntries.Count == 0 &&
+            DialogInstance.TryGet<IReadOnlyList<TemplateEntry>>(nameof(ConditionEntries), out var conditionEntries) &&
+            conditionEntries is not null)
+        {
+            ConditionEntries = conditionEntries;
         }
 
         if (ExposableAgents.Count == 0 &&
@@ -633,6 +673,7 @@
             Instruction = _instructionSource is null ? _instruction.Trim() : _instruction,
             InstructionSource = _instructionSource,
             InstructionMode = _instructionMode,
+            RunCondition = _runCondition,
             AgentId = _agentId,
             ModelOverrideId = string.IsNullOrEmpty(_modelOverrideId) ? null : _modelOverrideId,
             IsEnabled = _isEnabled,
@@ -774,16 +815,66 @@
         }
     }
 
+    // The condition opens in the instruction editor at a smaller size, so the task dialog holds one line for it.
+    private async Task OpenRunConditionEditorAsync()
+    {
+        // A condition takes only the true or false checks.
+        var checks = PermittedEntries()
+            .Where(entry => entry.ResultType == TemplateEntry.BooleanType)
+            .Select(entry => new PromptVariableOption(entry.Example, entry.Description, Source: entry.Source))
+            .ToList();
+        var result = await DialogService.ShowAsync<PromptEditorDialog>(new Dictionary<string, object?>
+        {
+            ["Title"] = CommonLoc.GetOrDefault(CommonTextKeys.TaskRunConditionLabel, "Run only if"),
+            ["Subtitle"] = CommonLoc.GetOrDefault(CommonTextKeys.TaskRunConditionHint, "Optional. Run now and webhooks bypass this check."),
+            ["HelpTopic"] = HelpTopics.TaskRunCondition,
+            ["Compact"] = true,
+            ["FileName"] = "run-condition.txt",
+            ["Variables"] = (IReadOnlyList<PromptVariableOption>)checks,
+            ["ToolVariables"] = (IReadOnlyList<PromptVariableOption>)[],
+            ["InitialContent"] = _runCondition,
+            ["SaveContentAsync"] = (Func<SavePromptRequest, Task>)(async request =>
+            {
+                // The server names the wrong part and its correction. Saving the task checks again.
+                var correction = await ManagementApiClient.CheckTaskRunConditionAsync(new AgentTaskDefinition
+                {
+                    RunCondition = request.Content,
+                    AgentId = _agentId,
+                    RunScope = IsCustomRunScope ? EnsureCustomRunScope() : null,
+                    Schedule = new TaskSchedule { Kind = _scheduleKind }
+                });
+                if (correction is not null) { throw new ValidationException(correction); }
+
+                _runCondition = request.Content.Trim();
+            })
+        });
+
+        if (result == DialogResult.Ok)
+        {
+            StateHasChanged();
+        }
+    }
+
+    // The entries the task could use: the custom scope's tools decide when set, otherwise the agent's.
+    private IEnumerable<TemplateEntry> PermittedEntries()
+    {
+        var tools = (IsCustomRunScope ? EnsureCustomRunScope()?.AllowedToolNames : SelectedAgentDefinition?.AllowedToolNames) ?? [];
+        return ConditionEntries.Where(entry => entry.IsPermitted(tools));
+    }
+
     private IReadOnlyList<PromptVariableOption> InstructionVariables()
     {
         var variables = new List<PromptVariableOption> { new("{{ current_date }}", SettingsLoc[SettingsTextKeys.PromptVariablesCurrentDate]) };
+        // An instruction may write every registered entry, whatever it returns.
+        variables.AddRange(PermittedEntries().Select(entry =>
+            new PromptVariableOption("{{ " + entry.Example + " }}", entry.Description, Source: entry.Source)));
 
         if (_externalTriggerEnabled)
         {
             var names = _externalTriggerParameters.Select(p => p.Name.Trim()).Where(IsValidExternalParameterName);
             foreach (var name in names.Distinct(StringComparer.OrdinalIgnoreCase))
             {
-                variables.Add(new(PromptVariableOption.MemberToken("parameters", name), name));
+                variables.Add(new(PromptVariableOption.MemberToken("parameters", name), string.Empty));
             }
         }
 

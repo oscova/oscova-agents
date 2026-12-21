@@ -24,7 +24,7 @@ Status filters include running, completed, failed, orphan, never run and disable
 | --- | --- |
 | Open an outcome notification | Selects the task and loads more recent runs to show the reported run if it is still in recent history. |
 | Delete a run with the trash button | After confirmation, deletes a finished run and its transcript. You cannot delete a running run or the newest finished run. The latter sets the next scheduled time. |
-| Set **Keep last runs** in the task editor | After each run finishes, deletes runs beyond that count along with their transcripts. Leave it empty to keep them all. |
+| Set **Keep last runs** in the task editor | After each run finishes, deletes runs beyond that count along with their transcripts. The most recent completed run always stays. Leave it empty to keep them all. |
 | A task deletes itself while its details are open | The dialog shows **Deleted task**. The loaded result remains available for **Inspect**. **View all**, **Runs**, **Edit** and **Run now** are disabled because the task no longer exists. |
 
 ## Inspect a run

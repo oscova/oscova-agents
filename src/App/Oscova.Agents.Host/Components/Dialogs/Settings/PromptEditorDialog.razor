@@ -2,15 +2,16 @@
 @inject IStringLocalizer<SettingsText> SettingsLoc
 @inject IDialogService DialogService
 @inject ILogger<PromptEditorDialog> Logger
+@using System.ComponentModel.DataAnnotations
 @using Oscova.Agents.Core.ApiContracts.Prompts
 
 @* Provides a full-height editor for prompt templates while the settings page stays scan-first. *@
 <AppDialogShell Title="@_title"
-                Subtitle="@_fileName"
-                HelpTopic="@HelpTopics.PromptEditor"
+                Subtitle="@_subtitle"
+                HelpTopic="@_helpTopic"
                 Icon="lucide:file-text"
-                MaxWidthClass="max-w-4xl"
-                BoxContentClass="h-[86vh]"
+                MaxWidthClass="@(_isCompact ? "max-w-2xl" : "max-w-4xl")"
+                BoxContentClass="@(_isCompact ? "h-[65vh]" : "h-[86vh]")"
                 BodyClass="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden px-5 py-4"
                 CloseResult="@DialogResult.Cancel"
                 CanClose="@(!_isSaving)"
@@ -49,7 +50,7 @@
 
         @if (!string.IsNullOrWhiteSpace(_saveError))
         {
-            <div class="mt-2 text-sm text-error">@_saveError</div>
+            <div role="alert" class="mt-2 break-words text-sm text-error [overflow-wrap:anywhere]">@_saveError</div>
         }
     </ChildContent>
     <FooterContent>
@@ -80,6 +81,9 @@
 
     private string _title = string.Empty;
     private string _fileName = string.Empty;
+    private string _subtitle = string.Empty;
+    private string _helpTopic = HelpTopics.PromptEditor;
+    private bool _isCompact;
     private string _content = string.Empty;
     private string? _defaultContent;
     private string? _mode;
@@ -100,6 +104,10 @@
     {
         _title = DialogInstance.Get<string>("Title", string.Empty);
         _fileName = DialogInstance.Get<string>("FileName", string.Empty);
+        // A short text such as a task run condition opens smaller, with its own subtitle and Help.
+        _subtitle = DialogInstance.Get<string?>("Subtitle", null) ?? _fileName;
+        _helpTopic = DialogInstance.Get<string?>("HelpTopic", null) ?? HelpTopics.PromptEditor;
+        _isCompact = DialogInstance.Get<bool>("Compact");
         _content = DialogInstance.Get<string>("InitialContent", string.Empty);
         _defaultContent = DialogInstance.Get<string?>("DefaultContent", null);
         _mode = DialogInstance.Get<string?>("InstructionMode", null);
@@ -165,6 +173,11 @@
 
             await _saveContentAsync(new SavePromptRequest { Content = _content, Mode = _mode });
             DialogInstance.Close(DialogResult.Ok);
+        }
+        catch (ValidationException ex)
+        {
+            // The caller rejected the text and says what to correct. The editor stays open with the draft.
+            _saveError = ex.Message;
         }
         catch (Exception ex)
         {

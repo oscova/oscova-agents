@@ -1,4 +1,5 @@
 using Oscova.Agents.Core;
+using Oscova.Agents.Core.Tasks;
 using Oscova.Agents.Tasks;
 using Oscova.Agents.Infrastructure.Toolsets;
 using Oscova.Agents.Toolsets;
@@ -10,15 +11,25 @@ namespace Oscova.Agents.Infrastructure.Tasks;
 /// </summary>
 internal static class ReservedTaskRunScopes
 {
-    // Learning tasks find their own last run, then read chats since then.
+    // Learning tasks read chats since task_since, which their instruction receives already filled in.
     private static readonly string[] ChatReaders =
     [
-        ToolNaming.BuildToolsetQualifiedName<AgentTaskToolset>(nameof(AgentTaskToolset.ListTasksAsync)),
-        ToolNaming.BuildToolsetQualifiedName<AgentTaskToolset>(nameof(AgentTaskToolset.InspectTaskAsync)),
         ToolNaming.BuildToolsetQualifiedName<ChatHistoryToolset>(nameof(ChatHistoryToolset.ListChatsAsync)),
-        ToolNaming.BuildToolsetQualifiedName<ChatHistoryToolset>(nameof(ChatHistoryToolset.ReadChatAsync)),
-        ToolNaming.BuildToolsetQualifiedName<DateTimeToolset>(nameof(DateTimeToolset.GetCurrentTime))
+        ToolNaming.BuildToolsetQualifiedName<ChatHistoryToolset>(nameof(ChatHistoryToolset.ReadChatAsync))
     ];
+
+    /// <summary>
+    /// Returns the run condition a reserved task is seeded with, or null for a task that always runs.
+    /// New installs and the one-time upgrade step read the same value.
+    /// </summary>
+    public static string? RunCondition(string? instructionSource) => instructionSource switch
+    {
+        // Both learn from chats, so a period without a new user message needs no model request.
+        WellKnownTasks.DailyMemory or WellKnownTasks.Dreaming => "has_new_messages(since: task_since)",
+        // Night Shift works only the open items the user gave the agent.
+        WellKnownTasks.NightShift => "knowledge_exists(\"/workspace/knowledge/backlog\", {state: \"open\", assignee: \"agent\"})",
+        _ => null
+    };
 
     public static TaskRunScope DailyMemory() => Create(
         [.. ChatReaders, ToolNaming.BuildToolsetQualifiedName<KnowledgeToolset>(nameof(KnowledgeToolset.SaveAsync))],
@@ -27,6 +38,9 @@ internal static class ReservedTaskRunScopes
     public static TaskRunScope Dreaming() => Create(
     [
         .. ChatReaders,
+        // Dreaming finds its own agent id through the task tools.
+        ToolNaming.BuildToolsetQualifiedName<AgentTaskToolset>(nameof(AgentTaskToolset.ListTasksAsync)),
+        ToolNaming.BuildToolsetQualifiedName<AgentTaskToolset>(nameof(AgentTaskToolset.InspectTaskAsync)),
         ToolNaming.BuildToolsetQualifiedName<KnowledgeToolset>(nameof(KnowledgeToolset.FindAsync)),
         ToolNaming.BuildToolsetQualifiedName<KnowledgeToolset>(nameof(KnowledgeToolset.ReadAsync)),
         ToolNaming.BuildToolsetQualifiedName<KnowledgeToolset>(nameof(KnowledgeToolset.SaveAsync))

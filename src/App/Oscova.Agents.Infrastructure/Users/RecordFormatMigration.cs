@@ -63,6 +63,7 @@ public sealed class RecordFormatMigration(
     private const int PluginStorageVersion = 11;
     private const int PluginSelectionVersion = 12;
     private const int PackageToolsVersion = 13;
+    private const int RunConditionVersion = 14;
 
     // Folder key of the retired Reflection task, kept only to remove it from older installs.
     private const string RetiredReflectionTask = "reflection";
@@ -230,6 +231,13 @@ public sealed class RecordFormatMigration(
                 await settings.SaveAsync().ConfigureAwait(false);
             }
 
+            if (settings.Version < RunConditionVersion)
+            {
+                await AdoptRunConditionsAsync(scope, ct).ConfigureAwait(false);
+                settings.Version = RunConditionVersion;
+                await settings.SaveAsync().ConfigureAwait(false);
+            }
+
             return true;
         }
         catch (Exception ex)
@@ -245,26 +253,63 @@ public sealed class RecordFormatMigration(
     {
         foreach (var task in await scope.AgentTaskRepository.GetTasksByUserAsync(scope.UserId, ct).ConfigureAwait(false))
         {
-            var runScope = task.InstructionSource switch
-            {
-                WellKnownTasks.DailyMemory => ReservedTaskRunScopes.DailyMemory(),
-                WellKnownTasks.Dreaming => ReservedTaskRunScopes.Dreaming(),
-                _ => null
-            };
-            if (runScope is null) { continue; }
+            if (!ResetLearningScope(task)) { continue; }
 
             task.InstructionMode = InstructionSelection.Default;
             task.Instruction = string.Empty;
-
-            // A task that uses its agent's settings keeps them; a task with its own scope keeps its Local-only choice.
-            if (task.RunScope is not null)
-            {
-                runScope.IsLocalOnly = task.RunScope.IsLocalOnly;
-                task.RunScope = runScope;
-            }
-
             await scope.AgentTaskRepository.SaveTaskAsync(task, ct).ConfigureAwait(false);
         }
+    }
+
+    // Gives a learning task the current reserved tools and returns whether the task is one.
+    // A task that uses its agent's settings keeps them; a task with its own scope keeps its Local-only choice.
+    private static bool ResetLearningScope(AgentTaskDefinition task)
+    {
+        var runScope = task.InstructionSource switch
+        {
+            WellKnownTasks.DailyMemory => ReservedTaskRunScopes.DailyMemory(),
+            WellKnownTasks.Dreaming => ReservedTaskRunScopes.Dreaming(),
+            _ => null
+        };
+        if (runScope is null) { return false; }
+
+        if (task.RunScope is not null)
+        {
+            runScope.IsLocalOnly = task.RunScope.IsLocalOnly;
+            task.RunScope = runScope;
+        }
+
+        return true;
+    }
+
+    // Saved task files are never reseeded, so the seeded tasks adopt their run condition here once.
+    // The learning tasks also drop the tools their instruction no longer calls, and the main agent
+    // that can author tasks gets the lookup its task tools point to. A later removal of either is kept.
+    private static async Task AdoptRunConditionsAsync(UserServiceScope scope, CancellationToken ct)
+    {
+        foreach (var task in await scope.AgentTaskRepository.GetTasksByUserAsync(scope.UserId, ct).ConfigureAwait(false))
+        {
+            if (ReservedTaskRunScopes.RunCondition(task.InstructionSource) is not { } condition) { continue; }
+
+            task.RunCondition = condition;
+            ResetLearningScope(task);
+            await scope.AgentTaskRepository.SaveTaskAsync(task, ct).ConfigureAwait(false);
+        }
+
+        var main = await scope.AgentDefinitionStore.GetMainAgentAsync(scope.UserId, ct).ConfigureAwait(false);
+        var create = ToolNaming.BuildToolsetQualifiedName<AgentTaskToolset>(nameof(AgentTaskToolset.CreateTaskAsync));
+        var lookup = ToolNaming.BuildToolsetQualifiedName<TemplateToolset>(nameof(TemplateToolset.ListAsync));
+        if (main?.AllowedToolNames.Contains(create, StringComparer.OrdinalIgnoreCase) != true ||
+            main.AllowedToolNames.Contains(lookup, StringComparer.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        main.AllowedToolNames = [.. main.AllowedToolNames, lookup];
+        // The lookup stays visible wherever task creation is, so a small model reaches it without a tool search.
+        if (main.PinnedToolNames.Contains(create, StringComparer.OrdinalIgnoreCase)) { main.PinnedToolNames = [.. main.PinnedToolNames, lookup]; }
+
+        await scope.AgentDefinitionStore.SaveAgentAsync(scope.UserId, main, ct).ConfigureAwait(false);
     }
 
     // Memory and to-dos move into the knowledge workspace, and agents, tasks and prompts move to the knowledge tools.

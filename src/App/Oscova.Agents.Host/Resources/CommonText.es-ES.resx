@@ -802,4 +802,16 @@
   <data name="Common.SystemActivity.LibrariesIndexing" xml:space="preserve"><value>Bibliotecas en indexación</value></data>
   <data name="Common.SystemActivity.ManagedDownloads" xml:space="preserve"><value>Descargas administradas</value></data>
   <data name="Common.SystemActivity.BackgroundCommands" xml:space="preserve"><value>Comandos en segundo plano</value></data>
+  <data name="Common.Task.RunConditionLabel" xml:space="preserve"><value>Ejecutar solo si</value></data>
+  <data name="Common.Task.RunConditionHint" xml:space="preserve"><value>Opcional. Ejecutar ahora y los webhooks omiten esta comprobación.</value></data>
+  <data name="Common.Task.RunConditionNotSet" xml:space="preserve"><value>Sin definir</value></data>
+  <data name="Common.Task.RunConditionRemoved" xml:space="preserve"><value>Eliminada</value></data>
+  <data name="Common.Task.RunConditionInvalid" xml:space="preserve"><value>La condición no es una expresión válida. {0}</value></data>
+  <data name="Common.Task.RunConditionUnknownName" xml:space="preserve"><value>'{0}' no es un valor ni una función disponible. Usa un nombre de la lista de valores y funciones de plantilla.</value></data>
+  <data name="Common.Task.RunConditionMissingTool" xml:space="preserve"><value>'{0}' necesita estas herramientas en el agente de la tarea: {1}.</value></data>
+  <data name="Common.Task.RunConditionArguments" xml:space="preserve"><value>'{0}' tiene argumentos incorrectos. Escríbelo como {1}, por ejemplo {2}.</value></data>
+  <data name="Common.Task.RunConditionNotAllowed" xml:space="preserve"><value>'{0}' no está permitido en una condición. Usa solo comprobaciones, valores, paréntesis, !, &amp;&amp; y ||.</value></data>
+  <data name="Common.Task.RunConditionNotBoolean" xml:space="preserve"><value>'{0}' no es una comprobación de verdadero o falso. Úsalo como argumento de una comprobación.</value></data>
+  <data name="Common.Task.RunConditionSchedule" xml:space="preserve"><value>Una tarea de una sola vez no puede tener una condición. Borra la condición o elige otra programación.</value></data>
+  <data name="Notifications.Task.RunConditionNotMet" xml:space="preserve"><value>No se cumplió la condición de ejecución.</value></data>
 </root>

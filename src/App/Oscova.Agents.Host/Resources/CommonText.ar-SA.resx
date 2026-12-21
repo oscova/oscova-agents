@@ -833,4 +833,16 @@
   <data name="Common.SystemActivity.LibrariesIndexing" xml:space="preserve"><value>المكتبات قيد الفهرسة</value></data>
   <data name="Common.SystemActivity.ManagedDownloads" xml:space="preserve"><value>التنزيلات المُدارة</value></data>
   <data name="Common.SystemActivity.BackgroundCommands" xml:space="preserve"><value>أوامر الخلفية</value></data>
+  <data name="Common.Task.RunConditionLabel" xml:space="preserve"><value>التشغيل فقط إذا</value></data>
+  <data name="Common.Task.RunConditionHint" xml:space="preserve"><value>اختياري. تشغيل الآن وخطافات الويب تتجاوز هذا الفحص.</value></data>
+  <data name="Common.Task.RunConditionNotSet" xml:space="preserve"><value>غير محدد</value></data>
+  <data name="Common.Task.RunConditionRemoved" xml:space="preserve"><value>تمت الإزالة</value></data>
+  <data name="Common.Task.RunConditionInvalid" xml:space="preserve"><value>الشرط ليس تعبيرًا صالحًا. {0}</value></data>
+  <data name="Common.Task.RunConditionUnknownName" xml:space="preserve"><value>'{0}' ليس قيمة أو دالة متاحة. استخدم اسمًا من قائمة قيم ودوال القالب.</value></data>
+  <data name="Common.Task.RunConditionMissingTool" xml:space="preserve"><value>'{0}' يحتاج إلى هذه الأدوات لدى وكيل المهمة: {1}.</value></data>
+  <data name="Common.Task.RunConditionArguments" xml:space="preserve"><value>وسائط '{0}' غير صحيحة. اكتبه بالصيغة {1}، مثل {2}.</value></data>
+  <data name="Common.Task.RunConditionNotAllowed" xml:space="preserve"><value>'{0}' غير مسموح به في الشرط. استخدم فقط الفحوص والقيم والأقواس و ! و &amp;&amp; و ||.</value></data>
+  <data name="Common.Task.RunConditionNotBoolean" xml:space="preserve"><value>'{0}' ليس فحصًا يعطي صحيحًا أو خطأ. استخدمه كوسيط لأحد الفحوص.</value></data>
+  <data name="Common.Task.RunConditionSchedule" xml:space="preserve"><value>لا يمكن أن يكون لمهمة تعمل مرة واحدة شرط. امسح الشرط أو اختر جدولة أخرى.</value></data>
+  <data name="Notifications.Task.RunConditionNotMet" xml:space="preserve"><value>لم يتحقق شرط التشغيل.</value></data>
 </root>

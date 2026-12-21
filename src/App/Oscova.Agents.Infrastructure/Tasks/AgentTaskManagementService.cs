@@ -8,6 +8,7 @@ using Oscova.Agents.Infrastructure.Users;
 using Oscova.Agents.Persistence;
 using Oscova.Agents.Policies;
 using Oscova.Agents.Tasks;
+using Oscova.Agents.Templating;
 using Oscova.Agents.Utils;
 
 namespace Oscova.Agents.Infrastructure.Tasks;
@@ -138,6 +139,45 @@ public sealed class AgentTaskManagementService(
     public Task<TaskTriggerOutcome> TriggerAsync(AgentTaskDefinition task, CancellationToken ct)
         => taskScheduler.TriggerTaskAsync(task, TaskTriggerSource.Manual, ct: ct);
 
+    /// <summary>The condition was rejected because a one-shot task never checks one.</summary>
+    public const string ConditionUnsupportedSchedule = "Schedule";
+
+    /// <summary>The condition was rejected because code runs the task and never checks one.</summary>
+    public const string ConditionUnsupportedTask = "Task";
+
+    /// <summary>Returns whether code runs a provisioned task instead of its prompt alone. Set once the user's contributions are known.</summary>
+    public Func<string?, bool> HasTaskHandler { get; set; } = _ => false;
+
+    /// <summary>Every value and function a task run condition could name for this user, permitted or not.</summary>
+    public IReadOnlyList<TemplateEntry> ConditionEntries =>
+        [.. crewService.TemplateContext.Functions ?? [], TaskInstructionRenderer.TaskSince];
+
+    /// <summary>
+    /// Checks a run condition without running it: an agent must run the task from its prompt, the schedule must be automatic
+    /// and repeatable, and every name must be one the task's agent may use with its run scope.
+    /// Returns null when the condition is usable or blank.
+    /// </summary>
+    public TemplateConditionError? CheckRunCondition(string? condition, TaskScheduleKind scheduleKind, string agentId, TaskRunScope? runScope,
+        string? instructionSource)
+    {
+        if (string.IsNullOrWhiteSpace(condition)) { return null; }
+
+        if (HasTaskHandler(instructionSource))
+        {
+            return new(ConditionUnsupportedTask, "This task is run by code and never checks a run condition. Clear the condition.");
+        }
+
+        if (scheduleKind == TaskScheduleKind.OneShot)
+        {
+            return new(ConditionUnsupportedSchedule,
+                "A one-shot task cannot have a run condition. Clear the condition, or choose another schedule.");
+        }
+
+        // A run scope replaces the agent's tool list, as it does when the task runs.
+        var tools = runScope?.AllowedToolNames ?? appService.ResolveAgentDefinition(agentId).AllowedToolNames;
+        return PromptTemplateRenderer.ValidateCondition(condition, ConditionEntries, tools);
+    }
+
     private (AgentTaskDefinition? Task, string? Error) ValidateAndSanitizeTask(
         AgentTaskDefinition request,
         string taskId,
@@ -191,6 +231,11 @@ public sealed class AgentTaskManagementService(
         if (request.KeepLastRuns is < 1)
         {
             return (null, "Keep last runs must be 1 or more, or empty to keep every run.");
+        }
+
+        if (CheckRunCondition(request.RunCondition, request.Schedule.Kind, request.AgentId, runScope, request.InstructionSource) is { } conditionError)
+        {
+            return (null, conditionError.Message);
         }
 
         var requiresTimeZone = request.Schedule.Kind is TaskScheduleKind.OneShot or TaskScheduleKind.Cron;
@@ -263,6 +308,7 @@ public sealed class AgentTaskManagementService(
             MaxTokenBudget = request.MaxTokenBudget,
             KeepLastRuns = request.KeepLastRuns,
             CreatedAt = request.CreatedAt,
+            RunCondition = string.IsNullOrWhiteSpace(request.RunCondition) ? null : request.RunCondition.Trim(),
             Schedule = new TaskSchedule
             {
                 Kind = request.Schedule.Kind,

@@ -134,8 +134,9 @@
 
         if (Disabled != _syncedDisabled)
         {
-            await _module.InvokeVoidAsync("setReadOnly", _handle, Disabled);
+            // Recorded before the call, so a change that arrives while this call is in flight is still sent after it.
             _syncedDisabled = Disabled;
+            await _module.InvokeVoidAsync("setReadOnly", _handle, _syncedDisabled);
         }
 
         if (HighlightVariables != _syncedHighlightVariables)

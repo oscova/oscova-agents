@@ -27,20 +27,23 @@ public sealed class LibraryContextProvider(
     /// <summary>Template rendered when Library access is available to the active agent.</summary>
     public string SystemPrompt { get; set; } = DefaultInstructions;
 
+    /// <summary>Supplies the template functions' clock and the registered functions this prompt may call.</summary>
+    public PromptTemplateContext? TemplateContext { get; set; }
+
     /// <inheritdoc />
-    protected override ValueTask<AIContext> ProvideAIContextAsync(
+    protected override async ValueTask<AIContext> ProvideAIContextAsync(
         InvokingContext context,
         CancellationToken cancellationToken = default)
     {
-        var instructions = PromptTemplateRenderer.Render(SystemPrompt, new
+        var instructions = await PromptTemplateRenderer.RenderAsync(SystemPrompt, new
         {
             library_path = libraryAgentPath
-        });
+        }, TemplateContext).ConfigureAwait(false);
 
-        return ValueTask.FromResult(new AIContext
+        return new AIContext
         {
             Instructions = instructions,
             Tools = tools
-        });
+        };
     }
 }

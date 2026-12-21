@@ -23,6 +23,7 @@ Use `AgentPluginBuilder` to register runtime and display contributions.
 | `AddAgentTemplate(definition)` | `AgentTemplateDefinition` | Content, requested tools and an optional picture hint |
 | `AddInstruction(key, label, defaultInstruction)` | A unique lowercase key, label and default Markdown | An instruction default data contribution |
 | `AddTask(key, definitionFactory)` and its single-handler overloads | A unique safe task key and a definition factory | Task defaults with at most one execution handler factory |
+| `AddTemplateFunction(name, description, example, requiredTools, factory)` | A unique `lower_snake_case` name and a factory that returns the function | A function for prompt templates and task run conditions |
 | `UseResources<TResource>()` | A resource marker in the plugin assembly | The plugin's display-string family |
 | `AddSettingsPanel(contribution)` | `AgentSettingsContribution` | A compiled component for an independent settings page or an owned inline slot |
 | `AddExecutionProvider(contribution)` | `AgentExecutionContribution` | Device execution metadata and a runtime factory |
@@ -201,11 +202,12 @@ A new builder starts with empty collections. It appends valid registrations in c
 - `AgentTemplates`
 - `Tasks`
 - `Instructions`
+- `TemplateFunctions`
 - `SettingsPanels`
 - `ExecutionProviders`
 - `ContainerLaunchers`
 
-Register each contribution once. Task keys and channel IDs must be unique.
+Register each contribution once. Task keys, channel IDs and template function names must be unique. A function name that a built-in or an earlier plugin already registered is rejected with a load diagnostic.
 
 - Invalid declarations produce diagnostics. Valid declarations before and after them remain available.
 - Repeated toolsets can produce duplicate qualified tool names. Oscova rejects duplicates and keeps the earlier tool.
@@ -257,6 +259,30 @@ Use `AddInstruction("browser-use", "Browser Instruction", defaultMarkdown)` to d
 | Loaded instructions | Read contributions through `LoadedAgentPlugin.Instructions`. During user-scope composition, the Host qualifies each key with the plugin ID and binds the current defaults. |
 
 This declaration supplies data. The Host owns user modes, encrypted files, editing, and consumption. `AddAgentTemplate` and `AddTask` remain the creation paths for starter agents and provisioned tasks. Installed starter agents retain their last supplied default when a plugin disappears. Available template updates refresh that default while preserving the user's mode, custom text, and other settings.
+
+## Template functions
+
+Use `AddTemplateFunction` to add a function that prompt templates and [task run conditions](references/user-guide-automation-task-run-conditions.md) can call. Oscova lists it in the task editor and in the agent's `template__list` lookup, so no documentation or UI edit is needed.
+
+```csharp
+builder.AddTemplateFunction(
+    "is_weekend",
+    "True on Saturday and Sunday in the server's local time.",
+    "is_weekend()",
+    [],
+    _ => new Func<bool>(() => DateTime.Now.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday));
+```
+
+| Input | Requirement or behavior |
+| --- | --- |
+| Name | Use `lower_snake_case`. Start with `has_` for presence, `is_` for state or `uses_` for behavior when the function returns true or false. |
+| Description and example | Supply both. The example is the expression the editor inserts, so it must run as written. |
+| Required tools | The qualified tool names an agent or task must already have. Without them the function is neither offered nor callable. |
+| Factory | Called once for each user with the plugin context. Return a delegate. Its parameter names and return type become the signature Oscova shows. |
+
+A function that returns `bool` or `Task<bool>` is usable in a run condition. Any registered function is usable in a prompt template through `{{ ... }}`. A condition passes literal arguments, a flat object of text values (received as `IDictionary<string, object>`) or a registered value such as `task_since`.
+
+Check folder access inside the function and throw when the caller may not read a location. A thrown error fails the task run. Returning `false` for an unreadable location would let a negated check pass. Keep network calls out of functions used in prompts, because [context providers](references/developer-guide-runtime-context-providers.md) render prompts on every turn.
 
 ## Task contributions
 

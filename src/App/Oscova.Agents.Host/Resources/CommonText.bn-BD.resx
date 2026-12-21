@@ -833,4 +833,16 @@
   <data name="Common.SystemActivity.LibrariesIndexing" xml:space="preserve"><value>সূচি তৈরি হচ্ছে এমন লাইব্রেরি</value></data>
   <data name="Common.SystemActivity.ManagedDownloads" xml:space="preserve"><value>পরিচালিত ডাউনলোড</value></data>
   <data name="Common.SystemActivity.BackgroundCommands" xml:space="preserve"><value>পটভূমিতে চলা কমান্ড</value></data>
+  <data name="Common.Task.RunConditionLabel" xml:space="preserve"><value>শুধু তখনই চালান যখন</value></data>
+  <data name="Common.Task.RunConditionHint" xml:space="preserve"><value>ঐচ্ছিক। এখনই চালান এবং ওয়েবহুক এই পরীক্ষা এড়িয়ে যায়।</value></data>
+  <data name="Common.Task.RunConditionNotSet" xml:space="preserve"><value>সেট করা নেই</value></data>
+  <data name="Common.Task.RunConditionRemoved" xml:space="preserve"><value>সরানো হয়েছে</value></data>
+  <data name="Common.Task.RunConditionInvalid" xml:space="preserve"><value>শর্তটি বৈধ এক্সপ্রেশন নয়। {0}</value></data>
+  <data name="Common.Task.RunConditionUnknownName" xml:space="preserve"><value>'{0}' কোনো উপলব্ধ মান বা ফাংশন নয়। টেমপ্লেটের মান ও ফাংশনের তালিকা থেকে একটি নাম ব্যবহার করুন।</value></data>
+  <data name="Common.Task.RunConditionMissingTool" xml:space="preserve"><value>'{0}'-এর জন্য টাস্কের এজেন্টে এই টুলগুলো দরকার: {1}।</value></data>
+  <data name="Common.Task.RunConditionArguments" xml:space="preserve"><value>'{0}'-এর আর্গুমেন্ট ভুল। এটি {1} হিসেবে লিখুন, যেমন {2}।</value></data>
+  <data name="Common.Task.RunConditionNotAllowed" xml:space="preserve"><value>শর্তে '{0}' ব্যবহার করা যায় না। শুধু পরীক্ষা, মান, বন্ধনী, !, &amp;&amp; এবং || ব্যবহার করুন।</value></data>
+  <data name="Common.Task.RunConditionNotBoolean" xml:space="preserve"><value>'{0}' সত্য বা মিথ্যার পরীক্ষা নয়। এটি কোনো পরীক্ষার আর্গুমেন্ট হিসেবে ব্যবহার করুন।</value></data>
+  <data name="Common.Task.RunConditionSchedule" xml:space="preserve"><value>এককালীন টাস্কে শর্ত থাকতে পারে না। শর্তটি মুছুন অথবা অন্য সময়সূচি বেছে নিন।</value></data>
+  <data name="Notifications.Task.RunConditionNotMet" xml:space="preserve"><value>চালানোর শর্ত পূরণ হয়নি।</value></data>
 </root>

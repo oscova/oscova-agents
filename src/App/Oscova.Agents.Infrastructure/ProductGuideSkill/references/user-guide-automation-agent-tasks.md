@@ -80,13 +80,13 @@ New installations schedule five tasks. You can edit their settings independently
 | --- | --- | --- |
 | **Daily Memory** | Every 60 minutes | Reads chats since its last completed run and saves noteworthy parts to today's encrypted daily memory. |
 | **Vector Indexing** | Every 60 minutes | Indexes new conversation messages for recall. Select an embedding provider in **Settings > Agents & AI > Model Providers**. |
-| **Dreaming** | 03:00 in your time zone | Reads chats since its last completed run. It moves stable facts from today's and yesterday's daily memory into long-term memory and saves lessons from those chats to the main agent's private notes. Your added instructions run every night, even with nothing new to review. |
-| **Night Shift** | 01:00 in your time zone | Works on up to three of the oldest to-dos you delegated (for example, "you do this tonight"). It marks finished items done with a line of evidence and leaves the rest open. It rejects tools requiring approval. Added instructions run every night, even without delegated items. |
+| **Dreaming** | 03:00 in your time zone | Reads chats since its last completed run. It moves stable facts from today's and yesterday's daily memory into long-term memory and saves lessons from those chats to the main agent's private notes. It skips a night when you wrote no new message. |
+| **Night Shift** | 01:00 in your time zone | Works on up to three of the oldest to-dos you delegated (for example, "you do this tonight"). It marks finished items done with a line of evidence and leaves the rest open. It rejects tools requiring approval. It skips a night with no open item delegated to the agent. |
 | **Morning Brief** | 07:00 in your time zone | Delivers one conversation and a bell notice. It covers what Night Shift finished, items that need you, open items and a few lines from yesterday's daily memory. It includes your added instructions every morning. A quiet morning gets one line plus your additions. |
 
-Daily Memory and Dreaming find their own last completed run with `agenttask__list` and `agenttask__inspect`, then read chats with `chathistory__list` and `chathistory__read` using `since`.
+Daily Memory and Dreaming read chats with `chathistory__list` and `chathistory__read` since `task_since`, the start of the task's last completed run.
 
-A first run reads today's chats for Daily Memory and chats since yesterday for Dreaming. Chats with local-only agents stay hidden from runs that may use a cloud model.
+Before its first completed run, a task reads chats since it was created. Chats with local-only agents stay hidden from runs that may use a cloud model.
 
 Daily Memory, Dreaming, Night Shift and Morning Brief need a chat model provider. Without its provider, a task records a skipped run and its inbox notice says where to set it up.
 
@@ -139,7 +139,7 @@ The task directory shows status, agent, schedule, last run, enabled state and ac
 | Run result | Automatic inbox notice |
 | --- | --- |
 | Success | One notice if enabled. Turn it off to skip success notices. |
-| Failed or skipped | Always sends one, except when Vector Indexing skips for a missing embedding provider. A skipped-run notice gives the reason, such as a missing provider, and where to set it up. |
+| Failed or skipped | Sends one, with two exceptions: a run skipped by its [run condition](references/user-guide-automation-task-run-conditions.md), and Vector Indexing skipping for a missing embedding provider. A skipped-run notice gives the reason, such as a missing provider, and where to set it up. |
 | Cancelled | No notice. |
 
 To receive an agent message during a run, name the channel in the instructions, for example "message me on Telegram when the report is ready". Discord, Telegram and Slack work while the channel is running. With no channel, the message goes to the web app. You may receive both an agent message and an automatic notice.
@@ -174,6 +174,7 @@ Enable **Skip scheduled tasks on low battery** in **Settings > Preferences > Gen
 ## Related articles
 
 - [Scheduling](references/user-guide-automation-scheduling.md)
+- [Task run conditions](references/user-guide-automation-task-run-conditions.md)
 - [Monitoring runs](references/user-guide-automation-monitoring-runs.md)
 - [Tool governance](references/user-guide-concepts-tool-governance.md)
 - [Instructions](references/user-guide-knowledge-and-files-instructions.md)

@@ -187,6 +187,20 @@
                                     </dd>
                                 </div>
                             }
+                            @if (Request.Review.RunCondition is { } runCondition)
+                            {
+                                <div>
+                                    <dt class="text-xs opacity-60">@CommonLoc.GetOrDefault(CommonTextKeys.TaskRunConditionLabel, "Run only if")</dt>
+                                    @if (string.IsNullOrWhiteSpace(runCondition))
+                                    {
+                                        <dd>@CommonLoc.GetOrDefault(CommonTextKeys.TaskRunConditionRemoved, "Removed")</dd>
+                                    }
+                                    else
+                                    {
+                                        <dd class="break-words font-mono text-xs [overflow-wrap:anywhere]" dir="ltr">@runCondition</dd>
+                                    }
+                                </div>
+                            }
                             @if (!string.IsNullOrWhiteSpace(Request.Review.RunMode))
                             {
                                 <div>

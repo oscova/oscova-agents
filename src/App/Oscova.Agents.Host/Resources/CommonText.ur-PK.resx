@@ -833,4 +833,16 @@
   <data name="Common.SystemActivity.LibrariesIndexing" xml:space="preserve"><value>زیر اشاریہ بندی لائبریریاں</value></data>
   <data name="Common.SystemActivity.ManagedDownloads" xml:space="preserve"><value>زیر انتظام ڈاؤن لوڈز</value></data>
   <data name="Common.SystemActivity.BackgroundCommands" xml:space="preserve"><value>پس منظر کی کمانڈز</value></data>
+  <data name="Common.Task.RunConditionLabel" xml:space="preserve"><value>صرف تب چلائیں جب</value></data>
+  <data name="Common.Task.RunConditionHint" xml:space="preserve"><value>اختیاری۔ ابھی چلائیں اور ویب ہکس اس جانچ کو نظرانداز کرتے ہیں۔</value></data>
+  <data name="Common.Task.RunConditionNotSet" xml:space="preserve"><value>مقرر نہیں</value></data>
+  <data name="Common.Task.RunConditionRemoved" xml:space="preserve"><value>ہٹا دی گئی</value></data>
+  <data name="Common.Task.RunConditionInvalid" xml:space="preserve"><value>شرط درست ایکسپریشن نہیں ہے۔ {0}</value></data>
+  <data name="Common.Task.RunConditionUnknownName" xml:space="preserve"><value>'{0}' کوئی دستیاب قدر یا فنکشن نہیں ہے۔ ٹیمپلیٹ کی اقدار اور فنکشنز کی فہرست سے کوئی نام استعمال کریں۔</value></data>
+  <data name="Common.Task.RunConditionMissingTool" xml:space="preserve"><value>'{0}' کے لیے ٹاسک کے ایجنٹ پر یہ ٹولز درکار ہیں: {1}۔</value></data>
+  <data name="Common.Task.RunConditionArguments" xml:space="preserve"><value>'{0}' کے آرگیومنٹس غلط ہیں۔ اسے {1} کی صورت میں لکھیں، مثلاً {2}۔</value></data>
+  <data name="Common.Task.RunConditionNotAllowed" xml:space="preserve"><value>شرط میں '{0}' کی اجازت نہیں ہے۔ صرف جانچ، اقدار، قوسین، !، &amp;&amp; اور || استعمال کریں۔</value></data>
+  <data name="Common.Task.RunConditionNotBoolean" xml:space="preserve"><value>'{0}' درست یا غلط کی جانچ نہیں ہے۔ اسے کسی جانچ کے آرگیومنٹ کے طور پر استعمال کریں۔</value></data>
+  <data name="Common.Task.RunConditionSchedule" xml:space="preserve"><value>یک وقتی ٹاسک کی شرط نہیں ہو سکتی۔ شرط صاف کریں یا کوئی اور شیڈول منتخب کریں۔</value></data>
+  <data name="Notifications.Task.RunConditionNotMet" xml:space="preserve"><value>چلانے کی شرط پوری نہیں ہوئی۔</value></data>
 </root>

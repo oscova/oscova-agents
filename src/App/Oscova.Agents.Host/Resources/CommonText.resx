@@ -802,4 +802,16 @@
   <data name="Common.SystemActivity.LibrariesIndexing" xml:space="preserve"><value>Libraries indexing</value></data>
   <data name="Common.SystemActivity.ManagedDownloads" xml:space="preserve"><value>Managed downloads</value></data>
   <data name="Common.SystemActivity.BackgroundCommands" xml:space="preserve"><value>Background commands</value></data>
+  <data name="Common.Task.RunConditionLabel" xml:space="preserve"><value>Run only if</value></data>
+  <data name="Common.Task.RunConditionHint" xml:space="preserve"><value>Optional. Run now and webhooks bypass this check.</value></data>
+  <data name="Common.Task.RunConditionNotSet" xml:space="preserve"><value>Not set</value></data>
+  <data name="Common.Task.RunConditionRemoved" xml:space="preserve"><value>Removed</value></data>
+  <data name="Common.Task.RunConditionInvalid" xml:space="preserve"><value>The condition is not a valid expression. {0}</value></data>
+  <data name="Common.Task.RunConditionUnknownName" xml:space="preserve"><value>'{0}' is not an available value or function. Use a name from the list of template values and functions.</value></data>
+  <data name="Common.Task.RunConditionMissingTool" xml:space="preserve"><value>'{0}' needs these tools on the task's agent: {1}.</value></data>
+  <data name="Common.Task.RunConditionArguments" xml:space="preserve"><value>'{0}' has the wrong arguments. Write it as {1}, for example {2}.</value></data>
+  <data name="Common.Task.RunConditionNotAllowed" xml:space="preserve"><value>'{0}' is not allowed in a condition. Use only checks, values, brackets, !, &amp;&amp; and ||.</value></data>
+  <data name="Common.Task.RunConditionNotBoolean" xml:space="preserve"><value>'{0}' is not a true or false check. Use it as an argument of a check.</value></data>
+  <data name="Common.Task.RunConditionSchedule" xml:space="preserve"><value>A one-shot task cannot have a run condition. Clear the condition, or choose another schedule.</value></data>
+  <data name="Notifications.Task.RunConditionNotMet" xml:space="preserve"><value>Run condition not met.</value></data>
 </root>

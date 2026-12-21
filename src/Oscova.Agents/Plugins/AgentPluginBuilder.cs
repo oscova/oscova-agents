@@ -59,6 +59,7 @@ public sealed class AgentPluginBuilder
     private readonly List<AgentTemplateDefinition> _agentTemplates = [];
     private readonly List<AgentTaskContribution> _tasks = [];
     private readonly List<AgentInstructionContribution> _instructions = [];
+    private readonly List<AgentTemplateFunctionContribution> _templateFunctions = [];
     private readonly List<string> _diagnostics = [];
     private static readonly HashSet<string> ProtocolParameters = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -105,6 +106,38 @@ public sealed class AgentPluginBuilder
             }
 
             _instructions.Add(new(key, label, defaultInstruction));
+        });
+
+    /// <summary>Gets template function declarations registered by this plugin.</summary>
+    public IReadOnlyList<AgentTemplateFunctionContribution> TemplateFunctions => _templateFunctions;
+
+    /// <summary>Registers a function for prompt templates and task run conditions under a unique lower_snake_case name.</summary>
+    /// <param name="name">The name written in a template, such as <c>file_exists</c>.</param>
+    /// <param name="description">One sentence telling what the function returns.</param>
+    /// <param name="example">A complete call ready to insert.</param>
+    /// <param name="requiredTools">Tool names an agent must already have to use the function. Empty when it needs none.</param>
+    /// <param name="factory">Creates the function for the current user. A function returning true or false is usable as a run condition.</param>
+    public AgentPluginBuilder AddTemplateFunction(string name, string description, string example,
+        IReadOnlyList<string> requiredTools, Func<AgentPluginContext, Delegate> factory)
+        => Register("Template function", name, () =>
+        {
+            if (string.IsNullOrEmpty(name) || name[0] is not (>= 'a' and <= 'z') ||
+                name.Any(c => !(c is >= 'a' and <= 'z' or >= '0' and <= '9' or '_')))
+            {
+                throw new ArgumentException("Template function name must be lower_snake_case and start with a letter.", nameof(name));
+            }
+
+            if (string.IsNullOrWhiteSpace(description) || string.IsNullOrWhiteSpace(example))
+            {
+                throw new ArgumentException("Template function description and example are required.");
+            }
+
+            if (_templateFunctions.Any(function => function.Name == name))
+            {
+                throw new ArgumentException($"Template function '{name}' is already registered by this plugin.", nameof(name));
+            }
+
+            _templateFunctions.Add(new(name, description, example, requiredTools, factory));
         });
 
     /// <summary>Registers task defaults without an execution handler.</summary>

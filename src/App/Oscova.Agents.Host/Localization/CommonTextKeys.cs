@@ -589,6 +589,19 @@ public static class CommonTextKeys
     public const string TaskNotifyOnCompletionHint = "Common.Task.NotifyOnCompletionHint";
     public const string TaskWaitForOwnerProviderIdle = "Common.Task.WaitForOwnerProviderIdle";
     public const string TaskWaitForOwnerProviderIdleHint = "Common.Task.WaitForOwnerProviderIdleHint";
+    public const string TaskRunConditionLabel = "Common.Task.RunConditionLabel";
+    public const string TaskRunConditionHint = "Common.Task.RunConditionHint";
+    public const string TaskRunConditionNotSet = "Common.Task.RunConditionNotSet";
+    public const string TaskRunConditionRemoved = "Common.Task.RunConditionRemoved";
+    // A rejected run condition's code completes this prefix into one of the keys below it.
+    public const string TaskRunConditionErrorPrefix = "Common.Task.RunCondition";
+    public const string TaskRunConditionInvalid = "Common.Task.RunConditionInvalid";
+    public const string TaskRunConditionUnknownName = "Common.Task.RunConditionUnknownName";
+    public const string TaskRunConditionMissingTool = "Common.Task.RunConditionMissingTool";
+    public const string TaskRunConditionArguments = "Common.Task.RunConditionArguments";
+    public const string TaskRunConditionNotAllowed = "Common.Task.RunConditionNotAllowed";
+    public const string TaskRunConditionNotBoolean = "Common.Task.RunConditionNotBoolean";
+    public const string TaskRunConditionSchedule = "Common.Task.RunConditionSchedule";
     public const string TaskNamePlaceholder = "Common.Task.NamePlaceholder";
     public const string TaskOrphanRowHint = "Common.Task.OrphanRowHint";
     public const string TaskPredecessorLabel = "Common.Task.PredecessorLabel";

@@ -2,6 +2,7 @@ using Oscova.Agents.Core.ApiContracts.ModelProviders;
 using Oscova.Agents.Core.ApiContracts.Agents;
 using Oscova.Agents.Definitions;
 using Oscova.Agents.Tasks;
+using Oscova.Agents.Templating;
 
 namespace Oscova.Agents.Core.ApiContracts.Tasks;
 
@@ -17,6 +18,11 @@ public sealed class TaskConfiguration
     public IList<AgentDefinition> AvailableAgentDefinitions { get; set; } = [];
     public IList<AgentReference> ExposableAgents { get; set; } = [];
     public IList<ToolGroup> ToolGroups { get; set; } = [];
+    /// <summary>
+    /// Every value and function a run condition could name, with the tools each needs,
+    /// so the editor offers only what the selected agent or draft scope may use.
+    /// </summary>
+    public IReadOnlyList<TemplateEntry> ConditionEntries { get; set; } = [];
     public IList<SkillDefinition> AvailableSkills { get; set; } = [];
     public IList<string> AvailableWorkspaces { get; set; } = [];
     public IList<SelectableModelProvider> AvailableModelProviders { get; set; } = [];

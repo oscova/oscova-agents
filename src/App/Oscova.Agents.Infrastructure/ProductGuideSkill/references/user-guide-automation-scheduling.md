@@ -19,7 +19,7 @@ Choose Interval for work that repeats after a fixed number of minutes, such as e
 > **Tip:**
 > Pick an interval longer than the task usually takes. A 15-minute task scheduled every 5 minutes will spend most ticks waiting for the previous run.
 
-The fresh-install maintenance defaults are hourly Daily Memory and Vector Indexing, plus Dreaming at 03:00 in your user timezone. Edit their schedules to suit your routine.
+The fresh-install maintenance defaults are hourly Daily Memory and Vector Indexing, plus Dreaming at 03:00 in your user timezone. Edit their schedules to suit your routine. Daily Memory and Dreaming skip a run when you wrote no chat message since their last completed run (see [Task run conditions](references/user-guide-automation-task-run-conditions.md)).
 
 ## Wait during active requests
 
@@ -84,5 +84,6 @@ Pause a task in the task list to keep its definition and stop future runs. A run
 ## Related articles
 
 - [Agent tasks](references/user-guide-automation-agent-tasks.md)
+- [Task run conditions](references/user-guide-automation-task-run-conditions.md)
 - [Monitoring runs](references/user-guide-automation-monitoring-runs.md)
 - [Model providers](references/user-guide-concepts-model-providers.md)

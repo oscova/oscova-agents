@@ -194,6 +194,11 @@ public sealed class TextChannelToolApprovalService : ITextChannelToolApprovalSer
             }
         }
 
+        if (review.RunCondition is { } runCondition)
+        {
+            taskReview += $"\nRun only if: {(string.IsNullOrWhiteSpace(runCondition) ? "removed" : runCondition)}";
+        }
+
         if (!string.IsNullOrWhiteSpace(review.RunMode))
         {
             taskReview += review.RunMode == "auto_approve"

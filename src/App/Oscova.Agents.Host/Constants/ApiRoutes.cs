@@ -540,6 +540,7 @@ public static class ApiRoutes
     public static class Tasks
     {
         public const string Base = "api/tasks";
+        public const string RunCondition = $"{Base}/run-condition";
 
         public static string ById(string taskId) => $"{Base}/{Uri.EscapeDataString(taskId)}";
         public static string Enabled(string taskId) => $"{ById(taskId)}/enabled";
