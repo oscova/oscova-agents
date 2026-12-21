@@ -176,7 +176,7 @@ public sealed class EnvironmentContextProvider : AIContextProvider
     }
 
     /// <inheritdoc />
-    protected override ValueTask<AIContext> ProvideAIContextAsync(
+    protected override async ValueTask<AIContext> ProvideAIContextAsync(
         InvokingContext context,
         CancellationToken cancellationToken = default)
     {
@@ -205,7 +205,7 @@ public sealed class EnvironmentContextProvider : AIContextProvider
             workingDirectory = displayWorkingDirectory;
         }
 
-        var instructions = PromptTemplateRenderer.Render(prompt, new
+        var instructions = await PromptTemplateRenderer.RenderAsync(prompt, new
         {
             tools = ToolVariables,
             os = runtimeEnvironment.Os,
@@ -228,9 +228,9 @@ public sealed class EnvironmentContextProvider : AIContextProvider
             uses_host_paths = runtimeEnvironment.UsesHostPaths,
             notification_channels = string.Join(", ", NotificationChannels),
             has_notification_channels = NotificationChannels.Count > 0
-        }, (TemplateContext ?? new PromptTemplateContext(TimeProvider.System)) with { AllowedDirectories = () => workspaceDirectories });
+        }, (TemplateContext ?? new PromptTemplateContext(TimeProvider.System)) with { AllowedDirectories = () => workspaceDirectories }).ConfigureAwait(false);
 
-        return ValueTask.FromResult(new AIContext { Instructions = instructions });
+        return new AIContext { Instructions = instructions };
     }
 
     private static RuntimeEnvironmentInfo CreateHostRuntimeEnvironment(IReadOnlyList<AllowedDirectory> workspaceDirectories)

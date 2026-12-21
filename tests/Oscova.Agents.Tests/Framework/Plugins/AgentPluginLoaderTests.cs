@@ -61,6 +61,20 @@ public sealed class AgentPluginLoaderTests
         Assert.Equal(2, builder.Diagnostics.Count);
     }
 
+    /// <summary>A plugin registers each template function once, under a lower_snake_case name with a description and an example.</summary>
+    [Fact]
+    public void AddTemplateFunction_RejectsInvalidAndDuplicateDeclarations()
+    {
+        var builder = new AgentPluginBuilder()
+            .AddTemplateFunction("queue_has_items", "True when the queue holds an item.", "queue_has_items()", [], _ => () => true)
+            .AddTemplateFunction("queue_has_items", "Duplicate.", "queue_has_items()", [], _ => () => true)
+            .AddTemplateFunction("QueueHasItems", "Wrong case.", "QueueHasItems()", [], _ => () => true)
+            .AddTemplateFunction("queue_is_empty", " ", "queue_is_empty()", [], _ => () => true);
+
+        Assert.Equal("queue_has_items", Assert.Single(builder.TemplateFunctions).Name);
+        Assert.Equal(3, builder.Diagnostics.Count);
+    }
+
     /// <summary>Admits independent page registrations without an inline association or a component factory call.</summary>
     [Fact]
     public void IndependentPage_RegistersWithoutAssociationOrFactoryExecution()

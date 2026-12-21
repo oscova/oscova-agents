@@ -50,6 +50,9 @@ namespace Oscova.Agents.Tasks
         /// </summary>
         public TaskSchedule Schedule { get; set; } = new();
 
+        /// <summary>Gets or sets the optional Boolean expression an automatic start must satisfy, or null to always run.</summary>
+        public string? RunCondition { get; set; }
+
         /// <summary>
         /// Gets or sets the optional externally callable webhook trigger settings.
         /// </summary>

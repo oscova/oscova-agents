@@ -72,31 +72,31 @@ public sealed class TaskExternalTriggerValidatorTests
     }
 
     [Fact]
-    public void Render_ReplacesParameterPlaceholders_AndRendersUnknownValuesEmpty()
+    public async Task Render_ReplacesParameterPlaceholders_AndRendersUnknownValuesEmpty()
     {
         using var document = JsonDocument.Parse("{\"name\":\"build\",\"count\":3}");
         var parameters = document.RootElement.EnumerateObject().ToDictionary(property => property.Name, property => property.Value.Clone());
 
-        var rendered = TaskInstructionRenderer.Render("Run {{parameters.name}} {{parameters.count}} {{agent.id}}", parameters);
+        var rendered = await TaskInstructionRenderer.RenderAsync("Run {{parameters.name}} {{parameters.count}} {{agent.id}}", parameters);
 
         Assert.Equal("Run build 3 ", rendered);
     }
 
     /// <summary>Saved tool keys resolve to current names, including registered names with a hyphen.</summary>
     [Fact]
-    public void Render_ResolvesToolNamesAlongsideTriggerValues()
+    public async Task Render_ResolvesToolNamesAlongsideTriggerValues()
     {
         const string instruction = """Use {{ tools.knowledge__save }} and {{ tools["my-calendar__list"] }} for {{ parameters["event-title"] }} on {{ current_date }}.""";
         var tools = new Dictionary<string, string> { ["knowledge__save"] = "knowledge__store", ["my-calendar__list"] = "my-calendar__list" };
         var parameters = new Dictionary<string, JsonElement> { ["event-title"] = JsonSerializer.SerializeToElement("Planning") };
 
-        var rendered = TaskInstructionRenderer.Render(instruction, parameters, tools: tools);
+        var rendered = await TaskInstructionRenderer.RenderAsync(instruction, parameters, tools: tools);
 
         Assert.Matches(@"^Use knowledge__store and my-calendar__list for Planning on \d{4}-\d{2}-\d{2}\.$", rendered);
     }
 
     [Fact]
-    public void Render_WithObjectAndArray_UsesRawJson()
+    public async Task Render_WithObjectAndArray_UsesRawJson()
     {
         var parameters = new Dictionary<string, JsonElement>
         {
@@ -104,7 +104,7 @@ public sealed class TaskExternalTriggerValidatorTests
             ["items"] = JsonSerializer.SerializeToElement(new[] { 1, 2 })
         };
 
-        var rendered = TaskInstructionRenderer.Render(
+        var rendered = await TaskInstructionRenderer.RenderAsync(
             "Use {{parameters.payload}} {{parameters.items}}",
             parameters);
 
@@ -112,7 +112,7 @@ public sealed class TaskExternalTriggerValidatorTests
     }
 
     [Fact]
-    public void Render_WhenValueContainsAnotherPlaceholder_DoesNotRescanReplacementText()
+    public async Task Render_WhenValueContainsAnotherPlaceholder_DoesNotRescanReplacementText()
     {
         var parameters = new Dictionary<string, JsonElement>
         {
@@ -120,7 +120,7 @@ public sealed class TaskExternalTriggerValidatorTests
             ["second"] = JsonSerializer.SerializeToElement("expanded")
         };
 
-        var rendered = TaskInstructionRenderer.Render(
+        var rendered = await TaskInstructionRenderer.RenderAsync(
             "Use {{parameters.first}}, {{parameters.second}}, and {{parameters.unknown}}.",
             parameters);
 
@@ -128,14 +128,14 @@ public sealed class TaskExternalTriggerValidatorTests
     }
 
     [Fact]
-    public void Render_WhenValueCallsTemplateFunction_KeepsItLiteral()
+    public async Task Render_WhenValueCallsTemplateFunction_KeepsItLiteral()
     {
         var parameters = new Dictionary<string, JsonElement>
         {
             ["note"] = JsonSerializer.SerializeToElement("{{ read_file \"secret.txt\" }}")
         };
 
-        var rendered = TaskInstructionRenderer.Render("Note: {{ parameters.note }}", parameters);
+        var rendered = await TaskInstructionRenderer.RenderAsync("Note: {{ parameters.note }}", parameters);
 
         Assert.Equal("Note: {{ read_file \"secret.txt\" }}", rendered);
     }

@@ -75,6 +75,9 @@ public sealed class LoadedAgentPlugin(
     /// <summary>Gets the packaged default instructions declared by this plugin.</summary>
     public IReadOnlyList<AgentInstructionContribution> Instructions { get; } = contributions.Instructions.ToArray();
 
+    /// <summary>Gets the template functions declared by this plugin.</summary>
+    public IReadOnlyList<AgentTemplateFunctionContribution> TemplateFunctions { get; } = contributions.TemplateFunctions.ToArray();
+
     /// <summary>Gets this plugin's display resource marker.</summary>
     public Type? ResourceType { get; } = contributions.ResourceType;
 

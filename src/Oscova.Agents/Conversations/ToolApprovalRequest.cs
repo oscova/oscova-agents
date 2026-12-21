@@ -84,6 +84,9 @@ public sealed class ToolApprovalReview
     /// <summary>Gets or sets the schedule time-zone identifier.</summary>
     public string? TimeZoneId { get; set; }
 
+    /// <summary>Gets or sets the run condition a task call supplies. Empty means the call removes the condition.</summary>
+    public string? RunCondition { get; set; }
+
     /// <summary>Gets or sets the requested run mode.</summary>
     public string? RunMode { get; set; }
 
