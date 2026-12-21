@@ -10,9 +10,7 @@
 @implements IAsyncDisposable
 
 <nav class="workspace-rail" aria-label="@Loc.GetOrDefault(NavigationTextKeys.Overview, "Overview")">
-    <div class="workspace-brand">
-        <img src="images/oscova-mark-violet.svg" width="28" height="28" alt="Oscova Agents" />
-    </div>
+    <div class="workspace-brand" role="img" aria-label="Oscova Agents"></div>
     <div class="workspace-toggle-slot">
     @if (ActiveView == ActiveView.Chat)
     {

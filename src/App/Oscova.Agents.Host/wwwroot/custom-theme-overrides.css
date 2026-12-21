@@ -249,6 +249,7 @@
 /* The authenticated dashboard shell uses theme-aware glass surfaces over its wallpaper. */
 html {
     --custom-shell-rail: #f3f3f3;
+    --custom-shell-mark: url("images/oscova-ink.svg");
     --custom-shell-sidebar: #fafafa;
     --app-solid-base-100: var(--color-base-100);
     --app-solid-base-200: var(--color-base-200);
@@ -266,6 +267,7 @@ html {
 
 html[data-theme="dark"] {
     --custom-shell-rail: #0c0c0c;
+    --custom-shell-mark: url("images/oscova-silver.svg");
     --custom-shell-sidebar: #101010;
     --app-wallpaper-overlay: rgb(2 7 14 / 14%);
     --app-glass-base-100-opacity: 78%;
@@ -438,6 +440,8 @@ html[data-theme="light"] body:has(#layout-sidebar) .app-page-hero {
 
 /* The optional independently dark sidebar needs its own solid palette snapshot. */
 #layout-sidebar[data-theme="dark"] {
+    --custom-shell-rail: #0c0c0c;
+    --custom-shell-mark: url("images/oscova-silver.svg");
     --app-sidebar-solid-base-100: var(--color-base-100);
     --app-sidebar-solid-base-200: var(--color-base-200);
     --app-sidebar-solid-base-300: var(--color-base-300);
@@ -473,6 +477,7 @@ html[data-theme="light"] body:has(#layout-sidebar) .app-page-hero {
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme]) {
         --custom-shell-rail: #0c0c0c;
+        --custom-shell-mark: url("images/oscova-silver.svg");
         --custom-shell-sidebar: #101010;
         --app-wallpaper-overlay: rgb(2 7 14 / 14%);
         --app-glass-base-100-opacity: 78%;
@@ -1258,11 +1263,11 @@ body:has(#layout-sidebar) .app-aurora-dialog .modal-box {
 }
 
 .workspace-brand {
-    display: grid;
     width: 36px;
     height: 36px;
     flex-shrink: 0;
-    place-items: center;
+    /* Follow the rail's own theme, including a dark sidebar on a light dashboard. */
+    background: var(--custom-shell-mark) center / 28px 28px no-repeat;
 }
 
 .workspace-rail-button,

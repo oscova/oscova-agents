@@ -2,6 +2,7 @@
 
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
+		<ApplicationIcon>wwwroot/favicon.ico</ApplicationIcon>
 		<UserSecretsId>Oscova.Agents.Host.LocalDevelopment</UserSecretsId>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
@@ -59,12 +60,6 @@
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 			<CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
 		</None>
-	</ItemGroup>
-
-	<ItemGroup>
-		<Content Include="oa_icon.ico">
-			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-		</Content>
 	</ItemGroup>
 
 	<!-- Exclude runtime-generated TTS audio cache from build and publish output -->
