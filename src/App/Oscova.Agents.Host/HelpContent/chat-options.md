@@ -5,7 +5,8 @@ Choose an agent, model and approval mode for this conversation. Changes apply im
 - Choose **Agent** before the first message if other agents are available. Existing chats show their agent.
 - **Model Provider** lists configured providers and models, showing a single selected provider as current.
 - Invited agents use their own provider unless **Use chat model when joining another agent's chat** is on.
-- **Approvals** follows agent policy, auto-approves requests that would prompt or auto-rejects them. Only the operator can choose **Full access**. Read its device-specific description first.
+- **Approvals** starts on **Use agent policy**. New chats remember your last choice across projects. Incognito changes stay in that chat.
+- **Auto-approve** accepts requests automatically. **Auto-reject** declines them. Only the operator can choose **Full access**. Check the named machine first.
 - **Session permissions** lists retained grants, agent and device when available. Revoke one or all to require approval again. An override can mark grants unused. Running requests keep their mode. A notice identifies differences.
 
 ## Goals

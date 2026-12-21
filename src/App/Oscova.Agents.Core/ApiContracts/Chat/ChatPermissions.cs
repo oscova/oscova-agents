@@ -6,7 +6,7 @@ public enum ChatPermissionPreset { UseAgentPolicy, AutoApprove, AutoReject, Full
 /// <summary>Chooses the scope of one pending web tool decision.</summary>
 public enum ToolApprovalDecision { AllowOnce, AllowForSession, Deny }
 
-/// <summary>Changes only the saved preset of an owned conversation.</summary>
+/// <summary>Sets the next-run preset and, for regular chats, the account default.</summary>
 public sealed record UpdateChatPermissionsRequest(ChatPermissionPreset Preset);
 
 /// <summary>Describes one current server-session grant without exposing tool arguments.</summary>

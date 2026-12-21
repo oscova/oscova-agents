@@ -194,7 +194,9 @@ If Oscova cannot establish the tool's identity, session approval is disabled and
 
 ### Choose an approval preset
 
-**Approvals** beside the composer saves one preset for this conversation. Hover or focus a choice to preview its meaning.
+New chats start with **Use agent policy** until you choose another preset under **Approvals** beside the composer. Your choice applies to this chat and becomes the default for new chats across projects and devices on your account, even before you send a message.
+
+Reopening a chat keeps its own preset. Changes in Incognito stay in that chat. Hover over a choice or focus it to preview what it does.
 
 | Preset | Behavior |
 |---|---|
@@ -231,7 +233,7 @@ Revocation affects future decisions. Approved work stays in place and running pr
 | Saved composer preset | The choice remains. | The choice remains, with current authority checked before execution. |
 | Incognito permissions and history | Remain while that temporary conversation exists. | Discarded. |
 
-A new chat or branch starts with Use agent policy and no grants. Copied history carries no authority. A pending request that is stale after a restart shows that it expired, and the agent must request the tool again.
+Branches start with **Use agent policy**. New chats and branches start without session grants. Copied history carries no authority. A pending request that is stale after a restart shows that it expired, and the agent must request the tool again.
 
 ## Use slash commands
 

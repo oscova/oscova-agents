@@ -587,7 +587,7 @@ public sealed class ChatSessionService(
 
         var draftPreset = changingIncognito
             ? await userScope.ConversationChoices.GetAsync(userId, existingThread!, ct).ConfigureAwait(false)
-            : ChatPermissionPreset.UseAgentPolicy;
+            : userScope.UiSettings.DefaultChatPermissionPreset;
         if (thread.ProjectId is not null) { await userScope.ProjectAccess.AuthorizeAsync(thread.ProjectId, ct).ConfigureAwait(false); }
 
         var agentDefinition = userScope.AppService.ResolveAgentDefinition(thread.AgentId ?? existingThread?.AgentId);
@@ -618,7 +618,8 @@ public sealed class ChatSessionService(
             await userScope.ChatThreadRepository.SaveThreadAsync(userId, thread, ct: ct).ConfigureAwait(false);
         }
 
-        if (changingIncognito)
+        // First send can repeat creation. Keep the preset already saved on the draft.
+        if (changingIncognito || (create && existingThread is null))
         {
             await userScope.ConversationChoices.SaveAsync(userId, thread, draftPreset, ct).ConfigureAwait(false);
         }
@@ -936,6 +937,14 @@ public sealed class ChatSessionService(
         var thread = await scope.ChatThreadRepository.GetThreadAsync(userId, threadId, ct).ConfigureAwait(false)
             ?? throw new KeyNotFoundException("Conversation is unavailable.");
         await scope.ConversationChoices.SaveAsync(userId, thread, preset, ct).ConfigureAwait(false);
+
+        // Only an explicit selection in a regular chat sets the next chat's default.
+        if (!thread.IsIncognito && scope.UiSettings.DefaultChatPermissionPreset != preset)
+        {
+            scope.UiSettings.DefaultChatPermissionPreset = preset;
+            await scope.UiSettings.SaveAsync().ConfigureAwait(false);
+        }
+
         return await GetPermissionsAsync(userId, threadId, ct).ConfigureAwait(false);
     }
 

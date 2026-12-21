@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using Oscova.Agents.Core.ApiContracts.Chat;
 using Oscova.Agents.Settings;
 using Oscova.Agents.Utils;
 
@@ -23,6 +24,7 @@ public class AssistantUiSettings : SettingsBase
     private bool _isChatTitleGenerationEnabled;
     private bool _areNotificationsMuted;
     private ChatFollowUpMode _chatFollowUpMode = ChatFollowUpMode.Queue;
+    private ChatPermissionPreset _defaultChatPermissionPreset = ChatPermissionPreset.UseAgentPolicy;
     private bool _showLogWarningNotifications = true;
     private bool _showSystemErrorNotifications = true;
     private string _timeZoneId = string.Empty;
@@ -93,6 +95,12 @@ public class AssistantUiSettings : SettingsBase
         set => SetProperty(ref _chatFollowUpMode, value);
     }
 
+    public ChatPermissionPreset DefaultChatPermissionPreset
+    {
+        get => _defaultChatPermissionPreset;
+        set => SetProperty(ref _defaultChatPermissionPreset, value);
+    }
+
     public bool ShowLogWarningNotifications
     {
         get => _showLogWarningNotifications;
@@ -147,6 +155,7 @@ public class AssistantUiSettings : SettingsBase
             IsChatTitleGenerationEnabled = IsChatTitleGenerationEnabled,
             AreNotificationsMuted = AreNotificationsMuted,
             ChatFollowUpMode = ChatFollowUpMode,
+            DefaultChatPermissionPreset = DefaultChatPermissionPreset,
             ShowLogWarningNotifications = ShowLogWarningNotifications,
             ShowSystemErrorNotifications = ShowSystemErrorNotifications,
             TimeZoneId = TimeZoneId,
@@ -172,6 +181,7 @@ public class AssistantUiSettings : SettingsBase
         IsChatTitleGenerationEnabled = data.IsChatTitleGenerationEnabled;
         AreNotificationsMuted = data.AreNotificationsMuted;
         ChatFollowUpMode = data.ChatFollowUpMode;
+        DefaultChatPermissionPreset = data.DefaultChatPermissionPreset;
         ShowLogWarningNotifications = data.ShowLogWarningNotifications;
         ShowSystemErrorNotifications = data.ShowSystemErrorNotifications;
         TimeZoneId = data.TimeZoneId ?? string.Empty;
@@ -190,6 +200,7 @@ public class AssistantUiSettings : SettingsBase
         public bool IsChatTitleGenerationEnabled { get; set; }
         public bool AreNotificationsMuted { get; set; }
         public ChatFollowUpMode ChatFollowUpMode { get; set; } = ChatFollowUpMode.Queue;
+        public ChatPermissionPreset DefaultChatPermissionPreset { get; set; } = ChatPermissionPreset.UseAgentPolicy;
         public bool ShowLogWarningNotifications { get; set; } = true;
         public bool ShowSystemErrorNotifications { get; set; } = true;
 

@@ -1297,7 +1297,8 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
                 var machine = Project?.NodeId is { } nodeId
                     ? devices.Nodes.FirstOrDefault(node => node.Node.Id == nodeId)?.Node.Name ?? Loc[ChatTextKeys.ProjectDevice]
                     : Environment.MachineName;
-                permissions = new(ChatPermissionPreset.UseAgentPolicy, devices.IsOperator, machine, []);
+                // Preview the same account choice that ChatSessionService saves on first creation.
+                permissions = new(UserScope.UiSettings.DefaultChatPermissionPreset, devices.IsOperator, machine, []);
             }
 
             if (ReferenceEquals(ChatThread, thread)) { ApplyPermissions(permissions); }
