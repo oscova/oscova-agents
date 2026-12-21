@@ -226,4 +226,7 @@
 	<data name="Navigation.Dashboard.MinutesShort"><value>মি</value></data>
 	<data name="Navigation.Achievements"><value>অর্জনসমূহ</value></data>
   <data name="Navigation.ShowSettingsNavigation" xml:space="preserve"><value>সেটিংস নেভিগেশন দেখান</value></data>
+  <data name="Navigation.Help" xml:space="preserve"><value>সহায়তা</value></data>
+  <data name="Navigation.Updates" xml:space="preserve"><value>আপডেট</value></data>
+  <data name="Navigation.ResizeSidebar" xml:space="preserve"><value>নেভিগেশন প্রসারিত বা সংকুচিত করুন</value></data>
 </root>

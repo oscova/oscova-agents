@@ -226,4 +226,7 @@
 	<data name="Navigation.Dashboard.MinutesShort"><value>منٹ</value></data>
 	<data name="Navigation.Achievements"><value>کامیابیاں</value></data>
   <data name="Navigation.ShowSettingsNavigation" xml:space="preserve"><value>ترتیبات کی نیویگیشن دکھائیں</value></data>
+  <data name="Navigation.Help" xml:space="preserve"><value>مدد</value></data>
+  <data name="Navigation.Updates" xml:space="preserve"><value>اپ ڈیٹس</value></data>
+  <data name="Navigation.ResizeSidebar" xml:space="preserve"><value>نیویگیشن پھیلائیں یا سمیٹیں</value></data>
 </root>

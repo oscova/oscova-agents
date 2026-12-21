@@ -33,21 +33,25 @@
     <NavLink href="" class="workspace-rail-button" ActiveClass="active" Match="NavLinkMatch.All"
              title="@Loc.GetOrDefault(NavigationTextKeys.Chat, "Chat")" aria-label="@Loc.GetOrDefault(NavigationTextKeys.Chat, "Chat")" aria-current="@GetNavCurrent(ActiveView.Chat)">
         <span class="iconify lucide--messages-square size-4.5" aria-hidden="true"></span>
+        <span class="workspace-rail-label">@Loc.GetOrDefault(NavigationTextKeys.Chat, "Chat")</span>
     </NavLink>
     @* Keep conversations and their scheduled work together. *@
     <NavLink href="tasks" class="workspace-rail-button" ActiveClass="active" Match="NavLinkMatch.All"
              title="@Loc.GetOrDefault(NavigationTextKeys.Tasks, "Tasks")" aria-label="@Loc.GetOrDefault(NavigationTextKeys.Tasks, "Tasks")" aria-current="@GetNavCurrent(ActiveView.Tasks)">
         <span class="iconify lucide--calendar-clock size-4.5" aria-hidden="true"></span>
+        <span class="workspace-rail-label">@Loc.GetOrDefault(NavigationTextKeys.Tasks, "Tasks")</span>
     </NavLink>
     <NavLink href="dashboard" class="workspace-rail-button" ActiveClass="active" Match="NavLinkMatch.All"
              title="@Loc.GetOrDefault(NavigationTextKeys.Dashboard, "Dashboard")" aria-label="@Loc.GetOrDefault(NavigationTextKeys.Dashboard, "Dashboard")" aria-current="@GetNavCurrent(ActiveView.Dashboard)">
         <span class="iconify lucide--gauge size-4.5" aria-hidden="true"></span>
+        <span class="workspace-rail-label">@Loc.GetOrDefault(NavigationTextKeys.Dashboard, "Dashboard")</span>
     </NavLink>
     @if (IsAdmin)
     {
         <NavLink href="admin" class="workspace-rail-button" ActiveClass="active" Match="NavLinkMatch.All"
                  title="@Loc.GetOrDefault(NavigationTextKeys.Administration, "Administration")" aria-label="@Loc.GetOrDefault(NavigationTextKeys.Administration, "Administration")" aria-current="@GetNavCurrent(ActiveView.Admin)">
             <span class="iconify lucide--shield size-4.5" aria-hidden="true"></span>
+            <span class="workspace-rail-label">@Loc.GetOrDefault(NavigationTextKeys.Administration, "Administration")</span>
         </NavLink>
     }
     <NotificationBell Placement="dropdown-right dropdown-start" />
@@ -59,17 +63,23 @@
                 aria-label="@Loc.GetOrDefault(NavigationTextKeys.Manage, "Settings")" aria-expanded="@(_settingsNavigationOpen ? "true" : "false")"
                 aria-controls="workspace-settings-navigation" @onclick="() => _settingsNavigationOpen = true">
             <span class="iconify lucide--settings size-4.5" aria-hidden="true"></span>
+            <span class="workspace-rail-label">@Loc.GetOrDefault(NavigationTextKeys.Manage, "Settings")</span>
         </button>
     }
     else
     {
         <a href="/settings/preferences/general" class="workspace-rail-button" title="@Loc.GetOrDefault(NavigationTextKeys.Manage, "Settings")" aria-label="@Loc.GetOrDefault(NavigationTextKeys.Manage, "Settings")">
             <span class="iconify lucide--settings size-4.5" aria-hidden="true"></span>
+            <span class="workspace-rail-label">@Loc.GetOrDefault(NavigationTextKeys.Manage, "Settings")</span>
         </a>
     }
     <UserProfileDropdown CurrentUserName="@CurrentUserName" CurrentUserUserName="@CurrentUserUserName" ProfilePictureUrl="@ProfilePictureUrl"
                          RoleLabel="@RoleLabel" RoleBadgeClass="@RoleBadgeClass" ShowAchievements="@ShowAchievements" OnLogoutClicked="LogoutAsync" />
 </nav>
+@* Desktop only: railEdge.js opens and closes the rail and remembers the choice in this browser. *@
+<button type="button" class="workspace-rail-edge" data-rail-edge aria-label="@Loc.GetOrDefault(NavigationTextKeys.ResizeSidebar, "Expand or collapse navigation")">
+    <iconify-icon icon="lucide:chevron-right" width="12" height="12" aria-hidden="true"></iconify-icon>
+</button>
 
 @if (ActiveView == ActiveView.Settings && _settingsNavigationOpen)
 {

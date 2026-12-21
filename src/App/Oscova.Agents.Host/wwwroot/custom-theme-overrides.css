@@ -1308,6 +1308,72 @@ body:has(#layout-sidebar) .app-aurora-dialog .modal-box {
     outline-offset: -2px;
 }
 
+.workspace-rail-label,
+.workspace-rail-edge { display: none; }
+
+/* Desktop shows names beside the icons after the rail is opened from its edge. Small screens keep the icon rail. */
+@media (min-width: 1024px) {
+    .workspace-rail { interpolate-size: allow-keywords; transition: width .16s ease; }
+    /* The current page stays distinct from a hovered entry. */
+    .workspace-rail-button:is(.active, [aria-current="page"]) { background: color-mix(in srgb, var(--color-primary) 28%, transparent); }
+    /* The longest name in the current language and font sets the width. */
+    html[data-rail-open] .workspace-rail { width: max-content; align-items: stretch; }
+    html[data-rail-open] .workspace-rail :is(.workspace-rail-button, .btn):has(> .workspace-rail-label) {
+        width: 100%;
+        justify-content: start;
+        gap: 10px;
+        padding-inline: 9px 14px;
+    }
+    html[data-rail-open] .workspace-rail-label { display: block; font-size: 13px; font-weight: 400; white-space: nowrap; }
+    /* The name lines up with the entries above and shortens instead of widening the rail. */
+    html[data-rail-open] .workspace-rail .workspace-account-avatar { margin-inline: -5px; }
+    html[data-rail-open] .workspace-account-name { flex: 1; width: 0; overflow: hidden; text-align: start; text-overflow: ellipsis; }
+    /* Keep the unread and update dots on the icon when the button is wider. */
+    html[data-rail-open] .workspace-rail :is(.workspace-rail-button, .btn):has(> .workspace-rail-label) > .status { inset-inline: 22px auto; }
+
+    .workspace-root #layout-sidebar.workspace-navigation { z-index: 2; }
+    /* A thin strip on the rail border, matching the chat list's resize handle. */
+    .workspace-rail-edge {
+        display: grid;
+        place-items: center;
+        position: relative;
+        z-index: 1;
+        flex-shrink: 0;
+        width: 12px;
+        margin-inline: -6px;
+        background: linear-gradient(var(--color-primary), var(--color-primary)) center / 0 100% no-repeat;
+        cursor: col-resize;
+        touch-action: none;
+    }
+    .workspace-rail-edge:is(:hover, :focus-visible) { background-size: 2px 100%; outline: none; }
+    .workspace-rail-edge iconify-icon {
+        display: grid;
+        place-items: center;
+        width: 20px;
+        height: 20px;
+        margin-inline: -4px;
+        border: 1px solid var(--app-glass-border);
+        border-radius: 50%;
+        background: var(--app-solid-base-100, var(--color-base-100));
+        color: var(--color-base-content);
+        opacity: 0;
+    }
+    #layout-sidebar:hover .workspace-rail-edge iconify-icon,
+    .workspace-rail-edge:focus-visible iconify-icon { opacity: 1; }
+    html[data-rail-open] .workspace-rail-edge iconify-icon,
+    html:not([data-rail-open])[dir="rtl"] .workspace-rail-edge iconify-icon { rotate: 180deg; }
+    html[data-rail-open][dir="rtl"] .workspace-rail-edge iconify-icon { rotate: none; }
+}
+
+/* Touch has no hover, so the edge arrow stays visible on large touch screens. */
+@media (min-width: 1024px) and (hover: none) {
+    .workspace-rail-edge iconify-icon { opacity: 1; }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+    .workspace-rail { transition: none; }
+}
+
 .workspace-rail-spacer { flex: 1; }
 .workspace-utilities { display: flex; flex-direction: column; gap: 4px; }
 .workspace-account-avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }

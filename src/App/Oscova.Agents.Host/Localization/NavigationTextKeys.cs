@@ -16,6 +16,9 @@ public static class NavigationTextKeys
     public const string Administration = "Navigation.Administration";
     public const string ToggleSidebarHover = "Navigation.ToggleSidebarHover";
     public const string CloseSidebar = "Navigation.CloseSidebar";
+    public const string ResizeSidebar = "Navigation.ResizeSidebar";
+    public const string Help = "Navigation.Help";
+    public const string Updates = "Navigation.Updates";
     public const string ShowSettingsNavigation = "Navigation.ShowSettingsNavigation";
     public const string ToggleSidebar = "Navigation.ToggleSidebar";
     public const string ToggleTheme = "Navigation.ToggleTheme";

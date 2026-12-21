@@ -226,4 +226,7 @@
 	<data name="Navigation.Dashboard.MinutesShort"><value>मि</value></data>
 	<data name="Navigation.Achievements"><value>उपलब्धियां</value></data>
   <data name="Navigation.ShowSettingsNavigation" xml:space="preserve"><value>सेटिंग नेविगेशन दिखाएँ</value></data>
+  <data name="Navigation.Help" xml:space="preserve"><value>सहायता</value></data>
+  <data name="Navigation.Updates" xml:space="preserve"><value>अपडेट</value></data>
+  <data name="Navigation.ResizeSidebar" xml:space="preserve"><value>नेविगेशन फैलाएँ या समेटें</value></data>
 </root>

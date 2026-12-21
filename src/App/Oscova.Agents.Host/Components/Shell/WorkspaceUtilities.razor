@@ -5,21 +5,22 @@
 
     @if (ActiveView == ActiveView.Chat)
     {
-        <HelpTriggerButton Topic="@HelpTopics.Dashboard" />
+        <HelpTriggerButton Topic="@HelpTopics.Dashboard" Label="@Loc.GetOrDefault(NavigationTextKeys.Help, "Help")" />
     }
     else if (ActiveView == ActiveView.Dashboard)
     {
-        <HelpTriggerButton Topic="@HelpTopics.MetricsDashboard" />
+        <HelpTriggerButton Topic="@HelpTopics.MetricsDashboard" Label="@Loc.GetOrDefault(NavigationTextKeys.Help, "Help")" />
     }
     else if (ActiveView == ActiveView.Achievements)
     {
-        <HelpTriggerButton Topic="@HelpTopics.Achievements" />
+        <HelpTriggerButton Topic="@HelpTopics.Achievements" Label="@Loc.GetOrDefault(NavigationTextKeys.Help, "Help")" />
     }
 
     <button id="workspace-customizer-btn" type="button" class="workspace-rail-button"
             title="@Loc.GetOrDefault(NavigationTextKeys.OpenCustomization, "Open customization")"
             aria-label="@Loc.GetOrDefault(NavigationTextKeys.OpenCustomization, "Open customization")" @onclick="OnCustomizerClicked">
         <span class="iconify lucide--palette size-4.5" aria-hidden="true"></span>
+        <span class="workspace-rail-label">@Loc.GetOrDefault(NavigationTextKeys.Customization, "Customization")</span>
     </button>
 
 </div>

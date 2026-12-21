@@ -34,6 +34,8 @@ Pick the article that matches what you want to do.
 
 The navigation rail includes **Chat**, **Tasks**, **Dashboard** (usage and task activity) and **Notifications**. Operators also see **Administration**. **Settings** opens the settings page and category panel.
 
+On desktop, select or drag the rail's inner edge to show a name beside each icon. Do the same to return to icons only. The browser remembers your choice on this device.
+
 In desktop chat, **Toggle sidebar** hides or restores the projects and conversation list. On smaller screens, **Show chats** opens the list over the conversation.
 
 Find these topics in the guide.

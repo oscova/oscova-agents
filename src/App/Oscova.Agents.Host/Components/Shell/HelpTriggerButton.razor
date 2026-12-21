@@ -9,11 +9,18 @@
             aria-label="@Loc.GetOrDefault(NavigationTextKeys.HelpButtonAriaLabel, "Open help")"
             @onclick="OnClick">
         <iconify-icon icon="lucide:circle-help" width="18" height="18"></iconify-icon>
+        @if (Label is not null)
+        {
+            <span class="workspace-rail-label">@Label</span>
+        }
     </button>
 }
 
 @code {
     [Parameter, EditorRequired] public string Topic { get; set; } = "";
+
+    /// <summary>Visible text shown with the icon in the navigation rail.</summary>
+    [Parameter] public string? Label { get; set; }
 
     private bool _topicExists;
 

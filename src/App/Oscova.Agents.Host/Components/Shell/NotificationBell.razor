@@ -20,6 +20,7 @@
               Title="@CommonLoc.GetOrDefault(CommonTextKeys.NotificationsTitle, "Notifications")">
     <TriggerContent>
         <span class="@BellIconClass"></span>
+        <span class="workspace-rail-label">@CommonLoc.GetOrDefault(CommonTextKeys.NotificationsTitle, "Notifications")</span>
         @if (HasUnreadNotifications)
         {
             <div class="status status-error status-sm absolute end-1 top-1"></div>

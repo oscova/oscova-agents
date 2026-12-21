@@ -7,6 +7,7 @@
 @inject IStringLocalizer<CommonText> CommonLoc
 @inject NavigationManager NavigationManager
 @inject IJSRuntime JS
+@inject IStringLocalizer<NavigationText> NavigationLoc
 @inject ILogger<ApplicationUpdateButton> Logger
 
 @if (UserScope.IsInRole("Admin"))
@@ -19,6 +20,7 @@
         @if (IconOnly)
         {
             <span class="iconify lucide--download size-4.5" aria-hidden="true"></span>
+            <span class="workspace-rail-label">@NavigationLoc.GetOrDefault(NavigationTextKeys.Updates, "Updates")</span>
             @if (_status?.State == "Available")
             {
                 <span class="status status-primary status-xs absolute end-1 top-1" aria-hidden="true"></span>

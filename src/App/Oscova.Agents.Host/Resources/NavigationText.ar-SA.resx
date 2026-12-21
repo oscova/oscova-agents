@@ -226,4 +226,7 @@
 	<data name="Navigation.Dashboard.MinutesShort"><value>د</value></data>
 	<data name="Navigation.Achievements"><value>الإنجازات</value></data>
   <data name="Navigation.ShowSettingsNavigation" xml:space="preserve"><value>إظهار قائمة الإعدادات</value></data>
+  <data name="Navigation.Help" xml:space="preserve"><value>المساعدة</value></data>
+  <data name="Navigation.Updates" xml:space="preserve"><value>التحديثات</value></data>
+  <data name="Navigation.ResizeSidebar" xml:space="preserve"><value>توسيع التنقل أو طيّه</value></data>
 </root>

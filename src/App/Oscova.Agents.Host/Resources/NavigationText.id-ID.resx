@@ -226,4 +226,7 @@
 	<data name="Navigation.Dashboard.MinutesShort"><value>mnt</value></data>
 	<data name="Navigation.Achievements"><value>Pencapaian</value></data>
   <data name="Navigation.ShowSettingsNavigation" xml:space="preserve"><value>Tampilkan navigasi pengaturan</value></data>
+  <data name="Navigation.Help" xml:space="preserve"><value>Bantuan</value></data>
+  <data name="Navigation.Updates" xml:space="preserve"><value>Pembaruan</value></data>
+  <data name="Navigation.ResizeSidebar" xml:space="preserve"><value>Bentangkan atau ciutkan navigasi</value></data>
 </root>

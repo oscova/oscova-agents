@@ -226,4 +226,7 @@
 	<data name="Navigation.Dashboard.MinutesShort"><value>min</value></data>
 	<data name="Navigation.Achievements"><value>Succès</value></data>
   <data name="Navigation.ShowSettingsNavigation" xml:space="preserve"><value>Afficher la navigation des paramètres</value></data>
+  <data name="Navigation.Help" xml:space="preserve"><value>Aide</value></data>
+  <data name="Navigation.Updates" xml:space="preserve"><value>Mises à jour</value></data>
+  <data name="Navigation.ResizeSidebar" xml:space="preserve"><value>Développer ou réduire la navigation</value></data>
 </root>

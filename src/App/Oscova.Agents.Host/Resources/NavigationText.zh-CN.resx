@@ -226,4 +226,7 @@
 	<data name="Navigation.Dashboard.MinutesShort"><value>分</value></data>
 	<data name="Navigation.Achievements"><value>成就</value></data>
   <data name="Navigation.ShowSettingsNavigation" xml:space="preserve"><value>显示设置导航</value></data>
+  <data name="Navigation.Help" xml:space="preserve"><value>帮助</value></data>
+  <data name="Navigation.Updates" xml:space="preserve"><value>更新</value></data>
+  <data name="Navigation.ResizeSidebar" xml:space="preserve"><value>展开或收起导航</value></data>
 </root>

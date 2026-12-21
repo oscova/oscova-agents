@@ -11,6 +11,9 @@
     <!-- Appearance flash prevention: apply saved settings before any paint -->
     <script>
         try {
+            if (localStorage.getItem("oscova.navigation.expanded")) {
+                document.documentElement.setAttribute("data-rail-open", "");
+            }
             var c = localStorage.getItem("__OSCOVA_LAYOUT__");
             if (c) {
                 var o = JSON.parse(c);
@@ -66,6 +69,7 @@
 
     <!-- Blazor runtime -->
     <script src="js/reconnect.js"></script>
+    <script src="js/railEdge.js"></script>
     <script src="_framework/blazor.web.js" autostart="false"></script>
     <script>
         Blazor.start({
