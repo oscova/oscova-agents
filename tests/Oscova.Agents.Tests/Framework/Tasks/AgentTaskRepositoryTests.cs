@@ -558,7 +558,63 @@ public sealed class AgentTaskRepositoryTests : IDisposable
         Assert.DoesNotContain(protector.UnprotectCalls.Skip(callsBeforeRead), call => call.Purpose == EncryptedFileContent.ProtectionPurpose);
     }
 
-    /// <summary>Keep last runs never prunes the session a persistent task resumes from after sessionless failures; isolated tasks keep only the configured count.</summary>
+    /// <summary>Deleting old runs never removes the newest Completed run, which dates task_since through a long run of skips.</summary>
+    [Fact]
+    public async Task SaveRunAsync_WhenSkipsFollow_KeepsOnlyTheNewestCompletedRunBeyondTheCount()
+    {
+        // Arrange
+        var (repository, catalog) = CreateRepository();
+        var task = CreateTask("Quiet sweep");
+        task.KeepLastRuns = 1;
+        await repository.SaveTaskAsync(task);
+        var runsDirectory = Path.Combine(catalog.TryGetTaskDirectory(task.Id)!, "runs");
+        var start = DateTimeOffset.UtcNow.AddHours(-5);
+        await repository.SaveRunAsync(CreateFinishedRun(task, "older", start));
+        await repository.SaveRunAsync(CreateFinishedRun(task, "newest", start.AddHours(1)));
+
+        // Act
+        for (var hour = 2; hour <= 4; hour++)
+        {
+            await repository.SaveRunAsync(new AgentTaskRun
+            {
+                Id = $"skipped-{hour}",
+                TaskId = task.Id,
+                UserId = task.UserId,
+                Status = AgentTaskStatus.Skipped,
+                StartedAt = start.AddHours(hour)
+            });
+        }
+
+        // Assert
+        var kept = await repository.GetRunsAsync(_userId, task.Id);
+        Assert.Equal(["skipped-4", "newest"], kept.Select(run => run.Id));
+        Assert.Equal(start.AddHours(1).ToUnixTimeSeconds(), kept[1].StartedAt?.ToUnixTimeSeconds());
+        Assert.False(File.Exists(Path.Combine(runsDirectory, "older.jsonl")));
+    }
+
+    /// <summary>A run condition is saved with the task, read back by a new repository, and removed when cleared.</summary>
+    [Fact]
+    public async Task SaveTaskAsync_RunCondition_RoundTripsAndClears()
+    {
+        // Arrange
+        var (repository, catalog) = CreateRepository();
+        var task = CreateTask("Conditional sweep");
+        task.RunCondition = "file_exists(\"/workspace/default/ready.txt\")";
+
+        // Act
+        await repository.SaveTaskAsync(task);
+        var saved = await CreateRepository(catalog).GetTaskAsync(_userId, task.Id);
+        task.RunCondition = null;
+        await repository.SaveTaskAsync(task);
+        var cleared = await CreateRepository(catalog).GetTaskAsync(_userId, task.Id);
+
+        // Assert
+        Assert.Equal("file_exists(\"/workspace/default/ready.txt\")", saved?.RunCondition);
+        Assert.NotNull(cleared);
+        Assert.Null(cleared.RunCondition);
+    }
+
+    /// <summary>Keep last runs never deletes the session a persistent task resumes from after sessionless failures. An isolated task keeps only the configured count.</summary>
     [Theory]
     [InlineData(TaskSessionMode.Persistent)]
     [InlineData(TaskSessionMode.Isolated)]
@@ -572,7 +628,10 @@ public sealed class AgentTaskRepositoryTests : IDisposable
         await repository.SaveTaskAsync(task);
         var runsDirectory = Path.Combine(catalog.TryGetTaskDirectory(task.Id)!, "runs");
         var start = DateTimeOffset.UtcNow.AddHours(-3);
-        await repository.SaveRunAsync(CreateFinishedRun(task, "completed", start));
+        // The resume run failed after saving its session, so only the resume rule can keep it.
+        var interrupted = CreateFinishedRun(task, "interrupted", start);
+        interrupted.Status = AgentTaskStatus.Failed;
+        await repository.SaveRunAsync(interrupted);
 
         // Act
         for (var hour = 1; hour <= 2; hour++)
@@ -589,8 +648,8 @@ public sealed class AgentTaskRepositoryTests : IDisposable
 
         // Assert
         var persistent = sessionMode == TaskSessionMode.Persistent;
-        Assert.Equal(persistent, File.Exists(Path.Combine(runsDirectory, "completed.session.json.enc")));
-        Assert.Equal(persistent ? ["failed-2", "completed"] : ["failed-2"], (await repository.GetRunsAsync(_userId, task.Id)).Select(run => run.Id));
+        Assert.Equal(persistent, File.Exists(Path.Combine(runsDirectory, "interrupted.session.json.enc")));
+        Assert.Equal(persistent ? ["failed-2", "interrupted"] : ["failed-2"], (await repository.GetRunsAsync(_userId, task.Id)).Select(run => run.Id));
     }
 
     [Fact]

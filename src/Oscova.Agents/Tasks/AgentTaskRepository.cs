@@ -491,6 +491,7 @@ public sealed class AgentTaskRepository(
             UserId = ownerUserIdFromCatalog,
             ModelOverrideId = file.ModelOverrideId,
             Schedule = MapScheduleToDomain(file.Schedule),
+            RunCondition = file.RunCondition,
             IsEnabled = file.IsEnabled,
             NotifyOnCompletion = file.NotifyOnCompletion,
             WaitForOwnerProviderIdle = file.WaitForOwnerProviderIdle,
@@ -519,6 +520,7 @@ public sealed class AgentTaskRepository(
             AgentId = task.AgentId,
             ModelOverrideId = task.ModelOverrideId,
             Schedule = MapScheduleToFile(task.Schedule),
+            RunCondition = task.RunCondition,
             IsEnabled = task.IsEnabled,
             NotifyOnCompletion = task.NotifyOnCompletion,
             WaitForOwnerProviderIdle = task.WaitForOwnerProviderIdle,
@@ -781,10 +783,13 @@ public sealed class AgentTaskRepository(
         rows.Add(indexRow);
 
         // Keep last runs: only finished runs are saved, so the newest N rows are the runs to keep,
-        // plus the run a persistent task resumes from.
+        // plus the run a persistent task resumes from and the newest Completed run.
+        // The newest Completed run dates task_since, so a long run of skips must not delete it.
+        var newestRows = rows.OrderByDescending(RunStartedAt).ToList();
         var resumeRow = keepResumeRow ? FindResumeRow(runsDirectory, rows) : null;
+        var completedRow = newestRows.FirstOrDefault(row => ParseEnum(row.Status, AgentTaskStatus.Pending) == AgentTaskStatus.Completed);
         var expiredRows = keepLastRuns is > 0
-            ? rows.OrderByDescending(RunStartedAt).Skip(keepLastRuns.Value).Where(row => row != resumeRow).ToList()
+            ? newestRows.Skip(keepLastRuns.Value).Where(row => row != resumeRow && row != completedRow).ToList()
             : [];
         rows.RemoveAll(expiredRows.Contains);
         await WriteRunIndexAsync(indexPath, run.TaskId, rows, ownerUserId, ct).ConfigureAwait(false);

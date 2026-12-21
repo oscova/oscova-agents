@@ -23,23 +23,23 @@ public sealed class PromptTemplateRendererTests : IDisposable
     [InlineData("{{ read_file \"/workspace/default/log.txt\" offset: -2 }}", "line 9\nline 10")]
     [InlineData("{{ read_file \"/workspace/default/log.txt\" limit: 1 offset: -3 }}", "line 8")]
     [InlineData("[{{ read_file \"/workspace/default/missing.txt\" }}]", "[]")]
-    public void ReadFile_SelectsLinesOrRendersEmpty(string template, string expected)
+    public async Task ReadFile_SelectsLinesOrRendersEmpty(string template, string expected)
     {
-        Assert.Equal(expected, PromptTemplateRenderer.Render(template, new { }, CreateContext()));
+        Assert.Equal(expected, await PromptTemplateRenderer.RenderAsync(template, new { }, CreateContext()));
     }
 
     [Fact]
-    public void ReadFile_OutsideAllowedFolders_RendersEmpty()
+    public async Task ReadFile_OutsideAllowedFolders_RendersEmpty()
     {
         var template = $"[{{{{ read_file \"{Path.Combine(_outside, "secret.txt").Replace('\\', '/')}\" }}}}]";
 
-        Assert.Equal("[]", PromptTemplateRenderer.Render(template, new { }, CreateContext()));
+        Assert.Equal("[]", await PromptTemplateRenderer.RenderAsync(template, new { }, CreateContext()));
     }
 
     [Fact]
-    public void ReadEncryptedFile_DecryptsOrRendersEmptyWhenUndecryptable()
+    public async Task ReadEncryptedFile_DecryptsOrRendersEmptyWhenUndecryptable()
     {
-        var rendered = PromptTemplateRenderer.Render(
+        var rendered = await PromptTemplateRenderer.RenderAsync(
             "{{ read_enc_file \"/workspace/default/notes.md.enc\" }}|{{ read_enc_file \"/workspace/default/broken.md.enc\" }}",
             new { }, CreateContext());
 
@@ -47,29 +47,29 @@ public sealed class PromptTemplateRendererTests : IDisposable
     }
 
     [Fact]
-    public void ReadFile_ReturnedTemplateText_StaysLiteral()
+    public async Task ReadFile_ReturnedTemplateText_StaysLiteral()
     {
-        var rendered = PromptTemplateRenderer.Render("{{ read_file \"/workspace/default/template.txt\" }}", new { }, CreateContext());
+        var rendered = await PromptTemplateRenderer.RenderAsync("{{ read_file \"/workspace/default/template.txt\" }}", new { }, CreateContext());
 
         Assert.Equal("{{ read_file \"/workspace/default/log.txt\" }}", rendered);
     }
 
     [Fact]
-    public void Render_WithoutAllowedFolders_RendersFileReadsEmpty()
+    public async Task Render_WithoutAllowedFolders_RendersFileReadsEmpty()
     {
-        var rendered = PromptTemplateRenderer.Render("[{{ read_file \"/workspace/default/log.txt\" }}] {{ name }}", new { name = "title" });
+        var rendered = await PromptTemplateRenderer.RenderAsync("[{{ read_file \"/workspace/default/log.txt\" }}] {{ name }}", new { name = "title" });
 
         Assert.Equal("[] title", rendered);
     }
 
     [Fact]
-    public void CurrentDate_UsesClockTimeZone_AndMovesByDays()
+    public async Task CurrentDate_UsesClockTimeZone_AndMovesByDays()
     {
         // 23:30 UTC is already the next day at UTC+2.
         var clock = new FixedClock(new DateTimeOffset(2026, 12, 6, 23, 30, 0, TimeSpan.Zero),
             TimeZoneInfo.CreateCustomTimeZone("plus-two", TimeSpan.FromHours(2), "plus-two", "plus-two"));
 
-        var rendered = PromptTemplateRenderer.Render("{{ current_date }} {{ current_date days: -1 }}", new { },
+        var rendered = await PromptTemplateRenderer.RenderAsync("{{ current_date }} {{ current_date days: -1 }}", new { },
             new PromptTemplateContext(clock));
 
         Assert.Equal("2026-12-07 2026-12-06", rendered);

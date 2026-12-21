@@ -65,7 +65,7 @@ public sealed class MemoryContextProvider(
         var yesterdaySection = await BoundDailyLogAsync(yesterdayLog, cancellationToken).ConfigureAwait(false);
 
         var agentMemoryXml = BuildAgentMemoryXml(longTermSection, todaySection, yesterdaySection, todayLog.Date, yesterdayLog.Date);
-        var rendered = PromptTemplateRenderer.Render(SystemPrompt, new { agent_memory = agentMemoryXml });
+        var rendered = await PromptTemplateRenderer.RenderAsync(SystemPrompt, new { agent_memory = agentMemoryXml }).ConfigureAwait(false);
         var instructions = rendered.Contains(agentMemoryXml) ? rendered : $"{rendered}\n\n{agentMemoryXml}";
 
         return new AIContext
