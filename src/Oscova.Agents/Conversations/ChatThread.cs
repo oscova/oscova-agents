@@ -10,6 +10,9 @@ public class ChatThread
     /// <summary>Gets or sets the thread identifier.</summary>
     public string Id { get; set; } = Guid.NewGuid().ToString();
 
+    /// <summary>Shortens an identifier to its first eight characters for display. The stored identifier stays the key.</summary>
+    public static string ShortId(string id) => id.Length <= 8 ? id : id[..8];
+
     /// <summary>Gets or sets the thread title.</summary>
     public string Title { get; set; } = string.Empty;
 

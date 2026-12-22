@@ -1,7 +1,7 @@
 <Project>
   <!-- The only owner of first-party package versions. Change them only with the package version bump script. -->
   <PropertyGroup>
-    <OscovaAgentsVersion>5.8.0-dev.7</OscovaAgentsVersion>
+    <OscovaAgentsVersion>5.8.0-dev.8</OscovaAgentsVersion>
     <AgentTemplatesPluginVersion>4.10.0</AgentTemplatesPluginVersion>
     <DiscordPluginVersion>4.10.0</DiscordPluginVersion>
     <FoundryLocalPluginVersion>4.10.0</FoundryLocalPluginVersion>
