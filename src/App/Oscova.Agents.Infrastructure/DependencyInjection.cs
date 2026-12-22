@@ -371,6 +371,7 @@ public static class DependencyInjection
 
         serviceCollection.AddSingleton<ThreadRunGuard>();
         serviceCollection.AddSingleton<ChatSteeringRegistry>();
+        serviceCollection.AddSingleton<ConversationCommandService>();
         serviceCollection.AddSingleton<TextChannelTurnProcessor>();
         serviceCollection.AddSingleton<ChannelConversationBindings>();
         serviceCollection.AddSingleton<ChannelCatalog>();

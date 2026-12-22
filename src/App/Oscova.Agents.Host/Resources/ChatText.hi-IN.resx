@@ -883,8 +883,10 @@
   <data name="Chat.Slash.ContextFailed"><value>संदर्भ उपयोग लोड नहीं किया जा सका।</value></data>
   <data name="Chat.Slash.MenuLabel"><value>बातचीत कमांड</value></data>
   <data name="Chat.Slash.NewDescription"><value>एक नई चैट शुरू करें</value></data>
+  <data name="Chat.Slash.PermissionsDescription"><value>अनुमोदन देखें या सेट करें</value></data>
   <data name="Chat.Slash.RenameDescription"><value>इस चैट का नाम बदलें</value></data>
   <data name="Chat.Slash.ResearchDescription"><value>किसी विषय पर शोध करें और स्रोतों सहित रिपोर्ट सहेजें</value></data>
+  <data name="Chat.Slash.ResumeDescription"><value>हाल की चैट देखें या खोलें</value></data>
   <data name="Chat.Slash.UnknownCommandFormat"><value>अज्ञात या अनुपलब्ध कमांड: {0}</value></data>
   <data name="Chat.ToolActivity.GenericLabel" xml:space="preserve">
     <value>टूल गतिविधि</value>

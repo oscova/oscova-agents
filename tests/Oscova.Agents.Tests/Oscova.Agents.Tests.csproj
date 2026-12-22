@@ -29,16 +29,8 @@
 
 	<ItemGroup>
 	  <ProjectReference Include="..\..\src\Oscova.Agents\Oscova.Agents.csproj" />
-	  <ProjectReference Include="..\Oscova.Agents.Plugins.Echo\Oscova.Agents.Plugins.Echo.csproj" ReferenceOutputAssembly="false" Private="false" />
 	</ItemGroup>
 
-	<ItemGroup>
-	  <Compile Include="..\TestSupport\TestDoubles\InMemoryAgentDefinitionRepository.cs" Link="TestSupport\TestDoubles\InMemoryAgentDefinitionRepository.cs" />
-	  <Compile Include="..\TestSupport\TestDoubles\NoopUserFileBackupService.cs" Link="TestSupport\TestDoubles\NoopUserFileBackupService.cs" />
-	  <Compile Include="..\TestSupport\TestDoubles\PassThroughContentProtector.cs" Link="TestSupport\TestDoubles\PassThroughContentProtector.cs" />
-	  <Compile Include="..\TestSupport\TestDoubles\TestChatClient.cs" Link="TestSupport\TestDoubles\TestChatClient.cs" />
-	  <Compile Include="..\TestSupport\TestPlugin\TestPluginRoot.cs" Link="TestSupport\TestPlugin\TestPluginRoot.cs" />
-	</ItemGroup>
 
 	<ItemGroup>
 		<Using Include="Xunit" />

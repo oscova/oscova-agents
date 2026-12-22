@@ -2,7 +2,7 @@
 
 <AppDialogShell Title="@Title">
     <ChildContent>
-        <p class="py-4">@Message</p>
+        <p class="whitespace-pre-wrap py-4" dir="auto">@Message</p>
     </ChildContent>
     <FooterContent>
         <button class="btn" @onclick="CloseDialog">@CommonLoc.GetOrDefault(CommonTextKeys.Ok, "Ok")</button>

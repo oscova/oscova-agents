@@ -883,8 +883,10 @@
   <data name="Chat.Slash.ContextFailed"><value>无法加载上下文使用量。</value></data>
   <data name="Chat.Slash.MenuLabel"><value>会话命令</value></data>
   <data name="Chat.Slash.NewDescription"><value>开始新对话</value></data>
+  <data name="Chat.Slash.PermissionsDescription"><value>查看或设置审批</value></data>
   <data name="Chat.Slash.RenameDescription"><value>重命名此对话</value></data>
   <data name="Chat.Slash.ResearchDescription"><value>研究一个主题并保存带来源的报告</value></data>
+  <data name="Chat.Slash.ResumeDescription"><value>列出或打开最近的对话</value></data>
   <data name="Chat.Slash.UnknownCommandFormat"><value>未知或不可用的命令：{0}</value></data>
   <data name="Chat.ToolActivity.GenericLabel" xml:space="preserve">
     <value>工具活动</value>

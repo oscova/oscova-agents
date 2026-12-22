@@ -37,7 +37,9 @@ public sealed class TextChannelTurnProcessor(
     IToolQuotaUsageStore quotaUsageStore,
     ChatSteeringRegistry steeringRegistry,
     ModelBudgetService budgets,
-    ChannelConversationBindings bindings)
+    ChannelConversationBindings bindings,
+    ConversationCommandService commands,
+    IUserPermissionService permissions)
 {
     private const string RunFailureReply = "There was an error generating a response.";
 
@@ -48,8 +50,30 @@ public sealed class TextChannelTurnProcessor(
         {
             return "Unlock your Vault Password in Oscova before continuing.";
         }
+
+        // A command answers here, before steering or waiting on the active run, so it never joins a live turn or
+        // reaches the model. Only a request below a successful selection continues, as its own run under that choice.
+        var selection = input.Command is not null;
+        if (input.Command is { } command)
+        {
+            try
+            {
+                var (reply, request) = await RunCommandAsync(input, command, ct).ConfigureAwait(false);
+                if (request is null) { return reply; }
+
+                if (reply.Length > 0) { await input.SendReplyAsync(reply, ct).ConfigureAwait(false); }
+
+                input = request;
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                logger.LogError(ex, "Error running {Command} on {Channel} for user '{UserId}'.", command.Name, input.Channel, input.OwnerUserId);
+                return RunFailureReply;
+            }
+        }
+
         // A text message sent during a live run on the current thread joins that run without a reply.
-        if (await TrySteerAsync(input, ct).ConfigureAwait(false))
+        if (!selection && await TrySteerAsync(input, ct).ConfigureAwait(false))
         {
             return string.Empty;
         }
@@ -87,7 +111,7 @@ public sealed class TextChannelTurnProcessor(
             return false;
         }
 
-        var (_, thread) = await ResolveConversationAsync(input, create: false, ct).ConfigureAwait(false);
+        var (_, thread) = await ResolveConversationAsync(input, create: false, applyResumeWindow: false, ct).ConfigureAwait(false);
         if (thread is not { ArchivedAt: null })
         {
             return false;
@@ -119,18 +143,52 @@ public sealed class TextChannelTurnProcessor(
     internal static bool IsNewConversation(string text)
         => string.Equals(text.Trim(), "/new", StringComparison.OrdinalIgnoreCase);
 
+    // Runs the command against the chat the sender's next message would reach. A request is returned only after a
+    // successful selection, already routed to the selected chat.
+    private async Task<(string Reply, TextChannelTurnInput? Request)> RunCommandAsync(
+        TextChannelTurnInput input, ConversationCommand command, CancellationToken ct)
+    {
+        var (_, current) = command.Error is null
+            ? await ResolveConversationAsync(input, create: false, applyResumeWindow: true, ct).ConfigureAwait(false) : default;
+        // A chat first created over a channel has no saved choice, so a draft reports the agent's own policy.
+        var result = await commands.ExecuteAsync(input.UserScope, command, current, ChatPermissionPreset.UseAgentPolicy,
+            async token => (await ResolveConversationAsync(input, create: true, applyResumeWindow: false, token).ConfigureAwait(false)).Thread!,
+            label: null, ct).ConfigureAwait(false);
+        if (result.ThreadId is not { } threadId) { return (result.Message, null); }
+
+        var channelThreadId = input.Origin.Key.ThreadId;
+        if (channelThreadId is null)
+        {
+            // The selection starts this channel's resume window, replacing any notification destination.
+            bindings.Select(input.OwnerUserId, input.Route.ChannelId, threadId, input.UserScope.UiSettings.ChatResumeWindowMinutes);
+        }
+        else if (command.Name == ConversationCommand.Resume && !await input.UserScope.ChatThreadRepository.MoveChannelThreadAsync(
+            input.OwnerUserId, threadId, input.Route.ChannelId, channelThreadId, ct).ConfigureAwait(false))
+        {
+            // The channel thread keeps the chat it reached before when the saved link cannot move.
+            return ("That chat is no longer available. Send /resume to list recent chats.", null);
+        }
+
+        if (command.Request.Length == 0) { return (result.Message, null); }
+
+        // An ordinary mode change above a request needs no separate confirmation message.
+        var notice = command.Name == ConversationCommand.Resume || command.Preset == ChatPermissionPreset.FullAccess;
+        return (notice ? result.Message : string.Empty, input with { Text = command.Request, Command = null, ThreadId = threadId });
+    }
+
     // Both live steering and idle turns resolve a channel thread's own chat, then the notification destination, before web selection.
+    // A chat selected by this message's own command wins over all of them.
     private async Task<(AgentDefinition Agent, ChatThread? Thread)> ResolveConversationAsync(
-        TextChannelTurnInput input, bool create, CancellationToken ct)
+        TextChannelTurnInput input, bool create, bool applyResumeWindow, CancellationToken ct)
     {
         var selected = await ResolveAgentDefinitionAsync(input).ConfigureAwait(false);
         var scope = input.UserScope;
         var channelThreadId = input.Origin.Key.ThreadId;
-        var boundId = channelThreadId is null ? bindings.GetThreadId(input.OwnerUserId, input.Route.ChannelId)
+        var boundId = input.ThreadId ?? (channelThreadId is null ? bindings.GetThreadId(input.OwnerUserId, input.Route.ChannelId)
             // An archived chat leaves its channel thread, so the thread's next message opens a new chat.
             : (await scope.ChatThreadRepository.GetThreadsAsync(input.OwnerUserId, ct).ConfigureAwait(false)).FirstOrDefault(thread =>
                 thread.ArchivedAt is null && string.Equals(thread.ChannelId, input.Route.ChannelId, StringComparison.Ordinal) &&
-                string.Equals(thread.ChannelThreadId, channelThreadId, StringComparison.Ordinal))?.Id;
+                string.Equals(thread.ChannelThreadId, channelThreadId, StringComparison.Ordinal))?.Id);
         var bound = boundId is null ? null
             : await scope.ChatThreadRepository.GetThreadAsync(input.OwnerUserId, boundId, ct).ConfigureAwait(false);
         if (bound?.ArchivedAt is not null) { return (selected, bound); }
@@ -160,9 +218,12 @@ public sealed class TextChannelTurnProcessor(
             return (selected, created);
         }
 
+        // A command asks about the chat the next message would continue, which the resume window decides.
         var thread = create
             ? await scope.CurrentChatThreadService.GetOrCreateCurrentThreadAsync(selected.Id, null, ct).ConfigureAwait(false)
-            : await scope.CurrentChatThreadService.GetCurrentThreadAsync(selected.Id, null, ct).ConfigureAwait(false);
+            : applyResumeWindow
+                ? await scope.CurrentChatThreadService.GetRecentCurrentThreadAsync(selected.Id, null, ct).ConfigureAwait(false)
+                : await scope.CurrentChatThreadService.GetCurrentThreadAsync(selected.Id, null, ct).ConfigureAwait(false);
         return (selected, thread);
     }
 
@@ -175,7 +236,8 @@ public sealed class TextChannelTurnProcessor(
         var chatThreadRepository = userScope.ChatThreadRepository;
         var appService = userScope.AppService;
         var channel = input.Route;
-        if (IsNewConversation(input.Text))
+        // A request below /permissions or /resume is ordinary content, even when it reads like a command.
+        if (input.ThreadId is null && IsNewConversation(input.Text))
         {
             // Consume the shared command before it can steer or become model input.
             bindings.Clear(ownerUserId, channel.ChannelId);
@@ -184,7 +246,7 @@ public sealed class TextChannelTurnProcessor(
             return "Started a new conversation.";
         }
 
-        var (agentDefinition, resolvedThread) = await ResolveConversationAsync(input, create: true, ct).ConfigureAwait(false);
+        var (agentDefinition, resolvedThread) = await ResolveConversationAsync(input, create: true, applyResumeWindow: false, ct).ConfigureAwait(false);
         var thread = resolvedThread!;
         var runId = Guid.NewGuid().ToString("N");
         // A message that could not steer waits for the live run on this thread to finish.
@@ -206,10 +268,17 @@ public sealed class TextChannelTurnProcessor(
             }
         };
         thread = await chatThreadRepository.GetThreadAsync(ownerUserId, thread.Id).ConfigureAwait(false) ?? thread;
+        // The chat's saved choice sets this turn's approvals and shell target, as it does for a web turn.
+        // Operator authority is rechecked on every run, before the message is saved or anything executes.
+        var preset = await userScope.ConversationChoices.GetAsync(ownerUserId, thread, ct).ConfigureAwait(false);
+        try { await ConversationExecutionAccess.RequireAsync(permissions, ownerUserId, preset, ct).ConfigureAwait(false); }
+        catch (UnauthorizedAccessException ex) { return $"{ex.Message} Send /permissions default to continue here."; }
+
         var messageText = input.Text;
         var rawAttachments = input.RawAttachments.Take(ChatAttachmentLimits.MaxFilesPerMessage).ToArray();
         var airGapped = userScope.PrivacySettings.IsLocalOnly || agentDefinition.IsLocalOnly;
-        string? shellExecutionMode = userScope.ExecutionSettings.ProviderId;
+        var configuredProviderId = userScope.ExecutionSettings.ProviderId;
+        string? shellExecutionMode = ConversationExecutionAccess.ResolveProviderId(preset, configuredProviderId);
         var projectDirectories = userScope.ProjectAccess.ResolveRunDirectories(thread.ProjectId, shellExecutionMode);
         var egressLedger = new EgressLedger();
         var usageLedger = new UsageLedger();
@@ -353,7 +422,7 @@ public sealed class TextChannelTurnProcessor(
                 {
                     UserId = ownerUserId,
                     Channel = channel.ApprovalChannel,
-                    RunMode = ToolApprovalRunMode.UseAgentPolicy,
+                    RunMode = ConversationExecutionAccess.ResolveRunMode(preset),
                     ChannelMetadata = new TextChannelToolApprovalMetadata
                     {
                         ChannelOriginator = origin
@@ -557,6 +626,8 @@ public sealed class TextChannelTurnProcessor(
                 Elicitation = elicitation,
                 AirGapped = airGapped,
                 ExecutionProviderId = shellExecutionMode,
+                ConfiguredExecutionProviderId = configuredProviderId,
+                PermissionPreset = preset,
                 StandardRunDirectories = directories,
                 Packages = packages,
                 AllowedDirectories = appService.CrewService.ResolveAllowedDirectories(
@@ -585,7 +656,12 @@ public sealed record TextChannelTurnInput(
     string SenderId,
     Func<string, CancellationToken, Task<List<ChatAttachment>>> StageAttachmentsAsync,
     Func<string, CancellationToken, Task> SendReplyAsync,
-    TextChannelRoute Route);
+    TextChannelRoute Route,
+    ConversationCommand? Command = null)
+{
+    /// <summary>The chat a command in this message selected, which wins over the channel's ordinary routing.</summary>
+    public string? ThreadId { get; init; }
+}
 
 /// <summary>Supplies private execution identity and agent selection independently from the plugin transport.</summary>
 public sealed record TextChannelRoute(RunExecutionKind RunKind, string HookKind, ToolApprovalChannel ApprovalChannel,

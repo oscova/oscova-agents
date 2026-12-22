@@ -198,6 +198,8 @@ New chats start with **Use agent policy** until you choose another preset under 
 
 Reopening a chat keeps its own preset. Changes in Incognito stay in that chat. Hover over a choice or focus it to preview what it does.
 
+Typing `/permissions default`, `/permissions auto`, `/permissions reject` or `/permissions full` selects the matching preset in the table for this chat only. The default for new chats stays as it was.
+
 | Preset | Behavior |
 |---|---|
 | **Use agent policy** | Follows each tool's policy. Matching session permissions satisfy approval requests. |
@@ -249,8 +251,12 @@ When two plugins publish the same skill name, use the qualified command shown in
 | `/context` | Refreshes and opens the context-usage estimate. Available when a model provider is selected, including on a new draft. |
 | `/goal` | Opens goal entry. `/goal <objective>` saves the objective and starts goal pursuit without adding a human message. |
 | `/new` | Starts a new draft through the normal new-chat action, clearing pending attachments with the old draft. |
+| `/permissions` | Shows this chat's approval preset and the four mode words. `/permissions auto` (or `default`, `reject`, `full`) sets the preset for this chat. |
 | `/rename` | Opens the rename dialog. Oscova renames a draft locally. For a started chat, it renames the saved conversation. Pending attachments stay staged. |
 | `/research` | Completes to `/research ` for a topic. `/research <topic>` sends your text as typed, as an ordinary message or a follow-up during a reply. The agent saves a sourced Markdown report under `research/` in the default workspace and links it in the reply. |
+| `/resume` | Lists your 10 most recently updated saved chats with their IDs. `/resume` with an ID, or its first characters, opens that chat. |
+
+A request on the lines below `/permissions auto` or `/resume` with an ID is sent after the command succeeds. A mistyped mode or an unmatched ID stays in the message box with the correction, and nothing is sent.
 
 An unknown or unavailable command stays in the message box with an error instead of being sent.
 

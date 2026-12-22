@@ -261,13 +261,7 @@ else
         }
     </text>;
 
-    private string GetApprovalModeLabel(ChatPermissionPreset mode) => mode switch
-    {
-        ChatPermissionPreset.AutoApprove => Loc.GetOrDefault(ChatTextKeys.ApprovalModeAutoApprove, "Auto-approve"),
-        ChatPermissionPreset.AutoReject => Loc.GetOrDefault(ChatTextKeys.ApprovalModeAutoReject, "Auto-reject"),
-        ChatPermissionPreset.FullAccess => Loc[ChatTextKeys.FullAccess],
-        _ => Loc.GetOrDefault(ChatTextKeys.ApprovalModeUsePolicy, "Use agent policy"),
-    };
+    private string GetApprovalModeLabel(ChatPermissionPreset mode) => ChatSlashCommands.PermissionLabel(Loc, mode);
 
     private enum OptionsPage { Root, Agent, Model, Approvals, Session }
     private OptionsPage _page;

@@ -1,5 +1,6 @@
 ﻿using Oscova.Agents.Core.ApiContracts.Chat;
 using Oscova.Agents.Core.Interfaces;
+using Oscova.Agents.Policies;
 
 namespace Oscova.Agents.Core.Conversation;
 
@@ -16,6 +17,14 @@ public static class ConversationExecutionAccess
             throw new UnauthorizedAccessException("Full access is available only to the current operator. Select another chat permission preset.");
         }
     }
+
+    /// <summary>Maps a conversation preset to how its calls requiring approval are decided, for web and channel turns alike.</summary>
+    public static ToolApprovalRunMode ResolveRunMode(ChatPermissionPreset preset) => preset switch
+    {
+        ChatPermissionPreset.AutoApprove or ChatPermissionPreset.FullAccess => ToolApprovalRunMode.AutoApproveRequired,
+        ChatPermissionPreset.AutoReject => ToolApprovalRunMode.AutoRejectRequired,
+        _ => ToolApprovalRunMode.UseAgentPolicy
+    };
 
     /// <summary>Preserves Disabled and otherwise chooses Host only for explicit Full access.</summary>
     public static string? ResolveProviderId(ChatPermissionPreset preset, string? configured) =>

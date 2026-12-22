@@ -83,6 +83,16 @@ public sealed class ChatApiClient(HttpClient httpClient) : ApiClientBase
             ?? throw new InvalidOperationException("The saved chat permissions were not returned.");
     }
 
+    /// <summary>Runs a typed /permissions or /resume command on the server and returns its reply.</summary>
+    public async Task<ChatCommandResult> RunCommandAsync(string threadId, string text, CancellationToken ct = default)
+    {
+        using var response = await httpClient.PostAsJsonAsync(ApiRoutes.Chat.Thread(threadId) + "/commands",
+            new RunChatCommandRequest(text), ct).ConfigureAwait(false);
+        await EnsureSuccessAsync(response).ConfigureAwait(false);
+        return await response.Content.ReadFromJsonAsync<ChatCommandResult>(cancellationToken: ct).ConfigureAwait(false)
+            ?? throw new InvalidOperationException("The command result was not returned.");
+    }
+
     /// <summary>Removes future approval authority without stopping an already approved call.</summary>
     public async Task RevokePermissionAsync(string threadId, string? grantId, CancellationToken ct = default)
     {

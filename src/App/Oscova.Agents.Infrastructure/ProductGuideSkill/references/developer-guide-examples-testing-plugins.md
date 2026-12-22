@@ -2,14 +2,14 @@
 
 Test the narrowest public boundary that proves your plugin works. Start with `AgentPluginLoader` for manifest and contribution behavior. Then test a real tool or provider operation. Check activation and agent runs separately in the host.
 
-In the public `Oscova.Agents` repository, framework tests are in `tests/Oscova.Agents.Tests` and first-party plugin tests are in `tests/Oscova.Agents.Plugins.Tests`.
+The public `Oscova.Agents` repository includes the Echo sample plugin in `tests/Oscova.Agents.Plugins.Echo`. The examples in this article load it as a compiled fixture.
 
 > **Note:**
 > A loader test proves structure and registration. It does not prove that a plugin is safe to trust, enabled in the host, allowed for an agent, or able to complete an external network call.
 
 ## Prepare a compiled fixture
 
-Loader tests need a real compiled plugin assembly. The repository's framework test project keeps the Echo build in the project graph without referencing its types:
+Loader tests need a real compiled plugin assembly. A test project keeps the plugin build in its project graph without referencing its types, as in this example for the Echo sample:
 
 ```xml
 <ProjectReference Include="..\..\src\Oscova.Agents\Oscova.Agents.csproj" />
@@ -169,7 +169,7 @@ Test `[ToolNetworkScope]` and `[ToolPolicy]` on a toolset that actually declares
 
 ## Match the current focused evidence
 
-Use these tests to identify the boundary each assertion covers:
+Each loader boundary needs its own assertion. These test names pair one boundary with what a passing run proves:
 
 | Test | What it proves |
 | --- | --- |
@@ -178,7 +178,7 @@ Use these tests to identify the boundary each assertion covers:
 | `InspectDirectory_ReturnsInstalledPluginWithoutLoadingIt` | Manifest inspection returns the installed Echo manifest without calling `LoadDirectory`. |
 | `InspectDirectory_IgnoresInstallerStagingDirectories` | Pending installer directories are excluded from discovery. |
 | `LoadDirectory_WithExplicitAllowlist_LoadsOnlyEnabledPlugin` | The allowlist overload skips an unselected plugin and loads a selected one. |
-| `LoadDirectory_LoadsDefaultWebPluginToolsets` in the plugin test project | The live Web plugin creates `WebSearchToolset` and `NewsToolset` from a host-supplied context. |
+| `LoadDirectory_LoadsDefaultWebPluginToolsets` | The live Web plugin creates `WebSearchToolset` and `NewsToolset` from a host-supplied context. |
 | `LoadDirectory_RejectsDuplicatePluginIds` | Only one case-insensitive duplicate ID loads and an error diagnostic is returned. |
 | `LoadDirectory_ReportsMalformedManifestWithoutThrowing` | The checked `{}` manifest is rejected specifically because `id` is missing. |
 | `LoadDirectory_RejectsInvalidExecutionValues` | Invalid execution identity values, including leading or trailing whitespace in `id`, `assembly`, or `entryType`, are rejected. |
@@ -226,23 +226,15 @@ For your package, verify the root manifest, selected runtime assets, ordinary de
 
 ## Run focused commands
 
-From the public `Oscova.Agents` repository, run the loader framework tests:
+The public `Oscova.Agents` repository builds the Echo sample with the rest of its solution. Follow the build steps in its README before a loader test copies the Echo output.
+
+Run one test class from your plugin test project while you work on a boundary:
 
 ```powershell
-dotnet test tests/Oscova.Agents.Tests/Oscova.Agents.Tests.csproj --filter "FullyQualifiedName~Framework.Plugins"
+dotnet test tests/Example.Plugin.Tests/Example.Plugin.Tests.csproj --filter "FullyQualifiedName~PluginManifestTests"
 ```
 
-Run reflected-tool metadata tests:
-
-```powershell
-dotnet test tests/Oscova.Agents.Tests/Oscova.Agents.Tests.csproj --filter "FullyQualifiedName~Framework.Collections.CrewToolCollectionTests"
-```
-
-Run the Web-plugin contribution and loading tests:
-
-```powershell
-dotnet test tests/Oscova.Agents.Plugins.Tests/Oscova.Agents.Plugins.Tests.csproj --filter "FullyQualifiedName~WebAgentPluginTests|FullyQualifiedName~WebPluginLoadingTests"
-```
+Replace the project path and the class name with your own.
 
 ## Troubleshooting
 

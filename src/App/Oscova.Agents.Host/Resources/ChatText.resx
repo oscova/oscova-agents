@@ -811,8 +811,10 @@
   <data name="Chat.Slash.ContextFailed"><value>Context usage could not be loaded.</value></data>
   <data name="Chat.Slash.MenuLabel"><value>Conversation commands</value></data>
   <data name="Chat.Slash.NewDescription"><value>Start a new chat</value></data>
+  <data name="Chat.Slash.PermissionsDescription"><value>Show or set tool approvals</value></data>
   <data name="Chat.Slash.RenameDescription"><value>Rename this chat</value></data>
   <data name="Chat.Slash.ResearchDescription"><value>Research a topic and save a sourced report</value></data>
+  <data name="Chat.Slash.ResumeDescription"><value>List or open a recent chat</value></data>
   <data name="Chat.Slash.UnknownCommandFormat"><value>Unknown or unavailable command: {0}</value></data>
   <data name="Chat.ToolActivity.GenericLabel" xml:space="preserve">
     <value>Tool activity</value>

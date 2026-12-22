@@ -52,6 +52,8 @@ public interface IChatThreadRepository
     Task<bool> TryMarkThreadReadAsync(string userId, string threadId, CancellationToken ct = default);
     /// <summary>Renames an existing chat thread without creating missing state.</summary>
     Task<bool> TryRenameThreadAsync(string userId, string threadId, string title, CancellationToken ct = default);
+    /// <summary>Links a channel thread to one existing chat and removes that link from any other chat.</summary>
+    Task<bool> MoveChannelThreadAsync(string userId, string threadId, string channelId, string channelThreadId, CancellationToken ct = default);
     /// <summary>Returns the serialized framework session state for a thread.</summary>
     Task<JsonElement?> GetSessionElementAsync(string userId, string threadId, CancellationToken ct = default);
     /// <summary>Persists serialized framework session state for a thread.</summary>

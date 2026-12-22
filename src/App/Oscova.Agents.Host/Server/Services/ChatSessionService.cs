@@ -4,6 +4,7 @@ using Oscova.Agents.Infrastructure.Secrets;
 using Oscova.Agents.Host.Server.Nodes;
 using Oscova.Agents.Conversations;
 using Microsoft.Agents.AI;
+using Microsoft.Extensions.Localization;
 using Oscova.Agents.Core.AgentPlugins;
 using Oscova.Agents.Core.ApiContracts.Chat;
 using Oscova.Agents.Core.ApiContracts.Audit;
@@ -51,7 +52,9 @@ public sealed class ChatSessionService(
     ILogger<ChatSessionService> logger,
     ModelBudgetService budgets,
     IUserPermissionService permissions,
-    Oscova.Agents.Infrastructure.Auth.NodeCredentialStore nodeCredentials)
+    Oscova.Agents.Infrastructure.Auth.NodeCredentialStore nodeCredentials,
+    ConversationCommandService commands,
+    IStringLocalizer<ChatText> chatText)
 {
     public async Task<IReadOnlyList<ChatThread>> GetThreadsAsync(string userId, CancellationToken ct = default, bool includeArchived = false)
     {
@@ -946,6 +949,19 @@ public sealed class ChatSessionService(
         }
 
         return await GetPermissionsAsync(userId, threadId, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>Runs a /permissions or /resume command typed in the composer, sharing its rules with the text channels.</summary>
+    public async Task<ChatCommandResult> RunCommandAsync(string userId, string threadId, string text, CancellationToken ct)
+    {
+        var command = ConversationCommand.TryParse(text)
+            ?? throw new ArgumentException("Text must start with /permissions or /resume.");
+        var scope = await userServiceManager.GetOrCreateScopeAsync(userId, ct).ConfigureAwait(false);
+        var current = await scope.ChatThreadRepository.GetThreadAsync(userId, threadId, ct).ConfigureAwait(false);
+        // An unsaved draft reports the account default it would start with. The composer saves it before a typed mode.
+        return await commands.ExecuteAsync(scope, command, current, scope.UiSettings.DefaultChatPermissionPreset,
+            _ => throw new KeyNotFoundException("Conversation is unavailable."),
+            preset => ChatSlashCommands.PermissionLabel(chatText, preset), ct).ConfigureAwait(false);
     }
 
     /// <summary>Revokes future reusable approval decisions without interrupting approved work.</summary>

@@ -1,4 +1,7 @@
+using Microsoft.Extensions.Localization;
+using Oscova.Agents.Core.ApiContracts.Chat;
 using Oscova.Agents.Host.Localization;
+using Oscova.Agents.Infrastructure.Chat;
 using Oscova.Agents.Skills;
 
 namespace Oscova.Agents.Host.Server.Chat;
@@ -15,8 +18,19 @@ internal static class ChatSlashCommands
         ("/compact", "lucide:shrink", ChatTextKeys.SlashCompactDescription, "Summarize older context now"),
         ("/context", "lucide:gauge", ChatTextKeys.SlashContextDescription, "Show estimated context usage"),
         ("/new", "lucide:plus", ChatTextKeys.SlashNewDescription, "Start a new chat"),
-        ("/rename", "lucide:pencil", ChatTextKeys.SlashRenameDescription, "Rename this chat")
+        ("/rename", "lucide:pencil", ChatTextKeys.SlashRenameDescription, "Rename this chat"),
+        (ConversationCommand.Permissions, "lucide:shield", ChatTextKeys.SlashPermissionsDescription, "Show or set tool approvals"),
+        (ConversationCommand.Resume, "lucide:history", ChatTextKeys.SlashResumeDescription, "List or open a recent chat")
     ];
+
+    /// <summary>Names a permission preset as the approval selector and the /permissions replies show it.</summary>
+    internal static string PermissionLabel(IStringLocalizer<ChatText> loc, ChatPermissionPreset preset) => preset switch
+    {
+        ChatPermissionPreset.AutoApprove => loc.GetOrDefault(ChatTextKeys.ApprovalModeAutoApprove, "Auto-approve"),
+        ChatPermissionPreset.AutoReject => loc.GetOrDefault(ChatTextKeys.ApprovalModeAutoReject, "Auto-reject"),
+        ChatPermissionPreset.FullAccess => loc[ChatTextKeys.FullAccess],
+        _ => loc.GetOrDefault(ChatTextKeys.ApprovalModeUsePolicy, "Use agent policy"),
+    };
 
     internal static string? LeadingCommand(string text)
     {

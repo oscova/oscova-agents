@@ -42,7 +42,11 @@ While the bot runs, messages from the authorized user in any direct or server ch
 
 An agent can message you on Discord from a web chat or an agent task. Your reply continues the notified conversation with its agent and project for your chat resume window. The latest notification replaces that destination.
 
-Send `/new` to start your next message in a fresh conversation with the selected agent. If an approval or tool question is waiting, `/new` cancels that run and its prompt first. Other text still answers the prompt.
+Send `/new` to start your next message in a fresh conversation with the selected agent. If an approval or tool question is waiting, `/new` cancels that run and its prompt first. `/permissions` and `/resume` get their own reply and leave the prompt waiting. Other text still answers the prompt.
+
+Send `/permissions` to see the conversation's approval preset. Add `default`, `auto`, `reject` or `full` to set it for that conversation, such as `/permissions auto`. Only the operator can set `full`. [Choose an approval preset](references/user-guide-chat-and-agents-main-agent-chat.md) describes each preset.
+
+Send `/resume` to list your 10 most recently updated saved chats with their IDs. Send `/resume` with an ID from the list to continue that chat here. A request on the lines below `/permissions auto` or `/resume` with an ID runs after the command succeeds.
 
 See [Notifications and agent messages](references/user-guide-automation-agent-tasks.md) for expiry and restart behavior.
 

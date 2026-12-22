@@ -883,8 +883,10 @@
   <data name="Chat.Slash.ContextFailed"><value>تعذر تحميل استخدام السياق.</value></data>
   <data name="Chat.Slash.MenuLabel"><value>أوامر المحادثة</value></data>
   <data name="Chat.Slash.NewDescription"><value>بدء محادثة جديدة</value></data>
+  <data name="Chat.Slash.PermissionsDescription"><value>عرض الموافقات أو ضبطها</value></data>
   <data name="Chat.Slash.RenameDescription"><value>إعادة تسمية هذه المحادثة</value></data>
   <data name="Chat.Slash.ResearchDescription"><value>ابحث في موضوع واحفظ تقريرًا موثق المصادر</value></data>
+  <data name="Chat.Slash.ResumeDescription"><value>عرض محادثة حديثة أو فتحها</value></data>
   <data name="Chat.Slash.UnknownCommandFormat"><value>أمر غير معروف أو غير متوفر: {0}</value></data>
   <data name="Chat.ToolActivity.GenericLabel" xml:space="preserve">
     <value>نشاط الأدوات</value>

@@ -1288,6 +1288,16 @@ public sealed class ChatController(
         catch (UnauthorizedAccessException) { return Forbid(); }
     }
 
+    /// <summary>Runs a composer /permissions or /resume command for the conversation owner without starting an agent run.</summary>
+    [ChatWrite]
+    [HttpPost("threads/{threadId}/commands")]
+    public async Task<ActionResult<ChatCommandResult>> RunCommand(string threadId, RunChatCommandRequest request, CancellationToken ct)
+    {
+        try { return Ok(await chatSessionService.RunCommandAsync(GetUserId(), threadId, request.Text, ct)); }
+        catch (KeyNotFoundException ex) { return NotFound(new ErrorResult { Message = ex.Message }); }
+        catch (ArgumentException ex) { return BadRequest(new ErrorResult { Message = ex.Message }); }
+    }
+
     /// <summary>Revokes one grant or all grants in the owned conversation.</summary>
     [ChatWrite]
     [HttpDelete("threads/{threadId}/permissions/grants/{grantId?}")]

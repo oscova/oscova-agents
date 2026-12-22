@@ -883,8 +883,10 @@
   <data name="Chat.Slash.ContextFailed"><value>Penggunaan konteks tidak dapat dimuat.</value></data>
   <data name="Chat.Slash.MenuLabel"><value>Perintah percakapan</value></data>
   <data name="Chat.Slash.NewDescription"><value>Mulai obrolan baru</value></data>
+  <data name="Chat.Slash.PermissionsDescription"><value>Lihat atau atur persetujuan</value></data>
   <data name="Chat.Slash.RenameDescription"><value>Ganti nama obrolan ini</value></data>
   <data name="Chat.Slash.ResearchDescription"><value>Riset sebuah topik dan simpan laporan bersumber</value></data>
+  <data name="Chat.Slash.ResumeDescription"><value>Lihat atau buka obrolan terbaru</value></data>
   <data name="Chat.Slash.UnknownCommandFormat"><value>Perintah tidak dikenal atau tidak tersedia: {0}</value></data>
   <data name="Chat.ToolActivity.GenericLabel" xml:space="preserve">
     <value>Aktivitas alat</value>

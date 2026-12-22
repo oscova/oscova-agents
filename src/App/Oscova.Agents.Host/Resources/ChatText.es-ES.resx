@@ -811,8 +811,10 @@
   <data name="Chat.Slash.ContextFailed"><value>No se pudo cargar el uso del contexto.</value></data>
   <data name="Chat.Slash.MenuLabel"><value>Comandos de conversación</value></data>
   <data name="Chat.Slash.NewDescription"><value>Iniciar un chat nuevo</value></data>
+  <data name="Chat.Slash.PermissionsDescription"><value>Ver o cambiar las aprobaciones</value></data>
   <data name="Chat.Slash.RenameDescription"><value>Cambiar el nombre de este chat</value></data>
   <data name="Chat.Slash.ResearchDescription"><value>Investigar un tema y guardar un informe con fuentes</value></data>
+  <data name="Chat.Slash.ResumeDescription"><value>Ver o abrir un chat reciente</value></data>
   <data name="Chat.Slash.UnknownCommandFormat"><value>Comando desconocido o no disponible: {0}</value></data>
   <data name="Chat.ToolActivity.GenericLabel" xml:space="preserve">
     <value>Actividad de herramientas</value>

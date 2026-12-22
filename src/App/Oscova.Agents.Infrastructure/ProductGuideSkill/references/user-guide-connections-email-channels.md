@@ -52,6 +52,10 @@ When a tool needs your approval, the agent sends the question into the same thre
 
 The same five-minute deadline and matching rules as Telegram and Discord apply. A word that appears only in the quoted part does not count.
 
+Write `/permissions auto` (or `default`, `reject`, `full`) as the first line of an email to set that chat's approval preset. Only the operator can set `full`. [Choose an approval preset](references/user-guide-chat-and-agents-main-agent-chat.md) describes each preset.
+
+Write `/resume` as the first line to receive your 10 most recently updated saved chats with their IDs. `/resume` with an ID moves the email thread to that chat, and later replies in the thread continue it. A request on the lines below either command runs after the command succeeds.
+
 ## Limits
 
 | Limit | Behavior |

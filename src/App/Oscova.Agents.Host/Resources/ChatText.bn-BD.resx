@@ -883,8 +883,10 @@
   <data name="Chat.Slash.ContextFailed"><value>প্রসঙ্গ ব্যবহার লোড করা যায়নি।</value></data>
   <data name="Chat.Slash.MenuLabel"><value>কথোপকথন কমান্ড</value></data>
   <data name="Chat.Slash.NewDescription"><value>নতুন চ্যাট শুরু করুন</value></data>
+  <data name="Chat.Slash.PermissionsDescription"><value>অনুমোদন দেখুন বা সেট করুন</value></data>
   <data name="Chat.Slash.RenameDescription"><value>এই চ্যাটের নাম পরিবর্তন করুন</value></data>
   <data name="Chat.Slash.ResearchDescription"><value>একটি বিষয় নিয়ে গবেষণা করে সূত্রসহ রিপোর্ট সংরক্ষণ করুন</value></data>
+  <data name="Chat.Slash.ResumeDescription"><value>সাম্প্রতিক চ্যাট দেখুন বা খুলুন</value></data>
   <data name="Chat.Slash.UnknownCommandFormat"><value>অজানা বা অনুপলব্ধ কমান্ড: {0}</value></data>
   <data name="Chat.ToolActivity.GenericLabel" xml:space="preserve">
     <value>টুল কার্যকলাপ</value>

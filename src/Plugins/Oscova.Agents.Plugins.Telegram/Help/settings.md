@@ -29,6 +29,8 @@ Choose an agent you are authorized to use. Unlock your Vault Password in Oscova 
 - Notifications temporarily route replies to the notified conversation's agent and project for your chat resume window.
 - Send `/new` to continue with the selected agent in a fresh conversation.
 - If an approval or question is waiting, `/new` cancels that run and its pending prompt first.
+- Send `/permissions` to see the conversation's approval mode. Add `default`, `auto`, `reject` or `full` to set it. Only the operator can set `full`.
+- Send `/resume` to list recent chats. Add an ID from the list to continue that chat here.
 - Missing or unavailable selections use the main agent.
 - Telegram stays networked even when the agent is local-only.
 - Messages accept 50 supported attachments.

@@ -108,6 +108,8 @@ public sealed class BrowserChatThreadRepository(IChatThreadRepository inner, Bro
     /// <inheritdoc />
     public Task<bool> TryRenameThreadAsync(string userId, string threadId, string title, CancellationToken ct = default) => inner.TryRenameThreadAsync(userId, threadId, title, ct);
     /// <inheritdoc />
+    public Task<bool> MoveChannelThreadAsync(string userId, string threadId, string channelId, string channelThreadId, CancellationToken ct = default) => inner.MoveChannelThreadAsync(userId, threadId, channelId, channelThreadId, ct);
+    /// <inheritdoc />
     public Task<JsonElement?> GetSessionElementAsync(string userId, string threadId, CancellationToken ct = default) => inner.GetSessionElementAsync(userId, threadId, ct);
     /// <inheritdoc />
     public Task SaveSessionElementAsync(string userId, string threadId, JsonElement sessionElement, string? agentId, CancellationToken ct = default) => inner.SaveSessionElementAsync(userId, threadId, sessionElement, agentId, ct);

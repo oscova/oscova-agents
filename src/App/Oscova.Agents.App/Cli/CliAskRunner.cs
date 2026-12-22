@@ -22,7 +22,7 @@ public sealed class CliAskRunner(ILogger<AGUIChatClient> logger)
         string? currentMessageId = null;
 
         var threadId = string.IsNullOrWhiteSpace(options.ThreadId)
-            ? Guid.NewGuid().ToString("N")
+            ? Guid.NewGuid().ToString()
             : options.ThreadId.Trim();
         var runId = Guid.NewGuid().ToString("N");
 

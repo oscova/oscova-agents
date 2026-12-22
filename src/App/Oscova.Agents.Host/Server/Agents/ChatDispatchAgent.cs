@@ -1280,12 +1280,7 @@ public sealed class ChatDispatchAgent(
         await ConversationExecutionAccess.RequireAsync(permissions, userId, preset, ct).ConfigureAwait(false);
         var configuredProviderId = shellExecutionMode;
         shellExecutionMode = ConversationExecutionAccess.ResolveProviderId(preset, configuredProviderId);
-        approvalRunMode = preset switch
-        {
-            ChatPermissionPreset.AutoApprove or ChatPermissionPreset.FullAccess => ToolApprovalRunMode.AutoApproveRequired,
-            ChatPermissionPreset.AutoReject => ToolApprovalRunMode.AutoRejectRequired,
-            _ => ToolApprovalRunMode.UseAgentPolicy
-        };
+        approvalRunMode = ConversationExecutionAccess.ResolveRunMode(preset);
         var project = thread.ProjectId is null ? null
             : await userScope.ProjectAccess.AuthorizeAsync(thread.ProjectId, ct).ConfigureAwait(false);
         var executionDevice = project?.NodeId ?? Environment.MachineName;

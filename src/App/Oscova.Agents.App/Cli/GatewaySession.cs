@@ -38,7 +38,7 @@ public sealed class GatewaySession(
     private readonly GatewayComposer _composer = new(SlashCommands);
     private OscovaCommandSettings _settings = settings;
     private CliSurfaceReport _report = report;
-    private string _threadId = Guid.NewGuid().ToString("N");
+    private string _threadId = Guid.NewGuid().ToString();
     private string? _threadTitle;
     // The first load has no session selection to override the saved default.
     private AgentDefinition _agent = new() { Id = string.Empty };
@@ -124,7 +124,7 @@ public sealed class GatewaySession(
         new(_report.TargetHostUrl, _agent.Name, _modelName, ThreadLabel());
 
     // Titles come from the thread picker only; a thread started here has none until the host names it.
-    private string ThreadLabel() => string.IsNullOrWhiteSpace(_threadTitle) ? ShortId(_threadId) : _threadTitle;
+    private string ThreadLabel() => string.IsNullOrWhiteSpace(_threadTitle) ? ChatThread.ShortId(_threadId) : _threadTitle;
 
     private async Task<bool> HandleSlashAsync(string line, CancellationToken cancellationToken)
     {
@@ -169,11 +169,11 @@ public sealed class GatewaySession(
 
             if (command.Equals("/new", StringComparison.OrdinalIgnoreCase))
             {
-                _threadId = Guid.NewGuid().ToString("N");
+                _threadId = Guid.NewGuid().ToString();
                 _threadTitle = null;
                 CliRender.KeyValue("New conversation",
                 [
-                    ("Thread", CliRender.Identifier(ShortId(_threadId)))
+                    ("Thread", CliRender.Identifier(ChatThread.ShortId(_threadId)))
                 ]);
                 return true;
             }
@@ -299,7 +299,7 @@ public sealed class GatewaySession(
         {
             CliRender.KeyValue("Threads",
             [
-                ("Current", CliRender.Identifier(ShortId(_threadId))),
+                ("Current", CliRender.Identifier(ChatThread.ShortId(_threadId))),
                 ("Available", CliRender.Value("none"))
             ]);
             return;
@@ -308,7 +308,7 @@ public sealed class GatewaySession(
         var selected = await PickAsync(
             "Choose a thread",
             threads,
-            thread => $"{DisplayTitle(thread).EscapeMarkup()} [{CliTheme.LabelMarkup}]{ShortId(thread.Id).EscapeMarkup()}[/]",
+            thread => $"{DisplayTitle(thread).EscapeMarkup()} [{CliTheme.LabelMarkup}]{ChatThread.ShortId(thread.Id).EscapeMarkup()}[/]",
             cancellationToken).ConfigureAwait(false);
 
         _threadId = selected.Id;
@@ -317,7 +317,7 @@ public sealed class GatewaySession(
         CliRender.KeyValue("Thread selected",
         [
             ("Title", CliRender.Value(title)),
-            ("ID", CliRender.Identifier(ShortId(_threadId)))
+            ("ID", CliRender.Identifier(ChatThread.ShortId(_threadId)))
         ]);
     }
 
@@ -471,8 +471,6 @@ public sealed class GatewaySession(
 
         return string.IsNullOrWhiteSpace(thread.AgentName) ? "(untitled)" : thread.AgentName;
     }
-
-    private static string ShortId(string id) => id.Length <= 12 ? id : id[..12];
 }
 
 /// <summary>

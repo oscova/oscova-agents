@@ -32,7 +32,8 @@
                 {
                     <label class="label cursor-pointer justify-start gap-2">
                         <input type="checkbox" class="checkbox checkbox-sm" @bind="_enabledOnly" />
-                        <span>@Loc.GetOrDefault(SettingsTextKeys.ToolsShowEnabledOnlyLabel, "Show enabled tools only")</span>
+                        @* Let long translations wrap beside the checkbox on narrow screens. *@
+                        <span class="whitespace-normal">@Loc.GetOrDefault(SettingsTextKeys.ToolsShowEnabledOnlyLabel, "Show enabled tools only")</span>
                     </label>
                 }
                 @if (SelectionEnabled)

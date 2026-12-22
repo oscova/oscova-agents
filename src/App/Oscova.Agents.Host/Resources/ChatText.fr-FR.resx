@@ -883,8 +883,10 @@
   <data name="Chat.Slash.ContextFailed"><value>Impossible de charger l'utilisation du contexte.</value></data>
   <data name="Chat.Slash.MenuLabel"><value>Commandes de conversation</value></data>
   <data name="Chat.Slash.NewDescription"><value>Démarrer un nouveau chat</value></data>
+  <data name="Chat.Slash.PermissionsDescription"><value>Voir ou définir les approbations</value></data>
   <data name="Chat.Slash.RenameDescription"><value>Renommer ce chat</value></data>
   <data name="Chat.Slash.ResearchDescription"><value>Rechercher un sujet et enregistrer un rapport sourcé</value></data>
+  <data name="Chat.Slash.ResumeDescription"><value>Lister ou ouvrir un chat récent</value></data>
   <data name="Chat.Slash.UnknownCommandFormat"><value>Commande inconnue ou indisponible : {0}</value></data>
   <data name="Chat.ToolActivity.GenericLabel" xml:space="preserve">
     <value>Activité des outils</value>

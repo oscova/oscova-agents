@@ -26,6 +26,14 @@ features:
     - command: /new
       description: Start a fresh Oscova conversation
       should_escape: false
+    - command: /permissions
+      description: Show or set tool approvals
+      usage_hint: "[default | auto | reject | full]"
+      should_escape: false
+    - command: /resume
+      description: List or open a recent chat
+      usage_hint: "[chat ID]"
+      should_escape: false
 oauth_config:
   scopes:
     bot:
@@ -47,9 +55,9 @@ Oscova ignores messages from members other than the authorized one, but that doe
 
 ## Connect Oscova
 
-For an existing Slack app, add the `/new` slash command and the `commands` and `files:write` bot scopes from the manifest, then reinstall the app to authorize the added scopes. Without `files:write` the agent cannot [send you files](references/user-guide-connections-send-files.md).
+For an existing Slack app, add the `/new`, `/permissions` and `/resume` slash commands and the `commands` and `files:write` bot scopes from the manifest, then reinstall the app to authorize the added scopes. Without `files:write` the agent cannot [send you files](references/user-guide-connections-send-files.md).
 
-Socket Mode delivers slash commands without a public request URL. Use `/new` without arguments in your direct message with the app.
+Socket Mode delivers slash commands without a public request URL. Use the commands in your direct message with the app. `/new` takes no arguments.
 
 1. Open **Settings > Channels > Slack**.
 2. Enter the **Slack workspace ID** and **Authorized Slack member ID**.
@@ -75,7 +83,11 @@ Stored tokens require the Oscova vault to be unlocked when the bot starts, so un
 
 An agent can message you privately on Slack from a web chat or an agent task. Your reply continues the notified conversation with its agent and project for your chat resume window. The latest notification replaces that destination.
 
-Send `/new` to start your next message in a fresh conversation with the selected agent. If an approval or tool question is waiting, `/new` cancels that run and its prompt first. Other text still answers the prompt.
+Send `/new` to start your next message in a fresh conversation with the selected agent. If an approval or tool question is waiting, `/new` cancels that run and its prompt first. `/permissions` and `/resume` get their own reply and leave the prompt waiting. Other text still answers the prompt.
+
+Send `/permissions` in the direct message to see the conversation's approval preset. Add `default`, `auto`, `reject` or `full` to set it for that conversation, such as `/permissions auto`. Only the operator can set `full`. [Choose an approval preset](references/user-guide-chat-and-agents-main-agent-chat.md) describes each preset.
+
+Send `/resume` to list your 10 most recently updated saved chats with their IDs. Send `/resume` with an ID from the list to continue that chat here. A request on the lines below `/permissions auto` or `/resume` with an ID runs after the command succeeds.
 
 See [Notifications and agent messages](references/user-guide-automation-agent-tasks.md) for expiry and restart behavior.
 
@@ -110,7 +122,7 @@ The web Follow-up behavior setting applies only to web messages. Live steering w
 | Problem | Action |
 |---|---|
 | Start fails | Check both saved IDs, both tokens, Socket Mode, the bot scopes and app installation. |
-| Unknown `/new` command | Add the slash command to the Slack app and reinstall it with the `commands` scope. |
+| Unknown `/new`, `/permissions` or `/resume` command | Add the slash command to the Slack app and reinstall it with the `commands` scope. |
 | No reply | Message the app directly from the saved user in the saved workspace. Check that App Home messages and `message.im` are enabled. |
 | Disconnected | Check network access and Slack status. The connection can reconnect without another Start. |
 | A reply answers a prompt | Complete the pending approval or follow-up question before sending a new task. |

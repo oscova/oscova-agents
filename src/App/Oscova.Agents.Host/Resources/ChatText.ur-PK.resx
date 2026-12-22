@@ -883,8 +883,10 @@
   <data name="Chat.Slash.ContextFailed"><value>سیاق و سباق کا استعمال لوڈ نہیں کیا جا سکا۔</value></data>
   <data name="Chat.Slash.MenuLabel"><value>گفتگو کی کمانڈز</value></data>
   <data name="Chat.Slash.NewDescription"><value>نئی چیٹ شروع کریں</value></data>
+  <data name="Chat.Slash.PermissionsDescription"><value>منظوریاں دیکھیں یا مقرر کریں</value></data>
   <data name="Chat.Slash.RenameDescription"><value>اس چیٹ کا نام تبدیل کریں</value></data>
   <data name="Chat.Slash.ResearchDescription"><value>کسی موضوع پر تحقیق کریں اور حوالوں کے ساتھ رپورٹ محفوظ کریں</value></data>
+  <data name="Chat.Slash.ResumeDescription"><value>حالیہ چیٹ دیکھیں یا کھولیں</value></data>
   <data name="Chat.Slash.UnknownCommandFormat"><value>نامعلوم یا غیر دستیاب کمانڈ: {0}</value></data>
   <data name="Chat.ToolActivity.GenericLabel" xml:space="preserve">
     <value>ٹول کی سرگرمی</value>

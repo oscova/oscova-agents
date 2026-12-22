@@ -216,6 +216,8 @@ public static class ChatTextKeys
     public const string SlashMenuLabel = "Chat.Slash.MenuLabel";
     public const string SlashNewDescription = "Chat.Slash.NewDescription";
     public const string SlashRenameDescription = "Chat.Slash.RenameDescription";
+    public const string SlashPermissionsDescription = "Chat.Slash.PermissionsDescription";
+    public const string SlashResumeDescription = "Chat.Slash.ResumeDescription";
     public const string SlashResearchDescription = "Chat.Slash.ResearchDescription";
     public const string SlashUnknownCommandFormat = "Chat.Slash.UnknownCommandFormat";
     public const string ServiceNotRunning = "Chat.ServiceNotRunning";

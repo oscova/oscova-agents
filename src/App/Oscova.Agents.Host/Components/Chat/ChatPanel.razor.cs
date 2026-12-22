@@ -16,6 +16,7 @@ using Oscova.Agents.Core.ApiContracts.AgentPlugins;
 using Oscova.Agents.Core.ApiContracts.Chat;
 using Oscova.Agents.Definitions;
 using Oscova.Agents.Llm;
+using Oscova.Agents.Infrastructure.Chat;
 using Oscova.Agents.Infrastructure.Users;
 using Oscova.Agents.Host.Services.Api;
 using Oscova.Agents.Host.Services;
@@ -1287,12 +1288,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
     private void ApplyPermissions(ChatPermissions? permissions)
     {
         _chatPermissions = permissions;
-        _toolApprovalRunMode = permissions?.Preset switch
-        {
-            ChatPermissionPreset.AutoApprove or ChatPermissionPreset.FullAccess => ToolApprovalRunMode.AutoApproveRequired,
-            ChatPermissionPreset.AutoReject => ToolApprovalRunMode.AutoRejectRequired,
-            _ => ToolApprovalRunMode.UseAgentPolicy
-        };
+        _toolApprovalRunMode = ConversationExecutionAccess.ResolveRunMode(permissions?.Preset ?? default);
     }
 
     private async Task RefreshPermissionsAsync()
@@ -1685,6 +1681,12 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
 
     private async Task<bool> TryExecuteSlashCommandAsync()
     {
+        // The first non-empty line decides these two, as it does on every text channel. Their names are reserved, so no skill can hold them.
+        if (ConversationCommand.TryParse(_inputText) is { } conversationCommand)
+        {
+            return await RunConversationCommandAsync(conversationCommand, _inputText);
+        }
+
         if (!_inputText.StartsWith("/", StringComparison.Ordinal))
         {
             return false;
@@ -1778,6 +1780,9 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
                 case "/rename":
                     await RenameCurrentThreadAsync();
                     break;
+                case ConversationCommand.Permissions or ConversationCommand.Resume:
+                    await RunConversationCommandAsync(ConversationCommand.TryParse(command)!, command);
+                    break;
                 case ResearchCommand:
                     _inputText = ResearchCommand + " ";
                     _restoreComposerFocus = true;
@@ -1788,6 +1793,58 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         {
             _isSubmitting = false;
             await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    /// <summary>
+    /// Runs /permissions or /resume through the server, the same way a text channel does. Returns false only when a
+    /// request typed below the command is now in the composer, ready to send in the selected chat.
+    /// </summary>
+    private async Task<bool> RunConversationCommandAsync(ConversationCommand command, string text)
+    {
+        var thread = ChatThread;
+        try
+        {
+            // A typed mode attaches to a saved chat, so a draft is saved first as the approval dropdown does.
+            if (command.Preset is not null && await ChatApiClient.GetPermissionsAsync(thread.Id) is null)
+            {
+                await ChatApiClient.CreateThreadAsync(thread);
+            }
+
+            var result = await ChatApiClient.RunCommandAsync(thread.Id, text);
+            _liveAnnouncement = result.Message;
+            if (result.ThreadId is null)
+            {
+                if (command is { Error: null, Argument: null })
+                {
+                    _inputText = string.Empty;
+                    await DialogService.ShowAsync<InfoDialog>(
+                        new Dictionary<string, object?> { ["Title"] = command.Name, ["Message"] = result.Message });
+                }
+                else
+                {
+                    // The rejected text stays in the composer so it can be corrected.
+                    ToastService.Show(result.Message, ToastType.Warning);
+                }
+
+                return true;
+            }
+
+            _inputText = string.Empty;
+            ToastService.Show(result.Message, ToastType.Success);
+            if (command.Name == ConversationCommand.Resume) { await OnOpenChat.InvokeAsync(result.ThreadId); }
+            else if (ReferenceEquals(ChatThread, thread)) { await RefreshPermissionsAsync(); }
+
+            // The request is sent once, and only when the selected chat is the one now open.
+            if (command.Request.Length == 0 || ChatThread.Id != result.ThreadId) { return true; }
+
+            _inputText = command.Request;
+            return false;
+        }
+        catch (Exception ex)
+        {
+            ToastService.Show(ex.Message, ToastType.Error);
+            return true;
         }
     }
 
@@ -2689,6 +2746,21 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
     // Registers ownership before awaiting, because the run may finish before the HTTP response arrives.
     private async Task SendFollowUpAsync(ChatFollowUpMode mode, string? spoken = null)
     {
+        // A typed /permissions or /resume is run by the host and never steers the live run.
+        // A request below it waits its turn, so it starts under the new choice.
+        if (spoken is null && ConversationCommand.TryParse(_inputText) is { } command)
+        {
+            if (await RunConversationCommandAsync(command, _inputText)) { return; }
+
+            if (!HasLiveRun)
+            {
+                await SubmitComposerAsync();
+                return;
+            }
+
+            mode = ChatFollowUpMode.Queue;
+        }
+
         var text = spoken ?? _inputText.Trim();
         if (string.IsNullOrWhiteSpace(text) && _pendingFiles.Count == 0 || IsPushToTalkActive)
         {

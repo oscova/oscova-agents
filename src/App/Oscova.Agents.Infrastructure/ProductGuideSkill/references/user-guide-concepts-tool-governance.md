@@ -37,7 +37,7 @@ Memory and private notes are encrypted for every agent. Daily Memory and Dreamin
 
 An agent exposed as a tool can be selected by another agent. The called agent keeps its own file grants and local-only policy.
 
-In web conversations, delegated approval requests return to the parent chat and name the child that executes the tool. Session grants remain specific to that child, and other channels keep their own approval rules.
+In web conversations, delegated approval requests return to the parent chat and name the child that executes the tool. Session grants remain specific to that child. A run started from Discord, Telegram, Slack or email uses its chat's saved approval preset.
 
 ## Classify network behavior
 

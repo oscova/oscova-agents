@@ -40,15 +40,18 @@ public sealed class PluginChannelMessageHandler(
 
             var key = new PluginReplyKey(userScope.UserId, pluginId, channel.Id, _connectionId,
                 message.ConversationId, message.SenderId, message.ThreadId);
+            // An admitted sender's /permissions or /resume is recognized before reply matching, so even a
+            // mistyped one gets its own answer and never resolves a pending question or approval.
+            var command = message.IsBot ? null : ConversationCommand.TryParse(message.Text);
             // A fresh-conversation command wins over answers to either kind of pending prompt.
             if (!message.IsBot && TextChannelTurnProcessor.IsNewConversation(message.Text))
             {
                 replies.CancelPendingReply(key);
             }
-            else if (replies.TryResolveReply(key, message.Text, message.IsBot)) { return Task.CompletedTask; }
+            else if (command is null && replies.TryResolveReply(key, message.Text, message.IsBot)) { return Task.CompletedTask; }
 
             var origin = new PluginElicitationOrigin(key, message.ReplyAsync) { SendFileAsync = message.SendFileAsync };
-            var work = Task.Run(() => ProcessAsync(message, origin));
+            var work = Task.Run(() => ProcessAsync(message, origin, command));
             _entered.Add(work);
             _ = work.ContinueWith(_ =>
             {
@@ -58,7 +61,7 @@ public sealed class PluginChannelMessageHandler(
         }
     }
 
-    private async Task ProcessAsync(ChannelMessage message, PluginElicitationOrigin origin)
+    private async Task ProcessAsync(ChannelMessage message, PluginElicitationOrigin origin, ConversationCommand? command)
     {
         try
         {
@@ -69,7 +72,7 @@ public sealed class PluginChannelMessageHandler(
             var response = await turnProcessor.ProcessAsync(new TextChannelTurnInput(
                 ElicitationChannel.Plugin, userScope.UserId, userScope, message.Text, raw, origin, message.SenderId,
                 (threadId, ct) => StageAsync(threadId, files, ct), message.ReplyAsync,
-                TextChannelRoute.ForPlugin(channel.Id, channel.Title, agentId)), _lifetime.Token).ConfigureAwait(false);
+                TextChannelRoute.ForPlugin(channel.Id, channel.Title, agentId), command), _lifetime.Token).ConfigureAwait(false);
             if (!string.IsNullOrWhiteSpace(response))
             {
                 await message.ReplyAsync(response, _lifetime.Token).ConfigureAwait(false);
