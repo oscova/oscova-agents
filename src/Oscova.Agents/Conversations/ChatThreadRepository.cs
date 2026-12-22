@@ -406,6 +406,39 @@ public sealed class ChatThreadRepository(
     }
 
     /// <inheritdoc />
+    public async Task<bool> MoveChannelThreadAsync(string userId, string threadId, string channelId, string channelThreadId,
+        CancellationToken ct = default)
+    {
+        ValidateThreadId(userId, threadId);
+        var moved = false;
+        await indexCoordinator.RunForUserAsync(userId, async cancellationToken =>
+        {
+            var rows = ReadIndex(userId);
+            var row = rows.FirstOrDefault(entry =>
+                string.Equals(entry.SessionId, threadId, StringComparison.OrdinalIgnoreCase));
+            if (row is not { ArchivedAt: null } || !contentProtector.IsAvailable(userId))
+            {
+                return;
+            }
+
+            // One channel thread resumes one chat, so the chat it reached before keeps its history without the link.
+            foreach (var former in rows.Where(entry => string.Equals(entry.ChannelId, channelId, StringComparison.Ordinal) &&
+                string.Equals(entry.ChannelThreadId, channelThreadId, StringComparison.Ordinal)))
+            {
+                former.ChannelId = null;
+                former.ChannelThreadId = null;
+            }
+
+            row.ChannelId = channelId;
+            row.ChannelThreadId = channelThreadId;
+            await WriteIndexAsync(userId, rows, cancellationToken).ConfigureAwait(false);
+            moved = true;
+        }, ct).ConfigureAwait(false);
+
+        return moved;
+    }
+
+    /// <inheritdoc />
     public async Task<bool> TryReplaceDisplayMessageAsync(string userId, string threadId,
         ChatDisplayMessage message, CancellationToken ct = default)
     {
@@ -980,7 +1013,11 @@ public sealed class ChatThreadRepository(
             row = new ChatSessionIndexEntry
             {
                 SessionId = thread.Id,
-                CreatedAt = existing?.CreatedAt ?? now
+                CreatedAt = existing?.CreatedAt ?? now,
+                // A chat gets its channel link when it is created. After that only MoveChannelThreadAsync changes it,
+                // so a run that finishes later cannot take a moved link back.
+                ChannelId = thread.ChannelId,
+                ChannelThreadId = thread.ChannelThreadId
             };
             rows.Add(row);
         }
@@ -991,8 +1028,6 @@ public sealed class ChatThreadRepository(
         row.AgentId = thread.AgentId ?? row.AgentId;
         row.ProjectId = thread.ProjectId;
         row.AgentName = thread.AgentName ?? row.AgentName;
-        row.ChannelId = thread.ChannelId ?? row.ChannelId;
-        row.ChannelThreadId = thread.ChannelThreadId ?? row.ChannelThreadId;
         row.UpdatedAt = now;
         row.IsUnread = thread.IsUnread;
         row.LastIndexedMessageCount = existing is not null && row.LastIndexedMessageCount == 0

@@ -37,6 +37,8 @@ internal sealed class SlackChannelConnection : IChannelConnection, ISlashCommand
     private string? _botName;
     private string? _appId;
     private bool _ready;
+    // Slack delivers only the slash commands its app registers, so each host command is named here.
+    private static readonly string[] SlashCommands = ["/new", "/permissions", "/resume"];
     private bool _stopping;
     private bool _disposed;
     private bool _socketModeDisabled;
@@ -79,8 +81,9 @@ internal sealed class SlackChannelConnection : IChannelConnection, ISlashCommand
                 .UseHttpClient(_ => apiHttp)
                 .UseLogger(_ => new SafeSlackLogger(_logger, _workspaceId))
                 .UseWebSocketFactory(_ => new ObservingSocketFactory(Default.WebSocketFactory, this))
-                .RegisterEventHandler(new ConnectionEventHandler(this))
-                .RegisterSlashCommandHandler("/new", this);
+                .RegisterEventHandler(new ConnectionEventHandler(this));
+            foreach (var name in SlashCommands) { builder.RegisterSlashCommandHandler(name, this); }
+
             var api = builder.GetApiClient();
             _api = api;
             _sender = new SlackReplySender(api, _lifetime.Token);
@@ -157,13 +160,14 @@ internal sealed class SlackChannelConnection : IChannelConnection, ISlashCommand
                 !string.Equals(command.TeamId, _workspaceId, StringComparison.Ordinal) ||
                 !string.Equals(command.UserId, _authorizedUserId, StringComparison.Ordinal) ||
                 command.ChannelId?.StartsWith('D') != true ||
-                !string.Equals(command.Command, "/new", StringComparison.Ordinal) ||
-                !string.IsNullOrWhiteSpace(command.Text))
+                !SlashCommands.Contains(command.Command, StringComparer.Ordinal) ||
+                (command.Command == "/new" && !string.IsNullOrWhiteSpace(command.Text)))
             {
                 return new SlashCommandResponse();
             }
 
-            var inbound = new ChannelMessage(command.Command, command.UserId, command.UserName,
+            // Slack delivers the name and its argument apart. The host reads them as one typed line and validates it.
+            var inbound = new ChannelMessage($"{command.Command} {command.Text}".Trim(), command.UserId, command.UserName,
                 command.ChannelId, null, [],
                 (text, ct) => _sender!.SendAsync(command.ChannelId, null, text, ct), IsBot: false);
             admitted = _connection.Sink.ReceiveAsync(inbound, _lifetime.Token);
