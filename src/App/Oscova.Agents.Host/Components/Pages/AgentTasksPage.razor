@@ -4,26 +4,27 @@
 <DashboardShell ActiveView="ActiveView.Tasks">
 <div class="min-sm:container mx-auto flex h-full min-h-0 w-full min-w-0 flex-col">
 <div class="flex h-full min-h-0 min-w-0 flex-col gap-4 overflow-hidden">
-    <header class="custom-settings-heading custom-management-heading">
-        <div>
-            <div class="custom-settings-title">
-                <h1>@CommonLoc.GetOrDefault(CommonTextKeys.TaskPageTitle, "Agent Operations")</h1>
-                <HelpTriggerButton Topic="@HelpTopics.AgentTasks" />
+    <div class="custom-management-heading-container">
+        <header class="custom-settings-heading custom-management-heading">
+            <div>
+                <div class="custom-settings-title">
+                    <h1>@CommonLoc.GetOrDefault(CommonTextKeys.TaskPageTitle, "Agent Operations")</h1>
+                    <HelpTriggerButton Topic="@HelpTopics.AgentTasks" />
+                </div>
+                <p>@CommonLoc.GetOrDefault(CommonTextKeys.TaskPageDescription, "Schedule, observe, and manage autonomous agent work from one screen. Select a task to inspect its latest execution state and recent runs.")</p>
             </div>
-            <p>@CommonLoc.GetOrDefault(CommonTextKeys.TaskPageDescription, "Schedule, observe, and manage autonomous agent work from one screen. Select a task to inspect its latest execution state and recent runs.")</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-            <button class="btn btn-ghost btn-sm" @onclick="RefreshAsync" disabled="@_isLoading">
-                <span class="iconify lucide--refresh-cw size-4" aria-hidden="true"></span>
-                @CommonLoc.GetOrDefault(CommonTextKeys.Refresh, "Refresh")
-            </button>
-            <button class="btn btn-primary btn-sm" @onclick="OpenCreateDialog" disabled="@_isLoading">
-                <span class="iconify lucide--plus size-4" aria-hidden="true"></span>
-                @CommonLoc.GetOrDefault(CommonTextKeys.TaskPageNewTaskButton, "New Task")
-            </button>
-
-        </div>
-    </header>
+            <div class="flex flex-wrap gap-2">
+                <button class="btn btn-ghost btn-sm" @onclick="RefreshAsync" disabled="@_isLoading">
+                    <span class="iconify lucide--refresh-cw size-4" aria-hidden="true"></span>
+                    @CommonLoc.GetOrDefault(CommonTextKeys.Refresh, "Refresh")
+                </button>
+                <button class="btn btn-primary btn-sm" @onclick="OpenCreateDialog" disabled="@_isLoading">
+                    <span class="iconify lucide--plus size-4" aria-hidden="true"></span>
+                    @CommonLoc.GetOrDefault(CommonTextKeys.TaskPageNewTaskButton, "New Task")
+                </button>
+            </div>
+        </header>
+    </div>
 
     <div class="custom-management-body min-h-0 min-w-0 flex-1 overflow-y-auto xl:overflow-hidden">
         @if (_isLoading)

@@ -1394,6 +1394,8 @@ body:has(#layout-sidebar) .app-aurora-dialog .modal-box {
     padding: clamp(1.5rem, 4vw, 4.5rem) clamp(1rem, 3vw, 3rem);
 }
 
+/* Round the Settings scroller independently of the shared archive layout. */
+.custom-settings-panel { border-radius: 1rem; }
 .custom-settings-content { max-width: 64rem; margin-inline: auto; min-width: 0; }
 /* Plugin-owned speech forms align their header and controls with the built-in Speech page. */
 .custom-settings-preferences .custom-settings-content,
@@ -2022,13 +2024,15 @@ html:not([data-wallpaper-effects="off"]) :is(.custom-settings-heading, .custom-p
     .custom-settings-agent-plugins-table .custom-plugin-sharing { flex-basis: 100%; }
     .custom-settings-agent-plugins-table td:nth-child(3) { flex: 1; }
 }
-.custom-management-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding: 1.5rem 1rem 0; margin-bottom: 0; flex-shrink: 0; }
+/* Leave room for the focus ring below wrapped actions on solid backgrounds. */
+.custom-management-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding: 1.5rem 1rem .25rem; margin-bottom: 0; flex-shrink: 0; }
 .custom-management-heading > div:first-child { flex: 1 1 25rem; }
 .custom-management-heading p { margin-top: .5rem; font-size: .875rem; opacity: .7; }
-.custom-management-body { padding: 1rem; }
-/* Reserve matching scrollbar space so the fixed administration heading aligns with its cards. */
-.custom-admin-heading-container, .custom-management-admin { scrollbar-gutter: stable; }
-.custom-admin-heading-container { flex-shrink: 0; overflow-y: auto; padding-inline: 1rem; }
+/* Match the fixed heading to the cards even when only the body scrolls. */
+.custom-management-heading-container,
+.custom-management-body { padding-inline: 1rem; scrollbar-gutter: stable; scrollbar-width: thin; }
+.custom-management-heading-container { flex-shrink: 0; overflow-y: auto; }
+.custom-management-body { padding-block: 1rem; }
 .custom-task-directory-table :is(th, td) {
     white-space: normal;
     overflow-wrap: anywhere;

@@ -150,10 +150,17 @@ else
     </div>
 
     <div class="form-control">
-        <SettingsToggleRow @bind-Checked="@_isMemoryEnabledDraft"
-                           Label="@Loc.GetOrDefault(SettingsTextKeys.AgentsEnableMemoryLabel, "Enable Memory")"
-                           Description="@Loc.GetOrDefault(SettingsTextKeys.AgentsEnableMemoryDescription, "Index this agent's chats so it can search and read past conversations.")" />
-            <a href="/settings/agents-ai/memory" class="link link-primary text-sm">@Loc.GetOrDefault(SettingsTextKeys.MemoryRecall, "Automatic Knowledge recall")</a>
+        @* Keep the link in the hint's text flow but outside the switch's labels. *@
+        <div class="label min-w-0 justify-start gap-4 pl-0">
+            <input id="agent-enable-memory" type="checkbox" class="toggle toggle-primary" @bind="_isMemoryEnabledDraft" />
+            <span class="flex min-w-0 flex-col gap-0.5 whitespace-normal">
+                <label for="agent-enable-memory" class="label-text font-medium cursor-pointer">@Loc.GetOrDefault(SettingsTextKeys.AgentsEnableMemoryLabel, "Enable Memory")</label>
+                <span class="min-w-0 break-words text-xs leading-snug [overflow-wrap:anywhere]">
+                    <label for="agent-enable-memory" class="cursor-pointer opacity-60">@Loc.GetOrDefault(SettingsTextKeys.AgentsEnableMemoryDescription, "Index this agent's chats so it can search and read past conversations.")</label>
+                    <a href="/settings/agents-ai/memory" class="link link-primary">@Loc.GetOrDefault(SettingsTextKeys.MemoryRecall, "Automatic Knowledge recall")</a>
+                </span>
+            </span>
+        </div>
     </div>
 
     <div class="form-control">

@@ -7,7 +7,7 @@
 
 <PageTitle>@SettingsRegistry.GetSectionLabel(sectionInfo.Key, Loc)</PageTitle>
 
-<div @key="ActiveSection" class="custom-settings-page custom-scrollbar @(ActiveSection is "general" or "notifications" or "speech" ? "custom-settings-preferences" : string.Empty)">
+<div @key="ActiveSection" class="custom-settings-page custom-settings-panel custom-scrollbar @(ActiveSection is "general" or "notifications" or "speech" ? "custom-settings-preferences" : string.Empty)">
     <div class="custom-settings-content">
         <header class="custom-settings-heading">
             <div class="custom-settings-title">
