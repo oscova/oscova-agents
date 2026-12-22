@@ -13,6 +13,7 @@ using Oscova.Agents.Core.Conversation;
 using Oscova.Agents.Core.Interfaces;
 using Oscova.Agents.Host.Server.Chat;
 using Oscova.Agents.Host.Server.Agents;
+using Oscova.Agents.Infrastructure.Calls;
 using Oscova.Agents.Infrastructure.Users;
 using Oscova.Agents.Host.Server.Services;
 using Oscova.Agents.Core.Projects;
@@ -341,9 +342,22 @@ public sealed class ChatController(
                 return NotFound();
             }
 
+            VoiceCall? opening = null;
             if (request.ContinueSession)
             {
-                if (ChatThreadAgentSessionStore.GetRunOutcome(thread.SessionElement) is not (ChatRunOutcome.Stopped or ChatRunOutcome.Failed) ||
+                // Only the server supplies a continuation's text, so a client cannot pass its own words off as internal context.
+                userText = string.Empty;
+
+                // A connected call lets the agent speak first once, even in a chat without a message from the user.
+                var calls = (await GetUserScopeAsync(requestAborted)).Calls;
+                if (calls.Current is { AwaitsOpening: true } call && call.ThreadId == threadId)
+                {
+                    opening = call;
+
+                    // The agent's last context is the work it just did, so without this it starts mid-topic and never says hello.
+                    userText = $"{call.ConnectedMessage} Greet the user and say why you called.";
+                }
+                else if (ChatThreadAgentSessionStore.GetRunOutcome(thread.SessionElement) is not (ChatRunOutcome.Stopped or ChatRunOutcome.Failed) ||
                     !thread.DisplayMessages.Any(message => message.From == MessageOwner.User && !message.IsInteractionResponse))
                 {
                     return Conflict();
@@ -472,6 +486,8 @@ public sealed class ChatController(
                 return StatusCode(StatusCodes.Status402PaymentRequired, budget.ForViewer());
             }
 
+            // Confirming the budget sends this request again, so the opening counts as used only from here.
+            opening?.TakeOpening();
             var context = CreateRunContext(threadId, request.RunId, request.UserMessageId, userText,
                 request.AgentId, request.ModelProviderId, request.ApprovalRunMode, attachmentIds, regenerateAssistantMessageId, request.ContinueSession, recipientId, workspaceFiles);
             if (admissionLease is not null)

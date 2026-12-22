@@ -301,6 +301,9 @@
 	<data name="Settings.SoundEffects.Cue.Notify"><value>सूचना आगमन</value></data>
 	<data name="Settings.SoundEffects.Cue.Tap"><value>स्टार्टर प्रॉम्प्ट टैप</value></data>
 	<data name="Settings.SoundEffects.Cue.Complete"><value>ऑनबोर्डिंग पूर्ण</value></data>
+	<data name="Settings.SoundEffects.Cue.Ring"><value>इनकमिंग कॉल</value></data>
+	<data name="Settings.SoundEffects.Cue.Connect"><value>कॉल कनेक्ट हुई</value></data>
+	<data name="Settings.SoundEffects.Cue.Hangup"><value>कॉल समाप्त</value></data>
 	<data name="Settings.Network.LoadingMessage"><value>नेटवर्क सेटिंग्स लोड हो रही हैं...</value></data>
 	<data name="Settings.Network.AccessTitle"><value>नेटवर्क एक्सेस</value></data>
 	<data name="Settings.Network.EnableAccessLabel"><value>अन्य उपकरणों से एक्सेस की अनुमति दें</value></data>

@@ -301,6 +301,9 @@
 	<data name="Settings.SoundEffects.Cue.Notify"><value>وصول إشعار</value></data>
 	<data name="Settings.SoundEffects.Cue.Tap"><value>النقر على المطالبة التمهيدية</value></data>
 	<data name="Settings.SoundEffects.Cue.Complete"><value>اكتمال الإعداد الأولي</value></data>
+	<data name="Settings.SoundEffects.Cue.Ring"><value>مكالمة واردة</value></data>
+	<data name="Settings.SoundEffects.Cue.Connect"><value>تم الاتصال بالمكالمة</value></data>
+	<data name="Settings.SoundEffects.Cue.Hangup"><value>انتهت المكالمة</value></data>
 	<data name="Settings.Network.LoadingMessage"><value>جارٍ تحميل إعدادات الشبكة...</value></data>
 	<data name="Settings.Network.AccessTitle"><value>الوصول إلى الشبكة</value></data>
 	<data name="Settings.Network.EnableAccessLabel"><value>السماح بالوصول من أجهزة أخرى</value></data>

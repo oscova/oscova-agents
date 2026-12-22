@@ -12,6 +12,7 @@ using Oscova.Agents.Core.OAuth;
 using Oscova.Agents.Core.Secrets;
 using Oscova.Agents.Core.Settings;
 using Oscova.Agents.Core.Projects;
+using Oscova.Agents.Infrastructure.Calls;
 using Oscova.Agents.Infrastructure.Auth;
 using Oscova.Agents.Infrastructure.Conversations;
 using Oscova.Agents.Infrastructure.Memory;
@@ -145,6 +146,12 @@ public sealed class UserServiceScope
 
     /// <summary>Gets the enabled Live Voice provider bound to this user's plugin context.</summary>
     public ILiveVoiceProvider? LiveVoice => ResolveLiveVoice?.Invoke();
+
+    /// <summary>Gets the user's one pending or active voice call.</summary>
+    public UserCalls Calls { get; init; } = null!;
+
+    /// <summary>Gets the channels that can receive a call.</summary>
+    public IReadOnlyList<ICallDestination> CallDestinations { get; init; } = [];
 
     /// <summary>Gets the host's binding to this user's contributed browser runtime.</summary>
     public BrowserWorkspaceService? BrowserWorkspace { get; init; }

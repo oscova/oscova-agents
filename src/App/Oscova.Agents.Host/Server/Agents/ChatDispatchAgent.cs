@@ -50,7 +50,9 @@ internal sealed class ChatDispatchRunOptions : AgentRunOptions
 {
     public bool AllowUserQuestions { get; init; }
     public ChatRunOutcome InterruptedOutcome { get; init; }
-    public bool ContinueSession => InterruptedOutcome != ChatRunOutcome.None;
+
+    /// <summary>Gets whether this turn runs on internal input instead of a message from the user.</summary>
+    public bool ContinueSession { get; init; }
     public bool SessionRewound { get; init; }
     public ProvisionalVoiceTurn? Replaces { get; init; }
     public UserQuestionAnswer? QuestionAnswer { get; init; }
@@ -275,7 +277,8 @@ public sealed class ChatDispatchAgent(
         var runCancelled = false;
         var interruptedUpdates = new List<ChatResponseUpdate>();
         var inputText = prep.RuntimeUserText;
-        if (prep.ContinueSession && prep.Goal is null)
+        // A voice call's opening brings its own text. Every other continuation resumes an interrupted reply.
+        if (prep.ContinueSession && prep.Goal is null && string.IsNullOrWhiteSpace(prep.UserText))
         {
             inputText = await prep.UserScope.CrewService.ReadPromptInstructionAsync(
                 prep.UserScope.UserId, PromptFileNames.ChatContinuationPrompt, cancellationToken).ConfigureAwait(false)

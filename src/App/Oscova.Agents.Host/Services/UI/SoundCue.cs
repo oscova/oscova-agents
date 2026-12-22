@@ -12,5 +12,8 @@ public enum SoundCue
     Error,
     Notify,
     Tap,
-    Complete
+    Complete,
+    Ring,
+    Connect,
+    Hangup
 }

@@ -1249,5 +1249,8 @@
   <data name="Chat.LiveVoiceWaiting" xml:space="preserve"><value>Aguardando “{0}”</value></data>
   <data name="Chat.LiveVoiceHearing" xml:space="preserve"><value>Detectando fala…</value></data>
   <data name="Chat.LiveVoiceSpeaking" xml:space="preserve"><value>Falando e ouvindo você</value></data>
+  <data name="Chat.IncomingCallTitle" xml:space="preserve"><value>{0} está ligando</value></data>
+  <data name="Chat.IncomingCallAnswer" xml:space="preserve"><value>Atender</value></data>
+  <data name="Chat.IncomingCallDecline" xml:space="preserve"><value>Recusar</value></data>
   <data name="Chat.Workspace.HistoryIncomplete" xml:space="preserve"><value>Arquivo salvo. Não foi possível atualizar o histórico.</value></data>
 </root>

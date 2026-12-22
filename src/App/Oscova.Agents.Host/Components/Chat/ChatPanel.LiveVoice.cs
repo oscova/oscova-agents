@@ -6,7 +6,10 @@ using Oscova.Agents.Core.Speech;
 using Oscova.Agents.Host.Localization;
 using Oscova.Agents.Host.Services;
 using Oscova.Agents.Host.Services.UI;
+using Oscova.Agents.Infrastructure.Calls;
 using Oscova.Agents.Speech;
+using Oscova.Agents.Tasks;
+using System.Globalization;
 
 namespace Oscova.Agents.Host.Components.Chat;
 
@@ -15,6 +18,9 @@ public partial class ChatPanel
     [Inject] private IMemoryCache VoiceConnections { get; set; } = default!;
 
     private LiveVoiceCapture? _capture;
+    private VoiceCall? _call;
+    private readonly CultureInfo _voiceCulture = CultureInfo.CurrentUICulture;
+    private readonly HashSet<string> _sentFollowUpIds = new(StringComparer.Ordinal);
     private CancellationTokenSource? _continuationTimer, _voiceIdleTimer;
     private string? _pendingVoiceText;
     private Task _transcription = Task.CompletedTask;
@@ -23,6 +29,9 @@ public partial class ChatPanel
     private bool _interruptedVoiceRun;
     private ProvisionalVoiceTurn? _provisionalVoiceTurn;
     private string? _interruptedPlaybackRun, _spokenFollowUpId;
+
+    // Set while an agent's call is connecting with speech it turned on itself. Stopping then turns it off again.
+    private bool _callEnabledSpeech;
 
     // The voice placeholder hides the draft from the moment permission is requested, so Send must wait too.
     private bool ShowLiveVoiceStatus => _isStartingVoiceMode || IsVoiceModeActive;
@@ -35,7 +44,7 @@ public partial class ChatPanel
         if (_isStartingVoiceMode || IsVoiceModeActive) { await StopVoiceModeAsync(); return; }
 
         // Dictation owns the microphone until its recording has finished transcribing.
-        if (IsPushToTalkActive || UserScope.LiveVoice is not { } provider) { return; }
+        if (IsPushToTalkActive || UserScope.LiveVoice is null) { return; }
 
         if (!_isAsrAvailable || !_isTtsAvailable || !SpeechOutputPolicy.IncludesBrowser(CurrentSpeechOutputTargets))
         {
@@ -43,13 +52,76 @@ public partial class ChatPanel
             return;
         }
 
+        // The agent can hang up a button session too, so it is the same call an agent would have started.
+        var call = new VoiceCall(NotificationChannels.Web, ChatThread.Id, ActiveAgentDefinition.Id, ActiveAgentDefinition.Name, needsOpening: false);
+
+        // The panel itself is the owner here. Agent calls belong to Drafts, which SyncCallAsync looks for,
+        // so it never starts this microphone a second time and no other tab can claim the call.
+        UserScope.Calls.Begin(call);
+        UserScope.Calls.Answer(call, this);
+        await StartVoiceModeAsync(call, byAgent: false);
+    }
+
+    private void OnCallChanged(object? sender, EventArgs args) => _ = InvokeAsync(async () =>
+    {
+        // The agent's run raises this under its own culture.
+        CultureInfo.CurrentUICulture = _voiceCulture;
+        await SyncCallAsync();
+    });
+
+    // Follows the user's call: hangs up when it ended, and starts it when this tab is the one that should talk.
+    private async Task SyncCallAsync()
+    {
+        if (_isDisposed) { return; }
+
+        // A closed microphone socket also ends the call, then reports the disconnect itself with a message.
+        if (_call is { Result: not null } && _capture?.Stopping.IsCancellationRequested != true)
+        {
+            await StopVoiceModeAsync();
+            StateHasChanged();
+        }
+
+        if (_call is not null || IsConversationLoading ||
+            UserScope.Calls.Current is not { Channel: NotificationChannels.Web } call || call.ThreadId != ChatThread.Id)
+        {
+            return;
+        }
+
+        // A call from web chat belongs to the tab that sent the message. Other tabs may show the same chat.
+        // Once it rings, only Answer may open the microphone, even if the user returns to this chat.
+        RunProjections.TryGetSnapshot(UserScope.UserId, call.ThreadId, out var run);
+        if (!call.IsRinging && HasLiveRun &&
+            (_activeOperationId == _locallyStartedEffectRunId || run is not null && _sentFollowUpIds.Contains(run.UserMessageId)))
+        {
+            UserScope.Calls.Answer(call, Drafts);
+        }
+
+        // Answering above runs this method again, which may already have started the microphone.
+        if (call.Owner != Drafts || _call is not null) { return; }
+
+        if (IsPushToTalkActive)
+        {
+            call.End($"{VoiceCall.FailedResult}: the microphone is recording a dictation. Try again when the user finishes it.");
+            return;
+        }
+
+        // The answering tab speaks the rest of the run, even when a queued message or another visit to this chat started it.
+        if (!call.NeedsOpening) { _locallyStartedEffectRunId = run?.RunId; }
+
+        await StartVoiceModeAsync(call, byAgent: true);
+        StateHasChanged();
+    }
+
+    private async Task StartVoiceModeAsync(VoiceCall call, bool byAgent)
+    {
+        _call = call;
         long generation = ++_speechCaptureGeneration;
         var thread = ChatThread;
         _isStartingVoiceMode = true;
         InputPlaceholder = Loc.GetOrDefault(ChatTextKeys.LiveVoiceStarting, "Starting microphone…");
         try
         {
-            var detector = await provider.OpenAsync(CancellationToken.None);
+            var detector = await UserScope.LiveVoice!.OpenAsync(CancellationToken.None);
             if (!Current()) { detector.Dispose(); return; }
 
             var capture = new LiveVoiceCapture(UserScope.UserId, thread.Id,
@@ -60,7 +132,20 @@ public partial class ChatPanel
             _capture = capture;
             VoiceConnections.Set((typeof(LiveVoiceCapture), capture.Id), capture);
 
-            if (!_isSpeechSynthesisEnabled && !await EnsureSpeechSynthesisStateAsync(true)) { await StopVoiceModeAsync(); return; }
+            // The call lasts exactly as long as its microphone, so a closed tab or a locked vault ends it too.
+            capture.Stopping.Register(() => call.End());
+
+            if (!_isSpeechSynthesisEnabled)
+            {
+                if (byAgent) { await SkipWrittenSpeechAsync(); }
+
+                _callEnabledSpeech = byAgent;
+                if (!await EnsureSpeechSynthesisStateAsync(true))
+                {
+                    await StopVoiceModeAsync($"{VoiceCall.FailedResult}: speech playback could not start. Ask the user to check Speech settings.");
+                    return;
+                }
+            }
 
             await InitializeAudioQueueAsync();
             _voiceModeModule ??= await JS.InvokeAsync<IJSObjectReference>("import", "/js/voiceMode.js");
@@ -72,13 +157,31 @@ public partial class ChatPanel
             if (!started) { await StopVoiceModeAsync(); return; }
 
             ResetVoiceModeTurnState();
-            SetLiveListening(capture.WakePhrase);
-            if (capture.WakePhrase is null) { ArmVoiceIdle(); }
+            if (byAgent)
+            {
+                // The agent speaks next, even in a run whose earlier speech was stopped.
+                // Listening and the idle timer start after its reply.
+                _interruptedPlaybackRun = null;
+                _voiceModeState = VoiceModeState.Processing;
+                InputPlaceholder = Loc.GetOrDefault(ChatTextKeys.ProcessingPlaceholder, "Processing…");
+                if (call.NeedsOpening) { _ = SendOpeningAsync(call, capture); }
+            }
+            else
+            {
+                SetLiveListening(capture.WakePhrase);
+                if (capture.WakePhrase is null) { ArmVoiceIdle(); }
+            }
+
+            _callEnabledSpeech = false;
+            _ = Sound.PlayAsync(SoundCue.Connect);
+            call.Connect();
         }
         catch (Exception ex) when (Current())
         {
             Logger.LogWarning(ex, "Live Voice could not start.");
-            await StopVoiceModeAsync();
+            await StopVoiceModeAsync(ex is JSException
+                ? $"{VoiceCall.FailedResult}: the browser could not open the microphone. Ask the user to allow microphone access."
+                : $"{VoiceCall.FailedResult}: Live Voice could not start.");
             var message = ex is JSException
                 ? Loc.GetOrDefault(ChatTextKeys.MicrophoneStartFailed, "Unable to start the microphone. Open Oscova over HTTPS, or use localhost on the computer running Oscova, then allow microphone access.")
                 : ex.Message;
@@ -92,6 +195,41 @@ public partial class ChatPanel
         bool Current() => !_isDisposed && generation == _speechCaptureGeneration && thread.Id == ChatThread.Id;
     }
 
+    // A call from a task or a messaging channel has no web turn to speak, so the agent opens with one.
+    private async Task SendOpeningAsync(VoiceCall call, LiveVoiceCapture capture)
+    {
+        var ct = capture.Stopping;
+        try
+        {
+            await call.OpeningReady.WaitAsync(ct);
+
+            // The chat exists from now on, so deleting or archiving it closes the microphone.
+            capture.SavedThread = true;
+
+            // The saved chat has its own approval choice. Its draft showed the account default until now.
+            await RefreshPermissionsAsync();
+
+            // Holding its session keeps a later message from saving this tab's empty draft over the task's history.
+            ChatThread.SessionElement ??= (await UserScope.ChatThreadRepository.GetThreadAsync(UserScope.UserId, call.ThreadId, ct))?.SessionElement;
+
+            // The messaging run that placed the call finishes its own reply first.
+            using (await RunGuard.AcquireAsync(UserScope.UserId, call.ThreadId, Guid.NewGuid().ToString("N"), ct)) { }
+
+            await ApplyLatestProjectionAsync(call.ThreadId, hydration: true);
+
+            // The user may already have spoken. Their question then opens the conversation.
+            if (_capture != capture || HasLiveRun) { return; }
+
+            // The dashboard may have another agent selected. The one that called has to speak.
+            await ProcessPendingSendAsync(CreateContinuation(null) with { AgentId = call.AgentId });
+            if (_capture == capture && _voiceModeState == VoiceModeState.Processing && !HasLiveRun) { await ResumeVoiceModeListeningAsync(); }
+
+            StateHasChanged();
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+        catch (Exception ex) { Logger.LogError(ex, "The call opening could not start."); }
+    }
+
     [JSInvokable]
     public async Task OnLiveVoiceDisconnected(string id)
     {
@@ -102,8 +240,14 @@ public partial class ChatPanel
         StateHasChanged();
     }
 
-    private async Task StopVoiceModeAsync()
+    private async Task StopVoiceModeAsync(string result = VoiceCall.DeclinedResult)
     {
+        // Clear the field first, because ending the call runs the change handler before this method continues.
+        // The agent reads the result only while the call is still connecting, so an ordinary hangup needs none.
+        var call = _call;
+        _call = null;
+        call?.End(result);
+
         ++_speechCaptureGeneration;
         _isStartingVoiceMode = false;
         if (_capture is { } capture)
@@ -124,7 +268,13 @@ public partial class ChatPanel
         _interruptedVoiceRun = false;
 
         // Stop also silences sentences the agent is still generating for this run.
-        if (IsVoiceModeActive) { _interruptedPlaybackRun = _locallyStartedEffectRunId ?? _observedRunId; }
+        if (IsVoiceModeActive)
+        {
+            _interruptedPlaybackRun = _locallyStartedEffectRunId ?? _observedRunId;
+
+            // Only a call that connected ends with a sound. A failed start already shows its error.
+            _ = Sound.PlayAsync(SoundCue.Hangup);
+        }
 
         _spokenFollowUpId = null;
         ResetVoiceModeTurnState();
@@ -134,6 +284,14 @@ public partial class ChatPanel
         if (_voiceModeModule is not null) { await _voiceModeModule.InvokeVoidAsync("stop"); }
 
         await DiscardQueuedSpeechAsync();
+
+        // An agent's call that never connected must not read its written reply aloud. This cannot wait for the
+        // microphone request, because the user may never answer it.
+        if (_callEnabledSpeech)
+        {
+            _callEnabledSpeech = false;
+            await EnsureSpeechSynthesisStateAsync(false);
+        }
     }
 
     private void SetLiveListening(string? wakePhrase = null)

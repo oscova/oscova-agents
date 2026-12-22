@@ -55,7 +55,7 @@ Harness and Avatar release checks run automatically at startup and every six hou
 |---|---|
 | **Play UI sounds** | Turns all cues on or off. Turning them off disables volume and individual cue controls. |
 | **Volume** | Sets one level for all cues. |
-| **Sound cues** | Toggle **Send message**, **Enter chat**, **Response complete**, **Response error**, **Notification arrival**, **Starter prompt tap** and **Onboarding complete** individually. |
+| **Sound cues** | Toggle **Send message**, **Enter chat**, **Response complete**, **Response error**, **Notification arrival**, **Starter prompt tap**, **Onboarding complete**, **Incoming call**, **Call connected** and **Call ended** individually. **Mute all** also silences **Incoming call**. |
 
 ## Practical setups
 

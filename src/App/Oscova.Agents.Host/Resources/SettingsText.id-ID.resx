@@ -301,6 +301,9 @@
 	<data name="Settings.SoundEffects.Cue.Notify"><value>Notifikasi masuk</value></data>
 	<data name="Settings.SoundEffects.Cue.Tap"><value>Ketukan pada prompt pembuka</value></data>
 	<data name="Settings.SoundEffects.Cue.Complete"><value>Orientasi selesai</value></data>
+	<data name="Settings.SoundEffects.Cue.Ring"><value>Panggilan masuk</value></data>
+	<data name="Settings.SoundEffects.Cue.Connect"><value>Panggilan tersambung</value></data>
+	<data name="Settings.SoundEffects.Cue.Hangup"><value>Panggilan berakhir</value></data>
 	<data name="Settings.Network.LoadingMessage"><value>Memuat pengaturan jaringan...</value></data>
 	<data name="Settings.Network.AccessTitle"><value>Akses Jaringan</value></data>
 	<data name="Settings.Network.EnableAccessLabel"><value>Izinkan akses dari perangkat lain</value></data>

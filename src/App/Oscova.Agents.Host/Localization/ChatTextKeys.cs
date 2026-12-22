@@ -229,6 +229,9 @@ public static class ChatTextKeys
     public const string LiveVoiceWaiting = "Chat.LiveVoiceWaiting";
     public const string LiveVoiceHearing = "Chat.LiveVoiceHearing";
     public const string LiveVoiceSpeaking = "Chat.LiveVoiceSpeaking";
+    public const string IncomingCallTitle = "Chat.IncomingCallTitle";
+    public const string IncomingCallAnswer = "Chat.IncomingCallAnswer";
+    public const string IncomingCallDecline = "Chat.IncomingCallDecline";
     public const string StopLabel = "Chat.StopLabel";
     public const string StopListeningLabel = "Chat.StopListeningLabel";
     public const string StopVoiceModeLabel = "Chat.StopVoiceModeLabel";

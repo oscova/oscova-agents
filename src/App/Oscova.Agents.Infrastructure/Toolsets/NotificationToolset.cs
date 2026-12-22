@@ -68,24 +68,18 @@ public sealed class NotificationToolset(
         var result = $"User notified on {service.Channel}. The conversation was handed off to the user.";
 
         // The reflected run token must reach session capture and channel delivery.
-        JsonElement? sessionElement = null;
-        if (task.SerializeLiveSessionAsync is not null)
-        {
-            sessionElement = await task.SerializeLiveSessionAsync(result, ct).ConfigureAwait(false);
-        }
-
-        if (!sessionElement.HasValue)
-        {
-            sessionElement = task.SessionElement;
-        }
-
-        if (!sessionElement.HasValue)
-        {
-            throw new ToolFailureException("The current session cannot be handed off because no session data is available.");
-        }
-
-        await service.HandoffAsync(task.UserId, task.AgentId, sessionElement.Value, message, title, ct).ConfigureAwait(false);
+        var session = await CaptureSessionAsync(task, result, ct).ConfigureAwait(false);
+        await service.HandoffAsync(task.UserId, task.AgentId, session, message, title, ct).ConfigureAwait(false);
         return result;
+    }
+
+    /// <summary>Copies a task's live session, ending with the current tool call and its result. Call it from the tool's own async flow.</summary>
+    internal static async Task<JsonElement> CaptureSessionAsync(AgentTaskContext task, string result, CancellationToken ct)
+    {
+        JsonElement? session = task.SerializeLiveSessionAsync is null ? null
+            : await task.SerializeLiveSessionAsync(result, ct).ConfigureAwait(false);
+        return session ?? task.SessionElement
+            ?? throw new ToolFailureException("The current session cannot be handed off because no session data is available.");
     }
 
     /// <summary>Uploads one granted file into the current messaging conversation or to a named channel's configured recipient.</summary>

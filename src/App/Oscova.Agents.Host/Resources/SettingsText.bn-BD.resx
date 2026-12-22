@@ -301,6 +301,9 @@
 	<data name="Settings.SoundEffects.Cue.Notify"><value>বিজ্ঞপ্তি আগমন</value></data>
 	<data name="Settings.SoundEffects.Cue.Tap"><value>স্টার্টার প্রম্পট ট্যাপ</value></data>
 	<data name="Settings.SoundEffects.Cue.Complete"><value>অনবোর্ডিং সম্পন্ন</value></data>
+	<data name="Settings.SoundEffects.Cue.Ring"><value>ইনকামিং কল</value></data>
+	<data name="Settings.SoundEffects.Cue.Connect"><value>কল সংযুক্ত</value></data>
+	<data name="Settings.SoundEffects.Cue.Hangup"><value>কল শেষ</value></data>
 	<data name="Settings.Network.LoadingMessage"><value>নেটওয়ার্ক সেটিংস লোড হচ্ছে...</value></data>
 	<data name="Settings.Network.AccessTitle"><value>নেটওয়ার্ক অ্যাক্সেস</value></data>
 	<data name="Settings.Network.EnableAccessLabel"><value>অন্যান্য ডিভাইস থেকে অ্যাক্সেসের অনুমতি দিন</value></data>

@@ -301,6 +301,9 @@
 	<data name="Settings.SoundEffects.Cue.Notify"><value>通知到达</value></data>
 	<data name="Settings.SoundEffects.Cue.Tap"><value>点击起始提示词</value></data>
 	<data name="Settings.SoundEffects.Cue.Complete"><value>引导流程完成</value></data>
+	<data name="Settings.SoundEffects.Cue.Ring"><value>来电</value></data>
+	<data name="Settings.SoundEffects.Cue.Connect"><value>通话已接通</value></data>
+	<data name="Settings.SoundEffects.Cue.Hangup"><value>通话已结束</value></data>
 	<data name="Settings.Network.LoadingMessage"><value>正在加载网络设置...</value></data>
 	<data name="Settings.Network.AccessTitle"><value>网络访问</value></data>
 	<data name="Settings.Network.EnableAccessLabel"><value>允许来自其他设备的访问</value></data>

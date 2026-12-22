@@ -309,22 +309,7 @@ public partial class ChatPanel
             return false;
         }
 
-        if (!_ttsStreams.TryGetValue(messageId, out var streamState))
-        {
-            streamState = new TtsStreamState
-            {
-                MarkupParser = _avatarEmotions.Count > 0 || _avatarGestures.Count > 0
-                    ? new AvatarMarkupParser(_avatarEmotions, _avatarGestures) : null
-            };
-            if (ShouldRouteSpeechToAvatar)
-            {
-                // One bounded connect + apply attempt per assistant reply, not per clip.
-                streamState.AvatarRoutingEnabled = await AvatarRuntimeSettings.EnsureReadyAsync();
-            }
-
-            _ttsStreams[messageId] = streamState;
-        }
-
+        var streamState = await GetSpeechStreamAsync(messageId);
         var queuedAny = false;
         var textSegmentIndex = 0;
         foreach (var segment in message.Segments.Where(segment => segment.Type == ChatSegmentType.Text))
@@ -376,6 +361,40 @@ public partial class ChatPanel
         }
 
         return QueueSpeech(plainTrailingText, streamState, trailingCues) || queuedAny;
+    }
+
+    private async Task<TtsStreamState> GetSpeechStreamAsync(string messageId)
+    {
+        if (_ttsStreams.TryGetValue(messageId, out var streamState)) { return streamState; }
+
+        streamState = new TtsStreamState
+        {
+            MarkupParser = _avatarEmotions.Count > 0 || _avatarGestures.Count > 0
+                ? new AvatarMarkupParser(_avatarEmotions, _avatarGestures) : null
+        };
+        if (ShouldRouteSpeechToAvatar)
+        {
+            // One bounded connect + apply attempt per assistant reply, not per clip.
+            streamState.AvatarRoutingEnabled = await AvatarRuntimeSettings.EnsureReadyAsync();
+        }
+
+        _ttsStreams[messageId] = streamState;
+        return streamState;
+    }
+
+    // Marks text the agent wrote before the call as spoken, so its next words are the first ones the user hears.
+    private async Task SkipWrittenSpeechAsync()
+    {
+        if (!RunProjections.TryGetSnapshot(UserScope.UserId, ChatThread.Id, out var snapshot) || snapshot?.RunMessages is not { } messages) { return; }
+
+        foreach (var message in messages.Where(message => message.From == MessageOwner.Bot))
+        {
+            var stream = await GetSpeechStreamAsync(message.MessageId);
+            foreach (var segment in message.Segments.Where(segment => segment.Type == ChatSegmentType.Text))
+            {
+                stream.SegmentTextLengths.Add(segment.Text.Length);
+            }
+        }
     }
 
     // Markup is removed before Markdown cleanup so cue offsets match the spoken words.
@@ -894,6 +913,10 @@ public partial class ChatPanel
     private Task ResumeVoiceModeListeningAsync()
     {
         ResetVoiceModeTurnState();
+
+        // After an agent's greeting the detector still waits for the wake phrase, so there is nothing to time out.
+        if (_capture?.PendingWakePhrase is { } phrase) { SetLiveListening(phrase); return Task.CompletedTask; }
+
         _voiceModeState = VoiceModeState.Listening;
         InputPlaceholder = Loc.GetOrDefault(ChatTextKeys.VoiceModeWaitingPlaceholder, "Waiting for speech...");
         ArmVoiceIdle();

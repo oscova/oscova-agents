@@ -502,6 +502,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         DownloadService.DownloadsChanged += OnDownloadsChangedForSpeech;
         _goalStore = UserScope.ConversationGoals;
         _goalStore.Changed += OnGoalChanged;
+        UserScope.Calls.Changed += OnCallChanged;
     }
 
     protected override async Task OnParametersSetAsync()
@@ -532,6 +533,9 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         }
 
         if (IsConversationLoading) { return; }
+
+        // Answering an incoming call opens its chat here. Microphone startup must not hold up the chat's own loading.
+        _ = SyncCallAsync();
 
         if (_goalThreadId != ChatThread.Id) { await RefreshGoalAsync(); }
 
@@ -702,7 +706,13 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
-        if (_goalStore is not null) { _goalStore.Changed -= OnGoalChanged; }
+        if (_goalStore is not null)
+        {
+            _goalStore.Changed -= OnGoalChanged;
+
+            // Both handlers are added together, so a panel that never initialized has neither.
+            UserScope.Calls.Changed -= OnCallChanged;
+        }
 
         RestoreGoalComposer();
         // Upload staging has not submitted a run, so its draft remains safe to recover.
@@ -2358,7 +2368,9 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
 
     private async Task<bool> EnsureThreadExistsBeforeFirstRunAsync(PendingSend send)
     {
-        if (send.Thread.DisplayMessages.Count > 0)
+        // A task's call chat is saved with a session before its first message. Creating it again would erase that session.
+        // After a reload, only the view still reports the session.
+        if (send.Thread.SessionElement is not null || ThreadView?.HasSession == true || send.Thread.DisplayMessages.Count > 0)
         {
             return true;
         }
@@ -2652,15 +2664,18 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
     }
 
     // The continuation carries its own instruction and leaves the entire composer draft in place.
-    private Task ContinueInterruptedRunAsync() => ProcessPendingSendAsync(CapturePendingSend() with
+    private Task ContinueInterruptedRunAsync() => ProcessPendingSendAsync(CreateContinuation(
+        ThreadView?.ContinuationRecipientAgentId ?? ChatParticipantSessions.Read(ChatThread.SessionElement).LastRecipientId));
+
+    private PendingSend CreateContinuation(string? recipientId) => CapturePendingSend() with
     {
         UserText = string.Empty,
         Attachments = [],
         Files = [],
         ContinueSession = true,
         ClearComposer = false,
-        RecipientAgentId = ThreadView?.ContinuationRecipientAgentId ?? ChatParticipantSessions.Read(ChatThread.SessionElement).LastRecipientId
-    });
+        RecipientAgentId = recipientId
+    };
 
     private async Task SubmitComposerAsync()
     {
@@ -2685,6 +2700,8 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         var recipientId = SelectedRecipientId;
         // Playback resumes when the server publishes this exact spoken follow-up.
         if (spoken is not null) { _spokenFollowUpId = followUp.MessageId; }
+
+        _sentFollowUpIds.Add(followUp.MessageId);
 
         var pending = new PendingFollowUp(thread.Id, followUp);
         _pendingFollowUps.Add(pending);
@@ -3393,9 +3410,10 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
                     if (IsVoiceModeActive)
                     {
                         ResetVoiceModeTurnState();
-                        _voiceModeState = VoiceModeState.Listening;
-                        InputPlaceholder = GetListeningPlaceholder();
-                        ArmVoiceIdle();
+
+                        // Stopping an agent's greeting returns to wake phrase standby, which has nothing to time out.
+                        SetLiveListening(_capture?.PendingWakePhrase);
+                        if (_voiceModeState == VoiceModeState.Listening) { ArmVoiceIdle(); }
                     }
 
                     break;
@@ -3416,7 +3434,8 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         }
         finally
         {
-            _locallyStartedEffectRunId = null;
+            // The user can send again while this completion is still refreshing the screen. This tab keeps owning that newer run.
+            if (_locallyStartedEffectRunId == snapshot.RunId) { _locallyStartedEffectRunId = null; }
         }
     }
 

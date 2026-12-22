@@ -1249,5 +1249,8 @@
   <data name="Chat.LiveVoiceWaiting" xml:space="preserve"><value>Menunggu “{0}”</value></data>
   <data name="Chat.LiveVoiceHearing" xml:space="preserve"><value>Ucapan terdeteksi…</value></data>
   <data name="Chat.LiveVoiceSpeaking" xml:space="preserve"><value>Berbicara sambil mendengarkan Anda</value></data>
+  <data name="Chat.IncomingCallTitle" xml:space="preserve"><value>{0} menelepon</value></data>
+  <data name="Chat.IncomingCallAnswer" xml:space="preserve"><value>Jawab</value></data>
+  <data name="Chat.IncomingCallDecline" xml:space="preserve"><value>Tolak</value></data>
   <data name="Chat.Workspace.HistoryIncomplete" xml:space="preserve"><value>Berkas disimpan. Riwayatnya tidak dapat diperbarui.</value></data>
 </root>

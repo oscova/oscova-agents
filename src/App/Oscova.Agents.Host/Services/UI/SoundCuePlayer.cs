@@ -28,8 +28,8 @@ public sealed class SoundCuePlayer : IAsyncDisposable
         _logger = logger;
     }
 
-    /// <summary>Plays the given cue, honoring the user's master + per-cue sound settings.</summary>
-    public async Task PlayAsync(SoundCue cue)
+    /// <summary>Plays the given cue, honoring the user's master + per-cue sound settings. A looping cue repeats until <see cref="StopAsync"/>.</summary>
+    public async Task PlayAsync(SoundCue cue, bool loop = false)
     {
         if (!_userScope.SoundSettings.MasterEnabled)
         {
@@ -39,7 +39,7 @@ public sealed class SoundCuePlayer : IAsyncDisposable
         try
         {
             var module = await EnsureModuleAsync().ConfigureAwait(false);
-            await module.InvokeVoidAsync("play", CueId(cue)).ConfigureAwait(false);
+            await module.InvokeVoidAsync("play", CueId(cue), loop).ConfigureAwait(false);
         }
         catch (Exception ex)
         {
@@ -47,6 +47,15 @@ public sealed class SoundCuePlayer : IAsyncDisposable
             // Interop fails during prerender/circuit teardown; a cue must never disrupt the action that triggered it.
             _logger.LogDebug(ex, "Failed to play sound cue {Cue}.", cue);
         }
+    }
+
+    /// <summary>Stops the looping cue. Without one, or before any cue has played, nothing happens.</summary>
+    public async Task StopAsync()
+    {
+        if (_moduleTask is null) { return; }
+
+        try { await (await _moduleTask.ConfigureAwait(false)).InvokeVoidAsync("stop").ConfigureAwait(false); }
+        catch (Exception ex) { _logger.LogDebug(ex, "Failed to stop the looping sound cue."); }
     }
 
     /// <summary>Re-applies the current sound settings to the loaded module after a settings change.</summary>

@@ -34,6 +34,9 @@ internal sealed class LiveVoiceCapture(string userId, string threadId, bool save
         get { lock (_lock) { return _disposed ? new CancellationToken(true) : _ended.Token; } }
     }
     internal string? WakePhrase => processor.WakePhrase;
+
+    /// <summary>Gets the phrase the detector is still waiting for, or null while it listens to everything.</summary>
+    internal string? PendingWakePhrase { get; private set; } = processor.WakePhrase;
     internal int WaitMilliseconds => processor.ContinuationWaitMilliseconds;
 
     internal CancellationToken? Attach()
@@ -52,7 +55,10 @@ internal sealed class LiveVoiceCapture(string userId, string threadId, bool save
         lock (_lock)
         {
             // Navigation can release the detector after the socket has received its last frame.
-            return _disposed ? default : processor.Process(bytes);
+            var frame = _disposed ? default : processor.Process(bytes);
+            if (frame.Wake) { PendingWakePhrase = null; }
+
+            return frame;
         }
     }
 
@@ -62,7 +68,10 @@ internal sealed class LiveVoiceCapture(string userId, string threadId, bool save
     {
         lock (_lock)
         {
-            if (!_disposed) { processor.ReturnToStandby(); }
+            if (_disposed) { return; }
+
+            processor.ReturnToStandby();
+            PendingWakePhrase = WakePhrase;
         }
     }
 

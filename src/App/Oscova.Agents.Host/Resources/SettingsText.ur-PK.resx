@@ -301,6 +301,9 @@
 	<data name="Settings.SoundEffects.Cue.Notify"><value>اطلاع کی آمد</value></data>
 	<data name="Settings.SoundEffects.Cue.Tap"><value>ابتدائی پرامپٹ ٹیپ</value></data>
 	<data name="Settings.SoundEffects.Cue.Complete"><value>آن بورڈنگ مکمل</value></data>
+	<data name="Settings.SoundEffects.Cue.Ring"><value>آنے والی کال</value></data>
+	<data name="Settings.SoundEffects.Cue.Connect"><value>کال منسلک ہو گئی</value></data>
+	<data name="Settings.SoundEffects.Cue.Hangup"><value>کال ختم ہو گئی</value></data>
 	<data name="Settings.Network.LoadingMessage"><value>نیٹ ورک کی ترتیبات لوڈ ہو رہی ہیں...</value></data>
 	<data name="Settings.Network.AccessTitle"><value>نیٹ ورک تک رسائی</value></data>
 	<data name="Settings.Network.EnableAccessLabel"><value>دوسرے آلات سے رسائی کی اجازت دیں</value></data>

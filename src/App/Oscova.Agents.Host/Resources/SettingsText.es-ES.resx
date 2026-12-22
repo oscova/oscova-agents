@@ -301,6 +301,9 @@
 	<data name="Settings.SoundEffects.Cue.Notify"><value>Llegada de notificación</value></data>
 	<data name="Settings.SoundEffects.Cue.Tap"><value>Toque de sugerencia inicial</value></data>
 	<data name="Settings.SoundEffects.Cue.Complete"><value>Onboarding completado</value></data>
+	<data name="Settings.SoundEffects.Cue.Ring"><value>Llamada entrante</value></data>
+	<data name="Settings.SoundEffects.Cue.Connect"><value>Llamada conectada</value></data>
+	<data name="Settings.SoundEffects.Cue.Hangup"><value>Llamada finalizada</value></data>
 	<data name="Settings.Network.LoadingMessage"><value>Cargando configuración de red...</value></data>
 	<data name="Settings.Network.AccessTitle"><value>Acceso de red</value></data>
 	<data name="Settings.Network.EnableAccessLabel"><value>Permitir acceso desde otros dispositivos</value></data>

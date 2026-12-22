@@ -1177,5 +1177,8 @@
   <data name="Chat.LiveVoiceWaiting" xml:space="preserve"><value>Waiting for ‘{0}’</value></data>
   <data name="Chat.LiveVoiceHearing" xml:space="preserve"><value>Hearing speech…</value></data>
   <data name="Chat.LiveVoiceSpeaking" xml:space="preserve"><value>Speaking · listening for you</value></data>
+  <data name="Chat.IncomingCallTitle" xml:space="preserve"><value>{0} is calling</value></data>
+  <data name="Chat.IncomingCallAnswer" xml:space="preserve"><value>Answer</value></data>
+  <data name="Chat.IncomingCallDecline" xml:space="preserve"><value>Decline</value></data>
   <data name="Chat.Workspace.HistoryIncomplete" xml:space="preserve"><value>File saved. Its history could not be updated.</value></data>
 </root>

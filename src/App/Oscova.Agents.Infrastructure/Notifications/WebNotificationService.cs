@@ -27,15 +27,21 @@ public class WebNotificationService(
         string? title, CancellationToken ct)
     {
         var thread = await CreateNotificationThreadAsync(userId, agentId, message, title, sessionElement, ct).ConfigureAwait(false);
-        await chatThreadRepository.CreateThreadAsync(userId, thread, setCurrent: false, ct).ConfigureAwait(false);
-        await chatThreadNotifications.NotifyAsync(userId, new ChatThreadChanged()).ConfigureAwait(false);
+        await CreateThreadAsync(userId, thread, ct).ConfigureAwait(false);
         await PublishBellNotificationAsync(userId, agentId, thread).ConfigureAwait(false);
         return thread;
     }
 
+    /// <summary>Saves a handed-off thread and refreshes open chat lists without selecting it.</summary>
+    internal async Task CreateThreadAsync(string userId, ChatThread thread, CancellationToken ct)
+    {
+        await chatThreadRepository.CreateThreadAsync(userId, thread, setCurrent: false, ct).ConfigureAwait(false);
+        await chatThreadNotifications.NotifyAsync(userId, new ChatThreadChanged()).ConfigureAwait(false);
+    }
+
     internal async Task<ChatThread> GetOwnedThreadAsync(string userId, string threadId, CancellationToken ct)
         => await chatThreadRepository.GetThreadAsync(userId, threadId, ct).ConfigureAwait(false)
-            ?? throw new ToolFailureException("The conversation is unavailable. Start a chat before sending a notification.");
+            ?? throw new ToolFailureException("The conversation is unavailable. Start a chat first.");
 
     private async Task<ChatThread> CreateNotificationThreadAsync(
         string userId,

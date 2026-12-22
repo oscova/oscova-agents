@@ -1249,5 +1249,8 @@
   <data name="Chat.LiveVoiceWaiting" xml:space="preserve"><value>‘{0}’ की प्रतीक्षा है</value></data>
   <data name="Chat.LiveVoiceHearing" xml:space="preserve"><value>बोली सुनाई दे रही है…</value></data>
   <data name="Chat.LiveVoiceSpeaking" xml:space="preserve"><value>बोलते हुए आपकी बात सुन रहा है</value></data>
+  <data name="Chat.IncomingCallTitle" xml:space="preserve"><value>{0} कॉल कर रहा है</value></data>
+  <data name="Chat.IncomingCallAnswer" xml:space="preserve"><value>उत्तर दें</value></data>
+  <data name="Chat.IncomingCallDecline" xml:space="preserve"><value>अस्वीकार करें</value></data>
   <data name="Chat.Workspace.HistoryIncomplete" xml:space="preserve"><value>फ़ाइल सहेजी गई। उसका इतिहास अपडेट नहीं हो सका।</value></data>
 </root>

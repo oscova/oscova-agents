@@ -153,6 +153,8 @@ public sealed class AgentDefinitionRepository(
                 ToolNaming.BuildToolsetQualifiedName<McpRegistryToolset>(nameof(McpRegistryToolset.SearchMcpServersAsync)),
                 ToolNaming.BuildToolsetQualifiedName<McpRegistryToolset>(nameof(McpRegistryToolset.InstallMcpServerAsync)),
                 ToolNaming.BuildToolsetQualifiedName<NotificationToolset>(nameof(NotificationToolset.NotifyUserAsync)),
+                ToolNaming.BuildToolsetQualifiedName<CallToolset>(nameof(CallToolset.StartAsync)),
+                ToolNaming.BuildToolsetQualifiedName<CallToolset>(nameof(CallToolset.EndAsync)),
                 ToolNaming.BuildToolsetQualifiedName<ReadLogsTool>(nameof(ReadLogsTool.ReadAsync)),
                 ToolNaming.BuildToolsetQualifiedName<ChatHistoryToolset>(nameof(ChatHistoryToolset.ListChatsAsync)),
                 ToolNaming.BuildToolsetQualifiedName<ChatHistoryToolset>(nameof(ChatHistoryToolset.ReadChatAsync)),

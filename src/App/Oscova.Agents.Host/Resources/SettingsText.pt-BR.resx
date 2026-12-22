@@ -301,6 +301,9 @@
 	<data name="Settings.SoundEffects.Cue.Notify"><value>Chegada de notificação</value></data>
 	<data name="Settings.SoundEffects.Cue.Tap"><value>Toque no prompt inicial</value></data>
 	<data name="Settings.SoundEffects.Cue.Complete"><value>Configuração inicial concluída</value></data>
+	<data name="Settings.SoundEffects.Cue.Ring"><value>Chamada recebida</value></data>
+	<data name="Settings.SoundEffects.Cue.Connect"><value>Chamada conectada</value></data>
+	<data name="Settings.SoundEffects.Cue.Hangup"><value>Chamada encerrada</value></data>
 	<data name="Settings.Network.LoadingMessage"><value>Carregando configurações de rede...</value></data>
 	<data name="Settings.Network.AccessTitle"><value>Acesso à rede</value></data>
 	<data name="Settings.Network.EnableAccessLabel"><value>Permitir acesso a partir de outros dispositivos</value></data>

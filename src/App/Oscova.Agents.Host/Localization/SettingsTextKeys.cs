@@ -373,6 +373,9 @@ public static class SettingsTextKeys
     public const string SoundCueNotifyLabel = "Settings.SoundEffects.Cue.Notify";
     public const string SoundCueTapLabel = "Settings.SoundEffects.Cue.Tap";
     public const string SoundCueCompleteLabel = "Settings.SoundEffects.Cue.Complete";
+    public const string SoundCueRingLabel = "Settings.SoundEffects.Cue.Ring";
+    public const string SoundCueConnectLabel = "Settings.SoundEffects.Cue.Connect";
+    public const string SoundCueHangupLabel = "Settings.SoundEffects.Cue.Hangup";
     public const string NetworkLoadingMessage = "Settings.Network.LoadingMessage";
     public const string NetworkAccessTitle = "Settings.Network.AccessTitle";
     public const string NetworkEnableAccessLabel = "Settings.Network.EnableAccessLabel";

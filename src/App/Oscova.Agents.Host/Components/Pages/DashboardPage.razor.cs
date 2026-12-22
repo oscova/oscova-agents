@@ -347,6 +347,24 @@ public partial class DashboardPage : ComponentBase, IDisposable
             return;
         }
 
+        // A task's chat is saved only after its call connects, so the answered call opens as a local draft.
+        if (UserScope.Calls.Current is { } call && call.Owner == Drafts && call.ThreadId == _requestedThreadId &&
+            !await UserScope.ChatThreadRepository.ThreadExistsAsync(UserScope.UserId, call.ThreadId, cancellationToken))
+        {
+            StartNewChatDraft();
+            _currentChatThread = new ChatThread { Id = call.ThreadId, AgentId = call.AgentId, AgentName = call.AgentName };
+            ApplyCurrentThreadAgentDefaults();
+
+            // The agent speaks first, before the user can check the model, so its own model replaces the last chat's pick.
+            // The status check that follows a switch must not hold up the call.
+            if (Guid.TryParse(CustomAgents.Prepend(MainAgent).FirstOrDefault(agent => agent.Id == call.AgentId)?.ModelOverrideId, out var modelId))
+            {
+                _ = SelectProviderAsync(modelId);
+            }
+
+            return;
+        }
+
         await SelectConversationAsync(_requestedThreadId, cancellationToken, refreshMissing: false);
     }
 

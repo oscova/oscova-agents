@@ -23,4 +23,13 @@ With **Browser and avatar**, the browser and the avatar play the same reply, so 
 
 Choose English, Spanish, Chinese, Hindi, French, Portuguese or Arabic for the spoken-language model. You can choose a different display language. Installed wake models also work offline.
 
+## Let your agent call you
+
+Ask your agent to call you in chat, or write it into a task, such as "Call me when the report is ready." The agent uses the `call__start` and `call__end` tools. New main agents have both enabled. For an existing agent, enable them in its editor.
+
+- **From the open chat:** Live Voice starts in the tab where you asked, and the agent speaks its next reply.
+- **From a task, a messaging channel or a chat you have left:** a prompt shows the agent's name over whichever page is open. Select **Answer** within 30 seconds to start Live Voice, or **Decline**. A task's call continues in a new chat, and every other call opens the chat it came from.
+
+Keep Oscova open and unlocked in a browser to receive a call. The agent speaks first, then waits for your wake phrase if you use one. Ask the agent to hang up, or select **Stop Live Voice**. You can have one call at a time.
+
 See [Voice](references/user-guide-getting-started-voice.md) for speech provider setup and [Plugins](references/user-guide-settings-and-admin-plugins.md) for installation.

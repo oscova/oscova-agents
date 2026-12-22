@@ -1,10 +1,11 @@
-// Plays short, one-shot UI sound cues. Kept separate from audioQueue.js (TTS playback)
-// because these are tiny, fire-and-forget feedback sounds with their own enable/volume gating.
+// Plays short UI sound cues once, or repeats one until stop(). Kept separate from audioQueue.js
+// (TTS playback) because these are tiny feedback sounds with their own enable/volume gating.
 
 const cues = {};        // id -> HTMLAudioElement template, cloned per play so rapid repeats can overlap
 let enabled = true;
 let volume = 0.35;
 let cueEnabled = {};    // id -> bool; a missing id means the cue is enabled
+let looping = null;     // the one cue that repeats until stop()
 
 export function configure(options) {
     if (!options) {
@@ -25,7 +26,7 @@ export function preload(ids, basePath) {
     }
 }
 
-export function play(id) {
+export function play(id, loop = false) {
     if (!enabled || cueEnabled[id] === false) {
         return;
     }
@@ -35,9 +36,19 @@ export function play(id) {
     }
     const node = template.cloneNode();
     node.volume = volume;
+    if (loop) {
+        stop();
+        node.loop = true;
+        looping = node;
+    }
     // Autoplay policy can reject playback before the first user gesture; that is expected and harmless.
     const result = node.play();
     if (result && typeof result.catch === "function") {
         result.catch(() => {});
     }
+}
+
+export function stop() {
+    looping?.pause();
+    looping = null;
 }

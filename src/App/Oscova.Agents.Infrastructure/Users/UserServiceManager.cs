@@ -1,6 +1,7 @@
 using Oscova.Agents.Core.AgentPlugins;
 using System.Diagnostics.CodeAnalysis;
 using Oscova.Agents.Browsing;
+using Oscova.Agents.Infrastructure.Calls;
 using Oscova.Agents.Infrastructure.Projects;
 using Oscova.Agents.Core.Channels;
 using Microsoft.EntityFrameworkCore;
@@ -559,6 +560,7 @@ public sealed class UserServiceManager(
             };
             var builtInContributions = new AgentPluginBuilder()
                 .AddToolset(_ => ActivatorUtilities.CreateInstance<SpeechToolset>(services, workspaceFiles))
+                .AddToolset(_ => ActivatorUtilities.CreateInstance<CallToolset>(services, webNotifications))
                 .AddToolset(_ => ActivatorUtilities.CreateInstance<VisualizationToolset>(services, workspaceFiles))
                 .AddToolset(_ => ActivatorUtilities.CreateInstance<ImageToolset>(services))
                 .AddToolset(_ => new WaitToolset(() => runContextAccessor.Current?.DelegatedWork,
@@ -898,6 +900,8 @@ public sealed class UserServiceManager(
             {
                 TaskContributions = taskContributions,
                 ResolveLiveVoice = resolveLiveVoice,
+                Calls = new UserCalls(services.GetRequiredService<TimeProvider>()),
+                CallDestinations = [new WebCallDestination()],
                 PluginContributions = pluginContributions,
                 BrowserWorkspace = browserWorkspace,
                 KnowledgeRecall = knowledgeRecall,

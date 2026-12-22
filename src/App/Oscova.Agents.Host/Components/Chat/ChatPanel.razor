@@ -57,10 +57,11 @@
 
             @if (UserScope.LiveVoice is not null)
             {
+                @* An agent can start a call while these locks apply, so they never block hanging up. *@
                 <button class="btn btn-ghost btn-circle btn-sm @(IsVoiceModeActive ? "text-accent" : "")"
                         @onclick="ToggleVoiceModeAsync" title="@LiveVoiceControl" aria-label="@LiveVoiceControl"
-                        aria-pressed="@(IsVoiceModeActive ? "true" : "false")" disabled="@(_goalEditing is not null || !IsServiceRunning || IsPushToTalkActive)">
-                    <iconify-icon icon="@(IsVoiceModeActive ? "lucide:phone-off" : "lucide:phone")" width="16" height="16"></iconify-icon>
+                        aria-pressed="@(IsVoiceModeActive ? "true" : "false")" disabled="@(!ShowLiveVoiceStatus && (_goalEditing is not null || !IsServiceRunning || IsPushToTalkActive))">
+                    <iconify-icon icon="@(ShowLiveVoiceStatus ? "lucide:phone-off" : "lucide:phone")" width="16" height="16"></iconify-icon>
                     <span class="custom-chat-action-label">@LiveVoiceControl</span>
                 </button>
             }

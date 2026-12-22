@@ -487,11 +487,14 @@ public sealed class ChatRunHost(
                 runToken,
                 requestedAgent, run.Replaces).ConfigureAwait(false);
             previousOutcome = ChatThreadAgentSessionStore.GetRunOutcome(session);
+
+            // Only a voice call's opening turn continues a session with text. It resumes no interrupted run.
+            var opensCall = continueSession && !string.IsNullOrWhiteSpace(run.Context.Messages.LastOrDefault()?.Text);
             if (continueSession &&
-                (run.Stream is not null ||
-                 previousOutcome is not (ChatRunOutcome.Stopped or ChatRunOutcome.Failed) ||
-                 !session.TryGetInMemoryChatHistory(out var savedHistory) ||
-                 !savedHistory.Any(message => message.Role == Microsoft.Extensions.AI.ChatRole.User)))
+                (run.Stream is not null || !opensCall &&
+                 (previousOutcome is not (ChatRunOutcome.Stopped or ChatRunOutcome.Failed) ||
+                  !session.TryGetInMemoryChatHistory(out var savedHistory) ||
+                  !savedHistory.Any(message => message.Role == Microsoft.Extensions.AI.ChatRole.User))))
             {
                 throw new InvalidOperationException("The interrupted session could not be restored for continuation.");
             }
@@ -527,7 +530,8 @@ public sealed class ChatRunHost(
                 UserId = run.UserId,
                 ChatOptions = run.Context.ChatOptions,
                 AllowUserQuestions = run.Stream is null,
-                InterruptedOutcome = continueSession ? previousOutcome : ChatRunOutcome.None,
+                ContinueSession = continueSession,
+                InterruptedOutcome = continueSession && !opensCall ? previousOutcome : ChatRunOutcome.None,
                 SessionRewound = consultationTurn && regenerate,
                 Replaces = run.Replaces,
                 QuestionAnswer = run.QuestionAnswer,

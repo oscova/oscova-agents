@@ -1,0 +1,70 @@
+@inject UserServiceScope UserScope
+@inject ChatDraftState Drafts
+@inject SoundCuePlayer Sound
+@inject NavigationManager NavigationManager
+@inject IStringLocalizer<ChatText> Loc
+@implements IDisposable
+
+@if (Pending is { } call)
+{
+    <div class="toast toast-top toast-end" style="z-index:1000;" role="alertdialog" aria-labelledby="incoming-call-title">
+        <article class="app-solid-overlay-surface bg-base-100 rounded-box border border-base-200 shadow-lg">
+            <div class="flex items-center gap-3 px-4 py-3">
+                <span class="iconify lucide--phone size-4 shrink-0" aria-hidden="true"></span>
+                <p id="incoming-call-title" class="grow font-medium wrap-anywhere" role="alert">@string.Format(Loc.GetOrDefault(ChatTextKeys.IncomingCallTitle, "{0} is calling"), call.AgentName)</p>
+            </div>
+            <div class="flex flex-wrap items-end gap-2 px-4 pt-2 pb-4">
+                <button type="button" class="btn btn-sm ms-auto gap-2 border-none whitespace-nowrap" @onclick="() => Decline(call)">
+                    <span class="iconify lucide--x size-4" aria-hidden="true"></span>
+                    @Loc.GetOrDefault(ChatTextKeys.IncomingCallDecline, "Decline")
+                </button>
+                <button type="button" class="btn btn-sm btn-primary gap-2 border-none whitespace-nowrap" @onclick="() => Answer(call)">
+                    <span class="iconify lucide--phone size-4" aria-hidden="true"></span>
+                    @Loc.GetOrDefault(ChatTextKeys.IncomingCallAnswer, "Answer")
+                </button>
+            </div>
+        </article>
+    </div>
+}
+
+@code {
+    private readonly CultureInfo _culture = CultureInfo.CurrentUICulture;
+    private bool _isRinging;
+
+    // Once one tab answers, the others stop ringing.
+    private VoiceCall? Pending => UserScope.Calls.Current is { IsRinging: true, Owner: null, Channel: NotificationChannels.Web } call ? call : null;
+
+    protected override void OnInitialized() => UserScope.Calls.Changed += OnCallChanged;
+
+    private void OnCallChanged(object? sender, EventArgs args) => _ = InvokeAsync(() =>
+    {
+        // A scheduled task raises this under the server's culture.
+        CultureInfo.CurrentUICulture = _culture;
+        StateHasChanged();
+    });
+
+    // The sound follows the prompt on screen, including on a page opened while the call already rings.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_isRinging == (Pending is not null)) { return; }
+
+        _isRinging = !_isRinging;
+        if (!_isRinging) { await Sound.StopAsync(); }
+        else if (!UserScope.UiSettings.AreNotificationsMuted) { await Sound.PlayAsync(SoundCue.Ring, loop: true); }
+    }
+
+    private void Decline(VoiceCall call)
+    {
+        call.End();
+        _ = Sound.PlayAsync(SoundCue.Hangup);
+    }
+
+    // This tab becomes the call's owner, identified by its own draft state. Its chat page opens the thread,
+    // and the chat panel starts the microphone.
+    private void Answer(VoiceCall call)
+    {
+        if (UserScope.Calls.Answer(call, Drafts)) { NavigationManager.NavigateTo($"/?threadId={call.ThreadId}"); }
+    }
+
+    public void Dispose() => UserScope.Calls.Changed -= OnCallChanged;
+}
