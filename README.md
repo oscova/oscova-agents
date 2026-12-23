@@ -245,4 +245,6 @@ Please report vulnerabilities privately. See [SECURITY.md](SECURITY.md).
 
 ## License
 
+Copyright © 2026 oscova.ai
+
 The framework and plugins are licensed under [Apache-2.0](LICENSE). The app, published under `src/App/` on the `app` branch, is licensed under AGPL-3.0 with a plugin exception: plugins built only against the Apache-2.0 framework are not covered by the AGPL. The official build uses a proprietary theme that is not included in this repository. The Oscova Avatar Engine is distributed separately as a free binary.
