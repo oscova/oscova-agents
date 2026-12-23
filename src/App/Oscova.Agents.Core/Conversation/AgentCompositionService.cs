@@ -755,7 +755,7 @@ public partial class AgentCompositionService(
         return ToolReference().Replace(instruction, match => names.GetValueOrDefault(Regex.Unescape(match.Groups["key"].Value), string.Empty));
     }
 
-    [GeneratedRegex("""\{\{\s*tools(?:\.(?<key>\w+)|\["(?<key>(?:[\w-]|\\u[0-9a-fA-F]{4})+)"\])\s*\}\}""")]
+    [GeneratedRegex("""\{\{\s*tools(?:\.(?<key>\w+)|\["(?<key>(?:[\w-]|\\u[0-9a-fA-F]{4})+)"\])\s*\}\}""", RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]
     private static partial Regex ToolReference();
 
     private async Task<AIContextProvider> CreateEnvironmentProviderAsync(

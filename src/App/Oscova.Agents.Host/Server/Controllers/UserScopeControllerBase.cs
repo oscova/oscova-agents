@@ -53,12 +53,12 @@ public abstract class UserScopeControllerBase(UserServiceManager userServiceMana
             : File(stream, "application/octet-stream", name, enableRangeProcessing: true);
     }
 
-    protected static List<ToolGroup> GetToolGroups(
+    protected static IReadOnlyList<ToolGroup> GetToolGroups(
         AppService appService,
         IReadOnlySet<string>? availableToolNames = null)
     {
         return [.. appService.AllTools
-            .Where(tool => availableToolNames is null || availableToolNames.Contains(tool.Name))
+            .Where(tool => availableToolNames?.Contains(tool.Name) != false)
             .GroupBy(tool => appService.CrewService.Tools.GetServerName(tool), StringComparer.OrdinalIgnoreCase)
             .OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase)
             .Select(group => new ToolGroup

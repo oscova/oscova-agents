@@ -704,6 +704,13 @@ public class AppService(
         NotifyStateChanged();
     }
 
+    /// <summary>Changes and saves the main agent as one step, so a reload cannot land in between.</summary>
+    public Task UpdateMainAgentAsync(Action<AgentDefinition> apply) => RunCustomAgentMutationAsync(() =>
+    {
+        apply(MainAgentDefinition);
+        return SaveMainAgentAsync();
+    });
+
     public async Task ReloadCustomAgentsAsync()
     {
         await RunCustomAgentMutationAsync(async () =>

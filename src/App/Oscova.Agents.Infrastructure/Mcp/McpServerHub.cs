@@ -613,12 +613,12 @@ public sealed class McpServerHub : IMcpServerHub
     private IDisposable? BeginUserScope() =>
         _logger.BeginScope(new Dictionary<string, object?> { ["userId"] = _userId });
 
-    // ServerInfo throws when a server negotiated through discovery omits its optional identity metadata.
+    // ServerInfo is null when a server found through discovery omits its identity, and throws while the client is not connected.
     private static string GetServerInfoName(McpClient client)
     {
         try
         {
-            return client.ServerInfo.Name;
+            return client.ServerInfo?.Name ?? "(unknown)";
         }
         catch (InvalidOperationException)
         {

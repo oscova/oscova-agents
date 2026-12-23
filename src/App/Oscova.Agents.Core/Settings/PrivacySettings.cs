@@ -63,7 +63,7 @@ public sealed class PrivacySettings : SettingsBase
     {
         IsLocalOnly = data.IsLocalOnly;
         IdleLogoutMinutes = data.IdleLogoutMinutes;
-        MaskedWords = data.MaskedWords;
+        MaskedWords = [.. data.MaskedWords];
     }
 
     public override string ToYaml() => Yaml.Serialize(CreateSnapshot());
@@ -83,6 +83,6 @@ public sealed class PrivacySettings : SettingsBase
         public int IdleLogoutMinutes { get; set; }
 
         // Settings saved before masked words existed have no list and load as empty.
-        public List<MaskedWord> MaskedWords { get; set; } = [];
+        public IList<MaskedWord> MaskedWords { get; set; } = [];
     }
 }

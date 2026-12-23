@@ -17,7 +17,7 @@ public sealed class TaskConfiguration
     public IList<SelectableAgent> AvailableAgents { get; set; } = [];
     public IList<AgentDefinition> AvailableAgentDefinitions { get; set; } = [];
     public IList<AgentReference> ExposableAgents { get; set; } = [];
-    public IList<ToolGroup> ToolGroups { get; set; } = [];
+    public IReadOnlyList<ToolGroup> ToolGroups { get; set; } = [];
     /// <summary>
     /// Every value and function a run condition could name, with the tools each needs,
     /// so the editor offers only what the selected agent or draft scope may use.

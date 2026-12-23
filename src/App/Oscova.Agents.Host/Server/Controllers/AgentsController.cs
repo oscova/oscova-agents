@@ -154,19 +154,21 @@ public sealed class AgentsController(
     public async Task<IActionResult> SaveMain([FromBody] AgentDefinition request, CancellationToken ct)
     {
         var userScope = await GetUserScopeAsync(ct);
-        var mainAgent = userScope.AppService.MainAgentDefinition;
-        var validation = ValidateEditableAgent(request, userScope, mainAgent);
+        var validation = ValidateEditableAgent(request, userScope, userScope.AppService.MainAgentDefinition);
         if (validation is not null)
         {
             return validation;
         }
 
-        ApplyAgent(mainAgent, request, allowSharing: false);
-        SanitizeAgentToolReferences(mainAgent, userScope);
-        // Defensive: IsMain/IsShared are server-controlled; never trust the body to set them.
-        mainAgent.IsMain = true;
-        mainAgent.IsShared = false;
-        await userScope.AppService.SaveMainAgentAsync();
+        // The change and the save hold the reload's lock, so a reload cannot put the old definition back.
+        await userScope.AppService.UpdateMainAgentAsync(mainAgent =>
+        {
+            ApplyAgent(mainAgent, request, allowSharing: false);
+            SanitizeAgentToolReferences(mainAgent, userScope);
+            // Defensive: IsMain/IsShared are server-controlled; never trust the body to set them.
+            mainAgent.IsMain = true;
+            mainAgent.IsShared = false;
+        });
 
         return NoContent();
     }
