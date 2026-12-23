@@ -325,7 +325,7 @@ public sealed class AgentTaskToolset(
     [ToolPolicy(ApprovalMode = ToolApprovalMode.RequireApproval)]
     public Task<string> CreateTaskAsync(
         [Description("Short task name shown in the task list.")] string name,
-        [Description("The instruction the agent executes on each run.")] string instruction,
+        [Description("The instruction the agent executes on each run.\nFor reminders or requested messages, instruct the agent to use notification__notify.")] string instruction,
         [Description("Schedule kind: 'interval', 'one_shot', or 'cron'.")] string scheduleKind,
         [Description("Minutes between runs. Required when scheduleKind is 'interval'.")] int? intervalMinutes = null,
         [Description("ISO 8601 date-time for the single run. An offset or Z is preferred; without one, timeZoneId (or the user's configured zone) is used. Required for 'one_shot'.")] string? runAt = null,
