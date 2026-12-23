@@ -11,7 +11,7 @@ Put `oscova-plugin.json` in the plugin directory. The loader searches recursivel
   "id": "example.hello",
   "name": "Example Hello Tools",
   "version": "1.0.0",
-  "frameworkVersionRange": "[5.7.0,6.0.0)",
+  "frameworkVersionRange": "[5.8.0,6.0.0)",
   "assembly": "Example.Hello.dll",
   "entryType": "Example.Hello.MyAgentPlugin"
 }
@@ -37,9 +37,9 @@ Choose the supported `Oscova.Agents` range independently of your plugin's own re
 
 | Range | Supported versions |
 |---|---|
-| `[5.7.0,6.0.0)` | From 5.7.0 up to, but excluding, 6.0.0. Includes later stable minor and patch releases of major 5. |
-| `[5.7.0]` | Exactly 5.7.0. |
-| `[5.7.0,)` | Version 5.7.0 and later, including later majors. Use only if you support them all. |
+| `[5.8.0,6.0.0)` | From 5.8.0 up to, but excluding, 6.0.0. Includes later stable minor and patch releases of major 5. |
+| `[5.8.0]` | Exactly 5.8.0. |
+| `[5.8.0,)` | Version 5.8.0 and later, including later majors. Use only if you support them all. |
 
 In NuGet version ranges, `[` includes the lower bound and `)` excludes the upper bound. The example targets major 5. Development minor releases can break APIs, so limit the range to releases you support.
 

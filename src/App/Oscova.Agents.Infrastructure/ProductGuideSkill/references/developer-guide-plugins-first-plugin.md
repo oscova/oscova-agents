@@ -33,7 +33,7 @@ Create a .NET 10 class library. This project configuration supports local develo
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Oscova.Agents" Version="5.7.0"
+    <PackageReference Include="Oscova.Agents" Version="5.8.0"
                       ExcludeAssets="runtime" PrivateAssets="all" />
   </ItemGroup>
 
@@ -46,7 +46,7 @@ Create a .NET 10 class library. This project configuration supports local develo
 </Project>
 ```
 
-The app and the framework have separate version numbers. For example, Oscova 4.0.0 includes framework 5.7.0. To find yours, run `oscova version` while Oscova is running and read the **Framework** row.
+The app and the framework have separate version numbers. For example, Oscova 4.1.0 includes framework 5.8.0. To find yours, run `oscova version` while Oscova is running and read the **Framework** row.
 
 Set the package version above to the framework package you build against. A plugin compiled against an incompatible framework contract may fail to load.
 
@@ -101,7 +101,7 @@ Add `oscova-plugin.json` to the project root. The project file above copies it b
   "id": "example.hello",
   "name": "Example Hello Tools",
   "version": "1.0.0",
-  "frameworkVersionRange": "[5.7.0,6.0.0)",
+  "frameworkVersionRange": "[5.8.0,6.0.0)",
   "assembly": "Example.Hello.dll",
   "entryType": "Example.Hello.MyAgentPlugin"
 }

@@ -24,7 +24,7 @@ else
     internal static bool Available => File.Exists(EnglishPath);
     private string Title => Loc.GetOrDefault(NavigationTextKeys.WhatsNew, "What's new");
     private MarkupString _html;
-    private RenderFragment Notes => @<div class="artifact-markdown markdown-content">@_html</div>;
+    private RenderFragment Notes => @<div class="artifact-markdown markdown-content whats-new-notes">@_html</div>;
 
     protected override async Task OnInitializedAsync()
     {

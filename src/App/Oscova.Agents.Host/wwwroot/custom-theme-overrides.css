@@ -102,6 +102,9 @@
 .chat-scroll-body .markdown-content a { overflow-wrap: anywhere; }
 
 .markdown-content code {
+    /* Keeps a leading slash or path in place inside right-to-left text. */
+    direction: ltr;
+    unicode-bidi: isolate;
     font-size: 0.875em;
     padding: 0.1em 0.35em;
     border-radius: 0.25rem;
@@ -131,6 +134,13 @@
 .markdown-content hr {
     margin-block: 1em;
     border-top: 1px solid var(--color-base-300);
+}
+
+/* A frame and a size limit keep a screenshot from reading as live controls inside the dialog. */
+.whats-new-notes img {
+    max-width: min(100%, 26rem);
+    border: 1px solid color-mix(in oklab, var(--color-base-content) 20%, transparent);
+    border-radius: var(--radius-box);
 }
 
 /* Block controls remain reachable on touch and sit outside the scrolling content. */
