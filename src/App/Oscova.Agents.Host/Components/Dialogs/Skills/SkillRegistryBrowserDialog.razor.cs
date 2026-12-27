@@ -32,7 +32,7 @@ public partial class SkillRegistryBrowserDialog : ComponentBase, IDisposable
     private bool _installedLoaded;
     private string _dialogPath = string.Empty;
     private int FinishedSources => _preparations.Count(source => source.Finished);
-    private double? OverallPercent => _preparations.Count == 0 ? null : FinishedSources * 100d / _preparations.Count;
+    private double OverallPercent => FinishedSources * 100d / _preparations.Count;
     private string PreparationSummary => string.Format(CultureInfo.CurrentCulture,
         Loc.GetOrDefault(SettingsTextKeys.SkillsFindOnlinePreparationSummary, "Skill sources: {0} of {1} finished."),
         FinishedSources, _preparations.Count);
@@ -356,14 +356,6 @@ public partial class SkillRegistryBrowserDialog : ComponentBase, IDisposable
         public void Begin()
         {
             InProgress = true;
-            Success = false;
-            Error = null;
-            foreach (var step in _steps)
-            {
-                step.Active = false;
-                step.Done = false;
-            }
-
             _steps[0].Active = true;
         }
 

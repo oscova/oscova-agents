@@ -2,7 +2,7 @@
 @inject IStringLocalizer<SettingsText> Loc
 
 @{
-    var sectionInfo = SettingsRegistry.GetSectionInfo(ActiveSection) ?? SettingsRegistry.Sections[0];
+    var sectionInfo = SettingsRegistry.GetSectionInfo(ActiveSection)!;
 }
 
 <PageTitle>@SettingsRegistry.GetSectionLabel(sectionInfo.Key, Loc)</PageTitle>

@@ -145,15 +145,12 @@
                         @if (CanDelete(agent))
                         {
                             <div class="absolute top-3 right-3 z-10 flex items-center gap-1">
-                                @if (CanExport(agent))
-                                {
-                                    <button class="btn btn-circle btn-sm shadow-sm"
-                                            title="@(Loc.GetOrDefault(SettingsTextKeys.AgentsExportButtonTitle, "Export agent"))"
-                                            aria-label="@(Loc.GetOrDefault(SettingsTextKeys.AgentsExportButtonTitle, "Export agent"))"
-                                            @onclick="() => ExportAgentAsync(agent)">
-                                        <iconify-icon icon="lucide:download" class="size-4"></iconify-icon>
-                                    </button>
-                                }
+                                <button class="btn btn-circle btn-sm shadow-sm"
+                                        title="@(Loc.GetOrDefault(SettingsTextKeys.AgentsExportButtonTitle, "Export agent"))"
+                                        aria-label="@(Loc.GetOrDefault(SettingsTextKeys.AgentsExportButtonTitle, "Export agent"))"
+                                        @onclick="() => ExportAgentAsync(agent)">
+                                    <iconify-icon icon="lucide:download" class="size-4"></iconify-icon>
+                                </button>
                                 <button class="btn btn-circle btn-sm text-error shadow-sm"
                                         title="@(Loc.GetOrDefault(SettingsTextKeys.AgentsDeleteButtonTitle, "Delete agent"))"
                                         aria-label="@(Loc.GetOrDefault(SettingsTextKeys.AgentsDeleteButtonTitle, "Delete agent"))"
@@ -200,12 +197,6 @@ else if (_editingAgent is not null)
                          IsEgressDisabled="@_isEgressDisabled"
                          OnSaveRequested="SaveAgentAsync" />
     </div>
-}
-else if (_customizingAgent is not null)
-{
-    <SharedAgentPersonalContextEditor Definition="@_customizingAgent"
-                                      AvailablePlugins="@(_configuration?.AvailablePlugins ?? [])"
-                                      OnBack="HandleCustomizeBackAsync" />
 }
 
 @code {
@@ -268,7 +259,6 @@ else if (_customizingAgent is not null)
         {
             created = await ManagementApiClient.InstallPrebuiltAgentAsync(template.Id);
             _showPrebuilt = false;
-            _customizingAgent = null;
             // Open the ordinary editor only after the complete copy has been saved.
             await ReloadAsync(created.Id);
             ToastService.Show(Loc.GetOrDefault(SettingsTextKeys.AgentsPrebuiltInstalled, "Agent installed. You can edit your copy now."), ToastType.Success);
@@ -300,7 +290,6 @@ else if (_customizingAgent is not null)
         try
         {
             var created = await ManagementApiClient.CreateCustomAgentAsync();
-            _customizingAgent = null;
             await ReloadAsync(created.Id);
         }
         catch (AgentCallableNameCollisionException exception)
@@ -359,7 +348,7 @@ else if (_customizingAgent is not null)
         try
         {
             await ManagementApiClient.SaveCustomAgentAsync(agent);
-            await ReloadAsync(agent.Id, customizeShared: _customizingAgent is not null);
+            await ReloadAsync(agent.Id);
         }
         catch (AgentCallableNameCollisionException exception)
         {
@@ -430,8 +419,6 @@ else if (_customizingAgent is not null)
         return _canManageSharedAgents;
     }
 
-    private bool CanExport(AgentDefinition agent) => CanDelete(agent);
-
     private List<AgentReference> GetExposableAgents(AgentDefinition definition)
     {
         return [.. (_configuration?.ExposableAgents ?? [])
@@ -446,7 +433,7 @@ else if (_customizingAgent is not null)
             .Where(user => !string.Equals(user.Id, definition.OwnerUserId, StringComparison.OrdinalIgnoreCase))];
     }
 
-    private async Task ReloadAsync(string? selectedAgentId = null, bool customizeShared = false)
+    private async Task ReloadAsync(string? selectedAgentId = null)
     {
         var configurationTask = ManagementApiClient.GetAgentConfigurationAsync();
         var privacyTask = SettingsApiClient.GetPrivacySettingsAsync();
@@ -462,8 +449,8 @@ else if (_customizingAgent is not null)
         }
 
         var updated = _configuration.CustomAgents.FirstOrDefault(agent => string.Equals(agent.Id, selectedAgentId, StringComparison.Ordinal));
-        _editingAgent = customizeShared ? null : updated;
-        _customizingAgent = customizeShared ? updated : null;
+        _editingAgent = updated;
+        _customizingAgent = null;
     }
 
     private string FormatSettingsText(string key, string fallback, params object?[] args)

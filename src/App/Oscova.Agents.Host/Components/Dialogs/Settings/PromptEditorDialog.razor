@@ -95,7 +95,7 @@
     }
     private IReadOnlyList<PromptVariableOption> _variables = [];
     private IReadOnlyList<PromptVariableOption> _toolVariables = [];
-    private Func<SavePromptRequest, Task>? _saveContentAsync;
+    private Func<SavePromptRequest, Task> _saveContentAsync = default!;
     private CodeEditor? _editor;
     private bool _isSaving;
     private string? _saveError;
@@ -112,8 +112,8 @@
         _defaultContent = DialogInstance.Get<string?>("DefaultContent", null);
         _mode = DialogInstance.Get<string?>("InstructionMode", null);
         _variables = DialogInstance.Get<IReadOnlyList<PromptVariableOption>>("Variables", []);
-        _toolVariables = DialogInstance.Get<IReadOnlyList<PromptVariableOption>>("ToolVariables") ?? PromptVariableOption.FromTools([]);
-        _saveContentAsync = DialogInstance.Get<Func<SavePromptRequest, Task>?>("SaveContentAsync", null);
+        _toolVariables = DialogInstance.Get<IReadOnlyList<PromptVariableOption>>("ToolVariables")!;
+        _saveContentAsync = DialogInstance.Get<Func<SavePromptRequest, Task>>("SaveContentAsync")!;
     }
 
     private async Task ChangeModeAsync(ChangeEventArgs args)
@@ -141,26 +141,12 @@
         if (result != DialogResult.Ok) { return; }
 
         _saveError = null;
-        try
-        {
-            _content = string.Empty;
-            _mode = InstructionSelection.Default;
-        }
-        catch (Exception ex)
-        {
-            Logger.LogError(ex, "Failed to restore default prompt content");
-            _saveError = ex.Message;
-        }
+        _content = string.Empty;
+        _mode = InstructionSelection.Default;
     }
 
     private async Task SaveAsync()
     {
-        if (_saveContentAsync is null)
-        {
-            DialogInstance.Close(DialogResult.Cancel);
-            return;
-        }
-
         _saveError = null;
         _isSaving = true;
 

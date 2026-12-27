@@ -45,8 +45,7 @@
 
     [CascadingParameter] public DialogInstance DialogInstance { get; set; } = default!;
 
-    [Parameter]
-    public string InitialScope { get; set; } = "self";
+    private string? _initialScope;
 
     private EgressAuditPage? _page;
     private string _range = "last30";
@@ -57,7 +56,7 @@
     private bool _isLoading;
     private string? _error;
 
-    private bool IsSystemScope => string.Equals(InitialScope, "system", StringComparison.OrdinalIgnoreCase);
+    private bool IsSystemScope => string.Equals(_initialScope, "system", StringComparison.OrdinalIgnoreCase);
 
     private string Scope => IsSystemScope ? "system" : "self";
 
@@ -67,8 +66,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        // Service-opened dialogs receive their scope through the dialog instance.
-        InitialScope = DialogInstance.Get<string>(nameof(InitialScope)) ?? InitialScope;
+        _initialScope = DialogInstance.Get<string>("InitialScope");
         await LoadAsync();
     }
 
@@ -85,7 +83,7 @@
 
     private async Task ChangeRangeAsync(string range)
     {
-        _range = string.Equals(range, "all", StringComparison.OrdinalIgnoreCase) ? "all" : "last30";
+        _range = range;
         _currentPage = 1;
         await LoadAsync();
     }
@@ -160,11 +158,6 @@
 
     private async Task InspectEntryAsync(EgressAuditEntry entry)
     {
-        if (!CanInspect(entry))
-        {
-            return;
-        }
-
         var record = entry.Record;
         try
         {

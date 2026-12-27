@@ -97,7 +97,6 @@ public static class CommonTextKeys
     public const string Ok = "Common.Ok";
     public const string Parameter = "Common.Parameter";
     public const string ProfilePicture = "Common.ProfilePicture";
-    public const string ProfilePictureAgentMissing = "Common.ProfilePicture.AgentMissing";
     public const string ProfilePictureChange = "Common.ProfilePictureChange";
     public const string ProfilePictureChooseFromGallery = "Common.ProfilePicture.ChooseFromGallery";
     public const string ProfilePictureCurrent = "Common.ProfilePicture.Current";
@@ -202,7 +201,6 @@ public static class CommonTextKeys
     public const string DownloadComplete = "Common.Download.Complete";
     public const string DownloadFailed = "Common.Download.Failed";
     public const string DownloadingModel = "Common.Download.DownloadingModel";
-    public const string DownloadUrlInvalid = "Common.Download.UrlInvalid";
 
     public const string ValidationAllowedRange = "Common.Validation.AllowedRange";
     public const string ValidationEnterValidNumber = "Common.Validation.EnterValidNumber";
@@ -573,7 +571,6 @@ public static class CommonTextKeys
     public const string TaskPredecessorLabel = "Common.Task.PredecessorLabel";
     public const string TaskPredecessorMissing = "Common.Task.PredecessorMissing";
     public const string TaskPredecessorRequired = "Common.Task.PredecessorRequired";
-    public const string TaskPredecessorSelf = "Common.Task.PredecessorSelf";
     public const string TaskRunAtLabel = "Common.Task.RunAtLabel";
     public const string TaskRunAtTimeZoneHint = "Common.Task.RunAtTimeZoneHint";
     public const string TaskScheduleAfterTask = "Common.Task.ScheduleAfterTask";

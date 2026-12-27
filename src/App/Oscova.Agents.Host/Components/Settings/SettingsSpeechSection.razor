@@ -219,7 +219,6 @@
         catch (Exception ex)
         {
             Logger.LogWarning(ex, "Failed to load credentials for speech settings.");
-            _credentials = [];
         }
     }
 
@@ -237,7 +236,6 @@
         _voiceCatalogFailed = false;
         if (SynthesisDraftProvider is null)
         {
-            _voices = [];
             return;
         }
         try
@@ -294,25 +292,17 @@
 
     private void OnRecognitionProviderTypeChanged(ChangeEventArgs args)
     {
-        var type = args.Value?.ToString();
-        if (!string.IsNullOrWhiteSpace(type))
-        {
-            _recognitionProviderDraft = CreateProviderDraft(SpeechSettings.RecognitionProviderConfigs, type, false);
-            _recognitionDownload = CreateModelDownload(_recognitionProviderDraft, false);
-        }
+        _recognitionProviderDraft = CreateProviderDraft(SpeechSettings.RecognitionProviderConfigs, args.Value!.ToString()!, false);
+        _recognitionDownload = CreateModelDownload(_recognitionProviderDraft, false);
     }
 
     private async Task OnSynthesisProviderTypeChanged(ChangeEventArgs args)
     {
-        var type = args.Value?.ToString();
-        if (!string.IsNullOrWhiteSpace(type))
-        {
-            _synthesisProviderDraft = CreateProviderDraft(SpeechSettings.SynthesisProviderConfigs, type, true);
-            _selectedVoiceIdDraft = _synthesisProviderDraft.VoiceId ?? Oscova.Agents.Core.Settings.SpeechSettings.DefaultVoiceId;
-            await RefreshVoicesAsync();
-            await RefreshTtsReadyAsync();
-            _synthesisDownload = CreateModelDownload(_synthesisProviderDraft, true);
-        }
+        _synthesisProviderDraft = CreateProviderDraft(SpeechSettings.SynthesisProviderConfigs, args.Value!.ToString()!, true);
+        _selectedVoiceIdDraft = _synthesisProviderDraft.VoiceId ?? Oscova.Agents.Core.Settings.SpeechSettings.DefaultVoiceId;
+        await RefreshVoicesAsync();
+        await RefreshTtsReadyAsync();
+        _synthesisDownload = CreateModelDownload(_synthesisProviderDraft, true);
     }
 
     private SpeechProviderConfig CreateProviderDraft(IEnumerable<SpeechProviderConfig> providers, string type, bool synthesis)
@@ -356,16 +346,7 @@
 
     private async Task OnOutputModeChanged(ChangeEventArgs e)
     {
-        if (e?.Value is null)
-        {
-            return;
-        }
-
-        if (!Enum.TryParse<SpeechOutputMode>(e.Value.ToString(), ignoreCase: false, out var selected))
-        {
-            selected = SpeechOutputMode.BrowserOnly;
-        }
-
+        var selected = Enum.Parse<SpeechOutputMode>(e.Value!.ToString()!);
         if (selected == SpeechSettings.AssistantSpeechOutputMode)
         {
             return;

@@ -444,12 +444,7 @@
 
 	private List<int> GetVisiblePages()
 	{
-		if (_logPage is null)
-		{
-			return [1];
-		}
-
-		var total = _logPage.TotalPages;
+		var total = _logPage!.TotalPages;
 		var current = _logPage.CurrentPage;
 		const int window = 2;
 

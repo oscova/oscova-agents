@@ -117,10 +117,6 @@
     private string _aspectRatio = "16 / 9";
 
     private bool IsValid =>
-        double.IsFinite(_leftPercent) &&
-        double.IsFinite(_topPercent) &&
-        double.IsFinite(_widthPercent) &&
-        double.IsFinite(_heightPercent) &&
         _leftPercent is >= 0 and <= PercentRatio &&
         _topPercent is >= 0 and <= PercentRatio &&
         _widthPercent is >= MinimumSizePercent and <= PercentRatio &&

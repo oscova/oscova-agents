@@ -218,12 +218,6 @@
             return;
         }
 
-        var existing = _servers.FirstOrDefault(candidate => candidate.Id == server.Id);
-        if (existing is null)
-        {
-            return;
-        }
-
         await SaveAndRestartServerAsync(result.Data);
 
     }

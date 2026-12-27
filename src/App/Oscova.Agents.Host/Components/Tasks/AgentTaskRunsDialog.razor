@@ -90,9 +90,6 @@
     [CascadingParameter]
     public DialogInstance DialogInstance { get; set; } = default!;
 
-    [Parameter]
-    public string UserTimeZoneId { get; set; } = string.Empty;
-
     private string _taskId = string.Empty;
     private string _taskName = string.Empty;
     private string _userId = string.Empty;
@@ -103,16 +100,12 @@
     protected override async Task OnInitializedAsync()
     {
         // DialogService passes these values through the cascading instance.
-        UserTimeZoneId = DialogInstance.Get<string>(nameof(UserTimeZoneId), UserTimeZoneId);
-        _userTimeZone = TimeZoneResolver.ResolveOrLocal(UserTimeZoneId);
-
-        if (DialogInstance.TryGet<AgentTaskDefinition>("Task", out var task) && task is not null)
-        {
-            _taskId = task.Id;
-            _taskName = task.Name;
-            _userId = task.UserId;
-            await LoadRunsAsync();
-        }
+        _userTimeZone = TimeZoneResolver.ResolveOrLocal(DialogInstance.Get<string>("UserTimeZoneId"));
+        var task = DialogInstance.Get<AgentTaskDefinition>("Task")!;
+        _taskId = task.Id;
+        _taskName = task.Name;
+        _userId = task.UserId;
+        await LoadRunsAsync();
     }
 
     private async Task LoadRunsAsync()

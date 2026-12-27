@@ -438,7 +438,6 @@
 	<data name="Common.Task.PredecessorLabel"><value>在任务后运行</value></data>
 	<data name="Common.Task.PredecessorMissing"><value>已删除的任务</value></data>
 	<data name="Common.Task.PredecessorRequired"><value>选择应在其后运行此任务的前序任务。</value></data>
-	<data name="Common.Task.PredecessorSelf"><value>任务不能在其自身之后运行。</value></data>
 	<data name="Common.Task.RunAtLabel"><value>运行时间</value></data>
 	<data name="Common.Task.RunAtTimeZoneHint"><value>保存并计划此任务时将使用您当前的用户时区。</value></data>
 	<data name="Common.Task.RunningNow"><value>正在运行</value></data>
@@ -561,7 +560,6 @@
 	<data name="Common.Ok"><value>确定</value></data>
 	<data name="Common.Parameter"><value>参数</value></data>
 	<data name="Common.ProfilePicture"><value>头像</value></data>
-	<data name="Common.ProfilePicture.AgentMissing"><value>在更改头像前请先保存智能体。</value></data>
 	<data name="Common.ProfilePictureChange"><value>更改头像</value></data>
 	<data name="Common.ProfilePicture.ChooseFromGallery"><value>内置图片</value></data>
 	<data name="Common.ProfilePicture.Current"><value>当前</value></data>
@@ -600,7 +598,6 @@
 	<data name="Common.Download.Complete"><value>下载完成！</value></data>
 	<data name="Common.Download.Failed"><value>下载失败。</value></data>
 	<data name="Common.Download.DownloadingModel"><value>正在下载模型</value></data>
-	<data name="Common.Download.UrlInvalid"><value>下载 URL 必须是有效的 http 或 https 地址。</value></data>
 	<data name="Common.ErrorPage.Title"><value>错误</value></data>
 	<data name="Common.ErrorPage.Heading"><value>错误。</value></data>
 	<data name="Common.ErrorPage.Message"><value>处理您的请求时发生错误。</value></data>

@@ -281,7 +281,7 @@ else
 
     private void ResetDraft()
     {
-        _draft = CreateRequest(_summary);
+        _draft = CreateRequest(_summary!);
     }
 
     // The dialog edits a copy. Its Save changes only the page draft, and a null word adds a new entry.
@@ -307,13 +307,13 @@ else
         _draft.MaskedWords = [.. _draft.MaskedWords.Where(existing => !ReferenceEquals(existing, word))];
     }
 
-    private static UpdatePrivacySettingsRequest CreateRequest(PrivacySettingsSummary? summary)
+    private static UpdatePrivacySettingsRequest CreateRequest(PrivacySettingsSummary summary)
     {
         return new UpdatePrivacySettingsRequest
         {
-            IsLocalOnly = summary?.IsLocalOnly ?? false,
-            IdleLogoutMinutes = summary?.IdleLogoutMinutes ?? 0,
-            MaskedWords = summary?.MaskedWords ?? []
+            IsLocalOnly = summary.IsLocalOnly,
+            IdleLogoutMinutes = summary.IdleLogoutMinutes,
+            MaskedWords = summary.MaskedWords
         };
     }
 

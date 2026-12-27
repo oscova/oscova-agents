@@ -98,15 +98,10 @@
 	<resheader name="writer">
 		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
 	</resheader>
-	<data name="Settings.Label"><value>ترتیبات</value></data>
 	<data name="Settings.Category.Workspace.Label"><value>ترجیحات</value></data>
-	<data name="Settings.Category.Workspace.Description"><value>ظاہری شکل، زبان، اطلاعات، شخصیت اور آواز۔</value></data>
 	<data name="Settings.Category.Intelligence.Label"><value>ایجنٹس اور AI</value></data>
-	<data name="Settings.Category.Intelligence.Description"><value>ایجنٹس، ماڈل فراہم کنندگان، ہدایات، مہارتیں اور ٹولز۔</value></data>
 	<data name="Settings.Category.Connections.Label"><value>اکاؤنٹس اور رسائی</value></data>
-	<data name="Settings.Category.Connections.Description"><value>منسلک اکاؤنٹس، اسناد، نیٹ ورک رسائی اور ویب ہکس۔</value></data>
 	<data name="Settings.Category.Data.Label"><value>فائلیں اور بیک اپ</value></data>
-	<data name="Settings.Category.Data.Description"><value>فائلیں، درآمدات، برآمدات اور بیک اپس۔</value></data>
 	<data name="Settings.Section.General.Label"><value>عمومی</value></data>
 	<data name="Settings.Section.General.Description"><value>ایپلیکیشن کی عمومی ترجیحات اور ظاہری شکل تشکیل دیں۔</value></data>
 	<data name="Settings.Section.Notifications.Description"><value>اطلاعات کی ترسیل اور UI کی مدہم آوازوں کے اشارے کنٹرول کریں۔</value></data>
@@ -148,7 +143,6 @@
 	<data name="Settings.ImportExport.ExportDialogDescription"><value>قابل بحالی ایپ ڈیٹا کا ایک انکرپٹڈ &#x2066;.oscb&#x2069; بیک اپ بنائیں۔ ماڈلز اور آوازیں شامل نہیں ہیں۔</value></data>
 	<data name="Settings.ImportExport.PassphraseLabel"><value>پاس فریز</value></data>
 	<data name="Settings.ImportExport.PassphrasePlaceholder"><value>برآمد کا پاس فریز درج کریں</value></data>
-	<data name="Settings.ImportExport.PassphraseRequiredError"><value>جاری رکھنے کے لیے پاس فریز درج کریں۔</value></data>
 	<data name="Settings.ImportExport.ExportFinishButton"><value>برآمد شروع کریں</value></data>
 	<data name="Settings.ImportExport.ExportStartedToast"><value>ماحول کی برآمد شروع ہو گئی۔</value></data>
 	<data name="Settings.EnvironmentReset.Title"><value>ماحول ری سیٹ کریں</value></data>
@@ -341,7 +335,6 @@
 	<data name="Settings.Credentials.ValueNotSetBadge"><value>سیٹ نہیں ہے</value></data>
 	<data name="Settings.Credentials.AddCredentialTitle"><value>سند شامل کریں</value></data>
 	<data name="Settings.Credentials.EditCredentialTitle"><value>سند میں ترمیم کریں</value></data>
-	<data name="Settings.Credentials.NewCredentialLabel"><value>نئی سند</value></data>
 	<data name="Settings.Credentials.EncryptionDescription"><value>خفیہ اقدار اسٹوریج میں انکرپٹڈ رہتی ہیں اور محفوظ کرنے کے بعد کبھی نہیں دکھائی جاتیں۔</value></data>
 	<data name="Settings.Credentials.AliasLabel"><value>نام</value></data>
 	<data name="Settings.Credentials.AliasPlaceholder"><value>LangSearch API</value></data>
@@ -508,7 +501,6 @@
 	<data name="Settings.Speech.CancelDownloadButton"><value>منسوخ کریں</value></data>
 	<data name="Settings.ModelProviders.DefaultProviderTitle"><value>ڈیفالٹ فراہم کنندہ</value></data>
 	<data name="Settings.ModelProviders.DefaultProviderDescription"><value>اپنے فراہم کنندگان شامل کریں اور منتخب کریں کہ کون سا ڈیفالٹ کے طور پر استعمال ہونا چاہیے۔</value></data>
-	<data name="Settings.ModelProviders.SelectDefaultPlaceholder"><value>ایک فراہم کنندہ منتخب کریں</value></data>
 	<data name="Settings.ModelProviders.FallbackProviderTitle"><value>متبادل فراہم کنندہ</value></data>
 	<data name="Settings.ModelProviders.FallbackProviderDescription"><value>اگر ڈیفالٹ فراہم کنندہ ناکام ہو جائے تو خود بخود استعمال ہوتا ہے۔</value></data>
 	<data name="Settings.ModelProviders.FallbackNoneOption"><value>کوئی نہیں</value></data>
@@ -660,7 +652,6 @@
 	<data name="Settings.Agents.ImportNameLabel"><value>نام (اختیاری)</value></data>
 	<data name="Settings.Agents.ImportNameHint"><value>فائل میں محفوظ نام کو برقرار رکھنے کے لیے اسے خالی چھوڑ دیں۔ اگر وہ نام پہلے سے استعمال میں ہے، تو ایک نمبر شامل کر دیا جائے گا۔</value></data>
 	<data name="Settings.Agents.UnsupportedImportFileError"><value>صرف &#x2066;.oscagent&#x2069; فائلز کی معاونت ہے۔</value></data>
-	<data name="Settings.Agents.InvalidImportFileError"><value>ایجنٹ فائل کو درآمد نہیں کیا جا سکا۔</value></data>
 	<data name="Settings.Agents.ImportedToast"><value>ایجنٹ '{0}' درآمد کر لیا گیا۔</value></data>
 	<data name="Settings.Agents.ImportedWithRemovedToast"><value>ایجنٹ '{0}' درآمد کر لیا گیا۔ اس مشین پر دستیاب نہ ہونے والے {1} حوالہ جات ہٹا دیے گئے۔</value></data>
 	<data name="Settings.Agents.BackButton"><value>پیچھے</value></data>
@@ -668,8 +659,6 @@
 	<data name="Settings.Agents.DeleteConfirmTitle"><value>ایجنٹ حذف کریں</value></data>
 	<data name="Settings.Agents.DeleteConfirmMessage"><value>کیا آپ واقعی "{0}" کو حذف کرنا چاہتے ہیں؟</value></data>
 	<data name="Settings.Agents.CustomizeButton"><value>اپنی مرضی کے مطابق بنائیں</value></data>
-	<data name="Settings.Agents.SharedAgentWarning"><value>مشترکہ ایجنٹ کی تعریفات میں صرف ایڈمن یا ماڈریٹر صارفین ترمیم کر سکتے ہیں۔</value></data>
-	<data name="Settings.Agents.SaveFirstTitle"><value>پہلے ایجنٹ کو محفوظ کریں</value></data>
 	<data name="Settings.Agents.NamePlaceholder"><value>معاون</value></data>
 	<data name="Settings.Agents.CallableNameCollisionMessage"><value>ایجنٹ کا نام "{0}" قابل کال نام "{1}" میں تبدیل ہوتا ہے، جو پہلے سے ہی کسی دوسرے ایجنٹ کے زیر استعمال ہے۔ مختلف ایجنٹ کا نام منتخب کریں۔</value></data>
 	<data name="Settings.Agents.DescriptionPlaceholder"><value>اس ایجنٹ کی ایک مختصر وضاحت...</value></data>
@@ -719,7 +708,6 @@
 	<data name="Settings.Agents.NoSkillsFoundMessage"><value>کوئی مہارت نہیں ملی۔ ترتیبات -> فائلیں -> skills فولڈر میں مہارتیں شامل کریں۔</value></data>
 	<data name="Settings.Agents.WorkspaceFoldersTitle"><value>ورک اسپیس فولڈرز</value></data>
 	<data name="Settings.Agents.WorkspaceFoldersDescription"><value>منظم کردہ ورک اسپیسز &#x2066;workspace/&#x2069; کے تحت فولڈرز ہیں۔ انہیں ترتیبات -> فائلیں میں بنائیں، پھر انہیں یہاں منتخب کریں۔</value></data>
-	<data name="Settings.Agents.NoWorkspacesMessage"><value>ابھی تک کوئی ورک اسپیس فولڈرز نہیں ملے ہیں۔ ترتیبات -> فائلیں میں ورک اسپیسز بنائیں، پھر انہیں یہاں منتخب کریں۔</value></data>
 	<data name="Settings.Agents.LibraryWorkspaceLabel"><value>لائبریری</value></data>
 	<data name="Settings.Agents.LibraryWorkspaceDescription"><value>لائبریری منتخب کرنے سے فائلوں تک صرف پڑھنے کی رسائی ملتی ہے اور لائبریری سرچ ٹولز شامل ہوتے ہیں۔</value></data>
 	<data name="Settings.Agents.SharedFolderLabel"><value>مشترکہ فولڈر</value></data>
@@ -1063,7 +1051,6 @@ NODE_ENV=production</value></data>
 	<data name="Settings.SharedAgentPersonalContext.Label"><value>ذاتی سیاق و سباق</value></data>
 	<data name="Settings.SharedAgentPersonalContext.Placeholder"><value>اس مشترکہ ایجنٹ کے لیے نوٹس، ترجیحات، پس منظر، یا دیگر ذاتی سیاق و سباق شامل کریں...</value></data>
 	<data name="Settings.Category.Channels.Label"><value>چینلز</value></data>
-	<data name="Settings.Category.Channels.Description"><value>چیٹ چینلز اور بوٹ انضمام۔</value></data>
 	<data name="Settings.General.ChatTitleGenerationLabel"><value>چیٹ کے عنوانات بنائیں</value></data>
 	<data name="Settings.General.ChatTitleGenerationDescription"><value>کچھ پیغامات کے بعد گفتگو کا نام تبدیل کرنے کے لیے اپنے منتخب کردہ چیٹ ماڈل کا استعمال کریں</value></data>
 	<data name="Settings.General.ChatResumeWindowLabel"><value>حالیہ چیٹس دوبارہ شروع کریں</value></data>
@@ -1299,9 +1286,6 @@ NODE_ENV=production</value></data>
   </data>
   <data name="Settings.ApplicationUpdate.Restarting" xml:space="preserve">
     <value>اپ ڈیٹ جاری ہے۔ Oscova کے دوبارہ شروع ہونے کا انتظار ہے...</value>
-  </data>
-  <data name="Settings.ApplicationUpdate.Failed" xml:space="preserve">
-    <value>ایپلیکیشن اپ ڈیٹ ناکام ہوگیا۔</value>
   </data>
   <data name="Settings.ApplicationUpdate.Unsupported" xml:space="preserve">
     <value>اس انسٹالیشن کو ٹرمینل سے اپ ڈیٹ کرنا ہوگا۔</value>

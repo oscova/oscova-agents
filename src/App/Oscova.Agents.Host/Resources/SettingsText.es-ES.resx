@@ -98,15 +98,10 @@
 	<resheader name="writer">
 		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
 	</resheader>
-	<data name="Settings.Label"><value>Configuración</value></data>
 	<data name="Settings.Category.Workspace.Label"><value>Preferencias</value></data>
-	<data name="Settings.Category.Workspace.Description"><value>Apariencia, idioma, notificaciones, personalidad y voz.</value></data>
 	<data name="Settings.Category.Intelligence.Label"><value>Agentes e IA</value></data>
-	<data name="Settings.Category.Intelligence.Description"><value>Agentes, proveedores de modelos, instrucciones, habilidades y herramientas.</value></data>
 	<data name="Settings.Category.Connections.Label"><value>Cuentas y acceso</value></data>
-	<data name="Settings.Category.Connections.Description"><value>Cuentas conectadas, credenciales, acceso a red y webhooks.</value></data>
 	<data name="Settings.Category.Data.Label"><value>Archivos y copias</value></data>
-	<data name="Settings.Category.Data.Description"><value>Archivos, importaciones, exportaciones y copias de seguridad.</value></data>
 	<data name="Settings.Section.General.Label"><value>General</value></data>
 	<data name="Settings.Section.General.Description"><value>Configura las preferencias generales de la aplicación y la apariencia.</value></data>
 	<data name="Settings.Section.Notifications.Description"><value>Controla la entrega de notificaciones y los sonidos sutiles de la interfaz.</value></data>
@@ -148,7 +143,6 @@
 	<data name="Settings.ImportExport.ExportDialogDescription"><value>Crea una copia .oscb cifrada de los datos restaurables. No incluye modelos ni voces.</value></data>
 	<data name="Settings.ImportExport.PassphraseLabel"><value>Frase de contraseña</value></data>
 	<data name="Settings.ImportExport.PassphrasePlaceholder"><value>Introduce una frase de contraseña de exportación</value></data>
-	<data name="Settings.ImportExport.PassphraseRequiredError"><value>Introduce una frase de contraseña para continuar.</value></data>
 	<data name="Settings.ImportExport.ExportFinishButton"><value>Iniciar exportación</value></data>
 	<data name="Settings.ImportExport.ExportStartedToast"><value>Exportación del entorno iniciada.</value></data>
 	<data name="Settings.EnvironmentReset.Title"><value>Restablecer entorno</value></data>
@@ -341,7 +335,6 @@
 	<data name="Settings.Credentials.ValueNotSetBadge"><value>No establecido</value></data>
 	<data name="Settings.Credentials.AddCredentialTitle"><value>Agregar credencial</value></data>
 	<data name="Settings.Credentials.EditCredentialTitle"><value>Editar credencial</value></data>
-	<data name="Settings.Credentials.NewCredentialLabel"><value>Nueva credencial</value></data>
 	<data name="Settings.Credentials.EncryptionDescription"><value>Los valores secretos permanecen cifrados en reposo y nunca se muestran después de guardar.</value></data>
 	<data name="Settings.Credentials.AliasLabel"><value>Nombre</value></data>
 	<data name="Settings.Credentials.AliasPlaceholder"><value>API de LangSearch</value></data>
@@ -508,7 +501,6 @@
 	<data name="Settings.Speech.CancelDownloadButton"><value>Cancelar</value></data>
 	<data name="Settings.ModelProviders.DefaultProviderTitle"><value>Proveedor predeterminado</value></data>
 	<data name="Settings.ModelProviders.DefaultProviderDescription"><value>Agrega tus proveedores y elige cuál debe usarse de forma predeterminada.</value></data>
-	<data name="Settings.ModelProviders.SelectDefaultPlaceholder"><value>Selecciona un proveedor</value></data>
 	<data name="Settings.ModelProviders.FallbackProviderTitle"><value>Proveedor de reserva</value></data>
 	<data name="Settings.ModelProviders.FallbackProviderDescription"><value>Se usa automáticamente si el proveedor predeterminado falla.</value></data>
 	<data name="Settings.ModelProviders.FallbackNoneOption"><value>Ninguno</value></data>
@@ -660,7 +652,6 @@
 	<data name="Settings.Agents.ImportNameLabel"><value>Nombre (opcional)</value></data>
 	<data name="Settings.Agents.ImportNameHint"><value>Déjalo en blanco para conservar el nombre guardado en el archivo. Si ese nombre ya está en uso, se añade un número.</value></data>
 	<data name="Settings.Agents.UnsupportedImportFileError"><value>Solo se admiten archivos .oscagent.</value></data>
-	<data name="Settings.Agents.InvalidImportFileError"><value>No se pudo importar el archivo del agente.</value></data>
 	<data name="Settings.Agents.ImportedToast"><value>Agente '{0}' importado.</value></data>
 	<data name="Settings.Agents.ImportedWithRemovedToast"><value>Agente '{0}' importado. Se eliminaron {1} referencia(s) no disponibles en este equipo.</value></data>
 	<data name="Settings.Agents.BackButton"><value>Volver</value></data>
@@ -668,8 +659,6 @@
 	<data name="Settings.Agents.DeleteConfirmTitle"><value>Eliminar agente</value></data>
 	<data name="Settings.Agents.DeleteConfirmMessage"><value>¿Seguro que quieres eliminar "{0}"?</value></data>
 	<data name="Settings.Agents.CustomizeButton"><value>Personalizar</value></data>
-	<data name="Settings.Agents.SharedAgentWarning"><value>Solo los usuarios administradores o moderadores pueden editar definiciones de agentes compartidos.</value></data>
-	<data name="Settings.Agents.SaveFirstTitle"><value>Guarda el agente primero</value></data>
 	<data name="Settings.Agents.NamePlaceholder"><value>Asistente</value></data>
 	<data name="Settings.Agents.CallableNameCollisionMessage"><value>El nombre de agente "{0}" se convierte en el nombre invocable "{1}", que ya utiliza otro agente. Elige otro nombre de agente.</value></data>
 	<data name="Settings.Agents.DescriptionPlaceholder"><value>Una descripción breve de este agente...</value></data>
@@ -719,7 +708,6 @@
 	<data name="Settings.Agents.NoSkillsFoundMessage"><value>No se encontraron habilidades. Agrega habilidades en Configuración -> Archivos -> carpeta skills.</value></data>
 	<data name="Settings.Agents.WorkspaceFoldersTitle"><value>Carpetas de espacio de trabajo</value></data>
 	<data name="Settings.Agents.WorkspaceFoldersDescription"><value>Los espacios de trabajo administrados son carpetas dentro de workspace/. Créalos en Configuración -> Archivos y luego selecciónalos aquí.</value></data>
-	<data name="Settings.Agents.NoWorkspacesMessage"><value>Aún no se encontraron carpetas de espacio de trabajo. Crea espacios de trabajo en Configuración -> Archivos y luego selecciónalos aquí.</value></data>
 	<data name="Settings.Agents.LibraryWorkspaceLabel"><value>Biblioteca</value></data>
 	<data name="Settings.Agents.LibraryWorkspaceDescription"><value>Seleccionar Biblioteca concede acceso de solo lectura y añade las herramientas de búsqueda en la Biblioteca.</value></data>
 	<data name="Settings.Agents.SharedFolderLabel"><value>Carpeta compartida</value></data>
@@ -1055,7 +1043,6 @@ NODE_ENV=production</value></data>
 	<data name="Settings.SharedAgentPersonalContext.Label"><value>Contexto personal</value></data>
 	<data name="Settings.SharedAgentPersonalContext.Placeholder"><value>Agrega notas, preferencias, antecedentes u otro contexto personal para este agente compartido...</value></data>
 	<data name="Settings.Category.Channels.Label"><value>Canales</value></data>
-	<data name="Settings.Category.Channels.Description"><value>Canales de chat e integraciones de bots.</value></data>
 	<data name="Settings.General.ChatTitleGenerationLabel"><value>Generar títulos de chat</value></data>
 	<data name="Settings.General.ChatTitleGenerationDescription"><value>Usar el modelo de chat seleccionado para renombrar conversaciones después de algunos mensajes</value></data>
 	<data name="Settings.General.ChatResumeWindowLabel"><value>Reanudar chats recientes</value></data>
@@ -1299,9 +1286,6 @@ NODE_ENV=production</value></data>
   </data>
   <data name="Settings.ApplicationUpdate.Restarting" xml:space="preserve">
     <value>Actualizando. Esperando a que Oscova se reinicie...</value>
-  </data>
-  <data name="Settings.ApplicationUpdate.Failed" xml:space="preserve">
-    <value>La actualización de la aplicación falló.</value>
   </data>
   <data name="Settings.ApplicationUpdate.Unsupported" xml:space="preserve">
     <value>Esta instalación debe actualizarse desde la terminal.</value>

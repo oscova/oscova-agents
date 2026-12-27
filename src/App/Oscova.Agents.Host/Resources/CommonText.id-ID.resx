@@ -438,7 +438,6 @@
 	<data name="Common.Task.PredecessorLabel"><value>Jalankan setelah tugas</value></data>
 	<data name="Common.Task.PredecessorMissing"><value>Tugas yang dihapus</value></data>
 	<data name="Common.Task.PredecessorRequired"><value>Pilih tugas yang harus dijalankan sebelum tugas ini.</value></data>
-	<data name="Common.Task.PredecessorSelf"><value>Tugas tidak dapat berjalan setelah dirinya sendiri.</value></data>
 	<data name="Common.Task.RunAtLabel"><value>Jalankan Pada</value></data>
 	<data name="Common.Task.RunAtTimeZoneHint"><value>Menggunakan zona waktu pengguna Anda saat ini ketika tugas ini disimpan dan dijadwalkan.</value></data>
 	<data name="Common.Task.RunningNow"><value>Berjalan sekarang</value></data>
@@ -561,7 +560,6 @@
 	<data name="Common.Ok"><value>OK</value></data>
 	<data name="Common.Parameter"><value>Parameter</value></data>
 	<data name="Common.ProfilePicture"><value>Foto profil</value></data>
-	<data name="Common.ProfilePicture.AgentMissing"><value>Simpan agen sebelum mengubah fotonya.</value></data>
 	<data name="Common.ProfilePictureChange"><value>Ubah foto profil</value></data>
 	<data name="Common.ProfilePicture.ChooseFromGallery"><value>Gambar bawaan</value></data>
 	<data name="Common.ProfilePicture.Current"><value>Saat ini</value></data>
@@ -600,7 +598,6 @@
 	<data name="Common.Download.Complete"><value>Unduhan selesai!</value></data>
 	<data name="Common.Download.Failed"><value>Pengunduhan gagal.</value></data>
 	<data name="Common.Download.DownloadingModel"><value>Mengunduh Model</value></data>
-	<data name="Common.Download.UrlInvalid"><value>URL pengunduhan harus berupa alamat http atau https yang valid.</value></data>
 	<data name="Common.ErrorPage.Title"><value>Kesalahan</value></data>
 	<data name="Common.ErrorPage.Heading"><value>Kesalahan.</value></data>
 	<data name="Common.ErrorPage.Message"><value>Terjadi kesalahan saat memproses permintaan Anda.</value></data>

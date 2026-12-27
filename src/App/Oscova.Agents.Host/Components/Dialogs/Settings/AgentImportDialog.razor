@@ -133,9 +133,7 @@
         }
         catch (Exception ex)
         {
-            _error = string.IsNullOrWhiteSpace(ex.Message)
-                ? Loc.GetOrDefault(SettingsTextKeys.AgentsInvalidImportFileError, "The agent file could not be imported.")
-                : ex.Message;
+            _error = ex.Message;
         }
         finally
         {

@@ -438,7 +438,6 @@
 	<data name="Common.Task.PredecessorLabel"><value>Exécuter après la tâche</value></data>
 	<data name="Common.Task.PredecessorMissing"><value>Tâche supprimée</value></data>
 	<data name="Common.Task.PredecessorRequired"><value>Sélectionnez la tâche après laquelle celle-ci doit s'exécuter.</value></data>
-	<data name="Common.Task.PredecessorSelf"><value>Une tâche ne peut pas s'exécuter après elle-même.</value></data>
 	<data name="Common.Task.RunAtLabel"><value>Exécuter à</value></data>
 	<data name="Common.Task.RunAtTimeZoneHint"><value>Utilise votre fuseau horaire d'utilisateur actuel lors de l'enregistrement et de la planification de cette tâche.</value></data>
 	<data name="Common.Task.RunningNow"><value>En cours d'exécution</value></data>
@@ -561,7 +560,6 @@
 	<data name="Common.Ok"><value>OK</value></data>
 	<data name="Common.Parameter"><value>Paramètre</value></data>
 	<data name="Common.ProfilePicture"><value>Photo de profil</value></data>
-	<data name="Common.ProfilePicture.AgentMissing"><value>Enregistrez l'agent avant de modifier sa photo.</value></data>
 	<data name="Common.ProfilePictureChange"><value>Modifier la photo de profil</value></data>
 	<data name="Common.ProfilePicture.ChooseFromGallery"><value>Images intégrées</value></data>
 	<data name="Common.ProfilePicture.Current"><value>Actuel</value></data>
@@ -600,7 +598,6 @@
 	<data name="Common.Download.Complete"><value>Téléchargement terminé !</value></data>
 	<data name="Common.Download.Failed"><value>Échec du téléchargement.</value></data>
 	<data name="Common.Download.DownloadingModel"><value>Téléchargement du modèle</value></data>
-	<data name="Common.Download.UrlInvalid"><value>L'URL de téléchargement doit être une adresse http ou https valide.</value></data>
 	<data name="Common.ErrorPage.Title"><value>Erreur</value></data>
 	<data name="Common.ErrorPage.Heading"><value>Erreur.</value></data>
 	<data name="Common.ErrorPage.Message"><value>Une erreur s'est produite lors du traitement de votre demande.</value></data>

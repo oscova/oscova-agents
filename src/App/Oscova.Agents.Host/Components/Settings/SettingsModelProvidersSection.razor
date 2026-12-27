@@ -41,7 +41,6 @@ else
 
                               Value="@(SelectedProviderIdString ?? string.Empty)"
                               ValueChanged="@OnSelectedProviderChangedAsync"
-                              Placeholder="@GetDefaultProviderPlaceholder()"
                               AriaLabel="@Loc.GetOrDefault(SettingsTextKeys.ModelProvidersDefaultProviderTitle, "Default Provider")" />
 
             <div class="mt-2">
@@ -53,7 +52,6 @@ else
                                   Options="@BuildFallbackOptions()"
                                   Value="@(FallbackProviderIdString ?? string.Empty)"
                                   ValueChanged="@OnFallbackProviderChangedAsync"
-                                  Placeholder="@(Loc.GetOrDefault(SettingsTextKeys.ModelProvidersFallbackNoneOption, "None"))"
                                   AriaLabel="@Loc.GetOrDefault(SettingsTextKeys.ModelProvidersFallbackProviderTitle, "Fallback provider")" />
             </div>
 
@@ -358,10 +356,6 @@ else
         await SaveConfigurationAsync(() => _configuration.EmbeddingModelProviderId = Guid.TryParse(value, out var id) ? id : null);
     }
 
-    private string GetDefaultProviderPlaceholder() => _configuration.CanManageCatalog
-        ? Loc.GetOrDefault(SettingsTextKeys.ModelProvidersSelectDefaultPlaceholder, "Select a provider")
-        : CommonLoc.GetOrDefault(CommonTextKeys.GovernanceProviderUnavailable, "Selected provider unavailable. Choose another provider.");
-
     private List<SearchableSelectOption> BuildFallbackOptions()
     {
         // Clearing a personal default would still select the operator's default.
@@ -439,8 +433,6 @@ else
 
     private async Task SaveProviderAsync(bool isEditing, ModelProviderConfig config)
     {
-        config.ChatOptions ??= new ChatOptions();
-
         await SaveConfigurationAsync(() =>
         {
             if (isEditing)
@@ -681,7 +673,6 @@ else
         if (result.IsOk && result.Data is not null)
         {
             var config = result.Data;
-            config.ChatOptions ??= new ChatOptions();
             await SaveConfigurationAsync(() =>
             {
                 _configuration.ModelProviders.Add(config);

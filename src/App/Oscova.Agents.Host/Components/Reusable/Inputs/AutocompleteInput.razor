@@ -1,11 +1,8 @@
 @namespace Oscova.Agents.Host.Components.Reusable.Inputs
 
-<div class="dropdown w-full @Class @(_isOpen ? "dropdown-open" : null)">
+<div class="dropdown w-full @(_isOpen ? "dropdown-open" : null)">
     <label class="input input-bordered w-full">
-        @if (!string.IsNullOrWhiteSpace(IconClass))
-        {
-            <span class="iconify @IconClass text-base-content/60 size-4.5"></span>
-        }
+        <span class="iconify @IconClass text-base-content/60 size-4.5"></span>
         <input class="grow focus:outline-0"
                value="@Value"
                role="combobox"

@@ -99,15 +99,11 @@
     protected override void OnInitialized()
     {
         _baseUrl = DialogInstance.Get<string>("BaseUrl", string.Empty);
-        _expiresInSeconds = Math.Max(0, DialogInstance.Get("ExpiresInSeconds", 0));
+        _expiresInSeconds = DialogInstance.Get("ExpiresInSeconds", 0);
         _accessMode = DialogInstance.Get("AccessMode", AvatarAccessMode.Shared);
         _expiresAt = DateTimeOffset.UtcNow.AddSeconds(_expiresInSeconds);
-        _isTerminal = _expiresInSeconds == 0;
-        if (!_isTerminal)
-        {
-            _timerCancellation = new CancellationTokenSource();
-            _timerTask = UpdateCountdownAsync(_timerCancellation.Token);
-        }
+        _timerCancellation = new CancellationTokenSource();
+        _timerTask = UpdateCountdownAsync(_timerCancellation.Token);
     }
 
     private async Task CompleteAsync()

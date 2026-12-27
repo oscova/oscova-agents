@@ -24,8 +24,6 @@
         <div class="shrink-0">
             <button type="button"
                     class="btn btn-sm btn-primary"
-                    title="@DisabledTitle"
-                    disabled="@Disabled"
                     @onclick="OpenGalleryAsync">
                 <span class="iconify lucide--image-plus size-4" aria-hidden="true"></span>
                 @ChangeLabel
@@ -42,8 +40,6 @@
     [Parameter] public EventCallback OnChanged { get; set; }
     [Parameter] public string ImageSizeClass { get; set; } = "h-20 w-20";
     [Parameter] public string ContainerClass { get; set; } = "form-control";
-    [Parameter] public bool Disabled { get; set; }
-    [Parameter] public string? DisabledTitle { get; set; }
 
     private bool IsWallpaper => Target == ImageGalleryTarget.Wallpaper;
     private string PickerLabel => IsWallpaper
@@ -65,11 +61,6 @@
 
     private async Task OpenGalleryAsync()
     {
-        if (Disabled)
-        {
-            return;
-        }
-
         var result = await DialogService.ShowAsync<ImageGalleryDialog>(new Dictionary<string, object?>
         {
             ["Target"] = Target,

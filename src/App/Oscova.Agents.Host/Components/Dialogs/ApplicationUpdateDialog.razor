@@ -161,8 +161,8 @@
 @code {
     [CascadingParameter] public DialogInstance DialogInstance { get; set; } = default!;
     internal bool ShowWhatsNew => DialogInstance.Get<bool>(nameof(ShowWhatsNew));
-    [Parameter] public ApplicationUpdateStatus? InitialStatus { get; set; }
-    [Parameter] public EventCallback<ApplicationUpdateStatus> StatusChanged { get; set; }
+    internal ApplicationUpdateStatus? InitialStatus => DialogInstance.Get<ApplicationUpdateStatus>(nameof(InitialStatus));
+    internal EventCallback<ApplicationUpdateStatus> StatusChanged { get; private set; }
 
     private readonly CancellationTokenSource _disposal = new();
     private IJSObjectReference? _module;
@@ -183,8 +183,8 @@
         }
         <a class="link" href="@ReleaseNotesLinks.History" target="_blank" rel="noopener noreferrer">@Loc.GetOrDefault(SettingsTextKeys.ApplicationUpdateAllNotes, "All release notes")</a>
     </div>;
-    private bool IsFailure => !_starting && _status is { State: "Failed", ReasonCode: not ("operation-pending" or "console-unavailable") };
-    private bool IsPending => _starting || _status is { ReasonCode: "operation-pending" or "console-unavailable", State: not "Failed" };
+    private bool IsFailure => !_starting && _status is { State: "Failed" };
+    private bool IsPending => _starting || _status is { ReasonCode: "operation-pending" or "console-unavailable" };
     private static string OutcomeKey(string state) => state switch
     {
         "Updated" => SettingsTextKeys.ApplicationUpdatePluginUpdated,
@@ -206,8 +206,7 @@
 
     private string RecoveryHint => Loc.GetOrDefault(SettingsTextKeys.ApplicationUpdateRecoveryHint, "Run 'oscova update status' on the Host computer for progress or recovery guidance.");
     private string UnsupportedDescription => _status?.ReasonCode == "invalid-release-metadata" ? _status.Diagnostic ?? RecoveryHint :
-        _status?.ReasonCode is "operation-pending" or "console-unavailable" ?
-        (_status.State == "Failed" ? Loc.GetOrDefault(SettingsTextKeys.ApplicationUpdateFailed, "The application update did not complete.") + " " + RecoveryHint : RecoveryHint) :
+        _status?.ReasonCode is "operation-pending" or "console-unavailable" ? RecoveryHint :
         _status is null || _status.ReasonCode == "check-unavailable"
             ? Loc.GetOrDefault(SettingsTextKeys.ApplicationUpdateCheckUnavailable, "The release check is unavailable. Try Refresh or update from the terminal.")
             : _status.State == "Current" ? Loc.GetOrDefault(SettingsTextKeys.ApplicationUpdateCurrent, "Oscova is up to date.")
@@ -216,11 +215,8 @@
     protected override void OnInitialized()
     {
         // DialogProvider passes service inputs through the instance bag.
-        _status = InitialStatus ?? DialogInstance.Get<ApplicationUpdateStatus>(nameof(InitialStatus));
-        if (!StatusChanged.HasDelegate)
-        {
-            StatusChanged = DialogInstance.Get<EventCallback<ApplicationUpdateStatus>>(nameof(StatusChanged));
-        }
+        _status = InitialStatus;
+        StatusChanged = DialogInstance.Get<EventCallback<ApplicationUpdateStatus>>(nameof(StatusChanged));
     }
 
     // The dialog opens at once and checks the release feed while it shows the checking state.

@@ -515,7 +515,6 @@
     private bool ShowLocalEngineStart =>
         _isLocalEngineInstalled &&
         !_localEngineStartRequested &&
-        !IsEngineChecking &&
         _engineState == AvatarEngineState.Offline;
     private bool CanSelectAvatar => _avatarCatalogLoaded && !IsEngineChecking;
     private bool CanSelectEmotion => _emotionCatalogLoaded && !IsEngineChecking;
@@ -733,10 +732,7 @@
 
     private void MarkEngineUnchecked()
     {
-        unchecked
-        {
-            _engineRefreshVersion++;
-        }
+        _engineRefreshVersion++;
 
         _engineState = AvatarEngineState.Unknown;
         _engineStatusDetail = null;
@@ -846,18 +842,9 @@
 
     private void HandleResolutionChange(ChangeEventArgs args)
     {
-        var value = args.Value?.ToString();
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            return;
-        }
-
-        var parts = value.Split('x');
-        if (parts.Length == 2 && int.TryParse(parts[0], out var width) && int.TryParse(parts[1], out var height))
-        {
-            _draft.ResolutionWidth = width;
-            _draft.ResolutionHeight = height;
-        }
+        var parts = args.Value!.ToString()!.Split('x');
+        _draft.ResolutionWidth = int.Parse(parts[0], CultureInfo.InvariantCulture);
+        _draft.ResolutionHeight = int.Parse(parts[1], CultureInfo.InvariantCulture);
     }
 
     private async Task ApplySavedSettingsAsync()
@@ -947,10 +934,7 @@
 
     private async Task SyncAndLoadEngineAsync(string bridgeUrl, bool showToasts, bool allowPairing)
     {
-        unchecked
-        {
-            _engineRefreshVersion++;
-        }
+        _engineRefreshVersion++;
 
         var refreshVersion = _engineRefreshVersion;
         _engineStatusDetail = null;

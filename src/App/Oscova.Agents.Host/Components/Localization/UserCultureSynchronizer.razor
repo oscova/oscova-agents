@@ -3,11 +3,9 @@
 @inject UserServiceScope UserScope
 
 @code {
-    private bool _redirected;
-
     protected override void OnAfterRender(bool firstRender)
     {
-        if (!firstRender || _redirected)
+        if (!firstRender)
         {
             return;
         }
@@ -17,8 +15,6 @@
         {
             return;
         }
-
-        _redirected = true;
 
         var relative = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
         var redirectUri = string.IsNullOrWhiteSpace(relative) ? "/" : "/" + relative;

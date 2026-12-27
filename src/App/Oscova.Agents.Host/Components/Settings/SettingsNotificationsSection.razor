@@ -187,11 +187,6 @@ else
         bool? showLogWarningNotifications = null,
         bool? showSystemErrorNotifications = null)
     {
-        if (_uiSettings is null)
-        {
-            return;
-        }
-
         await RunAsync(v => _isSaving = v, async () =>
         {
             // Other surfaces may have saved preferences since this section opened.
@@ -201,7 +196,7 @@ else
             request.ShowSystemErrorNotifications = showSystemErrorNotifications ?? request.ShowSystemErrorNotifications;
 
             await SettingsApiClient.SaveUiSettingsAsync(request);
-            ApplyUiSettings(request);
+            request.ApplyTo(UiSettings);
         }, Loc.GetOrDefault(
             SettingsTextKeys.SharedSaveSettingsToast,
             "Settings saved successfully."));
@@ -217,31 +212,6 @@ else
         }, Loc.GetOrDefault(
             SettingsTextKeys.SharedSaveSettingsToast,
             "Settings saved successfully."));
-    }
-
-    private void ApplyUiSettings(SaveUiSettingsRequest request)
-    {
-        _uiSettings = new UiSettingsSummary
-        {
-            Theme = request.Theme,
-            TimeZoneId = request.TimeZoneId,
-            HideUserNameBadge = request.HideUserNameBadge,
-            IsGamificationEnabled = request.IsGamificationEnabled,
-            IsChatTitleGenerationEnabled = request.IsChatTitleGenerationEnabled,
-            AreNotificationsMuted = request.AreNotificationsMuted,
-            ChatFollowUpMode = request.ChatFollowUpMode,
-            ShowLogWarningNotifications = request.ShowLogWarningNotifications,
-            ShowSystemErrorNotifications = request.ShowSystemErrorNotifications,
-            CultureName = request.CultureName,
-            AutoArchiveDays = request.AutoArchiveDays,
-            ChatResumeWindowMinutes = request.ChatResumeWindowMinutes,
-            IsLowBatteryTaskProtectionEnabled = request.IsLowBatteryTaskProtectionEnabled,
-            LowBatteryTaskThresholdPercentage = request.LowBatteryTaskThresholdPercentage,
-            HostPower = _uiSettings?.HostPower,
-            ConversationCount = _uiSettings?.ConversationCount ?? 0
-        };
-
-        request.ApplyTo(UiSettings);
     }
 
     private static string GetCueId(SoundCue cue) => cue.ToString().ToLowerInvariant();

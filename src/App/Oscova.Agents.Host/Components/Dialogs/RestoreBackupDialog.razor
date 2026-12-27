@@ -127,11 +127,6 @@
         _selectedFileName = string.Empty;
         _showFileValidation = false;
 
-        if (args.File is null)
-        {
-            return Task.CompletedTask;
-        }
-
         _selectedFileName = args.File.Name;
         _hasFile = Path.GetExtension(args.File.Name).Equals(".oscb", StringComparison.OrdinalIgnoreCase);
         if (!_hasFile)

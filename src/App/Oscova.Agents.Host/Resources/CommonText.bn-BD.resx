@@ -438,7 +438,6 @@
 	<data name="Common.Task.PredecessorLabel"><value>টাস্কের পরে চালান</value></data>
 	<data name="Common.Task.PredecessorMissing"><value>মুছে ফেলা টাস্ক</value></data>
 	<data name="Common.Task.PredecessorRequired"><value>এই কাজটি যার পরে চলা উচিত সেই টাস্কটি নির্বাচন করুন।</value></data>
-	<data name="Common.Task.PredecessorSelf"><value>একটি টাস্ক নিজের পরে চলতে পারে না।</value></data>
 	<data name="Common.Task.RunAtLabel"><value>নির্দিষ্ট সময়ে চালান</value></data>
 	<data name="Common.Task.RunAtTimeZoneHint"><value>এই টাস্কটি সংরক্ষণ এবং শিডিউল করার সময় আপনার বর্তমান ব্যবহারকারীর সময় অঞ্চল ব্যবহার করে।</value></data>
 	<data name="Common.Task.RunningNow"><value>এখন চলছে</value></data>
@@ -561,7 +560,6 @@
 	<data name="Common.Ok"><value>ঠিক আছে</value></data>
 	<data name="Common.Parameter"><value>প্যারামিটার</value></data>
 	<data name="Common.ProfilePicture"><value>প্রোফাইল ছবি</value></data>
-	<data name="Common.ProfilePicture.AgentMissing"><value>ছবি পরিবর্তন করার আগে এজেন্ট সংরক্ষণ করুন।</value></data>
 	<data name="Common.ProfilePictureChange"><value>প্রোফাইল ছবি পরিবর্তন করুন</value></data>
 	<data name="Common.ProfilePicture.ChooseFromGallery"><value>অন্তর্নির্মিত ছবি</value></data>
 	<data name="Common.ProfilePicture.Current"><value>বর্তমান</value></data>
@@ -600,7 +598,6 @@
 	<data name="Common.Download.Complete"><value>ডাউনলোড সম্পন্ন হয়েছে!</value></data>
 	<data name="Common.Download.Failed"><value>ডাউনলোড ব্যর্থ হয়েছে।</value></data>
 	<data name="Common.Download.DownloadingModel"><value>মডেল ডাউনলোড হচ্ছে</value></data>
-	<data name="Common.Download.UrlInvalid"><value>ডাউনলোড URL অবশ্যই একটি বৈধ http বা https ঠিকানা হতে হবে।</value></data>
 	<data name="Common.ErrorPage.Title"><value>ত্রুটি</value></data>
 	<data name="Common.ErrorPage.Heading"><value>ত্রুটি।</value></data>
 	<data name="Common.ErrorPage.Message"><value>আপনার অনুরোধ প্রক্রিয়া করার সময় একটি ত্রুটি ঘটেছে।</value></data>

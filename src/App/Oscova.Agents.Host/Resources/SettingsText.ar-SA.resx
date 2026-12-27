@@ -98,15 +98,10 @@
 	<resheader name="writer">
 		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
 	</resheader>
-	<data name="Settings.Label"><value>الإعدادات</value></data>
 	<data name="Settings.Category.Workspace.Label"><value>التفضيلات</value></data>
-	<data name="Settings.Category.Workspace.Description"><value>المظهر، واللغة، والإشعارات، والشخصية، والصوت.</value></data>
 	<data name="Settings.Category.Intelligence.Label"><value>الوكلاء والذكاء الاصطناعي</value></data>
-	<data name="Settings.Category.Intelligence.Description"><value>الوكلاء، ومزودو النماذج، والتعليمات، والمهارات، والأدوات.</value></data>
 	<data name="Settings.Category.Connections.Label"><value>الحسابات والوصول</value></data>
-	<data name="Settings.Category.Connections.Description"><value>الحسابات المتصلة، وبيانات الاعتماد، والوصول إلى الشبكة، وخطافات الويب (Webhooks).</value></data>
 	<data name="Settings.Category.Data.Label"><value>الملفات والنسخ الاحتياطي</value></data>
-	<data name="Settings.Category.Data.Description"><value>الملفات، وعمليات الاستيراد، والتصدير، والنسخ الاحتياطي.</value></data>
 	<data name="Settings.Section.General.Label"><value>عام</value></data>
 	<data name="Settings.Section.General.Description"><value>تكوين تفضيلات التطبيق العامة والمظهر.</value></data>
 	<data name="Settings.Section.Notifications.Description"><value>التحكم في تسليم الإشعارات والتنبيهات الصوتية الخفيفة لواجهة المستخدم.</value></data>
@@ -148,7 +143,6 @@
 	<data name="Settings.ImportExport.ExportDialogDescription"><value>إنشاء نسخة احتياطية &#x2066;.oscb&#x2069; مشفرة لبيانات التطبيق القابلة للاستعادة. لا يشمل ذلك النماذج والأصوات.</value></data>
 	<data name="Settings.ImportExport.PassphraseLabel"><value>عبارة المرور</value></data>
 	<data name="Settings.ImportExport.PassphrasePlaceholder"><value>أدخل عبارة مرور التصدير</value></data>
-	<data name="Settings.ImportExport.PassphraseRequiredError"><value>أدخل عبارة مرور للمتابعة.</value></data>
 	<data name="Settings.ImportExport.ExportFinishButton"><value>بدء التصدير</value></data>
 	<data name="Settings.ImportExport.ExportStartedToast"><value>بدأ تصدير البيئة.</value></data>
 	<data name="Settings.EnvironmentReset.Title"><value>إعادة تعيين البيئة</value></data>
@@ -341,7 +335,6 @@
 	<data name="Settings.Credentials.ValueNotSetBadge"><value>لم يتم التعيين</value></data>
 	<data name="Settings.Credentials.AddCredentialTitle"><value>إضافة بيانات اعتماد</value></data>
 	<data name="Settings.Credentials.EditCredentialTitle"><value>تعديل بيانات الاعتماد</value></data>
-	<data name="Settings.Credentials.NewCredentialLabel"><value>بيانات اعتماد جديدة</value></data>
 	<data name="Settings.Credentials.EncryptionDescription"><value>تظل القيم السرية مشفرة في التخزين ولا تُعرض أبدًا بعد الحفظ.</value></data>
 	<data name="Settings.Credentials.AliasLabel"><value>الاسم</value></data>
 	<data name="Settings.Credentials.AliasPlaceholder"><value>LangSearch API</value></data>
@@ -508,7 +501,6 @@
 	<data name="Settings.Speech.CancelDownloadButton"><value>إلغاء</value></data>
 	<data name="Settings.ModelProviders.DefaultProviderTitle"><value>المزود الافتراضي</value></data>
 	<data name="Settings.ModelProviders.DefaultProviderDescription"><value>أضف مزوديك واختر أيهم يجب استخدامه افتراضياً.</value></data>
-	<data name="Settings.ModelProviders.SelectDefaultPlaceholder"><value>حدد مزوداً</value></data>
 	<data name="Settings.ModelProviders.FallbackProviderTitle"><value>المزود الاحتياطي</value></data>
 	<data name="Settings.ModelProviders.FallbackProviderDescription"><value>يُستخدم تلقائياً إذا فشل المزود الافتراضي.</value></data>
 	<data name="Settings.ModelProviders.FallbackNoneOption"><value>بلا</value></data>
@@ -660,7 +652,6 @@
 	<data name="Settings.Agents.ImportNameLabel"><value>الاسم (اختياري)</value></data>
 	<data name="Settings.Agents.ImportNameHint"><value>اترك هذا فارغاً للاحتفاظ بالاسم المخزن في الملف. إذا كان هذا الاسم قيد الاستخدام بالفعل، فستتم إضافة رقم.</value></data>
 	<data name="Settings.Agents.UnsupportedImportFileError"><value>يتم دعم ملفات &#x2066;.oscagent&#x2069; فقط.</value></data>
-	<data name="Settings.Agents.InvalidImportFileError"><value>تعذر استيراد ملف الوكيل.</value></data>
 	<data name="Settings.Agents.ImportedToast"><value>تم استيراد الوكيل '{0}'.</value></data>
 	<data name="Settings.Agents.ImportedWithRemovedToast"><value>تم استيراد الوكيل '{0}'. تمت إزالة {1} من المراجع غير المتوفرة على هذا الجهاز.</value></data>
 	<data name="Settings.Agents.BackButton"><value>رجوع</value></data>
@@ -668,8 +659,6 @@
 	<data name="Settings.Agents.DeleteConfirmTitle"><value>حذف الوكيل</value></data>
 	<data name="Settings.Agents.DeleteConfirmMessage"><value>هل أنت متأكد من رغبتك في حذف "{0}"؟</value></data>
 	<data name="Settings.Agents.CustomizeButton"><value>تخصيص</value></data>
-	<data name="Settings.Agents.SharedAgentWarning"><value>يمكن تعديل تعريفات الوكلاء المشتركين بواسطة المسؤولين أو المشرفين فقط.</value></data>
-	<data name="Settings.Agents.SaveFirstTitle"><value>احفظ الوكيل أولاً</value></data>
 	<data name="Settings.Agents.NamePlaceholder"><value>المساعد</value></data>
 	<data name="Settings.Agents.CallableNameCollisionMessage"><value>اسم الوكيل "{0}" يؤدي إلى الاسم القابل للاستدعاء "{1}"، والمستخدم بالفعل بواسطة وكيل آخر. اختر اسماً مختلفاً للوكيل.</value></data>
 	<data name="Settings.Agents.DescriptionPlaceholder"><value>وصف قصير لهذا الوكيل...</value></data>
@@ -719,7 +708,6 @@
 	<data name="Settings.Agents.NoSkillsFoundMessage"><value>لم يتم العثور على مهارات. أضف مهارات في الإعدادات -> الملفات -> مجلد skills.</value></data>
 	<data name="Settings.Agents.WorkspaceFoldersTitle"><value>مجلدات مساحة العمل</value></data>
 	<data name="Settings.Agents.WorkspaceFoldersDescription"><value>مساحات العمل المدارة هي مجلدات ضمن &#x2066;workspace/&#x2069;. أنشئها في الإعدادات -> الملفات، ثم حددها هنا.</value></data>
-	<data name="Settings.Agents.NoWorkspacesMessage"><value>لم يتم العثور على مجلدات مساحة عمل بعد. أنشئ مساحات عمل في الإعدادات -> الملفات، ثم حددها هنا.</value></data>
 	<data name="Settings.Agents.LibraryWorkspaceLabel"><value>المكتبة</value></data>
 	<data name="Settings.Agents.LibraryWorkspaceDescription"><value>يؤدي تحديد المكتبة إلى منح وصول للقراءة فقط للملفات وإضافة أدوات البحث في المكتبة.</value></data>
 	<data name="Settings.Agents.SharedFolderLabel"><value>المجلد المشترك</value></data>
@@ -1063,7 +1051,6 @@ NODE_ENV=production</value></data>
 	<data name="Settings.SharedAgentPersonalContext.Label"><value>السياق الشخصي</value></data>
 	<data name="Settings.SharedAgentPersonalContext.Placeholder"><value>أضف ملاحظات أو تفضيلات أو خلفية أو سياقًا شخصيًا آخر لهذا الوكيل المشترك...</value></data>
 	<data name="Settings.Category.Channels.Label"><value>القنوات</value></data>
-	<data name="Settings.Category.Channels.Description"><value>قنوات الدردشة وتكاملات الروبوتات.</value></data>
 	<data name="Settings.General.ChatTitleGenerationLabel"><value>توليد عناوين الدردشة</value></data>
 	<data name="Settings.General.ChatTitleGenerationDescription"><value>استخدم نموذج الدردشة المحدد لإعادة تسمية المحادثات بعد بضع رسائل</value></data>
 	<data name="Settings.General.ChatResumeWindowLabel"><value>استئناف الدردشات الأخيرة</value></data>
@@ -1299,9 +1286,6 @@ NODE_ENV=production</value></data>
   </data>
   <data name="Settings.ApplicationUpdate.Restarting" xml:space="preserve">
     <value>جارٍ التحديث. بانتظار إعادة تشغيل Oscova...</value>
-  </data>
-  <data name="Settings.ApplicationUpdate.Failed" xml:space="preserve">
-    <value>فشل تحديث التطبيق.</value>
   </data>
   <data name="Settings.ApplicationUpdate.Unsupported" xml:space="preserve">
     <value>يجب تحديث هذا التثبيت من الوحدة الطرفية.</value>

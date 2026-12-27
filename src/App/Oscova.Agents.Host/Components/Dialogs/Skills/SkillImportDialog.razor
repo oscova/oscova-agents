@@ -112,11 +112,6 @@
         _selectedFile = null;
         _selectedFileName = string.Empty;
 
-        if (args.File is null)
-        {
-            return Task.CompletedTask;
-        }
-
         IBrowserFile file = args.File;
         _selectedFileName = file.Name;
 

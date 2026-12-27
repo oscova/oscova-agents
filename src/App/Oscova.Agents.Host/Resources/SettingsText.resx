@@ -98,15 +98,10 @@
 	<resheader name="writer">
 		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
 	</resheader>
-	<data name="Settings.Label"><value>Settings</value></data>
 	<data name="Settings.Category.Workspace.Label"><value>Preferences</value></data>
-	<data name="Settings.Category.Workspace.Description"><value>Appearance, language, notifications, persona, and voice.</value></data>
 	<data name="Settings.Category.Intelligence.Label"><value>Agents &amp; AI</value></data>
-	<data name="Settings.Category.Intelligence.Description"><value>Agents, model providers, instructions, skills, and tools.</value></data>
 	<data name="Settings.Category.Connections.Label"><value>Accounts &amp; Access</value></data>
-	<data name="Settings.Category.Connections.Description"><value>Connected accounts, credentials, network access, and webhooks.</value></data>
 	<data name="Settings.Category.Data.Label"><value>Files &amp; Backup</value></data>
-	<data name="Settings.Category.Data.Description"><value>Files, imports, exports, and backups.</value></data>
 	<data name="Settings.Section.General.Label"><value>General</value></data>
 	<data name="Settings.Section.General.Description"><value>Configure general application preferences and appearance.</value></data>
 	<data name="Settings.Section.Notifications.Description"><value>Control notification delivery and subtle UI sound cues.</value></data>
@@ -148,7 +143,6 @@
 	<data name="Settings.ImportExport.ExportDialogDescription"><value>Create an encrypted .oscb backup of restorable app data. Models and voices are not included.</value></data>
 	<data name="Settings.ImportExport.PassphraseLabel"><value>Passphrase</value></data>
 	<data name="Settings.ImportExport.PassphrasePlaceholder"><value>Enter an export passphrase</value></data>
-	<data name="Settings.ImportExport.PassphraseRequiredError"><value>Enter a passphrase to continue.</value></data>
 	<data name="Settings.ImportExport.ExportFinishButton"><value>Start Export</value></data>
 	<data name="Settings.ImportExport.ExportStartedToast"><value>Environment export started.</value></data>
 	<data name="Settings.EnvironmentReset.Title"><value>Reset Environment</value></data>
@@ -341,7 +335,6 @@
 	<data name="Settings.Credentials.ValueNotSetBadge"><value>Not set</value></data>
 	<data name="Settings.Credentials.AddCredentialTitle"><value>Add Credential</value></data>
 	<data name="Settings.Credentials.EditCredentialTitle"><value>Edit Credential</value></data>
-	<data name="Settings.Credentials.NewCredentialLabel"><value>New credential</value></data>
 	<data name="Settings.Credentials.EncryptionDescription"><value>Secret values stay encrypted at rest and are never shown after save.</value></data>
 	<data name="Settings.Credentials.AliasLabel"><value>Name</value></data>
 	<data name="Settings.Credentials.AliasPlaceholder"><value>LangSearch API</value></data>
@@ -508,7 +501,6 @@
 	<data name="Settings.Speech.CancelDownloadButton"><value>Cancel</value></data>
 	<data name="Settings.ModelProviders.DefaultProviderTitle"><value>Default Provider</value></data>
 	<data name="Settings.ModelProviders.DefaultProviderDescription"><value>Add your providers and choose which one should be used by default.</value></data>
-	<data name="Settings.ModelProviders.SelectDefaultPlaceholder"><value>Select a provider</value></data>
 	<data name="Settings.ModelProviders.FallbackProviderTitle"><value>Fallback provider</value></data>
 	<data name="Settings.ModelProviders.FallbackProviderDescription"><value>Used automatically if the default provider fails.</value></data>
 	<data name="Settings.ModelProviders.FallbackNoneOption"><value>None</value></data>
@@ -660,7 +652,6 @@
 	<data name="Settings.Agents.ImportNameLabel"><value>Name (optional)</value></data>
 	<data name="Settings.Agents.ImportNameHint"><value>Leave this blank to keep the name stored in the file. If that name is already in use, a number is added.</value></data>
 	<data name="Settings.Agents.UnsupportedImportFileError"><value>Only .oscagent files are supported.</value></data>
-	<data name="Settings.Agents.InvalidImportFileError"><value>The agent file could not be imported.</value></data>
 	<data name="Settings.Agents.ImportedToast"><value>Agent '{0}' imported.</value></data>
 	<data name="Settings.Agents.ImportedWithRemovedToast"><value>Agent '{0}' imported. {1} reference(s) not available on this machine were removed.</value></data>
 	<data name="Settings.Agents.BackButton"><value>Back</value></data>
@@ -668,8 +659,6 @@
 	<data name="Settings.Agents.DeleteConfirmTitle"><value>Delete agent</value></data>
 	<data name="Settings.Agents.DeleteConfirmMessage"><value>Are you sure you want to delete "{0}"?</value></data>
 	<data name="Settings.Agents.CustomizeButton"><value>Customize</value></data>
-	<data name="Settings.Agents.SharedAgentWarning"><value>Shared agent definitions can only be edited by Admin or Moderator users.</value></data>
-	<data name="Settings.Agents.SaveFirstTitle"><value>Save the agent first</value></data>
 	<data name="Settings.Agents.NamePlaceholder"><value>Assistant</value></data>
 	<data name="Settings.Agents.CallableNameCollisionMessage"><value>The agent name "{0}" resolves to callable name "{1}", which is already used by another agent. Choose a different agent name.</value></data>
 	<data name="Settings.Agents.DescriptionPlaceholder"><value>A short description of this agent...</value></data>
@@ -719,7 +708,6 @@
 	<data name="Settings.Agents.NoSkillsFoundMessage"><value>No skills found. Add skills in Settings -> Files -> skills folder.</value></data>
 	<data name="Settings.Agents.WorkspaceFoldersTitle"><value>Workspace Folders</value></data>
 	<data name="Settings.Agents.WorkspaceFoldersDescription"><value>Managed workspaces are folders under workspace/. Create them in Settings -> Files, then select them here.</value></data>
-	<data name="Settings.Agents.NoWorkspacesMessage"><value>No workspace folders found yet. Create workspaces in Settings -> Files, then select them here.</value></data>
 	<data name="Settings.Agents.LibraryWorkspaceLabel"><value>Library</value></data>
 	<data name="Settings.Agents.LibraryWorkspaceDescription"><value>Selecting Library grants read-only file access and adds the Library Search tools.</value></data>
 	<data name="Settings.Agents.SharedFolderLabel"><value>Shared folder</value></data>
@@ -1063,7 +1051,6 @@ NODE_ENV=production</value></data>
 	<data name="Settings.SharedAgentPersonalContext.Label"><value>Personal Context</value></data>
 	<data name="Settings.SharedAgentPersonalContext.Placeholder"><value>Add notes, preferences, background, or other personal context for this shared agent...</value></data>
 	<data name="Settings.Category.Channels.Label"><value>Channels</value></data>
-	<data name="Settings.Category.Channels.Description"><value>Chat channels and bot integrations.</value></data>
 	<data name="Settings.General.ChatTitleGenerationLabel"><value>Generate chat titles</value></data>
 	<data name="Settings.General.ChatTitleGenerationDescription"><value>Use your selected chat model to rename conversations after a few messages</value></data>
 	<data name="Settings.General.ChatResumeWindowLabel"><value>Resume recent chats</value></data>
@@ -1299,9 +1286,6 @@ NODE_ENV=production</value></data>
   </data>
   <data name="Settings.ApplicationUpdate.Restarting" xml:space="preserve">
     <value>Updating. Waiting for Oscova to restart...</value>
-  </data>
-  <data name="Settings.ApplicationUpdate.Failed" xml:space="preserve">
-    <value>The application update failed.</value>
   </data>
   <data name="Settings.ApplicationUpdate.Unsupported" xml:space="preserve">
     <value>This installation must be updated from the terminal.</value>

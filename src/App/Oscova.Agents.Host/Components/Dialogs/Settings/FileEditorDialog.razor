@@ -95,7 +95,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        _helpTopic = DialogInstance.Get<string>("HelpTopic", HelpTopics.FileEditor) ?? HelpTopics.FileEditor;
+        _helpTopic = DialogInstance.Get<string>("HelpTopic", HelpTopics.FileEditor);
         _relativePath = DialogInstance.Get<string>("RelativePath", string.Empty);
         _fileName = DialogInstance.Get<string>("FileName", string.Empty);
         _loadContentAsync = DialogInstance.Get<Func<Task<string>>?>("LoadContentAsync", null);
@@ -168,11 +168,6 @@
 
     private async Task OpenHistoryAsync()
     {
-        if (!UsesStandardFileApi)
-        {
-            return;
-        }
-
         var result = await DialogService.ShowAsync<FileBackupHistoryDialog>(
             new Dictionary<string, object?>
             {

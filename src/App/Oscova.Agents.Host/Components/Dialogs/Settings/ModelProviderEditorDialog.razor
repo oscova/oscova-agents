@@ -906,22 +906,16 @@
         {
             _isEditing = false;
             _config = new ModelProviderConfig { Id = Guid.NewGuid() };
-            ApplyPresetForType(_config.Type, preserveCustomBaseUrl: false, clearModelId: true);
+            ApplyPresetForType(_config.Type, preserveCustomBaseUrl: false);
         }
 
-        _config.ChatOptions ??= new ChatOptions();
         _previousProviderType = _config.Type;
-        _selectedLocalModel = _config.ModelId ?? string.Empty;
         await LoadCredentialsAsync();
         SyncChatOptionsEditors();
 
         if (_config.Type == ModelProviderKeys.Local)
         {
             await RefreshLocalModelsAsync();
-        }
-        else
-        {
-            _selectedLocalModel = string.Empty;
         }
     }
 
@@ -934,7 +928,7 @@
         var preserveCustomBaseUrl = !string.IsNullOrWhiteSpace(previousBaseUrl)
             && !string.Equals(previousBaseUrl, previousDefaultBaseUrl, StringComparison.Ordinal);
 
-        ApplyPresetForType(_config.Type, preserveCustomBaseUrl, clearModelId: true, previousBaseUrl);
+        ApplyPresetForType(_config.Type, preserveCustomBaseUrl, previousBaseUrl);
         _previousProviderType = _config.Type;
 
         _availableRemoteModels.Clear();
@@ -948,16 +942,11 @@
         {
             await RefreshLocalModelsAsync();
         }
-        else
-        {
-            _selectedLocalModel = string.Empty;
-        }
     }
 
     private void ApplyPresetForType(
         string type,
         bool preserveCustomBaseUrl,
-        bool clearModelId,
         string? previousBaseUrl = null)
     {
         var hasPreset = ModelProviderEditorDefaults.TryGetPreset(type, out var preset);
@@ -972,7 +961,7 @@
             _config.BaseUrl = previousBaseUrl;
         }
 
-        if (hasPreset && preset is not null)
+        if (hasPreset)
         {
             _config.ContextWindowSize = preset.ContextWindowSize;
             _config.InputCostPerMillionTokens = null;
@@ -991,13 +980,10 @@
             _config.ChatOptions = new ChatOptions();
         }
 
-        if (clearModelId)
-        {
-            var providerDefault = FindProviderDefault(type);
-            _config.ModelId = providerDefault?.DefaultModel ?? string.Empty;
-            _selectedAvailableModel = string.Empty;
-            _selectedLocalModel = string.Empty;
-        }
+        var providerDefault = FindProviderDefault(type);
+        _config.ModelId = providerDefault?.DefaultModel ?? string.Empty;
+        _selectedAvailableModel = string.Empty;
+        _selectedLocalModel = string.Empty;
 
         if (type != ModelProviderKeys.Ollama)
         {

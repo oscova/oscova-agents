@@ -179,11 +179,7 @@
         {
             _isEditing = false;
             _config = new ModelProviderConfig { Id = Guid.NewGuid() };
-
-            if (_supportedTypes.Count > 0)
-            {
-                _config.Type = _supportedTypes[0];
-            }
+            _config.Type = _supportedTypes[0];
 
             ApplyProviderTypeDefaults(_config.Type, preserveCustomBaseUrl: false);
         }
@@ -262,14 +258,13 @@
 
     private bool ShouldShowBaseUrlField()
     {
-        return _config.Type is ModelProviderKeys.Ollama or ModelProviderKeys.Groq or ModelProviderKeys.OpenAICompatible or ModelProviderKeys.OpenRouter
+        return _config.Type is ModelProviderKeys.Ollama or ModelProviderKeys.OpenAICompatible or ModelProviderKeys.OpenRouter
             || !string.IsNullOrWhiteSpace(_config.BaseUrl);
     }
 
     private string GetBaseUrlPlaceholder() => _config.Type switch
     {
         ModelProviderKeys.Ollama => "http://localhost:11434/",
-        ModelProviderKeys.Groq => "https://api.groq.com/openai/v1/",
         ModelProviderKeys.OpenAICompatible => "https://your-proxy.example/v1/",
         ModelProviderKeys.OpenRouter => "https://openrouter.ai/api/v1/",
         _ => string.Empty
@@ -278,7 +273,6 @@
     private string GetBaseUrlHelpText() => _config.Type switch
     {
         ModelProviderKeys.Ollama => Loc.GetOrDefault(SettingsTextKeys.ModelProvidersBaseUrlHelpOllama, "Override the local Ollama endpoint if it is not running on the default address"),
-        ModelProviderKeys.Groq => Loc.GetOrDefault(SettingsTextKeys.ModelProvidersBaseUrlHelpGroq, "Override the Groq endpoint only if you are routing through a proxy or gateway"),
         ModelProviderKeys.OpenAICompatible => Loc.GetOrDefault(SettingsTextKeys.ModelProvidersBaseUrlHelpOpenAICompatible, "Set the endpoint for your compatible API, proxy, or gateway"),
         ModelProviderKeys.OpenRouter => Loc.GetOrDefault(SettingsTextKeys.ModelProvidersBaseUrlHelpOpenRouter, "Override the OpenRouter endpoint only if you are routing through a proxy or gateway"),
         _ => Loc.GetOrDefault(SettingsTextKeys.ModelProvidersBaseUrlHelpDefault, "Override the default API endpoint")

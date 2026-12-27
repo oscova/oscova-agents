@@ -155,7 +155,6 @@
         if (_run is not null)
         {
             RefreshFromRun();
-            _run.LiveMessagesChanged += OnLiveMessagesChanged;
             await _refreshGate.WaitAsync();
             _taskSubscription = TaskUpdates.Subscribe(DialogInstance.Get<string>("UserId")!, OnTaskStatusUpdatedAsync);
             try
@@ -176,29 +175,15 @@
         RefreshSessionJson();
     }
 
-    private async void OnLiveMessagesChanged()
-    {
-        await InvokeAsync(() =>
-        {
-            if (_disposed) { return; }
-            RefreshFromRun();
-            StateHasChanged();
-        });
-    }
-
     public void Dispose()
     {
         _disposed = true;
         _taskSubscription?.Dispose();
-        if (_run is not null)
-        {
-            _run.LiveMessagesChanged -= OnLiveMessagesChanged;
-        }
     }
 
     private Task OnTaskStatusUpdatedAsync(TaskStatusUpdate update)
     {
-        if (_run is null || !string.Equals(update.TaskId, _run.TaskId, StringComparison.Ordinal)) { return Task.CompletedTask; }
+        if (!string.Equals(update.TaskId, _run!.TaskId, StringComparison.Ordinal)) { return Task.CompletedTask; }
         return InvokeAsync(async () =>
         {
             await _refreshGate.WaitAsync();
@@ -214,33 +199,31 @@
 
     private async Task<bool> RefreshRunSnapshotAsync()
     {
-        if (_disposed || _run is null) { return false; }
+        if (_disposed) { return false; }
         try
         {
             // HTTP run snapshots receive new messages through the user-scoped notification boundary.
-            var updated = await ManagementApiClient.GetTaskRunAsync(_run.TaskId, _run.Id);
+            var updated = await ManagementApiClient.GetTaskRunAsync(_run!.TaskId, _run.Id);
             if (_disposed || updated is null) { return false; }
-            _run.LiveMessagesChanged -= OnLiveMessagesChanged;
             _run = updated;
-            _run.LiveMessagesChanged += OnLiveMessagesChanged;
             RefreshFromRun();
             return true;
         }
         catch (Exception ex)
         {
-            Logger.LogWarning(ex, "Failed to refresh task run {RunId} in the session inspector.", _run.Id);
+            Logger.LogWarning(ex, "Failed to refresh task run {RunId} in the session inspector.", _run!.Id);
             return false;
         }
     }
 
     private void RefreshFromRun()
     {
-        if (_run?.GetLiveMessagesSnapshot() is { } snapshot)
+        if (_run!.GetLiveMessagesSnapshot() is { } snapshot)
         {
             _messages = snapshot;
         }
 
-        _systemInstruction = _run?.SystemInstruction;
+        _systemInstruction = _run.SystemInstruction;
         RefreshSessionJson();
     }
 
@@ -260,20 +243,15 @@
 
     private async Task LoadRunEgressAsync()
     {
-        if (_run is null)
-        {
-            return;
-        }
-
         try
         {
-            _egressEntries = await ManagementApiClient.GetRunEgressAsync(_run.TaskId, _run.Id);
+            _egressEntries = await ManagementApiClient.GetRunEgressAsync(_run!.TaskId, _run.Id);
             _egressLoadError = null;
             RefreshSessionJson();
         }
         catch (Exception ex)
         {
-            Logger.LogWarning(ex, "Failed to load egress audit entries for task run {RunId}.", _run.Id);
+            Logger.LogWarning(ex, "Failed to load egress audit entries for task run {RunId}.", _run!.Id);
             _egressEntries = [];
             _egressLoadError = CommonLoc.GetOrDefault(CommonTextKeys.EgressAuditLoadFailed, "Could not load egress audit details.");
             RefreshSessionJson();
@@ -305,7 +283,7 @@
         _sessionJson = json;
         var fileName = _run is not null
             ? $"oscova-evidence-task-{SanitizeFileNamePart(_run.TaskId)}-{SanitizeFileNamePart(_run.Id)}-{DateTimeOffset.UtcNow:yyyyMMdd-HHmmss}.json"
-            : $"oscova-evidence-chat-{SanitizeFileNamePart(_threadId)}-{DateTimeOffset.UtcNow:yyyyMMdd-HHmmss}.json";
+            : $"oscova-evidence-chat-{SanitizeFileNamePart(_threadId!)}-{DateTimeOffset.UtcNow:yyyyMMdd-HHmmss}.json";
         var base64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(json));
 
         _utilsModule ??= await JS.InvokeAsync<IJSObjectReference>("import", "/js/utils.js");
@@ -416,13 +394,8 @@
         return SessionEvidenceExport.BuildSummary(_egressEntries);
     }
 
-    private static string SanitizeFileNamePart(string? value)
+    private static string SanitizeFileNamePart(string value)
     {
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            return "unknown";
-        }
-
         var cleaned = new string(value.Select(ch => char.IsLetterOrDigit(ch) || ch is '-' or '_' ? ch : '-').ToArray());
         var trimmed = cleaned.Trim('-');
         return trimmed.Length == 0 ? "unknown" : trimmed;

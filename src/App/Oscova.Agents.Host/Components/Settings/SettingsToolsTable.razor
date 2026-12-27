@@ -358,11 +358,7 @@
 
     private ToolApprovalMode GetToolApprovalMode(string qualifiedName)
     {
-        if (ToolApprovalModes is null)
-        {
-            return ToolApprovalMode.Default;
-        }
-        return ToolApprovalModes.TryGetValue(qualifiedName, out var mode) ? mode : ToolApprovalMode.Default;
+        return ToolApprovalModes!.TryGetValue(qualifiedName, out var mode) ? mode : ToolApprovalMode.Default;
     }
 
     private bool IsAutoApprovedShellCommand(ToolRow tool)
@@ -377,23 +373,14 @@
 
     private async Task OnToolPolicyChangedAsync(string qualifiedName, ChangeEventArgs args)
     {
-        if (!PolicyControlsEnabled || ToolApprovalModes is null)
-        {
-            return;
-        }
-
-        if (!Enum.TryParse(args.Value?.ToString(), ignoreCase: true, out ToolApprovalMode mode))
-        {
-            mode = ToolApprovalMode.Default;
-        }
-
+        var mode = Enum.Parse<ToolApprovalMode>(args.Value!.ToString()!);
         if (mode == ToolApprovalMode.Default)
         {
-            ToolApprovalModes.Remove(qualifiedName);
+            ToolApprovalModes!.Remove(qualifiedName);
         }
         else
         {
-            ToolApprovalModes[qualifiedName] = mode;
+            ToolApprovalModes![qualifiedName] = mode;
         }
 
         await OnToolApprovalModeChanged.InvokeAsync((qualifiedName, mode));
@@ -432,13 +419,8 @@
 
     private string FormatQuota(ToolRow tool)
     {
-        if (tool.CallLimit is null)
-        {
-            return string.Empty;
-        }
-
         var used = tool.Usage?.Used ?? 0;
-        var maxCalls = tool.Usage?.MaxCalls ?? tool.CallLimit.MaxCalls;
+        var maxCalls = tool.Usage?.MaxCalls ?? tool.CallLimit!.MaxCalls;
         return FormatSettingsText(SettingsTextKeys.ToolsGovernanceQuotaBadge, "{0} / {1}", used, maxCalls);
     }
 
@@ -463,11 +445,6 @@
 
     private async Task OnVisibleToolsChangedAsync(ChangeEventArgs args)
     {
-        if (!SelectionEnabled)
-        {
-            return;
-        }
-
         bool isChecked = args.Value is bool selected && selected;
 
         // Apply the header checkbox only to the currently filtered slice.

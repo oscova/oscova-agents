@@ -22,16 +22,8 @@
     [CascadingParameter]
     public DialogInstance DialogInstance { get; set; } = default!;
 
-    [Parameter] public string? Title { get; set; }
-    [Parameter] public string? Message { get; set; }
-
+    private string? Title => DialogInstance.Get<string>("Title");
+    private string? Message => DialogInstance.Get<string>("Message");
     private string? ConfirmLabel => DialogInstance.Get<string>("ConfirmLabel");
     private bool Destructive => DialogInstance.Get("Destructive", false);
-
-    protected override void OnInitialized()
-    {
-        // If parameters weren't passed directly, fall back to the instance bag
-        Title ??= DialogInstance.Get<string>("Title", "Title");
-        Message ??= DialogInstance.Get<string>("Message", string.Empty);
-    }
 }

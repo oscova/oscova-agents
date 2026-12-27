@@ -49,7 +49,6 @@
         var governance = await governanceTask;
         _isEgressDisabled = privacy.IsLocalOnly;
         SetGovernanceSummary(governance);
-        _toolGroups.Clear();
         _toolGroups.AddRange(configuration.ToolGroups
             .OrderBy(group => group.ServerName, StringComparer.OrdinalIgnoreCase)
             .Select(group => new ToolGroup
@@ -73,12 +72,7 @@
     {
         var tool = _toolGroups
             .SelectMany(group => group.Tools.Select(candidate => (Group: group, Tool: candidate)))
-            .FirstOrDefault(candidate => string.Equals(candidate.Tool.QualifiedName, qualifiedName, StringComparison.OrdinalIgnoreCase));
-
-        if (tool.Tool is null)
-        {
-            return;
-        }
+            .First(candidate => string.Equals(candidate.Tool.QualifiedName, qualifiedName, StringComparison.OrdinalIgnoreCase));
 
         _governanceByToolName.TryGetValue(qualifiedName, out var governance);
         var result = await DialogService.ShowAsync<ToolGovernanceDialog, UpdateToolGovernanceRequest>(

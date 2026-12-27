@@ -98,15 +98,10 @@
 	<resheader name="writer">
 		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
 	</resheader>
-	<data name="Settings.Label"><value>সেটিংস</value></data>
 	<data name="Settings.Category.Workspace.Label"><value>পছন্দসমূহ</value></data>
-	<data name="Settings.Category.Workspace.Description"><value>চেহারা, ভাষা, বিজ্ঞপ্তি, ব্যক্তিত্ব এবং ভয়েস।</value></data>
 	<data name="Settings.Category.Intelligence.Label"><value>এজেন্টস এবং AI</value></data>
-	<data name="Settings.Category.Intelligence.Description"><value>এজেন্টস, মডেল প্রদানকারী, নির্দেশনা, স্কিলস এবং টুলস।</value></data>
 	<data name="Settings.Category.Connections.Label"><value>অ্যাকাউন্ট ও অ্যাক্সেস</value></data>
-	<data name="Settings.Category.Connections.Description"><value>সংযুক্ত অ্যাকাউন্ট, ক্রেডেনশিয়াল, নেটওয়ার্ক অ্যাক্সেস এবং ওয়েবহুক।</value></data>
 	<data name="Settings.Category.Data.Label"><value>ফাইল ও ব্যাকআপ</value></data>
-	<data name="Settings.Category.Data.Description"><value>ফাইল, আমদানি, রপ্তানি এবং ব্যাকআপ।</value></data>
 	<data name="Settings.Section.General.Label"><value>সাধারণ</value></data>
 	<data name="Settings.Section.General.Description"><value>সাধারণ অ্যাপ্লিকেশন পছন্দসমূহ এবং চেহারা কনফিগার করুন।</value></data>
 	<data name="Settings.Section.Notifications.Description"><value>বিজ্ঞপ্তি প্রদান এবং সূক্ষ্ম UI সাউন্ড সংকেত নিয়ন্ত্রণ করুন।</value></data>
@@ -148,7 +143,6 @@
 	<data name="Settings.ImportExport.ExportDialogDescription"><value>পুনরুদ্ধারযোগ্য অ্যাপ ডেটার একটি এনক্রিপ্ট করা .oscb ব্যাকআপ তৈরি করুন। মডেল এবং ভয়েস অন্তর্ভুক্ত নয়।</value></data>
 	<data name="Settings.ImportExport.PassphraseLabel"><value>পাসফ্রেজ</value></data>
 	<data name="Settings.ImportExport.PassphrasePlaceholder"><value>একটি রপ্তানি পাসফ্রেজ লিখুন</value></data>
-	<data name="Settings.ImportExport.PassphraseRequiredError"><value>চালিয়ে যেতে একটি পাসফ্রেজ লিখুন।</value></data>
 	<data name="Settings.ImportExport.ExportFinishButton"><value>রপ্তানি শুরু করুন</value></data>
 	<data name="Settings.ImportExport.ExportStartedToast"><value>পরিবেশ রপ্তানি শুরু হয়েছে।</value></data>
 	<data name="Settings.EnvironmentReset.Title"><value>পরিবেশ রিসেট করুন</value></data>
@@ -341,7 +335,6 @@
 	<data name="Settings.Credentials.ValueNotSetBadge"><value>সেট করা হয়নি</value></data>
 	<data name="Settings.Credentials.AddCredentialTitle"><value>ক্রেডেনশিয়াল যোগ করুন</value></data>
 	<data name="Settings.Credentials.EditCredentialTitle"><value>ক্রেডেনশিয়াল সম্পাদনা করুন</value></data>
-	<data name="Settings.Credentials.NewCredentialLabel"><value>নতুন ক্রেডেনশিয়াল</value></data>
 	<data name="Settings.Credentials.EncryptionDescription"><value>গোপন মানগুলি সঞ্চিত অবস্থায় এনক্রিপ্ট করা থাকে এবং সংরক্ষণের পরে কখনই প্রদর্শিত হয় না।</value></data>
 	<data name="Settings.Credentials.AliasLabel"><value>নাম</value></data>
 	<data name="Settings.Credentials.AliasPlaceholder"><value>LangSearch API</value></data>
@@ -508,7 +501,6 @@
 	<data name="Settings.Speech.CancelDownloadButton"><value>বাতিল করুন</value></data>
 	<data name="Settings.ModelProviders.DefaultProviderTitle"><value>ডিফল্ট প্রদানকারী</value></data>
 	<data name="Settings.ModelProviders.DefaultProviderDescription"><value>আপনার প্রদানকারীদের যোগ করুন এবং ডিফল্ট হিসেবে কোনটি ব্যবহার করা উচিত তা বাছুন।</value></data>
-	<data name="Settings.ModelProviders.SelectDefaultPlaceholder"><value>একটি প্রদানকারী নির্বাচন করুন</value></data>
 	<data name="Settings.ModelProviders.FallbackProviderTitle"><value>ফলব্যাক প্রদানকারী</value></data>
 	<data name="Settings.ModelProviders.FallbackProviderDescription"><value>ডিফল্ট প্রদানকারী ব্যর্থ হলে স্বয়ংক্রিয়ভাবে ব্যবহৃত হয়।</value></data>
 	<data name="Settings.ModelProviders.FallbackNoneOption"><value>কোনোটিই নয়</value></data>
@@ -660,7 +652,6 @@
 	<data name="Settings.Agents.ImportNameLabel"><value>নাম (ঐচ্ছিক)</value></data>
 	<data name="Settings.Agents.ImportNameHint"><value>ফাইলে সংরক্ষিত নামটি ধরে রাখতে এটি ফাঁকা রাখুন। যদি সেই নামটি ইতিমধ্যেই ব্যবহৃত হয়, তবে একটি সংখ্যা যোগ করা হয়।</value></data>
 	<data name="Settings.Agents.UnsupportedImportFileError"><value>শুধুমাত্র .oscagent ফাইল সমর্থিত।</value></data>
-	<data name="Settings.Agents.InvalidImportFileError"><value>এজেন্ট ফাইল আমদানি করা যায়নি।</value></data>
 	<data name="Settings.Agents.ImportedToast"><value>এজেন্ট '{0}' আমদানি করা হয়েছে।</value></data>
 	<data name="Settings.Agents.ImportedWithRemovedToast"><value>এজেন্ট '{0}' আমদানি করা হয়েছে। এই মেশিনে অনুপলব্ধ {1} টি রেফারেন্স সরানো হয়েছে।</value></data>
 	<data name="Settings.Agents.BackButton"><value>পিছনে</value></data>
@@ -668,8 +659,6 @@
 	<data name="Settings.Agents.DeleteConfirmTitle"><value>এজেন্ট মুছুন</value></data>
 	<data name="Settings.Agents.DeleteConfirmMessage"><value>আপনি কি নিশ্চিত যে আপনি "{0}" মুছতে চান?</value></data>
 	<data name="Settings.Agents.CustomizeButton"><value>কাস্টমাইজ করুন</value></data>
-	<data name="Settings.Agents.SharedAgentWarning"><value>শেয়ার করা এজেন্ট সংজ্ঞাগুলি কেবলমাত্র অ্যাডমিন বা মডারেটর ব্যবহারকারীরা সম্পাদনা করতে পারেন।</value></data>
-	<data name="Settings.Agents.SaveFirstTitle"><value>প্রথমে এজেন্ট সংরক্ষণ করুন</value></data>
 	<data name="Settings.Agents.NamePlaceholder"><value>সহকারী</value></data>
 	<data name="Settings.Agents.CallableNameCollisionMessage"><value>এজেন্টের নাম "{0}" কল করার যোগ্য নাম "{1}"-এ রূপান্তরিত হয়, যা ইতিমধ্যে অন্য এজেন্টের দ্বারা ব্যবহৃত। একটি ভিন্ন এজেন্টের নাম চয়ন করুন।</value></data>
 	<data name="Settings.Agents.DescriptionPlaceholder"><value>এই এজেন্টের একটি সংক্ষিপ্ত বিবরণ...</value></data>
@@ -719,7 +708,6 @@
 	<data name="Settings.Agents.NoSkillsFoundMessage"><value>কোনো দক্ষতা পাওয়া যায়নি। সেটিংস -> ফাইল -> skills ফোল্ডারে দক্ষতা যোগ করুন।</value></data>
 	<data name="Settings.Agents.WorkspaceFoldersTitle"><value>ওয়ার্কস্পেস ফোল্ডার</value></data>
 	<data name="Settings.Agents.WorkspaceFoldersDescription"><value>পরিচালিত ওয়ার্কস্পেসগুলি হল workspace/-এর অধীনে থাকা ফোল্ডার। সেটিংস -> ফাইল-এ সেগুলি তৈরি করুন, তারপর সেগুলি এখানে নির্বাচন করুন।</value></data>
-	<data name="Settings.Agents.NoWorkspacesMessage"><value>এখনও কোনো ওয়ার্কস্পেস ফোল্ডার পাওয়া যায়নি। সেটিংস -> ফাইল-এ ওয়ার্কস্পেস তৈরি করুন, তারপর সেগুলি এখানে নির্বাচন করুন।</value></data>
 	<data name="Settings.Agents.LibraryWorkspaceLabel"><value>লাইব্রেরি</value></data>
 	<data name="Settings.Agents.LibraryWorkspaceDescription"><value>লাইব্রেরি নির্বাচন করলে ফাইলের শুধুমাত্র পড়ার অনুমতি প্রদান করে এবং লাইব্রেরি অনুসন্ধান সরঞ্জাম যোগ করে।</value></data>
 	<data name="Settings.Agents.SharedFolderLabel"><value>শেয়ার করা ফোল্ডার</value></data>
@@ -1063,7 +1051,6 @@ NODE_ENV=production</value></data>
 	<data name="Settings.SharedAgentPersonalContext.Label"><value>ব্যক্তিগত প্রসঙ্গ</value></data>
 	<data name="Settings.SharedAgentPersonalContext.Placeholder"><value>এই ভাগ করা এজেন্টের জন্য নোট, পছন্দ, পটভূমি বা অন্যান্য ব্যক্তিগত প্রসঙ্গ যোগ করুন...</value></data>
 	<data name="Settings.Category.Channels.Label"><value>চ্যানেল</value></data>
-	<data name="Settings.Category.Channels.Description"><value>চ্যাট চ্যানেল এবং বট ইন্টিগ্রেশন।</value></data>
 	<data name="Settings.General.ChatTitleGenerationLabel"><value>চ্যাট শিরোনাম তৈরি করুন</value></data>
 	<data name="Settings.General.ChatTitleGenerationDescription"><value>কয়েকটি বার্তার পরে কথোপকথনের নাম পরিবর্তন করতে আপনার নির্বাচিত চ্যাট মডেল ব্যবহার করুন</value></data>
 	<data name="Settings.General.ChatResumeWindowLabel"><value>সাম্প্রতিক চ্যাট আবার শুরু করুন</value></data>
@@ -1299,9 +1286,6 @@ NODE_ENV=production</value></data>
   </data>
   <data name="Settings.ApplicationUpdate.Restarting" xml:space="preserve">
     <value>আপডেট হচ্ছে। Oscova পুনরায় চালু হওয়ার অপেক্ষা চলছে...</value>
-  </data>
-  <data name="Settings.ApplicationUpdate.Failed" xml:space="preserve">
-    <value>অ্যাপ্লিকেশন আপডেট ব্যর্থ হয়েছে।</value>
   </data>
   <data name="Settings.ApplicationUpdate.Unsupported" xml:space="preserve">
     <value>এই ইনস্টলেশন টার্মিনাল থেকে আপডেট করতে হবে।</value>

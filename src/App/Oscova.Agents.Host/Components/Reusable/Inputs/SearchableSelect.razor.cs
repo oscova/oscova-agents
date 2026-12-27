@@ -37,9 +37,6 @@ public partial class SearchableSelect : ComponentBase
     public string? SearchPlaceholder { get; set; }
 
     [Parameter]
-    public bool Disabled { get; set; }
-
-    [Parameter]
     public string? Class { get; set; }
 
     private bool _isOpen;
@@ -72,11 +69,6 @@ public partial class SearchableSelect : ComponentBase
 
     private void Open()
     {
-        if (Disabled)
-        {
-            return;
-        }
-
         if (!_isOpen)
         {
             _isOpen = true;

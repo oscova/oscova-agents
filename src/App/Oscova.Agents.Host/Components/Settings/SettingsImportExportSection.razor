@@ -64,7 +64,7 @@
                 exportUrl,
                 new
                 {
-                    passphrase = string.IsNullOrWhiteSpace(dialog.Data) ? null : dialog.Data
+                    passphrase = dialog.Data
                 });
 
             ToastService.Show(Loc.GetOrDefault(SettingsTextKeys.ImportExportExportStartedToast, "Environment export started."), ToastType.Success);

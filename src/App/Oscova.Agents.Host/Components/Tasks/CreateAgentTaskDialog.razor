@@ -363,35 +363,16 @@
     [CascadingParameter]
     public DialogInstance DialogInstance { get; set; } = default!;
 
-    [Parameter]
-    public IReadOnlyList<SelectableAgent> AvailableAgents { get; set; } = [];
-
-    [Parameter]
-    public IReadOnlyList<AgentDefinition> AvailableAgentDefinitions { get; set; } = [];
-
-    [Parameter]
-    public IReadOnlyList<SelectableTask> AvailableTasks { get; set; } = [];
-
-    [Parameter]
-    public IReadOnlyList<ToolGroup> ToolGroups { get; set; } = [];
-
-    [Parameter]
-    public IReadOnlyList<TemplateEntry> ConditionEntries { get; set; } = [];
-
-    [Parameter]
-    public IReadOnlyList<AgentReference> ExposableAgents { get; set; } = [];
-
-    [Parameter]
-    public IReadOnlyList<SkillDefinition> AvailableSkills { get; set; } = [];
-
-    [Parameter]
-    public IReadOnlyList<string> AvailableWorkspaces { get; set; } = [];
-
-    [Parameter]
-    public IReadOnlyList<SelectableModelProvider> AvailableModelProviders { get; set; } = [];
-
-    [Parameter]
-    public string UserTimeZoneId { get; set; } = string.Empty;
+    private IReadOnlyList<SelectableAgent> AvailableAgents => DialogInstance.Get<IReadOnlyList<SelectableAgent>>(nameof(AvailableAgents), []);
+    private IReadOnlyList<AgentDefinition> AvailableAgentDefinitions => DialogInstance.Get<IReadOnlyList<AgentDefinition>>(nameof(AvailableAgentDefinitions), []);
+    private IReadOnlyList<SelectableTask> AvailableTasks => DialogInstance.Get<IReadOnlyList<SelectableTask>>(nameof(AvailableTasks), []);
+    private IReadOnlyList<ToolGroup> ToolGroups => DialogInstance.Get<IReadOnlyList<ToolGroup>>(nameof(ToolGroups), []);
+    private IReadOnlyList<TemplateEntry> ConditionEntries => DialogInstance.Get<IReadOnlyList<TemplateEntry>>(nameof(ConditionEntries), []);
+    private IReadOnlyList<AgentReference> ExposableAgents => DialogInstance.Get<IReadOnlyList<AgentReference>>(nameof(ExposableAgents), []);
+    private IReadOnlyList<SkillDefinition> AvailableSkills => DialogInstance.Get<IReadOnlyList<SkillDefinition>>(nameof(AvailableSkills), []);
+    private IReadOnlyList<string> AvailableWorkspaces => DialogInstance.Get<IReadOnlyList<string>>(nameof(AvailableWorkspaces), []);
+    private IReadOnlyList<SelectableModelProvider> AvailableModelProviders => DialogInstance.Get<IReadOnlyList<SelectableModelProvider>>(nameof(AvailableModelProviders), []);
+    private string UserTimeZoneId => DialogInstance.Get<string>(nameof(UserTimeZoneId), string.Empty);
 
     private bool _isEditing;
     private bool _isSaving;
@@ -461,7 +442,6 @@
 
     protected override void OnInitialized()
     {
-        HydrateDialogParameters();
         _saveTaskAsync = DialogInstance.Get<Func<AgentTaskDefinition, Task<bool>>?>("SaveTaskAsync", null);
 
         _agentId = AvailableAgents.FirstOrDefault()?.Id ?? string.Empty;
@@ -513,79 +493,6 @@
                 : existing.ToolApprovalRunMode;
             _runScope = existing.RunScope?.Clone();
             _runScopeMode = _runScope is null ? RunScopeModeAgentSettings : RunScopeModeCustom;
-        }
-    }
-
-    private void HydrateDialogParameters()
-    {
-        if (AvailableAgents.Count == 0 &&
-            DialogInstance.TryGet<List<SelectableAgent>>(nameof(AvailableAgents), out var availableAgents) &&
-            availableAgents is not null)
-        {
-            AvailableAgents = availableAgents;
-        }
-
-        if (AvailableAgentDefinitions.Count == 0 &&
-            DialogInstance.TryGet<List<AgentDefinition>>(nameof(AvailableAgentDefinitions), out var availableAgentDefinitions) &&
-            availableAgentDefinitions is not null)
-        {
-            AvailableAgentDefinitions = availableAgentDefinitions;
-        }
-
-        if (AvailableTasks.Count == 0 &&
-            DialogInstance.TryGet<List<SelectableTask>>(nameof(AvailableTasks), out var availableTasks) &&
-            availableTasks is not null)
-        {
-            AvailableTasks = availableTasks;
-        }
-
-        if (AvailableModelProviders.Count == 0 &&
-            DialogInstance.TryGet<List<SelectableModelProvider>>(nameof(AvailableModelProviders), out var availableModelProviders) &&
-            availableModelProviders is not null)
-        {
-            AvailableModelProviders = availableModelProviders;
-        }
-
-        if (ToolGroups.Count == 0 &&
-            DialogInstance.TryGet<List<ToolGroup>>(nameof(ToolGroups), out var toolGroups) &&
-            toolGroups is not null)
-        {
-            ToolGroups = toolGroups;
-        }
-
-        if (ConditionEntries.Count == 0 &&
-            DialogInstance.TryGet<IReadOnlyList<TemplateEntry>>(nameof(ConditionEntries), out var conditionEntries) &&
-            conditionEntries is not null)
-        {
-            ConditionEntries = conditionEntries;
-        }
-
-        if (ExposableAgents.Count == 0 &&
-            DialogInstance.TryGet<List<AgentReference>>(nameof(ExposableAgents), out var exposableAgents) &&
-            exposableAgents is not null)
-        {
-            ExposableAgents = exposableAgents;
-        }
-
-        if (AvailableSkills.Count == 0 &&
-            DialogInstance.TryGet<List<SkillDefinition>>(nameof(AvailableSkills), out var availableSkills) &&
-            availableSkills is not null)
-        {
-            AvailableSkills = availableSkills;
-        }
-
-        if (AvailableWorkspaces.Count == 0 &&
-            DialogInstance.TryGet<List<string>>(nameof(AvailableWorkspaces), out var availableWorkspaces) &&
-            availableWorkspaces is not null)
-        {
-            AvailableWorkspaces = availableWorkspaces;
-        }
-
-        if (string.IsNullOrWhiteSpace(UserTimeZoneId) &&
-            DialogInstance.TryGet<string>(nameof(UserTimeZoneId), out var userTimeZoneId) &&
-            userTimeZoneId is not null)
-        {
-            UserTimeZoneId = userTimeZoneId;
         }
     }
 
@@ -648,12 +555,6 @@
             if (string.IsNullOrWhiteSpace(_predecessorTaskId))
             {
                 _error = CommonLoc.GetOrDefault(CommonTextKeys.TaskPredecessorRequired, "Select the task this one should run after.");
-                return;
-            }
-
-            if (string.Equals(_predecessorTaskId, _existingId, StringComparison.Ordinal))
-            {
-                _error = CommonLoc.GetOrDefault(CommonTextKeys.TaskPredecessorSelf, "A task cannot run after itself.");
                 return;
             }
         }
@@ -778,6 +679,9 @@
 
     private async Task OpenInstructionEditorAsync()
     {
+        // Closing this dialog clears its values, so the choices are read before the request.
+        var variables = InstructionVariables();
+        var toolVariables = PromptVariableOption.FromTools(ToolGroups, PromptToolVariables.Common);
         PromptDocument? document;
         try { document = _instructionSource is null ? null : await ManagementApiClient.GetTaskInstructionAsync(_existingId); }
         catch (Exception ex)
@@ -796,8 +700,8 @@
         {
             ["Title"] = CommonLoc.GetOrDefault(CommonTextKeys.TaskInstructionLabel, "Instruction"),
             ["FileName"] = "instruction.md",
-            ["Variables"] = InstructionVariables(),
-            ["ToolVariables"] = PromptVariableOption.FromTools(ToolGroups, PromptToolVariables.Common),
+            ["Variables"] = variables,
+            ["ToolVariables"] = toolVariables,
             ["InitialContent"] = _instruction,
             ["DefaultContent"] = document?.DefaultContent,
             ["InstructionMode"] = _instructionMode,

@@ -134,9 +134,4 @@
         // Ordinary entries expose the same full details as the notification bell.
         await DialogService.ShowAsync<NotificationDetailDialog>(new Dictionary<string, object?> { ["Entry"] = entry });
     }
-
-    private void Close()
-    {
-        DialogInstance.Close(DialogResult.Ok);
-    }
 }

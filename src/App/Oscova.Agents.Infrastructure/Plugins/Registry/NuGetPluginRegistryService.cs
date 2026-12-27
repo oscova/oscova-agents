@@ -182,7 +182,6 @@ public sealed class NuGetPluginRegistryService(
             Description = GetString(item, "description") ?? string.Empty,
             ProjectUrl = GetString(item, "projectUrl"),
             LicenseExpression = GetString(item, "licenseExpression") ?? GetString(item, "licenseUrl"),
-            IconUrl = GetString(item, "iconUrl"),
             IsVerified = item.TryGetProperty("verified", out var verified) && verified.ValueKind == JsonValueKind.True,
             DownloadCount = item.TryGetProperty("totalDownloads", out var downloads) && downloads.TryGetInt64(out var count) ? count : null
         };
@@ -238,7 +237,6 @@ public sealed class NuGetPluginRegistryService(
             Description = metadata.Description ?? string.Empty,
             ProjectUrl = metadata.ProjectUrl?.AbsoluteUri,
             LicenseExpression = metadata.LicenseMetadata?.LicenseExpression?.ToString(),
-            IconUrl = metadata.IconUrl?.AbsoluteUri,
             DownloadCount = metadata.DownloadCount
         };
     }

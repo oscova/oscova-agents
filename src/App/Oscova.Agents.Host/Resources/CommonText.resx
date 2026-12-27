@@ -409,7 +409,6 @@
 	<data name="Common.Task.PredecessorLabel"><value>Run after task</value></data>
 	<data name="Common.Task.PredecessorMissing"><value>Deleted task</value></data>
 	<data name="Common.Task.PredecessorRequired"><value>Select the task this one should run after.</value></data>
-	<data name="Common.Task.PredecessorSelf"><value>A task cannot run after itself.</value></data>
 	<data name="Common.Task.RunAtLabel"><value>Run At</value></data>
 	<data name="Common.Task.RunAtTimeZoneHint"><value>Uses your current user time zone when this task is saved and scheduled.</value></data>
 	<data name="Common.Task.RunningNow"><value>Running now</value></data>
@@ -532,7 +531,6 @@
 	<data name="Common.Ok"><value>OK</value></data>
 	<data name="Common.Parameter"><value>Parameter</value></data>
 	<data name="Common.ProfilePicture"><value>Profile picture</value></data>
-	<data name="Common.ProfilePicture.AgentMissing"><value>Save the agent before changing its picture.</value></data>
 	<data name="Common.ProfilePictureChange"><value>Change profile picture</value></data>
 	<data name="Common.ProfilePicture.ChooseFromGallery"><value>Built-in pictures</value></data>
 	<data name="Common.ProfilePicture.Current"><value>Current</value></data>
@@ -571,7 +569,6 @@
 	<data name="Common.Download.Complete"><value>Download complete!</value></data>
 	<data name="Common.Download.Failed"><value>Download failed.</value></data>
 	<data name="Common.Download.DownloadingModel"><value>Downloading Model</value></data>
-	<data name="Common.Download.UrlInvalid"><value>Download URL must be a valid http or https address.</value></data>
 	<data name="Common.ErrorPage.Title"><value>Error</value></data>
 	<data name="Common.ErrorPage.Heading"><value>Error.</value></data>
 	<data name="Common.ErrorPage.Message"><value>An error occurred while processing your request.</value></data>

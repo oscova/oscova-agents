@@ -438,7 +438,6 @@
 	<data name="Common.Task.PredecessorLabel"><value>التشغيل بعد المهمة</value></data>
 	<data name="Common.Task.PredecessorMissing"><value>مهمة محذوفة</value></data>
 	<data name="Common.Task.PredecessorRequired"><value>حدد المهمة التي يجب تشغيل هذه المهمة بعدها.</value></data>
-	<data name="Common.Task.PredecessorSelf"><value>لا يمكن لمهمة أن تعمل بعد نفسها.</value></data>
 	<data name="Common.Task.RunAtLabel"><value>التشغيل في</value></data>
 	<data name="Common.Task.RunAtTimeZoneHint"><value>يستخدم منطقتك الزمنية الحالية كمستخدم عند حفظ هذه المهمة وجدولتها.</value></data>
 	<data name="Common.Task.RunningNow"><value>قيد التشغيل الآن</value></data>
@@ -561,7 +560,6 @@
 	<data name="Common.Ok"><value>موافق</value></data>
 	<data name="Common.Parameter"><value>المعلمة</value></data>
 	<data name="Common.ProfilePicture"><value>صورة الملف الشخصي</value></data>
-	<data name="Common.ProfilePicture.AgentMissing"><value>احفظ الوكيل قبل تغيير صورته.</value></data>
 	<data name="Common.ProfilePictureChange"><value>تغيير صورة الملف الشخصي</value></data>
 	<data name="Common.ProfilePicture.ChooseFromGallery"><value>الصور المضمنة</value></data>
 	<data name="Common.ProfilePicture.Current"><value>الحالي</value></data>
@@ -600,7 +598,6 @@
 	<data name="Common.Download.Complete"><value>اكتمل التنزيل!</value></data>
 	<data name="Common.Download.Failed"><value>فشل التنزيل.</value></data>
 	<data name="Common.Download.DownloadingModel"><value>جارٍ تنزيل النموذج</value></data>
-	<data name="Common.Download.UrlInvalid"><value>يجب أن يكون عنوان URL للتنزيل عنوان http أو https صالحًا.</value></data>
 	<data name="Common.ErrorPage.Title"><value>خطأ</value></data>
 	<data name="Common.ErrorPage.Heading"><value>خطأ.</value></data>
 	<data name="Common.ErrorPage.Message"><value>حدث خطأ أثناء معالجة طلبك.</value></data>

@@ -76,14 +76,6 @@
 
     private async Task StartDownloadAsync(CancellationToken ct)
     {
-        if (!Uri.TryCreate(_url, UriKind.Absolute, out var uri) ||
-            (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
-        {
-            _error = CommonLoc.GetOrDefault(CommonTextKeys.DownloadUrlInvalid, "Download URL must be a valid http or https address.");
-            StateHasChanged();
-            return;
-        }
-
         try
         {
             // If the file already exists, EnsureDownloadAsync is a no-op and no events fire.

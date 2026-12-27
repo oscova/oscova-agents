@@ -357,7 +357,7 @@ public sealed partial class SettingsApiClient(HttpClient httpClient) : ApiClient
             return body ?? new PluginInstallFailure("The plugin could not be installed.");
         }
 
-        if (response.StatusCode is HttpStatusCode.BadGateway or HttpStatusCode.BadRequest or HttpStatusCode.NotFound)
+        if (response.StatusCode is HttpStatusCode.BadGateway or HttpStatusCode.BadRequest)
         {
             return new PluginInstallFailure(await ReadProblemMessageAsync(response,
                 "The plugin could not be installed.", ct).ConfigureAwait(false));

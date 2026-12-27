@@ -110,16 +110,7 @@
                     <p class="text-xs font-medium opacity-60">@CurrentLabel</p>
                     <div class="@(IsWallpaper ? "w-full" : "avatar")">
                         <div class="@SidePreviewClass">
-                            @if (!string.IsNullOrWhiteSpace(CurrentPictureUrl))
-                            {
-                                <img src="@CurrentPictureUrl" alt="" class="h-full w-full object-cover" />
-                            }
-                            else
-                            {
-                                <div class="flex h-full w-full items-center justify-center text-base-content/40">
-                                    <span class="iconify lucide--image size-8" aria-hidden="true"></span>
-                                </div>
-                            }
+                            <img src="@CurrentPictureUrl" alt="" class="h-full w-full object-cover" />
                         </div>
                     </div>
                 </div>
@@ -279,7 +270,7 @@
 
     private async Task SelectUploadAsync(InputFileChangeEventArgs args)
     {
-        if (_isApplying || args.File is null)
+        if (_isApplying)
         {
             return;
         }
@@ -372,12 +363,7 @@
 
         if (Target == ImageGalleryTarget.AgentProfilePicture)
         {
-            if (string.IsNullOrWhiteSpace(AgentId))
-            {
-                throw new InvalidOperationException(CommonLoc.GetOrDefault(CommonTextKeys.ProfilePictureAgentMissing, "Save the agent before changing its picture."));
-            }
-
-            await ManagementApiClient.ApplyAgentSeedPictureAsync(AgentId, seedName);
+            await ManagementApiClient.ApplyAgentSeedPictureAsync(AgentId!, seedName);
             return;
         }
 
@@ -396,12 +382,7 @@
 
         if (Target == ImageGalleryTarget.AgentProfilePicture)
         {
-            if (string.IsNullOrWhiteSpace(AgentId))
-            {
-                throw new InvalidOperationException(CommonLoc.GetOrDefault(CommonTextKeys.ProfilePictureAgentMissing, "Save the agent before changing its picture."));
-            }
-
-            await ManagementApiClient.UploadAgentProfilePictureAsync(AgentId, stream, file.Name);
+            await ManagementApiClient.UploadAgentProfilePictureAsync(AgentId!, stream, file.Name);
             return;
         }
 

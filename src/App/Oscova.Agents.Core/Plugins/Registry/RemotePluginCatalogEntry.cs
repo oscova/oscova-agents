@@ -17,7 +17,6 @@ public sealed class RemotePluginCatalogEntry
     public string Description { get; set; } = string.Empty;
     public string? ProjectUrl { get; set; }
     public string? LicenseExpression { get; set; }
-    public string? IconUrl { get; set; }
     public long? DownloadCount { get; set; }
     public bool IsVerified { get; set; }
     public IReadOnlyList<string> Tags { get; set; } = [];

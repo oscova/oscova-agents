@@ -36,11 +36,6 @@ else
 
     private async Task SaveAsync(AgentDefinition draft)
     {
-        if (_configuration is null)
-        {
-            return;
-        }
-
         await ManagementApiClient.SaveMainAgentAsync(draft);
         await LoadAsync();
     }

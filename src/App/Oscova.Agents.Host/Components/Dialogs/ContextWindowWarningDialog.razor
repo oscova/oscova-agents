@@ -71,17 +71,11 @@
     [CascadingParameter]
     public DialogInstance DialogInstance { get; set; } = default!;
 
-    [Parameter]
-    public ChatContextPreflightResponse Preflight { get; set; } = new();
+    private ChatContextPreflightResponse Preflight => DialogInstance.Get<ChatContextPreflightResponse>("Preflight")!;
 
     private string ProviderDisplayName => string.IsNullOrWhiteSpace(Preflight.ModelId)
         ? Preflight.ProviderName
         : $"{Preflight.ProviderName} ({Preflight.ModelId})";
-
-    protected override void OnInitialized()
-    {
-        Preflight = DialogInstance.Get("Preflight", Preflight);
-    }
 
     private string FormatSummary()
     {

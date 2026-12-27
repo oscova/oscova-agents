@@ -113,17 +113,11 @@ public static class SettingsTextKeys
     public const string AgentsPrebuiltRefreshFailed = "Settings.Agents.Prebuilt.RefreshFailed";
     public const string AgentsPrebuiltInstallFailed = "Settings.Agents.Prebuilt.InstallFailed";
 
-    public const string SettingsLabel = "Settings.Label";
     public const string WorkspaceCategoryLabel = "Settings.Category.Workspace.Label";
-    public const string WorkspaceCategoryDescription = "Settings.Category.Workspace.Description";
     public const string IntelligenceCategoryLabel = "Settings.Category.Intelligence.Label";
-    public const string IntelligenceCategoryDescription = "Settings.Category.Intelligence.Description";
     public const string ConnectionsCategoryLabel = "Settings.Category.Connections.Label";
-    public const string ConnectionsCategoryDescription = "Settings.Category.Connections.Description";
     public const string ChannelsCategoryLabel = "Settings.Category.Channels.Label";
-    public const string ChannelsCategoryDescription = "Settings.Category.Channels.Description";
     public const string DataCategoryLabel = "Settings.Category.Data.Label";
-    public const string DataCategoryDescription = "Settings.Category.Data.Description";
 
     public const string GeneralLabel = "Settings.Section.General.Label";
     public const string GeneralDescription = "Settings.Section.General.Description";
@@ -185,7 +179,6 @@ public static class SettingsTextKeys
     public const string ImportExportExportDialogDescription = "Settings.ImportExport.ExportDialogDescription";
     public const string ImportExportPassphraseLabel = "Settings.ImportExport.PassphraseLabel";
     public const string ImportExportPassphrasePlaceholder = "Settings.ImportExport.PassphrasePlaceholder";
-    public const string ImportExportPassphraseRequiredError = "Settings.ImportExport.PassphraseRequiredError";
     public const string ImportExportExportFinishButton = "Settings.ImportExport.ExportFinishButton";
     public const string ImportExportExportStartedToast = "Settings.ImportExport.ExportStartedToast";
     public const string EnvironmentResetTitle = "Settings.EnvironmentReset.Title";
@@ -450,7 +443,6 @@ public static class SettingsTextKeys
     public const string CredentialsValueNotSetBadge = "Settings.Credentials.ValueNotSetBadge";
     public const string CredentialsAddCredentialTitle = "Settings.Credentials.AddCredentialTitle";
     public const string CredentialsEditCredentialTitle = "Settings.Credentials.EditCredentialTitle";
-    public const string CredentialsNewCredentialLabel = "Settings.Credentials.NewCredentialLabel";
     public const string CredentialsEncryptionDescription = "Settings.Credentials.EncryptionDescription";
     public const string CredentialsAliasLabel = "Settings.Credentials.AliasLabel";
     public const string CredentialsAliasPlaceholder = "Settings.Credentials.AliasPlaceholder";
@@ -684,7 +676,6 @@ public static class SettingsTextKeys
     public const string ModelProvidersReasoningEffortExtraHigh = "Settings.ModelProviders.ReasoningEffortExtraHigh";
     public const string ModelProvidersReasoningEffortHelp = "Settings.ModelProviders.ReasoningEffortHelp";
     public const string ModelProvidersDefaultProviderDescription = "Settings.ModelProviders.DefaultProviderDescription";
-    public const string ModelProvidersSelectDefaultPlaceholder = "Settings.ModelProviders.SelectDefaultPlaceholder";
     public const string ModelProvidersFallbackProviderTitle = "Settings.ModelProviders.FallbackProviderTitle";
     public const string ModelProvidersFallbackProviderDescription = "Settings.ModelProviders.FallbackProviderDescription";
     public const string ModelProvidersFallbackNoneOption = "Settings.ModelProviders.FallbackNoneOption";
@@ -851,7 +842,6 @@ public static class SettingsTextKeys
     public const string AgentsImportNameLabel = "Settings.Agents.ImportNameLabel";
     public const string AgentsImportNameHint = "Settings.Agents.ImportNameHint";
     public const string AgentsUnsupportedImportFileError = "Settings.Agents.UnsupportedImportFileError";
-    public const string AgentsInvalidImportFileError = "Settings.Agents.InvalidImportFileError";
     public const string AgentsImportedToast = "Settings.Agents.ImportedToast";
     public const string AgentsImportedWithRemovedToast = "Settings.Agents.ImportedWithRemovedToast";
     public const string AgentsBackButton = "Settings.Agents.BackButton";
@@ -859,8 +849,6 @@ public static class SettingsTextKeys
     public const string AgentsDeleteConfirmTitle = "Settings.Agents.DeleteConfirmTitle";
     public const string AgentsDeleteConfirmMessage = "Settings.Agents.DeleteConfirmMessage";
     public const string AgentsCustomizeButton = "Settings.Agents.CustomizeButton";
-    public const string AgentsSharedAgentWarning = "Settings.Agents.SharedAgentWarning";
-    public const string AgentsSaveFirstTitle = "Settings.Agents.SaveFirstTitle";
     public const string AgentsNamePlaceholder = "Settings.Agents.NamePlaceholder";
     public const string AgentsCallableNameCollisionMessage = "Settings.Agents.CallableNameCollisionMessage";
     public const string AgentsDescriptionPlaceholder = "Settings.Agents.DescriptionPlaceholder";
@@ -921,7 +909,6 @@ public static class SettingsTextKeys
     public const string AgentsNoSkillsFoundMessage = "Settings.Agents.NoSkillsFoundMessage";
     public const string AgentsWorkspaceFoldersTitle = "Settings.Agents.WorkspaceFoldersTitle";
     public const string AgentsWorkspaceFoldersDescription = "Settings.Agents.WorkspaceFoldersDescription";
-    public const string AgentsNoWorkspacesMessage = "Settings.Agents.NoWorkspacesMessage";
     public const string AgentsLibraryWorkspaceLabel = "Settings.Agents.LibraryWorkspaceLabel";
     public const string AgentsLibraryWorkspaceDescription = "Settings.Agents.LibraryWorkspaceDescription";
     public const string AgentsSharedFolderLabel = "Settings.Agents.SharedFolderLabel";
@@ -1430,7 +1417,6 @@ public static class SettingsTextKeys
     public const string ApplicationUpdateRefresh = "Settings.ApplicationUpdate.Refresh";
     public const string ApplicationUpdateBackupLocation = "Settings.ApplicationUpdate.BackupLocation";
     public const string ApplicationUpdateRestarting = "Settings.ApplicationUpdate.Restarting";
-    public const string ApplicationUpdateFailed = "Settings.ApplicationUpdate.Failed";
     public const string ApplicationUpdateUnsupported = "Settings.ApplicationUpdate.Unsupported";
     public const string ApplicationUpdateCheckUnavailable = "Settings.ApplicationUpdate.CheckUnavailable";
     public const string ApplicationUpdateRecoveryHint = "Settings.ApplicationUpdate.RecoveryHint";

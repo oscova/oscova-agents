@@ -12,7 +12,7 @@
         {
             @HeaderContent
         }
-        else if (HasHeader)
+        else
         {
             <div class="custom-dialog-header flex items-center justify-between gap-3 px-5 py-4">
                 <div class="flex min-w-0 items-center gap-3">
@@ -139,15 +139,12 @@
 
     private IJSObjectReference? _uiModule;
     private DotNetObjectReference<AppDialogShell>? _selfRef;
-    private bool _isOpened;
     private bool _disposed;
 
     private string TitleId => $"{DialogInstance.DialogId}-title";
     private string SubtitleId => $"{DialogInstance.DialogId}-subtitle";
     private bool HasSubtitle => !string.IsNullOrWhiteSpace(Subtitle);
     private string ModalCssClass => string.IsNullOrWhiteSpace(ModalClass) ? "modal" : $"modal {ModalClass}";
-
-    private bool HasHeader => !string.IsNullOrWhiteSpace(Title) || ShowCloseButton || !string.IsNullOrWhiteSpace(HelpTopic);
 
     private string BoxClass => string.Join(
         " ",
@@ -158,12 +155,11 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!firstRender || _isOpened)
+        if (!firstRender)
         {
             return;
         }
 
-        _isOpened = true;
         try
         {
             _uiModule ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/ui-services.js");

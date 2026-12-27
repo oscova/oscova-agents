@@ -29,9 +29,6 @@ public partial class AutocompleteInput : ComponentBase
     public bool Disabled { get; set; }
 
     [Parameter]
-    public string? Class { get; set; }
-
-    [Parameter]
     public string? IconClass { get; set; }
 
     private readonly string _listboxId = $"autocomplete-{Guid.NewGuid():N}";

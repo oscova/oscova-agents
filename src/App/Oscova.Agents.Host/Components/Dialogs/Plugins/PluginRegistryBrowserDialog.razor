@@ -197,7 +197,7 @@
                                                 </div>
                                                 @if (state.Replacement is { } replacement)
                                                 {
-                                                    <button type="button" class="btn btn-warning btn-sm" disabled="@state.InProgress"
+                                                    <button type="button" class="btn btn-warning btn-sm"
                                                             @onclick="() => ReplaceAsync(entry, replacement)">
                                                         @Loc.GetOrDefault(SettingsTextKeys.PluginsReplaceButton, "Replace plugin")
                                                     </button>

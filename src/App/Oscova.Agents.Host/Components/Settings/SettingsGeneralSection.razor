@@ -303,25 +303,17 @@
 
 	private async Task DeleteAllConversationsAsync()
 	{
-		if ((_uiSettings?.ConversationCount ?? 0) == 0)
-		{
-			return;
-		}
-
 		var confirmDialog = await DialogService.ShowAsync<ConfirmDialog>(
 			Loc.GetOrDefault(SettingsTextKeys.DeleteConversationsConfirmTitle, "Confirm Deletion"),
 			string.Format(
 				CultureInfo.CurrentCulture,
 				Loc.GetOrDefault(SettingsTextKeys.DeleteConversationsConfirmMessage, "Permanently delete all {0} conversations? This cannot be undone."),
-				_uiSettings?.ConversationCount ?? 0));
+				_uiSettings!.ConversationCount));
 
 		if (confirmDialog == DialogResult.Ok)
 		{
 			await SettingsApiClient.DeleteAllConversationsAsync();
-			if (_uiSettings is not null)
-			{
-				_uiSettings.ConversationCount = 0;
-			}
+			_uiSettings.ConversationCount = 0;
 		}
 	}
 
@@ -396,13 +388,11 @@
 			if (!string.Equals(CultureInfo.CurrentUICulture.Name, request.CultureName, StringComparison.OrdinalIgnoreCase))
 			{
 				await LayoutCustomizer.SetDirectionAsync(CultureInfo.GetCultureInfo(request.CultureName).TextInfo.IsRightToLeft ? "rtl" : "ltr");
-				var relative = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
-				var redirectUri = string.IsNullOrWhiteSpace(relative) ? "/" : "/" + relative;
+				var redirectUri = "/" + NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
 
 				NavigationManager.NavigateTo(
 					$"/Culture/Set?culture={Uri.EscapeDataString(request.CultureName)}&redirectUri={Uri.EscapeDataString(redirectUri)}",
 					forceLoad: true);
-				return;
 			}
 		},
 		Loc.GetOrDefault(

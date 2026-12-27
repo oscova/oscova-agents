@@ -211,10 +211,7 @@
             {
                 var key = line[..idx].Trim();
                 var value = line[(idx + 1)..].Trim();
-                if (!string.IsNullOrEmpty(key))
-                {
-                    dict[key] = value;
-                }
+                dict[key] = value;
             }
         }
 
@@ -258,10 +255,7 @@
             {
                 var key = line[..idx].Trim();
                 var value = line[(idx + 1)..].Trim();
-                if (!string.IsNullOrEmpty(key))
-                {
-                    dict[key] = value;
-                }
+                dict[key] = value;
             }
             else if (idx < 0)
             {

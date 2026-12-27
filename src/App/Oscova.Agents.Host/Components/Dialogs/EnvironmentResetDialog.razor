@@ -69,8 +69,7 @@
     [CascadingParameter]
     public DialogInstance DialogInstance { get; set; } = default!;
 
-    [Parameter, EditorRequired]
-    public EnvironmentResetPreview Preview { get; set; } = default!;
+    internal EnvironmentResetPreview Preview => DialogInstance.Get<EnvironmentResetPreview>(nameof(Preview))!;
 
     private IJSObjectReference? _utilsModule;
     private string _confirmation = string.Empty;
@@ -79,12 +78,6 @@
     private bool _resetting;
 
     private string Title => Loc.GetOrDefault(SettingsTextKeys.EnvironmentResetTitle, "Reset Environment");
-
-    protected override void OnInitialized()
-    {
-        Preview = DialogInstance.Get(nameof(Preview), Preview)
-            ?? throw new InvalidOperationException("Environment reset preview was not supplied.");
-    }
 
     private Task CancelAsync()
     {

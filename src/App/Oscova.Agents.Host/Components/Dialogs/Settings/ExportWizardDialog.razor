@@ -27,12 +27,6 @@
                            @bind="_passphrase"
                            @bind:event="oninput" />
                 </label>
-                @if (_showValidation)
-                {
-                    <p class="fieldset-label text-error">
-                        @Loc.GetOrDefault(SettingsTextKeys.ImportExportPassphraseRequiredError, "Enter a passphrase to continue.")
-                    </p>
-                }
             </fieldset>
         </div>
     </ChildContent>
@@ -50,17 +44,13 @@
     public DialogInstance DialogInstance { get; set; } = default!;
 
     private string _passphrase = string.Empty;
-    private bool _showValidation;
 
     private bool IsFinishDisabled => string.IsNullOrWhiteSpace(_passphrase);
 
     private Task FinishAsync()
     {
-        if (IsFinishDisabled)
-        {
-            _showValidation = true;
-            return Task.CompletedTask;
-        }
+        // A click right after clearing the box must not start an export without a passphrase.
+        if (IsFinishDisabled) { return Task.CompletedTask; }
 
         DialogInstance.Close(DialogResult.Ok, _passphrase);
         return Task.CompletedTask;

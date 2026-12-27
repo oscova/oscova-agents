@@ -17,22 +17,12 @@
 
 <UnsavedChangesGuard @ref="_unsavedChangesGuard" IsDirty="@IsDirty" />
 
-@if (Definition.IsShared && !CanManageSharedAgents)
-{
-    <div class="alert alert-warning alert-soft">
-        <span>@Loc.GetOrDefault(SettingsTextKeys.AgentsSharedAgentWarning, "Shared agent definitions can only be edited by Admin or Moderator users.")</span>
-    </div>
-}
-else
-{
 <div class="custom-settings-agent-editor space-y-6">
     <div class="custom-settings-group custom-settings-form space-y-4">
     <ImagePicker PictureUrl="@AgentPictureUrl"
                           ContainerClass="form-control custom-settings-agent-picture"
                           Target="@ImageGalleryTarget.AgentProfilePicture"
                           AgentId="@Definition.Id"
-                          Disabled="@IsPictureUploadDisabled"
-                          DisabledTitle="@(IsPictureUploadDisabled ? Loc.GetOrDefault(SettingsTextKeys.AgentsSaveFirstTitle, "Save the agent first") : null)"
                           OnChanged="@OnAgentPictureChanged" />
 
     <div class="form-control">
@@ -366,39 +356,32 @@ else
             <h4 class="text-base font-semibold mb-3">@Loc.GetOrDefault(SettingsTextKeys.AgentsWorkspaceFoldersTitle, "Workspace Folders")</h4>
             <p class="text-sm opacity-60 mb-3">@Loc.GetOrDefault(SettingsTextKeys.AgentsWorkspaceFoldersDescription, "Managed workspaces are folders under workspace/. Create them in Settings -> Files, then select them here.")</p>
 
-            @if (DisplayWorkspaces.Count == 0)
-            {
-                <div class="text-sm opacity-70">@Loc.GetOrDefault(SettingsTextKeys.AgentsNoWorkspacesMessage, "No workspace folders found yet. The default workspace is created automatically per user.")</div>
-            }
-            else
-            {
-                <div class="space-y-1">
-                    @foreach (var workspaceName in DisplayWorkspaces)
-                    {
-                        <label class="flex items-start gap-3 select-none py-1.5 cursor-pointer" @key="workspaceName">
-                            <input type="checkbox"
-                                   class="checkbox checkbox-sm mt-0.5 shrink-0"
-                                   checked="@_allowedWorkspaces.Contains(workspaceName)"
-                                   @onchange="e => OnWorkspaceChanged(workspaceName, e.Value is bool b && b)" />
-                            <div class="flex flex-col gap-0.5 min-w-0">
-                                <span class="text-sm font-medium">
-                                    @(IsLibraryWorkspace(workspaceName)
-                                        ? Loc.GetOrDefault(SettingsTextKeys.AgentsLibraryWorkspaceLabel, "Library")
-                                        : workspaceName)
+            <div class="space-y-1">
+                @foreach (var workspaceName in DisplayWorkspaces)
+                {
+                    <label class="flex items-start gap-3 select-none py-1.5 cursor-pointer" @key="workspaceName">
+                        <input type="checkbox"
+                               class="checkbox checkbox-sm mt-0.5 shrink-0"
+                               checked="@_allowedWorkspaces.Contains(workspaceName)"
+                               @onchange="e => OnWorkspaceChanged(workspaceName, e.Value is bool b && b)" />
+                        <div class="flex flex-col gap-0.5 min-w-0">
+                            <span class="text-sm font-medium">
+                                @(IsLibraryWorkspace(workspaceName)
+                                    ? Loc.GetOrDefault(SettingsTextKeys.AgentsLibraryWorkspaceLabel, "Library")
+                                    : workspaceName)
+                            </span>
+                            @if (IsLibraryWorkspace(workspaceName))
+                            {
+                                <span class="text-xs opacity-60 leading-snug">
+                                    @Loc.GetOrDefault(
+                                        SettingsTextKeys.AgentsLibraryWorkspaceDescription,
+                                            "Selecting Library grants read-only file access and adds the Library Search tools.")
                                 </span>
-                                @if (IsLibraryWorkspace(workspaceName))
-                                {
-                                    <span class="text-xs opacity-60 leading-snug">
-                                        @Loc.GetOrDefault(
-                                            SettingsTextKeys.AgentsLibraryWorkspaceDescription,
-                                                "Selecting Library grants read-only file access and adds the Library Search tools.")
-                                    </span>
-                                }
-                            </div>
-                        </label>
-                    }
-                </div>
-            }
+                            }
+                        </div>
+                    </label>
+                }
+            </div>
 
             @if (CanUseSharedFolder)
             {
@@ -428,7 +411,6 @@ else
 </button>
     </div>
 </div>
-}
 
 @code {
     [Parameter] public IReadOnlyList<AgentPluginChoice> AvailablePlugins { get; set; } = [];
@@ -522,13 +504,8 @@ else
             ? [.. BaseSystemInstructionVariables, UserContextVariable]
             : BaseSystemInstructionVariables;
 
-    // Disable the picture uploader if we somehow don't yet have a persisted agent id to key uploads against.
-    private bool IsPictureUploadDisabled => string.IsNullOrWhiteSpace(Definition.Id);
-
     private string AgentPictureUrl =>
-        string.IsNullOrWhiteSpace(Definition.Id)
-            ? string.Empty
-            : $"/{Oscova.Agents.Host.Constants.ApiRoutes.ProfilePictures.AgentById(Definition.Id)}?v={ProfilePictureRefreshState.Version}";
+        $"/{Oscova.Agents.Host.Constants.ApiRoutes.ProfilePictures.AgentById(Definition.Id)}?v={ProfilePictureRefreshState.Version}";
 
     private IReadOnlyList<string> DisplayWorkspaces =>
     [
@@ -550,17 +527,6 @@ else
             _focusAfterRender = null;
             await opener.FocusAsync();
         }
-    }
-
-    protected override Task OnInitializedAsync()
-    {
-        if (!string.IsNullOrWhiteSpace(Definition.Id))
-        {
-            _definitionId = Definition.Id;
-            LoadDrafts();
-        }
-
-        return Task.CompletedTask;
     }
 
     protected override void OnParametersSet()
@@ -746,8 +712,7 @@ else
             var preview = await ManagementApiClient.GetAgentInstructionPreviewAsync(Definition.Id, draft);
             await DialogService.ShowAsync<ContextUsageDialog>(new Dictionary<string, object?>
             {
-                ["AgentPreview"] = preview,
-                ["IsMainAgentPreview"] = IsMainAgent
+                ["AgentPreview"] = preview
             });
             _focusAfterRender = _previewButton;
         }

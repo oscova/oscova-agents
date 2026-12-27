@@ -67,11 +67,6 @@ public partial class McpRegistryBrowserDialog : ComponentBase
 
     private void Choose(McpRegistryInstallOption option)
     {
-        if (option.Server is null)
-        {
-            return;
-        }
-
         DialogInstance.Close(DialogResult.Ok, option.Server);
     }
 
@@ -95,7 +90,7 @@ public partial class McpRegistryBrowserDialog : ComponentBase
             "docker" => Loc.GetOrDefault(SettingsTextKeys.McpServersFindOnlineDockerOption, "Local (docker)"),
             "dnx" => Loc.GetOrDefault(SettingsTextKeys.McpServersFindOnlineDnxOption, "Local (dnx)"),
             "manual" => Loc.GetOrDefault(SettingsTextKeys.McpServersFindOnlineManualOption, "Manual setup"),
-            _ => string.IsNullOrWhiteSpace(option.Label) ? option.Kind : option.Label
+            _ => option.Label
         };
     }
 

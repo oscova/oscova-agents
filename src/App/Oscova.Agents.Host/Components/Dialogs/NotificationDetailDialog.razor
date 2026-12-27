@@ -20,12 +20,7 @@
 
 @code {
     [CascadingParameter] public DialogInstance DialogInstance { get; set; } = default!;
-    [Parameter] public NotificationEntry Entry { get; set; } = default!;
-
-    protected override void OnInitialized()
-    {
-        Entry ??= DialogInstance.Get<NotificationEntry>("Entry")!;
-    }
+    private NotificationEntry Entry => DialogInstance.Get<NotificationEntry>("Entry")!;
 
     private string KindLabel(NotificationKind kind) => kind switch
     {
@@ -46,9 +41,4 @@
         NotificationKind.ChatMessage => "badge-info badge-soft",
         _ => "badge-ghost"
     };
-
-    private void Close()
-    {
-        DialogInstance.Close(DialogResult.Ok);
-    }
 }

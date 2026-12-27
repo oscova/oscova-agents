@@ -127,7 +127,6 @@ public partial class PluginRegistryBrowserDialog : ComponentBase
         target.Description = metadata.Description;
         target.ProjectUrl = metadata.ProjectUrl;
         target.LicenseExpression = metadata.LicenseExpression;
-        target.IconUrl = metadata.IconUrl;
         target.DownloadCount = metadata.DownloadCount;
         target.IsVerified = metadata.IsVerified;
         target.UnavailableReason = metadata.UnavailableReason;
@@ -153,8 +152,7 @@ public partial class PluginRegistryBrowserDialog : ComponentBase
 
             if (error is not null)
             {
-                state.Replacement = error.Code == PluginInstallFailure.ReplacementRequired &&
-                    !string.IsNullOrWhiteSpace(error.PluginId) ? error : null;
+                state.Replacement = error.Code == PluginInstallFailure.ReplacementRequired ? error : null;
                 state.Fail(error.Message);
                 return;
             }

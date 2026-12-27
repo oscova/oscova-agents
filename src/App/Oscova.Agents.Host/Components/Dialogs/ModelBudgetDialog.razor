@@ -19,6 +19,5 @@
 
 @code {
     [CascadingParameter] public DialogInstance DialogInstance { get; set; } = default!;
-    [Parameter] public ModelBudgetStatus Status { get; set; } = default!;
-    protected override void OnInitialized() => Status = DialogInstance.Get("Status", Status);
+    private ModelBudgetStatus Status => DialogInstance.Get<ModelBudgetStatus>("Status")!;
 }

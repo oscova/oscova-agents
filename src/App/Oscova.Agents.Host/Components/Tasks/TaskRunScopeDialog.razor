@@ -120,27 +120,20 @@
 
             <div>
                 <h4 class="mb-3 text-base font-semibold">@Loc.GetOrDefault(SettingsTextKeys.AgentsWorkspaceFoldersTitle, "Workspace Folders")</h4>
-                @if (DisplayWorkspaces.Count == 0)
-                {
-                    <div class="text-sm opacity-70">@Loc.GetOrDefault(SettingsTextKeys.AgentsNoWorkspacesMessage, "No workspace folders found yet. The default workspace is created automatically per user.")</div>
-                }
-                else
-                {
-                    <div class="space-y-1">
-                        @foreach (var workspaceName in DisplayWorkspaces)
-                        {
-                            <label class="flex cursor-pointer select-none items-start gap-3 py-1.5" @key="workspaceName">
-                                <input type="checkbox"
-                                       class="checkbox checkbox-sm mt-0.5 shrink-0"
-                                       checked="@_allowedWorkspaces.Contains(workspaceName)"
-                                       @onchange="e => OnWorkspaceChanged(workspaceName, e.Value is bool b && b)" />
-                                <div class="flex min-w-0 flex-col gap-0.5">
-                                    <span class="text-sm font-medium">@workspaceName</span>
-                                </div>
-                            </label>
-                        }
-                    </div>
-                }
+                <div class="space-y-1">
+                    @foreach (var workspaceName in DisplayWorkspaces)
+                    {
+                        <label class="flex cursor-pointer select-none items-start gap-3 py-1.5" @key="workspaceName">
+                            <input type="checkbox"
+                                   class="checkbox checkbox-sm mt-0.5 shrink-0"
+                                   checked="@_allowedWorkspaces.Contains(workspaceName)"
+                                   @onchange="e => OnWorkspaceChanged(workspaceName, e.Value is bool b && b)" />
+                            <div class="flex min-w-0 flex-col gap-0.5">
+                                <span class="text-sm font-medium">@workspaceName</span>
+                            </div>
+                        </label>
+                    }
+                </div>
             </div>
         </div>
     </ChildContent>
@@ -154,12 +147,12 @@
 
 @code {
     [CascadingParameter] public DialogInstance DialogInstance { get; set; } = default!;
-    [Parameter, EditorRequired] public AgentDefinition SelectedAgent { get; set; } = default!;
-    [Parameter] public TaskRunScope? InitialScope { get; set; }
-    [Parameter] public IReadOnlyList<ToolGroup> ToolGroups { get; set; } = [];
-    [Parameter] public IReadOnlyList<AgentReference> ExposableAgents { get; set; } = [];
-    [Parameter] public IReadOnlyList<SkillDefinition> AvailableSkills { get; set; } = [];
-    [Parameter] public IReadOnlyList<string> AvailableWorkspaces { get; set; } = [];
+    internal AgentDefinition SelectedAgent => DialogInstance.Get<AgentDefinition>(nameof(SelectedAgent))!;
+    internal TaskRunScope InitialScope => DialogInstance.Get<TaskRunScope>(nameof(InitialScope))!;
+    internal IReadOnlyList<ToolGroup> ToolGroups => DialogInstance.Get<IReadOnlyList<ToolGroup>>(nameof(ToolGroups), []);
+    internal IReadOnlyList<AgentReference> ExposableAgents => DialogInstance.Get<IReadOnlyList<AgentReference>>(nameof(ExposableAgents), []);
+    internal IReadOnlyList<SkillDefinition> AvailableSkills => DialogInstance.Get<IReadOnlyList<SkillDefinition>>(nameof(AvailableSkills), []);
+    internal IReadOnlyList<string> AvailableWorkspaces => DialogInstance.Get<IReadOnlyList<string>>(nameof(AvailableWorkspaces), []);
 
     private bool _isToolSearchEnabled;
     private bool _isCompactionEnabled;
@@ -189,76 +182,30 @@
 
 
 
-    protected override void OnInitialized()
-    {
-        HydrateDialogParameters();
-        LoadDrafts();
-    }
-
-    private void HydrateDialogParameters()
-    {
-        if (DialogInstance.TryGet<AgentDefinition>(nameof(SelectedAgent), out var selectedAgent) && selectedAgent is not null)
-        {
-            SelectedAgent = selectedAgent;
-        }
-
-        if (InitialScope is null &&
-            DialogInstance.TryGet<TaskRunScope>(nameof(InitialScope), out var initialScope))
-        {
-            InitialScope = initialScope;
-        }
-
-        if (ToolGroups.Count == 0 &&
-            DialogInstance.TryGet<List<ToolGroup>>(nameof(ToolGroups), out var toolGroups) &&
-            toolGroups is not null)
-        {
-            ToolGroups = toolGroups;
-        }
-
-        if (ExposableAgents.Count == 0 &&
-            DialogInstance.TryGet<List<AgentReference>>(nameof(ExposableAgents), out var exposableAgents) &&
-            exposableAgents is not null)
-        {
-            ExposableAgents = exposableAgents;
-        }
-
-        if (AvailableSkills.Count == 0 &&
-            DialogInstance.TryGet<List<SkillDefinition>>(nameof(AvailableSkills), out var availableSkills) &&
-            availableSkills is not null)
-        {
-            AvailableSkills = availableSkills;
-        }
-
-        if (AvailableWorkspaces.Count == 0 &&
-            DialogInstance.TryGet<List<string>>(nameof(AvailableWorkspaces), out var availableWorkspaces) &&
-            availableWorkspaces is not null)
-        {
-            AvailableWorkspaces = availableWorkspaces;
-        }
-    }
+    protected override void OnInitialized() => LoadDrafts();
 
     private void LoadDrafts()
     {
         var source = InitialScope;
-        _isToolSearchEnabled = source?.IsToolSearchEnabled ?? SelectedAgent.IsToolSearchEnabled;
-        _isCompactionEnabled = source?.IsCompactionEnabled ?? SelectedAgent.IsCompactionEnabled;
-        _isMemoryEnabled = source?.IsMemoryEnabled ?? SelectedAgent.IsMemoryEnabled;
-        _isTodoEnabled = source?.IsTodoEnabled ?? SelectedAgent.IsTodoEnabled;
-        _isSubagentDelegationEnabled = source?.IsSubagentDelegationEnabled ?? SelectedAgent.IsSubagentDelegationEnabled;
-        _isLocalOnly = source?.IsLocalOnly ?? SelectedAgent.IsLocalOnly;
+        _isToolSearchEnabled = source.IsToolSearchEnabled;
+        _isCompactionEnabled = source.IsCompactionEnabled;
+        _isMemoryEnabled = source.IsMemoryEnabled;
+        _isTodoEnabled = source.IsTodoEnabled;
+        _isSubagentDelegationEnabled = source.IsSubagentDelegationEnabled;
+        _isLocalOnly = source.IsLocalOnly;
         _allowedToolNames = new HashSet<string>(
-            (source?.AllowedToolNames ?? SelectedAgent.AllowedToolNames)
+            source.AllowedToolNames
                 .Where(toolName => !TaskRunScope.IsManagedToolName(toolName)),
             StringComparer.OrdinalIgnoreCase);
         _pinnedToolNames = new HashSet<string>(
-            (source?.PinnedToolNames ?? SelectedAgent.PinnedToolNames).Where(name => _allowedToolNames.Contains(name)),
+            source.PinnedToolNames.Where(name => _allowedToolNames.Contains(name)),
             StringComparer.OrdinalIgnoreCase);
-        _agentToolIds = new HashSet<string>(source?.AgentToolIds ?? SelectedAgent.AgentToolIds, StringComparer.OrdinalIgnoreCase);
-        _allowedSkillNames = new HashSet<string>(source?.AllowedSkillNames ?? SelectedAgent.AllowedSkillNames, StringComparer.OrdinalIgnoreCase);
+        _agentToolIds = new HashSet<string>(source.AgentToolIds, StringComparer.OrdinalIgnoreCase);
+        _allowedSkillNames = new HashSet<string>(source.AllowedSkillNames, StringComparer.OrdinalIgnoreCase);
         _allowedWorkspaces = new HashSet<string>(
-            (source?.AllowedWorkspaces ?? SelectedAgent.AllowedWorkspaces).Where(workspace => !IsAgentPrivateWorkspace(workspace)),
+            source.AllowedWorkspaces.Where(workspace => !IsAgentPrivateWorkspace(workspace)),
             StringComparer.OrdinalIgnoreCase);
-        _toolApprovalModes = (source?.ToolPolicies ?? SelectedAgent.ToolPolicies)
+        _toolApprovalModes = source.ToolPolicies
             .Where(policy => !string.IsNullOrWhiteSpace(policy.ToolName))
             .Where(policy => !TaskRunScope.IsManagedToolName(policy.ToolName))
             .Where(policy => _allowedToolNames.Contains(policy.ToolName))

@@ -52,20 +52,14 @@
     [CascadingParameter]
     public DialogInstance DialogInstance { get; set; } = default!;
 
-    [Parameter]
-    public ChatContextPreflightResponse ContextUsage { get; set; } = new();
-
-    [Parameter]
-    public AgentInstructionPreview? AgentPreview { get; set; }
-
-    [Parameter]
-    public bool IsMainAgentPreview { get; set; }
+    private ChatContextPreflightResponse ContextUsage { get; set; } = default!;
+    private AgentInstructionPreview? AgentPreview { get; set; }
 
     protected override void OnInitialized()
     {
-        ContextUsage = DialogInstance.Get("ContextUsage", ContextUsage);
-        AgentPreview = DialogInstance.Get<AgentInstructionPreview?>("AgentPreview", AgentPreview);
-        IsMainAgentPreview = DialogInstance.Get("IsMainAgentPreview", IsMainAgentPreview);
+        // The agent editor sends only a preview, so the usage keeps its empty default.
+        ContextUsage = DialogInstance.Get("ContextUsage", new ChatContextPreflightResponse());
+        AgentPreview = DialogInstance.Get<AgentInstructionPreview>("AgentPreview");
     }
 
     private string ProviderDisplayName
