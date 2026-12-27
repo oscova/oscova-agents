@@ -153,7 +153,7 @@
 		<value>El proveedor del modelo rechazó esta solicitud. Revisa el modelo y el Esfuerzo de razonamiento de este proveedor en Proveedores de modelos. El registro contiene el motivo del proveedor.</value>
 	</data>
 	<data name="Chat.ToolLimitReached">
-		<value>La herramienta '{0}' ha alcanzado su límite de {1} llamadas cada 24 horas. Se restablece el {2:g} UTC.</value>
+		<value>La herramienta '{0}' ha alcanzado su límite de {1} llamadas cada 24 horas. Se restablece el {2:g}.</value>
 	</data>
 	<data name="Chat.ImageAttachmentKind">
 		<value>Imagen</value>

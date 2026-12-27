@@ -170,7 +170,7 @@
 		<value>Le fournisseur du modèle a refusé cette requête. Vérifiez le modèle et l'Effort de raisonnement de ce fournisseur dans Fournisseurs de modèles. Le journal indique la raison du fournisseur.</value>
 	</data>
 	<data name="Chat.ToolLimitReached">
-		<value>L'outil '{0}' a atteint sa limite de {1} appels par 24 heures. Réinitialisation le {2:g} UTC.</value>
+		<value>L'outil '{0}' a atteint sa limite de {1} appels par 24 heures. Réinitialisation le {2:g}.</value>
 	</data>
 	<data name="Chat.ImageAttachmentKind">
 		<value>Image</value>

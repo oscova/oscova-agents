@@ -170,7 +170,7 @@
 		<value>O provedor do modelo rejeitou esta solicitação. Verifique o modelo e o Esforço de raciocínio deste provedor em Provedores de modelos. O log contém o motivo do provedor.</value>
 	</data>
 	<data name="Chat.ToolLimitReached">
-		<value>A ferramenta '{0}' atingiu seu limite de {1} chamadas a cada 24 horas. Reinicia em {2:g} UTC.</value>
+		<value>A ferramenta '{0}' atingiu seu limite de {1} chamadas a cada 24 horas. Reinicia em {2:g}.</value>
 	</data>
 	<data name="Chat.ImageAttachmentKind">
 		<value>Imagem</value>

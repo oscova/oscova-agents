@@ -170,7 +170,7 @@
 		<value>模型提供商拒绝了此请求。请在“模型提供商”中检查此提供商的模型和推理强度。日志中记录了提供商给出的原因。</value>
 	</data>
 	<data name="Chat.ToolLimitReached">
-		<value>工具“{0}”已达到每 24 小时 {1} 次调用的上限。重置时间：{2:g} UTC。</value>
+		<value>工具“{0}”已达到每 24 小时 {1} 次调用的上限。重置时间：{2:g}。</value>
 	</data>
 	<data name="Chat.ImageAttachmentKind">
 		<value>图片</value>

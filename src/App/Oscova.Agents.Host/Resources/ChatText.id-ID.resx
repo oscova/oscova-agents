@@ -170,7 +170,7 @@
 		<value>Penyedia model menolak permintaan ini. Periksa model dan Upaya penalaran penyedia ini di Penyedia Model. Log berisi alasan dari penyedia.</value>
 	</data>
 	<data name="Chat.ToolLimitReached">
-		<value>Alat '{0}' telah mencapai batas {1} panggilan per 24 jam. Diatur ulang pada {2:g} UTC.</value>
+		<value>Alat '{0}' telah mencapai batas {1} panggilan per 24 jam. Diatur ulang pada {2:g}.</value>
 	</data>
 	<data name="Chat.ImageAttachmentKind">
 		<value>Gambar</value>

@@ -153,7 +153,7 @@
 		<value>The model provider rejected this request. Check this provider's model and Reasoning effort in Model Providers. The log has the provider's reason.</value>
 	</data>
 	<data name="Chat.ToolLimitReached">
-		<value>Tool '{0}' has reached its limit of {1} calls per 24 hours. It resets at {2:g} UTC.</value>
+		<value>Tool '{0}' has reached its limit of {1} calls per 24 hours. It resets at {2:g}.</value>
 	</data>
 	<data name="Chat.ImageAttachmentKind">
 		<value>Image</value>

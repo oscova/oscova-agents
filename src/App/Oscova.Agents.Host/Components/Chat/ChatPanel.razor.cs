@@ -427,10 +427,10 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
             ? Loc.GetOrDefault(ChatTextKeys.ProjectFolderMissing, "The project folder is missing. Restore it, then try again.")
         : _providerRejected
             ? Loc.GetOrDefault(ChatTextKeys.ProviderRejected, "The model provider rejected this request. Check this provider's model and Reasoning effort in Model Providers. The log has the provider's reason.")
-        // A reached call limit is the user's own setting, so the notice names the tool and when it resets.
+        // A reached call limit is the user's own setting, so the notice names the tool and when it resets in the user's time zone.
         : _toolLimit is { } limit
-            ? FormatChatText(ChatTextKeys.ToolLimitReached, "Tool '{0}' has reached its limit of {1} calls per 24 hours. It resets at {2:g} UTC.",
-                limit.ToolName, limit.Decision.MaxCalls, limit.Decision.ResetsAtUtc)
+            ? FormatChatText(ChatTextKeys.ToolLimitReached, "Tool '{0}' has reached its limit of {1} calls per 24 hours. It resets at {2:g}.",
+                limit.ToolName, limit.Decision.MaxCalls, limit.Decision.ResetsAtUtc?.ToUserTime(UserScope.UiSettings.GetTimeZone()))
             : Loc.GetOrDefault(ChatTextKeys.ResponseFailed, "The chat response could not be completed.");
     private string? _failedUserMessageId;
     private bool _lastProjectedToolActivity;
