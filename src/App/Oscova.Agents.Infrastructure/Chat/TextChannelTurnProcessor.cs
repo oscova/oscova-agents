@@ -113,7 +113,7 @@ public sealed class TextChannelTurnProcessor(
         }
 
         var (_, thread) = await ResolveConversationAsync(input, create: false, applyResumeWindow: false, ct).ConfigureAwait(false);
-        if (thread is not { ArchivedAt: null })
+        if (thread is not { ArchivedAt: null } || !await IsProjectAvailableAsync(input.UserScope, thread, ct).ConfigureAwait(false))
         {
             return false;
         }
@@ -200,8 +200,6 @@ public sealed class TextChannelTurnProcessor(
             // An unavailable shared agent cannot lend its conversation to the fallback agent.
             if (string.IsNullOrWhiteSpace(bound.AgentId) || string.Equals(agent.Id, bound.AgentId, StringComparison.Ordinal))
             {
-                if (bound.ProjectId is not null) { await scope.ProjectAccess.AuthorizeAsync(bound.ProjectId, ct).ConfigureAwait(false); }
-
                 return (agent, bound);
             }
 
@@ -226,6 +224,19 @@ public sealed class TextChannelTurnProcessor(
                 ? await scope.CurrentChatThreadService.GetRecentCurrentThreadAsync(selected.Id, null, ct).ConfigureAwait(false)
                 : await scope.CurrentChatThreadService.GetCurrentThreadAsync(selected.Id, null, ct).ConfigureAwait(false);
         return (selected, thread);
+    }
+
+    // A removed project, a missing folder or a withdrawn permission closes the chat to new messages, not to its commands.
+    private static async Task<bool> IsProjectAvailableAsync(UserServiceScope scope, ChatThread thread, CancellationToken ct)
+    {
+        if (thread.ProjectId is null) { return true; }
+
+        try
+        {
+            await scope.ProjectAccess.AuthorizeAsync(thread.ProjectId, ct).ConfigureAwait(false);
+            return true;
+        }
+        catch (Exception ex) when (ex is KeyNotFoundException or UnauthorizedAccessException or ArgumentException or IOException) { return false; }
     }
 
     private async Task<string> ProcessCoreAsync(TextChannelTurnInput input, CancellationToken ct,
@@ -255,6 +266,14 @@ public sealed class TextChannelTurnProcessor(
         if (await chatThreadRepository.IsArchivedAsync(ownerUserId, thread.Id, ct).ConfigureAwait(false))
         {
             return "Restore this archived chat to reply here, or send /new to start a new conversation.";
+        }
+
+        // The sender learns how to continue, and the chat never runs without its project.
+        if (!await IsProjectAvailableAsync(userScope, thread, ct).ConfigureAwait(false))
+        {
+            // A channel thread keeps its chat after /new, so only a new thread starts fresh there.
+            var fresh = input.Origin.Key.ThreadId is null ? "send /new" : "start a new thread";
+            return $"This chat's project is unavailable. Send /resume to open another chat, or {fresh} for a new conversation. If the project folder is missing, restoring it reopens this chat.";
         }
 
         using var runCancellation = CancellationTokenSource.CreateLinkedTokenSource(ct, runLease.CancellationToken);
