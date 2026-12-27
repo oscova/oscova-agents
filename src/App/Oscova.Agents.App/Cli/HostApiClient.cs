@@ -7,9 +7,11 @@ namespace Oscova.Agents.App.Cli;
 
 public sealed class HostApiClient(IHttpClientFactory httpClientFactory)
 {
+    internal const string ClientName = "oscova-host";
+
     public HttpClient Create(ResolvedHost host)
     {
-        var client = httpClientFactory.CreateClient();
+        var client = httpClientFactory.CreateClient(ClientName);
         client.BaseAddress = new Uri(host.HostUrl.TrimEnd('/') + "/");
         client.DefaultRequestHeaders.UserAgent.ParseAdd(BuildUserAgent());
         if (!string.IsNullOrWhiteSpace(host.Token))
@@ -36,6 +38,45 @@ public sealed class HostApiClient(IHttpClientFactory httpClientFactory)
     {
         var version = Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "dev";
         return $"Oscova-Cli/{version}";
+    }
+}
+
+/// <summary>
+/// Ends a command with the host's own sentence when the host cannot accept a call yet, such as while the Vault is locked.
+/// </summary>
+internal sealed class HostRefusalHandler : DelegatingHandler
+{
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        var response = await base.SendAsync(request, cancellationToken).ConfigureAwait(false);
+        if (response.StatusCode == HttpStatusCode.Conflict &&
+            ReadReason(await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false)) is { } reason)
+        {
+            response.Dispose();
+            throw new CliExitException(1, reason);
+        }
+
+        return response;
+    }
+
+    // A locked Vault sends problem details and a busy chat sends a plain sentence. Other conflicts belong to the calling command.
+    private static string? ReadReason(string body)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            var reason = document.RootElement;
+            if (reason.ValueKind == JsonValueKind.Object && reason.TryGetProperty("detail", out var detail))
+            {
+                reason = detail;
+            }
+
+            return reason.ValueKind == JsonValueKind.String ? reason.GetString() : null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
     }
 }
 

@@ -20,6 +20,7 @@ public static class CliServiceCollectionExtensions
         services.AddSingleton<CliAuthFileStore>();
         services.AddSingleton<CliHostResolver>();
         services.AddSingleton<HostApiClient>();
+        services.AddHttpClient(HostApiClient.ClientName).AddHttpMessageHandler(() => new HostRefusalHandler());
         services.AddSingleton<LocalHostControl>();
         services.AddSingleton<EnvironmentEraseOperation>();
         services.AddSingleton<CliSurfaceInspector>();
