@@ -221,6 +221,8 @@ public sealed class AgentTaskSchedulerService(
                 var repository = scope.ServiceProvider.GetRequiredService<IAgentTaskRepository>();
                 var executor = scope.ServiceProvider.GetRequiredService<IAgentTaskExecutor>();
 
+                // A crash saves nothing, so the run is on record before it starts and its outcome replaces that record.
+                await PersistRunAsync(queuedRun).ConfigureAwait(false);
                 run = await executor.ExecuteAsync(task, queuedRun, ct).ConfigureAwait(false);
                 executorReturned = true;
 

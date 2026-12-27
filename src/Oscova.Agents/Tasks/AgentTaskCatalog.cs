@@ -208,7 +208,8 @@ public sealed class AgentTaskCatalog : IAgentTaskCatalog
             }
 
             var taskFilePath = Path.Combine(taskDirectoryPath, AgentTaskFileLayout.TaskFile);
-            if (!File.Exists(taskFilePath))
+            // A power cut can leave an empty file, which holds no task.
+            if (new FileInfo(taskFilePath) is not { Exists: true, Length: > 0 })
             {
                 continue;
             }
