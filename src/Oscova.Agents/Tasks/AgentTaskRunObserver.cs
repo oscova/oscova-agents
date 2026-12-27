@@ -48,15 +48,7 @@ public sealed class AgentTaskRunObserver(AgentTaskRun run) : IAgentRunObserver
             var hasNewResult = false;
             foreach (var result in results)
             {
-                if (result.CallId is null)
-                {
-                    // Always treat results without a CallId as new, but do not track them in the deduplication set.
-                    hasNewResult = true;
-                }
-                else if (_addedResultCallIds.Add(result.CallId))
-                {
-                    hasNewResult = true;
-                }
+                hasNewResult |= _addedResultCallIds.Add(result.CallId);
             }
 
             if (hasNewResult)

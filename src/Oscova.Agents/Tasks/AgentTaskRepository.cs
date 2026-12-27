@@ -712,11 +712,7 @@ public sealed class AgentTaskRepository(
         CancellationToken ct)
     {
         var sessionPath = GetRunSessionPath(runsDirectory, run.Id);
-        if (run.SessionElement is null)
-        {
-            File.Delete(sessionPath);
-            return;
-        }
+        if (run.SessionElement is null) { return; }
 
         var raw = run.SessionElement.Value.GetRawText();
         var content = contentProtector.Protect(ownerUserId, EncryptedFileContent.ProtectionPurpose, raw);
