@@ -165,6 +165,7 @@ public static class ChatTextKeys
     public const string ResponseComplete = "Chat.ResponseComplete";
     public const string ResponseFailed = "Chat.ResponseFailed";
     public const string ProviderRejected = "Chat.ProviderRejected";
+    public const string ToolLimitReached = "Chat.ToolLimitReached";
     public const string ImageAttachmentKind = "Chat.ImageAttachmentKind";
     public const string AudioAttachmentKind = "Chat.AudioAttachmentKind";
     public const string IncognitoChatDisclosure = "Chat.IncognitoChatDisclosure";

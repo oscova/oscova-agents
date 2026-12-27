@@ -169,6 +169,9 @@
 	<data name="Chat.ProviderRejected">
 		<value>رفض مزود النموذج هذا الطلب. تحقق من نموذج هذا المزود ومستوى الاستدلال في مزودو النماذج. يحتوي السجل على سبب المزود.</value>
 	</data>
+	<data name="Chat.ToolLimitReached">
+		<value>بلغت الأداة '{0}' الحد الأقصى وهو {1} من الاستدعاءات كل 24 ساعة. إعادة التعيين: {2:g} UTC.</value>
+	</data>
 	<data name="Chat.ImageAttachmentKind">
 		<value>صورة</value>
 

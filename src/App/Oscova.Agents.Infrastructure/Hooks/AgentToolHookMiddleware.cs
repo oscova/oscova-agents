@@ -130,7 +130,7 @@ public static class AgentToolHookMiddleware
                 var quotaToolName = mcpTool?.ServerId is { } serverId
                     ? serverId + ToolNaming.WireSeparator + mcpTool.OriginalName
                     : calledAgentId ?? context.Function.Name;
-                var quotaException = new ToolQuotaExceededException(quotaToolName, quotaDecision);
+                var quotaException = new ToolQuotaExceededException(context.Function.Name, quotaToolName, quotaDecision);
                 await hookService.DispatchPostToolUseAsync(
                     hookContext with
                     {

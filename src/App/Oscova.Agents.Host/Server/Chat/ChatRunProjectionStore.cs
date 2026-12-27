@@ -2,6 +2,7 @@ using Oscova.Agents.Conversations;
 using System.Text.Json;
 using Oscova.Agents.Core.ApiContracts.Chat;
 using Microsoft.Extensions.Options;
+using Oscova.Agents.Core.ToolGovernance;
 using Oscova.Agents.Notifications;
 
 namespace Oscova.Agents.Host.Server.Chat;
@@ -56,7 +57,8 @@ internal sealed record ChatRunSnapshot(
     bool NodeUnavailable = false,
     ChatPermissionPreset? PermissionPreset = null,
     IReadOnlyList<ChatTodoItem>? Todos = null, bool ProjectFolderUnavailable = false, bool ProviderRejected = false,
-    string? HookStatus = null, DateTimeOffset? ContinuationStartedAt = null, string? ReplacedUserMessageId = null);
+    string? HookStatus = null, DateTimeOffset? ContinuationStartedAt = null, string? ReplacedUserMessageId = null,
+    ToolQuotaExceededException? ToolLimit = null);
 
 /// <summary>Publishes state for one exact admitted chat run.</summary>
 internal sealed class ChatRunProjection(
@@ -86,8 +88,8 @@ internal sealed class ChatRunProjection(
 
     /// <summary>Marks this exact run terminal while preserving its last display slice.</summary>
     internal void Complete(ChatRunOutcome outcome, bool nodeUnavailable = false,
-        bool projectFolderUnavailable = false, bool providerRejected = false) =>
-        owner.Complete(userId, entry, outcome, nodeUnavailable, projectFolderUnavailable, providerRejected);
+        bool projectFolderUnavailable = false, bool providerRejected = false, ToolQuotaExceededException? toolLimit = null) =>
+        owner.Complete(userId, entry, outcome, nodeUnavailable, projectFolderUnavailable, providerRejected, toolLimit);
 }
 
 /// <summary>Publishes detached display state for replaceable chat-panel subscribers.</summary>
@@ -187,7 +189,7 @@ public sealed class ChatRunProjectionStore
                 entry.ProjectFolderUnavailable,
                 entry.ProviderRejected,
                 entry.HookStatus,
-                entry.ContinuationStartedAt, entry.ReplacedUserMessageId);
+                entry.ContinuationStartedAt, entry.ReplacedUserMessageId, entry.ToolLimit);
             return true;
         }
     }
@@ -274,7 +276,7 @@ public sealed class ChatRunProjectionStore
 
     /// <summary>Completes a run only when its exact entry is still current.</summary>
     internal void Complete(string userId, Entry entry, ChatRunOutcome outcome, bool nodeUnavailable,
-        bool projectFolderUnavailable, bool providerRejected)
+        bool projectFolderUnavailable, bool providerRejected, ToolQuotaExceededException? toolLimit)
     {
         ChatRunSignal? signal = null;
         lock (_gate)
@@ -289,6 +291,7 @@ public sealed class ChatRunProjectionStore
             current.NodeUnavailable = nodeUnavailable;
             current.ProjectFolderUnavailable = projectFolderUnavailable;
             current.ProviderRejected = providerRejected;
+            current.ToolLimit = toolLimit;
             current.Sequence++;
             signal = CreateSignal(current, ChatRunChangeKind.Terminal);
         }
@@ -340,6 +343,7 @@ public sealed class ChatRunProjectionStore
         internal bool NodeUnavailable { get; set; }
         internal bool ProjectFolderUnavailable { get; set; }
         internal bool ProviderRejected { get; set; }
+        internal ToolQuotaExceededException? ToolLimit { get; set; }
         internal JsonElement? SerializedMessages { get; set; }
         internal IReadOnlyList<ChatTodoItem>? Todos { get; set; }
         internal string? HookStatus { get; set; }

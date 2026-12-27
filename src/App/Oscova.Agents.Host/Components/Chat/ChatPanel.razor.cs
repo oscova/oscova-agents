@@ -11,6 +11,7 @@ using Oscova.Agents.Core.Avatar;
 using Oscova.Agents.Core.Conversation;
 using Oscova.Agents.Core.Hooks;
 using Oscova.Agents.Core.Interfaces;
+using Oscova.Agents.Core.ToolGovernance;
 using Oscova.Agents.Core.Utils;
 using Oscova.Agents.Core.ApiContracts.AgentPlugins;
 using Oscova.Agents.Core.ApiContracts.Chat;
@@ -419,12 +420,17 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
     private bool _nodeUnavailableFailure;
     private bool _projectFolderFailure;
     private bool _providerRejected;
+    private ToolQuotaExceededException? _toolLimit;
     private string FailedRunMessage => _nodeUnavailableFailure
         ? Loc.GetOrDefault(ChatTextKeys.ProjectNodeOffline, "The selected node is offline. Start Oscova node on that device and try again.")
         : _projectFolderFailure
             ? Loc.GetOrDefault(ChatTextKeys.ProjectFolderMissing, "The project folder is missing. Restore it, then try again.")
         : _providerRejected
             ? Loc.GetOrDefault(ChatTextKeys.ProviderRejected, "The model provider rejected this request. Check this provider's model and Reasoning effort in Model Providers. The log has the provider's reason.")
+        // A reached call limit is the user's own setting, so the notice names the tool and when it resets.
+        : _toolLimit is { } limit
+            ? FormatChatText(ChatTextKeys.ToolLimitReached, "Tool '{0}' has reached its limit of {1} calls per 24 hours. It resets at {2:g} UTC.",
+                limit.ToolName, limit.Decision.MaxCalls, limit.Decision.ResetsAtUtc)
             : Loc.GetOrDefault(ChatTextKeys.ResponseFailed, "The chat response could not be completed.");
     private string? _failedUserMessageId;
     private bool _lastProjectedToolActivity;
@@ -3325,6 +3331,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         _nodeUnavailableFailure = snapshot.NodeUnavailable;
         _projectFolderFailure = snapshot.ProjectFolderUnavailable;
         _providerRejected = snapshot.ProviderRejected;
+        _toolLimit = snapshot.ToolLimit;
         _hookStatus = snapshot.Phase == ChatRunProjectionPhase.Terminal ? null : snapshot.HookStatus;
         _failedUserMessageId = _showFailedRunNotice ? snapshot.UserMessageId : null;
         if (_showFailedRunNotice && snapshot.ContinuationStartedAt.HasValue)

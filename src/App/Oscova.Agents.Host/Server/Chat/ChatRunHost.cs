@@ -7,6 +7,7 @@ using Oscova.Agents.Core.ApiContracts.Chat;
 using Oscova.Agents.Core.Conversation;
 using Oscova.Agents.Core.Nodes;
 using Oscova.Agents.Core.Projects;
+using Oscova.Agents.Core.ToolGovernance;
 using Oscova.Agents.Hooks;
 using Oscova.Agents.Persistence;
 using Oscova.Agents.Host.Server.Agents;
@@ -725,7 +726,7 @@ public sealed class ChatRunHost(
 
             // The detached panel receives only the known safe failure category, never raw exception details.
             run.Projection.Complete(outcome, failure is NodeUnavailableException, failure is ProjectFolderUnavailableException,
-                failure is ModelProviderRequestRejectedException);
+                failure is ModelProviderRequestRejectedException, failure as ToolQuotaExceededException);
             run.Guard.Dispose();
             // Explicit Resume can arrive before a canceled worker releases the thread.
             if ((outcome == ChatRunOutcome.Completed && !StartNextFollowUp(run.UserId, run.Context.Input.ThreadId))

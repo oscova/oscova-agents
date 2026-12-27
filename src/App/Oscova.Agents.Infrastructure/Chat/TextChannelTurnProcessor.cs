@@ -96,7 +96,8 @@ public sealed class TextChannelTurnProcessor(
         {
             logger.LogError(ex, "Error processing {Channel} message from {SenderId} for user '{UserId}'.",
                 input.Channel, input.SenderId, input.OwnerUserId);
-            return RunFailureReply;
+            // A reached call limit tells the sender which tool stopped the reply and when it resets.
+            return ex is ToolQuotaExceededException limit ? limit.UserMessage : RunFailureReply;
         }
         finally
         {

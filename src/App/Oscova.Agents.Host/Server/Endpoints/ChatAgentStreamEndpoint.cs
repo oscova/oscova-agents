@@ -10,6 +10,7 @@ using Oscova.Agents.Core.Conversation;
 using Oscova.Agents.Core.Interfaces;
 using Oscova.Agents.Core.Nodes;
 using Oscova.Agents.Core.Projects;
+using Oscova.Agents.Core.ToolGovernance;
 using Oscova.Agents.Host.Server.Chat;
 using Oscova.Agents.Infrastructure.Users;
 
@@ -126,9 +127,7 @@ public static class ChatAgentStreamEndpoint
                 }
 
                 yield return enumerator.Current is RunErrorEvent error
-                    ? stream.Failure is NodeUnavailableException or ProjectFolderUnavailableException or ModelProviderRequestRejectedException
-                        ? new RunErrorEvent { Code = error.Code, Message = relabelIds(RecoveryMessage(stream.Failure)) }
-                        : new RunErrorEvent { Code = error.Code, Message = relabelIds(error.Message) }
+                    ? new RunErrorEvent { Code = error.Code, Message = relabelIds(RecoveryMessage(stream.Failure) ?? error.Message) }
                     : enumerator.Current;
             }
 
@@ -138,7 +137,7 @@ public static class ChatAgentStreamEndpoint
                 {
                     Code = "RunFailed",
                     // Only known recovery exceptions supply text, raw transport errors may contain secrets.
-                    Message = failure is NodeUnavailableException or ProjectFolderUnavailableException or ModelProviderRequestRejectedException ? relabelIds(RecoveryMessage(failure)) : "The chat response could not be completed."
+                    Message = RecoveryMessage(failure) is { } recovery ? relabelIds(recovery) : "The chat response could not be completed."
                 };
             }
         }
@@ -153,7 +152,11 @@ public static class ChatAgentStreamEndpoint
         userServiceManager.TryGetExistingScope(userId, out var scope) ? UserLabelMap.Create(scope, agentCatalog).ReplaceIds(text) : text;
 
     // The folder exception's own text describes project creation, so a run gets the recovery step the chat panel shows.
-    private static string RecoveryMessage(Exception failure) => failure is ProjectFolderUnavailableException
-        ? "The project folder is missing. Restore it, then try again."
-        : failure.Message;
+    private static string? RecoveryMessage(Exception? failure) => failure switch
+    {
+        ProjectFolderUnavailableException => "The project folder is missing. Restore it, then try again.",
+        ToolQuotaExceededException limit => limit.UserMessage,
+        NodeUnavailableException or ModelProviderRequestRejectedException => failure.Message,
+        _ => null
+    };
 }
