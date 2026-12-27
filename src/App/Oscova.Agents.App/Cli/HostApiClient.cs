@@ -42,13 +42,27 @@ public sealed class HostApiClient(IHttpClientFactory httpClientFactory)
 }
 
 /// <summary>
-/// Ends a command with the host's own sentence when the host cannot accept a call yet, such as while the Vault is locked.
+/// Explains a call the host could not take: its own sentence when it refuses, such as while the Vault is locked, or a plain one when it is unreachable.
 /// </summary>
 internal sealed class HostRefusalHandler : DelegatingHandler
 {
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
-        var response = await base.SendAsync(request, cancellationToken).ConfigureAwait(false);
+        HttpResponseMessage response;
+        try
+        {
+            response = await base.SendAsync(request, cancellationToken).ConfigureAwait(false);
+        }
+        catch (HttpRequestException exception) when (
+            exception.HttpRequestError is HttpRequestError.ConnectionError or HttpRequestError.NameResolutionError)
+        {
+            // Says what the user can act on, and keeps the error kind that login and the gateway check before they recover.
+            var message = request.RequestUri!.IsLoopback
+                ? "The Oscova host is not running. Run 'oscova start' to start it."
+                : $"Could not reach the Oscova host at {request.RequestUri.GetLeftPart(UriPartial.Authority)}.";
+            throw new HttpRequestException(exception.HttpRequestError, message, exception);
+        }
+
         if (response.StatusCode == HttpStatusCode.Conflict &&
             ReadReason(await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false)) is { } reason)
         {

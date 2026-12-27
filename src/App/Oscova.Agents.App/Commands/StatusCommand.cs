@@ -53,20 +53,7 @@ public sealed class StatusCommand(
 
         var host = await resolver.ResolveAsync(settings, requireToken: true, cancellationToken).ConfigureAwait(false);
         using var client = apiClient.Create(host);
-        HttpResponseMessage response;
-        try
-        {
-            response = await client.GetAsync(ApiRoutes.HostControl.Status, cancellationToken).ConfigureAwait(false);
-        }
-        catch (HttpRequestException exception) when (
-            exception.HttpRequestError is HttpRequestError.ConnectionError or HttpRequestError.NameResolutionError)
-        {
-            var message = report.TargetIsLoopback
-                ? "The Oscova host is not running. Run 'oscova start' to start it."
-                : $"Could not reach the Oscova host at {host.HostUrl}.";
-            throw new CliExitException(1, message);
-        }
-
+        using var response = await client.GetAsync(ApiRoutes.HostControl.Status, cancellationToken).ConfigureAwait(false);
         if (response.StatusCode == HttpStatusCode.Forbidden)
         {
             throw new CliExitException(3, "This CLI login is not authorized to read host status.");

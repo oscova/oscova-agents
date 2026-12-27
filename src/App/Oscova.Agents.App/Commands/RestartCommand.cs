@@ -25,7 +25,8 @@ public sealed class RestartCommand(
             return 0;
         }
 
-        var host = await resolver.ResolveAsync(settings, requireToken: true, cancellationToken).ConfigureAwait(false);
+        // Only a running host can ask for a login, so a stopped one is reported before any login is required.
+        var host = await resolver.ResolveAsync(settings, requireToken: false, cancellationToken).ConfigureAwait(false);
         using var client = apiClient.Create(host);
         using var response = await CliRender.StatusAsync(
             "Requesting host restart...", settings,
@@ -37,7 +38,9 @@ public sealed class RestartCommand(
 
         if (response.StatusCode == HttpStatusCode.Unauthorized)
         {
-            throw new CliExitException(2, $"Your CLI login for {host.HostUrl} is no longer valid. Run 'oscova login --host {host.HostUrl}' again.");
+            throw new CliExitException(2, host.Token is null
+                ? $"Run 'oscova login --host {host.HostUrl}' first."
+                : $"Your CLI login for {host.HostUrl} is no longer valid. Run 'oscova login --host {host.HostUrl}' again.");
         }
 
         if (!response.IsSuccessStatusCode)
