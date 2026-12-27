@@ -29,7 +29,7 @@ public sealed class AnthropicModelProvider(ILogger<AnthropicModelProvider> logge
 
     public bool SupportsEmbedding => false;
 
-    public async ValueTask<IChatClient> CreateClientAsync(
+    public ValueTask<IChatClient> CreateClientAsync(
         ModelProviderConfig config,
         string? apiKey = null,
         CancellationToken cancellationToken = default)
@@ -41,8 +41,20 @@ public sealed class AnthropicModelProvider(ILogger<AnthropicModelProvider> logge
 
         var client = BuildClient(config, apiKey);
         var modelId = ResolveModelId(config);
-        var thinkingTypes = await GetThinkingTypesAsync(client, modelId, cancellationToken).ConfigureAwait(false);
-        return client.Beta.AsIChatClient(modelId).AsBuilder()
+        ThinkingTypes? thinkingTypes = null;
+        var hasThinkingTypes = false;
+        return ValueTask.FromResult(client.Beta.AsIChatClient(modelId).AsBuilder()
+            .Use(async (messages, options, next, ct) =>
+            {
+                // Read on the first request, so an outage fails only that request and the next one tries again.
+                if (!hasThinkingTypes)
+                {
+                    thinkingTypes = await GetThinkingTypesAsync(client, modelId, ct).ConfigureAwait(false);
+                    hasThinkingTypes = true;
+                }
+
+                await next(messages, options, ct).ConfigureAwait(false);
+            })
             .ConfigureOptions(options =>
             {
                 // Keep blank limits predictable instead of inheriting the adapter's 1024-token cap.
@@ -63,11 +75,11 @@ public sealed class AnthropicModelProvider(ILogger<AnthropicModelProvider> logge
             })
             .UseNativeReasoning(Type)
             .UseProviderRejection(ex => ex is AnthropicBadRequestException)
-            .Build();
+            .Build());
     }
 
     // Each model lists the thinking types it accepts; gateways that do not serve the lookup keep the adapter's default request.
-    // Outages and rate limits throw instead, so the cached client is not built without the binding fix.
+    // Outages and rate limits throw instead, so no request is sent without the binding fix.
     private async Task<ThinkingTypes?> GetThinkingTypesAsync(AnthropicClient client, string modelId, CancellationToken cancellationToken)
     {
         try
