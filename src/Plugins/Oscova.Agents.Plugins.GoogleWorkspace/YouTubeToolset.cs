@@ -169,11 +169,6 @@ public sealed class YouTubeToolset : IAgentToolset
             }
 
             var uploadsPlaylists = await GetUploadsPlaylistsAsync(service, subscriptions, ct).ConfigureAwait(false);
-            if (uploadsPlaylists.Count == 0)
-            {
-                return "No uploads playlists were found for the selected subscriptions.";
-            }
-
             var cutoff = DateTimeOffset.UtcNow.AddHours(-hoursBack);
             var videos = new List<RecentUpload>();
 
@@ -185,11 +180,6 @@ public sealed class YouTubeToolset : IAgentToolset
                 request.MaxResults = 10;
 
                 var response = await request.ExecuteAsync(ct).ConfigureAwait(false);
-                if (response.Items is null)
-                {
-                    continue;
-                }
-
                 foreach (var item in response.Items)
                 {
                     var videoId = item.ContentDetails?.VideoId ?? item.Snippet?.ResourceId?.VideoId;
@@ -417,11 +407,6 @@ public sealed class YouTubeToolset : IAgentToolset
             request.Id = string.Join(",", batch);
 
             var response = await request.ExecuteAsync(ct).ConfigureAwait(false);
-            if (response.Items is null)
-            {
-                continue;
-            }
-
             foreach (var channel in response.Items)
             {
                 var channelId = channel.Id;
@@ -481,7 +466,7 @@ public sealed class YouTubeToolset : IAgentToolset
     }
 
     /// <summary>
-    /// Formats the ISO 8601 YouTube duration string into a human-readable duration when possible.
+    /// Formats the ISO 8601 YouTube duration string into a human-readable duration.
     /// </summary>
     private static string? FormatDuration(string? duration)
     {
@@ -490,17 +475,10 @@ public sealed class YouTubeToolset : IAgentToolset
             return null;
         }
 
-        try
-        {
-            var timeSpan = XmlConvert.ToTimeSpan(duration);
-            return timeSpan.TotalHours >= 1
-                ? $"{(int)timeSpan.TotalHours}:{timeSpan.Minutes:D2}:{timeSpan.Seconds:D2}"
-                : $"{timeSpan.Minutes}:{timeSpan.Seconds:D2}";
-        }
-        catch
-        {
-            return duration;
-        }
+        var timeSpan = XmlConvert.ToTimeSpan(duration);
+        return timeSpan.TotalHours >= 1
+            ? $"{(int)timeSpan.TotalHours}:{timeSpan.Minutes:D2}:{timeSpan.Seconds:D2}"
+            : $"{timeSpan.Minutes}:{timeSpan.Seconds:D2}";
     }
 
     private string FormatUserDateTime(DateTimeOffset value)

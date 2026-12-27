@@ -26,7 +26,6 @@ public sealed class DiscordChannelConnection : IChannelConnection
         _authorizedUserId = ulong.Parse(settings.AuthorizedUserId, CultureInfo.InvariantCulture);
         _client = new DiscordSocketClient(new DiscordSocketConfig
         {
-            UseInteractionSnowflakeDate = false,
             GatewayIntents = GatewayIntents.Guilds | GatewayIntents.GuildMessages |
                 GatewayIntents.DirectMessages | GatewayIntents.MessageContent
         });

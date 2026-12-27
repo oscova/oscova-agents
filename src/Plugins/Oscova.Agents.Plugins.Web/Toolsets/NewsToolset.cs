@@ -273,38 +273,23 @@ public sealed class NewsToolset : IAgentToolset
 
     private sealed class GNewsResponse
     {
-        [JsonPropertyName("totalArticles")]
-        public int TotalArticles { get; set; }
-
         [JsonPropertyName("articles")]
         public List<GNewsArticle> Articles { get; set; } = [];
     }
 
     private sealed class GNewsArticle
     {
-        [JsonPropertyName("id")]
-        public string? Id { get; set; }
-
         [JsonPropertyName("title")]
         public string? Title { get; set; }
 
         [JsonPropertyName("description")]
         public string? Description { get; set; }
 
-        [JsonPropertyName("content")]
-        public string? Content { get; set; }
-
         [JsonPropertyName("url")]
         public string? Url { get; set; }
 
-        [JsonPropertyName("image")]
-        public string? Image { get; set; }
-
         [JsonPropertyName("publishedAt")]
         public string? PublishedAt { get; set; }
-
-        [JsonPropertyName("lang")]
-        public string? Lang { get; set; }
 
         [JsonPropertyName("source")]
         public GNewsSource? Source { get; set; }
@@ -312,17 +297,8 @@ public sealed class NewsToolset : IAgentToolset
 
     private sealed class GNewsSource
     {
-        [JsonPropertyName("id")]
-        public string? Id { get; set; }
-
         [JsonPropertyName("name")]
         public string? Name { get; set; }
-
-        [JsonPropertyName("url")]
-        public string? Url { get; set; }
-
-        [JsonPropertyName("country")]
-        public string? Country { get; set; }
     }
 
 }

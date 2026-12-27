@@ -228,13 +228,8 @@ public sealed partial class MicrosoftTodoToolset : IAgentToolset
                 DueDateTime = dueDate
             };
 
-            var task = await client.Me.Todo.Lists[taskListId.Trim()].Tasks.PostAsync(todoTask, cancellationToken: ct).ConfigureAwait(false);
-            if (task is null)
-            {
-                throw new ToolFailureException(
-                    "The task may have been created, but Microsoft To Do did not confirm it.",
-                    "Refresh the task list before trying again.");
-            }
+            // Graph returns the created task. A failed request throws first.
+            var task = (await client.Me.Todo.Lists[taskListId.Trim()].Tasks.PostAsync(todoTask, cancellationToken: ct).ConfigureAwait(false))!;
 
             var builder = new StringBuilder();
             builder.AppendLine("Task created.")
@@ -335,13 +330,8 @@ public sealed partial class MicrosoftTodoToolset : IAgentToolset
 
             if (dueDate is not null) { todoTask.DueDateTime = dueDate; }
 
-            var task = await client.Me.Todo.Lists[taskListId.Trim()].Tasks[taskId.Trim()].PatchAsync(todoTask, cancellationToken: ct).ConfigureAwait(false);
-            if (task is null)
-            {
-                throw new ToolFailureException(
-                    "The task may have been updated, but Microsoft To Do did not confirm it.",
-                    "Refresh the task list before trying again.");
-            }
+            // Graph returns the updated task. A failed request throws first.
+            var task = (await client.Me.Todo.Lists[taskListId.Trim()].Tasks[taskId.Trim()].PatchAsync(todoTask, cancellationToken: ct).ConfigureAwait(false))!;
 
             var builder = new StringBuilder();
             builder.AppendLine("Task updated.")
@@ -365,20 +355,16 @@ public sealed partial class MicrosoftTodoToolset : IAgentToolset
     }
 
     /// <summary>
-    /// Deletes a Microsoft To Do task after the caller explicitly confirms the deletion.
+    /// Permanently deletes a Microsoft To Do task.
     /// </summary>
     [DisplayName("delete")]
     [ToolNetworkScope(NetworkScope.Egress)]
     [ToolPolicy(ApprovalMode = ToolApprovalMode.RequireApproval)]
     [AgentTool]
-    [Description("""
-        Deletes a Microsoft To Do task from the specified list.
-        Set confirmDelete=true only when you are sure the task should be permanently removed.
-        """)]
+    [Description("Permanently deletes a Microsoft To Do task from the specified list.")]
     public async Task<string> DeleteTaskAsync(
         [Description("The Microsoft To Do task list ID.")] string taskListId,
         [Description("The Microsoft To Do task ID.")] string taskId,
-        [Description("Must be true to confirm permanent deletion.")] bool confirmDelete = false,
         CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(taskListId))
@@ -389,13 +375,6 @@ public sealed partial class MicrosoftTodoToolset : IAgentToolset
         if (string.IsNullOrWhiteSpace(taskId))
         {
             throw new ToolFailureException("A Microsoft To Do task ID is required.");
-        }
-
-        if (!confirmDelete)
-        {
-            throw new ToolFailureException(
-                "Task deletion was not confirmed.",
-                "Set confirmDelete to true if the task should be removed.");
         }
 
         return await MicrosoftGraphExecution.ExecuteAsync(async () =>

@@ -53,7 +53,6 @@ public sealed class DockerImageCoordinator(SandboxImageBuilder builder, DockerIm
             if (reset) { await settings.SaveAsync(context.Settings, string.Empty, ct).ConfigureAwait(false); }
             else { await settings.LoadAsync(ct).ConfigureAwait(false); }
 
-            DockerImageSettings.Validate(settings.CustomDockerfile);
             lock (_state)
             {
                 _cancel = new();
@@ -79,7 +78,7 @@ public sealed class DockerImageCoordinator(SandboxImageBuilder builder, DockerIm
         SandboxBuildOutputEvent terminal;
         try
         {
-            var succeeded = await builder.RebuildAsync(noCache, (line, error) => Broadcast(new(line, error, false, false)), cancellation.Token).ConfigureAwait(false);
+            var succeeded = await builder.RebuildAsync(noCache, (line, error) => Output?.Invoke(new(line, error, false, false)), cancellation.Token).ConfigureAwait(false);
             terminal = new(string.Empty, !succeeded, true, succeeded);
         }
         catch (OperationCanceledException) { terminal = new("Build cancelled.", true, true, false); }
@@ -92,15 +91,7 @@ public sealed class DockerImageCoordinator(SandboxImageBuilder builder, DockerIm
             registration?.Dispose();
         }
 
-        Broadcast(terminal);
-    }
-    private void Broadcast(SandboxBuildOutputEvent value)
-    {
-        foreach (var handler in Output?.GetInvocationList() ?? [])
-        {
-            try { ((Action<SandboxBuildOutputEvent>)handler)(value); }
-            catch (Exception ex) { logger.LogWarning(ex, "Docker image viewer could not receive an update."); }
-        }
+        Output?.Invoke(terminal);
     }
     /// <summary>Stops and awaits the retained build before provider configuration changes.</summary>
     public async Task StopAsync()

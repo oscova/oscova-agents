@@ -90,11 +90,6 @@ public sealed class GmailToolset : IAgentToolset
             for (var index = 0; index < listResponse.Messages.Count; index++)
             {
                 var messageRef = listResponse.Messages[index];
-                if (string.IsNullOrWhiteSpace(messageRef.Id))
-                {
-                    continue;
-                }
-
                 var getRequest = service.Users.Messages.Get("me", messageRef.Id);
                 getRequest.Format = UsersResource.MessagesResource.GetRequest.FormatEnum.Metadata;
                 getRequest.MetadataHeaders = new[] { "Subject", "From", "Date" };
@@ -209,11 +204,6 @@ public sealed class GmailToolset : IAgentToolset
         }
 
         var toRecipients = ParseRecipients(to);
-        if (toRecipients.Count == 0)
-        {
-            throw new ToolFailureException("At least one email recipient is required.");
-        }
-
         var ccRecipients = ParseRecipients(cc);
         var cleanSubject = OneLine(subject);
         var raw = BuildRawMessage(string.Join(", ", toRecipients), ccRecipients.Count > 0 ? string.Join(", ", ccRecipients) : null,
@@ -415,31 +405,9 @@ public sealed class GmailToolset : IAgentToolset
         return DecodeBody(data);
     }
 
-    // Gmail encodes message bodies using base64url rather than standard base64,
-    // so the alphabet and padding need to be normalized before decoding.
-    internal static string DecodeBody(string? data)
-    {
-        if (string.IsNullOrWhiteSpace(data))
-        {
-            return string.Empty;
-        }
-
-        try
-        {
-            var base64 = data.Replace('-', '+').Replace('_', '/');
-            var padding = base64.Length % 4;
-            if (padding > 0)
-            {
-                base64 = base64.PadRight(base64.Length + (4 - padding), '=');
-            }
-
-            return Encoding.UTF8.GetString(Convert.FromBase64String(base64));
-        }
-        catch
-        {
-            return "(body could not be decoded)";
-        }
-    }
+    // Gmail encodes message bodies using base64url rather than standard base64.
+    internal static string DecodeBody(string? data) =>
+        string.IsNullOrWhiteSpace(data) ? string.Empty : Encoding.UTF8.GetString(Base64Url.DecodeFromChars(data));
 
     private static List<string> ParseLabelIds(string? labelIds)
     {
@@ -450,7 +418,6 @@ public sealed class GmailToolset : IAgentToolset
 
         return [.. labelIds
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Where(label => !string.IsNullOrWhiteSpace(label))
             .Distinct(StringComparer.OrdinalIgnoreCase)];
     }
 }

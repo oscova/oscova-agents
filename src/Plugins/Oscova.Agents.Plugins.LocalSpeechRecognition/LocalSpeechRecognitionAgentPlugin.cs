@@ -3,7 +3,6 @@ using Oscova.Agents.Speech;
 using System.Reflection;
 #endif
 using Microsoft.Extensions.Logging;
-using System.Runtime.InteropServices;
 using Whisper.net.LibraryLoader;
 
 namespace Oscova.Agents.Plugins.LocalSpeechRecognition;
@@ -28,7 +27,7 @@ public sealed class LocalSpeechRecognitionAgentPlugin : IAgentPlugin
 
     private static WhisperSpeechRecognitionProvider CreateRecognitionProvider(AgentPluginContext context)
     {
-        var rid = GetSupportedRid();
+        var rid = AgentPluginLoader.SupportedRuntimeIdentifier;
 #if LOCAL_SPEECH_CUDA
         var packageId = OperatingSystem.IsWindows()
             ? "oscova.agents.native.whisper.cuda.windows"
@@ -56,31 +55,4 @@ public sealed class LocalSpeechRecognitionAgentPlugin : IAgentPlugin
         typeof(LocalSpeechRecognitionAgentPlugin).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
             .Single(attribute => attribute.Key == key).Value!;
 #endif
-
-    private static string GetSupportedRid()
-    {
-        if (OperatingSystem.IsWindows() && RuntimeInformation.ProcessArchitecture == Architecture.X64)
-        {
-            return "win-x64";
-        }
-
-        if (OperatingSystem.IsLinux() && RuntimeInformation.ProcessArchitecture == Architecture.X64)
-        {
-            return "linux-x64";
-        }
-
-        if (OperatingSystem.IsMacOS() && RuntimeInformation.ProcessArchitecture == Architecture.Arm64)
-        {
-            return "osx-arm64";
-        }
-
-        if (OperatingSystem.IsMacOS() && RuntimeInformation.ProcessArchitecture == Architecture.X64)
-        {
-            return "osx-x64";
-        }
-
-        throw new PlatformNotSupportedException(
-            "Local Speech supports win-x64, linux-x64, osx-x64, and osx-arm64.");
-    }
-
 }

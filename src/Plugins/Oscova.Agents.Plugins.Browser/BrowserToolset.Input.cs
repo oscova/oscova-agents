@@ -10,8 +10,6 @@ public sealed partial class BrowserToolset
     private static async Task<BrowserResult?> SendInputAsync(PageState state, BrowserCommand command)
     {
         var page = state.Page;
-        if (!float.IsFinite(command.X) || !float.IsFinite(command.Y)) { throw new ArgumentException("Input coordinates must be finite numbers."); }
-
         switch (command.Kind)
         {
             case "move":

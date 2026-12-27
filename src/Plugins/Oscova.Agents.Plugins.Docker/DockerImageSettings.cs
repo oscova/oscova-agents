@@ -16,7 +16,7 @@ public sealed class DockerImageSettings(IPluginSettings settings)
         CustomDockerfile = content;
     }
     /// <summary>Rejects nonempty build instructions without a base image declaration.</summary>
-    internal static void Validate(string content)
+    private static void Validate(string content)
     {
         if (!string.IsNullOrWhiteSpace(content) && !content.Split('\n').Any(line => line.TrimStart().StartsWith("FROM ", StringComparison.OrdinalIgnoreCase)))
         { throw new ArgumentException("Dockerfile must contain a FROM instruction.", nameof(content)); }

@@ -36,8 +36,6 @@ internal sealed class SlackReplySender(
                     chunk = chunk[..ampersand];
                 }
 
-                if (chunk.Length == 0) { continue; }
-
                 var remaining = _lastPost + TimeSpan.FromSeconds(1) - DateTimeOffset.UtcNow;
                 if (remaining > TimeSpan.Zero) { await Task.Delay(remaining, linked.Token).ConfigureAwait(false); }
 
@@ -54,8 +52,6 @@ internal sealed class SlackReplySender(
                 }, linked.Token).ConfigureAwait(false);
                 _lastPost = DateTimeOffset.UtcNow;
             }
-
-            if (carry.Length > 0) { throw new InvalidOperationException("Slack reply contained an incomplete escape entity."); }
         }
         finally
         {

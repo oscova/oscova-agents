@@ -33,9 +33,6 @@ Choose an agent you are authorized to use. Unlock your Vault Password in Oscova 
 - Missing or unavailable selections use the main agent.
 - Discord stays networked even when the agent is local-only.
 - Messages accept 50 supported attachments, up to 10 MB each.
-- If the default model cannot initialize, image support follows the fallback provider.
-- Deleting the conversation also cancels its pending attachment transfers.
-- Hooks inspect attachment metadata before download, and denials download nothing.
 - Local-only skips attachments, while replies are audited as egress.
 - Replies over 2,000 characters are split into multiple messages.
 - An agent with `notification__send_file` sends files where you wrote, or as a DM when named from web chat or a task. Files are limited to 10 MiB.

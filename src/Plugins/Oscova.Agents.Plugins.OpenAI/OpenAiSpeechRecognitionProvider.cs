@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Logging;
 using OpenAI;
 using OpenAI.Audio;
 using Oscova.Agents.Speech;
@@ -10,7 +9,7 @@ namespace Oscova.Agents.Plugins.OpenAI;
 /// <summary>
 /// Uses OpenAI's file transcription API as a hosted speech recognition provider.
 /// </summary>
-public sealed class OpenAiSpeechRecognitionProvider(HttpClient http, ILogger<OpenAiSpeechRecognitionProvider> logger) : ISpeechRecognitionProvider, IDisposable
+public sealed class OpenAiSpeechRecognitionProvider(HttpClient http) : ISpeechRecognitionProvider, IDisposable
 {
     /// <summary>Identifies the default transcription model.</summary>
     public const string DefaultModelId = "gpt-4o-mini-transcribe";
@@ -79,16 +78,7 @@ public sealed class OpenAiSpeechRecognitionProvider(HttpClient http, ILogger<Ope
         var model = string.IsNullOrWhiteSpace(config.ModelId)
             ? DefaultModelId
             : config.ModelId!;
-
-        try
-        {
-            return new AudioClient(model, new ApiKeyCredential(apiKey), BuildClientOptions(config));
-        }
-        catch (Exception ex)
-        {
-            logger.LogWarning(ex, "Failed to create OpenAI speech recognition client for {ProviderId}.", config.Id);
-            throw;
-        }
+        return new AudioClient(model, new ApiKeyCredential(apiKey), BuildClientOptions(config));
     }
 
     // The Host guards requests, while each SDK client receives only this invocation's key.

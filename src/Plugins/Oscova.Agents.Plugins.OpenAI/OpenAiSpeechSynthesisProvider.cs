@@ -69,17 +69,12 @@ public sealed class OpenAiSpeechSynthesisProvider(HttpClient http) : ISpeechSynt
         SpeechSynthesisRequest request,
         CancellationToken ct = default)
     {
-        if (string.IsNullOrWhiteSpace(request.Text))
-        {
-            throw new ArgumentException("Text cannot be empty.", nameof(request));
-        }
-
         var voiceId = string.IsNullOrWhiteSpace(request.VoiceId)
             ? (string.IsNullOrWhiteSpace(config.VoiceId) ? DefaultVoice : config.VoiceId)
             : request.VoiceId!;
 
         var client = CreateClient(config, apiKey);
-        var voice = ResolveVoice(voiceId);
+        var voice = new GeneratedSpeechVoice(voiceId.Trim());
         var startedAt = DateTimeOffset.UtcNow;
         var options = new SpeechGenerationOptions
         {
@@ -138,12 +133,4 @@ public sealed class OpenAiSpeechSynthesisProvider(HttpClient http) : ISpeechSynt
 
     /// <summary>Releases the provider's host-managed HTTP client.</summary>
     public void Dispose() => http.Dispose();
-
-    private static GeneratedSpeechVoice ResolveVoice(string voiceId)
-    {
-        return string.IsNullOrWhiteSpace(voiceId)
-            ? GeneratedSpeechVoice.Alloy
-            : new GeneratedSpeechVoice(voiceId.Trim());
-    }
-
 }

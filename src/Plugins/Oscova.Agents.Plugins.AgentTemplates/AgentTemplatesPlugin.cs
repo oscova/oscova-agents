@@ -24,11 +24,6 @@ public sealed class AgentTemplatesPlugin : IAgentPlugin
             using var reader = new StreamReader(stream);
             var (frontmatter, body) = MarkdownFrontmatter.Split(reader.ReadToEnd());
             var file = yaml.Deserialize<TemplateMetadata>(frontmatter);
-            if (file is null || file.Id != id)
-            {
-                throw new InvalidDataException($"Template '{id}' has mismatched metadata.");
-            }
-
             builder.AddAgentTemplate(new AgentTemplateDefinition
             {
                 Id = id,
@@ -53,7 +48,6 @@ public sealed class AgentTemplatesPlugin : IAgentPlugin
 /// <summary>Reads starter-only frontmatter without extending persisted agent files.</summary>
 internal sealed class TemplateMetadata
 {
-    public string Id { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string SetupInstructions { get; set; } = string.Empty;
