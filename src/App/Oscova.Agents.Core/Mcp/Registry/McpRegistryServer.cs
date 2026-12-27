@@ -67,4 +67,5 @@ public sealed record McpRegistryArgument(
     [property: JsonPropertyName("type")] string? Type,
     [property: JsonPropertyName("name")] string? Name,
     [property: JsonPropertyName("value")] string? Value,
-    [property: JsonPropertyName("valueHint")] string? ValueHint);
+    [property: JsonPropertyName("valueHint")] string? ValueHint,
+    [property: JsonPropertyName("isRequired")] bool IsRequired = false);

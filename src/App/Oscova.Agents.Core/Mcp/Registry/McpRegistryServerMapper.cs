@@ -201,9 +201,16 @@ public static class McpRegistryServerMapper
             var requiredName = isNamed
                 ? argument.Name
                 : argument.ValueHint;
-            if (!string.IsNullOrWhiteSpace(requiredName))
+            if (argument.IsRequired && !string.IsNullOrWhiteSpace(requiredName))
             {
                 required.Add(requiredName);
+                if (isNamed)
+                {
+                    arguments.Add(requiredName);
+                }
+
+                // A {name} template marks the gap, so the editor shows what is missing and knows when it is filled.
+                arguments.Add('{' + string.Concat(requiredName.Select(c => char.IsAsciiLetterOrDigit(c) ? c : '_')).Trim('_') + '}');
             }
         }
     }

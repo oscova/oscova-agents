@@ -95,11 +95,13 @@ public sealed partial class McpServerConfig
             return !string.IsNullOrWhiteSpace(Endpoint) && Headers?.Values.Any(IsUnsetValue) != true;
         }
 
-        return !string.IsNullOrWhiteSpace(Command);
+        // Registry installs save required arguments as {name} templates, which must never reach the program.
+        return !string.IsNullOrWhiteSpace(Command) && Arguments?.Any(IsUnsetValue) != true;
     }
 
-    /// <summary>True while a header or environment value is still blank or a {name} template.</summary>
+    /// <summary>True while a header, argument or environment value is still blank or a {name} template.</summary>
     public bool HasUnsetValues() =>
+        Arguments?.Any(IsUnsetValue) == true ||
         Headers?.Values.Any(IsUnsetValue) == true ||
         EnvironmentVariables?.Values.Any(value => value is not null && IsUnsetValue(value)) == true;
 
