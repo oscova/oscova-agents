@@ -685,7 +685,7 @@
 	<data name="Chat.ToolCard.Status.Failed"><value>Fallido</value></data>
 	<data name="Chat.ToolCard.Status.Queued"><value>En cola</value></data>
 	<data name="Chat.ToolCard.Status.Running"><value>En ejecución</value></data>
-	<data name="Chat.NoParameters"><value>Sin parametros</value></data>
+	<data name="Chat.NoParameters"><value>Sin parámetros</value></data>
 	<data name="Chat.SpeechModelsUnavailableTooltip"><value>Los modelos de voz no están disponibles. Configura la voz en Ajustes → Voz.</value></data>
 	<data name="Chat.ToolApprovalTitle"><value>Aprobación de herramienta requerida</value></data>
 	<data name="Chat.ToolApprovalArgumentsLabel"><value>Argumentos</value></data>

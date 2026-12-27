@@ -139,10 +139,10 @@
 		<value>Catálogo local y descarga</value>
 	</data>
 	<data name="Wizard.LlmNoChoiceHint">
-		<value>Selecciona una opcion para configurar un proveedor de modelos ahora, u omite este paso y agrega uno mas tarde.</value>
+		<value>Selecciona una opción para configurar un proveedor de modelos ahora, u omite este paso y agrega uno más tarde.</value>
 	</data>
 	<data name="Wizard.LlmLocalDownloadHint">
-		<value>Descarga el modelo local ahora, o continua y descargalo mas tarde desde Ajustes.</value>
+		<value>Descarga el modelo local ahora, o continúa y descárgalo más tarde desde Ajustes.</value>
 	</data>
 	<data name="Wizard.LlmSavedOnContinueHint">
 		<value>Esto se guarda al continuar.</value>
@@ -178,7 +178,7 @@
 		<value>Permitir que Oscova escuche</value>
 	</data>
 	<data name="Wizard.SpeechListenChoiceDescription">
-		<value>Usa el microfono para convertir voz en texto.</value>
+		<value>Usa el micrófono para convertir voz en texto.</value>
 	</data>
 	<data name="Wizard.SpeechSpeakChoiceTitle">
 		<value>Permitir que Oscova hable</value>
@@ -217,7 +217,7 @@
 		<value>Sin personalidad</value>
 	</data>
 	<data name="Wizard.AgentPersonaNoneDescription">
-		<value>Empieza neutral y personaliza el agente mas tarde.</value>
+		<value>Empieza neutral y personaliza el agente más tarde.</value>
 	</data>
 	<data name="Wizard.AgentPersonaProfessional">
 		<value>Profesional</value>
