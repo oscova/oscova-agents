@@ -41,7 +41,7 @@ public sealed class WebToolApprovalService(RunContextAccessor runs, ILogger<WebT
     }
 
     /// <inheritdoc />
-    public async Task<ToolApprovalSubmission> WaitForToolApprovalAsync(string requestId, CancellationToken token)
+    public async Task<ToolApprovalResponseContent> WaitForToolApprovalAsync(string requestId, CancellationToken token)
     {
         PendingToolApproval pending;
         lock (_approvalLock)
@@ -92,8 +92,8 @@ public sealed class WebToolApprovalService(RunContextAccessor runs, ILogger<WebT
                 _ => ToolApprovalOutcome.Denied
             };
             var approved = decision != ToolApprovalDecision.Deny;
-            pending.Completion.SetResult(new(pending.Request.CreateResponse(approved,
-                approved ? "Approved by user" : "Denied by user"), null));
+            pending.Completion.SetResult(pending.Request.CreateResponse(approved,
+                approved ? "Approved by user" : "Denied by user"));
         }
 
         logger.LogDebug("Resolved tool approval {RequestId} with {Decision}.", requestId, decision);
@@ -102,7 +102,7 @@ public sealed class WebToolApprovalService(RunContextAccessor runs, ILogger<WebT
     }
 
     /// <inheritdoc />
-    public ToolApprovalSubmission? TryAutoApprove(ToolApprovalRequestContent request, ChatThread thread,
+    public ToolApprovalResponseContent? TryAutoApprove(ToolApprovalRequestContent request, ChatThread thread,
         Action onStateChanged, ToolApprovalRunMode mode, bool record)
     {
         var display = CreateDisplay(request, runs.Current);
@@ -141,7 +141,7 @@ public sealed class WebToolApprovalService(RunContextAccessor runs, ILogger<WebT
         }
 
         onStateChanged.Invoke();
-        return new(request.CreateResponse(outcome != ToolApprovalOutcome.AutoRejected, outcome.ToString()), null);
+        return request.CreateResponse(outcome != ToolApprovalOutcome.AutoRejected, outcome.ToString());
     }
 
     /// <inheritdoc />
@@ -181,19 +181,10 @@ public sealed class WebToolApprovalService(RunContextAccessor runs, ILogger<WebT
             if (!_pending.TryGetValue(requestId, out pending) || pending.Completion.Task.IsCompleted) { return; }
 
             pending.Message.ToolApproval!.Outcome = ToolApprovalOutcome.Expired;
-            pending.Completion.SetResult(new(pending.Request.CreateResponse(false, "Cancelled"), null));
+            pending.Completion.SetResult(pending.Request.CreateResponse(false, "Cancelled"));
         }
 
         pending.OnChanged.Invoke();
-    }
-
-    /// <inheritdoc />
-    public void CancelAllPendingToolApprovals()
-    {
-        string[] ids;
-        lock (_approvalLock) { ids = [.. _pending.Keys]; }
-
-        foreach (var id in ids) { CancelPendingToolApproval(id); }
     }
 
     private static ToolApprovalRequest CreateDisplay(ToolApprovalRequestContent request, RunContext? run,
@@ -238,6 +229,6 @@ public sealed class WebToolApprovalService(RunContextAccessor runs, ILogger<WebT
         public ChatDisplayMessage Message { get; } = message;
         public Action OnChanged { get; } = onChanged;
         public GrantKey? Key { get; } = key;
-        public TaskCompletionSource<ToolApprovalSubmission> Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource<ToolApprovalResponseContent> Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
     }
 }

@@ -76,11 +76,7 @@ public static class GgufMetadataReader
                         return null;
                     }
 
-                    if (isArchitecture)
-                    {
-                        architecture = null;
-                    }
-                    else if (isScalar)
+                    if (isScalar)
                     {
                         scalars.Add(key, value ?? 0);
                     }
@@ -159,7 +155,7 @@ public static class GgufMetadataReader
                 valueLength.Value);
             return cachePerToken is { } cache ? new ModelSizing(weightBytes, cache) : null;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OverflowException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             logger.LogWarning(ex, "Could not read model sizing from {ModelPath}", filePath);
             return null;
@@ -183,85 +179,77 @@ public static class GgufMetadataReader
     private static bool TryReadInteger(BinaryReader reader, uint valueType, long end, out int? value)
     {
         value = null;
-        try
+        switch (valueType)
         {
-            switch (valueType)
-            {
-                case 0:
-                    if (!CanRead(reader, 1, end))
-                    {
-                        return false;
-                    }
-
-                    value = reader.ReadByte();
-                    return true;
-                case 1:
-                    if (!CanRead(reader, 1, end))
-                    {
-                        return false;
-                    }
-
-                    value = reader.ReadSByte();
-                    return true;
-                case 2:
-                    if (!CanRead(reader, 2, end))
-                    {
-                        return false;
-                    }
-
-                    value = reader.ReadUInt16();
-                    return true;
-                case 3:
-                    if (!CanRead(reader, 2, end))
-                    {
-                        return false;
-                    }
-
-                    value = reader.ReadInt16();
-                    return true;
-                case 4:
-                    if (!CanRead(reader, 4, end))
-                    {
-                        return false;
-                    }
-
-                    var unsigned32 = reader.ReadUInt32();
-                    value = unsigned32 <= int.MaxValue ? (int)unsigned32 : null;
-                    return true;
-                case 5:
-                    if (!CanRead(reader, 4, end))
-                    {
-                        return false;
-                    }
-
-                    value = reader.ReadInt32();
-                    return true;
-                case 10:
-                    if (!CanRead(reader, 8, end))
-                    {
-                        return false;
-                    }
-
-                    var unsigned64 = reader.ReadUInt64();
-                    value = unsigned64 <= int.MaxValue ? (int)unsigned64 : null;
-                    return true;
-                case 11:
-                    if (!CanRead(reader, 8, end))
-                    {
-                        return false;
-                    }
-
-                    var signed64 = reader.ReadInt64();
-                    value = signed64 is >= int.MinValue and <= int.MaxValue ? (int)signed64 : null;
-                    return true;
-                default:
+            case 0:
+                if (!CanRead(reader, 1, end))
+                {
                     return false;
-            }
-        }
-        catch (OverflowException)
-        {
-            value = null;
-            return true;
+                }
+
+                value = reader.ReadByte();
+                return true;
+            case 1:
+                if (!CanRead(reader, 1, end))
+                {
+                    return false;
+                }
+
+                value = reader.ReadSByte();
+                return true;
+            case 2:
+                if (!CanRead(reader, 2, end))
+                {
+                    return false;
+                }
+
+                value = reader.ReadUInt16();
+                return true;
+            case 3:
+                if (!CanRead(reader, 2, end))
+                {
+                    return false;
+                }
+
+                value = reader.ReadInt16();
+                return true;
+            case 4:
+                if (!CanRead(reader, 4, end))
+                {
+                    return false;
+                }
+
+                var unsigned32 = reader.ReadUInt32();
+                value = unsigned32 <= int.MaxValue ? (int)unsigned32 : null;
+                return true;
+            case 5:
+                if (!CanRead(reader, 4, end))
+                {
+                    return false;
+                }
+
+                value = reader.ReadInt32();
+                return true;
+            case 10:
+                if (!CanRead(reader, 8, end))
+                {
+                    return false;
+                }
+
+                var unsigned64 = reader.ReadUInt64();
+                value = unsigned64 <= int.MaxValue ? (int)unsigned64 : null;
+                return true;
+            case 11:
+                if (!CanRead(reader, 8, end))
+                {
+                    return false;
+                }
+
+                var signed64 = reader.ReadInt64();
+                value = signed64 is >= int.MinValue and <= int.MaxValue ? (int)signed64 : null;
+                return true;
+            default:
+                return false;
         }
     }
 
@@ -295,11 +283,6 @@ public static class GgufMetadataReader
 
         if (elementType == 8)
         {
-            if (count > (ulong)((end - reader.BaseStream.Position) / sizeof(ulong)))
-            {
-                return false;
-            }
-
             for (ulong index = 0; index < count; index++)
             {
                 if (!TryReadString(reader, end, out _))
@@ -319,19 +302,7 @@ public static class GgufMetadataReader
             10 or 11 or 12 => 8,
             _ => 0
         };
-        if (width == 0)
-        {
-            return false;
-        }
-
-        try
-        {
-            return TrySkip(reader, checked((long)count * width), end);
-        }
-        catch (OverflowException)
-        {
-            return false;
-        }
+        return width > 0 && TrySkip(reader, (long)count * width, end);
     }
 
     private static bool TryReadString(BinaryReader reader, long end, out string value)
@@ -342,26 +313,13 @@ public static class GgufMetadataReader
             return false;
         }
 
-        int length;
-        try
-        {
-            length = checked((int)byteCount);
-        }
-        catch (OverflowException)
-        {
-            return false;
-        }
-
+        var length = (int)byteCount;
         if (!CanRead(reader, length, end))
         {
             return false;
         }
 
         var bytes = reader.ReadBytes(length);
-        if (bytes.Length != length)
-        {
-            return false;
-        }
 
         try
         {

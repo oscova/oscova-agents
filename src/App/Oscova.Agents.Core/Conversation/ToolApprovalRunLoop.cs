@@ -81,8 +81,7 @@ public sealed class ToolApprovalRunLoop(IToolApprovalRouter router)
                 var responseContents = new List<AIContent>(pendingApprovals.Count);
                 foreach (var request in pendingApprovals)
                 {
-                    var submission = await router.RouteAsync(request, context, cancellationToken).ConfigureAwait(false);
-                    responseContents.Add(submission.Response);
+                    responseContents.Add(await router.RouteAsync(request, context, cancellationToken).ConfigureAwait(false));
                 }
 
                 nextMessages = [new ChatMessage(ChatRole.User, responseContents)];

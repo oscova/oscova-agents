@@ -8,7 +8,7 @@ namespace Oscova.Agents.Core.Conversation;
 /// </summary>
 public interface ITextChannelToolApprovalService
 {
-    Task<ToolApprovalSubmission> HandleApprovalAsync(
+    Task<ToolApprovalResponseContent> HandleApprovalAsync(
         ToolApprovalRequestContent request,
         ToolApprovalRequestContent displaySource,
         ToolApprovalReview? review,

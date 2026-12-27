@@ -14,7 +14,7 @@ public sealed class OpenAiCompatibleModelProvider(
 
     public override string Type => ModelProviderKeys.OpenAICompatible;
 
-    protected override Uri? DefaultEndpointUri => DefaultEndpointUriValue;
+    protected override Uri DefaultEndpointUri => DefaultEndpointUriValue;
 
     protected override bool RequiresApiKey => false;
 }

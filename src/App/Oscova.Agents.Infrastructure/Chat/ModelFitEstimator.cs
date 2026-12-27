@@ -34,17 +34,7 @@ public static class ModelFitEstimator
             return null;
         }
 
-        try
-        {
-            return KvCacheBytesPerToken(
-                checked((long)layerCount * kvHeadCount),
-                keyLength,
-                valueLength);
-        }
-        catch (OverflowException)
-        {
-            return null;
-        }
+        return KvCacheBytesPerToken((long)layerCount * kvHeadCount, keyLength, valueLength);
     }
 
     /// <summary>Estimates F16 cache bytes from the total KV heads across all layers.</summary>

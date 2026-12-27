@@ -23,14 +23,8 @@ internal static class SkillToolsetAssignment
         ILogger logger,
         CancellationToken cancellationToken)
     {
-        var context = runContext.Current;
-        if (context is null || string.IsNullOrWhiteSpace(context.CurrentAgentId))
-        {
-            return SkillAssignmentResult.Failed("No active agent context; cannot assign the skill.");
-        }
-
         var agent = await agentDefinitions
-            .GetAgentAsync(userId, context.CurrentAgentId, cancellationToken)
+            .GetAgentAsync(userId, runContext.Current!.CurrentAgentId!, cancellationToken)
             .ConfigureAwait(false);
         if (agent is null)
         {

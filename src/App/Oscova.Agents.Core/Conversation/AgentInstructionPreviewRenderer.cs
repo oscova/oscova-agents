@@ -16,23 +16,6 @@ namespace Oscova.Agents.Core.Conversation;
 /// </summary>
 public static class AgentInstructionPreviewRenderer
 {
-    /// <summary>
-    /// Runs the supplied context providers through the public framework invocation pipeline.
-    /// </summary>
-    public static async Task<string> RenderAsync(
-        IReadOnlyList<AIContextProvider> providers,
-        CancellationToken cancellationToken = default)
-    {
-        var preview = await RenderContextAsync(
-            providers,
-            messages: null,
-            invokingAgent: null,
-            session: null,
-            cancellationToken).ConfigureAwait(false);
-
-        return preview.Instructions;
-    }
-
     /// <summary>Runs providers once and records their initial context contributions.</summary>
     public static async Task<AgentContextPreview> RenderContextAsync(
         IReadOnlyList<AIContextProvider> providers,

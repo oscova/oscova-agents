@@ -153,11 +153,6 @@ public sealed class SkillAuthoringToolset(
         CancellationToken cancellationToken = default)
     {
         var authoring = CreateAuthoringContext();
-        if (authoring is null)
-        {
-            throw Failed("No active agent context; cannot create a skill.");
-        }
-
         ImportedSkillResult result;
         try
         {
@@ -199,11 +194,6 @@ public sealed class SkillAuthoringToolset(
         CancellationToken cancellationToken = default)
     {
         var authoring = CreateAuthoringContext();
-        if (authoring is null)
-        {
-            throw Failed("No active agent context; cannot update a skill.");
-        }
-
         ImportedSkillResult result;
         try
         {
@@ -251,17 +241,13 @@ public sealed class SkillAuthoringToolset(
         }
     }
 
-    private AgentAuthoredSkillContext? CreateAuthoringContext()
+    private AgentAuthoredSkillContext CreateAuthoringContext()
     {
-        var context = runContext.Current;
-        if (context is null || string.IsNullOrWhiteSpace(context.CurrentAgentId))
-        {
-            return null;
-        }
-
+        var context = runContext.Current!;
+        var agentId = context.CurrentAgentId!;
         return new AgentAuthoredSkillContext(
-            context.CurrentAgentId,
-            string.IsNullOrWhiteSpace(context.CurrentAgentName) ? context.CurrentAgentId : context.CurrentAgentName,
+            agentId,
+            string.IsNullOrWhiteSpace(context.CurrentAgentName) ? agentId : context.CurrentAgentName,
             DateTimeOffset.UtcNow);
     }
 

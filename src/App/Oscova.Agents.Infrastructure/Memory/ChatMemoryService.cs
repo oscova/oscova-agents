@@ -100,48 +100,6 @@ public sealed class ChatMemoryService : IChatMemoryService, IDisposable
         finally { _publicationGate.Release(); }
     }
 
-    /// <inheritdoc />
-    public async Task SealThreadAsync(
-        string userId,
-        string agentId,
-        string threadId,
-        CancellationToken ct = default)
-    {
-        EnsureUser(userId);
-        DurableVectorSpace? space = GetVectorSpace();
-        if (space is null)
-        {
-            await DeleteThreadAsync(userId, threadId, ct).ConfigureAwait(false);
-            return;
-        }
-
-        // AppendAsync validates this non-Append marker under the same mutation gate.
-        await _index.SetSourceStateAsync(
-            space,
-            threadId,
-            generationId: "confidential",
-            DurableVectorSourceState.Skipped,
-            reason: "Confidential Chat enabled.",
-            sourceMetadata: agentId,
-            cancellationToken: ct).ConfigureAwait(false);
-    }
-
-    /// <inheritdoc />
-    public async Task ReleaseAgentSealsAsync(string userId, string agentId, CancellationToken ct = default)
-    {
-        EnsureUser(userId);
-        DurableVectorIndexSnapshot snapshot = await _index.GetSnapshotAsync(ct).ConfigureAwait(false);
-        foreach (var (sourceId, source) in snapshot.Sources)
-        {
-            if (source.Mode == DurableVectorSourceMode.Replace &&
-                source.State == DurableVectorSourceState.Skipped &&
-                string.Equals(source.Metadata, agentId, StringComparison.OrdinalIgnoreCase))
-            {
-                await _index.DeleteSourceAsync(sourceId, GetConfiguredDimensions(), ct).ConfigureAwait(false);
-            }
-        }
-    }
-
     /// <summary>
     /// Removes all stored chat-memory chunks after the user's threads have been cleared.
     /// </summary>

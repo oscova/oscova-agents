@@ -96,11 +96,6 @@ public sealed class WebToolset : IAgentToolset
 
             if (IsRedirect(response.StatusCode))
             {
-                if (redirectCount == MaxRedirects)
-                {
-                    return $"Fetch failed: too many redirects from {uri}.";
-                }
-
                 var location = response.Headers.Location;
                 if (location is null)
                 {

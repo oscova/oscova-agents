@@ -36,7 +36,6 @@ public class WebElicitationService(ILogger<WebElicitationService> logger) : IWeb
         var completion = new TaskCompletionSource<ElicitResult>(TaskCreationOptions.RunContinuationsAsynchronously);
         var pending = new PendingElicitation
         {
-            Id = request.RequestId,
             DisplayMessage = displayMessage,
             Request = request,
             Completion = completion,
@@ -109,7 +108,7 @@ public class WebElicitationService(ILogger<WebElicitationService> logger) : IWeb
     {
         if (!TryStartElicitationSubmission(requestId,
             ElicitationSchemaType.String, isCancel,
-            request => values is null ? null : ElicitationUtilities.BuildStringContent(request.StringFields, values),
+            request => ElicitationUtilities.BuildStringContent(request.StringFields, values),
             out var pending, out var displayChanged, out var chatThread, out var content))
         {
             logger.LogWarning("No pending elicitation found for request {RequestId}.", requestId);
@@ -123,7 +122,7 @@ public class WebElicitationService(ILogger<WebElicitationService> logger) : IWeb
             logger.LogDebug("Elicitation {RequestId} cancelled by the user.", requestId);
             _ = pending.Completion.TrySetResult(new ElicitResult { Action = "cancel" });
         }
-        else if (values is not null)
+        else
         {
             var acknowledgementPairs = content!.Keys
                 .Select(k => new KeyValuePair<string, string>(k, values.TryGetValue(k, out var v) ? v ?? string.Empty : string.Empty))
@@ -137,11 +136,6 @@ public class WebElicitationService(ILogger<WebElicitationService> logger) : IWeb
             logger.LogDebug("Elicitation {RequestId} answered with string values: {Values}.",
                 requestId,
                 string.Join(", ", acknowledgementPairs.Select(p => $"{p.Key}={p.Value}")));
-        }
-        else
-        {
-            logger.LogDebug("Elicitation {RequestId} rejected by the user.", requestId);
-            _ = pending.Completion.TrySetResult(new ElicitResult { Action = "reject" });
         }
 
         if (acknowledgement is not null)
@@ -159,13 +153,13 @@ public class WebElicitationService(ILogger<WebElicitationService> logger) : IWeb
         return Task.CompletedTask;
     }
 
-    public Task SubmitNumberElicitationAsync(Guid requestId, IReadOnlyDictionary<string, (JsonElement Value, bool IsInteger)> values, bool isCancel)
+    public Task SubmitNumberElicitationAsync(Guid requestId, IReadOnlyDictionary<string, JsonElement> values, bool isCancel)
     {
         if (!TryStartElicitationSubmission(requestId,
             ElicitationSchemaType.Number, isCancel,
-            request => values?.Where(pair => request.NumberFields.Any(field =>
+            request => values.Where(pair => request.NumberFields.Any(field =>
                 string.Equals(field.Name, pair.Key, StringComparison.OrdinalIgnoreCase)))
-                .ToDictionary(pair => pair.Key, pair => pair.Value.Value, StringComparer.OrdinalIgnoreCase),
+                .ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.OrdinalIgnoreCase),
             out var pending, out var displayChanged, out var chatThread, out var content))
         {
             logger.LogWarning("No pending elicitation found for request {RequestId}.", requestId);
@@ -179,7 +173,7 @@ public class WebElicitationService(ILogger<WebElicitationService> logger) : IWeb
             logger.LogDebug("Elicitation {RequestId} cancelled by the user.", requestId);
             _ = pending.Completion.TrySetResult(new ElicitResult { Action = "cancel" });
         }
-        else if (values is not null)
+        else
         {
             var acknowledgementPairs = content!.Select(pair =>
                 new KeyValuePair<string, string>(pair.Key, pair.Value.ToString())).ToList();
@@ -196,11 +190,6 @@ public class WebElicitationService(ILogger<WebElicitationService> logger) : IWeb
             logger.LogDebug("Elicitation {RequestId} answered with numeric values: {Values}.",
                 requestId,
                 string.Join(", ", acknowledgementPairs.Select(p => $"{p.Key}={p.Value}")));
-        }
-        else
-        {
-            logger.LogDebug("Elicitation {RequestId} rejected by the user.", requestId);
-            _ = pending.Completion.TrySetResult(new ElicitResult { Action = "reject" });
         }
 
         if (acknowledgement is not null)
@@ -222,7 +211,7 @@ public class WebElicitationService(ILogger<WebElicitationService> logger) : IWeb
     {
         if (!TryStartElicitationSubmission(requestId,
             ElicitationSchemaType.Enum, isCancel,
-            request => values is null ? null : ElicitationUtilities.BuildEnumContent(request.EnumFields, values),
+            request => ElicitationUtilities.BuildEnumContent(request.EnumFields, values),
             out var pending, out var displayChanged, out var chatThread, out var content))
         {
             logger.LogWarning("No pending elicitation found for request {RequestId}.", requestId);
@@ -236,25 +225,16 @@ public class WebElicitationService(ILogger<WebElicitationService> logger) : IWeb
             logger.LogDebug("Elicitation {RequestId} cancelled by the user.", requestId);
             _ = pending.Completion.TrySetResult(new ElicitResult { Action = "cancel" });
         }
-        else if (values is not null)
+        else
         {
             var acknowledgementPairs = new List<KeyValuePair<string, string>>();
 
             foreach (var key in content!.Keys)
             {
-                var value = values.TryGetValue(key, out var v) ? v ?? string.Empty : string.Empty;
-                var displayLabel = value;
-                var fieldDef = pending.Request.EnumFields.FirstOrDefault(f => string.Equals(f.Name, key, StringComparison.OrdinalIgnoreCase));
-                if (fieldDef is not null)
-                {
-                    var matchedOption = fieldDef.Options.FirstOrDefault(o => string.Equals(o.Value, value, StringComparison.Ordinal));
-                    if (matchedOption is not null && !string.IsNullOrWhiteSpace(matchedOption.Label))
-                    {
-                        displayLabel = matchedOption.Label;
-                    }
-                }
-
-                acknowledgementPairs.Add(new KeyValuePair<string, string>(key, displayLabel));
+                // Validation accepted only listed fields and options, so both are found here.
+                var field = pending.Request.EnumFields.First(f => string.Equals(f.Name, key, StringComparison.OrdinalIgnoreCase));
+                var option = field.Options.First(o => string.Equals(o.Value, values[key], StringComparison.Ordinal));
+                acknowledgementPairs.Add(new KeyValuePair<string, string>(key, option.Label));
             }
 
             _ = pending.Completion.TrySetResult(new ElicitResult { Action = "accept", Content = content });
@@ -265,11 +245,6 @@ public class WebElicitationService(ILogger<WebElicitationService> logger) : IWeb
             logger.LogDebug("Elicitation {RequestId} answered with enum values: {Values}.",
                 requestId,
                 string.Join(", ", acknowledgementPairs.Select(p => $"{p.Key}={p.Value}")));
-        }
-        else
-        {
-            logger.LogDebug("Elicitation {RequestId} rejected by the user.", requestId);
-            _ = pending.Completion.TrySetResult(new ElicitResult { Action = "reject" });
         }
 
         if (acknowledgement is not null)
@@ -310,40 +285,6 @@ public class WebElicitationService(ILogger<WebElicitationService> logger) : IWeb
         }
 
         logger.LogDebug("Elicitation {RequestId} cancelled due to session update or timeout.", requestId);
-    }
-
-    public void CancelAllPendingElicitations()
-    {
-        PendingElicitation[] pending;
-
-        lock (_elicitationLock)
-        {
-            if (_pendingElicitations.Count == 0)
-            {
-                return;
-            }
-
-            pending = [.. _pendingElicitations.Values];
-            _pendingElicitations.Clear();
-        }
-
-        var displayChanged = false;
-        Action? notifyAction = null;
-
-        foreach (var item in pending)
-        {
-            var removed = RemoveDisplayMessage(item.ChatThread, item.DisplayMessage);
-            displayChanged |= removed;
-            _ = item.Completion.TrySetResult(new ElicitResult { Action = "cancel" });
-            logger.LogDebug("Elicitation {RequestId} cancelled while tearing down the MCP session.", item.Id);
-
-            notifyAction ??= item.OnStateChanged;
-        }
-
-        if (displayChanged && notifyAction is not null)
-        {
-            notifyAction.Invoke();
-        }
     }
 
     private bool TryStartElicitationSubmission(
@@ -443,7 +384,6 @@ public class WebElicitationService(ILogger<WebElicitationService> logger) : IWeb
 
     private sealed class PendingElicitation
     {
-        public required Guid Id { get; init; }
         public required ChatDisplayMessage DisplayMessage { get; init; }
         public required ElicitationRequest Request { get; init; }
         public required TaskCompletionSource<ElicitResult> Completion { get; init; }

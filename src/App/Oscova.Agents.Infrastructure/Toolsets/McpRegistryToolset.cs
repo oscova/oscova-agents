@@ -118,11 +118,7 @@ public sealed class McpRegistryToolset(
         [Description("The server's network use: None, Incidental, or Egress. This declaration is shown for user approval and controls air-gap filtering.")] NetworkScope networkScope,
         CancellationToken cancellationToken = default)
     {
-        var context = runContext.Current;
-        if (context is null || string.IsNullOrWhiteSpace(context.CurrentAgentId))
-        {
-            throw Failed("No active agent context; cannot install an MCP server.");
-        }
+        var context = runContext.Current!;
 
         if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(option))
         {
@@ -269,7 +265,7 @@ public sealed class McpRegistryToolset(
         IReadOnlyList<string> grantedTools;
         try
         {
-            grantedTools = await GrantConnectedToolsAsync(config.Name, context.CurrentAgentId, cancellationToken).ConfigureAwait(false);
+            grantedTools = await GrantConnectedToolsAsync(config.Name, context.CurrentAgentId!, cancellationToken).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {

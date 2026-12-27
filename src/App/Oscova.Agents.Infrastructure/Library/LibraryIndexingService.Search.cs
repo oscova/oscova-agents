@@ -20,11 +20,6 @@ public sealed partial class LibraryIndexingService
         IReadOnlyList<AllowedDirectory> allowedDirectories,
         CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(query))
-        {
-            throw new ArgumentException("A Library search query is required.", nameof(query));
-        }
-
         AllowedDirectory grantedLibrary = GetGrantedLibrary(userId, allowedDirectories);
         // An explicit search also lets the existing worker retry files paused by an earlier budget period.
         _requests.Writer.TryWrite(0);
@@ -83,7 +78,7 @@ public sealed partial class LibraryIndexingService
                     allowedDirectories),
                 result.Content,
                 DecodePageNumber(result.Metadata)));
-            if (results.Count == Math.Clamp(maxResults, 1, 50))
+            if (results.Count == maxResults)
             {
                 break;
             }

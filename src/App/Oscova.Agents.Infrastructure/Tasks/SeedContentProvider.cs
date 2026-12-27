@@ -41,12 +41,6 @@ public static class SeedContentProvider
     /// </summary>
     public static string GetInstruction(string slug)
     {
-        if (string.Equals(slug, PromptFileNames.SkillsPrompt, StringComparison.OrdinalIgnoreCase))
-        {
-            // Keep the editable skills prompt aligned with the framework prompt fallback exactly.
-            return SkillsPromptDefaults.DefaultInstructions;
-        }
-
         return ReadEmbedded(slug.EndsWith(".enc", StringComparison.OrdinalIgnoreCase) ? slug[..^4] : slug)
             ?? throw new InvalidOperationException(
                 $"Seed content '{slug}' is missing from the default seed instructions.");
@@ -55,7 +49,7 @@ public static class SeedContentProvider
     private static string? ReadEmbedded(string slug)
     {
         // MSBuild converts culture folder hyphens to underscores in manifest resource names.
-        // Accept slash-separated paths (e.g. "prompts/compaction.md") — callers pass the full file name.
+        // Accept slash-separated paths (e.g. "prompts/environment.md") — callers pass the full file name.
         var manifestCulture = DefaultSeedCulture.Replace('-', '_');
         var normalizedSlug = slug.Replace('/', '.');
         var suffix = $"SeedContent.{manifestCulture}.{normalizedSlug}";
@@ -66,12 +60,7 @@ public static class SeedContentProvider
             return null;
         }
 
-        using var stream = ContentAssembly.GetManifestResourceStream(resourceName);
-        if (stream is null)
-        {
-            return null;
-        }
-
+        using var stream = ContentAssembly.GetManifestResourceStream(resourceName)!;
         using var reader = new StreamReader(stream);
         return reader.ReadToEnd().TrimEnd();
     }

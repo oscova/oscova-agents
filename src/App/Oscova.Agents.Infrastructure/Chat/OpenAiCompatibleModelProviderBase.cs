@@ -16,7 +16,6 @@ public abstract class OpenAiCompatibleModelProviderBase(
     ILogger logger,
     IHttpClientFactory httpClientFactory) : IModelProvider
 {
-    private const string DefaultModelId = "gpt-4o-mini";
     private const string PlaceholderApiKey = "not-needed";
 
     protected ILogger Logger { get; } = logger;
@@ -25,15 +24,15 @@ public abstract class OpenAiCompatibleModelProviderBase(
 
     public abstract string Type { get; }
 
-    public string? DefaultEndpoint => DefaultEndpointUri?.ToString();
+    public string? DefaultEndpoint => DefaultEndpointUri.ToString();
 
-    public virtual string? DefaultModel => DefaultModelId;
+    public virtual string DefaultModel => "gpt-4o-mini";
 
     public bool? DefaultIsLocalEndpoint => null;
 
     public virtual bool SupportsEmbedding => true;
 
-    protected virtual Uri? DefaultEndpointUri => null;
+    protected abstract Uri DefaultEndpointUri { get; }
 
     protected virtual bool RequiresApiKey => true;
 
@@ -175,50 +174,21 @@ public abstract class OpenAiCompatibleModelProviderBase(
 
     protected OpenAIClientOptions BuildClientOptions(ModelProviderConfig config)
     {
-        var options = new OpenAIClientOptions();
-        if (TryResolveEndpoint(config, out var uri))
-        {
-            options.Endpoint = uri;
-        }
+        var options = new OpenAIClientOptions { Endpoint = ResolveEndpoint(config) };
 
         // Checks events before the SDK parses them: some error events carry values it rejects, such as an "error" finish reason.
         options.AddPolicy(new StreamedErrorPolicy(), PipelinePosition.PerCall);
         return options;
     }
 
-    protected bool TryResolveEndpoint(ModelProviderConfig config, out Uri? endpoint)
-    {
-        if (!string.IsNullOrWhiteSpace(config.BaseUrl)
-            && Uri.TryCreate(config.BaseUrl, UriKind.Absolute, out var configuredEndpoint))
-        {
-            endpoint = configuredEndpoint;
-            return true;
-        }
-
-        if (DefaultEndpointUri is not null)
-        {
-            endpoint = DefaultEndpointUri;
-            return true;
-        }
-
-        endpoint = null;
-        return false;
-    }
-
-    protected Uri ResolveEndpoint(ModelProviderConfig config)
-    {
-        if (TryResolveEndpoint(config, out var endpoint) && endpoint is not null)
-        {
-            return endpoint;
-        }
-
-        throw new InvalidOperationException($"A base URL is required for {Type}.");
-    }
+    /// <summary>Returns the configured base URL when it is a valid absolute URL, otherwise the provider's own.</summary>
+    protected Uri ResolveEndpoint(ModelProviderConfig config) =>
+        Uri.TryCreate(config.BaseUrl, UriKind.Absolute, out var configured) ? configured : DefaultEndpointUri;
 
     protected string ResolveModelId(ModelProviderConfig config)
     {
         return string.IsNullOrWhiteSpace(config.ModelId)
-            ? DefaultModel ?? DefaultModelId
+            ? DefaultModel
             : config.ModelId!;
     }
 

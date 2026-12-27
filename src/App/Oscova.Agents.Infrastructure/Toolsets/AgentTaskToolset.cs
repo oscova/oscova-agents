@@ -27,19 +27,14 @@ public sealed class AgentTaskToolset(
     RunContextAccessor runContext,
     ILogger<AgentTaskToolset> logger) : IAgentToolset
 {
-    private AgentTaskManagementService? _taskManager;
-    private Func<AgentTaskDefinition, (string DefaultInstruction, bool UsesTaskInstruction)?>? _getTaskInstruction;
+    private AgentTaskManagementService _taskManager = null!;
+    private Func<AgentTaskDefinition, (string DefaultInstruction, bool UsesTaskInstruction)?> _getTaskInstruction = null!;
 
     /// <summary>
     /// Completes the per-user binding after AppService has been constructed.
     /// </summary>
     internal void BindTaskManager(AgentTaskManagementService taskManager, Func<AgentTaskDefinition, (string DefaultInstruction, bool UsesTaskInstruction)?> getTaskInstruction)
     {
-        if (_taskManager is not null)
-        {
-            throw new InvalidOperationException("The task manager is already bound.");
-        }
-
         _taskManager = taskManager;
         _getTaskInstruction = getTaskInstruction;
     }
@@ -202,7 +197,7 @@ public sealed class AgentTaskToolset(
                 runs = [trackedRun, .. runs.Where(run => run.Id != trackedRun.Id)];
             }
 
-            var registration = _getTaskInstruction?.Invoke(task);
+            var registration = _getTaskInstruction(task);
             var result = new Dictionary<string, object?>
             {
                 ["id"] = task.Id,
@@ -343,12 +338,6 @@ public sealed class AgentTaskToolset(
         {
             var parsedKeepLastRuns = ParseKeepLastRuns(keepLastRuns);
 
-            var manager = _taskManager;
-            if (manager is null)
-            {
-                throw Failed("Task management is not available.");
-            }
-
             var currentAgentId = runContext.Current?.CurrentAgentId;
             if (string.IsNullOrWhiteSpace(currentAgentId))
             {
@@ -388,8 +377,8 @@ public sealed class AgentTaskToolset(
                 RunCondition = runCondition
             };
 
-            EnsureRunConditionUsable(manager, request);
-            var (savedTask, saveError) = await manager
+            EnsureRunConditionUsable(_taskManager, request);
+            var (savedTask, saveError) = await _taskManager
                 .SaveAsync(request, existing: null, createdByAgentId: currentAgentId, ct: cancellationToken)
                 .ConfigureAwait(false);
             if (savedTask is null)
@@ -443,17 +432,6 @@ public sealed class AgentTaskToolset(
         {
             var parsedKeepLastRuns = ParseKeepLastRuns(keepLastRuns);
 
-            var manager = _taskManager;
-            if (manager is null)
-            {
-                throw Failed("Task management is not available.");
-            }
-
-            if (string.IsNullOrWhiteSpace(runContext.Current?.CurrentAgentId))
-            {
-                throw Failed("No active agent context; cannot update a task.");
-            }
-
             var (task, _, resolveError) = await ResolveTaskAsync(
                 taskId,
                 taskName,
@@ -497,7 +475,7 @@ public sealed class AgentTaskToolset(
                 }
                 else
                 {
-                    var registration = _getTaskInstruction?.Invoke(task);
+                    var registration = _getTaskInstruction(task);
                     if (GetInstructionError(registration?.UsesTaskInstruction) is { } reason) { throw Failed(reason); }
 
                     if (instructionMode is not (InstructionSelection.Default or InstructionSelection.Append or InstructionSelection.Replace))
@@ -577,8 +555,8 @@ public sealed class AgentTaskToolset(
                 task.RunCondition = runCondition;
             }
 
-            EnsureRunConditionUsable(manager, task);
-            var (savedTask, saveError) = await manager
+            EnsureRunConditionUsable(_taskManager, task);
+            var (savedTask, saveError) = await _taskManager
                 .SaveAsync(task, expectedTask, createdByAgentId: null, ct: cancellationToken)
                 .ConfigureAwait(false);
             if (savedTask is null)
@@ -613,17 +591,6 @@ public sealed class AgentTaskToolset(
         CancellationToken cancellationToken = default)
         => ExecuteMutationSafelyAsync("delete", taskId, async () =>
         {
-            var manager = _taskManager;
-            if (manager is null)
-            {
-                throw Failed("Task management is not available.");
-            }
-
-            if (string.IsNullOrWhiteSpace(runContext.Current?.CurrentAgentId))
-            {
-                throw Failed("No active agent context; cannot delete a task.");
-            }
-
             var (task, _, resolveError) = await ResolveTaskAsync(
                 taskId,
                 taskName,
@@ -634,7 +601,7 @@ public sealed class AgentTaskToolset(
                 throw Failed(resolveError!);
             }
 
-            var deletedTask = await manager.DeleteAsync(taskId, cancellationToken).ConfigureAwait(false);
+            var deletedTask = await _taskManager.DeleteAsync(taskId, cancellationToken).ConfigureAwait(false);
             if (deletedTask is null)
             {
                 throw Failed("The task disappeared before it could be deleted. Call agenttask__list to refresh.");
@@ -663,17 +630,6 @@ public sealed class AgentTaskToolset(
         CancellationToken cancellationToken = default)
         => ExecuteMutationSafelyAsync("run", taskId, async () =>
         {
-            var manager = _taskManager;
-            if (manager is null)
-            {
-                throw Failed("Task management is not available.");
-            }
-
-            if (string.IsNullOrWhiteSpace(runContext.Current?.CurrentAgentId))
-            {
-                throw Failed("No active agent context; cannot run a task.");
-            }
-
             var (task, _, resolveError) = await ResolveTaskAsync(
                 taskId,
                 taskName,
@@ -684,7 +640,7 @@ public sealed class AgentTaskToolset(
                 throw Failed(resolveError!);
             }
 
-            var outcome = await manager.TriggerAsync(task, cancellationToken).ConfigureAwait(false);
+            var outcome = await _taskManager.TriggerAsync(task, cancellationToken).ConfigureAwait(false);
             if (!outcome.Started && string.IsNullOrWhiteSpace(outcome.RunId))
             {
                 throw new ToolFailureException("The task could not be started.", "Check the task status and try again.");
@@ -789,7 +745,7 @@ public sealed class AgentTaskToolset(
             return task.Instruction;
         }
 
-        var defaultInstruction = _getTaskInstruction?.Invoke(task)?.DefaultInstruction;
+        var defaultInstruction = _getTaskInstruction(task)?.DefaultInstruction;
         if (task.InstructionMode != InstructionSelection.Replace && defaultInstruction is null)
         {
             return null;

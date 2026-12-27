@@ -19,9 +19,9 @@ public sealed class OpenRouterModelProvider(
 
     public override string Type => ModelProviderKeys.OpenRouter;
 
-    public override string? DefaultModel => "openai/gpt-4o-mini";
+    public override string DefaultModel => "openai/gpt-4o-mini";
 
-    protected override Uri? DefaultEndpointUri => DefaultEndpointUriValue;
+    protected override Uri DefaultEndpointUri => DefaultEndpointUriValue;
 
     protected override async Task<IReadOnlyList<string>> GetAvailableModelIdsAsync(
         ModelProviderConfig config,

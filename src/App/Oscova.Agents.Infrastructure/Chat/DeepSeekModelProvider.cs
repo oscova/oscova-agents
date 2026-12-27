@@ -32,11 +32,11 @@ public sealed class DeepSeekModelProvider(
 
     public override string Type => ModelProviderKeys.DeepSeek;
 
-    public override string? DefaultModel => "deepseek-flash";
+    public override string DefaultModel => "deepseek-flash";
 
     public override bool SupportsEmbedding => false;
 
-    protected override Uri? DefaultEndpointUri => DefaultEndpointUriValue;
+    protected override Uri DefaultEndpointUri => DefaultEndpointUriValue;
 
     /// <inheritdoc />
     public override ValueTask<IChatClient> CreateClientAsync(

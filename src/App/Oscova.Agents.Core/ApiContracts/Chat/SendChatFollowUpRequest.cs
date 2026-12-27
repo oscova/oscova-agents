@@ -1,6 +1,5 @@
 ﻿using Oscova.Agents.Conversations;
 using Oscova.Agents.Core.Settings;
-using Oscova.Agents.Policies;
 
 namespace Oscova.Agents.Core.ApiContracts.Chat;
 
@@ -20,6 +19,5 @@ public sealed class SendChatFollowUpRequest
 
     public string? ModelProviderId { get; init; }
 
-    public ToolApprovalRunMode ApprovalRunMode { get; init; }
     public IReadOnlyList<WorkspaceFileReference> WorkspaceFiles { get; init; } = [];
 }

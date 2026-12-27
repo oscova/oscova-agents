@@ -17,15 +17,9 @@ public sealed class ConversationIndexingService(
         string userId,
         string agentId,
         ChatThread thread,
-        bool isMemoryEnabled,
         bool requireLocalEndpoint = false,
         CancellationToken ct = default)
     {
-        if (!isMemoryEnabled)
-        {
-            return;
-        }
-
         var messageCount = thread.DisplayMessages.Count;
         int committedPosition = await chatMemoryService.GetCommittedPositionAsync(
             userId,

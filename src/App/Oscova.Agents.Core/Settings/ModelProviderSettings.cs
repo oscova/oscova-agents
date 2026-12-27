@@ -155,14 +155,6 @@ public class ModelProviderSettings : SettingsBase
         set => SetProperty(ref _fallbackProviderId, value);
     }
 
-    /// <summary>
-    /// Resolved config for the selected fallback provider, or null if not configured.
-    /// </summary>
-    public ModelProviderConfig? SelectedFallbackChatModelProvider =>
-        FallbackChatModelProviderId.HasValue
-            ? ModelProviderConfigs.FirstOrDefault(p => p.Id == FallbackChatModelProviderId.Value && !EmbeddingProviderIds.Contains(p.Id))
-            : null;
-
     public override string ToYaml()
     {
         return Yaml.Serialize(new Snapshot

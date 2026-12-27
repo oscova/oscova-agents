@@ -74,13 +74,8 @@ public sealed class NotificationToolset(
     }
 
     /// <summary>Copies a task's live session, ending with the current tool call and its result. Call it from the tool's own async flow.</summary>
-    internal static async Task<JsonElement> CaptureSessionAsync(AgentTaskContext task, string result, CancellationToken ct)
-    {
-        JsonElement? session = task.SerializeLiveSessionAsync is null ? null
-            : await task.SerializeLiveSessionAsync(result, ct).ConfigureAwait(false);
-        return session ?? task.SessionElement
-            ?? throw new ToolFailureException("The current session cannot be handed off because no session data is available.");
-    }
+    internal static async Task<JsonElement> CaptureSessionAsync(AgentTaskContext task, string result, CancellationToken ct) =>
+        (await task.SerializeLiveSessionAsync!(result, ct).ConfigureAwait(false))!.Value;
 
     /// <summary>Uploads one granted file into the current messaging conversation or to a named channel's configured recipient.</summary>
     [DisplayName("send_file")]

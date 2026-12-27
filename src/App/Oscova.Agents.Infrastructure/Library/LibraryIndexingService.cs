@@ -410,7 +410,6 @@ public sealed partial class LibraryIndexingService : ILibraryIndexingService
 
     private static LibraryFileIndexState ToLibraryState(DurableVectorSourceState state) => state switch
     {
-        DurableVectorSourceState.Queued => LibraryFileIndexState.Queued,
         DurableVectorSourceState.Pending => LibraryFileIndexState.Indexing,
         DurableVectorSourceState.Committed => LibraryFileIndexState.Ready,
         DurableVectorSourceState.Skipped => LibraryFileIndexState.Skipped,
@@ -472,8 +471,7 @@ public sealed partial class LibraryIndexingService : ILibraryIndexingService
 
     private IReadOnlyList<string> GetQueuedPaths(DurableVectorIndexSnapshot load)
     {
-        var paths = GetPaths(load, LibraryFileIndexState.Queued)
-            .ToHashSet(PathComparer);
+        var paths = new HashSet<string>(PathComparer);
         lock (_requestLock)
         {
             if (_invalidateAll)

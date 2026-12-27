@@ -1,5 +1,4 @@
 ﻿using Oscova.Agents.Conversations;
-using Oscova.Agents.Policies;
 
 namespace Oscova.Agents.Core.ApiContracts.Chat;
 
@@ -18,8 +17,6 @@ public sealed class StartChatRunRequest
     public string? RecipientAgentId { get; init; }
 
     public string? ModelProviderId { get; init; }
-
-    public ToolApprovalRunMode ApprovalRunMode { get; init; }
 
     public IReadOnlyList<string> AttachmentIds { get; init; } = [];
 

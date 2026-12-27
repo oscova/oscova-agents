@@ -21,7 +21,7 @@ public sealed class ToolApprovalRouter(
     /// <summary>Resolves a review from trusted toolset data, or null to describe the call from its arguments.</summary>
     public Func<FunctionCallContent, CancellationToken, Task<ToolApprovalReview?>>? DescribeAsync { get; set; }
 
-    public async Task<ToolApprovalSubmission> RouteAsync(
+    public async Task<ToolApprovalResponseContent> RouteAsync(
         ToolApprovalRequestContent request,
         ToolApprovalContext context,
         CancellationToken cancellationToken)
@@ -33,7 +33,7 @@ public sealed class ToolApprovalRouter(
             ToolApprovalRequestBuilder.TryGetString(call.Arguments, "scriptName") is { } scriptName &&
             findMissing(skillName, scriptName) is { } missing)
         {
-            return AutoDecision(request, approved: false, missing);
+            return request.CreateResponse(approved: false, missing);
         }
 
         // Automatic decisions never need a display or a second lookup. Execution still checks current permissions.
@@ -43,7 +43,7 @@ public sealed class ToolApprovalRouter(
             if (web is null)
             {
                 logger.LogError("Missing WebToolApprovalMetadata for web UI tool approval.");
-                return AutoDecision(request, false, "Missing web metadata");
+                return request.CreateResponse(false, "Missing web metadata");
             }
 
             cancellationToken.ThrowIfCancellationRequested();
@@ -53,15 +53,15 @@ public sealed class ToolApprovalRouter(
         }
         else if (context.RunMode == ToolApprovalRunMode.AutoApproveRequired)
         {
-            return AutoDecision(request, true, "Auto-approved by run mode");
+            return request.CreateResponse(true, "Auto-approved by run mode");
         }
         else if (context.RunMode == ToolApprovalRunMode.AutoRejectRequired)
         {
-            return AutoDecision(request, false, "Auto-rejected by run mode");
+            return request.CreateResponse(false, "Auto-rejected by run mode");
         }
         else if (context.Channel == ToolApprovalChannel.BackgroundTask)
         {
-            return AutoDecision(request, false, "Background task auto-rejected");
+            return request.CreateResponse(false, "Background task auto-rejected");
         }
         else if (context.Channel != ToolApprovalChannel.Plugin)
         {
@@ -73,7 +73,7 @@ public sealed class ToolApprovalRouter(
         try
         {
             var review = await DescribeCallAsync(request, cancellationToken).ConfigureAwait(false);
-            ToolApprovalSubmission answer;
+            ToolApprovalResponseContent answer;
             if (web is not null && context.Channel == ToolApprovalChannel.WebUI)
             {
                 // The displayed ID uniquely binds the card to its pending request across concurrent chats.
@@ -88,14 +88,14 @@ public sealed class ToolApprovalRouter(
             else
             {
                 logger.LogError("Missing TextChannelToolApprovalMetadata for {Channel} tool approval.", context.Channel);
-                return AutoDecision(request, false, "Missing text metadata");
+                return request.CreateResponse(false, "Missing text metadata");
             }
 
             return answer;
         }
         catch (ToolFailureException ex)
         {
-            return AutoDecision(request, false, ex.Message);
+            return request.CreateResponse(false, ex.Message);
         }
     }
 
@@ -122,12 +122,6 @@ public sealed class ToolApprovalRouter(
         return new ToolApprovalRequestContent(
             source.RequestId,
             new FunctionCallContent(call.CallId, call.Name, arguments));
-    }
-
-    private static ToolApprovalSubmission AutoDecision(ToolApprovalRequestContent request, bool approved, string reason)
-    {
-        var response = request.CreateResponse(approved, reason);
-        return new ToolApprovalSubmission(response, null);
     }
 }
 

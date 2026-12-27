@@ -532,7 +532,7 @@ public sealed class ChatRunHost(
                 ChatThreadAgentSessionStore.SetRunOutcome(session, ChatRunOutcome.None);
                 if (run.Replaces is null)
                 {
-                    await sessionStore.SaveForUserAsync(run.UserId, run.Context.Input.ThreadId, session, modelProviderId,
+                    await sessionStore.SaveForUserAsync(run.UserId, run.Context.Input.ThreadId, session,
                         CancellationToken.None).ConfigureAwait(false);
                 }
             }
@@ -660,7 +660,6 @@ public sealed class ChatRunHost(
                         run.UserId,
                         run.Context.Input.ThreadId,
                         session,
-                        modelProviderId,
                         CancellationToken.None).ConfigureAwait(false);
                     if (outcome == ChatRunOutcome.Completed && !runToken.IsCancellationRequested)
                     {
@@ -682,7 +681,7 @@ public sealed class ChatRunHost(
                         outcome = ChatRunOutcome.Stopped;
                         ChatThreadAgentSessionStore.SetRunOutcome(session, OutcomeToSave());
                         await sessionStore.SaveForUserAsync(
-                            run.UserId, run.Context.Input.ThreadId, session, modelProviderId,
+                            run.UserId, run.Context.Input.ThreadId, session,
                             CancellationToken.None).ConfigureAwait(false);
                         if (completedReplyId is not null)
                         {

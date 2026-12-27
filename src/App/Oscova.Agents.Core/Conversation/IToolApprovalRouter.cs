@@ -8,7 +8,7 @@ namespace Oscova.Agents.Core.Conversation;
 /// </summary>
 public interface IToolApprovalRouter
 {
-    Task<ToolApprovalSubmission> RouteAsync(
+    Task<ToolApprovalResponseContent> RouteAsync(
         ToolApprovalRequestContent request,
         ToolApprovalContext context,
         CancellationToken cancellationToken);

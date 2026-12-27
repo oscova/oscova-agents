@@ -211,12 +211,6 @@ public sealed class SkillRegistryToolset(
         [Description("Branch. Required when multiple configured sources share the same owner/repo.")] string? branch = null,
         CancellationToken cancellationToken = default)
     {
-        var context = runContext.Current;
-        if (context is null || string.IsNullOrWhiteSpace(context.CurrentAgentId))
-        {
-            throw Failed("No active agent context; cannot install a skill.");
-        }
-
         if (string.IsNullOrWhiteSpace(owner) || string.IsNullOrWhiteSpace(repo) || string.IsNullOrWhiteSpace(skillPath))
         {
             throw Failed("A skill source and skill path are required.");

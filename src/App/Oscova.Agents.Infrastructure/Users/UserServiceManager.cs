@@ -805,8 +805,6 @@ public sealed class UserServiceManager(
                 services.GetRequiredService<NotificationHub<ChatThreadChanged>>(),
                 services.GetRequiredService<NotificationHub<NotificationMessage>>(),
                 userId,
-                currentChatThreadService,
-                services.GetRequiredService<IWebElicitationService>(),
                 credentialService,
                 services.GetRequiredService<IModelProviderCatalog>(),
                 mcpServerHub,

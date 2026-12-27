@@ -232,12 +232,10 @@ public sealed class ChatRunProjectionStore
         lock (_gate)
         {
             if (TryGetCurrentEntry(userId, entry, out var current) &&
-                !current.StartingAnnounced &&
                 current.Sequence == 0 &&
                 current.Phase == ChatRunProjectionPhase.Starting &&
                 current.SerializedMessages is null)
             {
-                current.StartingAnnounced = true;
                 signal = CreateSignal(current, ChatRunChangeKind.Structural);
             }
         }
@@ -348,6 +346,5 @@ public sealed class ChatRunProjectionStore
         internal JsonElement? SerializedMessages { get; set; }
         internal IReadOnlyList<ChatTodoItem>? Todos { get; set; }
         internal string? HookStatus { get; set; }
-        internal bool StartingAnnounced { get; set; }
     }
 }

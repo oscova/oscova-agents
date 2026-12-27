@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Oscova.Agents.Conversations;
 using Oscova.Agents.Core.ApiContracts.Chat;
 using Oscova.Agents.Core.ApiContracts.ModelProviders;
@@ -414,13 +415,13 @@ public sealed class ChatApiClient(HttpClient httpClient) : ApiClientBase
         await EnsureSuccessAsync(response).ConfigureAwait(false);
     }
 
-    public async Task SubmitNumberElicitationAsync(Guid requestId, IReadOnlyDictionary<string, NumberElicitationValue> values, bool isCancel, CancellationToken ct = default)
+    public async Task SubmitNumberElicitationAsync(Guid requestId, IReadOnlyDictionary<string, JsonElement> values, bool isCancel, CancellationToken ct = default)
     {
         using var response = await httpClient.PostAsJsonAsync(
             ApiRoutes.Chat.NumberElicitation(requestId),
             new SubmitNumberElicitationRequest
             {
-                Values = new Dictionary<string, NumberElicitationValue>(values, StringComparer.OrdinalIgnoreCase),
+                Values = new Dictionary<string, JsonElement>(values, StringComparer.OrdinalIgnoreCase),
                 IsCancel = isCancel
             },
             ct).ConfigureAwait(false);

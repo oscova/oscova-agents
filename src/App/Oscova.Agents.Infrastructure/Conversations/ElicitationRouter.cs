@@ -1,5 +1,4 @@
 using Oscova.Agents.Conversations;
-using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Protocol;
 using Oscova.Agents.Core.Conversation;
 using Oscova.Agents.Core.Localization;
@@ -10,29 +9,17 @@ namespace Oscova.Agents.Infrastructure.Conversations;
 public class ElicitationRouter(
     IWebElicitationService webElicitationService,
     ITextChannelElicitationService textChannelElicitationService,
-    UserServiceManager userServiceManager,
-    ILogger<ElicitationRouter> logger) : IElicitationRouter
+    UserServiceManager userServiceManager) : IElicitationRouter
 {
     public async Task<ElicitResult> RouteElicitationAsync(
         ElicitRequestParams requestParams,
         ElicitationContext context,
         CancellationToken cancellationToken)
     {
-        return context.Channel switch
-        {
-            ElicitationChannel.WebUI => await HandleWebElicitationAsync(
-                requestParams, context, cancellationToken).ConfigureAwait(false),
-
-            // Plugin channels share the renderer and carry their original reply callback.
-            ElicitationChannel.Plugin => await HandleTextChannelElicitationAsync(
-                requestParams, context, cancellationToken).ConfigureAwait(false),
-
-            // Background tasks cannot prompt for user input — auto-deny.
-            ElicitationChannel.BackgroundTask => new ElicitResult { Action = "cancel" },
-
-            _ => throw new NotSupportedException(
-                $"Elicitation channel {context.Channel} is not supported.")
-        };
+        // Plugin channels share the renderer and carry their original reply callback.
+        return context.Channel == ElicitationChannel.WebUI
+            ? await HandleWebElicitationAsync(requestParams, context, cancellationToken).ConfigureAwait(false)
+            : await HandleTextChannelElicitationAsync(requestParams, context, cancellationToken).ConfigureAwait(false);
     }
 
     private async Task<ElicitResult> HandleWebElicitationAsync(
@@ -40,12 +27,7 @@ public class ElicitationRouter(
         ElicitationContext context,
         CancellationToken cancellationToken)
     {
-        if (context.ChannelMetadata is not WebElicitationMetadata metadata)
-        {
-            logger.LogError("Missing WebElicitationMetadata for web UI elicitation.");
-            return new ElicitResult { Action = "cancel" };
-        }
-
+        var metadata = (WebElicitationMetadata)context.ChannelMetadata!;
         return await webElicitationService.HandleMcpElicitationAsync(
             requestParams,
             metadata.ChatThread,
@@ -58,11 +40,7 @@ public class ElicitationRouter(
         ElicitationContext context,
         CancellationToken cancellationToken)
     {
-        if (context.ChannelMetadata is not TextChannelElicitationMetadata metadata)
-        {
-            logger.LogError("Missing TextChannelElicitationMetadata for {Channel} elicitation.", context.Channel);
-            return new ElicitResult { Action = "cancel" };
-        }
+        var metadata = (TextChannelElicitationMetadata)context.ChannelMetadata!;
 
         // Establish the user's culture once so prompt and re-prompt resources resolve consistently.
         var scope = await userServiceManager.GetOrCreateScopeAsync(context.UserId, cancellationToken).ConfigureAwait(false);

@@ -24,7 +24,6 @@ public sealed class ChatAttachmentService(
     private const string AttachmentsSubfolder = "attachments";
     private const string IncognitoRootFolder = "oscova-incognito";
     private const int AttachmentIdLength = 12;
-    private const int AttachmentIdAllocationAttempts = 8;
 
     /// <summary>Gets this process's staging root for incognito attachments, outside the user's data directory.</summary>
     public static string IncognitoRoot => Path.Combine(
@@ -90,7 +89,11 @@ public sealed class ChatAttachmentService(
         Directory.CreateDirectory(threadFolderAbsolute);
 
         var safeName = ChatAttachmentName.ForStorage(originalFileName);
-        var (attachmentId, tempPath, output) = ReserveAttachmentId(threadFolderAbsolute);
+        var attachmentId = RandomNumberGenerator.GetHexString(AttachmentIdLength, lowercase: true);
+
+        // Write under a temporary name so an unfinished upload is never found as an attachment.
+        var tempPath = Path.Combine(threadFolderAbsolute, attachmentId + ".tmp");
+        var output = new FileStream(tempPath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
         string storedFileName;
         string finalPath;
         long written = 0;
@@ -135,45 +138,6 @@ public sealed class ChatAttachmentService(
             RelativePath = Path.Combine(threadFolderRelative, storedFileName),
             IsEphemeral = incognito
         };
-    }
-
-    private (string Id, string TempPath, FileStream Stream) ReserveAttachmentId(string threadFolder)
-    {
-        for (var attempt = 0; attempt < AttachmentIdAllocationAttempts; attempt++)
-        {
-            var id = RandomNumberGenerator.GetHexString(AttachmentIdLength, lowercase: true);
-            var tempPath = Path.Combine(threadFolder, id + ".tmp");
-            FileStream? stream = null;
-
-            try
-            {
-                // Reserve the scoped ID before consuming a potentially non-seekable upload stream.
-                stream = new FileStream(tempPath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
-                if (!Directory.EnumerateFiles(threadFolder, $"{id}-*").Any())
-                {
-                    return (id, tempPath, stream);
-                }
-            }
-            catch (IOException) when (stream is null && File.Exists(tempPath))
-            {
-                continue;
-            }
-            catch
-            {
-                stream?.Dispose();
-                if (stream is not null)
-                {
-                    TryDelete(tempPath);
-                }
-
-                throw;
-            }
-
-            stream.Dispose();
-            TryDelete(tempPath);
-        }
-
-        throw new IOException("A unique attachment id could not be allocated.");
     }
 
     // The incognito root already ends at the user folder, so the relative path starts at the thread.
@@ -514,22 +478,12 @@ public sealed class ChatAttachmentService(
             var matches = Directory.GetFiles(threadFolderAbsolute, $"{attachmentId}-*");
             if (matches.Length != 1)
             {
-                if (matches.Length > 1)
-                {
-                    logger.LogWarning(
-                        "Rejected ambiguous attachment lookup for id '{AttachmentId}' in thread {ThreadId}.",
-                        attachmentId,
-                        threadId);
-                }
-
                 return null;
             }
 
             var storedPath = matches[0];
             var storedFileName = Path.GetFileName(storedPath);
-            var safeName = storedFileName.Length > attachmentId.Length + 1
-                ? storedFileName[(attachmentId.Length + 1)..]
-                : storedFileName;
+            var safeName = storedFileName[(attachmentId.Length + 1)..];
             var extension = Path.GetExtension(safeName);
 
             if (string.IsNullOrEmpty(extension) ||

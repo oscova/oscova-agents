@@ -13,13 +13,10 @@ public static class ToolFailureMiddleware
 {
     private const string FailureMarker = ToolFailureException.ResultPrefix;
     private const int FoldThreshold = 3;
-
-    /// <summary>Default recovery wording used when no user instruction file is available.</summary>
-    public const string DefaultRecoveryInstructions = "Retrying with the same arguments will not work. Change the arguments or take a different approach.";
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
     /// <summary>Adds tool failure reporting and repeated-failure folding to the chat client.</summary>
-    public static ChatClientBuilder UseToolFailureReporting(this ChatClientBuilder builder, string recoveryInstructions = DefaultRecoveryInstructions)
+    public static ChatClientBuilder UseToolFailureReporting(this ChatClientBuilder builder, string recoveryInstructions)
     {
         return FunctionInvocationComposition.Contribute(builder, fic =>
         {

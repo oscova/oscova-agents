@@ -19,7 +19,6 @@ using Oscova.Agents.Host.Server.Services;
 using Oscova.Agents.Core.Projects;
 using Oscova.Agents.Core.ApiContracts.Projects;
 using Oscova.Agents.Workspace;
-using Oscova.Agents.Policies;
 using Oscova.Agents.Core.Settings;
 using Oscova.Agents.Core.Hooks;
 using Oscova.Agents.Hooks;
@@ -284,8 +283,7 @@ public sealed class ChatController(
             string.IsNullOrWhiteSpace(request.UserMessageId) ||
             request.AttachmentIds is null || !ChatAttachmentLimits.AreWorkspaceFilesValid(request.WorkspaceFiles) ||
             (request.RegenerateAssistantMessageId is not null &&
-             string.IsNullOrWhiteSpace(request.RegenerateAssistantMessageId)) ||
-            !Enum.IsDefined(request.ApprovalRunMode))
+             string.IsNullOrWhiteSpace(request.RegenerateAssistantMessageId)))
         {
             return BadRequest();
         }
@@ -489,7 +487,7 @@ public sealed class ChatController(
             // Confirming the budget sends this request again, so the opening counts as used only from here.
             opening?.TakeOpening();
             var context = CreateRunContext(threadId, request.RunId, request.UserMessageId, userText,
-                request.AgentId, request.ModelProviderId, request.ApprovalRunMode, attachmentIds, regenerateAssistantMessageId, request.ContinueSession, recipientId, workspaceFiles);
+                request.AgentId, request.ModelProviderId, attachmentIds, regenerateAssistantMessageId, request.ContinueSession, recipientId, workspaceFiles);
             if (admissionLease is not null)
             {
                 if (!chatRunHost.TryStartDetached(userId, context, requestAborted, admissionLease, request.QuestionAnswer))
@@ -519,7 +517,6 @@ public sealed class ChatController(
         string userText,
         string? agentId,
         string? modelProviderId,
-        ToolApprovalRunMode approvalRunMode,
         IReadOnlyList<string> attachmentIds,
         string? regenerateAssistantMessageId,
         bool continueSession = false,
@@ -543,7 +540,6 @@ public sealed class ChatController(
                 modelProviderId,
                 agentId,
                 recipientAgentId,
-                approvalRunMode = approvalRunMode.ToString(),
                 attachmentIds,
                 workspaceFiles = workspaceFiles ?? [],
                 regenerateAssistantMessageId,
@@ -572,8 +568,7 @@ public sealed class ChatController(
             string.IsNullOrWhiteSpace(request?.MessageId) ||
             !ChatAttachmentLimits.AreWorkspaceFilesValid(request.WorkspaceFiles) ||
             (string.IsNullOrWhiteSpace(request.Text) && request.WorkspaceFiles.Count == 0) ||
-            !Enum.IsDefined(request.Mode) ||
-            !Enum.IsDefined(request.ApprovalRunMode))
+            !Enum.IsDefined(request.Mode))
         {
             return BadRequest();
         }
@@ -612,7 +607,6 @@ public sealed class ChatController(
             request.Text,
             request.AgentId,
             request.ModelProviderId,
-            request.ApprovalRunMode,
             [],
             regenerateAssistantMessageId: null,
             recipientAgentId: request.RecipientAgentId, workspaceFiles: request.WorkspaceFiles);
@@ -1246,7 +1240,7 @@ public sealed class ChatController(
     {
         try
         {
-            await chatSessionService.SubmitNumberElicitationAsync(GetUserId(), requestId, new Dictionary<string, NumberElicitationValue>(request.Values, StringComparer.OrdinalIgnoreCase), request.IsCancel, ct);
+            await chatSessionService.SubmitNumberElicitationAsync(GetUserId(), requestId, new Dictionary<string, JsonElement>(request.Values, StringComparer.OrdinalIgnoreCase), request.IsCancel, ct);
             return NoContent();
         }
         catch (ArgumentException ex) { return BadRequest(new ErrorResult { Message = ex.Message }); }

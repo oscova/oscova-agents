@@ -20,7 +20,7 @@ public sealed class GroqModelProvider(
     // Groq serves no embedding models, so it stays out of the embedding provider choices.
     public override bool SupportsEmbedding => false;
 
-    protected override Uri? DefaultEndpointUri => DefaultEndpointUriValue;
+    protected override Uri DefaultEndpointUri => DefaultEndpointUriValue;
 
     public override ValueTask<IEmbeddingGenerator<string, Embedding<float>>> CreateEmbeddingGeneratorAsync(
         ModelProviderConfig config,

@@ -8,20 +8,12 @@ namespace Oscova.Agents.Infrastructure.Chat;
 /// <summary>Fails an event stream whose event reports a provider error inside a successful response, as an error status would.</summary>
 internal sealed class StreamedErrorPolicy : PipelinePolicy
 {
-    public override void Process(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int currentIndex)
-    {
-        ProcessNext(message, pipeline, currentIndex);
-        CheckEventStream(message);
-    }
+    public override void Process(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int currentIndex) =>
+        throw new NotSupportedException();
 
     public override async ValueTask ProcessAsync(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int currentIndex)
     {
         await ProcessNextAsync(message, pipeline, currentIndex).ConfigureAwait(false);
-        CheckEventStream(message);
-    }
-
-    private static void CheckEventStream(PipelineMessage message)
-    {
         if (message.Response is { ContentStream: { } content } response
             && response.Headers.TryGetValue("Content-Type", out var contentType)
             && contentType?.StartsWith("text/event-stream", StringComparison.OrdinalIgnoreCase) == true)
@@ -47,20 +39,7 @@ internal sealed class StreamedErrorPolicy : PipelinePolicy
 
         public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
 
-        public override int Read(byte[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));
-
-        public override int Read(Span<byte> buffer)
-        {
-            while (_offset == _pending.Length)
-            {
-                var builder = new StringBuilder();
-                while (_reader.ReadLine() is { } line && Append(builder, line)) { }
-
-                if (!Load(builder)) { return 0; }
-            }
-
-            return Copy(buffer);
-        }
+        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
 
         public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) =>
             ReadAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();

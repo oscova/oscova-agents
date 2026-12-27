@@ -36,7 +36,6 @@ public sealed class FileToolQuotaUsageStore(
         DateTimeOffset now,
         CancellationToken ct = default)
     {
-        ValidateLimit(limit);
         ArgumentException.ThrowIfNullOrWhiteSpace(qualifiedName);
         var path = GetUsagePath(userId);
         var gate = _gates.GetOrAdd(path, _ => new SemaphoreSlim(1, 1));
@@ -77,7 +76,6 @@ public sealed class FileToolQuotaUsageStore(
         DateTimeOffset now,
         CancellationToken ct = default)
     {
-        ValidateLimit(limit);
         ArgumentException.ThrowIfNullOrWhiteSpace(qualifiedName);
         var path = GetUsagePath(userId);
         var gate = _gates.GetOrAdd(path, _ => new SemaphoreSlim(1, 1));
@@ -194,24 +192,6 @@ public sealed class FileToolQuotaUsageStore(
 
     private static DateTimeOffset GetResetAt(UsageEntry entry, ToolCallLimit limit)
         => entry.WindowStartedAtUtc.AddHours(limit.WindowHours);
-
-    private static void ValidateLimit(ToolCallLimit limit)
-    {
-        if (!limit.IsEnabled)
-        {
-            throw new ArgumentException("A quota limit must be enabled before usage can be reserved.", nameof(limit));
-        }
-
-        if (limit.MaxCalls is < 1 or > 1_000_000)
-        {
-            throw new ArgumentOutOfRangeException(nameof(limit), limit.MaxCalls, "Max calls must be between 1 and 1,000,000.");
-        }
-
-        if (limit.WindowHours != 24)
-        {
-            throw new ArgumentOutOfRangeException(nameof(limit), limit.WindowHours, "Only a 24-hour window is supported.");
-        }
-    }
 
     private sealed class UsageState
     {

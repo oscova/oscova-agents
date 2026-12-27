@@ -226,8 +226,8 @@ public partial class AgentCompositionService(
             .DistinctBy(candidate => candidate.Id)
             .ToList();
 
-        var recoveryInstructions = await ReadPromptInstructionAsync(userId, PromptFileNames.ToolFailureRecoveryPrompt)
-            .ConfigureAwait(false) ?? ToolFailureMiddleware.DefaultRecoveryInstructions;
+        var recoveryInstructions = (await ReadPromptInstructionAsync(userId, PromptFileNames.ToolFailureRecoveryPrompt)
+            .ConfigureAwait(false))!;
 
         // Exposed children share this tool snapshot, unrelated available agents do not require its connections.
         var requiredAgents = new List<AgentDefinition> { agentDefinition };
@@ -244,7 +244,7 @@ public partial class AgentCompositionService(
             .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
 
         // Resolve this agent's approved plugin servers before the hub builds the run's tool list.
-        var pluginServerIds = agentPlugins is null || string.IsNullOrEmpty(userId) ? [] : await agentPlugins.ResolveMcpServersAsync(
+        var pluginServerIds = agentPlugins is null ? [] : await agentPlugins.ResolveMcpServersAsync(
             userId, agentDefinition.Id, runContextAccessor.Current?.ProjectId,
             runContextAccessor.Current?.ConfigurationScope?.Token ?? CancellationToken.None).ConfigureAwait(false);
         if (runContextAccessor.Current is { } pluginRun) { pluginRun.PluginMcpServerIds = pluginServerIds; }
@@ -447,7 +447,7 @@ public partial class AgentCompositionService(
         var isActiveAgent = string.Equals(definition.Id, activeAgentId, StringComparison.Ordinal);
         // Only the owner can tick the agent's tools, and a task scope replaces that selection for its agent.
         var listDisabledTools = !(taskScopeApplied && isActiveAgent) && (definition.IsMain ||
-            (!string.IsNullOrEmpty(userId) && string.Equals(definition.OwnerUserId, userId, StringComparison.Ordinal)));
+            string.Equals(definition.OwnerUserId, userId, StringComparison.Ordinal));
         var hasWebApprovalRoute = runContextAccessor.Current?.ExecutionKind == RunExecutionKind.WebChat &&
             buildDefinitions is not null;
         // A non-web worker has no approval route, so it keeps the restrictions of a delegated agent.
@@ -467,7 +467,7 @@ public partial class AgentCompositionService(
             suppressApprovalTools);
         var toolSearchInstructions = await ReadPromptInstructionAsync(userId, PromptFileNames.ToolSearchPrompt).ConfigureAwait(false);
         // Offer shell tools only when the account can run them, instead of failing at execution.
-        var shellGranted = string.IsNullOrEmpty(userId) || await projectTools.IsShellGrantedAsync(
+        var shellGranted = await projectTools.IsShellGrantedAsync(
             userId, runContextAccessor.Current?.ProjectId is not null, cancellationToken).ConfigureAwait(false);
         // Only the active agent offers same-agent subagents. Workers get no delegation provider.
         createSelfWorker = isActiveAgent ? createSelfWorker : null;
@@ -491,8 +491,7 @@ public partial class AgentCompositionService(
         if (delegates)
         {
             var instructions = createSelfWorker is null ? null
-                : await ReadPromptInstructionAsync(userId, PromptFileNames.SubagentsPrompt).ConfigureAwait(false)
-                    ?? AgentAsToolProvider.DefaultInstructions;
+                : await ReadPromptInstructionAsync(userId, PromptFileNames.SubagentsPrompt).ConfigureAwait(false);
             providers.Add(buildDefinitions is not null
                 ? new ApprovingAgentAsToolProvider(definition, buildDefinitions, agentOrchestrator.AIAgents,
                     this, agentDefinitions, projectAccess, privacySettings, runContextAccessor, approvalLoop, createSelfWorker)
@@ -503,7 +502,7 @@ public partial class AgentCompositionService(
         }
 
         // Delegates get their own folders. Only the active agent gets skill instructions and tools.
-        if (isActiveAgent && !string.IsNullOrEmpty(userId))
+        if (isActiveAgent)
         {
             var home = userDirectoryService.GetUserDirectoryPath(userId);
             var prompt = await ReadPromptInstructionAsync(userId, PromptFileNames.SkillsPrompt).ConfigureAwait(false);
@@ -519,7 +518,7 @@ public partial class AgentCompositionService(
             }));
         }
 
-        if (isActiveAgent && definition.IsMemoryEnabled && !string.IsNullOrEmpty(userId) && memoryTools is not null)
+        if (isActiveAgent && definition.IsMemoryEnabled && memoryTools is not null)
         {
             // The memory switch hands out past-chat search only. Saved knowledge is an ordinary folder.
             // Explicit task selections narrow the search tools.
@@ -530,7 +529,7 @@ public partial class AgentCompositionService(
                 memoryTools, definition.ToolPolicies, airGapped, suppressApprovalTools));
         }
 
-        if (isActiveAgent && !string.IsNullOrEmpty(userId))
+        if (isActiveAgent)
         {
             var libraryRoot = userDirectoryService.GetWorkspaceDirectoryPath(
                 userId,
@@ -550,14 +549,10 @@ public partial class AgentCompositionService(
                 var libraryProvider = new LibraryContextProvider(
                     PathHelper.ResolveToAgentPath(libraryDirectory.Value, [libraryDirectory]),
                     availableLibraryTools)
-                { TemplateContext = TemplateContext.ForTools(definition.AllowedToolNames) };
-                var libraryPrompt = await ReadPromptInstructionAsync(
-                    userId,
-                    PromptFileNames.LibraryPrompt).ConfigureAwait(false);
-                if (libraryPrompt is not null)
                 {
-                    libraryProvider.SystemPrompt = libraryPrompt;
-                }
+                    TemplateContext = TemplateContext.ForTools(definition.AllowedToolNames),
+                    SystemPrompt = (await ReadPromptInstructionAsync(userId, PromptFileNames.LibraryPrompt).ConfigureAwait(false))!
+                };
 
                 providers.Add(libraryProvider);
             }
@@ -609,15 +604,14 @@ public partial class AgentCompositionService(
         reducer.OnHistorySummarized += () => runContextAccessor.Current?.HistorySummarizedSignal?.MarkSummarized();
         reducer.OnBeforeCompaction = ct => DispatchCompactionHooksAsync(userId, definition.Id, null, HookEventKind.PreCompact, "auto", null, ct);
         reducer.OnAfterCompaction = ct => DispatchCompactionHooksAsync(userId, definition.Id, null, HookEventKind.PostCompact, "auto", AIAgent.CurrentRunContext?.Session, ct);
-        if (string.IsNullOrWhiteSpace(userId) ||
-            !userDirectoryService.FileExists(userId, PromptFileNames.CompactionPrompt))
+        if (!userDirectoryService.FileExists(userId, PromptFileNames.CompactionPrompt))
         {
             return reducer;
         }
 
         cancellationToken.ThrowIfCancellationRequested();
-        reducer.SummarizationPrompt = await ReadPromptInstructionAsync(userId, PromptFileNames.CompactionPrompt, cancellationToken)
-            .ConfigureAwait(false) ?? OscovaSummarizingChatReducer.DefaultSummarizationPrompt;
+        reducer.SummarizationPrompt = (await ReadPromptInstructionAsync(userId, PromptFileNames.CompactionPrompt, cancellationToken)
+            .ConfigureAwait(false))!;
 
         return reducer;
     }
@@ -743,8 +737,6 @@ public partial class AgentCompositionService(
     /// <summary>Resolves a topic's mode and body before any caller renders its variables.</summary>
     public async Task<string?> ReadPromptInstructionAsync(string userId, string promptPath, CancellationToken ct = default)
     {
-        if (string.IsNullOrWhiteSpace(userId)) { return null; }
-
         var instruction = await userDirectoryService.ReadPromptInstructionAsync(userId, promptPath,
             InstructionDefaults.GetValueOrDefault(promptPath), ct).ConfigureAwait(false);
 
@@ -781,11 +773,7 @@ public partial class AgentCompositionService(
             : ExecutionProviderId is null ? hostEnvironment
                 : new RuntimeEnvironmentInfo("unavailable", hostEnvironment.Architecture, "unavailable", "/",
                     "not available", "not available", "not available", UsesHostPaths: false);
-        if (!string.IsNullOrWhiteSpace(userId))
-        {
-            provider.SystemPrompt = await ReadPromptInstructionAsync(userId, PromptFileNames.EnvironmentPrompt)
-                .ConfigureAwait(false) ?? EnvironmentPromptDefaults.DefaultInstructions;
-        }
+        provider.SystemPrompt = (await ReadPromptInstructionAsync(userId, PromptFileNames.EnvironmentPrompt).ConfigureAwait(false))!;
 
         return new ProjectEnvironmentContextProvider(provider, runContextAccessor, projectAccess, nodeProjects, workspaceResolver);
     }
@@ -843,11 +831,6 @@ public partial class AgentCompositionService(
         AgentDefinition agentDefinition,
         IReadOnlyList<AllowedDirectory>? standardRunDirectories = null, AgentPackages? packages = null)
     {
-        if (string.IsNullOrWhiteSpace(userId))
-        {
-            return [];
-        }
-
         var directories = new List<AllowedDirectory>();
 
         foreach (string workspaceName in OrderDefaultFirst(agentDefinition.AllowedWorkspaces))

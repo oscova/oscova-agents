@@ -22,7 +22,7 @@ public sealed class FallbackChatClient(
     RunContextAccessor runContextAccessor,
     string userId,
     ILogger logger,
-    NotificationHub<NotificationMessage>? notificationMessages = null) : DelegatingChatClient(primary)
+    NotificationHub<NotificationMessage> notificationMessages) : DelegatingChatClient(primary)
 {
     private IChatClient? _fallbackClient;
 
@@ -55,7 +55,7 @@ public sealed class FallbackChatClient(
             }
             catch (Exception fallbackEx) when (IsProviderFailure(fallbackEx, cancellationToken))
             {
-                await LogBothFailedAsync(ex, fallbackEx).ConfigureAwait(false);
+                await LogBothFailedAsync(fallbackEx).ConfigureAwait(false);
                 ExceptionDispatchInfo.Capture(ex).Throw();
                 throw;
             }
@@ -121,7 +121,7 @@ public sealed class FallbackChatClient(
         }
         catch (Exception fallbackEx) when (IsProviderFailure(fallbackEx, cancellationToken))
         {
-            await LogBothFailedAsync(preChunkFailure, fallbackEx).ConfigureAwait(false);
+            await LogBothFailedAsync(fallbackEx).ConfigureAwait(false);
             ExceptionDispatchInfo.Capture(preChunkFailure).Throw();
             yield break;
         }
@@ -155,7 +155,7 @@ public sealed class FallbackChatClient(
                 }
                 catch (Exception fallbackEx) when (IsProviderFailure(fallbackEx, cancellationToken))
                 {
-                    await LogBothFailedAsync(primaryFailure, fallbackEx).ConfigureAwait(false);
+                    await LogBothFailedAsync(fallbackEx).ConfigureAwait(false);
                     ExceptionDispatchInfo.Capture(primaryFailure).Throw();
                     yield break;
                 }
@@ -259,7 +259,7 @@ public sealed class FallbackChatClient(
             message).ConfigureAwait(false);
     }
 
-    private async ValueTask LogBothFailedAsync(Exception primaryFailure, Exception fallbackFailure)
+    private async ValueTask LogBothFailedAsync(Exception fallbackFailure)
     {
         var message = $"Default model provider '{defaultProviderId}' failed and fallback provider '{fallbackProviderId}' also failed.";
         using (BeginUserScope())
@@ -271,7 +271,6 @@ public sealed class FallbackChatClient(
                 fallbackProviderId);
         }
 
-        _ = primaryFailure;
         await NotifyAsync(
             NotificationKind.SystemError,
             "Model provider fallback failed",
@@ -280,11 +279,6 @@ public sealed class FallbackChatClient(
 
     private ValueTask NotifyAsync(NotificationKind kind, string title, string message)
     {
-        if (notificationMessages is null)
-        {
-            return ValueTask.CompletedTask;
-        }
-
         var payload = new NotificationMessage(
             title,
             message,

@@ -10,7 +10,7 @@ public interface IWebElicitationService
 
     Task SubmitStringElicitationAsync(Guid requestId, IReadOnlyDictionary<string, string> values, bool isCancel);
 
-    Task SubmitNumberElicitationAsync(Guid requestId, IReadOnlyDictionary<string, (JsonElement Value, bool IsInteger)> values, bool isCancel);
+    Task SubmitNumberElicitationAsync(Guid requestId, IReadOnlyDictionary<string, JsonElement> values, bool isCancel);
 
     Task SubmitEnumElicitationAsync(Guid requestId, IReadOnlyDictionary<string, string> values, bool isCancel);
 
@@ -21,6 +21,4 @@ public interface IWebElicitationService
         CancellationToken token);
 
     void CancelPendingElicitation(Guid requestId);
-
-    void CancelAllPendingElicitations();
 }

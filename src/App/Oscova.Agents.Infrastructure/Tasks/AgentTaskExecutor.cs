@@ -440,7 +440,6 @@ namespace Oscova.Agents.Infrastructure.Tasks
                         ct).ConfigureAwait(false);
                     agentTaskRun.ResultSummary = response.Text;
                     agentTaskRun.SessionElement = await chatAgent.SerializeSessionAsync(agentSession, cancellationToken: ct).ConfigureAwait(false);
-                    taskContext.SessionElement = agentTaskRun.SessionElement;
 
                     // The framework's forced answer at the step cap is not a finished task, so success hooks do not run.
                     if (GovernedFunctionInvokingChatClient.ReachedIterationLimit(response.AdditionalProperties))
@@ -552,7 +551,6 @@ namespace Oscova.Agents.Infrastructure.Tasks
                     try
                     {
                         agentTaskRun.SessionElement = await serializeLiveSessionAsync(null, CancellationToken.None).ConfigureAwait(false);
-                        taskContext.SessionElement = agentTaskRun.SessionElement;
                     }
                     catch (Exception ex)
                     {

@@ -250,7 +250,7 @@ public sealed class ChatSessionService(
 
             session.SetInMemoryChatHistory(compacted);
             await userScope.CrewService.DispatchCompactionHooksAsync(userId, agentDefinition.Id, threadId, HookEventKind.PostCompact, "manual", session, ct).ConfigureAwait(false);
-            await sessionStore.SaveForUserAsync(userId, threadId, session, modelProviderId, ct).ConfigureAwait(false);
+            await sessionStore.SaveForUserAsync(userId, threadId, session, ct).ConfigureAwait(false);
             await NotifyThreadChangedAsync(userId).ConfigureAwait(false);
             return CompactThreadResult.Compacted;
         }
@@ -874,16 +874,12 @@ public sealed class ChatSessionService(
     public async Task SubmitNumberElicitationAsync(
         string userId,
         Guid requestId,
-        IReadOnlyDictionary<string, NumberElicitationValue> values,
+        IReadOnlyDictionary<string, JsonElement> values,
         bool isCancel,
         CancellationToken ct = default)
     {
         var userScope = await userServiceManager.GetOrCreateScopeAsync(userId, ct).ConfigureAwait(false);
-        var payload = values.ToDictionary(
-            static pair => pair.Key,
-            static pair => (pair.Value.Value, pair.Value.IsInteger),
-            StringComparer.OrdinalIgnoreCase);
-        await userScope.WebElicitationService.SubmitNumberElicitationAsync(requestId, payload, isCancel).ConfigureAwait(false);
+        await userScope.WebElicitationService.SubmitNumberElicitationAsync(requestId, values, isCancel).ConfigureAwait(false);
     }
 
     public async Task SubmitEnumElicitationAsync(

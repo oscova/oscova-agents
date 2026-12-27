@@ -157,7 +157,7 @@
         }
 
         _errors.Clear();
-        var payload = new Dictionary<string, NumberElicitationValue>(StringComparer.OrdinalIgnoreCase);
+        var payload = new Dictionary<string, JsonElement>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var field in Request.NumberFields)
         {
@@ -194,7 +194,7 @@
                 }
 
                 // Preserve every Int64 digit through the API response.
-                payload[field.Name] = new NumberElicitationValue(JsonSerializer.SerializeToElement(integerValue), true);
+                payload[field.Name] = JsonSerializer.SerializeToElement(integerValue);
             }
             else
             {
@@ -216,7 +216,7 @@
                     continue;
                 }
 
-                payload[field.Name] = new NumberElicitationValue(JsonSerializer.SerializeToElement(doubleValue), false);
+                payload[field.Name] = JsonSerializer.SerializeToElement(doubleValue);
             }
         }
 
@@ -248,7 +248,7 @@
 
         try
         {
-            await OnRespond.InvokeAsync(new NumberElicitationChoice(Request.RequestId, new Dictionary<string, NumberElicitationValue>(StringComparer.OrdinalIgnoreCase), true));
+            await OnRespond.InvokeAsync(new NumberElicitationChoice(Request.RequestId, new Dictionary<string, JsonElement>(StringComparer.OrdinalIgnoreCase), true));
         }
         finally
         {

@@ -1,11 +1,9 @@
 using Oscova.Agents.Skills;
 using Oscova.Agents.Conversations;
-using Markdig;
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
 using System.Collections.Concurrent;
-using System.ComponentModel;
 using Oscova.Agents.Core.Settings;
 using Oscova.Agents.Core.ApiContracts.ModelProviders;
 using Oscova.Agents.Core.Interfaces;
@@ -40,8 +38,6 @@ public class AppService(
     NotificationHub<ChatThreadChanged> chatThreadNotifications,
     NotificationHub<NotificationMessage> notificationMessages,
     string userId,
-    ICurrentChatThreadService currentChatThreadService,
-    IWebElicitationService elicitationService,
     ICredentialService credentialService,
     IModelProviderCatalog modelProviderCatalog,
     IMcpServerHub mcpServerHub,
@@ -51,7 +47,7 @@ public class AppService(
     ReferenceCleanupService referenceCleanupService,
     RunContextAccessor runContextAccessor,
     Oscova.Agents.Core.Auth.ExecutionPermissionRegistry executions,
-    ModelProviderActivity providerActivity, ILocalModelDiagnostics? localDiagnostics = null) : INotifyPropertyChanged, IAsyncDisposable
+    ModelProviderActivity providerActivity, ILocalModelDiagnostics? localDiagnostics = null) : IAsyncDisposable
 {
     /// <summary>Resolves model credentials from the owner of the approved provider catalog.</summary>
     public ICredentialService? ModelProviderCredentials { private get; set; }
@@ -78,30 +74,9 @@ public class AppService(
 
     private bool _isInitialized;
 
-    private string _userInputText = string.Empty;
-
     public bool IsInitialized => _isInitialized;
 
-    public MarkdownPipeline MarkdownPipeline { get; } = new MarkdownPipelineBuilder().Build();
-
-    public string UserInputText
-    {
-        get => _userInputText;
-        set
-        {
-            if (_userInputText != value)
-            {
-                _userInputText = value;
-                OnPropertyChanged(nameof(UserInputText));
-            }
-        }
-    }
-
-    public event PropertyChangedEventHandler? PropertyChanged;
-
     public event EventHandler? StateChanged;
-
-    public ChatThread CurrentChatThread { get; set; } = new();
 
     public AgentDefinition MainAgentDefinition { get; set; } = new();
 
@@ -109,10 +84,6 @@ public class AppService(
 
     public IReadOnlyList<AgentDefinition> CustomAgentDefinitions =>
         Volatile.Read(ref _customAgentDefinitions);
-
-    public AgentDefinition? SelectedAgentDefinition { get; set; }
-
-    public AgentDefinition ActiveAgentDefinition => SelectedAgentDefinition ?? MainAgentDefinition;
 
     public AgentDefinition ResolveAgentDefinition(string? agentId)
     {
@@ -186,46 +157,6 @@ public class AppService(
         }
     }
 
-    public async Task<(bool IsRunning, string Message)> IsChatServiceRunning()
-    {
-        var config = llmSettings.SelectedChatModelProvider;
-        if (config is null)
-        {
-            return (false, "No model provider is configured.");
-        }
-
-        var provider = modelProviderCatalog.Find(config.Type);
-        if (provider is null)
-        {
-            return (false, "No model provider is configured.");
-        }
-
-        try
-        {
-            var apiKey = await ResolveProviderCredentialAsync(config).ConfigureAwait(false);
-            var (success, message) = await provider.TestAsync(config, apiKey).ConfigureAwait(false);
-            return (success, message);
-        }
-        catch (Exception ex)
-        {
-            logger.LogDebug(ex, "Chat provider test failed for {Provider}", config.Name);
-            return (false, ex.Message);
-        }
-    }
-
-    public void SetSelectedChatModelProvider(Guid? providerId)
-    {
-        if (llmSettings.ChatProviderOverrideId == providerId)
-        {
-            return;
-        }
-
-        llmSettings.SelectedChatModelProviderId = providerId;
-        crewService.InvalidateAllAgents();
-        NotifyStateChanged();
-        _ = llmSettings.TrySaveAsync();
-    }
-
     public void NotifyModelProviderSettingsChanged()
     {
         crewService.InvalidateAllAgents();
@@ -259,20 +190,6 @@ public class AppService(
         var config = ResolveSelectedChatModelProvider();
         return config is null
             ? throw new ModelProviderUnavailableException("No model provider configuration is selected.")
-            : await GetChatClientAsync(config).ConfigureAwait(false);
-    }
-
-    public async Task<IChatClient> GetChatClientAsync(string? configId)
-    {
-        if (string.IsNullOrEmpty(configId))
-        {
-            return await GetChatClientAsync().ConfigureAwait(false);
-        }
-
-        var guid = Guid.Parse(configId);
-        var config = llmSettings.ModelProviderConfigs.FirstOrDefault(c => c.Id == guid);
-        return config is null
-            ? throw new ModelProviderUnavailableException($"No model provider configuration found with ID {configId}.")
             : await GetChatClientAsync(config).ConfigureAwait(false);
     }
 
@@ -859,38 +776,10 @@ public class AppService(
         return RunCustomAgentMutationAsync(() => SaveCustomAgentCoreAsync(agent, requireExisting, creationDirectoryName));
     }
 
-    /// <summary>Clears one owned agent model override without overwriting a newer definition snapshot.</summary>
-    public Task<bool> ClearCustomAgentModelOverrideAsync(
-        string agentId,
-        string expectedModelOverrideId)
-    {
-        return RunCustomAgentMutationAsync(async () =>
-        {
-            var current = await agentDefinitionStore.GetAgentAsync(userId, agentId).ConfigureAwait(false);
-            if (current is null ||
-                !string.Equals(current.OwnerUserId, userId, StringComparison.OrdinalIgnoreCase) ||
-                !string.Equals(
-                    current.ModelOverrideId,
-                    expectedModelOverrideId,
-                    StringComparison.OrdinalIgnoreCase))
-            {
-                return false;
-            }
-
-            current.ModelOverrideId = null;
-            return await SaveCustomAgentCoreAsync(current, requireExisting: true).ConfigureAwait(false);
-        });
-    }
-
     private async Task<bool> SaveCustomAgentCoreAsync(
         AgentDefinition agent,
         bool requireExisting, string? creationDirectoryName = null, bool initializeInstructionSource = false)
     {
-        if (agent.IsShared && string.IsNullOrWhiteSpace(agent.OwnerUserId))
-        {
-            agent.OwnerUserId = userId;
-        }
-
         // The editor may mutate the cached instance in place, so diff sharing against the stored definition.
         var persistedAgent = await agentDefinitionStore.GetAgentAsync(userId, agent.Id).ConfigureAwait(false);
         if (requireExisting && persistedAgent is null)
@@ -988,11 +877,6 @@ public class AppService(
             .Where(candidate => !string.Equals(candidate.Id, agentId, StringComparison.Ordinal))
             .ToList();
         Volatile.Write(ref _customAgentDefinitions, definitions);
-
-        if (SelectedAgentDefinition?.Id == agentId)
-        {
-            SelectedAgentDefinition = null;
-        }
 
         crewService.EvictAgent(agentId);
         NotifyStateChanged();
@@ -1259,89 +1143,6 @@ public class AppService(
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    public async Task StartNewConversationAsync()
-    {
-        var agent = ActiveAgentDefinition;
-        await currentChatThreadService.StartNewConversationAsync(agent.Id, CurrentChatThread.ProjectId).ConfigureAwait(false);
-        CurrentChatThread = new ChatThread
-        {
-            AgentId = agent.Id,
-            AgentName = agent.Name
-        };
-        UserInputText = string.Empty;
-        NotifyStateChanged();
-    }
-
-    public async Task LoadConversationAsync(string threadId)
-    {
-        elicitationService.CancelAllPendingElicitations();
-        var thread = await chatThreadRepository.GetThreadAsync(userId, threadId).ConfigureAwait(false);
-        if (thread is not null)
-        {
-            CurrentChatThread = thread;
-
-            if (thread.IsUnread)
-            {
-                thread.IsUnread = false;
-                await chatThreadRepository.SaveThreadAsync(userId, thread).ConfigureAwait(false);
-
-                var listItem = _threads.FirstOrDefault(t => t.Id == threadId);
-                listItem?.IsUnread = false;
-            }
-        }
-
-        UserInputText = string.Empty;
-        NotifyStateChanged();
-    }
-
-    public async Task DeleteConversationAsync(string threadId)
-    {
-        await chatThreadRepository.DeleteThreadAsync(userId, threadId).ConfigureAwait(false);
-
-        if (CurrentChatThread.Id == threadId)
-        {
-            await StartNewConversationAsync().ConfigureAwait(false);
-        }
-
-        _threads.RemoveAll(t => t.Id == threadId);
-        NotifyStateChanged();
-    }
-
-    public async Task SaveCurrentThreadAsync()
-    {
-        await chatThreadRepository.SaveThreadAsync(userId, CurrentChatThread).ConfigureAwait(false);
-
-        var existing = _threads.FirstOrDefault(t => t.Id == CurrentChatThread.Id);
-        if (existing is not null)
-        {
-            existing.Title = CurrentChatThread.Title;
-            existing.AgentName = CurrentChatThread.AgentName;
-            existing.UpdatedAt = DateTimeOffset.UtcNow;
-            existing.IsUnread = CurrentChatThread.IsUnread;
-        }
-        else
-        {
-            _threads.Insert(0, new ChatThread
-            {
-                Id = CurrentChatThread.Id,
-                Title = CurrentChatThread.Title,
-                AgentId = CurrentChatThread.AgentId,
-                AgentName = CurrentChatThread.AgentName,
-                UpdatedAt = DateTimeOffset.UtcNow,
-                IsUnread = CurrentChatThread.IsUnread
-            });
-        }
-
-        NotifyStateChanged();
-    }
-
-    public async Task DeleteAllConversationsAsync()
-    {
-        await chatThreadRepository.DeleteAllThreadsAsync(userId).ConfigureAwait(false);
-        _threads.Clear();
-        await StartNewConversationAsync().ConfigureAwait(false);
-    }
-
     /// <summary>Reloads thread summaries after the user's confidential-data key is unlocked.</summary>
     /// <summary>Reloads thread summaries after the user's vault is unlocked.</summary>
     public async Task RefreshThreadSummariesAsync()
@@ -1371,11 +1172,6 @@ public class AppService(
         });
 
         return Task.CompletedTask;
-    }
-
-    private void OnPropertyChanged(string propertyName)
-    {
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
 
     private async Task<string?> ResolveProviderCredentialAsync(

@@ -230,7 +230,6 @@ public sealed class ChatThreadAgentSessionStore(
         string userId,
         string threadId,
         AgentSession session,
-        string? modelProviderId,
         CancellationToken cancellationToken = default)
     {
         var scope = await userServiceManager.GetOrCreateScopeAsync(userId, cancellationToken).ConfigureAwait(false);
@@ -241,17 +240,9 @@ public sealed class ChatThreadAgentSessionStore(
             return;
         }
 
-        if (!_sessionOwners.TryGetValue(session, out var ownerAgent))
-        {
-            ownerAgent = await ResolveOwnerAgentAsync(
-                scope,
-                userId,
-                thread.AgentId,
-                modelProviderId,
-                cancellationToken).ConfigureAwait(false);
-        }
-
-        JsonElement serialized = await ownerAgent.Agent.SerializeSessionAsync(session, cancellationToken: cancellationToken).ConfigureAwait(false);
+        // This store creates every session it saves, so the owner is always registered.
+        _ = _sessionOwners.TryGetValue(session, out var ownerAgent);
+        JsonElement serialized = await ownerAgent!.Agent.SerializeSessionAsync(session, cancellationToken: cancellationToken).ConfigureAwait(false);
         await scope.ChatThreadRepository.SaveSessionElementAsync(
             userId,
             threadId,

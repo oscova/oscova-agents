@@ -29,7 +29,7 @@ public sealed class OpenAiModelProvider(
     /// <inheritdoc />
     public IReadOnlyList<ModelProviderBooleanOption> BooleanOptions { get; } = [WebSearchOption];
 
-    protected override Uri? DefaultEndpointUri => DefaultEndpointUriValue;
+    protected override Uri DefaultEndpointUri => DefaultEndpointUriValue;
 
     /// <inheritdoc />
     public override ValueTask<IChatClient> CreateClientAsync(
@@ -55,12 +55,7 @@ public sealed class OpenAiModelProvider(
 #pragma warning disable OPENAI001
     private IChatClient BuildResponsesClient(string model, ApiKeyCredential credential, ModelProviderConfig config)
     {
-        var options = new ResponsesClientOptions();
-        if (TryResolveEndpoint(config, out var endpoint) && endpoint is not null)
-        {
-            options.Endpoint = endpoint;
-        }
-
+        var options = new ResponsesClientOptions { Endpoint = ResolveEndpoint(config) };
         return new ResponsesClient(credential, options).AsIChatClient(model);
     }
 

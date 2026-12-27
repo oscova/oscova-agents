@@ -30,7 +30,6 @@ using Oscova.Agents.Host.Components.Dialogs.Settings;
 using Oscova.Agents.Host.Localization;
 using Oscova.Agents.Host.Server.Chat;
 using Oscova.Agents.Host.Server.Agents;
-using Oscova.Agents.Policies;
 
 namespace Oscova.Agents.Host.Components.Chat;
 
@@ -59,7 +58,6 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         bool ClearComposer,
         IReadOnlyList<PendingAttachment> Attachments,
         IReadOnlyList<WorkspaceFileReference> Files,
-        ToolApprovalRunMode ApprovalRunMode,
         bool ContinueSession = false,
         string? RecipientAgentId = null,
         bool Spoken = false, ProvisionalVoiceTurn? Replaces = null);
@@ -378,7 +376,6 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
     private IReadOnlyList<AgentPluginHookSummary> PendingHooks => _pendingHookScope == ComposerPluginScope ? _pendingHooks : [];
     private string? _hookStatus;
     private string? _permissionsThreadId;
-    private ToolApprovalRunMode _toolApprovalRunMode = ToolApprovalRunMode.UseAgentPolicy;
     private string? _activeOperationId;
     private CancellationTokenSource? _runStartCts;
     private readonly List<PendingAttachment> _pendingAttachments = [];
@@ -1270,7 +1267,6 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
     private void ApplyPermissions(ChatPermissions? permissions)
     {
         _chatPermissions = permissions;
-        _toolApprovalRunMode = ConversationExecutionAccess.ResolveRunMode(permissions?.Preset ?? default);
     }
 
     private async Task RefreshPermissionsAsync()
@@ -1358,16 +1354,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
 
     private async Task HandleNumberElicitationResponse(NumberElicitationChoice choice)
     {
-        var values = choice.Values.ToDictionary(
-                static pair => pair.Key,
-                static pair => new Core.ApiContracts.Chat.NumberElicitationValue
-                {
-                    Value = pair.Value.Value,
-                    IsInteger = pair.Value.IsInteger
-                },
-                StringComparer.OrdinalIgnoreCase);
-
-        await SubmitElicitationResponseAsync(() => ChatApiClient.SubmitNumberElicitationAsync(choice.RequestId, values, choice.IsCancel));
+        await SubmitElicitationResponseAsync(() => ChatApiClient.SubmitNumberElicitationAsync(choice.RequestId, choice.Values, choice.IsCancel));
     }
 
     private async Task HandleEnumElicitationResponse(EnumElicitationChoice choice)
@@ -1920,7 +1907,6 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
             _inputText,
             ClearComposer: true,
             Attachments: _pendingAttachments.ToList(),
-            ApprovalRunMode: _toolApprovalRunMode,
             RecipientAgentId: SelectedRecipientId,
             Files: _pendingFiles.ToArray());
     }
@@ -2083,7 +2069,6 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
                     UserMessageId = userMessage.MessageId,
                     AgentId = ActiveAgentDefinition.Id,
                     ModelProviderId = SelectedModelProviderId?.ToString(),
-                    ApprovalRunMode = _toolApprovalRunMode,
                     RegenerateAssistantMessageId = response.MessageId
                 },
                 startCts.Token, ConfirmBudgetAsync);
@@ -2261,7 +2246,6 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
                     AgentId = send.AgentId,
                     RecipientAgentId = send.RecipientAgentId,
                     ModelProviderId = send.ModelProviderId,
-                    ApprovalRunMode = send.ApprovalRunMode,
                     AttachmentIds = stagedIds,
                     WorkspaceFiles = send.Files,
                     ContinueSession = send.ContinueSession
@@ -2750,8 +2734,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
                     Mode = mode,
                     AgentId = ActiveAgentDefinition.Id,
                     RecipientAgentId = recipientId,
-                    ModelProviderId = SelectedModelProviderId?.ToString(),
-                    ApprovalRunMode = _toolApprovalRunMode
+                    ModelProviderId = SelectedModelProviderId?.ToString()
                 });
         }
         catch (Exception ex)

@@ -18,11 +18,11 @@ public sealed class NvidiaNimModelProvider(
 
     public override string Type => ModelProviderKeys.NvidiaNim;
 
-    public override string? DefaultModel => "nvidia/nemotron-3.5-lightning-30b-a3b";
+    public override string DefaultModel => "nvidia/nemotron-3.5-lightning-30b-a3b";
 
     public override bool SupportsEmbedding => false;
 
-    protected override Uri? DefaultEndpointUri => DefaultEndpointUriValue;
+    protected override Uri DefaultEndpointUri => DefaultEndpointUriValue;
 
     protected override void ApplyRequestDefaults(ChatOptions options, ModelProviderConfig config)
     {

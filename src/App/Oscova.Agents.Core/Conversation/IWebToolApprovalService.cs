@@ -17,13 +17,13 @@ public interface IWebToolApprovalService
         ChatThread chatThread,
         Action onStateChanged);
 
-    Task<ToolApprovalSubmission> WaitForToolApprovalAsync(
+    Task<ToolApprovalResponseContent> WaitForToolApprovalAsync(
         string requestId,
         CancellationToken token);
 
     Task SubmitToolApprovalAsync(string requestId, ToolApprovalDecision decision);
 
-    ToolApprovalSubmission? TryAutoApprove(ToolApprovalRequestContent request, ChatThread chatThread,
+    ToolApprovalResponseContent? TryAutoApprove(ToolApprovalRequestContent request, ChatThread chatThread,
         Action onStateChanged, ToolApprovalRunMode mode, bool record);
 
     IReadOnlyList<SessionToolPermission> GetSessionPermissions(string conversationId);
@@ -33,10 +33,4 @@ public interface IWebToolApprovalService
     bool IsPending(string requestId);
 
     void CancelPendingToolApproval(string requestId);
-
-    void CancelAllPendingToolApprovals();
 }
-
-public sealed record ToolApprovalSubmission(
-    ToolApprovalResponseContent Response,
-    ChatDisplayMessage? UserResponseMessage);

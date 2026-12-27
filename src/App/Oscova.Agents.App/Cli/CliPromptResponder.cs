@@ -47,17 +47,13 @@ public static class CliPromptResponder
                 case ElicitationSchemaType.Number:
                     var numberValues = request.NumberFields.ToDictionary(
                         field => field.Name,
-                        field => new NumberElicitationValue
-                        {
-                            // Serialize each numeric type before the conditional can widen integers to double.
-                            Value = field.IsInteger
-                                ? JsonSerializer.SerializeToElement(AnsiConsole.Prompt(new TextPrompt<long>(BuildPrompt(request.Message, field.Label)).DefaultValue(Convert.ToInt64(field.Default ?? 0))))
-                                : JsonSerializer.SerializeToElement(AnsiConsole.Prompt(new TextPrompt<double>(BuildPrompt(request.Message, field.Label)).DefaultValue(field.Default ?? 0)
-                                    .Validate(double.IsFinite, "Enter a finite number."))),
-                            IsInteger = field.IsInteger
-                        },
+                        // Serialize each numeric type before the conditional can widen integers to double.
+                        field => field.IsInteger
+                            ? JsonSerializer.SerializeToElement(AnsiConsole.Prompt(new TextPrompt<long>(BuildPrompt(request.Message, field.Label)).DefaultValue(Convert.ToInt64(field.Default ?? 0))))
+                            : JsonSerializer.SerializeToElement(AnsiConsole.Prompt(new TextPrompt<double>(BuildPrompt(request.Message, field.Label)).DefaultValue(field.Default ?? 0)
+                                .Validate(double.IsFinite, "Enter a finite number."))),
                         StringComparer.OrdinalIgnoreCase);
-                    if (!ValidateAnswer(request, numberValues.ToDictionary(pair => pair.Key, pair => pair.Value.Value, StringComparer.OrdinalIgnoreCase))) { continue; }
+                    if (!ValidateAnswer(request, numberValues)) { continue; }
 
                     await chatApi.SubmitNumberElicitationAsync(request.RequestId, numberValues, isCancel: false, cancellationToken).ConfigureAwait(false);
                     break;
@@ -204,7 +200,7 @@ public static class CliPromptResponder
                 await chatApi.SubmitBooleanElicitationAsync(request.RequestId, null, isCancel: true, cancellationToken).ConfigureAwait(false);
                 break;
             case ElicitationSchemaType.Number:
-                await chatApi.SubmitNumberElicitationAsync(request.RequestId, new Dictionary<string, NumberElicitationValue>(), isCancel: true, cancellationToken).ConfigureAwait(false);
+                await chatApi.SubmitNumberElicitationAsync(request.RequestId, new Dictionary<string, JsonElement>(), isCancel: true, cancellationToken).ConfigureAwait(false);
                 break;
             case ElicitationSchemaType.Enum:
                 await chatApi.SubmitEnumElicitationAsync(request.RequestId, new Dictionary<string, string>(), isCancel: true, cancellationToken).ConfigureAwait(false);

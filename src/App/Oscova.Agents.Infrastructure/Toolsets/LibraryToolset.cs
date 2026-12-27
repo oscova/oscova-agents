@@ -53,11 +53,7 @@ public sealed class LibraryToolset(
                 cancellationToken).ConfigureAwait(false);
             if (status.State == LibraryIndexOverallState.Unavailable)
             {
-                if (status.Message is { } reason) { return reason; }
-
-                throw new ToolFailureException(
-                    "Library Search is unavailable.",
-                    "Configure an embedding provider and try again.");
+                return status.Message!;
             }
 
             var search = await libraryIndexingService.SearchAsync(
@@ -148,7 +144,7 @@ public sealed class LibraryToolset(
             AppendPaths(output, "Indexing", status.IndexingPaths, run);
             AppendPaths(output, "Failed", status.FailedPaths, run);
             return output.Length == 0
-                ? status.Message ?? "Library indexing is incomplete."
+                ? status.Message!
                 : output.ToString().TrimEnd();
         }
         catch (UnauthorizedAccessException)

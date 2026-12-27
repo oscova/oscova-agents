@@ -13,14 +13,6 @@ public interface IChatMemoryService
     /// </summary>
     Task DeleteThreadAsync(string userId, string threadId, CancellationToken ct = default);
 
-    /// <summary>Removes one thread's stored vectors and refuses later appends for that thread.</summary>
-    Task SealThreadAsync(string userId, string agentId, string threadId, CancellationToken ct = default) =>
-        DeleteThreadAsync(userId, threadId, ct);
-
-    /// <summary>Lifts every seal this agent's threads carry so they can be indexed again.</summary>
-    Task ReleaseAgentSealsAsync(string userId, string agentId, CancellationToken ct = default) =>
-        Task.CompletedTask;
-
     /// <summary>
     /// Removes all stored vector-memory chunks after the user's chat threads are cleared.
     /// </summary>

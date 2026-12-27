@@ -307,7 +307,7 @@ public sealed class ChatDispatchAgent(
         if (userMessage is not null) { participant.SeenMessageIds.Add(userMessage.MessageId); }
 
         var emittedElicitations = new Dictionary<Guid, (string CallId, DateTimeOffset PromptCreatedAt)>();
-        var emittedApprovals = new Dictionary<string, (string CallId, DateTimeOffset PromptCreatedAt)>(StringComparer.Ordinal);
+        var emittedApprovals = new HashSet<string>(StringComparer.Ordinal);
         var emittedLock = new Lock();
 
         void RefreshBotMessage()
@@ -362,14 +362,7 @@ public sealed class ChatDispatchAgent(
 
         ChatDisplayMessage? FindInteractionMessage(AgentResponseUpdate update)
         {
-            var callId = update.Contents?
-                .OfType<FunctionCallContent>()
-                .Select(content => content.CallId)
-                .FirstOrDefault();
-            if (string.IsNullOrWhiteSpace(callId))
-            {
-                return null;
-            }
+            var callId = update.Contents.OfType<FunctionCallContent>().First().CallId;
 
             lock (prep.Thread.DisplayMessages)
             {
@@ -478,7 +471,7 @@ public sealed class ChatDispatchAgent(
             {
                 // The model session is saved first, so a saved card always has a usable session boundary.
                 await sessionStore.SaveForUserAsync(prep.UserScope.UserId, prep.Thread.Id, ownerSession,
-                    prep.RequestedModelProviderId, CancellationToken.None).ConfigureAwait(false);
+                    CancellationToken.None).ConfigureAwait(false);
                 assistantProgressPendingPersistence = true;
             }
 
@@ -558,27 +551,20 @@ public sealed class ChatDispatchAgent(
                     .Select(message => message.ToolApproval!.RequestId)
                     .ToHashSet(StringComparer.Ordinal);
 
-                foreach (var newId in current.Where(id => !emittedApprovals.ContainsKey(id)).ToList())
+                foreach (var newId in current.Where(emittedApprovals.Add).ToList())
                 {
-                    var promptMessage = messages.First(message =>
-                        string.Equals(message.ToolApproval?.RequestId, newId, StringComparison.Ordinal));
-                    var approval = promptMessage.ToolApproval!;
-                    var callId = ToolApprovalCallIdPrefix + newId;
-                    emittedApprovals[newId] = (callId, promptMessage.CreatedAt);
-                    var update = BuildToolApprovalCallUpdate(approval, callId);
+                    var approval = messages.First(message =>
+                        string.Equals(message.ToolApproval?.RequestId, newId, StringComparison.Ordinal)).ToolApproval!;
+                    var update = BuildToolApprovalCallUpdate(approval, ToolApprovalCallIdPrefix + newId);
                     update.AgentId = approval.AgentId;
                     channel.Writer.TryWrite((update, null, null, null, null, true, null));
                 }
 
-                foreach (var doneId in emittedApprovals.Keys.Where(id => !current.Contains(id)).ToList())
+                foreach (var doneId in emittedApprovals.Except(current).ToList())
                 {
-                    var (callId, promptCreatedAt) = emittedApprovals[doneId];
                     emittedApprovals.Remove(doneId);
-                    var userResponseMessage = messages.LastOrDefault(message =>
-                        message.From == MessageOwner.User &&
-                        message.CreatedAt >= promptCreatedAt);
                     var card = messages.FirstOrDefault(message => message.ToolApproval?.RequestId == doneId);
-                    var update = BuildToolApprovalResultUpdate(callId, userResponseMessage);
+                    var update = BuildToolApprovalResultUpdate(ToolApprovalCallIdPrefix + doneId);
                     update.AgentId = card?.ToolApproval?.AgentId;
                     channel.Writer.TryWrite((update, null, null, null, null, true, null));
                     if (card is not null)
@@ -913,7 +899,7 @@ public sealed class ChatDispatchAgent(
                                 forwarded.AgentId = prep.AgentDefinition.Id;
                                 // Freeze working-list values before advancing the native tool stream.
                                 IReadOnlyList<ChatTodoItem>? todos = prep.OwnerDefinition.IsTodoEnabled &&
-                                    forwarded.Contents?.Any(content => content is FunctionResultContent) == true
+                                    forwarded.Contents.Any(content => content is FunctionResultContent)
                                     ? [.. (await todoReader.GetAllTodosAsync(ownerSession).ConfigureAwait(false))
                                         .Select(item => new ChatTodoItem(item.Id, item.Title, item.Description, item.IsComplete))]
                                     : null;
@@ -986,18 +972,13 @@ public sealed class ChatDispatchAgent(
 
                         foreach (var request in pendingApprovals)
                         {
-                            var submission = await prep.UserScope.ToolApprovalRouter
+                            responseContents.Add(await prep.UserScope.ToolApprovalRouter
                                 .RouteAsync(request, approvalContext, runCt)
-                                .ConfigureAwait(false);
-                            responseContents.Add(submission.Response);
+                                .ConfigureAwait(false));
                         }
 
                         nextMessages = [new ChatMessage(ChatRole.User, responseContents)];
                     }
-                }
-                catch (HookDeniedException ex)
-                {
-                    error = ex;
                 }
                 catch (OperationCanceledException) when (runCt.IsCancellationRequested)
                 {
@@ -1131,7 +1112,7 @@ public sealed class ChatDispatchAgent(
                         continue;
                     }
 
-                    if (IsElicitationPseudoUpdate(update) || IsToolApprovalPseudoUpdate(update))
+                    if (IsElicitationResultUpdate(update) || IsToolApprovalResultUpdate(update))
                     {
                         PublishProjection(
                             ChatRunProjectionPhase.Continuing,
@@ -1270,16 +1251,12 @@ public sealed class ChatDispatchAgent(
             throw new UnauthorizedAccessException("Unlock your Vault Password before continuing.");
         }
 
-        var (threadId, runId, forwardedProps) = ExtractAgUiInput(runOptions.ChatOptions);
-
-        if (string.IsNullOrWhiteSpace(threadId))
-        {
-            throw new InvalidOperationException("AG-UI request missing required threadId.");
-        }
-
-        var effectiveRunId = runId ?? Guid.NewGuid().ToString("N");
+        // Every admitted run carries its AG-UI input with both IDs set.
+        _ = runOptions.ChatOptions.TryGetRunAgentInput(out var input);
+        var threadId = input!.ThreadId;
+        var forwardedProps = input.ForwardedProperties;
         var userScope = await userServiceManager.GetOrCreateScopeAsync(userId, ct).ConfigureAwait(false);
-        var (modelProviderId, agentId, attachmentIds, approvalRunMode, regenerateAssistantMessageId) =
+        var (modelProviderId, agentId, attachmentIds, regenerateAssistantMessageId) =
             ParseForwardedProps(forwardedProps);
         var requestedModelProviderId = modelProviderId;
         string? shellExecutionMode = userScope.ExecutionSettings.ProviderId;
@@ -1299,7 +1276,7 @@ public sealed class ChatDispatchAgent(
         await ConversationExecutionAccess.RequireAsync(permissions, userId, preset, ct).ConfigureAwait(false);
         var configuredProviderId = shellExecutionMode;
         shellExecutionMode = ConversationExecutionAccess.ResolveProviderId(preset, configuredProviderId);
-        approvalRunMode = ConversationExecutionAccess.ResolveRunMode(preset);
+        var approvalRunMode = ConversationExecutionAccess.ResolveRunMode(preset);
         var project = thread.ProjectId is null ? null
             : await userScope.ProjectAccess.AuthorizeAsync(thread.ProjectId, ct).ConfigureAwait(false);
         var executionDevice = project?.NodeId ?? Environment.MachineName;
@@ -1407,7 +1384,7 @@ public sealed class ChatDispatchAgent(
         if (runOptions.Goal is { } goal)
         {
             extraProviders.Add(new GoalContextProvider(userScope.ConversationGoals, userId, thread, goal.Id,
-                new GoalToolset(userScope.ConversationGoals, userId, thread, goal.Id, effectiveRunId,
+                new GoalToolset(userScope.ConversationGoals, userId, thread, goal.Id, input.RunId,
                     agentDefinition.Id, runGuard, runContextAccessor)));
         }
 
@@ -1510,7 +1487,7 @@ public sealed class ChatDispatchAgent(
             Attachments = attachments,
             WorkspaceFiles = workspaceFiles,
             RunOptions = innerRunOptions,
-            RunId = effectiveRunId,
+            RunId = input.RunId,
             ExecutionProviderId = shellExecutionMode,
             ConfiguredExecutionProviderId = configuredProviderId,
             PermissionPreset = preset,
@@ -1582,33 +1559,21 @@ public sealed class ChatDispatchAgent(
         return chatThreadNotifications.NotifyAsync(userId, new ChatThreadChanged());
     }
 
-    private static (string? ThreadId, string? RunId, JsonElement? ForwardedProps) ExtractAgUiInput(ChatOptions? chatOptions)
-    {
-        if (chatOptions is null || !chatOptions.TryGetRunAgentInput(out var input))
-        {
-            return (null, null, null);
-        }
-
-        return (input.ThreadId, input.RunId, input.ForwardedProperties);
-    }
-
     private static (
         string? ModelProviderId,
         string? AgentId,
         IReadOnlyList<string> AttachmentIds,
-        ToolApprovalRunMode ApprovalRunMode,
         string? RegenerateAssistantMessageId) ParseForwardedProps(
         JsonElement? forwardedProps)
     {
         if (forwardedProps is not { ValueKind: JsonValueKind.Object } element)
         {
-            return (null, null, Array.Empty<string>(), ToolApprovalRunMode.UseAgentPolicy, null);
+            return (null, null, Array.Empty<string>(), null);
         }
 
         string? modelProviderId = null;
         string? agentId = null;
         List<string> attachmentIds = [];
-        var approvalRunMode = ToolApprovalRunMode.UseAgentPolicy;
         string? regenerateAssistantMessageId = null;
 
         if (element.TryGetProperty("modelProviderId", out var mp) && mp.ValueKind == JsonValueKind.String)
@@ -1632,19 +1597,13 @@ public sealed class ChatDispatchAgent(
             }
         }
 
-        if (element.TryGetProperty("approvalRunMode", out var ar) && ar.ValueKind == JsonValueKind.String &&
-            Enum.TryParse<ToolApprovalRunMode>(ar.GetString(), ignoreCase: true, out var parsedMode))
-        {
-            approvalRunMode = parsedMode;
-        }
-
         if (element.TryGetProperty("regenerateAssistantMessageId", out var regenerate) &&
             regenerate.ValueKind == JsonValueKind.String)
         {
             regenerateAssistantMessageId = regenerate.GetString();
         }
 
-        return (modelProviderId, agentId, attachmentIds, approvalRunMode, regenerateAssistantMessageId);
+        return (modelProviderId, agentId, attachmentIds, regenerateAssistantMessageId);
     }
 
     private static RegenerationState? ResolveLatestRegeneration(
@@ -1906,20 +1865,13 @@ public sealed class ChatDispatchAgent(
         }, CancellationToken.None);
     }
 
-    private static bool IsElicitationPseudoUpdate(AgentResponseUpdate update)
+    private static bool IsElicitationResultUpdate(AgentResponseUpdate update)
     {
-        if (update.Contents is null)
-        {
-            return false;
-        }
-
         foreach (var content in update.Contents)
         {
-            switch (content)
+            if (content is FunctionResultContent fr && fr.CallId.StartsWith("elicit_", StringComparison.Ordinal))
             {
-                case FunctionCallContent fc when fc.CallId.StartsWith("elicit_", StringComparison.Ordinal):
-                case FunctionResultContent fr when fr.CallId.StartsWith("elicit_", StringComparison.Ordinal):
-                    return true;
+                return true;
             }
         }
 
@@ -1927,16 +1879,11 @@ public sealed class ChatDispatchAgent(
     }
 
     private static bool IsStructuralUpdate(AgentResponseUpdate update) =>
-        update.Contents?.Any(content =>
-            content is FunctionCallContent or FunctionResultContent or ToolApprovalRequestContent) == true;
+        update.Contents.Any(content =>
+            content is FunctionCallContent or FunctionResultContent or ToolApprovalRequestContent);
 
     private static bool IsElicitationCallUpdate(AgentResponseUpdate update)
     {
-        if (update.Contents is null)
-        {
-            return false;
-        }
-
         foreach (var content in update.Contents)
         {
             if (content is FunctionCallContent fc && fc.CallId.StartsWith("elicit_", StringComparison.Ordinal))
@@ -1984,11 +1931,6 @@ public sealed class ChatDispatchAgent(
     private static List<ToolApprovalRequestContent> ExtractApprovalRequests(AgentResponseUpdate update)
     {
         var requests = new List<ToolApprovalRequestContent>();
-        if (update.Contents is null)
-        {
-            return requests;
-        }
-
         foreach (var content in update.Contents)
         {
             if (content is ToolApprovalRequestContent request)
@@ -2002,7 +1944,7 @@ public sealed class ChatDispatchAgent(
 
     private static AgentResponseUpdate? WithoutApprovalRequests(AgentResponseUpdate update)
     {
-        if (update.Contents is null || update.Contents.Count == 0)
+        if (update.Contents.Count == 0)
         {
             return null;
         }
@@ -2057,11 +1999,6 @@ public sealed class ChatDispatchAgent(
 
     private static bool IsToolApprovalCallUpdate(AgentResponseUpdate update)
     {
-        if (update.Contents is null)
-        {
-            return false;
-        }
-
         foreach (var content in update.Contents)
         {
             if (content is FunctionCallContent fc && fc.CallId.StartsWith(ToolApprovalCallIdPrefix, StringComparison.Ordinal))
@@ -2073,20 +2010,13 @@ public sealed class ChatDispatchAgent(
         return false;
     }
 
-    private static bool IsToolApprovalPseudoUpdate(AgentResponseUpdate update)
+    private static bool IsToolApprovalResultUpdate(AgentResponseUpdate update)
     {
-        if (update.Contents is null)
-        {
-            return false;
-        }
-
         foreach (var content in update.Contents)
         {
-            switch (content)
+            if (content is FunctionResultContent fr && fr.CallId.StartsWith(ToolApprovalCallIdPrefix, StringComparison.Ordinal))
             {
-                case FunctionCallContent fc when fc.CallId.StartsWith(ToolApprovalCallIdPrefix, StringComparison.Ordinal):
-                case FunctionResultContent fr when fr.CallId.StartsWith(ToolApprovalCallIdPrefix, StringComparison.Ordinal):
-                    return true;
+                return true;
             }
         }
 
@@ -2107,15 +2037,8 @@ public sealed class ChatDispatchAgent(
             [new FunctionCallContent(callId, ToolApprovalToolName, arguments)]);
     }
 
-    private static AgentResponseUpdate BuildToolApprovalResultUpdate(string callId, ChatDisplayMessage? userResponseMessage)
-    {
-        object result = userResponseMessage is null
-            ? "submitted"
-            : new { userResponseMessage };
-
-        return new AgentResponseUpdate(ChatRole.Tool,
-            [new FunctionResultContent(callId, result)]);
-    }
+    private static AgentResponseUpdate BuildToolApprovalResultUpdate(string callId) =>
+        new(ChatRole.Tool, [new FunctionResultContent(callId, "submitted")]);
 
     private static string BuildTitleConversationText(ChatThread thread)
     {

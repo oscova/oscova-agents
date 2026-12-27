@@ -133,9 +133,6 @@ public static class ElicitationUtilities
                     }
 
                     break;
-
-                default:
-                    continue;
             }
 
             fields.Add(new ElicitationEnumField
@@ -188,13 +185,7 @@ public static class ElicitationUtilities
             }
         }
 
-        if (detectedType is null)
-        {
-            logger.LogWarning("Elicitation request schema type could not be determined.");
-            return false;
-        }
-
-        schemaType = detectedType.Value;
+        schemaType = detectedType!.Value;
         return true;
     }
 
@@ -260,46 +251,19 @@ public static class ElicitationUtilities
         switch (schemaType)
         {
             case ElicitationSchemaType.Boolean:
-                var booleanFields = CreateBooleanFields(properties);
-                if (booleanFields.Count == 0)
-                {
-                    logger.LogWarning("Elicitation request had no boolean fields to render.");
-                    return null;
-                }
-
-                request.BooleanFields = booleanFields;
+                request.BooleanFields = CreateBooleanFields(properties);
                 break;
 
             case ElicitationSchemaType.String:
-                var stringFields = CreateStringFields(properties);
-                if (stringFields.Count == 0)
-                {
-                    logger.LogWarning("Elicitation request had no string fields to render.");
-                    return null;
-                }
-
-                request.StringFields = stringFields;
+                request.StringFields = CreateStringFields(properties);
                 break;
 
             case ElicitationSchemaType.Number:
-                var numberFields = CreateNumberFields(properties);
-                if (numberFields.Count == 0)
-                {
-                    logger.LogWarning("Elicitation request had no numeric fields to render.");
-                    return null;
-                }
-
-                request.NumberFields = numberFields;
+                request.NumberFields = CreateNumberFields(properties);
                 break;
 
             case ElicitationSchemaType.Enum:
                 var enumFields = CreateEnumFields(properties);
-                if (enumFields.Count == 0)
-                {
-                    logger.LogWarning("Elicitation request had no enum fields to render.");
-                    return null;
-                }
-
                 foreach (var field in enumFields)
                 {
                     if (field.Options.Count == 0)
@@ -311,10 +275,6 @@ public static class ElicitationUtilities
 
                 request.EnumFields = enumFields;
                 break;
-
-            default:
-                logger.LogWarning("Unsupported elicitation schema type '{SchemaType}'.", schemaType);
-                return null;
         }
 
         return request;

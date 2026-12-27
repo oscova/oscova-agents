@@ -31,7 +31,7 @@ public sealed class TextChannelToolApprovalService : ITextChannelToolApprovalSer
         _logger = logger;
     }
 
-    public async Task<ToolApprovalSubmission> HandleApprovalAsync(
+    public async Task<ToolApprovalResponseContent> HandleApprovalAsync(
         ToolApprovalRequestContent request,
         ToolApprovalRequestContent displaySource,
         ToolApprovalReview? review,
@@ -67,15 +67,13 @@ public sealed class TextChannelToolApprovalService : ITextChannelToolApprovalSer
                 {
                     // Text channels keep the raw "yes" reply visible, so we send an explicit approval acknowledgement before the run resumes.
                     await _transport.SendAcknowledgementAsync(origin, "Approved.", timeoutCts.Token).ConfigureAwait(false);
-                    var response = request.CreateResponse(approved: true, "Approved by user");
-                    return new ToolApprovalSubmission(response, null);
+                    return request.CreateResponse(approved: true, "Approved by user");
                 }
 
                 if (words.Length > 0 && words.All(RejectKeywords.Contains))
                 {
                     await _transport.SendAcknowledgementAsync(origin, "Rejected.", timeoutCts.Token).ConfigureAwait(false);
-                    var response = request.CreateResponse(approved: false, "Rejected by user");
-                    return new ToolApprovalSubmission(response, null);
+                    return request.CreateResponse(approved: false, "Rejected by user");
                 }
 
                 if (attempt < MaxAttempts)
@@ -221,9 +219,6 @@ public sealed class TextChannelToolApprovalService : ITextChannelToolApprovalSer
         };
     }
 
-    private static ToolApprovalSubmission Cancelled(ToolApprovalRequestContent request)
-    {
-        var response = request.CreateResponse(approved: false, "Cancelled");
-        return new ToolApprovalSubmission(response, null);
-    }
+    private static ToolApprovalResponseContent Cancelled(ToolApprovalRequestContent request) =>
+        request.CreateResponse(approved: false, "Cancelled");
 }

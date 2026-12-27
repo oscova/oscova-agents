@@ -52,8 +52,7 @@ public partial class ChatPanel
                     UserMessageId = card.SavedState!.AnswerMessageId,
                     QuestionAnswer = answer,
                     AgentId = ChatThread.AgentId,
-                    ModelProviderId = SelectedModelProviderId?.ToString(),
-                    ApprovalRunMode = _toolApprovalRunMode
+                    ModelProviderId = SelectedModelProviderId?.ToString()
                 }, startCts.Token, ConfirmBudgetAsync);
                 if (accepted)
                 {

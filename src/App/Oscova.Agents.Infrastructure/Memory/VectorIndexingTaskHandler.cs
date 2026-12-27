@@ -73,7 +73,6 @@ public sealed class VectorIndexingTaskHandler(
                     userId,
                     agentId,
                     thread,
-                    agentDefinition.IsMemoryEnabled,
                     requireLocalEndpoint: requireLocalEndpoint,
                     ct: ct).ConfigureAwait(false);
             }

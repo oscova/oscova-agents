@@ -77,14 +77,6 @@ public static class EncryptedVectorStorage
 
     private sealed class AccessLease : IDisposable
     {
-        private int _disposed;
-
-        public void Dispose()
-        {
-            if (Interlocked.Exchange(ref _disposed, 1) == 0)
-            {
-                AccessGate.Release();
-            }
-        }
+        public void Dispose() => AccessGate.Release();
     }
 }
