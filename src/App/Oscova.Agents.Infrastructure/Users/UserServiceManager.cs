@@ -827,14 +827,6 @@ public sealed class UserServiceManager(
                 crewService,
                 referenceCleanupService,
                 services.GetRequiredService<ILogger<AgentTaskManagementService>>());
-            // The registry toolset connects MCP servers before AppService exists, so bind its post-connect UI/tool refresh here.
-            mcpRegistryToolset.RefreshToolCollection = () =>
-            {
-                appService.SyncTools();
-                appService.NotifyStateChanged();
-            };
-            mcpRegistryToolset.ConnectProjectToolsAsync = async (context, ct) =>
-                await mcpServerHub.GetRunToolsAsync(crewService.Tools, context, ct).ConfigureAwait(false);
             mcpServerHub.ToolCollectionChanged = () =>
             {
                 appService.SyncTools();

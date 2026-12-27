@@ -492,7 +492,7 @@ public sealed class AgentTaskManagementService(
             return (null, "The selected agent is no longer available.");
         }
 
-        var catalog = TaskRunScopeValidationCatalogFactory.Create(appService, crewService, userId, userDirectoryService);
+        var catalog = TaskRunScopeValidationCatalogFactory.Create(appService, crewService, userId, userDirectoryService, scope.AllowedToolNames);
         var sanitizedScope = scope.Clone();
         var sanitization = ToolReferenceSanitizer.RemoveUnavailableTools(
             sanitizedScope.AllowedToolNames, sanitizedScope.PinnedToolNames, sanitizedScope.ToolPolicies,

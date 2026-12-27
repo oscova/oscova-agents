@@ -3,7 +3,6 @@ using System.Text.Json;
 using Oscova.Agents.Core.ApiContracts.Chat;
 using Microsoft.Extensions.Options;
 using Oscova.Agents.Notifications;
-using Oscova.Agents.Core.Mcp;
 
 namespace Oscova.Agents.Host.Server.Chat;
 
@@ -55,7 +54,7 @@ internal sealed record ChatRunSnapshot(
     ChatRunOutcome Outcome,
     IReadOnlyList<ChatDisplayMessage>? RunMessages,
     bool NodeUnavailable = false,
-    McpConnectionException? McpFailure = null, ChatPermissionPreset? PermissionPreset = null,
+    ChatPermissionPreset? PermissionPreset = null,
     IReadOnlyList<ChatTodoItem>? Todos = null, bool ProjectFolderUnavailable = false, bool ProviderRejected = false,
     string? HookStatus = null, DateTimeOffset? ContinuationStartedAt = null, string? ReplacedUserMessageId = null);
 
@@ -86,9 +85,9 @@ internal sealed class ChatRunProjection(
         owner.Publish(userId, entry, runMessages, phase, kind, todos);
 
     /// <summary>Marks this exact run terminal while preserving its last display slice.</summary>
-    internal void Complete(ChatRunOutcome outcome, bool nodeUnavailable = false, McpConnectionException? mcpFailure = null,
+    internal void Complete(ChatRunOutcome outcome, bool nodeUnavailable = false,
         bool projectFolderUnavailable = false, bool providerRejected = false) =>
-        owner.Complete(userId, entry, outcome, nodeUnavailable, mcpFailure, projectFolderUnavailable, providerRejected);
+        owner.Complete(userId, entry, outcome, nodeUnavailable, projectFolderUnavailable, providerRejected);
 }
 
 /// <summary>Publishes detached display state for replaceable chat-panel subscribers.</summary>
@@ -183,7 +182,6 @@ public sealed class ChatRunProjectionStore
                 entry.Outcome,
                 messages,
                 entry.NodeUnavailable,
-                entry.McpFailure,
                 entry.PermissionPreset,
                 entry.Todos is { } todos ? [.. todos] : null,
                 entry.ProjectFolderUnavailable,
@@ -275,7 +273,7 @@ public sealed class ChatRunProjectionStore
     }
 
     /// <summary>Completes a run only when its exact entry is still current.</summary>
-    internal void Complete(string userId, Entry entry, ChatRunOutcome outcome, bool nodeUnavailable, McpConnectionException? mcpFailure,
+    internal void Complete(string userId, Entry entry, ChatRunOutcome outcome, bool nodeUnavailable,
         bool projectFolderUnavailable, bool providerRejected)
     {
         ChatRunSignal? signal = null;
@@ -289,7 +287,6 @@ public sealed class ChatRunProjectionStore
             current.Phase = ChatRunProjectionPhase.Terminal;
             current.Outcome = outcome;
             current.NodeUnavailable = nodeUnavailable;
-            current.McpFailure = mcpFailure;
             current.ProjectFolderUnavailable = projectFolderUnavailable;
             current.ProviderRejected = providerRejected;
             current.Sequence++;
@@ -343,7 +340,6 @@ public sealed class ChatRunProjectionStore
         internal bool NodeUnavailable { get; set; }
         internal bool ProjectFolderUnavailable { get; set; }
         internal bool ProviderRejected { get; set; }
-        internal McpConnectionException? McpFailure { get; set; }
         internal JsonElement? SerializedMessages { get; set; }
         internal IReadOnlyList<ChatTodoItem>? Todos { get; set; }
         internal string? HookStatus { get; set; }

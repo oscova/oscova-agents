@@ -971,8 +971,6 @@
   <data name="Chat.ToolApprovalProjectWarning" xml:space="preserve"><value>Berjalan di perangkat proyek yang dipilih dengan izin sistem operasi akun perangkat tersebut.</value></data>
   <data name="Chat.Project.NodeOffline" xml:space="preserve"><value>Node yang dipilih sedang offline. Jalankan Oscova node di perangkat tersebut dan coba lagi.</value></data>
   <data name="Chat.Project.FolderMissing" xml:space="preserve"><value>Folder proyek tidak ditemukan. Pulihkan folder itu, lalu coba lagi.</value></data>
-  <data name="Chat.Mcp.ConnectionFailed" xml:space="preserve"><value>Koneksi MCP '{0}' tidak dapat dimulai. Buka pengaturan server MCP, periksa konfigurasinya pada perangkat eksekusi, lalu hubungkan kembali.</value></data>
-  <data name="Chat.Mcp.DockerMissing" xml:space="preserve"><value>Koneksi MCP '{0}' tidak dapat dimulai. Instal Docker atau pilih eksekusi MCP native pada perangkat eksekusi.</value></data>
   <data name="Chat.Workspace.Preview" xml:space="preserve">
     <value>Pratinjau</value>
   </data>

@@ -971,8 +971,6 @@
   <data name="Chat.ToolApprovalProjectWarning" xml:space="preserve"><value>يعمل على جهاز المشروع المحدد باستخدام أذونات نظام التشغيل لحساب ذلك الجهاز.</value></data>
   <data name="Chat.Project.NodeOffline" xml:space="preserve"><value>العقدة المحددة غير متصلة. شغّل Oscova node على ذلك الجهاز وحاول مرة أخرى.</value></data>
   <data name="Chat.Project.FolderMissing" xml:space="preserve"><value>مجلد المشروع مفقود. استعده ثم حاول مرة أخرى.</value></data>
-  <data name="Chat.Mcp.ConnectionFailed" xml:space="preserve"><value>تعذّر بدء اتصال MCP ‏'{0}'. افتح إعدادات خادم MCP، وتحقق من إعداداته على جهاز التنفيذ، ثم أعد الاتصال.</value></data>
-  <data name="Chat.Mcp.DockerMissing" xml:space="preserve"><value>تعذّر بدء اتصال MCP ‏'{0}'. ثبّت Docker أو اختر تشغيل MCP مباشرةً على جهاز التنفيذ.</value></data>
   <data name="Chat.Workspace.Preview" xml:space="preserve">
     <value>معاينة</value>
   </data>

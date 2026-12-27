@@ -971,8 +971,6 @@
   <data name="Chat.ToolApprovalProjectWarning" xml:space="preserve"><value>منتخب پروجیکٹ کے آلے پر اس آلے کے اکاؤنٹ کی آپریٹنگ سسٹم اجازتوں کے ساتھ چلتا ہے۔</value></data>
   <data name="Chat.Project.NodeOffline" xml:space="preserve"><value>منتخب نوڈ آف لائن ہے۔ اس آلے پر Oscova node شروع کریں اور دوبارہ کوشش کریں۔</value></data>
   <data name="Chat.Project.FolderMissing" xml:space="preserve"><value>پروجیکٹ فولڈر موجود نہیں ہے۔ اسے بحال کریں، پھر دوبارہ کوشش کریں۔</value></data>
-  <data name="Chat.Mcp.ConnectionFailed" xml:space="preserve"><value>MCP کنکشن '{0}' شروع نہیں ہو سکا۔ MCP سرور کی ترتیبات کھولیں، عمل درآمد والے آلے پر اس کی ترتیب چیک کریں اور دوبارہ جڑیں۔</value></data>
-  <data name="Chat.Mcp.DockerMissing" xml:space="preserve"><value>MCP کنکشن '{0}' شروع نہیں ہو سکا۔ عمل درآمد والے آلے پر Docker انسٹال کریں یا MCP کو براہ راست چلانے کا اختیار منتخب کریں۔</value></data>
   <data name="Chat.Workspace.Preview" xml:space="preserve">
     <value>پیش نظارہ</value>
   </data>

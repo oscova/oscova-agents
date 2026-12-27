@@ -407,8 +407,6 @@ public static class ChatTextKeys
     public const string ProjectPermissionDisabled = "Chat.Project.PermissionDisabled";
     public const string ProjectNodeRequired = "Chat.Project.NodeRequired";
     public const string NodeArtifactsUnavailable = "Chat.Artifacts.NodeUnavailable";
-    public const string McpConnectionFailed = "Chat.Mcp.ConnectionFailed";
-    public const string McpDockerMissing = "Chat.Mcp.DockerMissing";
 
     public const string ProjectAdd = "Chat.Project.Add";
     public const string ProjectName = "Chat.Project.Name";

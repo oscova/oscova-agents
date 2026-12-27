@@ -13,7 +13,7 @@ Oscova publishes `AIFunction` instances from built-in toolsets, plugin toolsets,
 | --- | --- | --- | --- |
 | Built-in toolset | The runtime synchronizes an `IAgentToolset` through `ToolsetRegistration`. | `<owner>__<tool>` | The registered instance backs its reflected functions until the catalogue is synchronized again. |
 | Plugin toolset | An enabled plugin registers a user-scoped factory with `AgentPluginBuilder.AddToolset`. | `<plugin-id>__<owner>__<tool>` | One instance is created while assembling each user scope and can serve multiple runs in that scope. Plugin activation changes require a host restart. |
-| MCP tool | A connected server publishes existing `AIFunction` instances and their source metadata. | `<server-name>__<tool>` | Tools remain available while the server is connected. A disconnected server or exited STDIO process loses its tools. Reconnect operations update the catalogue live. |
+| MCP tool | A connected server publishes existing `AIFunction` instances and their source metadata. | `<server-name>__<tool>` | Tools stay listed while the server is closed or down, and the next call connects it again. Reconnect operations update the catalogue live. |
 
 Use `IAgentOrchestrator.SyncTools` to synchronize tools in a runtime. It accepts reflected `ToolsetRegistration` entries, existing external `AIFunction` instances, and `ExternalToolMetadata`.
 

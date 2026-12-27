@@ -715,8 +715,7 @@ public sealed class ChatRunHost(
             }
 
             // The detached panel receives only the known safe failure category, never raw exception details.
-            run.Projection.Complete(outcome, failure is NodeUnavailableException,
-                failure as Oscova.Agents.Core.Mcp.McpConnectionException, failure is ProjectFolderUnavailableException,
+            run.Projection.Complete(outcome, failure is NodeUnavailableException, failure is ProjectFolderUnavailableException,
                 failure is ModelProviderRequestRejectedException);
             run.Guard.Dispose();
             // Explicit Resume can arrive before a canceled worker releases the thread.

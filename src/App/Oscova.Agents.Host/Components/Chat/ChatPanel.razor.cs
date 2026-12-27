@@ -419,25 +419,15 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
     private bool _nodeUnavailableFailure;
     private bool _projectFolderFailure;
     private bool _providerRejected;
-    private Oscova.Agents.Core.Mcp.McpConnectionException? _mcpFailure;
     private string FailedRunMessage => _nodeUnavailableFailure
         ? Loc.GetOrDefault(ChatTextKeys.ProjectNodeOffline, "The selected node is offline. Start Oscova node on that device and try again.")
         : _projectFolderFailure
             ? Loc.GetOrDefault(ChatTextKeys.ProjectFolderMissing, "The project folder is missing. Restore it, then try again.")
         : _providerRejected
             ? Loc.GetOrDefault(ChatTextKeys.ProviderRejected, "The model provider rejected this request. Check this provider's model and Reasoning effort in Model Providers. The log has the provider's reason.")
-        : _mcpFailure is { } failure
-            ? failure.DockerMissing
-                ? FormatChatText(ChatTextKeys.McpDockerMissing, "MCP connection '{0}' could not start. Install Docker or select native MCP execution on the execution device.", McpServerLabel(failure.ServerId))
-                : FormatChatText(ChatTextKeys.McpConnectionFailed, "MCP connection '{0}' could not start. Open MCP server settings, check its configuration on the execution device, and reconnect.", McpServerLabel(failure.ServerId))
             : Loc.GetOrDefault(ChatTextKeys.ResponseFailed, "The chat response could not be completed.");
     private string? _failedUserMessageId;
     private bool _lastProjectedToolActivity;
-
-    private string McpServerLabel(string serverId) =>
-        UserScope.McpToolSettings.GetAvailable()
-            .FirstOrDefault(server => string.Equals(server.Id.ToString(), serverId, StringComparison.OrdinalIgnoreCase))?.Name
-        ?? serverId;
 
     private sealed class PendingAttachment
     {
@@ -3336,7 +3326,6 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         _projectFolderFailure = snapshot.ProjectFolderUnavailable;
         _providerRejected = snapshot.ProviderRejected;
         _hookStatus = snapshot.Phase == ChatRunProjectionPhase.Terminal ? null : snapshot.HookStatus;
-        _mcpFailure = snapshot.McpFailure;
         _failedUserMessageId = _showFailedRunNotice ? snapshot.UserMessageId : null;
         if (_showFailedRunNotice && snapshot.ContinuationStartedAt.HasValue)
         {

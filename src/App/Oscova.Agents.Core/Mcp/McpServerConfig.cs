@@ -69,6 +69,19 @@ public sealed partial class McpServerConfig
 
     public bool IsEnabled { get; set; } = true;
 
+    /// <summary>Whether a qualified tool name belongs to this server, connected or not.</summary>
+    public bool Supplies(string toolName)
+    {
+        var prefix = ToolNaming.NormalizeQualifier(Name) + ToolNaming.WireSeparator;
+        // A hashed long wire name keeps only a trimmed prefix before "__" and 8 hex digits, so a server whose prefix it starts owns it.
+        return prefix.Length > ToolNaming.WireSeparator.Length &&
+            (toolName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ||
+             (toolName.Length > 10 &&
+              toolName[^10..^8] == ToolNaming.WireSeparator &&
+              toolName[^8..].All(char.IsAsciiHexDigitLower) &&
+              prefix.StartsWith(toolName[..^10], StringComparison.OrdinalIgnoreCase)));
+    }
+
     public bool IsValidForConnect()
     {
         if (!Enum.IsDefined(NetworkScope) || string.IsNullOrWhiteSpace(Name))

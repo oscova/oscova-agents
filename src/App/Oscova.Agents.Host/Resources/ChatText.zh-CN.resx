@@ -971,8 +971,6 @@
   <data name="Chat.ToolApprovalProjectWarning" xml:space="preserve"><value>在所选项目的设备上运行，使用该设备账户的操作系统权限。</value></data>
   <data name="Chat.Project.NodeOffline" xml:space="preserve"><value>所选节点已离线。请在该设备上启动 Oscova node，然后重试。</value></data>
   <data name="Chat.Project.FolderMissing" xml:space="preserve"><value>项目文件夹缺失。请恢复该文件夹，然后重试。</value></data>
-  <data name="Chat.Mcp.ConnectionFailed" xml:space="preserve"><value>无法启动 MCP 连接“{0}”。请打开 MCP 服务器设置，检查执行设备上的配置，然后重新连接。</value></data>
-  <data name="Chat.Mcp.DockerMissing" xml:space="preserve"><value>无法启动 MCP 连接“{0}”。请在执行设备上安装 Docker，或选择原生 MCP 执行方式。</value></data>
   <data name="Chat.Workspace.Preview" xml:space="preserve">
     <value>预览</value>
   </data>

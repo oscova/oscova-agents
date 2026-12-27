@@ -192,7 +192,8 @@ namespace Oscova.Agents.Infrastructure.Tasks
                     AgentId = task.AgentId
                 };
 
-                var validationCatalog = TaskRunScopeValidationCatalogFactory.Create(userScope, userDirectoryService);
+                var validationCatalog = TaskRunScopeValidationCatalogFactory.Create(
+                    userScope, userDirectoryService, task.RunScope?.AllowedToolNames ?? agentDefinition.AllowedToolNames);
                 var runScope = SanitizeRunScope(task, validationCatalog);
                 string? shellExecutionMode = userScope.ExecutionSettings.ProviderId;
                 // Task runs save oversized tool output inside the task directory so it is deleted with the task.

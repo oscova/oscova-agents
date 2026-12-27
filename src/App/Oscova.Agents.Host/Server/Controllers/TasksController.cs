@@ -58,7 +58,7 @@ public sealed class TasksController(
     {
         var userScope = await GetUserScopeAsync(ct);
         var appService = userScope.AppService;
-        var taskCatalog = TaskRunScopeValidationCatalogFactory.Create(userScope, userDirectoryService);
+        var taskCatalog = TaskRunScopeValidationCatalogFactory.Create(userScope, userDirectoryService, []);
         // A missing catalogue must fail closed instead of exposing the foreground tool list.
         IReadOnlySet<string> taskToolNames = taskCatalog.ToolNames ?? new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var userId = userScope.UserId;

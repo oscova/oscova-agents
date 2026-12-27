@@ -899,8 +899,6 @@
   <data name="Chat.ToolApprovalProjectWarning" xml:space="preserve"><value>Runs on the selected project&apos;s device with that device account&apos;s operating-system permissions.</value></data>
   <data name="Chat.Project.NodeOffline" xml:space="preserve"><value>The selected node is offline. Start Oscova node on that device and try again.</value></data>
   <data name="Chat.Project.FolderMissing" xml:space="preserve"><value>The project folder is missing. Restore it, then try again.</value></data>
-  <data name="Chat.Mcp.ConnectionFailed" xml:space="preserve"><value>MCP connection '{0}' could not start. Open MCP server settings, check its configuration on the execution device, and reconnect.</value></data>
-  <data name="Chat.Mcp.DockerMissing" xml:space="preserve"><value>MCP connection '{0}' could not start. Install Docker or select native MCP execution on the execution device.</value></data>
   <data name="Chat.Workspace.Preview" xml:space="preserve">
     <value>Preview</value>
   </data>

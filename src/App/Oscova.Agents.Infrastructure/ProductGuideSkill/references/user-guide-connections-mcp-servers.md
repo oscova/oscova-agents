@@ -125,7 +125,7 @@ Changes to a saved connection affect its tools.
 
 - Add and edit save the server separately from the connection result. If connection fails, the server stays in the list with a warning and the failure reason.
 - Tool changes synchronize after add, edit, delete and reconnect without a restart. Agents may still need their tool governance settings updated before they can call new tools.
-- A connected STDIO process that exits loses its tools until it reconnects.
+- A server that exits, restarts or is unused for 30 minutes keeps its tools. The next tool call connects it again.
 
 ### Where STDIO servers run
 
@@ -150,7 +150,7 @@ Prefer a bare Host-process key when the secret already exists in Oscova's enviro
 
 | Problem | Action |
 |---|---|
-| Chat reports an MCP startup failure | Check the named connection on its execution device and reconnect it. If Docker is missing, install it on that device or select native execution. Agents without tools from that connection continue. |
+| The agent says an MCP connection is not available | Check the named connection on its execution device and reconnect it. If Docker is missing, install it on that device or select native execution. The agent continues without that connection's tools. |
 | HTTP server stays unavailable | Confirm the endpoint is an absolute URL, reachable from the Oscova host, with the required headers. |
 | STDIO server does not start | Confirm the command is on `PATH`, or use a full path the host process can execute. |
 | Arguments | **Arguments look wrong:** the editor splits arguments on spaces. Use a wrapper script for complex shell quoting. |

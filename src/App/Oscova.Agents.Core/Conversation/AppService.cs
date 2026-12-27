@@ -61,6 +61,7 @@ public class AppService(
         (Guid ProviderId, bool AirGapped),
         CachedModelClient> _cachedClients = [];
     private readonly SemaphoreSlim _clientGate = new(1, 1);
+    private readonly Lock _toolSyncLock = new();
     private bool _clientsDisposed;
 
     /// <summary>Keeps native client ownership independent of replaceable routing and accounting wrappers.</summary>
@@ -168,7 +169,9 @@ public class AppService(
             }
 
             crewService.InvalidateAll();
-            await ReloadMcpToolsAsync().ConfigureAwait(false);
+            // MCP servers are listed in the background, so no server holds back the unlock.
+            mcpServerHub.LoadTools(mcpSettings.GetAvailable());
+            SyncTools();
             await LoadMainAgentAsync().ConfigureAwait(false);
             await LoadCustomAgentsCoreAsync().ConfigureAwait(false);
 
@@ -231,12 +234,24 @@ public class AppService(
 
     public void SyncTools()
     {
-        crewService.SyncTools(mcpServerHub.Tools, mcpServerHub.ToolMetadata);
-        crewService.ApplyToolGovernance(toolGovernanceSettings);
+        // Several MCP servers can finish listing at once. The last caller to read the tools is the last one to publish them.
+        lock (_toolSyncLock)
+        {
+            crewService.SyncTools(mcpServerHub.Tools, mcpServerHub.ToolMetadata);
+            crewService.ApplyToolGovernance(toolGovernanceSettings);
+        }
+
         logger.LogDebug(
             "Crew tools synchronized. MCP tools: {McpToolCount}, total tools: {TotalToolCount}",
             mcpServerHub.Tools.Count,
             crewService.Tools.Count);
+    }
+
+    /// <summary>Returns the given tool names that belong to a configured MCP server, connected or not.</summary>
+    public IEnumerable<string> McpServerToolNames(IEnumerable<string> toolNames)
+    {
+        var servers = mcpSettings.GetAvailable();
+        return toolNames.Where(name => name is not null && servers.Any(server => server.Supplies(name)));
     }
 
     public async Task<IChatClient> GetChatClientAsync()
@@ -654,26 +669,6 @@ public class AppService(
             llmSettings.SelectedChatModelProviderId == config.Id &&
             !string.IsNullOrWhiteSpace(modelDownloadSettings.DefaultLocalModelFileName) &&
             string.Equals(config.ModelId, modelDownloadSettings.DefaultLocalModelFileName, StringComparison.Ordinal);
-    }
-
-    public async Task ReloadMcpToolsAsync()
-    {
-        try
-        {
-            var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
-            await mcpServerHub.LoadToolsAsync(mcpSettings.GetAvailable(), cts.Token).ConfigureAwait(false);
-            crewService.SyncTools(mcpServerHub.Tools, mcpServerHub.ToolMetadata);
-            crewService.ApplyToolGovernance(toolGovernanceSettings);
-            logger.LogDebug(
-                "Reloaded MCP tools from settings. Configured servers: {ServerCount}, connected MCP tools: {McpToolCount}, total tools: {TotalToolCount}",
-                mcpSettings.McpServerConfigs.Count,
-                mcpServerHub.Tools.Count,
-                crewService.Tools.Count);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Failed to load MCP tools from configured servers.");
-        }
     }
 
     // Loads the user's main agent. The file is seeded eagerly by UserServiceManager.ProvisionUserAsync

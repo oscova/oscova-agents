@@ -9,7 +9,6 @@ using Microsoft.Extensions.Options;
 using Oscova.Agents.Core.Conversation;
 using Oscova.Agents.Core.Interfaces;
 using Oscova.Agents.Core.Nodes;
-using Oscova.Agents.Core.Mcp;
 using Oscova.Agents.Core.Projects;
 using Oscova.Agents.Host.Server.Chat;
 using Oscova.Agents.Infrastructure.Users;
@@ -127,7 +126,7 @@ public static class ChatAgentStreamEndpoint
                 }
 
                 yield return enumerator.Current is RunErrorEvent error
-                    ? stream.Failure is NodeUnavailableException or McpConnectionException or ProjectFolderUnavailableException or ModelProviderRequestRejectedException
+                    ? stream.Failure is NodeUnavailableException or ProjectFolderUnavailableException or ModelProviderRequestRejectedException
                         ? new RunErrorEvent { Code = error.Code, Message = relabelIds(RecoveryMessage(stream.Failure)) }
                         : new RunErrorEvent { Code = error.Code, Message = relabelIds(error.Message) }
                     : enumerator.Current;
@@ -139,7 +138,7 @@ public static class ChatAgentStreamEndpoint
                 {
                     Code = "RunFailed",
                     // Only known recovery exceptions supply text, raw transport errors may contain secrets.
-                    Message = failure is NodeUnavailableException or McpConnectionException or ProjectFolderUnavailableException or ModelProviderRequestRejectedException ? relabelIds(RecoveryMessage(failure)) : "The chat response could not be completed."
+                    Message = failure is NodeUnavailableException or ProjectFolderUnavailableException or ModelProviderRequestRejectedException ? relabelIds(RecoveryMessage(failure)) : "The chat response could not be completed."
                 };
             }
         }
@@ -149,7 +148,7 @@ public static class ChatAgentStreamEndpoint
         }
     }
 
-    // Run errors can name provider and MCP server ids; the user sees its own labels.
+    // Run errors can name provider ids. The user sees its own labels.
     private static string RelabelIds(UserServiceManager userServiceManager, IAgentCatalog agentCatalog, string userId, string text) =>
         userServiceManager.TryGetExistingScope(userId, out var scope) ? UserLabelMap.Create(scope, agentCatalog).ReplaceIds(text) : text;
 

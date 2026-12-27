@@ -17,17 +17,20 @@ public static class TaskRunScopeValidationCatalogFactory
     /// </summary>
     public static TaskRunScopeValidationCatalog Create(
         UserServiceScope userScope,
-        IUserDirectoryService userDirectoryService)
-        => Create(userScope.AppService, userScope.CrewService, userScope.UserId, userDirectoryService);
+        IUserDirectoryService userDirectoryService,
+        IEnumerable<string> assignedToolNames)
+        => Create(userScope.AppService, userScope.CrewService, userScope.UserId, userDirectoryService, assignedToolNames);
 
     /// <summary>
     /// Creates a validation catalog from the individual user runtime services.
+    /// The assigned tool names of a configured MCP server stay valid while it has no list, so a task keeps them at a save and at its run.
     /// </summary>
     public static TaskRunScopeValidationCatalog Create(
         AppService appService,
         AgentCompositionService crewService,
         string userId,
-        IUserDirectoryService userDirectoryService)
+        IUserDirectoryService userDirectoryService,
+        IEnumerable<string> assignedToolNames)
     {
         var availableAgents = new[] { appService.MainAgentDefinition }
             .Concat(appService.CustomAgentDefinitions);
@@ -42,6 +45,7 @@ public static class TaskRunScopeValidationCatalogFactory
             ToolNames = crewService.Tools
                 .Select(tool => tool.Name)
                 .Concat(crewService.MemoryToolNames)
+                .Concat(appService.McpServerToolNames(assignedToolNames))
                 .Where(name => !string.Equals(
                     name,
                     HostShellToolset.QualifiedToolName,

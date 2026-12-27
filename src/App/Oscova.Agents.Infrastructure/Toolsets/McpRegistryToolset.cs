@@ -39,14 +39,6 @@ public sealed class McpRegistryToolset(
         ToolNaming.BuildToolsetQualifiedName<McpRegistryToolset>(nameof(InstallMcpServerAsync));
     private readonly ConcurrentDictionary<string, McpRegistryServer> _reviewed = new(StringComparer.Ordinal);
 
-    /// <summary>
-    /// Refreshes the crew tool collection after a live MCP connect so newly discovered tools can be granted immediately.
-    /// </summary>
-    public Action? RefreshToolCollection { get; set; }
-
-    /// <summary>Discovers newly installed tools in the current project's retained connection.</summary>
-    public Func<RunContext, CancellationToken, Task>? ConnectProjectToolsAsync { get; set; }
-
     [DisplayName("search")]
     [AgentTool]
     [Description("Search the official MCP registry using part of a server name.\nIf the requested server is missing, refine query or increase max.\nReturns up to max matches with install options and required fields. total counts retrieved matches. hasMore marks omitted matches.\nUse mcpregistry__install with the server 'name' and chosen option 'kind'.")]
@@ -249,20 +241,7 @@ public sealed class McpRegistryToolset(
         {
             using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             timeoutCts.CancelAfter(TimeSpan.FromSeconds(30));
-            if (context.ProjectId is not null)
-            {
-                var connect = ConnectProjectToolsAsync ?? throw new InvalidOperationException("Project MCP execution is not initialized.");
-                await connect(context, timeoutCts.Token).ConfigureAwait(false);
-                var count = mcpServerHub.ToolMetadata.Values.Count(tool => tool.ServerName == config.Name);
-                connection = new McpServerConnectionResult
-                {
-                    ServerId = config.Id,
-                    ServerName = config.Name,
-                    IsConnected = count > 0,
-                    ToolCount = count
-                };
-            }
-            else { connection = await mcpServerHub.AddServerAsync(config, timeoutCts.Token).ConfigureAwait(false); }
+            connection = await mcpServerHub.AddServerAsync(config, timeoutCts.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -290,7 +269,6 @@ public sealed class McpRegistryToolset(
         IReadOnlyList<string> grantedTools;
         try
         {
-            RefreshToolCollection?.Invoke();
             grantedTools = await GrantConnectedToolsAsync(config.Name, context.CurrentAgentId, cancellationToken).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)

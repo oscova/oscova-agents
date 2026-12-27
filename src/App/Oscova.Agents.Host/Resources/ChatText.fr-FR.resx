@@ -971,8 +971,6 @@
   <data name="Chat.ToolApprovalProjectWarning" xml:space="preserve"><value>S’exécute sur l’appareil du projet sélectionné avec les autorisations du système d’exploitation du compte de cet appareil.</value></data>
   <data name="Chat.Project.NodeOffline" xml:space="preserve"><value>Le nœud sélectionné est hors ligne. Démarrez Oscova node sur cet appareil et réessayez.</value></data>
   <data name="Chat.Project.FolderMissing" xml:space="preserve"><value>Le dossier du projet est introuvable. Restaurez-le, puis réessayez.</value></data>
-  <data name="Chat.Mcp.ConnectionFailed" xml:space="preserve"><value>Impossible de démarrer la connexion MCP '{0}'. Ouvrez les paramètres du serveur MCP, vérifiez sa configuration sur l’appareil d’exécution, puis reconnectez-le.</value></data>
-  <data name="Chat.Mcp.DockerMissing" xml:space="preserve"><value>Impossible de démarrer la connexion MCP '{0}'. Installez Docker ou choisissez l’exécution native de MCP sur l’appareil d’exécution.</value></data>
   <data name="Chat.Workspace.Preview" xml:space="preserve">
     <value>Aperçu</value>
   </data>

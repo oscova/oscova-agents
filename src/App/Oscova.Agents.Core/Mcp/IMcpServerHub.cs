@@ -14,16 +14,15 @@ namespace Oscova.Agents.Core.Mcp
         IReadOnlyDictionary<string, ExternalToolMetadata> ToolMetadata { get; }
 
         /// <summary>
-        /// Refreshes consumers after an unexpected terminal connection change.
+        /// Refreshes consumers when the listed tools change.
         /// </summary>
         Action? ToolCollectionChanged { get; set; }
 
-        Task LoadToolsAsync(IEnumerable<McpServerConfig> servers, CancellationToken cancellationToken);
+        /// <summary>Starts listing each server's tools and returns without waiting for any of them.</summary>
+        void LoadTools(IEnumerable<McpServerConfig> servers);
 
         Task<McpServerConnectionResult> AddServerAsync(McpServerConfig server, CancellationToken cancellationToken);
 
         Task RemoveServerAsync(Guid serverId, CancellationToken cancellationToken);
-
-        Task<McpServerConnectionResult> RestartServerAsync(McpServerConfig server, CancellationToken cancellationToken);
     }
 }
