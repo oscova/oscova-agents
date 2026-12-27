@@ -201,6 +201,7 @@ Oscova encrypts saved output at rest and keeps it until deletion of the chat, in
 - The Oscova host reports deliberate failures as `Failed:` text and summarizes the third matching failure for the same tool and arguments. It preserves approval round trips when they are present. This reporting is host-supplied behavior, not an automatic guarantee of a standalone `AgentOrchestrator`. Tool code does not need its own failure counter.
 - Let cancellation propagate. Do not catch `OperationCanceledException` and return success.
 - Pass `CancellationToken` to HTTP, storage, process, and MCP operations.
+- A tool call that runs longer than 20 minutes fails, and `AgentOrchestrator` cancels its `CancellationToken` at that moment. The Oscova host reports the reason to the agent as `Failed:` text. A call to an agent exposed as a tool has no such limit.
 - Log unexpected exceptions at external boundaries, then let them propagate. The harness reports them opaquely, so do not turn them into plausible success text.
 - Never rely on model instructions alone for paths, URLs, command text, credentials, IDs, or authorization checks.
 
