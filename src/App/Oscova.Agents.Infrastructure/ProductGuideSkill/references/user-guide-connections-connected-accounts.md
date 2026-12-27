@@ -73,7 +73,6 @@ To revoke consent at the provider, use that provider's security or app-permissio
 | Problem | Action |
 |---|---|
 | Google or Microsoft is missing | Enable or install its account plugin in **Plugins**, save activation settings and restart Oscova. |
-| Existing Google or Microsoft tool selections stopped working after the plugin upgrade | Reselect those tools in the agent editor. Their qualified names now include the plugin identity. |
 | Connect is disabled | Ask an administrator to configure the provider's OAuth app. |
 | The browser returns an error | Retry from the same signed-in Oscova session that started the flow. |
 | The provider reports a redirect URI mismatch | Ask an administrator to register the callback address for the app address you opened, as described in Configure the OAuth app as an administrator. |

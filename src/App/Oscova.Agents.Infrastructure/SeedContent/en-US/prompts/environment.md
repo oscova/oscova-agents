@@ -12,6 +12,7 @@ temp_directory: {{ temp_directory }}
 {{- if has_notification_channels }}
 notification_channels: {{ notification_channels }}
 {{- end }}
+{{- if !uses_host_paths }}
 
 ## Host Context
 
@@ -22,6 +23,7 @@ host_path_separator: {{ host_path_separator }}
 
 Use Host Context only when {{ tools.host_shell__exec }} is available; otherwise use Runtime Context.
 Host commands start in the matching host workspace. Use relative paths because Runtime Context paths may exist only inside the sandbox.
+{{- end }}
 
 ## Workspace Access
 

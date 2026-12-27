@@ -18,7 +18,6 @@ public sealed class GoalToolset(ConversationGoalStore goals, string userId, Chat
     [AgentTool, DisplayName("get_goal"), ToolPolicy(ApprovalMode = ToolApprovalMode.AutoApprove)]
     [Description("""
         Read the current goal, status and work cycle allowance.
-        Available only to this goal's active worker run.
         """)]
     public async Task<ChatGoal> GetGoal(CancellationToken ct = default)
     {
@@ -35,7 +34,6 @@ public sealed class GoalToolset(ConversationGoalStore goals, string userId, Chat
         status must be blocked or complete.
         blocked requires a nonblank reason explaining what the user must resolve.
         blocked stops this goal's current run and further continuation.
-        Available only to this goal's active worker run.
         """)]
     public async Task<string> UpdateGoal(
         [Description("blocked or complete.")] string status,

@@ -30,7 +30,6 @@ An agent sees a tool only when all relevant controls allow it:
 - With tool discovery enabled, selected pinned tools are visible immediately. Other selected tools stay out of the initial prompt until the agent finds them through tool search. Denied or offline-blocked tools are not returned by that search.
 - In web chat, approval-required calls from a delegated agent return to the parent chat for your decision and identify the executing agent. Where no delegated approval channel is available, those tools are omitted.
 - A tool call that does not finish within 20 minutes fails. The agent reads why and continues. A call to another agent has no such limit.
-- Encryption of stored conversations does not add a separate agent category.
 
 Use **Settings > Agents & AI > Tools** to inspect qualified names, effective network classifications, overrides and 24-hour call limits. Select tools and set agent-specific approval behavior in **Main Agent**, **Agents** or a task run scope.
 

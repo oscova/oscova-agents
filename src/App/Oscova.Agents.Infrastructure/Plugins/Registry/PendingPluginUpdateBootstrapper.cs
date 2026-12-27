@@ -46,15 +46,6 @@ public sealed class PendingPluginUpdateBootstrapper
         }
     }
 
-    /// <summary>Removes empty pending and backup roots so a staged environment keeps its recorded inventory.</summary>
-    public void RemoveEmptyRoots()
-    {
-        foreach (var root in new[] { _pendingRoot, _backupRoot })
-        {
-            if (Directory.Exists(root) && !Directory.EnumerateFileSystemEntries(root).Any()) { Directory.Delete(root); }
-        }
-    }
-
     /// <summary>Returns validated pending manifests for the next-restart settings display without loading code.</summary>
     public IReadOnlyList<AgentPluginManifest> GetPendingUpdates()
     {

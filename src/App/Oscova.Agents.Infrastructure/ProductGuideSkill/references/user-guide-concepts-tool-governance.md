@@ -84,7 +84,7 @@ Oscova checks a call in this order:
 5. The run handles any required approval.
 6. Quotas, hooks, path containment and tool validation still apply.
 
-Encryption of stored conversations does not add a separate agent category. Auto-approve affects only approval-required calls: it cannot restore an unselected, denied or offline-blocked tool and cannot bypass later execution checks.
+Auto-approve affects only approval-required calls: it cannot restore an unselected, denied or offline-blocked tool and cannot bypass later execution checks.
 
 Web chats also offer **Allow once**, **Allow for this session** and **Deny**, with current grants and revocation in **Session permissions**.
 

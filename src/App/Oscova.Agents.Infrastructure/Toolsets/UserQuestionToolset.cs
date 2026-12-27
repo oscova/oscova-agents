@@ -15,7 +15,6 @@ public sealed class UserQuestionToolset(RunContextAccessor runContextAccessor) :
     [AgentTool]
     [Description("""
         Ask for preferences or missing information with suggested answers or free text.
-        Only the directly selected web conversation agent can use this tool.
         Never use for permission grants.
         Call alone, with no other tools in the same batch. Posting questions ends this turn.
         Submitted answers arrive as a new user message. Dismissal does not start another turn.

@@ -120,7 +120,7 @@ public sealed class AvatarMcpToolset(AvatarRuntimeSettingsService settings, Avat
 
     /// <summary>Applies both layouts, message duration and layout selection mode.</summary>
     [McpServerTool(Name = "avatar_presentation_settings")]
-    [Description("Applies both avatar layouts and their selection mode.\nMode must be Auto, Subtitle or Side.\nDurationSeconds must be finite and at least 0. Zero disables ordinary messages.\nSubtitle and Side are required.\nEach Yaw must be finite from -5 to 5.\nEach FontSize must be an integer from 8 to 120.\nPositionX, PositionY, Red, Green, Blue and Alpha must be finite from 0 to 1.\nWidth and Height must be finite, greater than 0 and at most 1.\nPositionX + Width and PositionY + Height must be at most 1." + PairingGuidance)]
+    [Description("Applies both avatar layouts and their selection mode.\nMode must be Auto, Subtitle or Side.\nDurationSeconds must be at least 0. Zero disables ordinary messages.\nSubtitle and Side are required.\nEach Yaw must be from -5 to 5.\nEach FontSize must be an integer from 8 to 120.\nPositionX, PositionY, Red, Green, Blue and Alpha must be from 0 to 1.\nWidth and Height must be greater than 0 and at most 1.\nPositionX + Width and PositionY + Height must be at most 1." + PairingGuidance)]
     public Task<CallToolResult> SetPresentationSettingsAsync(
         [Description("Complete configuration with Mode, DurationSeconds, Subtitle and Side. Both presets require Yaw, PositionX, PositionY, Width, Height, FontSize, Red, Green, Blue and Alpha.")] AvatarPresentationSettingsRequest settings,
         CancellationToken cancellationToken) =>
@@ -139,7 +139,7 @@ public sealed class AvatarMcpToolset(AvatarRuntimeSettingsService settings, Avat
     [Description("Display a temporary message." + PairingGuidance)]
     public Task<CallToolResult> DisplayMessageAsync(
         [Description("Text to display with the request.")] string message,
-        [Description("Finite positive display duration in seconds.")] float durationSeconds,
+        [Description("Positive display duration in seconds.")] float durationSeconds,
         CancellationToken cancellationToken) =>
         SendAsync(HttpMethod.Post, "/avatarbridge/message/display", new AvatarMessageDisplayRequest { Message = message, DurationSeconds = durationSeconds }, true, cancellationToken);
 
@@ -227,7 +227,7 @@ public sealed class AvatarMcpToolset(AvatarRuntimeSettingsService settings, Avat
         [Description("Case-sensitive emotion returned by avatar_list_emotions.")] string emotionName,
         [Description("Positive transition duration in seconds, for example 0.25.")] float blendSpeed,
         CancellationToken cancellationToken,
-        [Description("Finite emotion strength from 0 to 1.\nDefault: 1.\nZero removes emotion influence.")] float intensity = 1f) =>
+        [Description("Emotion strength from 0 to 1.\nDefault: 1.\nZero removes emotion influence.")] float intensity = 1f) =>
         SendAsync(HttpMethod.Post, "/avatarbridge/emotion/select", new AvatarEmotionRequest { EmotionName = emotionName, BlendSpeed = blendSpeed, Intensity = intensity }, true, cancellationToken);
 
     /// <summary>Set the background color.</summary>

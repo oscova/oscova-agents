@@ -163,7 +163,7 @@ Use the corresponding host view for each task:
 | Agent settings | Assigned skills and the memory enable switch |
 | Skills settings | Installed packages, sharing, import validation, and warnings |
 | Execution settings | Environment for commands and skill scripts |
-| Prompt settings | Separate memory, skills, and compaction instructions |
+| Prompt settings | Separate skills and compaction instructions |
 | Chat tool activity | Memory and skill function calls and their returned evidence |
 | Chat Memory | Indexed conversation chunks only. Long-term concepts and daily-log files are outside this view. |
 

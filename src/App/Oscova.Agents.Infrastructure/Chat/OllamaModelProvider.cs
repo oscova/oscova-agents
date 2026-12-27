@@ -74,8 +74,7 @@ public sealed class OllamaModelProvider(ILogger<OllamaModelProvider> logger) : I
         }
 
         var keepAlive = config.OllamaKeepAlive?.Trim();
-        if (!string.IsNullOrWhiteSpace(keepAlive)
-            && !options.AdditionalProperties.ContainsKey("keep_alive"))
+        if (!string.IsNullOrWhiteSpace(keepAlive))
         {
             options.AdditionalProperties["keep_alive"] = keepAlive;
         }

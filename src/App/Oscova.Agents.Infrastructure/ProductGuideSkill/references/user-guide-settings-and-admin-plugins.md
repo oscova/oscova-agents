@@ -96,9 +96,9 @@ If that choice becomes incompatible, Oscova tries the reviewed release for the s
 
 Startup shows selected package rows with progress, processed counts and a final result. `--quiet` and `--json` suppress this feedback. Failed installations continue startup and keep diagnostic details in application logs.
 
-After a direct .NET tool update, the next startup checks for newer compatible releases of installed plugins. Interactive startup asks before applying each, with **No** as the default, and unattended startup reports the choices.
+After a direct .NET tool update, the next startup installs newer compatible releases of installed plugins without asking, including during unattended startup.
 
-During a UI application update, select plugin releases in the update dialog before restarting. The completed result appears after sign-in and Vault unlock, with **Open Plugins** when a preserved plugin needs attention.
+During a UI application update, the update dialog lists the plugin updates it installs. The completed result appears after sign-in and Vault unlock, with **Open Plugins** when a preserved plugin needs attention.
 
 ## Plugins on project devices
 

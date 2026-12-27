@@ -49,7 +49,7 @@ public sealed class VisualizationToolset(UserServiceManager users, RunContextAcc
     /// <summary>Validates saved ciphertext and returns its durable display reference.</summary>
     [DisplayName("show")]
     [AgentTool]
-    [Description("Show an existing visualization at this reply position.\nThe ID must exist in this thread and decrypt successfully.\nHTML must contain non-whitespace content and 1-1048576 UTF-8 bytes.\nEncrypted file must not exceed 2097152 bytes.\nAll appearances of an ID display its current content." + Preconditions)]
+    [Description("Show an existing visualization at this reply position.\nThe ID must exist in this thread.\nAll appearances of an ID display its current content." + Preconditions)]
     public async Task<string> ShowAsync(
         [Description(IdDescription)] string id,
         CancellationToken cancellationToken = default)
@@ -98,7 +98,7 @@ public sealed class VisualizationToolset(UserServiceManager users, RunContextAcc
     [DisplayName("edit")]
     [AgentTool]
     [ToolPolicy(ApprovalMode = ToolApprovalMode.RequireApproval)]
-    [Description("Patch an existing visualization and refresh its appearances.\nPatch must contain 1-1048576 UTF-8 bytes of update hunks.\nStart each hunk with @@. Prefix lines with a space for context, - for removal, + for addition.\nDo not include file headers, begin/end markers, moves or other file operations.\nRead current source when context does not match.\nSaved edits remain subject to the show operation's HTML size limit." + Preconditions)]
+    [Description("Patch an existing visualization and refresh its appearances.\nPatch must contain 1-1048576 UTF-8 bytes of update hunks.\nStart each hunk with @@. Prefix lines with a space for context, - for removal, + for addition.\nDo not include file headers, begin/end markers, moves or other file operations.\nRead current source when context does not match.\nSaved edits remain subject to the create operation's HTML size limit." + Preconditions)]
     public async Task<string> EditAsync(
         [Description(IdDescription)] string id,
         [Description("Contextual update hunks only, starting with @@. No file paths or patch wrapper.")] string patch,

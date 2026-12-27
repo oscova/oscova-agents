@@ -70,8 +70,7 @@
     protected override async Task OnInitializedAsync()
     {
         if (!UserScope.IsInRole("Admin")) { return; }
-        var saved = UserScope.ExecutionSettings.ProviderId;
-        _draft = Environments.Find(saved)?.Id ?? saved ?? string.Empty;
+        _draft = UserScope.ExecutionSettings.ProviderId ?? string.Empty;
         await CheckAsync();
     }
     private string AvailabilityText => _checking ? Loc.GetOrDefault(SettingsTextKeys.ExecutionChecking, "Checking…")
@@ -97,7 +96,7 @@
             check.Dispose();
         }
     }
-    private bool Dirty => !string.Equals(_draft, UserScope.ExecutionSettings.ProviderId ?? string.Empty, StringComparison.OrdinalIgnoreCase);
+    private bool Dirty => _draft != (UserScope.ExecutionSettings.ProviderId ?? string.Empty);
     private bool Available => _draft.Length == 0 || Environments.Find(_draft) is not null;
     private string Title(ExecutionEnvironmentDefinition environment) => environment.Id == "host" ? Loc.GetOrDefault(SettingsTextKeys.SkillsExecutionModeHost, "Host")
         : Presentation.Text(Environments.Owner(environment.Id), environment.TitleKey, environment.Title);

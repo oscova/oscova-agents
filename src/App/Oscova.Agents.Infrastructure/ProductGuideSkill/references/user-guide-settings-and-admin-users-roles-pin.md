@@ -77,7 +77,6 @@ The dialog stays open after successful changes and refreshes the directory when 
 | Format | PINs contain 6 to 64 digits using only 0 to 9. Leading zeros are preserved, and the confirmation must match exactly. |
 | Operator PIN | Home mode prevents clearing the operator PIN needed for profile sign-in. Switch to Standard mode before removing it. |
 | Two-factor authentication | PIN sign-in is unavailable when two-factor authentication is enabled. Password sign-in stays available from the login screen. |
-| Older PINs | Older 4 to 5 digit PINs must be replaced by the operator. |
 | Duress credentials | Users configure optional duress credentials in [Profile](references/user-guide-settings-and-admin-profile.md). Administration does not show duress status. Clearing an ordinary PIN suspends both ordinary and duress PIN sign-in. |
 
 ### Sign-in retry waits
@@ -100,7 +99,6 @@ The operator can delete a regular user whether their Vault Password is configure
 | Deletion outcome | What happens |
 |---|---|
 | Running work and files | Deletion stops and waits for the user's running conversations and scheduled tasks, then removes the account and the entire user folder, including memory, credentials and files. Existing sign-in sessions lose access. |
-| Busy database | If the database is busy, the account stays and the error tells you to wait for other activity to finish. Running work may already have stopped. |
 | Files left behind | If the account is deleted but some files cannot be removed, a warning tells you to check server logs for the cause and remaining files. |
 | Keys and shared secrets | Deletion also removes shared stored secrets protected by that user's key and forgets the user's unlocked key immediately. Operator-owned shared secrets become available after restart only when the operator unlocks. |
 

@@ -100,7 +100,6 @@ Edit a shared template when you want to change how agents handle these situation
 | Template | When to edit it |
 |---|---|
 | Compaction | Compaction summaries are losing decisions or open questions. |
-| Memory | Loaded memory needs clearer dates or caution, or should load more or fewer lines. |
 | Environment | Environment context is too noisy or missing useful workspace detail. |
 | Tool discovery | Tool discovery should search more narrowly or more broadly. |
 | Task lists | Task lists need a different style for complex work. |

@@ -44,7 +44,7 @@ internal static class DatabaseStartup
         var known = context.Database.GetMigrations().ToArray();
         var applied = (await context.Database.GetAppliedMigrationsAsync(cancellationToken).ConfigureAwait(false)).ToArray();
         const string remedy = "No database migration was attempted. Use a release compatible with this database, or obtain a corrected release with the required migrations.";
-        if (!applied.SequenceEqual(known.Take(applied.Length), StringComparer.OrdinalIgnoreCase))
+        if (!applied.SequenceEqual(known.Take(applied.Length)))
         {
             throw new DatabaseStartupException(
                 $"This Oscova release cannot upgrade the existing database because its migration history is not supported. {remedy}",

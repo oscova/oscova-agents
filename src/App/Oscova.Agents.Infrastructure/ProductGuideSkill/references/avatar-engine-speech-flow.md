@@ -37,7 +37,7 @@ With both presentation layouts configured and Auto selected, speech controls the
 2. Speech text stays visible during playback. The configured display delay begins when the audio queue finishes. New speech cancels the countdown.
 3. When the delay expires, the panel clears, Auto returns to Subtitle and gesture framing returns to the portrait camera. Explicit clear and forced stop reset the presentation immediately.
 
-Oscova no longer uses a byte-stream speech route for the avatar path. It synthesizes a complete WAV clip, exposes it as a `/tts/` URL, and queues that URL.
+For the avatar, Oscova synthesizes a complete WAV clip, exposes it as a `/tts/` URL, and queues that URL.
 
 ## Chat read-aloud and Live Voice
 

@@ -43,7 +43,7 @@ public class AvatarToolset : IAgentToolset
 
     [DisplayName("connect")]
     [AgentTool]
-    [Description("Connects to the avatar engine and verifies connectivity.\nRequires an authenticated operator run.")]
+    [Description("Connects to the avatar engine and verifies connectivity.")]
     public async Task<string> ConnectAsync(
         [Description("Base URL of the avatar engine (default: http://127.0.0.1:11318)")] string baseUrl = AvatarSettings.DefaultBridgeUrl)
     {
@@ -85,7 +85,7 @@ public class AvatarToolset : IAgentToolset
 
     [DisplayName("list")]
     [AgentTool]
-    [Description("Lists available avatars in the engine.\nRequires an authenticated operator run.")]
+    [Description("Lists available avatars in the engine.")]
     public async Task<string> ListAvatarsAsync()
     {
         await RequireOperatorAsync().ConfigureAwait(false);
@@ -113,7 +113,7 @@ public class AvatarToolset : IAgentToolset
 
     [DisplayName("select")]
     [AgentTool]
-    [Description("Selects an avatar by name (case-sensitive).\nRequires an authenticated operator run.")]
+    [Description("Selects an avatar by name (case-sensitive).")]
     public async Task<string> SelectAvatarAsync(
         [Description("Avatar name reported by the connected engine")] string avatarName)
     {
@@ -142,7 +142,7 @@ public class AvatarToolset : IAgentToolset
 
     [DisplayName("list_gestures")]
     [AgentTool]
-    [Description("Lists stationary gesture names from the connected Engine.\nRequires an authenticated operator run.")]
+    [Description("Lists stationary gesture names from the connected Engine.")]
     public async Task<string> ListGesturesAsync()
     {
         await RequireOperatorAsync().ConfigureAwait(false);
@@ -163,7 +163,7 @@ public class AvatarToolset : IAgentToolset
 
     [DisplayName("select_gesture")]
     [AgentTool]
-    [Description("Plays one stationary gesture, then returns to idle.\nRequires an authenticated operator run.")]
+    [Description("Plays one stationary gesture, then returns to idle.")]
     public async Task<string> SelectGestureAsync(
         [Description("Case-sensitive name returned by list_gestures. None stops the current gesture.")] string gestureName)
     {
@@ -185,7 +185,7 @@ public class AvatarToolset : IAgentToolset
 
     [DisplayName("list_emotions")]
     [AgentTool]
-    [Description("Lists available emotions for the avatar.\nRequires an authenticated operator run.")]
+    [Description("Lists available emotions for the avatar.")]
     public async Task<string> ListEmotionsAsync()
     {
         await RequireOperatorAsync().ConfigureAwait(false);
@@ -213,11 +213,11 @@ public class AvatarToolset : IAgentToolset
 
     [DisplayName("set_emotion")]
     [AgentTool]
-    [Description("Sets the avatar's emotion with smooth transition.\nRequires an authenticated operator run.")]
+    [Description("Sets the avatar's emotion with smooth transition.")]
     public async Task<string> SetEmotionAsync(
         [Description("Emotion name reported by the connected engine")] string emotionName,
         [Description("Transition duration in seconds, greater than 0. Default: 0.25.")] float blendSpeed = 0.25f,
-        [Description("Finite emotion strength from 0 to 1.\nDefault: 1.\nZero removes emotion influence.")] float intensity = 1f)
+        [Description("Emotion strength from 0 to 1.\nDefault: 1.\nZero removes emotion influence.")] float intensity = 1f)
     {
         await RequireOperatorAsync().ConfigureAwait(false);
         try
@@ -244,7 +244,7 @@ public class AvatarToolset : IAgentToolset
 
     [DisplayName("set_background_color")]
     [AgentTool]
-    [Description("Changes the avatar background color.\nRequires an authenticated operator run.")]
+    [Description("Changes the avatar background color.")]
     public async Task<string> SetBackgroundColorAsync(
         [Description("Red component (0-255)")] int red,
         [Description("Green component (0-255)")] int green,
@@ -275,7 +275,7 @@ public class AvatarToolset : IAgentToolset
 
     [DisplayName("set_resolution")]
     [AgentTool]
-    [Description("Changes the avatar engine resolution.\nRequires an authenticated operator run.")]
+    [Description("Changes the avatar engine resolution.")]
     public async Task<string> SetResolutionAsync(
         [Description("Width in pixels")] int width,
         [Description("Height in pixels")] int height,
@@ -308,9 +308,9 @@ public class AvatarToolset : IAgentToolset
     /// <summary>Applies both user-calibrated layouts and their mode to the running avatar.</summary>
     [DisplayName("set_presentation_settings")]
     [AgentTool]
-    [Description("Applies both avatar layouts and their selection mode using a complete settings configuration.\nRequires an authenticated operator run.")]
+    [Description("Applies both avatar layouts and their selection mode using a complete settings configuration.")]
     public async Task<string> SetPresentationSettingsAsync(
-        [Description("Complete configuration with Mode, DurationSeconds, Subtitle and Side.\nMode must be Auto, Subtitle or Side.\nDurationSeconds must be finite and at least 0. Zero disables ordinary messages.\nSubtitle and Side are required.\nBoth presets require Yaw, PositionX, PositionY, Width, Height, FontSize, Red, Green, Blue and Alpha.\nEach Yaw must be finite from -5 to 5.\nEach FontSize must be an integer from 8 to 120.\nPositionX, PositionY, Red, Green, Blue and Alpha must be finite from 0 to 1.\nWidth and Height must be finite, greater than 0 and at most 1.\nPositionX + Width and PositionY + Height must be at most 1.")] AvatarPresentationSettingsRequest settings)
+        [Description("Complete configuration with Mode, DurationSeconds, Subtitle and Side.\nMode must be Auto, Subtitle or Side.\nDurationSeconds must be at least 0. Zero disables ordinary messages.\nSubtitle and Side are required.\nBoth presets require Yaw, PositionX, PositionY, Width, Height, FontSize, Red, Green, Blue and Alpha.\nEach Yaw must be from -5 to 5.\nEach FontSize must be an integer from 8 to 120.\nPositionX, PositionY, Red, Green, Blue and Alpha must be from 0 to 1.\nWidth and Height must be greater than 0 and at most 1.\nPositionX + Width and PositionY + Height must be at most 1.")] AvatarPresentationSettingsRequest settings)
     {
         await RequireOperatorAsync().ConfigureAwait(false);
         try
@@ -333,7 +333,7 @@ public class AvatarToolset : IAgentToolset
 
     [DisplayName("show_message")]
     [AgentTool]
-    [Description("Shows text on the avatar message panel without playing audio.\nRequires an authenticated operator run.")]
+    [Description("Shows text on the avatar message panel without playing audio.")]
     public async Task<string> ShowMessageAsync(
         [Description("The text to show on the avatar message panel")] string message)
     {
@@ -367,7 +367,7 @@ public class AvatarToolset : IAgentToolset
 
     [DisplayName("clear_message")]
     [AgentTool]
-    [Description("Clears the avatar message panel.\nRequires an authenticated operator run.")]
+    [Description("Clears the avatar message panel.")]
     public async Task<string> ClearMessageAsync()
     {
         await RequireOperatorAsync().ConfigureAwait(false);
@@ -400,7 +400,7 @@ public class AvatarToolset : IAgentToolset
 
     [DisplayName("check_health")]
     [AgentTool]
-    [Description("Checks the avatar engine status.\nRequires an authenticated operator run.")]
+    [Description("Checks the avatar engine status.")]
     public async Task<string> HealthCheckAsync()
     {
         await RequireOperatorAsync().ConfigureAwait(false);
@@ -431,7 +431,7 @@ public class AvatarToolset : IAgentToolset
     /// </summary>
     [DisplayName("speak")]
     [AgentTool]
-    [Description("Speaks text through the shared avatar using the operator's provider and voice selected in Speech settings.\nRequires an authenticated operator run.")]
+    [Description("Speaks text through the shared avatar using the operator's provider and voice selected in Speech settings.")]
     public async Task<string> SpeakAsync(
         [Description("The text the avatar should say")] string text,
         CancellationToken cancellationToken = default)
@@ -456,7 +456,7 @@ public class AvatarToolset : IAgentToolset
 
     [DisplayName("shutdown")]
     [AgentTool]
-    [Description("Shuts down the avatar engine.\nRequires an authenticated operator run.")]
+    [Description("Shuts down the avatar engine.")]
     [ToolPolicy(ApprovalMode = ToolApprovalMode.RequireApproval)]
     public async Task<string> ShutdownAsync(
         [Description("Force immediate shutdown without cleanup")] bool forceShutdown = false,

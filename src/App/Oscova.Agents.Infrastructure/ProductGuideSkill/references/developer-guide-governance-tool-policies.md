@@ -5,7 +5,7 @@ Oscova makes two decisions when an agent uses a tool:
 1. Tool exposure determines whether the model can see a selected tool and whether the tool requires an approval wrapper.
 2. Run approval determines how to handle a request for a wrapped tool.
 
-Selected tools remain subject to approval policy, folder permissions and Offline mode. Encryption of stored conversations does not add a separate agent category.
+Selected tools remain subject to approval policy, folder permissions and Offline mode.
 
 | Setting | Effect |
 | --- | --- |

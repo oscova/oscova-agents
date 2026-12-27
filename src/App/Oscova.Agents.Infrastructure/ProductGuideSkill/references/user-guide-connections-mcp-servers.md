@@ -153,7 +153,6 @@ Prefer a bare Host-process key when the secret already exists in Oscova's enviro
 | The agent says an MCP connection is not available | Check the named connection on its execution device and reconnect it. If Docker is missing, install it on that device or select native execution. The agent continues without that connection's tools. |
 | HTTP server stays unavailable | Confirm the endpoint is an absolute URL, reachable from the Oscova host, with the required headers. |
 | STDIO server does not start | Confirm the command is on `PATH`, or use a full path the host process can execute. |
-| Arguments | **Arguments look wrong:** the editor splits arguments on spaces. Use a wrapper script for complex shell quoting. |
 | Imported JSON finds no servers | Confirm the JSON contains `servers`, `mcpServers` or a bare server map with command or URL fields. |
 | Save fails after registry import | Fill every blank required header or literal value, or replace an environment placeholder with a bare key. |
 | A row says Configured but tools are missing | **Configured** checks configuration only. Reconnect, then check the failure message, server logs and tool governance settings. |

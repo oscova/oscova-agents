@@ -262,8 +262,7 @@ The host proxy also rejects `speech/queue` requests unless `url` is an absolute 
 | `POST` | `/avatarbridge/graphics/preset` | `AvatarGraphicsPresetRequest` | `AvatarGraphicsPresetResponse` |
 | `POST` | `/avatarbridge/shutdown` | `AvatarShutdownRequest` | `AvatarShutdownResponse` |
 
-> **Note:**
-> The old byte-stream speech route is not exposed by the host proxy. Use `speech/queue` for URL clips or `speech/queue-file` for engine-local files.
+Use `speech/queue` for URL clips or `speech/queue-file` for engine-local files.
 
 ## Stationary gestures
 

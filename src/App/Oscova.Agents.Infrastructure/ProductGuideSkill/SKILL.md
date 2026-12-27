@@ -80,7 +80,7 @@ Use this when the user is new, wants to get to know Oscova, or asks what you or 
 - [Included tools](references/user-guide-concepts-included-tools.md): Reference of the agent tools included with Oscova Agents, covering what each tool can touch, its default approval and what must be enabled first.
 - [Model providers](references/user-guide-concepts-model-providers.md): Connect AI model providers, from local models on your own hardware to hosted services. Set a default and fallback, add an embedding provider and cap spending.
 - [Tool governance](references/user-guide-concepts-tool-governance.md): Control which tools an AI agent can call. Set tool selection, discovery, approvals, network scope and daily call limits in Oscova Agents.
-- [Workspaces](references/user-guide-concepts-workspaces.md): How AI agent workspaces work. Managed workspaces, private folders and additional folders, and the path containment that protects them.
+- [Workspaces](references/user-guide-concepts-workspaces.md): How AI agent workspaces work. Managed workspaces, private folders, chat attachments and Projects, and the path containment that protects them.
 
 #### Connections
 

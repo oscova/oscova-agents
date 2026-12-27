@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Data.Sqlite;
 using Oscova.Agents.Conversations;
 using Oscova.Agents.Core;
 using Oscova.Agents.Core.ApiContracts.Admin;
@@ -531,22 +530,7 @@ public sealed class AdminController(
             HttpContext.RequestAborted);
         // Scheduled executions own a separate lifetime and must finish before their user files are removed.
         using var taskDeletionLease = await taskScheduler.CancelAndAcquireUserAsync(userId, HttpContext.RequestAborted);
-        IdentityResult result;
-        try
-        {
-            result = await userManager.DeleteAsync(user);
-        }
-        // A busy BEGIN or COMMIT of the save's transaction surfaces unwrapped; a busy statement arrives as DbUpdateException.
-        catch (Exception ex) when (ex is SqliteException { SqliteErrorCode: 5 or 6 }
-            or DbUpdateException { InnerException: SqliteException { SqliteErrorCode: 5 or 6 } })
-        {
-            logger.LogError(ex, "Database contention prevented deletion of user {UserId}.", userId);
-            return Conflict(new ErrorResult
-            {
-                Message = $"User '{user.UserName}' could not be deleted because the database is busy. Wait for other activity to finish, then try again."
-            });
-        }
-
+        var result = await userManager.DeleteAsync(user);
         if (!result.Succeeded)
         {
             return BadRequest(ToError(result));

@@ -37,21 +37,17 @@ public sealed class ToolGovernanceSettings : SettingsBase
     }
 
     /// <summary>
-    /// Finds governance metadata for a normalized qualified tool name.
+    /// Finds governance metadata for a qualified tool name.
     /// </summary>
     public ToolGovernanceEntry? Find(string qualifiedName)
-    {
-        var normalizedName = ToolNaming.NormalizeQualifier(qualifiedName);
-        return _tools.TryGetValue(normalizedName, out var entry) ? entry : null;
-    }
+        => _tools.GetValueOrDefault(qualifiedName);
 
     /// <summary>
     /// Inserts or replaces governance metadata for one qualified tool.
     /// </summary>
     public void Upsert(ToolGovernanceEntry entry)
     {
-        var normalizedName = ToolNaming.NormalizeQualifier(entry.QualifiedName);
-        if (string.IsNullOrWhiteSpace(normalizedName))
+        if (string.IsNullOrWhiteSpace(entry.QualifiedName))
         {
             return;
         }
@@ -61,7 +57,7 @@ public sealed class ToolGovernanceSettings : SettingsBase
             throw new ArgumentOutOfRangeException(nameof(entry), "Tool call limits must use 1-1000000 calls per 24 hours.");
         }
 
-        _tools[normalizedName] = entry with { QualifiedName = normalizedName };
+        _tools[entry.QualifiedName] = entry;
         OnChanged();
         OnPropertyChanged(nameof(Tools));
     }
@@ -71,13 +67,7 @@ public sealed class ToolGovernanceSettings : SettingsBase
     /// </summary>
     public void Remove(string qualifiedName)
     {
-        var normalizedName = ToolNaming.NormalizeQualifier(qualifiedName);
-        if (string.IsNullOrWhiteSpace(normalizedName))
-        {
-            return;
-        }
-
-        if (_tools.Remove(normalizedName))
+        if (_tools.Remove(qualifiedName))
         {
             OnChanged();
             OnPropertyChanged(nameof(Tools));

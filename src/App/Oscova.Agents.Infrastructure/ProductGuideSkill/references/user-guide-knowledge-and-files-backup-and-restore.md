@@ -46,7 +46,6 @@ These files stay outside the archive.
 - Pending restore operation folders.
 - SQLite sidecar files such as `app.db-wal` and `app.db-shm`.
 - Reparse-point or symlinked content.
-- A legacy top-level ASP.NET Data Protection `keys` directory.
 
 > **Note:**
 > SQLite is the local database engine Oscova uses for app records. Sidecar files are temporary companion files SQLite can create while the database is active.
@@ -81,7 +80,6 @@ Oscova decrypts and validates the backup, then checks the current SQLite databas
 |---|---|
 | Size | Restore uploads are limited to 500 MB. The validated uncompressed content is limited to 2 GB. |
 | Format version | This release accepts only data-format version `1`. Missing, null, non-integer, older or future values are rejected before the active environment is replaced. The application version in the manifest records provenance and does not select conversion behavior. |
-| Unversioned development backup | Unversioned development backups need the application that created them. Editing the manifest does not make an older snapshot compatible, so keep the original file and passphrase. |
 | Destination database | Automatic restore targets the default SQLite database at `<app-data>/app.db`. Move a destination that uses another database path or a non-file database to the default app-data database before import. |
 
 ### After restore

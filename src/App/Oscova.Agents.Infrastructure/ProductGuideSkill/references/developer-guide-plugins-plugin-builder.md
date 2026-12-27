@@ -130,7 +130,7 @@ Choose a stable, unique `Type` for each model, recognition, or synthesis provide
 | `DefaultModel` | Both speech provider interfaces expose a nullable default model. |
 | `DefaultVoiceId` | Synthesis also exposes a nullable default voice. |
 
-Return your runtime fallback values so hosts can seed configuration and display defaults. Return `null` when there is no default. Existing implementations must implement these getters when you rebuild against this framework contract.
+Return your runtime fallback values so hosts can seed configuration and display defaults. Return `null` when there is no default.
 
 ## Channel registration and lifecycle
 

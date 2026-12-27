@@ -36,7 +36,7 @@ Open **Conversation** to read the saved session:
 
 Open **Egress** to see audited entries for the inspected chat thread or task run. Each row matches the Egress Audit and shows time, type, destination, source, agent, context, and expandable metadata.
 
-Providers classified as local, including trusted LAN endpoints, do not create provider egress rows. Older sessions may also show no provider egress data if they were created before the current provider egress records existed.
+Providers classified as local, including trusted LAN endpoints, do not create provider egress rows.
 
 ## Use the JSON tab
 
@@ -65,7 +65,7 @@ The JSON view includes a versioned evidence envelope, the chat thread ID or task
 | Message or symptom | What to check |
 | --- | --- |
 | **No messages in session** | The selected chat or run has no stored session messages. |
-| **No egress data recorded** | The session may have used only local resources or may predate provider egress records. |
+| **No egress data recorded** | The session may have used only local resources. |
 | **Inspect** from **Egress Audit** reports an unavailable session | The original chat thread or task run may have been deleted. |
 | Egress fails to load for a task run | Close and reopen the inspector. If it still fails, check application logs for task run or egress audit errors. |
 | Copied JSON is too large to review | Find the message or event in **Conversation** or **Egress** first. Copy JSON when you need exact evidence. |

@@ -111,13 +111,12 @@ Oscova evaluates each provider condition separately for the requested agent and 
 | 2 | Tool exposure | Tools, plus instructions in tool-search mode | Always. Uses either direct selected-tool exposure or `search_tools`. |
 | 3 | Agent instruction and personal variables | Instructions | Always. A blank instruction contributes nothing and does not call the template model factory. |
 | 4 | Browser | Instructions | Available browser capability, eligible selected browser tools, and network access permitted. Browser tools are available in web chats. |
-| 5 | Private notes | Instructions | Requested active agent only, and never a shared definition. Missing or unauthorized notes contribute nothing. |
-| 6 | Called agents | Tools | Added when the definition has `AgentToolIds`. Missing or unavailable built agents are omitted. Web chat supports child approvals and consultation destinations. |
-| 7 | Skills | Instructions and tools | Requested active agent only, with a user ID and at least one assigned skill. |
-| 8 | Memory | Instructions and tools | Requested active agent only, with a user ID and memory enabled. |
-| 9 | Library | Instructions and tools | Requested active agent only, with a user ID and the resolved read-only Library grant. |
-| 10 | Todo list | Instructions, a synthetic user message, and tools | Requested active agent only when todo support is enabled. |
-| 11 | Caller-supplied run providers | Provider-defined | Requested active agent only. The configured host uses this position for capabilities such as vision. |
+| 5 | Called agents | Tools | Added when the definition has `AgentToolIds`. Missing or unavailable built agents are omitted. Web chat supports child approvals and consultation destinations. |
+| 6 | Skills | Instructions and tools | Requested active agent only, with a user ID and at least one assigned skill. |
+| 7 | Memory | Past-chat search tools | Requested active agent only, with a user ID and memory enabled. |
+| 8 | Library | Instructions and tools | Requested active agent only, with a user ID and the resolved read-only Library grant. |
+| 9 | Todo list | Instructions, a synthetic user message, and tools | Requested active agent only when todo support is enabled. |
+| 10 | Caller-supplied run providers | Provider-defined | Requested active agent only. The configured host uses this position for capabilities such as vision. |
 
 The public `AgentBuildRequest.ContextProviderFactory` is more general than the configured host. An embedding host controls the entire list and may return a different order for each definition.
 
@@ -198,7 +197,7 @@ The agent editor intentionally does not offer `current_time`. A minute-changing 
 
 ### Memory
 
-`MemoryContextProvider` reads the complete long-term entry index and the current-day and previous-day logs on each invocation. It has no provider token cap. Detailed long-term concepts remain available on demand through the memory tools supplied to its constructor. The model's context window still limits the complete request.
+`MemoryContextProvider` loads the long-term entry index and the current-day and previous-day logs on each invocation. It limits each of the three to 8192 bytes, keeping the start of the index and the newest log entries. Detailed long-term concepts remain available on demand through the memory tools supplied to its constructor. The model's context window still limits the complete request.
 
 If `SystemPrompt` omits `{{ agent_memory }}`, the provider appends the generated `<agent_memory>` block automatically.
 

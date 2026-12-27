@@ -37,7 +37,7 @@ public sealed class FileToolQuotaUsageStore(
         CancellationToken ct = default)
     {
         ValidateLimit(limit);
-        var normalizedName = NormalizeQualifiedName(qualifiedName);
+        ArgumentException.ThrowIfNullOrWhiteSpace(qualifiedName);
         var path = GetUsagePath(userId);
         var gate = _gates.GetOrAdd(path, _ => new SemaphoreSlim(1, 1));
 
@@ -45,7 +45,7 @@ public sealed class FileToolQuotaUsageStore(
         try
         {
             var state = await ReadStateAsync(userId, path, ct).ConfigureAwait(false);
-            var entry = GetCurrentEntry(state, normalizedName, limit, now);
+            var entry = GetCurrentEntry(state, qualifiedName, limit, now);
             if (entry.Used >= limit.MaxCalls)
             {
                 return ToolQuotaDecision.Denied(
@@ -56,7 +56,7 @@ public sealed class FileToolQuotaUsageStore(
 
             entry.Used++;
             entry.LastReservedAtUtc = now;
-            state.Tools[normalizedName] = entry;
+            state.Tools[qualifiedName] = entry;
             await WriteStateAsync(userId, path, state, ct).ConfigureAwait(false);
 
             return ToolQuotaDecision.Allowed(
@@ -78,7 +78,7 @@ public sealed class FileToolQuotaUsageStore(
         CancellationToken ct = default)
     {
         ValidateLimit(limit);
-        var normalizedName = NormalizeQualifiedName(qualifiedName);
+        ArgumentException.ThrowIfNullOrWhiteSpace(qualifiedName);
         var path = GetUsagePath(userId);
         var gate = _gates.GetOrAdd(path, _ => new SemaphoreSlim(1, 1));
 
@@ -86,7 +86,7 @@ public sealed class FileToolQuotaUsageStore(
         try
         {
             var state = await ReadStateAsync(userId, path, ct).ConfigureAwait(false);
-            var entry = GetCurrentEntry(state, normalizedName, limit, now);
+            var entry = GetCurrentEntry(state, qualifiedName, limit, now);
             return ToSummary(entry, limit);
         }
         finally
@@ -194,14 +194,6 @@ public sealed class FileToolQuotaUsageStore(
 
     private static DateTimeOffset GetResetAt(UsageEntry entry, ToolCallLimit limit)
         => entry.WindowStartedAtUtc.AddHours(limit.WindowHours);
-
-    private static string NormalizeQualifiedName(string qualifiedName)
-    {
-        var normalizedName = ToolNaming.NormalizeQualifier(qualifiedName);
-        return string.IsNullOrWhiteSpace(normalizedName)
-            ? throw new ArgumentException("A qualified tool name is required.", nameof(qualifiedName))
-            : normalizedName;
-    }
 
     private static void ValidateLimit(ToolCallLimit limit)
     {

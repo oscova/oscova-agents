@@ -26,39 +26,39 @@ public sealed partial class BrowserToolset
 
     /// <summary>Navigates an existing tab and observes its new page.</summary>
     [AgentTool, DisplayName("navigate"), ToolNetworkScope(NetworkScope.Egress)]
-    [Description("Navigate a tab and return its accessibility snapshot.\npageId must belong to this chat.\nurl must be an absolute HTTP or HTTPS URL of at most 4096 characters.\nNavigation waits at most 30 seconds.")]
+    [Description("Navigate a tab and return its accessibility snapshot.\nurl must be an absolute HTTP or HTTPS URL of at most 4096 characters.\nNavigation waits at most 30 seconds.")]
     public Task<string> Navigate([Description("Tab ID from tabs.")] string pageId, [Description("Absolute HTTP or HTTPS URL, at most 4096 characters.")] string url, CancellationToken cancellationToken = default)
         => RunToolAsync(new("navigate", pageId, url), cancellationToken);
 
     /// <summary>Reads current page content and vendor-provided element references.</summary>
     [AgentTool, DisplayName("read"), ToolNetworkScope(NetworkScope.Egress)]
-    [Description("Read a tab's current accessibility snapshot and element references.\npageId must belong to this chat.\nOptional reference must come from the last observation of this tab.\ndepth must be 1 to 40.\nOutput is limited to 24000 characters. Read a referenced section when truncated.")]
+    [Description("Read a tab's current accessibility snapshot and element references.\nOptional reference must come from the last observation of this tab.\ndepth must be 1 to 40.\nOutput is limited to 24000 characters. Read a referenced section when truncated.")]
     public Task<string> Read([Description("Tab ID from tabs.")] string pageId, [Description("Optional element reference from this tab's last observation.")] string? reference = null,
         [Description("Snapshot depth, 1 to 40.")] int depth = 20, CancellationToken cancellationToken = default)
         => RunToolAsync(new("read", pageId, Reference: reference, X: depth), cancellationToken);
 
     /// <summary>Clicks a referenced element and returns a fresh observation.</summary>
     [AgentTool, DisplayName("click"), ToolNetworkScope(NetworkScope.Egress)]
-    [Description("Click an element and observe the resulting page.\npageId must belong to this chat.\nreference must come from the last observation of this tab.\nAction waits at most 10 seconds.\nIf a reference fails, read the page again.")]
+    [Description("Click an element and observe the resulting page.\nreference must come from the last observation of this tab.\nAction waits at most 10 seconds.\nIf a reference fails, read the page again.")]
     public Task<string> Click([Description("Tab ID from tabs.")] string pageId, [Description("Element reference from this tab's last observation.")] string reference, CancellationToken cancellationToken = default)
         => RunToolAsync(new("click", pageId, Reference: reference), cancellationToken);
 
     /// <summary>Replaces an editable field's contents.</summary>
     [AgentTool, DisplayName("fill"), ToolNetworkScope(NetworkScope.Egress)]
-    [Description("Replace the contents of an editable field.\npageId must belong to this chat.\nreference must come from the last observation of this tab.\ntext may contain at most 16384 characters.\nAn empty text clears the field.\nAction waits at most 10 seconds.")]
+    [Description("Replace the contents of an editable field.\nreference must come from the last observation of this tab.\ntext may contain at most 16384 characters.\nAn empty text clears the field.\nAction waits at most 10 seconds.")]
     public Task<string> Fill([Description("Tab ID from tabs.")] string pageId, [Description("Editable element reference from this tab's last observation.")] string reference,
         [Description("Replacement text, at most 16384 characters.")] string text, CancellationToken cancellationToken = default)
         => RunToolAsync(new("fill", pageId, text, reference), cancellationToken);
 
     /// <summary>Presses an editing or navigation key in the current focused element.</summary>
     [AgentTool, DisplayName("press_key"), ToolNetworkScope(NetworkScope.Egress)]
-    [Description("Press a keyboard key in a tab.\npageId must belong to this chat.\nUse Enter, Tab, Shift+Tab, Escape, Backspace, Delete, Home, End or ArrowLeft/Right/Up/Down.\nEditing combinations support Control+A/Z/Y, Shift+arrows/Home/End, Control+left/right/Home/End/Backspace/Delete and Control+Shift+left/right/Home/End.")]
+    [Description("Press a keyboard key in a tab.\nUse Enter, Tab, Shift+Tab, Escape, Backspace, Delete, Home, End or ArrowLeft/Right/Up/Down.\nEditing combinations support Control+A/Z/Y, Shift+arrows/Home/End, Control+left/right/Home/End/Backspace/Delete and Control+Shift+left/right/Home/End.")]
     public Task<string> PressKey([Description("Tab ID from tabs.")] string pageId, [Description("Supported keyboard key or combination.")] string key, CancellationToken cancellationToken = default)
         => RunToolAsync(new("key", pageId, key), cancellationToken);
 
     /// <summary>Scrolls the page or a referenced scrollable region.</summary>
     [AgentTool, DisplayName("scroll"), ToolNetworkScope(NetworkScope.Egress)]
-    [Description("Scroll a tab by CSS pixels and read the page afterward.\npageId must belong to this chat.\nVertical pixels must be -2000 to 2000. Positive values scroll down.\nOptional reference targets a region from this tab's last observation.")]
+    [Description("Scroll a tab by CSS pixels and read the page afterward.\nVertical pixels must be -2000 to 2000. Positive values scroll down.\nOptional reference targets a region from this tab's last observation.")]
     public Task<string> Scroll([Description("Tab ID from tabs.")] string pageId, [Description("Vertical CSS pixels, -2000 to 2000.")] int pixels = 650,
         [Description("Optional region reference from this tab's last observation.")] string? reference = null, CancellationToken cancellationToken = default)
     {
@@ -69,14 +69,14 @@ public sealed partial class BrowserToolset
 
     /// <summary>Selects values in a native option control.</summary>
     [AgentTool, DisplayName("select_option"), ToolNetworkScope(NetworkScope.Egress)]
-    [Description("Select option values in a native select control.\npageId must belong to this chat.\nreference must come from the last observation of this tab.\nvalues must contain 1 to 32 option values.\nAction waits at most 10 seconds.")]
+    [Description("Select option values in a native select control.\nreference must come from the last observation of this tab.\nvalues must contain 1 to 32 option values.\nAction waits at most 10 seconds.")]
     public Task<string> SelectOption([Description("Tab ID from tabs.")] string pageId, [Description("Select element reference.")] string reference,
         [Description("1 to 32 option values.")] string[] values, CancellationToken cancellationToken = default)
         => RunToolAsync(new("select", pageId, Reference: reference, Values: values), cancellationToken);
 
     /// <summary>Navigates history or reloads an existing tab.</summary>
     [AgentTool, DisplayName("history"), ToolNetworkScope(NetworkScope.Egress)]
-    [Description("Navigate a tab's history or reload it.\npageId must belong to this chat.\naction must be back, forward or reload.\nNavigation waits at most 30 seconds.")]
+    [Description("Navigate a tab's history or reload it.\naction must be back, forward or reload.\nNavigation waits at most 30 seconds.")]
     public Task<string> History([Description("Tab ID from tabs.")] string pageId, [Description("back, forward or reload.")] string action, CancellationToken cancellationToken = default)
     {
         if (action is not ("back" or "forward" or "reload")) { throw new ToolFailureException("action must be back, forward or reload."); }
@@ -86,14 +86,14 @@ public sealed partial class BrowserToolset
 
     /// <summary>Waits for page text without requiring a model-written polling loop.</summary>
     [AgentTool, DisplayName("wait_for_text"), ToolNetworkScope(NetworkScope.Egress)]
-    [Description("Wait for visible text in a tab.\npageId must belong to this chat.\ntext must contain 1 to 1024 characters.\nseconds must be 1 to 30.")]
+    [Description("Wait for visible text in a tab.\ntext must contain 1 to 1024 characters.\nseconds must be 1 to 30.")]
     public Task<string> WaitForText([Description("Tab ID from tabs.")] string pageId, [Description("Visible text, 1 to 1024 characters.")] string text,
         [Description("Timeout in seconds, 1 to 30.")] int seconds = 10, CancellationToken cancellationToken = default)
         => RunToolAsync(new("wait", pageId, text, X: seconds), cancellationToken);
 
     /// <summary>Uploads files authorized by the active run's existing directory grants.</summary>
     [AgentTool, DisplayName("upload"), ToolNetworkScope(NetworkScope.Egress)]
-    [Description("Upload files to a website.\npageId must belong to this chat.\npaths must contain 1 to 8 readable files in this run's allowed directories.\nCombined file size must not exceed 32 MiB.\nreference must identify a file input from the last observation, or omit it when a website file chooser is open.\nObtain user confirmation before disclosing sensitive files.")]
+    [Description("Upload files to a website.\npaths must contain 1 to 8 readable files in this run's allowed directories.\nCombined file size must not exceed 32 MiB.\nreference must identify a file input from the last observation, or omit it when a website file chooser is open.\nObtain user confirmation before disclosing sensitive files.")]
     public async Task<string> Upload([Description("Tab ID from tabs.")] string pageId, [Description("1 to 8 authorized agent-facing file paths, at most 32 MiB total.")][WorkspacePath(Access = WorkspacePathAccess.Read)] string[] paths,
         [Description("File-input reference, or omit for an open file chooser.")] string? reference = null, CancellationToken cancellationToken = default)
     {
@@ -121,7 +121,7 @@ public sealed partial class BrowserToolset
 
     /// <summary>Lists website downloads or saves one into an authorized writable directory.</summary>
     [AgentTool, DisplayName("downloads"), ToolNetworkScope(NetworkScope.Egress)]
-    [Description("List a tab's downloads or save a completed download.\npageId must belong to this chat.\nTo save, supply downloadId from the list and a new destination file in this run's writable directories.\nExisting files are never overwritten.\nDownloaded files must not exceed 32 MiB.")]
+    [Description("List a tab's downloads or save a completed download.\nTo save, supply downloadId from the list and a new destination file in this run's writable directories.\nExisting files are never overwritten.\nDownloaded files must not exceed 32 MiB.")]
     public async Task<string> Downloads([Description("Tab ID from tabs.")] string pageId, [Description("Completed download ID, or omit to list.")] string? downloadId = null,
         [Description("New writable agent-facing file path, required with downloadId.")][WorkspacePath(Access = WorkspacePathAccess.Write)] string? destination = null, CancellationToken cancellationToken = default)
     {

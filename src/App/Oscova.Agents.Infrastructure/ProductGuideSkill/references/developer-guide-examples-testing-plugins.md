@@ -176,7 +176,7 @@ Each loader boundary needs its own assertion. These test names pair one boundary
 | `LoadDirectory_ReturnsEmptyCatalogForMissingRoot` | A missing directory produces an empty catalog and no diagnostics. |
 | `LoadDirectory_LoadsTestPluginAndReflectsToolset` | The Echo manifest, toolset, model provider, speech provider, and reflected name load through the public loader. |
 | `InspectDirectory_ReturnsInstalledPluginWithoutLoadingIt` | Manifest inspection returns the installed Echo manifest without calling `LoadDirectory`. |
-| `InspectDirectory_IgnoresInstallerStagingDirectories` | Pending installer directories are excluded from discovery. |
+| `InspectDirectory_IgnoresInstallerDotDirectories` | Pending installer directories are excluded from discovery. |
 | `LoadDirectory_WithExplicitAllowlist_LoadsOnlyEnabledPlugin` | The allowlist overload skips an unselected plugin and loads a selected one. |
 | `LoadDirectory_LoadsDefaultWebPluginToolsets` | The live Web plugin creates `WebSearchToolset` and `NewsToolset` from a host-supplied context. |
 | `LoadDirectory_RejectsDuplicatePluginIds` | Only one case-insensitive duplicate ID loads and an error diagnostic is returned. |

@@ -67,9 +67,9 @@ See [Main agent chat](references/user-guide-chat-and-agents-main-agent-chat.md) 
 The Files screen manages content. The agent editor controls which folders an agent can use.
 
 1. Under **Workspace Folders**, select each managed workspace the agent may access. Selecting **Library** grants read-only access to its source files and adds the Library Search tools.
-2. Under **Additional Folder Access**, choose **External** for an existing host folder or **Managed** for a path inside your user data.
-3. Give each additional folder a unique **Label**, then choose **Read Only** or **Read & Write**. In sandbox mode the folder appears to the agent under `/mnt/<label>`.
-4. Select **Save**. Changes are not saved automatically, and labels that resolve to the same mount name block saving until they are unique.
+2. Select **Save**. Changes are not saved automatically.
+
+To give an agent an external folder, select a Project in chat.
 
 Oscova creates a **tools** workspace for reusable scripts and tool projects. Your main agent starts with read and write access. For a custom agent, select **tools** under **Workspace Folders**.
 
@@ -90,7 +90,7 @@ Markdown files get variable highlighting, and other formats open as plain text.
 | Download | Downloading an encrypted file returns its ciphertext, not the plaintext shown in the editor. |
 | Memory, private notes and to-dos | In the `memory`, agent `notes` and `backlog` folders, use YAML metadata with a nonempty `type`, followed by Markdown. Saving rebuilds the directory indexes. You can read derived `index.md.enc` files here. Edit the concept to update them. |
 | Definitions and settings | Agent and task definitions, tool policies, personal context, system prompts and user settings are stored as encrypted files. Open them here to view and edit their decrypted content while your vault is unlocked. Saving a definition updates the app immediately. |
-| Runtime prompts | Saving runtime prompt files such as compaction, memory, environment, tool-search and task-list prompts invalidates cached agents, so later runs use the updated content. A response already in progress keeps the prompt it started with. |
+| Runtime prompts | Saving runtime prompt files such as compaction, environment, tool-search and task-list prompts invalidates cached agents, so later runs use the updated content. A response already in progress keeps the prompt it started with. |
 
 ### File history
 

@@ -1,4 +1,3 @@
-using Oscova.Agents.Core.Personas;
 using Oscova.Agents.Infrastructure.Tasks;
 
 namespace Oscova.Agents.Infrastructure.Agents;
@@ -9,7 +8,7 @@ namespace Oscova.Agents.Infrastructure.Agents;
 public interface IAgentPersonaProvider
 {
     /// <summary>
-    /// Returns the templated system instruction for the given persona, or an empty string when no seeded persona is selected.
+    /// Returns the templated system instruction for the given seeded persona.
     /// </summary>
     string GetSystemInstruction(string personaId);
 }
@@ -22,13 +21,6 @@ public sealed class AgentPersonaProvider : IAgentPersonaProvider
     private const string PersonaFolder = "personas";
 
     /// <inheritdoc />
-    public string GetSystemInstruction(string personaId)
-    {
-        if (!AgentPersonas.IsSeeded(personaId))
-        {
-            return string.Empty;
-        }
-
-        return SeedContentProvider.GetInstruction($"{PersonaFolder}/{personaId}.md");
-    }
+    public string GetSystemInstruction(string personaId) =>
+        SeedContentProvider.GetInstruction($"{PersonaFolder}/{personaId}.md");
 }

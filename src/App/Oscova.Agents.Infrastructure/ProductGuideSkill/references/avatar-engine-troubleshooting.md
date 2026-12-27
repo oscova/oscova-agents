@@ -131,7 +131,6 @@ Use `/avatarbridge/...` for the direct engine API. Use `api/avatarbridge/...` on
 | `403 exclusive_access_denied`, `409 exclusive_unavailable` or `409 access_mode_conflict` | Access-mode conflict. |
 | Presentation settings | Send font, color, box geometry, camera yaw and display duration together through `presentation/settings`. |
 | Host proxy rejects `speech/queue` | Use an absolute `http` or `https` URL under `/tts/`. |
-| Removed byte-stream speech route | Use `speech/queue` or `speech/queue-file`. |
 | HTTP success | Inspect JSON `success` and `description`. The body can report command validation or audio download failures. |
 | Empty hair or outfit list | Get the exact avatar name from `avatar/list`. The engine returns only its configured options. Select them in Avatar settings and use **Save Settings** to restore them in later Engine sessions. |
 

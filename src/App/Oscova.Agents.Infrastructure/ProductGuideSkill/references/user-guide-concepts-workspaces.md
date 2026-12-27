@@ -1,6 +1,6 @@
 # Workspaces
 
-Use named workspaces to review which files an agent can access. An agent sees only managed workspaces and additional folders granted in its settings or task run scope.
+Use named workspaces to review which files an agent can access. An agent uses the managed workspaces selected in its settings or task run scope, along with its private folder, files attached to the chat and the selected Project.
 
 A managed workspace is a folder inside your private Oscova file area. The grant excludes the rest of your user-data folder and your browser downloads folder.
 
@@ -12,13 +12,11 @@ The source of a file determines how a run receives access.
 | --- | --- | --- |
 | Managed workspace | Select it under **Workspace Folders** | Read and write, except Library |
 | Agent private folder | Added automatically for that agent | Read and write |
-| Additional folder | Add it under **Additional Folder Access** | Your selected mode |
 | Run attachment | Attach it to the current chat | Temporary read-only access |
 
 - New main agents start with the **default** workspace selected. Other agents and custom task scopes use their own saved selections, so review their grants separately. Existing agents keep their saved workspace choices.
 - The agent's private folder stores that agent's working documents, notes and progress records.
 - The managed **Library** workspace is always read-only to agents. Selecting it also enables Library Search. Manage Library files through **Settings > Files** so indexing stays synchronized.
-- Choose **External** for an existing folder on the Oscova host, or **Managed** for a folder inside your private Oscova user area. Give every additional folder a label and choose **Read Only** or **Read & Write**. Prefer read-only for reference material.
 
 ## Use agent-facing paths
 

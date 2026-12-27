@@ -771,8 +771,6 @@ public sealed class ChatSessionService(
         // The repository delete drops the in-memory thread, so read the flag before it goes.
         var thread = await userScope.ChatThreadRepository.GetThreadAsync(userId, threadId, ct).ConfigureAwait(false);
         var incognito = thread?.IsIncognito == true;
-        // Dependent stores use the canonical identity even when the route accepted a case alias.
-        threadId = thread?.Id ?? threadId;
         await userScope.ChatThreadRepository.DeleteThreadAsync(userId, threadId, ct).ConfigureAwait(false);
         // Remove staged attachments alongside the thread; failures are logged inside the service.
         chatAttachmentService.DeleteThreadFolder(userId, threadId, incognito);
