@@ -343,10 +343,11 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
     private string _inputText = string.Empty;
 
     // Holds text until its accepting run displays it or returns it to its original composer.
-    private sealed class PendingFollowUp(string threadId, ChatFollowUpView message)
+    private sealed class PendingFollowUp(string threadId, ChatFollowUpView message, bool steers)
     {
         public string ThreadId { get; } = threadId;
         public ChatFollowUpView Message { get; } = message;
+        public bool Steers { get; } = steers;
         public string? RunId { get; set; }
     }
 
@@ -357,8 +358,9 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
 
     private bool HasLiveRun => _runState != ChatRunState.Idle && !string.IsNullOrWhiteSpace(_activeOperationId);
 
+    // A steer shows at once, because a prompt hook can hold the server's answer for seconds.
     private IEnumerable<ChatFollowUpView> SteeringFollowUps =>
-        _pendingFollowUps.Where(item => item.ThreadId == ChatThread.Id && item.RunId is not null)
+        _pendingFollowUps.Where(item => item.ThreadId == ChatThread.Id && item.Steers)
             .Select(item => item.Message);
 
     private bool ShowFollowUpPanel => _queuedFollowUps.Count > 0 || SteeringFollowUps.Any();
@@ -2773,7 +2775,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
 
         _sentFollowUpIds.Add(followUp.MessageId);
 
-        var pending = new PendingFollowUp(thread.Id, followUp);
+        var pending = new PendingFollowUp(thread.Id, followUp, steers: mode == ChatFollowUpMode.Steer);
         _pendingFollowUps.Add(pending);
         if (spoken is null)
         {
@@ -2824,8 +2826,9 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
             return;
         }
 
-        var pending = new PendingFollowUp(thread.Id, followUp);
+        var pending = new PendingFollowUp(thread.Id, followUp, steers: true);
         _pendingFollowUps.Add(pending);
+        _queuedFollowUps = _queuedFollowUps.Where(item => item.MessageId != followUp.MessageId).ToArray();
         ChatFollowUpResult result;
         try
         {
@@ -2879,10 +2882,6 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         if (result.Disposition == ChatFollowUpDisposition.Steered)
         {
             pending.RunId = result.RunId;
-            if (ReferenceEquals(ChatThread, thread))
-            {
-                _queuedFollowUps = _queuedFollowUps.Where(item => item.MessageId != pending.Message.MessageId).ToArray();
-            }
         }
         else
         {
@@ -3217,11 +3216,27 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
             MergePersistedMessages(refreshed);
             // Starting metadata can arrive before the submitted message is saved.
             if (snapshot.RunMessages is null &&
-                _optimisticRunRollback is { } pending && ReferenceEquals(pending.Thread, thread) &&
-                pending.UserMessage.MessageId == snapshot.UserMessageId &&
                 !thread.DisplayMessages.Any(message => message.MessageId == snapshot.UserMessageId))
             {
-                thread.DisplayMessages.Add(pending.UserMessage);
+                if (snapshot.FollowUp is { } followUp)
+                {
+                    // A follow-up has left the queue, so the chat shows it while a prompt hook holds its turn.
+                    thread.DisplayMessages.Add(new ChatDisplayMessage
+                    {
+                        MessageId = followUp.MessageId,
+                        Channel = HookExecutionKinds.WebChat,
+                        From = MessageOwner.User,
+                        Text = followUp.Text,
+                        RecipientAgentId = followUp.RecipientAgentId,
+                        WorkspaceFiles = followUp.WorkspaceFiles
+                    });
+                    if (_followLatest) { RequestAutoScroll(); }
+                }
+                else if (_optimisticRunRollback is { } pending && ReferenceEquals(pending.Thread, thread) &&
+                         pending.UserMessage.MessageId == snapshot.UserMessageId)
+                {
+                    thread.DisplayMessages.Add(pending.UserMessage);
+                }
             }
 
             await RefreshFollowUpsAsync(thread);
@@ -3291,6 +3306,11 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
             // A terminal run without prepared messages never saved the submitted input.
             _optimisticRunRollback = rollback with { IsAdmitted = false };
             RollbackOptimisticRun();
+        }
+        else if (snapshot.Phase == ChatRunProjectionPhase.Terminal && snapshot.FollowUp is not null)
+        {
+            // A follow-up whose turn ended before it was saved leaves the chat.
+            ChatThread.DisplayMessages = ChatThread.DisplayMessages.Where(message => message.MessageId != snapshot.UserMessageId).ToList();
         }
 
         _pendingElicitationIds.Clear();

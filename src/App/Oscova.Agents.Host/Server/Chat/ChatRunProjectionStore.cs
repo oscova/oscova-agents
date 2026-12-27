@@ -58,7 +58,7 @@ internal sealed record ChatRunSnapshot(
     ChatPermissionPreset? PermissionPreset = null,
     IReadOnlyList<ChatTodoItem>? Todos = null, bool ProjectFolderUnavailable = false, bool ProviderRejected = false,
     string? HookStatus = null, DateTimeOffset? ContinuationStartedAt = null, string? ReplacedUserMessageId = null,
-    ToolQuotaExceededException? ToolLimit = null);
+    ToolQuotaExceededException? ToolLimit = null, ChatRunHost.QueuedFollowUp? FollowUp = null);
 
 /// <summary>Publishes state for one exact admitted chat run.</summary>
 internal sealed class ChatRunProjection(
@@ -116,7 +116,7 @@ public sealed class ChatRunProjectionStore
         string threadId,
         string runId,
         string? userMessageId,
-        bool isContinuation = false, string? replacedUserMessageId = null)
+        bool isContinuation = false, string? replacedUserMessageId = null, ChatRunHost.QueuedFollowUp? followUp = null)
     {
         lock (_gate)
         {
@@ -133,7 +133,7 @@ public sealed class ChatRunProjectionStore
                     ? $"msg_{Guid.NewGuid():N}"
                     : userMessageId,
                 ++_nextInstanceId, isContinuation)
-            { ReplacedUserMessageId = replacedUserMessageId };
+            { ReplacedUserMessageId = replacedUserMessageId, FollowUp = followUp };
             userEntries[threadId] = entry;
             return new ChatRunProjection(this, userId, entry);
         }
@@ -189,7 +189,7 @@ public sealed class ChatRunProjectionStore
                 entry.ProjectFolderUnavailable,
                 entry.ProviderRejected,
                 entry.HookStatus,
-                entry.ContinuationStartedAt, entry.ReplacedUserMessageId, entry.ToolLimit);
+                entry.ContinuationStartedAt, entry.ReplacedUserMessageId, entry.ToolLimit, entry.FollowUp);
             return true;
         }
     }
@@ -334,6 +334,7 @@ public sealed class ChatRunProjectionStore
         internal string RunId { get; } = runId;
         internal string UserMessageId { get; } = userMessageId;
         internal string? ReplacedUserMessageId { get; init; }
+        internal ChatRunHost.QueuedFollowUp? FollowUp { get; init; }
         internal long InstanceId { get; } = instanceId;
         internal DateTimeOffset? ContinuationStartedAt { get; } = isContinuation ? DateTimeOffset.UtcNow : null;
         internal long Sequence { get; set; }

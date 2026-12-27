@@ -329,7 +329,7 @@ public sealed class ChatRunHost(
                 forwarded.TryGetProperty("continueSession", out var continuation) && continuation.ValueKind == JsonValueKind.True;
             // Claim the pending correction under the same thread lease that admits the run.
             var replaces = cache.Get<ProvisionalVoiceTurn>(ProvisionalVoiceTurn.Key(userId, threadId, runId));
-            var projection = projectionStore.Begin(userId, threadId, runId, userMessageId, isContinuation, replaces?.MessageId);
+            var projection = projectionStore.Begin(userId, threadId, runId, userMessageId, isContinuation, replaces?.MessageId, followUp);
             stream = createViewer ? new ChatRunStream() : null;
             CancellationTokenRegistration admissionRegistration = default;
             Task executionTask;
