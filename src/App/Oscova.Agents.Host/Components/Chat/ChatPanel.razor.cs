@@ -2625,7 +2625,9 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         var thread = ChatThread;
         if (ThreadView is null) { return await ChatApiClient.GetThreadAsync(threadId); }
 
-        var firstMessageId = thread.DisplayMessages.FirstOrDefault()?.MessageId;
+        // A submitted message is not saved yet, so the first saved message anchors the window.
+        var firstMessageId = thread.DisplayMessages
+            .FirstOrDefault(message => message.MessageId != _optimisticRunRollback?.UserMessage.MessageId)?.MessageId;
         var view = await ChatApiClient.GetThreadViewAsync(threadId, firstMessageId: firstMessageId);
         if (_isDisposed || !ReferenceEquals(ChatThread, thread) || view is null) { return null; }
         // Keep pages prepended while the display refresh was awaiting its response.
