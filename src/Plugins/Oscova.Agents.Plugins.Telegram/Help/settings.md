@@ -25,7 +25,6 @@ Choose an agent you are authorized to use. Unlock your Vault Password in Oscova 
 - Chat and task notifications reach your private chat while the bot runs, after you have messaged it once.
 - Use **Start Bot** to connect or **Stop Bot** to disconnect.
 - Startup needs credentials and network access.
-- After a temporary polling error, the next Telegram update restores the connected status.
 - Notifications temporarily route replies to the notified conversation's agent and project for your chat resume window.
 - Send `/new` to continue with the selected agent in a fresh conversation.
 - If an approval or question is waiting, `/new` cancels that run and its pending prompt first.
@@ -34,9 +33,6 @@ Choose an agent you are authorized to use. Unlock your Vault Password in Oscova 
 - Missing or unavailable selections use the main agent.
 - Telegram stays networked even when the agent is local-only.
 - Messages accept 50 supported attachments.
-- If the default model cannot initialize, image support follows the fallback provider.
-- Deleting the conversation also cancels its pending attachment transfers.
-- Hooks inspect attachment metadata before download, and denials download nothing.
 - Local-only skips attachments, while replies are audited as egress.
 - Replies over 4,096 characters are split into multiple messages.
 - An agent with `notification__send_file` sends files of up to 10 MiB to your private chat.

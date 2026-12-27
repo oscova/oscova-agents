@@ -1,5 +1,4 @@
 using Oscova.Agents.Speech;
-using Microsoft.Extensions.Logging;
 
 namespace Oscova.Agents.Plugins.OpenAI;
 
@@ -9,8 +8,7 @@ public sealed class OpenAiAgentPlugin : IAgentPlugin
     /// <summary>Registers speech recognition and synthesis without a separate credential declaration.</summary>
     public void Configure(AgentPluginBuilder builder)
     {
-        builder.UseResources<PluginText>().AddSpeechRecognitionProvider(context => new OpenAiSpeechRecognitionProvider(
-            context.CreateHttpClient(), context.LoggerFactory.CreateLogger<OpenAiSpeechRecognitionProvider>()))
+        builder.UseResources<PluginText>().AddSpeechRecognitionProvider(context => new OpenAiSpeechRecognitionProvider(context.CreateHttpClient()))
             .AddSpeechSynthesisProvider(context => new OpenAiSpeechSynthesisProvider(context.CreateHttpClient()))
             .AddSettingsPanel(new("recognition", PluginSettingsSlots.SpeechRecognition, SpeechProviderKeys.OpenAI,
                 typeof(SpeechRecognitionSettingsComponent), context => context, PluginSettingsAccess.CurrentUser))

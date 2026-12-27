@@ -145,8 +145,6 @@ internal sealed class MxcShellExecutor(MxcRuntime runtime, ExecutionSessionReque
                 }
 
                 retained = length - start;
-                if (retained > marker.Length + 12) { throw new IOException("The MXC shell returned an invalid completion marker."); }
-
                 buffer.AsSpan(start, retained).CopyTo(buffer);
             }
             else

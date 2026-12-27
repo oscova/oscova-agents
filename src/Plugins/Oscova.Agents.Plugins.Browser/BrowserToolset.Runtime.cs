@@ -156,8 +156,8 @@ public sealed partial class BrowserToolset(AgentPluginContext context) : IAgentT
             // Closing a page intentionally interrupts any website action still waiting on it.
             if (active?.Page.IsClosed == true) { return new(Pages: GetPages(session.Id), Text: "The page closed."); }
             // A link can commit navigation while pointer-up probes the old document for a native dropdown.
-            if (command.Kind == "up" && active is not null && (active.Page.IsClosed ||
-                exception.Message.Contains("Execution context was destroyed", StringComparison.Ordinal)))
+            if (command.Kind == "up" && active is not null &&
+                exception.Message.Contains("Execution context was destroyed", StringComparison.Ordinal))
             { return new(Page: active.Info); }
 
             if (active is not null && command.Kind is "open" or "navigate" or "back" or "forward" or "reload")
@@ -228,7 +228,7 @@ public sealed partial class BrowserToolset(AgentPluginContext context) : IAgentT
     {
         var cdp = await page.Context.NewCDPSessionAsync(page).ConfigureAwait(false);
         var state = new PageState(page, cdp, new(id ?? Guid.NewGuid().ToString("N"), session.Id, page.Url, "New tab", opener));
-        if (!_pages.TryAdd(state.Info.Id, state)) { await page.CloseAsync().ConfigureAwait(false); throw new ArgumentException("pageId already exists."); }
+        _pages[state.Info.Id] = state;
 
         page.Close += (_, _) =>
         {

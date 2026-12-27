@@ -59,10 +59,4 @@
     </PropertyGroup>
   </Target>
 
-  <Target Name="ValidateLlamaSharpEdition" BeforeTargets="PrepareForBuild;GenerateNuspec">
-    <Error Condition="'$(LlamaSharpEdition)' != 'Cpu' and '$(LlamaSharpEdition)' != 'Cuda'" Text="LlamaSharpEdition must be Cpu or Cuda." />
-  </Target>
-
-
-
 </Project>

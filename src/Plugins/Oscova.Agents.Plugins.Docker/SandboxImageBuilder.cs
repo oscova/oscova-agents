@@ -46,7 +46,7 @@ public sealed class SandboxImageBuilder : IAsyncDisposable
         try
         {
             // Keep failure details that a boolean availability probe would discard.
-            ProcessResult result = await RunDockerAsync(["info"], timeout.Token, _logger).ConfigureAwait(false);
+            ProcessResult result = await RunDockerAsync(["info"], timeout.Token).ConfigureAwait(false);
             if (result.ExitCode != 0)
             {
                 _logger.LogError("Docker readiness failed with exit code {ExitCode}: {ErrorText}", result.ExitCode, result.StandardError.Trim());
@@ -65,11 +65,6 @@ public sealed class SandboxImageBuilder : IAsyncDisposable
         {
             _logger.LogError(ex, "Docker readiness timed out after {TimeoutSeconds} seconds.", 10);
             throw new DockerReadinessException(DockerReadinessFailure.TimedOut, ex);
-        }
-        catch (InvalidOperationException ex) when (ex is not DockerReadinessException)
-        {
-            _logger.LogError(ex, "Docker readiness could not start the Docker process.");
-            throw new DockerReadinessException(DockerReadinessFailure.StartFailed, ex);
         }
     }
 
@@ -93,7 +88,6 @@ public sealed class SandboxImageBuilder : IAsyncDisposable
         try
         {
             await _settings.LoadAsync(ct).ConfigureAwait(false);
-            DockerImageSettings.Validate(_settings.CustomDockerfile);
             await EnsureCoreAsync(networkDisabled, ct).ConfigureAwait(false);
         }
         finally
@@ -173,29 +167,16 @@ public sealed class SandboxImageBuilder : IAsyncDisposable
 
     private async Task BuildImageAsync(bool networkDisabled, CancellationToken cancellationToken)
     {
-        DockerImageSettings.Validate(_settings.CustomDockerfile);
         string contextPath = ResolveContextPath();
-        if (!Directory.Exists(contextPath))
+        IReadOnlyList<string> arguments = networkDisabled
+            ? ["build", "--quiet", "--network", "none", "--pull=false", "-t", ImageTag, contextPath]
+            : ["build", "--quiet", "-t", ImageTag, contextPath];
+        ProcessResult result = await RunDockerAsync(arguments, cancellationToken).ConfigureAwait(false);
+        if (result.ExitCode != 0)
         {
-            throw new InvalidOperationException($"Docker build context directory was not found: {contextPath}");
-        }
-
-        try
-        {
-            IReadOnlyList<string> arguments = networkDisabled
-                ? ["build", "--quiet", "--network", "none", "--pull=false", "-t", ImageTag, contextPath]
-                : ["build", "--quiet", "-t", ImageTag, contextPath];
-            ProcessResult result = await RunDockerAsync(arguments, cancellationToken).ConfigureAwait(false);
-            if (result.ExitCode != 0)
-            {
-                _logger.LogError(
-                    "Docker sandbox image build failed with exit code {ExitCode}.", result.ExitCode);
-                throw new InvalidOperationException($"Docker sandbox image build failed with exit code {result.ExitCode}. Rebuild from Execution settings to inspect its output.");
-            }
-        }
-        catch (Win32Exception ex)
-        {
-            throw new InvalidOperationException(DockerUnavailableMessage, ex);
+            _logger.LogError(
+                "Docker sandbox image build failed with exit code {ExitCode}.", result.ExitCode);
+            throw new InvalidOperationException($"Docker sandbox image build failed with exit code {result.ExitCode}. Rebuild from Execution settings to inspect its output.");
         }
     }
 
@@ -209,13 +190,7 @@ public sealed class SandboxImageBuilder : IAsyncDisposable
         await _buildGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            DockerImageSettings.Validate(_settings.CustomDockerfile);
             string contextPath = ResolveContextPath();
-            if (!Directory.Exists(contextPath))
-            {
-                throw new InvalidOperationException($"Docker build context directory was not found: {contextPath}");
-            }
-
             var arguments = new List<string> { "build", "-t", ImageTag };
             if (noCache)
             {
@@ -226,9 +201,7 @@ public sealed class SandboxImageBuilder : IAsyncDisposable
 
             try
             {
-                using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-                timeoutCts.CancelAfter(TimeSpan.FromMinutes(5));
-                ProcessResult result = await RunDockerStreamingAsync(arguments, onOutput, timeoutCts.Token, _logger).ConfigureAwait(false);
+                ProcessResult result = await RunDockerStreamingAsync(arguments, onOutput, cancellationToken).ConfigureAwait(false);
                 if (result.ExitCode != 0)
                 {
                     _logger.LogError(
@@ -237,10 +210,6 @@ public sealed class SandboxImageBuilder : IAsyncDisposable
                 }
 
                 return result.ExitCode == 0;
-            }
-            catch (OperationCanceledException ex) when (!cancellationToken.IsCancellationRequested)
-            {
-                throw new TimeoutException("Docker sandbox image build timed out.", ex);
             }
             catch (Win32Exception ex)
             {
@@ -288,8 +257,7 @@ public sealed class SandboxImageBuilder : IAsyncDisposable
 
     private static async Task<ProcessResult> RunDockerAsync(
         IReadOnlyList<string> arguments,
-        CancellationToken cancellationToken,
-        ILogger? logger = null)
+        CancellationToken cancellationToken)
     {
         var startInfo = new ProcessStartInfo
         {
@@ -307,7 +275,7 @@ public sealed class SandboxImageBuilder : IAsyncDisposable
 
         using var process = new Process { StartInfo = startInfo };
         cancellationToken.ThrowIfCancellationRequested();
-        if (!process.Start()) { throw new InvalidOperationException("Docker process could not be started."); }
+        process.Start();
 
         Task<string> stdoutTask = process.StandardOutput.ReadToEndAsync(cancellationToken);
         Task<string> stderrTask = process.StandardError.ReadToEndAsync(cancellationToken);
@@ -322,7 +290,7 @@ public sealed class SandboxImageBuilder : IAsyncDisposable
         }
         catch (OperationCanceledException)
         {
-            await StopProcessAsync(process, stdoutTask, stderrTask, logger).ConfigureAwait(false);
+            await StopProcessAsync(process, stdoutTask, stderrTask).ConfigureAwait(false);
             throw;
         }
     }
@@ -330,7 +298,7 @@ public sealed class SandboxImageBuilder : IAsyncDisposable
     private static async Task<ProcessResult> RunDockerStreamingAsync(
         IReadOnlyList<string> arguments,
         Action<string, bool> onOutput,
-        CancellationToken cancellationToken, ILogger logger)
+        CancellationToken cancellationToken)
     {
         var startInfo = new ProcessStartInfo
         {
@@ -348,7 +316,7 @@ public sealed class SandboxImageBuilder : IAsyncDisposable
 
         using var process = new Process { StartInfo = startInfo };
         cancellationToken.ThrowIfCancellationRequested();
-        if (!process.Start()) { throw new InvalidOperationException("Docker process could not be started."); }
+        process.Start();
 
         Task stdoutTask = StreamLinesAsync(process.StandardOutput, isError: false, onOutput, cancellationToken);
         Task stderrTask = StreamLinesAsync(process.StandardError, isError: true, onOutput, cancellationToken);
@@ -360,21 +328,16 @@ public sealed class SandboxImageBuilder : IAsyncDisposable
         }
         catch (OperationCanceledException)
         {
-            await StopProcessAsync(process, stdoutTask, stderrTask, logger).ConfigureAwait(false);
+            await StopProcessAsync(process, stdoutTask, stderrTask).ConfigureAwait(false);
             throw;
         }
     }
 
     /// <summary>Drains both automatic and streamed Docker processes before cancellation completes.</summary>
-    private static async Task StopProcessAsync(Process process, Task stdout, Task stderr, ILogger? logger)
+    private static async Task StopProcessAsync(Process process, Task stdout, Task stderr)
     {
         try { if (!process.HasExited) { process.Kill(entireProcessTree: true); } }
         catch (InvalidOperationException) { }
-        catch (Win32Exception ex)
-        {
-            logger?.LogError(ex, "Failed to terminate cancelled Docker process {ProcessId}.", process.Id);
-            throw;
-        }
 
         await process.WaitForExitAsync(CancellationToken.None).ConfigureAwait(false);
         try { await Task.WhenAll(stdout, stderr).ConfigureAwait(false); }

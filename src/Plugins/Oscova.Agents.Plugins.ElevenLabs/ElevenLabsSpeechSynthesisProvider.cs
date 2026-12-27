@@ -54,8 +54,6 @@ public sealed class ElevenLabsSpeechSynthesisProvider(Func<HttpClient> createHtt
     public async Task<SpeechSynthesisResponse> SynthesizeAsync(string userId, SpeechProviderConfig config, string? apiKey,
         SpeechSynthesisRequest request, CancellationToken ct = default)
     {
-        if (string.IsNullOrWhiteSpace(request.Text)) { throw new ArgumentException("Text cannot be empty.", nameof(request)); }
-
         var voiceId = string.IsNullOrWhiteSpace(request.VoiceId) ? config.VoiceId : request.VoiceId;
         if (string.IsNullOrWhiteSpace(voiceId)) { throw new InvalidOperationException("Select an accessible ElevenLabs account voice in speech settings."); }
 
@@ -72,11 +70,6 @@ public sealed class ElevenLabsSpeechSynthesisProvider(Func<HttpClient> createHtt
             }, outputFormat: TextToSpeechFullOutputFormat.Pcm24000, cancellationToken: ct).ConfigureAwait(false);
         }
         catch (ApiException ex) { throw ElevenLabsSpeechClient.Failure("synthesis", ex); }
-
-        if (pcm.Length == 0 || pcm.Length % sizeof(short) != 0)
-        {
-            throw new InvalidDataException("ElevenLabs returned empty audio or an incomplete 16-bit PCM sample.");
-        }
 
         return new SpeechSynthesisResponse
         {

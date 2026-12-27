@@ -58,8 +58,6 @@ internal sealed class VoskSession : LiveVoiceSession
 
     public override LiveVoiceFrame Process(ReadOnlySpan<byte> pairedAudio)
     {
-        if (pairedAudio.Length != 1280) { throw new ArgumentException("Expected 320 microphone and 320 speaker samples.", nameof(pairedAudio)); }
-
         _echo.Process(pairedAudio, _clean);
         // A brief sound near the microphone can lower speaker volume while Vosk waits for a word.
         _playbackAge = MeanSquare(pairedAudio[640..]) > 10737 ? 0 : Math.Min(100, _playbackAge + 1);

@@ -71,10 +71,7 @@ public sealed class GoogleCalendarToolset : IAgentToolset
             request.OrderBy = EventsResource.ListRequest.OrderByEnum.StartTime;
 
             var result = await request.ExecuteAsync(ct).ConfigureAwait(false);
-            var events = result.Items?
-                .Where(calendarEvent => !string.Equals(calendarEvent.Status, "cancelled", StringComparison.OrdinalIgnoreCase))
-                .ToList();
-
+            var events = result.Items;
             if (events is null || events.Count == 0)
             {
                 return "No events found in the specified time range.";
@@ -206,50 +203,21 @@ public sealed class GoogleCalendarToolset : IAgentToolset
     /// </summary>
     private static string FormatEventTime(Event calendarEvent, TimeZoneInfo userTimeZone)
     {
-        if (calendarEvent.Start is null)
-        {
-            return "(no time)";
-        }
-
         if (!string.IsNullOrWhiteSpace(calendarEvent.Start.Date))
         {
             var startDate = calendarEvent.Start.Date;
-            var endDate = calendarEvent.End?.Date;
+            var startDay = DateOnly.ParseExact(startDate, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+            // Google stores all-day end dates as exclusive, so subtract one day for display.
+            var inclusiveEndDay = DateOnly.ParseExact(calendarEvent.End.Date, "yyyy-MM-dd", CultureInfo.InvariantCulture).AddDays(-1);
 
-            if (string.IsNullOrWhiteSpace(endDate) || startDate == endDate)
-            {
-                return $"{startDate} (all day)";
-            }
-
-            var parsedStartDate = DateOnly.TryParseExact(startDate, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var startDay);
-            var parsedEndDate = DateOnly.TryParseExact(endDate, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var endDay);
-            if (parsedStartDate && parsedEndDate)
-            {
-                // Google stores all-day end dates as exclusive, so subtract one day for display.
-                var inclusiveEndDay = endDay.AddDays(-1);
-                if (inclusiveEndDay == startDay)
-                {
-                    return $"{startDate} (all day)";
-                }
-
-                return $"{startDay:yyyy-MM-dd} -> {inclusiveEndDay:yyyy-MM-dd} (all day)";
-            }
-
-            return $"{startDate} -> {endDate} (all day)";
+            // Other apps can create a one-day event whose end date equals its start date.
+            return inclusiveEndDay <= startDay
+                ? $"{startDate} (all day)"
+                : $"{startDay:yyyy-MM-dd} -> {inclusiveEndDay:yyyy-MM-dd} (all day)";
         }
 
-        if (calendarEvent.Start.DateTimeDateTimeOffset is not { } startDateTime)
-        {
-            return "(unknown time)";
-        }
-
-        var startUserTime = TimeZoneInfo.ConvertTime(startDateTime, userTimeZone);
-        if (calendarEvent.End?.DateTimeDateTimeOffset is not { } endDateTime)
-        {
-            return string.Create(CultureInfo.InvariantCulture, $"{startUserTime:yyyy-MM-dd HH:mm}");
-        }
-
-        var endUserTime = TimeZoneInfo.ConvertTime(endDateTime, userTimeZone);
+        var startUserTime = TimeZoneInfo.ConvertTime(calendarEvent.Start.DateTimeDateTimeOffset!.Value, userTimeZone);
+        var endUserTime = TimeZoneInfo.ConvertTime(calendarEvent.End.DateTimeDateTimeOffset!.Value, userTimeZone);
         if (startUserTime.Date == endUserTime.Date)
         {
             return string.Create(CultureInfo.InvariantCulture, $"{startUserTime:yyyy-MM-dd HH:mm} -> {endUserTime:HH:mm}");

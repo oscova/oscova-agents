@@ -43,16 +43,12 @@ internal sealed class SlackEventGuard(string workspaceId, string slackUserId)
         lock (_gate)
         {
             var now = DateTimeOffset.UtcNow;
-            while (_eventOrder.Count > 0 &&
-                (!_events.TryGetValue(_eventOrder.Peek(), out var seen) ||
-                 seen < now - TimeSpan.FromMinutes(10)))
+            while (_eventOrder.Count > 0 && _events[_eventOrder.Peek()] < now - TimeSpan.FromMinutes(10))
             {
                 _events.Remove(_eventOrder.Dequeue());
             }
 
             if (_events.ContainsKey(callback.EventId)) { return false; }
-
-            if (_events.Count >= 1024) { _events.Remove(_eventOrder.Dequeue()); }
 
             _events[callback.EventId] = now;
             _eventOrder.Enqueue(callback.EventId);
