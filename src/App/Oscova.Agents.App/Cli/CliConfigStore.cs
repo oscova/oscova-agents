@@ -29,17 +29,16 @@ public sealed class CliConfigStore(CliPaths paths)
     /// <summary>
     /// Saves the default host used by client commands when no explicit host is provided.
     /// </summary>
-    public bool SetHost(string host)
+    public void SetHost(string host)
     {
         var normalizedHost = CliHostResolver.NormalizeHostUrl(host);
         var config = Read();
         if (string.Equals(config.Host, normalizedHost, StringComparison.OrdinalIgnoreCase))
         {
-            return false;
+            return;
         }
 
         config.Host = normalizedHost;
         Write(config);
-        return true;
     }
 }

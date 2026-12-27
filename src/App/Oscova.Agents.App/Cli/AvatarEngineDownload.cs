@@ -21,7 +21,7 @@ public sealed class AvatarEngineDownload(IHttpClientFactory httpClientFactory, T
     private static readonly TimeSpan IdleTimeout = TimeSpan.FromMinutes(2);
     private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(5);
 
-    /// <summary>Downloads the published ZIP to a caller-owned path and returns after verification.</summary>
+    /// <summary>Downloads and verifies the published ZIP. The caller owns the destination folder and removes it, with any partial file, after a failure.</summary>
     public async Task<AvatarReleaseIdentity> DownloadAsync(
         string destinationPath,
         Action<AvatarDownloadProgress>? progress,
@@ -31,49 +31,27 @@ public sealed class AvatarEngineDownload(IHttpClientFactory httpClientFactory, T
         var partialPath = destinationPath + ".part";
         ReleaseIdentity? pinnedRelease = null;
         var consecutiveForbidden = 0;
-        DeletePartialFile(partialPath);
 
-        try
+        while (true)
         {
-            while (true)
+            try
             {
-                try
+                using var redirect = await SendHeadersAsync(
+                    client,
+                    new HttpRequestMessage(HttpMethod.Get, ReleaseUrl),
+                    "The Avatar Engine download service",
+                    cancellationToken).ConfigureAwait(false);
+                var (release, signedUrl) = ReadRelease(redirect);
+                if (pinnedRelease?.Matches(release) == false)
                 {
-                    using var redirect = await SendHeadersAsync(
-                        client,
-                        new HttpRequestMessage(HttpMethod.Get, ReleaseUrl),
-                        "The Avatar Engine download service",
-                        cancellationToken).ConfigureAwait(false);
-                    var (release, signedUrl) = ReadRelease(redirect);
-                    if (pinnedRelease?.Matches(release) == false)
-                    {
-                        throw new CliExitException(1, "The Avatar Engine release changed. Run the installation again.");
-                    }
+                    throw new CliExitException(1, "The Avatar Engine release changed. Run the installation again.");
+                }
 
-                    pinnedRelease ??= release;
-                    var offset = GetPartialLength(partialPath, pinnedRelease.SizeBytes);
-                    progress?.Invoke(new AvatarDownloadProgress(offset, pinnedRelease.SizeBytes));
-                    if (offset == pinnedRelease.SizeBytes)
-                    {
-                        await VerifyAndPublishAsync(
-                            partialPath,
-                            destinationPath,
-                            pinnedRelease,
-                            cancellationToken).ConfigureAwait(false);
-                        return pinnedRelease.ToPublicIdentity();
-                    }
-
-                    CheckFreeSpace(destinationPath, pinnedRelease.SizeBytes - offset);
-                    await DownloadAttemptAsync(
-                        client,
-                        signedUrl,
-                        pinnedRelease,
-                        partialPath,
-                        offset,
-                        () => consecutiveForbidden = 0,
-                        progress,
-                        cancellationToken).ConfigureAwait(false);
-                    progress?.Invoke(new(pinnedRelease.SizeBytes, pinnedRelease.SizeBytes, Message: "Verifying"));
+                pinnedRelease ??= release;
+                var offset = GetPartialLength(partialPath);
+                progress?.Invoke(new AvatarDownloadProgress(offset, pinnedRelease.SizeBytes));
+                if (offset == pinnedRelease.SizeBytes)
+                {
                     await VerifyAndPublishAsync(
                         partialPath,
                         destinationPath,
@@ -81,33 +59,43 @@ public sealed class AvatarEngineDownload(IHttpClientFactory httpClientFactory, T
                         cancellationToken).ConfigureAwait(false);
                     return pinnedRelease.ToPublicIdentity();
                 }
-                catch (RetryableDownloadException exception)
-                {
-                    if (exception.IsForbidden && ++consecutiveForbidden >= 2)
-                    {
-                        throw new CliExitException(1, exception.Message);
-                    }
 
-                    var received = pinnedRelease is null
-                        ? 0
-                        : GetPartialLength(partialPath, pinnedRelease.SizeBytes);
-                    await WaitBeforeRetryAsync(
-                        received,
-                        pinnedRelease?.SizeBytes ?? 0,
-                        exception,
-                        progress,
-                        cancellationToken).ConfigureAwait(false);
-                }
+                CheckFreeSpace(destinationPath, pinnedRelease.SizeBytes - offset);
+                await DownloadAttemptAsync(
+                    client,
+                    signedUrl,
+                    pinnedRelease,
+                    partialPath,
+                    offset,
+                    () => consecutiveForbidden = 0,
+                    progress,
+                    cancellationToken).ConfigureAwait(false);
+                progress?.Invoke(new(pinnedRelease.SizeBytes, pinnedRelease.SizeBytes, Message: "Verifying"));
+                await VerifyAndPublishAsync(
+                    partialPath,
+                    destinationPath,
+                    pinnedRelease,
+                    cancellationToken).ConfigureAwait(false);
+                return pinnedRelease.ToPublicIdentity();
             }
-        }
-        catch
-        {
-            DeletePartialFileBestEffort(partialPath);
-            throw;
+            catch (RetryableDownloadException exception)
+            {
+                if (exception.IsForbidden && ++consecutiveForbidden >= 2)
+                {
+                    throw new CliExitException(1, exception.Message);
+                }
+
+                await WaitBeforeRetryAsync(
+                    GetPartialLength(partialPath),
+                    pinnedRelease?.SizeBytes ?? 0,
+                    exception,
+                    progress,
+                    cancellationToken).ConfigureAwait(false);
+            }
         }
     }
 
-    private async Task DownloadAttemptAsync(
+    private static async Task DownloadAttemptAsync(
         HttpClient client,
         Uri signedUrl,
         ReleaseIdentity release,
@@ -157,11 +145,6 @@ public sealed class AvatarEngineDownload(IHttpClientFactory httpClientFactory, T
                     FileOptions.Asynchronous | FileOptions.SequentialScan);
                 await using (destination.ConfigureAwait(false))
                 {
-                    if (destination.Length != offset)
-                    {
-                        throw new CliExitException(1, "The incomplete Avatar Engine ZIP changed during download. Run the installation again.");
-                    }
-
                     destination.Seek(offset, SeekOrigin.Begin);
                     await CopyAsync(
                         source,
@@ -292,11 +275,10 @@ public sealed class AvatarEngineDownload(IHttpClientFactory httpClientFactory, T
         Action<AvatarDownloadProgress>? progress,
         CancellationToken cancellationToken)
     {
-        var delay = exception.Delay > RetryDelay ? exception.Delay : RetryDelay;
         var started = timeProvider.GetTimestamp();
-        while (timeProvider.GetElapsedTime(started) < delay)
+        while (timeProvider.GetElapsedTime(started) < RetryDelay)
         {
-            var remaining = delay - timeProvider.GetElapsedTime(started);
+            var remaining = RetryDelay - timeProvider.GetElapsedTime(started);
             progress?.Invoke(new AvatarDownloadProgress(received, total, remaining, exception.Message));
             cancellationToken.ThrowIfCancellationRequested();
             await Task.Delay(
@@ -353,8 +335,7 @@ public sealed class AvatarEngineDownload(IHttpClientFactory httpClientFactory, T
         if (IsRetryableStatus(response.StatusCode))
         {
             throw new RetryableDownloadException(
-                $"The Avatar Engine download service returned HTTP {(int)response.StatusCode}.",
-                GetRetryDelay(response));
+                $"The Avatar Engine download service returned HTTP {(int)response.StatusCode}.");
         }
 
         if (response.StatusCode != HttpStatusCode.Found)
@@ -377,9 +358,7 @@ public sealed class AvatarEngineDownload(IHttpClientFactory httpClientFactory, T
             throw new CliExitException(1, "The Avatar Engine download service returned an invalid release location.");
         }
 
-        if (sizeText.Length == 0 ||
-            !sizeText.All(char.IsAsciiDigit) ||
-            !long.TryParse(sizeText, NumberStyles.None, CultureInfo.InvariantCulture, out var sizeBytes) ||
+        if (!long.TryParse(sizeText, NumberStyles.None, CultureInfo.InvariantCulture, out var sizeBytes) ||
             !new AvatarReleaseIdentity(version, platform, sizeBytes, sha256Text, "published").IsValid())
         {
             throw new CliExitException(1, "The Avatar Engine download service returned invalid release metadata.");
@@ -409,7 +388,7 @@ public sealed class AvatarEngineDownload(IHttpClientFactory httpClientFactory, T
         return value;
     }
 
-    private void ValidateReleaseResponse(
+    private static void ValidateReleaseResponse(
         HttpResponseMessage response,
         ReleaseIdentity release,
         long offset)
@@ -424,8 +403,7 @@ public sealed class AvatarEngineDownload(IHttpClientFactory httpClientFactory, T
         if (IsRetryableStatus(response.StatusCode))
         {
             throw new RetryableDownloadException(
-                $"The Avatar Engine release server returned HTTP {(int)response.StatusCode}.",
-                GetRetryDelay(response));
+                $"The Avatar Engine release server returned HTTP {(int)response.StatusCode}.");
         }
 
         if (response.StatusCode == HttpStatusCode.NotFound)
@@ -485,31 +463,6 @@ public sealed class AvatarEngineDownload(IHttpClientFactory httpClientFactory, T
         }
     }
 
-    private TimeSpan GetRetryDelay(HttpResponseMessage response)
-    {
-        if (response.StatusCode is not (HttpStatusCode.TooManyRequests or HttpStatusCode.ServiceUnavailable))
-        {
-            return RetryDelay;
-        }
-
-        var retryAfter = response.Headers.RetryAfter;
-        if (retryAfter?.Delta is { } delta && delta > RetryDelay)
-        {
-            return delta;
-        }
-
-        if (retryAfter?.Date is { } date)
-        {
-            var delay = date - timeProvider.GetUtcNow();
-            if (delay > RetryDelay)
-            {
-                return delay;
-            }
-        }
-
-        return RetryDelay;
-    }
-
     private static bool IsRetryableStatus(HttpStatusCode statusCode) =>
         statusCode is HttpStatusCode.RequestTimeout or HttpStatusCode.TooManyRequests ||
         (int)statusCode >= 500;
@@ -529,17 +482,11 @@ public sealed class AvatarEngineDownload(IHttpClientFactory httpClientFactory, T
     private static bool IsAsciiHexCharacter(char value) =>
         value is >= '0' and <= '9' or >= 'a' and <= 'f' or >= 'A' and <= 'F';
 
-    private static long GetPartialLength(string partialPath, long expectedSize)
+    private static long GetPartialLength(string partialPath)
     {
         try
         {
-            var length = File.Exists(partialPath) ? new FileInfo(partialPath).Length : 0;
-            if (length < 0 || length > expectedSize)
-            {
-                throw new CliExitException(1, "The incomplete Avatar Engine ZIP has an invalid size. Run the installation again.");
-            }
-
-            return length;
+            return File.Exists(partialPath) ? new FileInfo(partialPath).Length : 0;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -563,33 +510,6 @@ public sealed class AvatarEngineDownload(IHttpClientFactory httpClientFactory, T
         }
     }
 
-    private static void DeletePartialFile(string partialPath)
-    {
-        try
-        {
-            if (File.Exists(partialPath))
-            {
-                File.Delete(partialPath);
-            }
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            throw new CliExitException(1, $"Could not remove the incomplete Avatar Engine ZIP at '{partialPath}'. Remove it and run the installation again.");
-        }
-    }
-
-    private static void DeletePartialFileBestEffort(string partialPath)
-    {
-        try
-        {
-            DeletePartialFile(partialPath);
-        }
-        catch (CliExitException exception)
-        {
-            CliRender.Failure(exception.Message);
-        }
-    }
-
     private sealed record ReleaseIdentity(
         string ObjectUri,
         string Version,
@@ -609,12 +529,8 @@ public sealed class AvatarEngineDownload(IHttpClientFactory httpClientFactory, T
             CryptographicOperations.FixedTimeEquals(Sha256, other.Sha256);
     }
 
-    private sealed class RetryableDownloadException(
-        string message,
-        TimeSpan? delay = null,
-        bool isForbidden = false) : Exception(message)
+    private sealed class RetryableDownloadException(string message, bool isForbidden = false) : Exception(message)
     {
-        public TimeSpan Delay { get; } = delay ?? RetryDelay;
         public bool IsForbidden { get; } = isForbidden;
     }
 }

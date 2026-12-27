@@ -7,7 +7,6 @@ using Oscova.Agents.Core.Cli;
 using Oscova.Agents.Core.Updates;
 using Oscova.Agents.Host.Hosting;
 using Oscova.Agents.Infrastructure.Updates;
-using Oscova.Agents.Infrastructure.Utils;
 using Oscova.Agents.Utils;
 using Spectre.Console;
 using Spectre.Console.Cli;
@@ -68,7 +67,7 @@ public sealed class ApplicationUpdateCommand(
             ?? throw new CliExitException(1, "Oscova is not installed as a .NET global tool. Install it with 'dotnet tool install --global " +
                 NuGetApplicationUpdateSource.PackageId + "'.");
         var target = await ResolveTargetAsync(settings, ct).ConfigureAwait(false);
-        var workingDirectory = ResolveWorkingDirectory(tools);
+        var workingDirectory = Environment.CurrentDirectory;
 
         // The tool store is replaced during the update, so the update continues from a copy of the current version.
         if (PathHelper.IsPathWithinDirectory(AppContext.BaseDirectory, Path.Combine(tools, ".store")))
@@ -303,14 +302,6 @@ public sealed class ApplicationUpdateCommand(
     {
         var opener = OperatingSystem.IsWindows() ? "explorer" : OperatingSystem.IsMacOS() ? "open" : "xdg-open";
         using var process = Process.Start(new ProcessStartInfo { FileName = opener, ArgumentList = { directory }, UseShellExecute = false });
-    }
-
-    private static string ResolveWorkingDirectory(string tools)
-    {
-        var current = Path.GetFullPath(Environment.CurrentDirectory);
-        return PathHelper.IsPathWithinDirectory(current, Path.Combine(tools, ".store"))
-            ? Path.GetFullPath(PathUtil.AppDataPath)
-            : current;
     }
 }
 

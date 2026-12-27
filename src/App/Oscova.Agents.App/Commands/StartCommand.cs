@@ -79,7 +79,6 @@ public sealed class StartCommand(
             return 0;
         }
 
-        paths.ThrowIfPackageLocalEnvironmentNeedsTransfer();
         var pendingOperation = EnvironmentRestoreBootstrapper.ReadPendingOperationOrNull();
         var restartArgs = pendingOperation is { Mode: EnvironmentOperationMode.Reset, ResetRestartArguments: not null }
             ? pendingOperation.ResetRestartArguments.ToArray()

@@ -13,8 +13,6 @@ namespace Oscova.Agents.App.Cli;
 /// <summary>Verifies the running global tool and resolves its installed command.</summary>
 public sealed class ApplicationToolInstallation(CliPaths paths)
 {
-    private const int MaxProcessOutput = 1024 * 1024;
-
     /// <summary>Gets the NuGet package version embedded during packing.</summary>
     public static string? GetAssemblyPackageVersion() =>
         Assembly.GetEntryAssembly()?
@@ -36,7 +34,6 @@ public sealed class ApplicationToolInstallation(CliPaths paths)
             }
 
             var dotnetPath = ResolveDotnetPath();
-            await VerifySdkAsync(dotnetPath, cancellationToken).ConfigureAwait(false);
             var globalToolsPath = ResolveGlobalToolsPath();
             var installedVersion = await GetInstalledVersionAsync(dotnetPath, cancellationToken).ConfigureAwait(false);
             if (!string.Equals(installedVersion, packageVersion, StringComparison.OrdinalIgnoreCase))
@@ -51,28 +48,13 @@ public sealed class ApplicationToolInstallation(CliPaths paths)
                 return null;
             }
 
-            var appDataPath = Path.GetFullPath(Infrastructure.Utils.PathUtil.AppDataPath);
-            var updatesDirectory = Path.GetFullPath(paths.UpdatesDirectory);
-            var storeRoot = Path.Combine(globalToolsPath, ".store");
-            if (PathHelper.IsPathWithinDirectory(appDataPath, storeRoot) ||
-                PathHelper.IsPathWithinDirectory(updatesDirectory, storeRoot))
-            {
-                return null;
-            }
-
-            var workingDirectory = Path.GetFullPath(Environment.CurrentDirectory);
-            if (PathHelper.IsPathWithinDirectory(workingDirectory, storeRoot))
-            {
-                workingDirectory = appDataPath;
-            }
-
             return new ApplicationToolIdentity(
                 packageVersion!,
                 dotnetPath,
                 globalToolsPath,
-                appDataPath,
-                updatesDirectory,
-                workingDirectory,
+                Path.GetFullPath(Infrastructure.Utils.PathUtil.AppDataPath),
+                Path.GetFullPath(paths.UpdatesDirectory),
+                Environment.CurrentDirectory,
                 BuildRestartArguments(originalArguments));
         }
         catch (OperationCanceledException)
@@ -84,10 +66,6 @@ public sealed class ApplicationToolInstallation(CliPaths paths)
             return null;
         }
     }
-
-    /// <summary>Confirms the exact global-tool version installed by the SDK.</summary>
-    public static Task<string?> GetInstalledVersionAsync(string dotnetPath, CancellationToken cancellationToken) =>
-        GetInstalledVersionCoreAsync(dotnetPath, cancellationToken);
 
     /// <summary>Resolves the installed command from its trusted tool settings.</summary>
     public static string ResolveInstalledCommand(string globalToolsPath, string version)
@@ -169,7 +147,7 @@ public sealed class ApplicationToolInstallation(CliPaths paths)
             }
         }
 
-        return matches.Distinct(PathComparer).SingleOrDefault()
+        return matches.SingleOrDefault()
             ?? throw new InvalidOperationException("The installed application does not contain one supported native command.");
     }
 
@@ -194,67 +172,22 @@ public sealed class ApplicationToolInstallation(CliPaths paths)
         }
 
         using var process = Process.Start(startInfo) ?? throw new InvalidOperationException("The .NET SDK could not be started.");
-        var outputTask = ReadBoundedAsync(process.StandardOutput, cancellationToken);
-        var errorTask = ReadBoundedAsync(process.StandardError, cancellationToken);
+        var outputTask = process.StandardOutput.ReadToEndAsync(cancellationToken);
+        var errorTask = process.StandardError.ReadToEndAsync(cancellationToken);
         await process.WaitForExitAsync(cancellationToken).ConfigureAwait(false);
         var output = await outputTask.ConfigureAwait(false);
         var error = await errorTask.ConfigureAwait(false);
-        if (output.Count + error.Count > MaxProcessOutput)
-        {
-            throw new InvalidOperationException("The .NET SDK returned too much output.");
-        }
 
         if (process.ExitCode != 0)
         {
-            throw new InvalidOperationException(string.IsNullOrWhiteSpace(error.Text) ? "The .NET SDK command failed." : error.Text.Trim());
+            throw new InvalidOperationException(string.IsNullOrWhiteSpace(error) ? "The .NET SDK command failed." : error.Trim());
         }
 
-        return output.Text;
+        return output;
     }
 
-    /// <summary>Drains process output while retaining at most the configured diagnostic limit.</summary>
-    private static async Task<(string Text, long Count)> ReadBoundedAsync(
-        StreamReader reader,
-        CancellationToken cancellationToken)
-    {
-        var buffer = new char[4096];
-        var text = new System.Text.StringBuilder(MaxProcessOutput);
-        long count = 0;
-        while (true)
-        {
-            var read = await reader.ReadAsync(buffer, cancellationToken).ConfigureAwait(false);
-            if (read == 0)
-            {
-                break;
-            }
-
-            count += read;
-            var remaining = MaxProcessOutput - text.Length;
-            if (remaining > 0)
-            {
-                text.Append(buffer, 0, Math.Min(read, remaining));
-            }
-        }
-
-        return (text.ToString(), count);
-    }
-
-    private static async Task VerifySdkAsync(string dotnetPath, CancellationToken cancellationToken)
-    {
-        var sdkVersion = (await RunDotnetAsync(dotnetPath, ["--version"], cancellationToken).ConfigureAwait(false)).Trim();
-        if (!Version.TryParse(sdkVersion.Split('-', 2)[0], out var parsed) || parsed.Major < 10)
-        {
-            throw new InvalidOperationException("Application updates require the .NET 10 SDK or newer.");
-        }
-
-        var runtimes = await RunDotnetAsync(dotnetPath, ["--list-runtimes"], cancellationToken).ConfigureAwait(false);
-        if (!runtimes.Split('\n').Any(line => line.TrimStart().StartsWith("Microsoft.NETCore.App 10.", StringComparison.Ordinal)))
-        {
-            throw new InvalidOperationException("Application updates require the .NET 10 runtime.");
-        }
-    }
-
-    private static async Task<string?> GetInstalledVersionCoreAsync(string dotnetPath, CancellationToken cancellationToken)
+    /// <summary>Confirms the exact global-tool version installed by the SDK.</summary>
+    public static async Task<string?> GetInstalledVersionAsync(string dotnetPath, CancellationToken cancellationToken)
     {
         var output = await RunDotnetAsync(
             dotnetPath,
@@ -364,8 +297,4 @@ public sealed class ApplicationToolInstallation(CliPaths paths)
 
         return false;
     }
-
-    private static StringComparer PathComparer => OperatingSystem.IsWindows()
-        ? StringComparer.OrdinalIgnoreCase
-        : StringComparer.Ordinal;
 }

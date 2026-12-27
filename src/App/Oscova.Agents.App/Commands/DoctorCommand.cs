@@ -18,7 +18,7 @@ public sealed record CliDiagnostic(string Check, string State, string Detail, st
 
 /// <summary>
 /// Runs read-only diagnostics on the CLI, its host connection, and its credentials.
-/// Reporting a broken environment is a successful run, so this command always exits 0.
+/// Reporting a broken environment is a successful run, so failed checks still exit 0.
 /// </summary>
 public sealed class DoctorCommand(CliSurfaceInspector inspector, CliHostResolver resolver, HostApiClient apiClient, CliPaths paths)
     : AsyncCommand<OscovaCommandSettings>

@@ -53,19 +53,12 @@ public sealed class AvatarMcpManager(CliPaths paths, ILoggerFactory loggerFactor
             while (timer.Elapsed < TimeSpan.FromSeconds(30))
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var runtime = await GetStatusAsync(cancellationToken).ConfigureAwait(false);
-                if (runtime is not null)
+                if (await GetStatusAsync(cancellationToken).ConfigureAwait(false) is not null)
                 {
-                    if (runtime.InstanceId == instanceId)
-                    {
-                        return;
-                    }
-                    // A simultaneous matching launch can win, but it is never ours to terminate.
-                    await RequireMatchingAsync(runtime, endpoint, appDataPath, avatarUrl, cancellationToken).ConfigureAwait(false);
                     return;
                 }
 
-                if (launchedProcess is { HasExited: true })
+                if (launchedProcess.HasExited)
                 {
                     break;
                 }
@@ -77,18 +70,10 @@ public sealed class AvatarMcpManager(CliPaths paths, ILoggerFactory loggerFactor
         }
         catch
         {
-            var owned = await ReadRuntimeAsync(CancellationToken.None).ConfigureAwait(false);
-            using var recordedProcess = owned?.InstanceId == instanceId ? ResolveLiveProcess(owned) : null;
-            var process = launchedProcess ?? recordedProcess;
-            if (process is { HasExited: false })
+            if (!launchedProcess.HasExited)
             {
-                process.Kill(entireProcessTree: true);
-                await process.WaitForExitAsync(CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(60)).ConfigureAwait(false);
-            }
-
-            if (process is null)
-            {
-                throw new CliExitException(1, $"Avatar MCP failed to start and child cleanup could not be verified. Check {LogDirectory} and run avatar mcp status.");
+                launchedProcess.Kill(entireProcessTree: true);
+                await launchedProcess.WaitForExitAsync(CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(60)).ConfigureAwait(false);
             }
 
             throw;

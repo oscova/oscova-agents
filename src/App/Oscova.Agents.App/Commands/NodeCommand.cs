@@ -271,8 +271,7 @@ public sealed class NodeCommand(CliHostResolver resolver, CliDeviceLoginFlow log
         var arguments = new List<string> { "node", "--host", host, "--no-interactive", "--quiet", "--startup-pipe", name };
         if (settings.AllowHttp) { arguments.Add("--allow-http"); }
 
-        using var child = await DetachedProcessLauncher.LaunchAsync(arguments, ct).ConfigureAwait(false)
-            ?? throw new CliExitException(1, "Could not start the node process.");
+        using var child = await DetachedProcessLauncher.LaunchAsync(arguments, ct).ConfigureAwait(false);
         try
         {
             await CliRender.StatusAsync("Connecting the background node...", settings, async () =>

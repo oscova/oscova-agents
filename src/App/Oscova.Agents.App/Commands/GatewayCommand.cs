@@ -173,11 +173,6 @@ public sealed class GatewayCommand(
         CliSurfaceReport report,
         CancellationToken cancellationToken)
     {
-        if (report.TargetIsLoopback)
-        {
-            return null;
-        }
-
         var selection = AnsiConsole.Prompt(
             new SelectionPrompt<string>()
                 .Title($"Could not reach {report.TargetHostUrl}. What should Oscova do?")

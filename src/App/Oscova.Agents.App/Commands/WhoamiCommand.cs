@@ -46,8 +46,6 @@ public sealed class WhoamiCommand(CliSurfaceInspector inspector) : AsyncCommand<
             return report.HostRunning ? "not available for target host" : "no local host running";
         }
 
-        return report.Pid is int pid
-            ? $"available (host pid {pid} on this machine)"
-            : "available";
+        return $"available (host pid {report.Pid} on this machine)";
     }
 }

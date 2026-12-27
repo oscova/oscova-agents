@@ -34,7 +34,7 @@ public sealed class CliSurfaceInspector(
         var fallbackHostRunning = descriptor is null &&
             targetIsLoopback &&
             await IsKnownLoopbackHostReachableAsync(targetHost, strictHostProbe, cancellationToken).ConfigureAwait(false);
-        var localControlAvailable = IsLocalControlAvailable(targetHost, targetIsLoopback, descriptor);
+        var localControlAvailable = !string.IsNullOrWhiteSpace(descriptor?.ControlToken);
         var bearer = ResolveBearerState(auth, targetHost);
 
         return new CliSurfaceReport(
@@ -56,22 +56,7 @@ public sealed class CliSurfaceInspector(
         var target = CliHostResolver.GetSelectedHost(settings, config, auth)
             ?? (descriptor is null ? CliHostUrlSelector.DefaultLocalHost : CliHostUrlSelector.SelectLocalHost(descriptor.Urls));
 
-        try
-        {
-            return CliHostResolver.NormalizeHostUrl(target);
-        }
-        catch (CliExitException)
-        {
-            return target;
-        }
-    }
-
-    private static bool IsLocalControlAvailable(string targetHost, bool targetIsLoopback, RuntimeDescriptor? descriptor)
-    {
-        return targetIsLoopback &&
-            descriptor is not null &&
-            !string.IsNullOrWhiteSpace(descriptor.ControlToken) &&
-            CliHostUrlSelector.PortMatchesAny(targetHost, descriptor.Urls);
+        return CliHostResolver.NormalizeHostUrl(target);
     }
 
     /// <summary>
@@ -115,34 +100,10 @@ public sealed class CliSurfaceInspector(
 
     private static CliBearerState ResolveBearerState(CliAuthFile? auth, string targetHost)
     {
-        var entry = FindAuthEntry(auth, targetHost);
+        var entry = CliAuthFileStore.FindEntry(auth, targetHost);
         return entry is null || string.IsNullOrWhiteSpace(entry.Token)
             ? new CliBearerState(false, null, null, null)
             : new CliBearerState(true, entry.IdentityUserName, entry.Host, entry.ExpiresAtUtc);
-    }
-
-    private static CliAuthHostEntry? FindAuthEntry(CliAuthFile? auth, string targetHost)
-    {
-        if (auth?.Hosts is null)
-        {
-            return null;
-        }
-
-        foreach (var entry in auth.Hosts)
-        {
-            try
-            {
-                if (string.Equals(CliHostResolver.NormalizeHostUrl(entry.Host), targetHost, StringComparison.OrdinalIgnoreCase))
-                {
-                    return entry;
-                }
-            }
-            catch (CliExitException)
-            {
-            }
-        }
-
-        return null;
     }
 }
 

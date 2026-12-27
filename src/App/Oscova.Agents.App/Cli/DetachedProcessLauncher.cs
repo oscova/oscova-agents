@@ -17,7 +17,7 @@ public static class DetachedProcessLauncher
     internal const string UnixHangupShield = "\"$(command -v setsid || echo nohup)\"";
 
     /// <summary>Starts this executable detached, including its entry assembly when launched through dotnet.</summary>
-    public static async Task<Process?> LaunchAsync(IReadOnlyList<string> childArgs, CancellationToken cancellationToken)
+    public static async Task<Process> LaunchAsync(IReadOnlyList<string> childArgs, CancellationToken cancellationToken)
     {
         var processPath = Environment.ProcessPath ?? throw new CliExitException(1, "Could not find the Oscova executable path.");
         if (string.Equals(Path.GetFileNameWithoutExtension(processPath), "dotnet", StringComparison.OrdinalIgnoreCase))
@@ -35,18 +35,13 @@ public static class DetachedProcessLauncher
     }
 
     /// <summary>Starts an explicit executable detached without inserting the current entry assembly.</summary>
-    public static async Task<Process?> LaunchAsync(
+    public static async Task<Process> LaunchAsync(
         string executablePath,
         IReadOnlyList<string> childArgs,
         string workingDirectory,
         CancellationToken cancellationToken,
         Action? started = null)
     {
-        if (!Path.IsPathFullyQualified(executablePath) || !File.Exists(executablePath))
-        {
-            throw new CliExitException(1, "Could not find the executable to start in the background.");
-        }
-
         if (OperatingSystem.IsWindows())
         {
             return StartDetachedWindowsProcess(executablePath, childArgs, workingDirectory, started, DetachedProcess);
@@ -67,11 +62,6 @@ public static class DetachedProcessLauncher
         string fallbackOutputPath,
         CancellationToken cancellationToken)
     {
-        if (!Path.IsPathFullyQualified(executablePath) || !File.Exists(executablePath))
-        {
-            throw new CliExitException(1, "Could not find the executable to start in a terminal.");
-        }
-
         if (OperatingSystem.IsWindows())
         {
             StartDetachedWindowsProcess(executablePath, childArgs, workingDirectory, null, CreateNewConsole).Dispose();

@@ -1,5 +1,4 @@
 using System.Net;
-using System.Text.Json;
 using Oscova.Agents.App.Cli;
 using Spectre.Console;
 using Spectre.Console.Cli;
@@ -43,13 +42,7 @@ public sealed class RestartCommand(
                 : $"Your CLI login for {host.HostUrl} is no longer valid. Run 'oscova login --host {host.HostUrl}' again.");
         }
 
-        if (!response.IsSuccessStatusCode)
-        {
-            var message = await ReadHostErrorAsync(response, cancellationToken)
-.ConfigureAwait(false) ?? $"The host returned {(int)response.StatusCode} while restarting.";
-            throw new CliExitException(1, message);
-        }
-
+        await CliHttpErrors.EnsureSuccessAsync(response, "Restarting the host", cancellationToken).ConfigureAwait(false);
         await RenderResultAsync(settings, cancellationToken).ConfigureAwait(false);
         return 0;
     }
@@ -72,40 +65,4 @@ public sealed class RestartCommand(
             CliOutput.Info(message, settings.Quiet);
         }
     }
-
-    private static async Task<string?> ReadHostErrorAsync(HttpResponseMessage response, CancellationToken cancellationToken)
-    {
-        var raw = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-        if (string.IsNullOrWhiteSpace(raw))
-        {
-            return null;
-        }
-
-        try
-        {
-            if (raw.TrimStart().StartsWith('"'))
-            {
-                return JsonSerializer.Deserialize<string>(raw);
-            }
-
-            var error = JsonSerializer.Deserialize<HostErrorResponse>(raw, CliJson.Options);
-            if (!string.IsNullOrWhiteSpace(error?.Detail))
-            {
-                return error.Detail;
-            }
-
-            if (!string.IsNullOrWhiteSpace(error?.Message))
-            {
-                return error.Message;
-            }
-        }
-        catch (JsonException)
-        {
-            return raw;
-        }
-
-        return raw;
-    }
-
-    private sealed record HostErrorResponse(string? Detail, string? Message);
 }

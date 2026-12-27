@@ -12,7 +12,7 @@ The `oscova` command-line tool installs and runs Oscova Agents, asks agents ques
 | [Manage agent capabilities from a terminal](references/user-guide-getting-started-cli-components.md) | Inspect agents, test models or manage plugins and skills. |
 | [Manage Host services from a terminal](references/user-guide-getting-started-cli-services.md) | Inspect tasks, MCP servers, logs, notifications, tool governance or the Egress Audit ledger. |
 | [Run the Avatar Engine from a terminal](references/user-guide-getting-started-cli-avatar.md) | Run or pair the Windows renderer or connect an MCP client. |
-| [Manage the Oscova environment](references/user-guide-getting-started-cli-environment.md) | Find, transfer, back up, recover, reset or erase local data. |
+| [Manage the Oscova environment](references/user-guide-getting-started-cli-environment.md) | Find, back up, recover, reset or erase local data. |
 | [Update Oscova Agents](references/user-guide-getting-started-cli-update.md) | Install an update, follow progress or recover from failure. |
 | [Command-line examples](references/user-guide-getting-started-cli-examples.md) | Copy commands for chats, tasks, JSON output or diagnostics. |
 

@@ -64,7 +64,7 @@ Read the exit code after a command finishes.
 | 3 | Authenticated but not allowed. |
 | 4 | Invalid argument, missing required option or a prompt the CLI could not show. |
 
-`oscova doctor` always exits 0 because reporting a broken environment counts as success. Model diagnostics have their own [test exit codes](references/user-guide-getting-started-cli-components.md).
+`oscova doctor` exits 0 even when a check fails, because reporting a broken environment counts as success. An invalid host address exits 4. Model diagnostics have their own [test exit codes](references/user-guide-getting-started-cli-components.md).
 
 ## Confirm destructive commands
 

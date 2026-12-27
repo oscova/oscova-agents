@@ -13,26 +13,6 @@ A CLI-managed Host stores its database, users, agents, settings, files, plugins,
 
 An older environment may use a different data format. Check the release notes and create an encrypted backup before updating.
 
-## Transfer data from an older tool package
-
-A local CLI Host refuses startup if an older global tool contains `app_data/app.db` or an `app_data/users` directory. Transfer these before `dotnet tool update`, `dotnet tool uninstall` or deleting the package.
-
-1. Locate the old package's `app_data`, its resolved absolute model paths and any explicit `ConnectionStrings__DefaultConnection` value.
-2. Finish active work. Stop the Oscova Host and Avatar MCP, then confirm both processes have exited.
-3. Cold-copy the entire `app_data` to an empty `.oscova/app_data` under your user profile. Never merge it with an existing environment.
-4. Keep the source. Persist `OSCOVA_APP_DATA_DIR` as the copied absolute path for the account or process that starts Oscova.
-5. Check any external database, then start the old version against the copy. Confirm both resolved paths are outside the package.
-6. Sign in and open the vault with its password. Check agents, settings, plugins, credentials, a representative user file and model paths. Export an encrypted environment backup.
-7. Update or uninstall the old tool. You can remove the override if the copy is in the usual `.oscova/app_data` directory.
-
-An external `ConnectionStrings__DefaultConnection` database is outside the app-data copy. Secure it while Oscova is stopped.
-
-| Database location | What to preserve |
-| --- | --- |
-| Database already in permanent storage | Keep it there and verify the resolved path. Sign-in alone could still be reading the old database. |
-| SQLite file inside the package | Copy the database and its SQLite sidecar files to an empty permanent destination. Keep the source and point the connection setting at the copied absolute path. |
-| SQLite URI or non-file source | Use that storage system's backup procedure. |
-
 ## Export or restore a backup
 
 An administrator can export a passphrase-protected backup. You can restore without a CLI login only on a fresh installation with a running Host and no user account yet.

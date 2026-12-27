@@ -15,8 +15,6 @@ Only an administrator can export a backup. You can restore without signing in if
 
 .NET tool updates and uninstalls keep `.oscova/app_data` under your user profile for CLI-managed installs. Back up before updating because a future version may use a different data format.
 
-If an older tool package still stores its environment inside the package, follow the cold-copy procedure in [Command line](references/user-guide-getting-started-cli-environment.md) before updating or uninstalling it.
-
 ## Export a backup
 
 1. Open **Settings > Files & Backup > Backup** and select **Export**.

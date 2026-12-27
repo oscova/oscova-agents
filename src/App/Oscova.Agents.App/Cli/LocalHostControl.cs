@@ -26,9 +26,8 @@ public sealed class LocalHostControl(
         // Local control must honor the same saved-login target as bearer commands.
         var explicitHost = CliHostResolver.GetSelectedHost(settings, configStore.Read(), null);
         var selectedHost = explicitHost ?? (await authStore.ReadAsync(ct).ConfigureAwait(false))?.CurrentHost;
-        var normalizedHost = NormalizeOrNull(selectedHost);
-        if (!string.IsNullOrWhiteSpace(selectedHost) &&
-            (normalizedHost is null || !CliHostUrlSelector.IsLoopback(normalizedHost)))
+        var normalizedHost = string.IsNullOrWhiteSpace(selectedHost) ? null : CliHostResolver.NormalizeHostUrl(selectedHost);
+        if (normalizedHost is not null && !CliHostUrlSelector.IsLoopback(normalizedHost))
         {
             return null;
         }
@@ -179,23 +178,6 @@ public sealed class LocalHostControl(
         catch (HttpRequestException)
         {
             return false;
-        }
-    }
-
-    private static string? NormalizeOrNull(string? host)
-    {
-        if (string.IsNullOrWhiteSpace(host))
-        {
-            return null;
-        }
-
-        try
-        {
-            return CliHostResolver.NormalizeHostUrl(host);
-        }
-        catch (CliExitException)
-        {
-            return null;
         }
     }
 }

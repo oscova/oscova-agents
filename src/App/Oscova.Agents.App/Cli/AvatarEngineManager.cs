@@ -38,18 +38,7 @@ public sealed class AvatarEngineManager(CliPaths paths, AvatarEngineDownload dow
         AvatarReleaseIdentity? accepted = null)
     {
         EnsureWindows();
-        if (sourcePath is not null &&
-            Uri.TryCreate(sourcePath, UriKind.Absolute, out var sourceUri) &&
-            sourceUri.Scheme is "http" or "https")
-        {
-            throw new CliExitException(4, "Avatar Engine --source accepts a local ZIP only.");
-        }
-
-        if (sourcePath is not null && (string.IsNullOrWhiteSpace(sourcePath) || !File.Exists(sourcePath)))
-        {
-            throw new CliExitException(4, $"No Avatar Engine ZIP at '{sourcePath}'.");
-        }
-
+        ValidateLocalSource(sourcePath);
         RecoverInterruptedReplacement();
         var status = await GetStatusAsync(cancellationToken).ConfigureAwait(false);
         if (status.Running)
@@ -316,6 +305,7 @@ public sealed class AvatarEngineManager(CliPaths paths, AvatarEngineDownload dow
     public async Task<AvatarInstallationCheck> CheckInstallationAsync(string? sourcePath, CancellationToken ct)
     {
         EnsureWindows();
+        ValidateLocalSource(sourcePath);
         // Fresh installation lets the downloader own metadata retries and cancellation.
         if (!Directory.Exists(paths.AvatarEngineDirectory)) { return new("absent", null, null); }
 
@@ -341,15 +331,23 @@ public sealed class AvatarEngineManager(CliPaths paths, AvatarEngineDownload dow
         }
     }
 
-    private static async Task<AvatarReleaseIdentity> ReadLocalIdentityAsync(string sourcePath, CancellationToken ct)
+    private static void ValidateLocalSource(string? sourcePath)
     {
+        if (sourcePath is null) { return; }
+
         if (Uri.TryCreate(sourcePath, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https")
         {
             throw new CliExitException(4, "Avatar Engine --source accepts a local ZIP only.");
         }
 
-        if (!File.Exists(sourcePath)) { throw new CliExitException(4, "The local Avatar Engine ZIP does not exist."); }
+        if (!File.Exists(sourcePath))
+        {
+            throw new CliExitException(4, $"No Avatar Engine ZIP at '{sourcePath}'.");
+        }
+    }
 
+    private static async Task<AvatarReleaseIdentity> ReadLocalIdentityAsync(string sourcePath, CancellationToken ct)
+    {
         await using var file = File.OpenRead(sourcePath);
         var hash = await SHA256.HashDataAsync(file, ct).ConfigureAwait(false);
         return new(null, "win-x64", file.Length, Convert.ToHexString(hash), "local-zip");

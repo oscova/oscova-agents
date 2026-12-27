@@ -17,7 +17,7 @@ public static class CliComponentProgress
             return;
         }
 
-        var live = !settings.Json && !settings.Quiet && !settings.NoInteractive &&
+        var live = !settings.NoInteractive &&
             AnsiConsole.Profile.Capabilities.Interactive &&
             AnsiConsole.Profile.Capabilities.Ansi;
         var started = false;

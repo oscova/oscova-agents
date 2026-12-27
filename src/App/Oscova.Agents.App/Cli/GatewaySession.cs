@@ -227,14 +227,6 @@ public sealed class GatewaySession(
     private async Task SelectAgentAsync(CancellationToken cancellationToken)
     {
         await LoadSessionAsync(cancellationToken).ConfigureAwait(false);
-        if (_agents.Count == 0)
-        {
-            AnsiConsole.Write(CliRender.Card(
-                "Agents",
-                new Text("No agents are available.", CliTheme.Value),
-                CliTheme.Warning));
-            return;
-        }
 
         // The prompt carries the agent itself, so no identifier is parsed back out of the rendered label.
         _agent = await PickAsync(

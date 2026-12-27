@@ -157,22 +157,10 @@ public sealed class RuntimeDescriptorWriter
 
     private static string ResolveUserProfileDirectory()
     {
-        var primary = OperatingSystem.IsWindows()
-            ? Environment.GetEnvironmentVariable("USERPROFILE")
-            : Environment.GetEnvironmentVariable("HOME");
-
-        if (!string.IsNullOrWhiteSpace(primary))
-        {
-            return primary;
-        }
-
-        var fallback = OperatingSystem.IsWindows()
-            ? Environment.GetEnvironmentVariable("HOME")
-            : Environment.GetEnvironmentVariable("USERPROFILE");
-
-        return string.IsNullOrWhiteSpace(fallback)
+        var home = Environment.GetEnvironmentVariable(OperatingSystem.IsWindows() ? "USERPROFILE" : "HOME");
+        return string.IsNullOrWhiteSpace(home)
             ? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)
-            : fallback;
+            : home;
     }
 }
 

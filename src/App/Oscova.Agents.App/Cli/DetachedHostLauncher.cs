@@ -9,8 +9,7 @@ namespace Oscova.Agents.App.Cli;
 /// <summary>Starts a detached Host and keeps preparation visible until its readiness is verified.</summary>
 public sealed class DetachedHostLauncher(
     OriginalCommandLineArgs originalArgs,
-    StartCollisionChecker collisionChecker,
-    CliPaths paths)
+    StartCollisionChecker collisionChecker)
 {
     /// <summary>Replays startup with the original parent's interaction settings.</summary>
     public Task<RuntimeDescriptor> LaunchAsync(OscovaCommandSettings settings, CancellationToken ct, Action<string>? reportStartup = null) =>
@@ -28,16 +27,14 @@ public sealed class DetachedHostLauncher(
     private async Task<RuntimeDescriptor> LaunchCoreAsync(
         IReadOnlyList<string> arguments,
         OscovaCommandSettings settings,
-        Func<IReadOnlyList<string>, Task<Process?>> launch,
+        Func<IReadOnlyList<string>, Task<Process>> launch,
         CancellationToken ct,
         Action<string>? reportStartup = null)
     {
-        paths.ThrowIfPackageLocalEnvironmentNeedsTransfer();
         using var pipe = CliStartupPipe.CreateServer(out var name);
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(TimeSpan.FromSeconds(30));
-        using var child = await launch(arguments.Concat(["--startup-pipe", name]).ToArray()).ConfigureAwait(false)
-            ?? throw new CliExitException(1, "Could not identify the detached Oscova process.");
+        using var child = await launch(arguments.Concat(["--startup-pipe", name]).ToArray()).ConfigureAwait(false);
         var exited = child.WaitForExitAsync(timeout.Token);
         Task<RuntimeDescriptor>? relay = null;
         try

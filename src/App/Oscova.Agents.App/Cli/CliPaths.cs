@@ -22,8 +22,6 @@ public sealed class CliPaths
     /// <summary>Gets the persistent environment directory for a CLI-managed host.</summary>
     public string AppDataDirectory => Path.Combine(RootDirectory, "app_data");
 
-    internal bool UsesDefaultAppDataDirectory { get; private set; }
-
     public string AuthFilePath => Path.Combine(RootDirectory, "auth.json");
     public string ConfigFilePath => Path.Combine(RootDirectory, "cli-config.yaml");
     public string RuntimeFilePath => Path.Combine(RootDirectory, "runtime.json");
@@ -54,8 +52,7 @@ public sealed class CliPaths
     internal void SelectAppDataDirectory()
     {
         var configuredPath = Environment.GetEnvironmentVariable(PathUtil.AppDataDirectoryEnvironmentVariable);
-        UsesDefaultAppDataDirectory = string.IsNullOrWhiteSpace(configuredPath);
-        var selectedPath = UsesDefaultAppDataDirectory ? AppDataDirectory : configuredPath!;
+        var selectedPath = string.IsNullOrWhiteSpace(configuredPath) ? AppDataDirectory : configuredPath;
         Environment.SetEnvironmentVariable(
             PathUtil.AppDataDirectoryEnvironmentVariable,
             Path.GetFullPath(selectedPath));
@@ -64,46 +61,11 @@ public sealed class CliPaths
             Path.GetFullPath(UpdatesDirectory));
     }
 
-    /// <summary>Refuses local startup when package-owned data still needs a cold transfer.</summary>
-    internal void ThrowIfPackageLocalEnvironmentNeedsTransfer()
-    {
-        if (!UsesDefaultAppDataDirectory)
-        {
-            return;
-        }
-
-        var packageAppDataPath = Path.Combine(AppContext.BaseDirectory, "app_data");
-        if (!File.Exists(Path.Combine(packageAppDataPath, "app.db")) &&
-            !Directory.Exists(Path.Combine(packageAppDataPath, "users")))
-        {
-            return;
-        }
-
-        throw new CliExitException(
-            1,
-            "Oscova found existing data inside the installed tool. Stop Oscova, cold-copy " +
-            "the complete environment to permanent storage, set OSCOVA_APP_DATA_DIR to " +
-            "that copy, and verify it before updating or uninstalling the tool. See the " +
-            "Command Line guide.");
-    }
-
     private static string ResolveUserProfileDirectory()
     {
-        var primary = OperatingSystem.IsWindows()
-            ? Environment.GetEnvironmentVariable("USERPROFILE")
-            : Environment.GetEnvironmentVariable("HOME");
-
-        if (!string.IsNullOrWhiteSpace(primary))
-        {
-            return primary;
-        }
-
-        var fallback = OperatingSystem.IsWindows()
-            ? Environment.GetEnvironmentVariable("HOME")
-            : Environment.GetEnvironmentVariable("USERPROFILE");
-
-        return string.IsNullOrWhiteSpace(fallback)
+        var home = Environment.GetEnvironmentVariable(OperatingSystem.IsWindows() ? "USERPROFILE" : "HOME");
+        return string.IsNullOrWhiteSpace(home)
             ? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)
-            : fallback;
+            : home;
     }
 }

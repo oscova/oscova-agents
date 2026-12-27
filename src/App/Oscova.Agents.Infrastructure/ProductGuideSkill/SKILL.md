@@ -98,7 +98,7 @@ Use this when the user is new, wants to get to know Oscova, or asks what you or 
 - [Run the Avatar Engine from a terminal](references/user-guide-getting-started-cli-avatar.md): Install the Oscova Avatar Engine on Windows, start the renderer and connect a local MCP client.
 - [Chat from the command line](references/user-guide-getting-started-cli-chat.md): Use the Oscova interactive gateway, approve tools and continue an agent conversation from a terminal.
 - [Manage agent capabilities from a terminal](references/user-guide-getting-started-cli-components.md): List agents, test model providers, install plugins and manage skills from the Oscova CLI.
-- [Manage the Oscova environment](references/user-guide-getting-started-cli-environment.md): Move an existing Oscova environment, back it up, recover an interrupted activation, reset the Host or erase local data.
+- [Manage the Oscova environment](references/user-guide-getting-started-cli-environment.md): Find your Oscova environment, back it up, recover an interrupted activation, reset the Host or erase local data.
 - [Command-line examples](references/user-guide-getting-started-cli-examples.md): Use Oscova command examples to start a Host, continue a chat, run a task and pipe JSON into another tool.
 - [Control the Oscova Host](references/user-guide-getting-started-cli-host.md): Start or stop the Oscova Host, check readiness, diagnose startup failures and connect a device node.
 - [Install the command-line tool](references/user-guide-getting-started-cli-install.md): Install Oscova Agents with PowerShell or Bash, choose optional plugins and open the app on your computer.

@@ -17,7 +17,7 @@ public static class CliMarkdown
     /// </summary>
     public static IRenderable Render(string markdown)
     {
-        var document = Markdown.Parse(markdown ?? string.Empty);
+        var document = Markdown.Parse(markdown);
         var blocks = new List<IRenderable>();
         foreach (var block in document)
         {

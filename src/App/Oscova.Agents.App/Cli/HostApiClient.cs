@@ -100,7 +100,8 @@ internal sealed class HostRefusalHandler : DelegatingHandler
 public static class CliHttpErrors
 {
     private const int MaxBodyLength = 400;
-    private static readonly string[] MessagePropertyNames = ["message", "Message", "title", "detail"];
+    // Problem details carry the reason in detail, while their title is a generic sentence.
+    private static readonly string[] MessagePropertyNames = ["message", "detail", "title"];
 
     /// <summary>
     /// Throws a <see cref="CliExitException"/> when the response is not a success status.

@@ -12,25 +12,10 @@ public sealed class CliAuthFileStore(CliPaths paths)
             return null;
         }
 
-        try
+        var stream = File.OpenRead(paths.AuthFilePath);
+        await using (stream.ConfigureAwait(false))
         {
-            var stream = File.OpenRead(paths.AuthFilePath);
-            await using (stream.ConfigureAwait(false))
-            {
-                return await JsonSerializer.DeserializeAsync<CliAuthFile>(stream, CliJson.Options, cancellationToken).ConfigureAwait(false);
-            }
-        }
-        catch (IOException)
-        {
-            return null;
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return null;
-        }
-        catch (JsonException)
-        {
-            return null;
+            return await JsonSerializer.DeserializeAsync<CliAuthFile>(stream, CliJson.Options, cancellationToken).ConfigureAwait(false);
         }
     }
 
@@ -64,14 +49,12 @@ public sealed class CliAuthFileStore(CliPaths paths)
     public async Task<CliAuthHostEntry?> FindAsync(string host, CancellationToken cancellationToken)
     {
         var normalizedHost = CliHostResolver.NormalizeHostUrl(host);
-        var file = await ReadAsync(cancellationToken).ConfigureAwait(false);
-        if (file?.Hosts is null)
-        {
-            return null;
-        }
-
-        return file.Hosts.FirstOrDefault(entry => HostMatches(entry.Host, normalizedHost));
+        return FindEntry(await ReadAsync(cancellationToken).ConfigureAwait(false), normalizedHost);
     }
+
+    /// <summary>Finds the saved login for a normalized host in an already loaded file.</summary>
+    internal static CliAuthHostEntry? FindEntry(CliAuthFile? file, string normalizedHost) =>
+        file?.Hosts.FirstOrDefault(entry => HostMatches(entry.Host, normalizedHost));
 
     /// <summary>Finds the selected account's node, or the host's sole enrollment when signed out.</summary>
     public async Task<CliNodeEntry?> FindNodeAsync(string host, string? userId, CancellationToken ct)
@@ -138,17 +121,8 @@ public sealed class CliAuthFileStore(CliPaths paths)
         return Task.CompletedTask;
     }
 
-    private static bool HostMatches(string host, string normalizedHost)
-    {
-        try
-        {
-            return string.Equals(CliHostResolver.NormalizeHostUrl(host), normalizedHost, StringComparison.OrdinalIgnoreCase);
-        }
-        catch (CliExitException)
-        {
-            return false;
-        }
-    }
+    private static bool HostMatches(string host, string normalizedHost) =>
+        string.Equals(CliHostResolver.NormalizeHostUrl(host), normalizedHost, StringComparison.OrdinalIgnoreCase);
 
     private static void RemoveHosts(IList<CliAuthHostEntry> hosts, string normalizedHost)
     {

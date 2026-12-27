@@ -16,7 +16,7 @@ public sealed class CliHostResolver(CliConfigStore configStore, CliAuthFileStore
         var host = selectedHost ?? (descriptor is null ? CliHostUrlSelector.DefaultLocalHost : CliHostUrlSelector.SelectLocalHost(descriptor.Urls));
 
         host = NormalizeHostUrl(host);
-        var entry = FindAuthEntry(auth, host);
+        var entry = CliAuthFileStore.FindEntry(auth, host);
 
         if (requireToken && string.IsNullOrWhiteSpace(entry?.Token))
         {
@@ -54,7 +54,7 @@ public sealed class CliHostResolver(CliConfigStore configStore, CliAuthFileStore
         }
 
         var host = NormalizeHostUrl(CliHostUrlSelector.SelectLocalHost(descriptor.Urls));
-        var entry = FindAuthEntry(auth, host);
+        var entry = CliAuthFileStore.FindEntry(auth, host);
         if (string.IsNullOrWhiteSpace(entry?.Token))
         {
             return null;
@@ -64,46 +64,8 @@ public sealed class CliHostResolver(CliConfigStore configStore, CliAuthFileStore
         return new ResolvedHost(host, entry.Token, entry);
     }
 
-    private static bool ShouldRepairConfiguredHost(string? configuredHost)
-    {
-        if (string.IsNullOrWhiteSpace(configuredHost))
-        {
-            return true;
-        }
-
-        try
-        {
-            return new Uri(NormalizeHostUrl(configuredHost)).IsLoopback;
-        }
-        catch (CliExitException)
-        {
-            return true;
-        }
-    }
-
-    private static CliAuthHostEntry? FindAuthEntry(CliAuthFile? auth, string normalizedHost)
-    {
-        if (auth?.Hosts is null)
-        {
-            return null;
-        }
-
-        foreach (var entry in auth.Hosts)
-        {
-            try
-            {
-                if (string.Equals(NormalizeHostUrl(entry.Host), normalizedHost, StringComparison.OrdinalIgnoreCase))
-                {
-                    return entry;
-                }
-            }
-            catch (CliExitException)
-            {
-            }
-        }
-
-        return null;
-    }
+    private static bool ShouldRepairConfiguredHost(string? configuredHost) =>
+        string.IsNullOrWhiteSpace(configuredHost) || new Uri(NormalizeHostUrl(configuredHost)).IsLoopback;
 
     public static string NormalizeHostUrl(string host)
     {

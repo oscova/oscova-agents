@@ -149,9 +149,9 @@ public sealed class LogsReadCommand(CliHostResolver resolver, HostApiClient apiC
 
     private static Style LevelStyle(string level) => level.ToLowerInvariant() switch
     {
-        "error" or "fatal" or "critical" => new Style(CliTheme.Danger),
+        "error" or "fatal" => new Style(CliTheme.Danger),
         "warning" or "warn" => new Style(CliTheme.Warning),
-        "debug" or "trace" or "verbose" => CliTheme.Label,
+        "debug" or "trace" => CliTheme.Label,
         _ => CliTheme.Value
     };
 }
