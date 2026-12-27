@@ -260,7 +260,16 @@ else
             var request = CreateRequest(await SettingsApiClient.GetPrivacySettingsAsync());
             if (_draft.IsLocalOnly != _saved.IsLocalOnly) { request.IsLocalOnly = _draft.IsLocalOnly; }
             if (_draft.IdleLogoutMinutes != _saved.IdleLogoutMinutes) { request.IdleLogoutMinutes = _draft.IdleLogoutMinutes; }
-            if (!_draft.MaskedWords.SequenceEqual(_saved.MaskedWords)) { request.MaskedWords = _draft.MaskedWords; }
+            if (!_draft.MaskedWords.SequenceEqual(_saved.MaskedWords))
+            {
+                // Save this draft's words, without those another tab removed and with those another tab added.
+                var current = request.MaskedWords;
+                request.MaskedWords =
+                [
+                    .. _draft.MaskedWords.Where(word => !_saved.MaskedWords.Contains(word) || current.Contains(word)),
+                    .. current.Where(word => !_saved.MaskedWords.Contains(word) && !_draft.MaskedWords.Contains(word))
+                ];
+            }
 
             await SettingsApiClient.SavePrivacySettingsAsync(request);
             ToastService.Show(Loc.GetOrDefault(SettingsTextKeys.PrivacySaveSuccessToast, "Privacy settings saved"), ToastType.Success);
