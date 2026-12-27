@@ -1138,7 +1138,7 @@ public sealed class ChatController(
             : await scope.ChatThreadRepository.GetThreadAsync(scope.UserId, threadId, ct);
         if (thread is null || thread.ProjectId is not null) { throw new KeyNotFoundException(); }
 
-        return await WorkspaceDirectoriesAsync(scope, thread, source, ct);
+        return await WorkspaceDirectoriesAsync(files, scope, thread, source, ct);
     }
 
     private bool TryProjectProblem(Exception exception, out ObjectResult response)

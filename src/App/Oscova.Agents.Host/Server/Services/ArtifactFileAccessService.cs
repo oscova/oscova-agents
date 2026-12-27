@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.StaticFiles;
+using Oscova.Agents.Conversations;
 using Oscova.Agents.Definitions;
 using Oscova.Agents.Host.Artifacts;
+using Oscova.Agents.Host.Server.Chat;
 using Oscova.Agents.Infrastructure.Users;
 using Oscova.Agents.Utils;
 using Oscova.Agents.Workspace;
@@ -16,9 +18,25 @@ namespace Oscova.Agents.Host.Server.Services;
 public sealed class ArtifactFileAccessService(
     UserServiceManager userServiceManager,
     IAgentDefinitionRepository agentDefinitionRepository,
-    IChatAttachmentService chatAttachmentService)
+    IChatAttachmentService chatAttachmentService,
+    ChatRunProjectionStore projectionStore)
 {
     private static readonly FileExtensionContentTypeProvider DownloadContentTypes = new();
+
+    /// <summary>Finds a file the chat shows, including one from a reply that is still running.</summary>
+    public ThreadArtifact? FindArtifact(string userId, ChatThread thread, string artifactId)
+    {
+        IEnumerable<ChatDisplayMessage> messages = thread.DisplayMessages;
+        // The chat shows a running reply's files before that reply is saved.
+        if (projectionStore.TryGetSnapshot(userId, thread.Id, out var run) &&
+            run is { Phase: not ChatRunProjectionPhase.Terminal, RunMessages: { } running })
+        {
+            messages = messages.Where(saved => !running.Any(message => message.MessageId == saved.MessageId)).Concat(running);
+        }
+
+        return ThreadArtifactProjector.Project(messages, thread.ProjectId is not null).Artifacts
+            .FirstOrDefault(artifact => string.Equals(artifact.Id, artifactId, StringComparison.Ordinal));
+    }
 
     /// <summary>Resolves an owned artifact only within its authorized execution environment.</summary>
     public async Task<ArtifactFileDescriptor?> ResolveAsync(
@@ -67,8 +85,7 @@ public sealed class ArtifactFileAccessService(
             .ConfigureAwait(false);
         if (thread is null) { return null; }
 
-        var artifact = ThreadArtifactProjector.Project(thread.DisplayMessages, thread.ProjectId is not null).Artifacts
-            .FirstOrDefault(candidate => string.Equals(candidate.Id, artifactId, StringComparison.Ordinal));
+        var artifact = FindArtifact(userId, thread, artifactId);
         if (artifact is null) { return null; }
 
         var path = artifact.CanonicalPath ?? artifact.AgentPath;

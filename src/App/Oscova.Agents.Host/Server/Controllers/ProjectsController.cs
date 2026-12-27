@@ -212,7 +212,7 @@ public sealed class ProjectsController(UserServiceManager users, ProjectGitServi
         var thread = await scope.ChatThreadRepository.GetThreadAsync(scope.UserId, threadId, ct);
         if (thread is null || thread.ProjectId != projectId) { throw new KeyNotFoundException(); }
 
-        var directories = await WorkspaceDirectoriesAsync(scope, thread, source, ct);
+        var directories = await WorkspaceDirectoriesAsync(files, scope, thread, source, ct);
         return (project, directories);
     }
 

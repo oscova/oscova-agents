@@ -22,13 +22,12 @@ public abstract class UserScopeControllerBase(UserServiceManager userServiceMana
 
     // A Markdown reference inherits the producing agent's ordinary folders, never a file-only grant.
     protected static Task<IReadOnlyList<AllowedDirectory>> WorkspaceDirectoriesAsync(
-        UserServiceScope scope, ChatThread thread, string? source, CancellationToken ct)
+        ArtifactFileAccessService files, UserServiceScope scope, ChatThread thread, string? source, CancellationToken ct)
     {
         string? producer = null;
         if (source is not null)
         {
-            var artifact = ThreadArtifactProjector.Project(thread.DisplayMessages, thread.ProjectId is not null)
-                .Artifacts.FirstOrDefault(item => item.Id == source);
+            var artifact = files.FindArtifact(scope.UserId, thread, source);
             if (artifact is null || !ArtifactFilePresentation.IsMarkdown(artifact.FileName) ||
                 ThreadArtifactProjector.IsArtifactOnly(artifact.CanonicalPath ?? artifact.AgentPath))
             { throw new KeyNotFoundException(); }
