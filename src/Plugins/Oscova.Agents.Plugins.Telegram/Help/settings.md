@@ -33,7 +33,7 @@ Choose an agent you are authorized to use. Unlock your Vault Password in Oscova 
 - Missing or unavailable selections use the main agent.
 - Telegram stays networked even when the agent is local-only.
 - Messages accept 50 supported attachments.
-- Local-only skips attachments, while replies are audited as egress.
+- Local-only skips attachments. Every message the bot sends is recorded in the Egress Audit.
 - Replies over 4,096 characters are split into multiple messages.
 - An agent with `notification__send_file` sends files of up to 10 MiB to your private chat.
 
