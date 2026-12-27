@@ -70,7 +70,6 @@ public class AgentToolCollection : ICollection<AIFunction>
     /// <param name="item">The AI function to add.</param>
     public void Add(AIFunction item)
     {
-        ArgumentNullException.ThrowIfNull(item);
         var (qualifier, tool) = ToolNaming.SplitQualifiedName(item.Name);
         AddCore(item, qualifier, tool);
     }
@@ -90,7 +89,6 @@ public class AgentToolCollection : ICollection<AIFunction>
         NetworkScope networkScope = NetworkScope.None,
         string? serverId = null)
     {
-        ArgumentNullException.ThrowIfNull(item);
         AddCore(
             item,
             ToolNaming.NormalizeQualifier(serverName),
@@ -153,7 +151,6 @@ public class AgentToolCollection : ICollection<AIFunction>
     /// <param name="source">The collection snapshot to publish.</param>
     internal void ReplaceWith(AgentToolCollection source)
     {
-        ArgumentNullException.ThrowIfNull(source);
         if (ReferenceEquals(this, source))
         {
             return;
@@ -273,7 +270,6 @@ public class AgentToolCollection : ICollection<AIFunction>
     /// <param name="origin">The optional plugin origin used to qualify reflected tool names.</param>
     public void Add(object toolSet, string? origin = null)
     {
-        ArgumentNullException.ThrowIfNull(toolSet);
         var type = toolSet.GetType();
         var owner = ToolNaming.GetToolsetOwner(type);
 
@@ -358,7 +354,6 @@ public class AgentToolCollection : ICollection<AIFunction>
     /// <returns>The registered tools that matched the requested names.</returns>
     public IReadOnlyList<AIFunction> FindAll(IEnumerable<string> names)
     {
-        ArgumentNullException.ThrowIfNull(names);
         var nameSet = new HashSet<string>(
             names.Where(n => !string.IsNullOrWhiteSpace(n)), StringComparer.OrdinalIgnoreCase);
         lock (_gate)

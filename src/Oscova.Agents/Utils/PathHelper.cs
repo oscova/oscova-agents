@@ -56,8 +56,6 @@ public static class PathHelper
     /// </summary>
     public static bool IsPathWithinAnyDirectory(string fullPath, IReadOnlyList<string> allowedRoots)
     {
-        ArgumentNullException.ThrowIfNull(allowedRoots);
-
         foreach (string allowedRoot in allowedRoots)
         {
             if (IsPathWithinDirectory(fullPath, allowedRoot))
@@ -225,8 +223,6 @@ public static class PathHelper
 
     private static AllowedDirectory? FindWorkingDirectory(IReadOnlyList<AllowedDirectory> allowedDirectories)
     {
-        ArgumentNullException.ThrowIfNull(allowedDirectories);
-
         var marked = allowedDirectories.Where(directory => directory.IsWorkingDirectory).ToArray();
         if (marked.Length > 1)
         {
@@ -292,8 +288,6 @@ public static class PathHelper
         string? workingDirectoryHostPath,
         out string hostFullPath)
     {
-        ArgumentNullException.ThrowIfNull(allowedDirectories);
-
         hostFullPath = string.Empty;
         if (string.IsNullOrWhiteSpace(requestedPath))
         {
@@ -418,8 +412,6 @@ public static class PathHelper
         IReadOnlyList<AllowedDirectory> allowedDirectories,
         out string agentPath)
     {
-        ArgumentNullException.ThrowIfNull(allowedDirectories);
-
         agentPath = string.Empty;
         if (string.IsNullOrWhiteSpace(hostPath))
         {
@@ -495,8 +487,6 @@ public static class PathHelper
         string requestedPath,
         Func<IReadOnlyList<AllowedDirectory>> allowedDirectoriesResolver)
     {
-        ArgumentNullException.ThrowIfNull(allowedDirectoriesResolver);
-
         IReadOnlyList<AllowedDirectory> allowedDirectories = allowedDirectoriesResolver();
         string? workingDirectory = ResolveWorkingDirectoryHostPath(allowedDirectories);
 
@@ -527,8 +517,6 @@ public static class PathHelper
         out string traversalRoot,
         out string authorizedRoot)
     {
-        ArgumentNullException.ThrowIfNull(allowedDirectories);
-
         traversalRoot = string.Empty;
         authorizedRoot = string.Empty;
 
@@ -596,8 +584,6 @@ public static class PathHelper
         IReadOnlyList<AllowedDirectory> allowedDirectories,
         out AllowedDirectory? containingDirectory)
     {
-        ArgumentNullException.ThrowIfNull(allowedDirectories);
-
         AllowedDirectory? bestMatch = null;
         int bestMatchLength = -1;
 

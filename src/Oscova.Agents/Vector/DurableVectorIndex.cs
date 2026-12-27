@@ -37,21 +37,6 @@ public sealed class DurableVectorIndex : IDisposable
         Func<VectorStoreService> createStore,
         Func<CancellationToken, Task<IDisposable>> acquireAccess)
     {
-        if (string.IsNullOrWhiteSpace(vectorDatabasePath))
-        {
-            throw new ArgumentException("A vector database path is required.", nameof(vectorDatabasePath));
-        }
-
-        if (string.IsNullOrWhiteSpace(manifestPath))
-        {
-            throw new ArgumentException("A manifest path is required.", nameof(manifestPath));
-        }
-
-        if (string.IsNullOrWhiteSpace(collectionName))
-        {
-            throw new ArgumentException("A collection name is required.", nameof(collectionName));
-        }
-
         _vectorDatabasePath = vectorDatabasePath;
         _collectionName = collectionName;
         _createStore = createStore;
@@ -102,8 +87,6 @@ public sealed class DurableVectorIndex : IDisposable
         CancellationToken cancellationToken = default)
     {
         using IDisposable access = await _acquireAccess(cancellationToken).ConfigureAwait(false);
-        ValidateSpace(space);
-        ValidateSourceId(sourceId);
         DurableVectorIndexManifestLoadResult load =
             await _manifestStore.LoadAsync(cancellationToken).ConfigureAwait(false);
         if (!IsCurrent(load, space) ||
@@ -127,14 +110,6 @@ public sealed class DurableVectorIndex : IDisposable
         CancellationToken cancellationToken = default)
     {
         using IDisposable access = await _acquireAccess(cancellationToken).ConfigureAwait(false);
-        ValidateSpace(space);
-        ValidateSourceId(sourceId);
-        ValidateGenerationId(generationId);
-        if (chunks is null || chunks.Count == 0)
-        {
-            throw new ArgumentException("At least one vector chunk is required.", nameof(chunks));
-        }
-
         ValidateChunks(chunks, space.VectorDimensions);
 
         bool publicationStarted = false;
@@ -197,21 +172,6 @@ public sealed class DurableVectorIndex : IDisposable
         CancellationToken cancellationToken = default)
     {
         using IDisposable access = await _acquireAccess(cancellationToken).ConfigureAwait(false);
-        ValidateSpace(space);
-        ValidateSourceId(sourceId);
-        ValidateGenerationId(generationId);
-        if (expectedPosition < 0 || nextPosition <= expectedPosition)
-        {
-            throw new ArgumentOutOfRangeException(
-                nameof(nextPosition),
-                "The next position must be greater than the non-negative expected position.");
-        }
-
-        if (chunks is null || chunks.Count == 0)
-        {
-            throw new ArgumentException("At least one vector chunk is required.", nameof(chunks));
-        }
-
         ValidateChunks(chunks, space.VectorDimensions);
 
         bool publicationStarted = false;
@@ -301,15 +261,6 @@ public sealed class DurableVectorIndex : IDisposable
         CancellationToken cancellationToken = default)
     {
         using IDisposable access = await _acquireAccess(cancellationToken).ConfigureAwait(false);
-        ValidateSpace(space);
-        ValidateSourceId(sourceId);
-        if (state is not DurableVectorSourceState.Queued and
-            not DurableVectorSourceState.Skipped and
-            not DurableVectorSourceState.Failed)
-        {
-            throw new ArgumentOutOfRangeException(nameof(state));
-        }
-
         await _mutationGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
@@ -344,15 +295,9 @@ public sealed class DurableVectorIndex : IDisposable
         Func<DurableVectorHit, bool>? accept = null)
     {
         using IDisposable access = await _acquireAccess(cancellationToken).ConfigureAwait(false);
-        ValidateSpace(space);
-        if (embedding is null || embedding.Vector.Length != space.VectorDimensions)
+        if (embedding.Vector.Length != space.VectorDimensions)
         {
             throw new ArgumentException("The query vector does not match the embedding space.", nameof(embedding));
-        }
-
-        if (maxResults <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(maxResults));
         }
 
         DurableVectorIndexManifestLoadResult load =
@@ -413,17 +358,6 @@ public sealed class DurableVectorIndex : IDisposable
         CancellationToken cancellationToken = default)
     {
         using IDisposable access = await _acquireAccess(cancellationToken).ConfigureAwait(false);
-        ValidateSpace(space);
-        if (skip < 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(skip));
-        }
-
-        if (take <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(take));
-        }
-
         IReadOnlyList<DurableVectorRecord> records = await ReadVisibleRecordsAsync(
             space,
             BuildBrowseFilter(ownerId, sourceId),
@@ -441,8 +375,6 @@ public sealed class DurableVectorIndex : IDisposable
         CancellationToken cancellationToken = default)
     {
         using IDisposable access = await _acquireAccess(cancellationToken).ConfigureAwait(false);
-        ValidateSourceId(sourceId);
-        ValidateDimensions(vectorDimensions);
         await _mutationGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
@@ -470,12 +402,6 @@ public sealed class DurableVectorIndex : IDisposable
         CancellationToken cancellationToken = default)
     {
         using IDisposable access = await _acquireAccess(cancellationToken).ConfigureAwait(false);
-        if (string.IsNullOrWhiteSpace(ownerId))
-        {
-            throw new ArgumentException("An owner id is required.", nameof(ownerId));
-        }
-
-        ValidateDimensions(vectorDimensions);
         await _mutationGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
@@ -507,7 +433,6 @@ public sealed class DurableVectorIndex : IDisposable
     public async Task<int> DeleteAllSourcesAsync(int vectorDimensions, CancellationToken cancellationToken = default)
     {
         using IDisposable access = await _acquireAccess(cancellationToken).ConfigureAwait(false);
-        ValidateDimensions(vectorDimensions);
         await _mutationGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
@@ -535,7 +460,6 @@ public sealed class DurableVectorIndex : IDisposable
         CancellationToken cancellationToken = default)
     {
         using IDisposable access = await _acquireAccess(cancellationToken).ConfigureAwait(false);
-        ValidateSpace(space);
         await _mutationGate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
@@ -855,61 +779,16 @@ public sealed class DurableVectorIndex : IDisposable
     private static int GetDimensions(DurableVectorIndexManifest manifest, int fallback) =>
         manifest.VectorDimensions > 0 ? manifest.VectorDimensions : fallback;
 
-    private static void ValidateSpace(DurableVectorSpace space)
-    {
-        if (space is null || string.IsNullOrWhiteSpace(space.Fingerprint))
-        {
-            throw new ArgumentException("An embedding-space fingerprint is required.", nameof(space));
-        }
-
-        ValidateDimensions(space.VectorDimensions);
-    }
-
     private static void ValidateChunks(
         IReadOnlyList<DurableVectorChunk> chunks,
         int vectorDimensions)
     {
-        var chunkIndices = new HashSet<int>();
-        foreach (DurableVectorChunk? chunk in chunks)
+        foreach (DurableVectorChunk chunk in chunks)
         {
-            if (chunk is null || string.IsNullOrWhiteSpace(chunk.Content) || chunk.ChunkIndex < 0)
-            {
-                throw new ArgumentException("Each vector chunk requires content and a non-negative index.", nameof(chunks));
-            }
-
             if (chunk.Vector.Length != vectorDimensions)
             {
                 throw new ArgumentException("A chunk vector does not match the embedding space.", nameof(chunks));
             }
-
-            if (!chunkIndices.Add(chunk.ChunkIndex))
-            {
-                throw new ArgumentException("Vector chunk indices must be unique within a generation.", nameof(chunks));
-            }
-        }
-    }
-
-    private static void ValidateDimensions(int vectorDimensions)
-    {
-        if (vectorDimensions <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(vectorDimensions));
-        }
-    }
-
-    private static void ValidateSourceId(string sourceId)
-    {
-        if (string.IsNullOrWhiteSpace(sourceId))
-        {
-            throw new ArgumentException("A source id is required.", nameof(sourceId));
-        }
-    }
-
-    private static void ValidateGenerationId(string generationId)
-    {
-        if (string.IsNullOrWhiteSpace(generationId))
-        {
-            throw new ArgumentException("A generation id is required.", nameof(generationId));
         }
     }
 }

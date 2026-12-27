@@ -56,7 +56,6 @@ public sealed class AgentPluginLoader
         string pluginRoot,
         IReadOnlySet<string> enabledPluginIds)
     {
-        ArgumentNullException.ThrowIfNull(enabledPluginIds);
         return LoadInspectedPlugins(InspectDirectory(pluginRoot), enabledPluginIds);
     }
 
@@ -218,24 +217,7 @@ public sealed class AgentPluginLoader
         try
         {
             var manifestDirectory = Path.GetDirectoryName(Path.GetFullPath(manifestPath))!;
-            if (!TryResolveAssemblyPath(manifestDirectory, manifest.Assembly, out var assemblyPath, out var assemblyPathError))
-            {
-                diagnostics.Add(new AgentPluginLoadDiagnostic(
-                    AgentPluginLoadDiagnosticLevel.Error,
-                    manifestPath,
-                    assemblyPathError));
-                return null;
-            }
-
-            if (!File.Exists(assemblyPath))
-            {
-                diagnostics.Add(new AgentPluginLoadDiagnostic(
-                    AgentPluginLoadDiagnosticLevel.Error,
-                    manifestPath,
-                    $"Plugin assembly '{manifest.Assembly}' was not found."));
-                return null;
-            }
-
+            var assemblyPath = Path.GetFullPath(Path.Combine(manifestDirectory, manifest.Assembly));
             var loadContext = new AgentPluginLoadContext(assemblyPath);
             var assembly = loadContext.LoadPluginAssembly();
             // The harness admits inspected manifests using their declared framework range before loading.

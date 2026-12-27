@@ -58,7 +58,7 @@ public static class WorkspacePathValidationMiddleware
 
             foreach (string path in GetPathArguments(parameter.Name, arguments))
             {
-                ValidatePath(path, workspaceAttribute.Access, allowedDirectories);
+                PathHelper.ResolveAuthorizedHostPath(path, allowedDirectories, workspaceAttribute.Access);
             }
         }
     }
@@ -81,18 +81,5 @@ public static class WorkspacePathValidationMiddleware
             _ => [rawValue.ToString()]
         };
         return paths.Where(path => !string.IsNullOrWhiteSpace(path)).Select(path => path!);
-    }
-
-    private static void ValidatePath(
-        string? path,
-        WorkspacePathAccess requiredAccess,
-        IReadOnlyList<AllowedDirectory> allowedDirectories)
-    {
-        if (string.IsNullOrWhiteSpace(path))
-        {
-            return;
-        }
-
-        PathHelper.ResolveAuthorizedHostPath(path, allowedDirectories, requiredAccess);
     }
 }

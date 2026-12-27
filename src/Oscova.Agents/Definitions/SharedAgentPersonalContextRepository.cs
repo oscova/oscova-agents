@@ -23,8 +23,7 @@ public sealed class SharedAgentPersonalContextRepository(
     private const string ContextFileName = "context.md.enc";
     private readonly long _maxStoredTextSizeBytes = maxStoredTextSizeBytes;
     private static readonly SemaphoreSlim SaveGate = new(1, 1);
-    private readonly Func<string, string> _personalContextRootResolver = personalContextRootResolver ??
-        throw new ArgumentNullException(nameof(personalContextRootResolver));
+    private readonly Func<string, string> _personalContextRootResolver = personalContextRootResolver;
     private readonly long _maxTextSizeBytes = maxTextSizeBytes > 0
         ? maxTextSizeBytes
         : throw new ArgumentOutOfRangeException(nameof(maxTextSizeBytes));

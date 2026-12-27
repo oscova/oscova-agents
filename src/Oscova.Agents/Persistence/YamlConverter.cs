@@ -39,7 +39,6 @@ public sealed class YamlConverter
     /// </summary>
     public string Serialize<T>(T value)
     {
-        ArgumentNullException.ThrowIfNull(value);
         return _serializer.Serialize(value);
     }
 

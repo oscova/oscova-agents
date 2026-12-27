@@ -161,7 +161,6 @@ public sealed class EnvironmentContextProvider : AIContextProvider
 
     private EnvironmentContextProvider(Func<IReadOnlyList<AllowedDirectory>> workspaceResolver)
     {
-        ArgumentNullException.ThrowIfNull(workspaceResolver);
         _workspaceResolver = workspaceResolver;
     }
 

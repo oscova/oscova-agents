@@ -146,11 +146,6 @@ public sealed class PdfToolset : IAgentToolset
         }
 
         var pageCount = document.NumberOfPages;
-        if (pageCount < 1)
-        {
-            throw new ToolFailureException("The PDF has no pages.");
-        }
-
         var matches = new ToolOutputResults(limit);
         var meaningfulChars = 0;
         for (var pageNumber = 1; pageNumber <= pageCount; pageNumber++)
@@ -277,11 +272,6 @@ public sealed class PdfToolset : IAgentToolset
     /// </summary>
     private static void ParseRange(string? range, int pageCount, out int startPage, out int endPage)
     {
-        if (pageCount < 1)
-        {
-            throw new ToolFailureException("The PDF has no pages.");
-        }
-
         if (string.IsNullOrWhiteSpace(range))
         {
             startPage = 1;
@@ -299,7 +289,7 @@ public sealed class PdfToolset : IAgentToolset
                 throw new ToolFailureException("The PDF page range is invalid.", "Use a page number such as '5' or a range such as '2-7'.");
             }
 
-            startPage = ClampPage(singlePage, pageCount);
+            startPage = Math.Clamp(singlePage, 1, pageCount);
             endPage = startPage;
             return;
         }
@@ -312,27 +302,12 @@ public sealed class PdfToolset : IAgentToolset
             throw new ToolFailureException("The PDF page range is invalid.", "Use a page number such as '5' or a range such as '2-7'.");
         }
 
-        startPage = ClampPage(start, pageCount);
-        endPage = ClampPage(end, pageCount);
+        startPage = Math.Clamp(start, 1, pageCount);
+        endPage = Math.Clamp(end, 1, pageCount);
 
         if (startPage > endPage)
         {
             throw new ToolFailureException("The PDF page range starts after it ends.", "Use an ascending page range.");
         }
-    }
-
-    private static int ClampPage(int pageNumber, int pageCount)
-    {
-        if (pageNumber < 1)
-        {
-            return 1;
-        }
-
-        if (pageNumber > pageCount)
-        {
-            return pageCount;
-        }
-
-        return pageNumber;
     }
 }

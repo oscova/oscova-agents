@@ -49,8 +49,8 @@ public sealed partial class UserFileBackupService : IUserFileBackupService
         ILogger<UserFileBackupService> logger,
         TimeProvider timeProvider)
     {
-        _userRootResolver = userRootResolver ?? throw new ArgumentNullException(nameof(userRootResolver));
-        _isSupportedFile = isSupportedFile ?? throw new ArgumentNullException(nameof(isSupportedFile));
+        _userRootResolver = userRootResolver;
+        _isSupportedFile = isSupportedFile;
         _maxFileSizeBytes = maxFileSizeBytes;
         _logger = logger;
         _timeProvider = timeProvider;
@@ -144,11 +144,6 @@ public sealed partial class UserFileBackupService : IUserFileBackupService
             }
 
             var entry = await WriteBackupFileAsync(userId, target.RelativePath, currentContent, latest?.Id, ct).ConfigureAwait(false);
-            if (entry is null)
-            {
-                return new(UserFileBackupCaptureStatus.SkippedDuplicate, null);
-            }
-
             await PruneAsync(userId, target.RelativePath, ct).ConfigureAwait(false);
             return new(UserFileBackupCaptureStatus.Captured, entry);
         }
@@ -232,13 +227,7 @@ public sealed partial class UserFileBackupService : IUserFileBackupService
             throw new FileNotFoundException("Backup not found.");
         }
 
-        var backupPath = GetBackupPath(target.UserRoot, target.RelativePath, backupId);
-        if (!File.Exists(backupPath))
-        {
-            throw new FileNotFoundException("Backup not found.");
-        }
-
-        var content = await File.ReadAllTextAsync(backupPath, ct).ConfigureAwait(false);
+        var content = await File.ReadAllTextAsync(GetBackupPath(target.UserRoot, target.RelativePath, backupId), ct).ConfigureAwait(false);
         return new UserFileBackupContent(entry, content);
     }
 
@@ -266,7 +255,7 @@ public sealed partial class UserFileBackupService : IUserFileBackupService
         await FileUtil.WriteAllTextAtomicAsync(target.FullPath, content).ConfigureAwait(false);
     }
 
-    private async Task<UserFileBackupEntry?> WriteBackupFileAsync(
+    private async Task<UserFileBackupEntry> WriteBackupFileAsync(
         string userId,
         string relativePath,
         string content,
@@ -280,47 +269,31 @@ public sealed partial class UserFileBackupService : IUserFileBackupService
         Directory.CreateDirectory(historyDirectory);
 
         // A return to older contents in this millisecond is a new version after the latest slot.
-        var firstSlot = latestId == timestamp ? 1 : 0;
+        var slot = latestId == timestamp ? 1 : 0;
         if (latestId?.StartsWith(timestamp + "-", StringComparison.Ordinal) == true)
         {
-            firstSlot = int.Parse(latestId[(timestamp.Length + 1)..], CultureInfo.InvariantCulture) + 1;
+            slot = int.Parse(latestId[(timestamp.Length + 1)..], CultureInfo.InvariantCulture) + 1;
         }
 
-        for (var suffix = firstSlot; suffix <= 999; suffix++)
+        var backupId = slot == 0 ? timestamp : $"{timestamp}-{slot:000}";
+        var backupPath = GetBackupPath(target.UserRoot, target.RelativePath, backupId);
+        var tempPath = FileUtil.CreateSiblingTempPath(backupPath);
+        try
         {
-            var backupId = suffix == 0
-                ? timestamp
-                : $"{timestamp}-{suffix:000}";
-            var backupPath = GetBackupPath(target.UserRoot, target.RelativePath, backupId);
-            var tempPath = FileUtil.CreateSiblingTempPath(backupPath);
-
-            try
-            {
-                await File.WriteAllTextAsync(tempPath, content, ct).ConfigureAwait(false);
-                File.Move(tempPath, backupPath, overwrite: false);
-                return new UserFileBackupEntry(
-                    backupId,
-                    target.RelativePath,
-                    ParseBackupIdUtc(backupId),
-                    new FileInfo(backupPath).Length);
-            }
-            catch (IOException) when (File.Exists(backupPath))
-            {
-                TryDeleteFile(tempPath);
-                var existingContent = await File.ReadAllTextAsync(backupPath, ct).ConfigureAwait(false);
-                if (string.Equals(existingContent, content, StringComparison.Ordinal))
-                {
-                    return null;
-                }
-            }
-            catch
-            {
-                TryDeleteFile(tempPath);
-                throw;
-            }
+            await File.WriteAllTextAsync(tempPath, content, ct).ConfigureAwait(false);
+            File.Move(tempPath, backupPath, overwrite: false);
+        }
+        catch
+        {
+            TryDeleteFile(tempPath);
+            throw;
         }
 
-        throw new IOException("Could not create a unique backup file name.");
+        return new UserFileBackupEntry(
+            backupId,
+            target.RelativePath,
+            ParseBackupIdUtc(backupId),
+            new FileInfo(backupPath).Length);
     }
 
     private async Task PruneAsync(string userId, string relativePath, CancellationToken ct)
