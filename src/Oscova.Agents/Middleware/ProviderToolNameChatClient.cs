@@ -199,12 +199,6 @@ public sealed class ProviderToolNameChatClient(IChatClient innerClient) : Delega
         private string GetAlias(string name)
         {
             var alias = CreateAlias(name);
-            if (_realByAlias.TryGetValue(alias, out var existing) && existing != name)
-            {
-                throw new InvalidOperationException(
-                    $"Tools '{existing}' and '{name}' have the same provider name. Rename one of them or its MCP server.");
-            }
-
             _realByAlias[alias] = name;
             return alias;
         }
