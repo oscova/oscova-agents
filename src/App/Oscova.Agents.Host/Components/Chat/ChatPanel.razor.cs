@@ -339,6 +339,9 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
     private bool _isIncognitoDisclosureExpanded;
     private bool _followLatest = true;
     private bool _shouldScrollToLatest;
+
+    // A sent message or an opened chat scrolls from any reading position, following an answer does not.
+    private bool _forceScrollToLatest;
     private DateTime _lastAutoScrollRequestTime = DateTime.MinValue;
     private string _inputText = string.Empty;
 
@@ -674,7 +677,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
             else if (!IsConversationLoading && _restoreScrollTop is double top)
             {
                 _restoreScrollTop = null;
-                _shouldScrollToLatest = false;
+                _shouldScrollToLatest = _forceScrollToLatest = false;
                 var thread = ChatThread;
                 var utils = _utilsModule!;
                 await utils.InvokeVoidAsync("restoreChatScroll", _chatScrollBody, top);
@@ -688,7 +691,9 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
             else if (_shouldScrollToLatest && !ShouldShowStartScreen && !IsConversationLoading)
             {
                 _shouldScrollToLatest = false;
-                await ScrollToLatestChat();
+                var force = _forceScrollToLatest;
+                _forceScrollToLatest = false;
+                await ScrollToLatestChat(force: force);
             }
         }
         catch (JSDisconnectedException)
@@ -1114,7 +1119,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         return "";
     }
 
-    internal async Task ScrollToLatestChat(bool smooth = false)
+    internal async Task ScrollToLatestChat(bool smooth = false, bool force = true)
     {
         if (_isDisposed)
         {
@@ -1129,7 +1134,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
                 return;
             }
 
-            await _utilsModule.InvokeVoidAsync("scrollToLatest", _chatScrollBody, smooth);
+            await _utilsModule.InvokeVoidAsync("scrollToLatest", _chatScrollBody, smooth, force);
         }
         catch (JSDisconnectedException)
         {
@@ -1154,6 +1159,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         if (force)
         {
             _followLatest = true;
+            _forceScrollToLatest = true;
         }
 
         var now = DateTime.UtcNow;
@@ -1180,7 +1186,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         }
 
         _lastAutoScrollRequestTime = now;
-        await ScrollToLatestChat();
+        await ScrollToLatestChat(force: false);
     }
 
     private async Task OnChatScrolledAsync()

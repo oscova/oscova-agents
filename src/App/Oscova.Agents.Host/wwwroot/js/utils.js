@@ -146,11 +146,21 @@ export function isScrolledNearBottom(element, threshold = 72) {
         return true;
     }
 
-    return element.scrollHeight - element.scrollTop - element.clientHeight <= threshold;
+    const distance = element.scrollHeight - element.scrollTop - element.clientHeight;
+    // Shrinking text moves a chat at its end up with it, which is not the reader scrolling up.
+    if (distance <= 1) { element.followedTop = element.scrollTop; }
+
+    return distance <= threshold;
 }
 
-export function scrollToLatest(element, smooth = false) {
+export function scrollToLatest(element, smooth, force) {
     if (!element) {
+        return;
+    }
+
+    // Following never undoes a scroll up. The server may still be waiting for that scroll, so report it again.
+    if (!force && element.scrollTop < element.followedTop - 1 && !isScrolledNearBottom(element)) {
+        element.dispatchEvent(new Event('scroll'));
         return;
     }
 
@@ -159,6 +169,7 @@ export function scrollToLatest(element, smooth = false) {
         top: element.scrollHeight,
         behavior: smooth && !reduceMotion ? 'smooth' : 'auto'
     });
+    element.followedTop = element.scrollTop;
 }
 
 export function getChatScrollMetrics(element) {
