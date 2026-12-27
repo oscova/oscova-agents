@@ -14,16 +14,6 @@
 
   <PropertyGroup>
     <ICU4NSuppressNuGetBuildTasksPackVersionWarnings>true</ICU4NSuppressNuGetBuildTasksPackVersionWarnings>
-    <EnableGpuAcceleration Condition="'$(EnableGpuAcceleration)' == '' and '$(UseGpu)' == ''">false</EnableGpuAcceleration>
-    <EnableGpuAcceleration Condition="'$(EnableGpuAcceleration)' == '' and '$(UseGpu)' != ''">$(UseGpu)</EnableGpuAcceleration>
-    <UseGpu>$(EnableGpuAcceleration)</UseGpu>
-
-    <SpeechWhisperRuntimeVersion>1.9.0</SpeechWhisperRuntimeVersion>
-    <SpeechOnnxRuntimeCpuVersion>1.24.4</SpeechOnnxRuntimeCpuVersion>
-    <SpeechOnnxRuntimeGpuVersion>1.24.3</SpeechOnnxRuntimeGpuVersion>
-    <SpeechKokoroSharpVersion>0.6.6</SpeechKokoroSharpVersion>
-
-    <DefineConstants Condition="'$(EnableGpuAcceleration)' == 'true'">$(DefineConstants);GPU_ACCELERATION</DefineConstants>
   </PropertyGroup>
 
   <PropertyGroup>
