@@ -625,16 +625,8 @@
 		<value>آپ کے معاون کو تیار کیا جا رہا ہے...</value>
 
 	</data>
-	<data name="Chat.Start.Greeting">
-		<value>ہیلو، {0}</value>
-
-	</data>
 	<data name="Chat.Start.InputPlaceholder">
 		<value>ہمیں بتائیں کہ آپ کو کیا چاہیے...</value>
-
-	</data>
-	<data name="Chat.Start.Question">
-		<value>آج میں آپ کی کس طرح مدد کر سکتا ہوں؟</value>
 
 	</data>
 	<data name="Chat.TextAttachmentKind">
@@ -655,10 +647,6 @@
 	</data>
 	<data name="Chat.ThreadUnreadLabel">
 		<value>غیر پڑھا ہوا</value>
-
-	</data>
-	<data name="Chat.TodoPanel.Empty">
-		<value>ابھی کوئی کام نہیں ہے۔</value>
 
 	</data>
 	<data name="Chat.TodoPanel.ProgressFormat">
@@ -787,7 +775,6 @@
 	<data name="Chat.ToolApprovalExecutionTargetLabel"><value>نفاذ کا ہدف</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetHost"><value>ہوسٹ</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetDisabled"><value>شیل کا نفاذ غیر فعال ہے</value></data>
-	<data name="Chat.ToolApprovalExecutionTargetUnavailable"><value>نفاذ کا ہدف دستیاب نہیں</value></data>
 	<data name="Chat.ToolApprovalHostWarning"><value>Oscova چلانے والی مشین پر اس کے آپریٹنگ سسٹم اکاؤنٹ کی اجازتوں کے ساتھ چلتا ہے۔</value></data>
 	<data name="Chat.ToolApprovalScriptWarning"><value>منظوری پوری اسکرپٹ کو چلاتی ہے۔ اس کے اندر موجود کمانڈز کو الگ سے منظور نہیں کیا جاتا۔</value></data>
 	<data name="Chat.ApprovalModeSelectorPrefix"><value>منظوریاں:</value></data>

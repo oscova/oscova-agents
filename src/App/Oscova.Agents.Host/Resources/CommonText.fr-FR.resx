@@ -532,7 +532,6 @@
 	<data name="Admin.User.PinSetButton"><value>Définir le code PIN</value></data>
 	<data name="Admin.User.PinClearButton"><value>Effacer le code PIN</value></data>
 	<data name="Admin.User.PinHashesHint"><value>Les codes PIN de connexion ordinaires sont stockés sous forme de hachages.</value></data>
-	<data name="Admin.User.CannotDeleteOwnAccount"><value>Vous ne pouvez pas supprimer votre propre compte.</value></data>
 	<data name="Admin.User.DeleteConfirmTitle"><value>Confirmer la suppression</value></data>
 	<data name="Admin.User.DeleteConfirmMessage"><value>Voulez-vous vraiment supprimer l'utilisateur '{0}' ? Cette action est irréversible.</value></data>
 	<data name="Admin.GitHubSkills.ManageButton"><value>Gérer le jeton GitHub</value></data>
@@ -684,9 +683,6 @@
   <data name="Common.Reconnect.Countdown" xml:space="preserve"><value>Nouvelle tentative dans {0} secondes.</value></data>
   <data name="Common.Reconnect.Failed" xml:space="preserve"><value>Impossible de se reconnecter. Vérifiez votre connexion et réessayez.</value></data>
   <data name="Common.Reconnect.Expired" xml:space="preserve"><value>Votre session est terminée. Rechargez la page pour continuer. Les modifications non enregistrées peuvent être perdues.</value></data>
-  <data name="Common.Reconnect.Paused" xml:space="preserve"><value>Votre session est en pause. Reprenez-la pour continuer.</value></data>
-  <data name="Common.Reconnect.Resuming" xml:space="preserve"><value>Reprise de votre session…</value></data>
-  <data name="Common.Reconnect.ResumeFailed" xml:space="preserve"><value>Impossible de reprendre votre session. Réessayez.</value></data>
   <data name="Common.Reconnect.Updating" xml:space="preserve"><value>Cette page se recharge au redémarrage d’Oscova. Vous devrez peut-être vous reconnecter.</value></data>
   <data name="Common.Reload" xml:space="preserve"><value>Recharger</value></data>
   <data name="Common.Resume" xml:space="preserve"><value>Reprendre</value></data>

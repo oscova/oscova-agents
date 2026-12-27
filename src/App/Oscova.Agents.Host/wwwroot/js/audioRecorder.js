@@ -3,8 +3,8 @@
 let audioCtx = null;
 let mediaStream = null;
 let sourceNode = null;
-let processor = null; // ScriptProcessorNode or AudioWorkletNode
-let silentGainNode = null; // Used only for AudioWorkletNode path to keep graph alive without feedback
+let processor = null; // AudioWorkletNode
+let silentGainNode = null; // Keeps the graph alive without feedback
 let recording = false;
 let captureController = null;
 let buffers = [];
@@ -20,52 +20,29 @@ export async function start() {
         // Permission can arrive after the chat that requested it has been disposed.
         if (capture.signal.aborted) { stream.getTracks().forEach(t => t.stop()); return; }
         mediaStream = stream;
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        inputSampleRate = audioCtx.sampleRate || 48000;
+        audioCtx = new window.AudioContext();
+        inputSampleRate = audioCtx.sampleRate;
         sourceNode = audioCtx.createMediaStreamSource(mediaStream);
 
-        // Prefer AudioWorkletNode (modern, non-deprecated). Fallback to ScriptProcessorNode for older browsers.
-        const supportsWorklet = !!(audioCtx.audioWorklet) && 'AudioWorkletNode' in window;
-        if (supportsWorklet) {
-            try {
-                await audioCtx.audioWorklet.addModule('/js/recorder-worklet.js');
-                if (capture.signal.aborted) { return; }
-                processor = new AudioWorkletNode(audioCtx, 'recorder-processor', {
-                    numberOfInputs: 1,
-                    numberOfOutputs: 1, // one silent output to keep the graph connected
-                    outputChannelCount: [1]
-                });
-                processor.port.onmessage = (e) => {
-                    if (!recording) { return; }
-                    // e.data is a Float32Array (transferable) of mono samples
-                    const chData = e.data;
-                    buffers.push(new Float32Array(chData));
-                };
-                sourceNode.connect(processor);
-                // Send to a silent gain node so processing keeps running without feedback to speakers
-                silentGainNode = audioCtx.createGain();
-                silentGainNode.gain.value = 0;
-                processor.connect(silentGainNode);
-                silentGainNode.connect(audioCtx.destination);
-                recording = true;
-                return;
-            } catch (err) {
-                if (capture.signal.aborted) { return; }
-                console.warn('[audioRecorder] AudioWorkletNode failed to initialize, falling back to ScriptProcessorNode', err);
-            }
-        }
-
-        // ScriptProcessorNode fallback (deprecated but widely supported)
-        const bufferSize = 4096;
-        processor = audioCtx.createScriptProcessor(bufferSize, 1, 1);
-        processor.onaudioprocess = function (e) {
+        await audioCtx.audioWorklet.addModule('/js/recorder-worklet.js');
+        if (capture.signal.aborted) { return; }
+        processor = new AudioWorkletNode(audioCtx, 'recorder-processor', {
+            numberOfInputs: 1,
+            numberOfOutputs: 1, // one silent output to keep the graph connected
+            outputChannelCount: [1]
+        });
+        processor.port.onmessage = (e) => {
             if (!recording) { return; }
-            const chData = e.inputBuffer.getChannelData(0);
-            // Copy into a new Float32Array to avoid detaching
+            // e.data is a Float32Array (transferable) of mono samples
+            const chData = e.data;
             buffers.push(new Float32Array(chData));
         };
         sourceNode.connect(processor);
-        processor.connect(audioCtx.destination);
+        // Send to a silent gain node so processing keeps running without feedback to speakers
+        silentGainNode = audioCtx.createGain();
+        silentGainNode.gain.value = 0;
+        processor.connect(silentGainNode);
+        silentGainNode.connect(audioCtx.destination);
         recording = true;
     } catch (err) {
         if (capture.signal.aborted) { return; }

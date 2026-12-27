@@ -3,7 +3,7 @@
 @inject IStringLocalizer<CommonText> CommonLoc
 @implements IDisposable
 
-<div class="toast @VerticalPosition.ToCssClass() @HorizontalPosition.ToCssClass()"
+<div class="toast toast-top toast-center"
      role="status"
      aria-atomic="false"
      style="z-index:1000;">
@@ -18,12 +18,6 @@
     private readonly Lock _childrenLock = new();
     private EventHandler<ToastEventArgs>? _toastShowingHandler;
     private Timer? _timer;
-
-    [Parameter]
-    public ToastHorizontalPosition HorizontalPosition { get; set; } = ToastHorizontalPosition.Center;
-
-    [Parameter]
-    public ToastVerticalPosition VerticalPosition { get; set; } = ToastVerticalPosition.Top;
 
     protected override void OnInitialized()
     {

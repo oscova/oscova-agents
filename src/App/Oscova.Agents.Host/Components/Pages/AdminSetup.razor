@@ -126,12 +126,6 @@
 
     private async Task HandleValidSubmit()
     {
-        if (_model.Password != _model.ConfirmPassword)
-        {
-            _error = Loc.GetOrDefault(AuthTextKeys.PasswordsDoNotMatchError, "Passwords do not match.");
-            return;
-        }
-
         _error = null;
         _isBusy = true;
         var admissionHeld = false;
@@ -153,20 +147,6 @@
             if (await UserManager.Users.AnyAsync(user => user.Id != WellKnownUsers.SystemId))
             {
                 NavigationManager.NavigateTo("/login", forceLoad: true);
-                return;
-            }
-
-            var existingUser = await UserManager.FindByNameAsync(_model.Username);
-            if (existingUser is not null)
-            {
-                _error = Loc.GetOrDefault(AuthTextKeys.UsernameExistsError, "A user with this username already exists.");
-                return;
-            }
-
-            var existingEmail = await UserManager.FindByEmailAsync(_model.Email);
-            if (existingEmail is not null)
-            {
-                _error = Loc.GetOrDefault(AuthTextKeys.EmailExistsError, "A user with this email already exists.");
                 return;
             }
 

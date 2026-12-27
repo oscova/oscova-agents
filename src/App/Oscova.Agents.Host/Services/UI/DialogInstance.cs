@@ -8,7 +8,6 @@ public sealed class DialogInstance
     public string DialogId = Guid.NewGuid().ToString();
 
     private readonly Dictionary<string, object?> _items = new();
-    public IReadOnlyDictionary<string, object?> Items => _items;
 
     public void Set(string key, object? value) => _items[key] = value;
 

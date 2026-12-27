@@ -37,12 +37,9 @@
 	<data name="Auth.LoggingInButton"><value>লগ ইন হচ্ছে...</value></data>
 	<data name="Auth.LoginButton"><value>লগ ইন</value></data>
 	<data name="Auth.InvalidLoginTicketError"><value>আপনার লগইন সেশনের মেয়াদ শেষ হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।</value></data>
-	<data name="Auth.InvalidProfileError"><value>সেই প্রোফাইলটি আর উপলব্ধ নেই।</value></data>
 	<data name="Auth.LoginFailedError"><value>লগইন ব্যর্থ হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।</value></data>
 	<data name="Auth.Home.Title"><value>Oscova Agents কে ব্যবহার করছেন?</value></data>
 	<data name="Auth.Home.Subtitle"><value>চালিয়ে যেতে একটি প্রোফাইল নির্বাচন করুন, অথবা পাসওয়ার্ড দিয়ে সাইন ইন করুন।</value></data>
-	<data name="Auth.Home.NoProfilesMessage"><value>এখনও কোনো প্রোফাইল উপলব্ধ নেই।</value></data>
-	<data name="Auth.Home.ProfileFallbackName"><value>ব্যবহারকারী</value></data>
 	<data name="Auth.Home.ProfilesLabel"><value>প্রোফাইলসমূহ</value></data>
 	<data name="Auth.Home.PinHelp"><value>সাইন ইন করতে পিন দিন।</value></data>
 	<data name="Auth.Home.SwitchProfileButton"><value>পরিবর্তন করুন</value></data>
@@ -53,7 +50,6 @@
 	<data name="Auth.Home.ContinueButton"><value>চালিয়ে যান</value></data>
 	<data name="Auth.Home.AdminPasswordSignInButton"><value>পাসওয়ার্ড দিয়ে সাইন ইন</value></data>
 	<data name="Auth.Home.PinSessionExpiredError"><value>আপনার সাইন-ইন সেশনের মেয়াদ শেষ হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।</value></data>
-	<data name="Auth.Home.ChooseProfileFirstError"><value>প্রথমে একটি প্রোফাইল বেছে নিন।</value></data>
 	<data name="Auth.Home.PinValidationError"><value>পিনে 6–64টি অঙ্ক (0–9) থাকতে হবে।</value></data>
 	<data name="Auth.AdminLogin.BackButton"><value>প্রোফাইল সাইন-ইনে ফিরে যান</value></data>
 	<data name="Auth.AdminSetup.Title"><value>প্রথম অপারেটর তৈরি করুন</value></data>
@@ -87,8 +83,6 @@
 	<data name="Auth.AdminSetup.RestoreFailed"><value>ব্যাকআপ পুনরুদ্ধার করা যায়নি।</value></data>
 	<data name="Auth.AdminSetup.RestoreInProgress"><value>ব্যাকআপ পুনরুদ্ধার করতে এক মিনিট সময় লাগতে পারে। Oscova রিস্টার্টের প্রস্তুতি নেওয়ার সময় এই উইন্ডোটি খোলা রাখুন।</value></data>
 	<data name="Auth.AdminSetup.PasswordsDoNotMatchError"><value>পাসওয়ার্ড দুটি মেলেনি।</value></data>
-	<data name="Auth.AdminSetup.UsernameExistsError"><value>এই ব্যবহারকারীর নামের একজন ব্যবহারকারী ইতিমধ্যেই বিদ্যমান।</value></data>
-	<data name="Auth.AdminSetup.EmailExistsError"><value>এই ইমেলের একজন ব্যবহারকারী ইতিমধ্যেই বিদ্যমান।</value></data>
 	<data name="Auth.CliAuth.Title"><value>CLI অ্যাক্সেস অনুমোদন করুন</value></data>
 	<data name="Auth.CliAuth.Subtitle"><value>আপনার Oscova অ্যাকাউন্ট ব্যবহার করার জন্য এই টার্মিনালটিকে অনুমোদন দিন।</value></data>
 	<data name="Auth.CliAuth.CodeLabel"><value>কোড</value></data>

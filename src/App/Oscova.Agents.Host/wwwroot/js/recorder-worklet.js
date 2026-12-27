@@ -7,7 +7,7 @@ class RecorderProcessor extends AudioWorkletProcessor {
     // No state needed; we stream per-render quantum (128 frames) as Float32Array via postMessage
   }
 
-  process(inputs, outputs, parameters) {
+  process(inputs) {
     const input = inputs[0];
     if (input && input.length > 0) {
       const ch0 = input[0]; // Float32Array of 128 frames
@@ -18,12 +18,6 @@ class RecorderProcessor extends AudioWorkletProcessor {
       this.port.postMessage(copy, [copy.buffer]);
     }
 
-    // Pass through silence to output to keep the graph connected
-    const output = outputs[0];
-    if (output && output.length > 0) {
-      const outCh0 = output[0];
-      outCh0.fill(0);
-    }
     // Keep processor alive
     return true;
   }

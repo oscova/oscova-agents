@@ -8,14 +8,9 @@ let cueEnabled = {};    // id -> bool; a missing id means the cue is enabled
 let looping = null;     // the one cue that repeats until stop()
 
 export function configure(options) {
-    if (!options) {
-        return;
-    }
-    enabled = options.enabled !== false;
-    if (typeof options.volume === "number") {
-        volume = options.volume;
-    }
-    cueEnabled = options.cues || {};
+    enabled = options.enabled;
+    volume = options.volume;
+    cueEnabled = options.cues;
 }
 
 export function preload(ids, basePath) {
@@ -30,11 +25,7 @@ export function play(id, loop = false) {
     if (!enabled || cueEnabled[id] === false) {
         return;
     }
-    const template = cues[id];
-    if (!template) {
-        return; // missing cue file -> no-op
-    }
-    const node = template.cloneNode();
+    const node = cues[id].cloneNode();
     node.volume = volume;
     if (loop) {
         stop();
@@ -42,10 +33,7 @@ export function play(id, loop = false) {
         looping = node;
     }
     // Autoplay policy can reject playback before the first user gesture; that is expected and harmless.
-    const result = node.play();
-    if (result && typeof result.catch === "function") {
-        result.catch(() => {});
-    }
+    node.play().catch(() => {});
 }
 
 export function stop() {

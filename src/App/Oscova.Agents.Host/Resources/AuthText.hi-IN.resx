@@ -37,12 +37,9 @@
 	<data name="Auth.LoggingInButton"><value>लॉग इन हो रहा है...</value></data>
 	<data name="Auth.LoginButton"><value>लॉग इन करें</value></data>
 	<data name="Auth.InvalidLoginTicketError"><value>आपका लॉगिन सत्र समाप्त हो गया है। कृपया पुनः प्रयास करें।</value></data>
-	<data name="Auth.InvalidProfileError"><value>वह प्रोफ़ाइल अब उपलब्ध नहीं है।</value></data>
 	<data name="Auth.LoginFailedError"><value>लॉगिन विफल रहा। कृपया पुनः प्रयास करें।</value></data>
 	<data name="Auth.Home.Title"><value>Oscova Agents का उपयोग कौन कर रहा है?</value></data>
 	<data name="Auth.Home.Subtitle"><value>जारी रखने के लिए एक प्रोफ़ाइल चुनें, या पासवर्ड से साइन इन करें।</value></data>
-	<data name="Auth.Home.NoProfilesMessage"><value>अभी कोई प्रोफ़ाइल उपलब्ध नहीं है।</value></data>
-	<data name="Auth.Home.ProfileFallbackName"><value>उपयोगकर्ता</value></data>
 	<data name="Auth.Home.ProfilesLabel"><value>प्रोफ़ाइल</value></data>
 	<data name="Auth.Home.PinHelp"><value>साइन इन करने के लिए पिन दर्ज करें।</value></data>
 	<data name="Auth.Home.SwitchProfileButton"><value>बदलें</value></data>
@@ -53,7 +50,6 @@
 	<data name="Auth.Home.ContinueButton"><value>जारी रखें</value></data>
 	<data name="Auth.Home.AdminPasswordSignInButton"><value>पासवर्ड से साइन इन</value></data>
 	<data name="Auth.Home.PinSessionExpiredError"><value>आपका साइन-इन सत्र समाप्त हो गया है। कृपया पुनः प्रयास करें।</value></data>
-	<data name="Auth.Home.ChooseProfileFirstError"><value>पहले एक प्रोफ़ाइल चुनें।</value></data>
 	<data name="Auth.Home.PinValidationError"><value>पिन में 6–64 अंक (0–9) होने चाहिए।</value></data>
 	<data name="Auth.AdminLogin.BackButton"><value>प्रोफ़ाइल साइन-इन पर वापस जाएं</value></data>
 	<data name="Auth.AdminSetup.Title"><value>पहला ऑपरेटर बनाएं</value></data>
@@ -87,8 +83,6 @@
 	<data name="Auth.AdminSetup.RestoreFailed"><value>बैकअप पुनर्स्थापित नहीं किया जा सका।</value></data>
 	<data name="Auth.AdminSetup.RestoreInProgress"><value>बैकअप पुनर्स्थापित करने में एक मिनट लग सकता है। जब Oscova रीस्टार्ट की तैयारी कर रहा हो, तब इस विंडो को खुला रखें।</value></data>
 	<data name="Auth.AdminSetup.PasswordsDoNotMatchError"><value>पासवर्ड मेल नहीं खाते।</value></data>
-	<data name="Auth.AdminSetup.UsernameExistsError"><value>इस उपयोगकर्ता नाम वाला उपयोगकर्ता पहले से मौजूद है।</value></data>
-	<data name="Auth.AdminSetup.EmailExistsError"><value>इस ईमेल वाला उपयोगकर्ता पहले से मौजूद है।</value></data>
 	<data name="Auth.CliAuth.Title"><value>CLI एक्सेस स्वीकृत करें</value></data>
 	<data name="Auth.CliAuth.Subtitle"><value>अपने Oscova खाते का उपयोग करने के लिए इस टर्मिनल को अधिकृत करें।</value></data>
 	<data name="Auth.CliAuth.CodeLabel"><value>कोड</value></data>

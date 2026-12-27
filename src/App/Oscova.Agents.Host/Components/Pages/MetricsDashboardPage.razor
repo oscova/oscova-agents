@@ -226,9 +226,10 @@
             return;
         }
 
-        _chartsModule ??= await JS.InvokeAsync<IJSObjectReference>("import", "/js/metricsDashboardCharts.js");
-        await _chartsModule.InvokeVoidAsync("renderMetricsDashboardCharts", BuildChartPayload(dashboard));
+        // Recorded before the script loads, so a second render meanwhile does not draw the charts again.
         _chartsRendered = true;
+        _chartsModule = await JS.InvokeAsync<IJSObjectReference>("import", "/js/metricsDashboardCharts.js");
+        await _chartsModule.InvokeVoidAsync("renderMetricsDashboardCharts", BuildChartPayload(dashboard));
     }
 
     private RenderFragment MetricCard(
@@ -662,21 +663,11 @@
         return (int)Math.Clamp(Math.Round(value * 100d / max, MidpointRounding.AwayFromZero), 0, 100);
     }
 
-    private static string Initial(string value)
-    {
-        var trimmed = value.Trim();
-        return trimmed.Length == 0
-            ? "?"
-            : trimmed[0].ToString().ToUpper(CultureInfo.CurrentCulture);
-    }
+    private static string Initial(string value) =>
+        value[0].ToString().ToUpper(CultureInfo.CurrentCulture);
 
     private string FormatDuration(double seconds)
     {
-        if (seconds <= 0)
-        {
-            return $"0 {Loc.GetOrDefault(NavigationTextKeys.DashboardSecondsShort, "s")}";
-        }
-
         var duration = TimeSpan.FromSeconds(seconds);
         return duration.TotalMinutes >= 1
             ? $"{duration.TotalMinutes:N1} {Loc.GetOrDefault(NavigationTextKeys.DashboardMinutesShort, "m")}"

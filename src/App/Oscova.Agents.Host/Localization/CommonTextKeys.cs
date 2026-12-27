@@ -140,9 +140,6 @@ public static class CommonTextKeys
     public const string ReconnectCountdown = "Common.Reconnect.Countdown";
     public const string ReconnectFailed = "Common.Reconnect.Failed";
     public const string ReconnectExpired = "Common.Reconnect.Expired";
-    public const string ReconnectPaused = "Common.Reconnect.Paused";
-    public const string ReconnectResuming = "Common.Reconnect.Resuming";
-    public const string ReconnectResumeFailed = "Common.Reconnect.ResumeFailed";
     public const string ReconnectUpdating = "Common.Reconnect.Updating";
     public const string Reload = "Common.Reload";
     public const string Resume = "Common.Resume";
@@ -256,7 +253,6 @@ public static class CommonTextKeys
     public const string AdminSaveAuthSettingsButton = "Admin.AuthMode.SaveButton";
     public const string AdminSaveProfileButton = "Admin.User.SaveProfileButton";
     public const string AdminTitle = "Admin.Title";
-    public const string AdminUserCannotDeleteOwnAccount = "Admin.User.CannotDeleteOwnAccount";
     public const string AdminUserDeleteConfirmMessage = "Admin.User.DeleteConfirmMessage";
     public const string AdminUserDeleteConfirmTitle = "Admin.User.DeleteConfirmTitle";
     public const string AdminUserDirectoryTitle = "Admin.User.DirectoryTitle";

@@ -24,10 +24,7 @@
                     <p class="truncate text-sm font-medium">@CurrentUserName</p>
                     <p class="text-base-content/60 truncate text-xs">@@@CurrentUserUserName</p>
                 </div>
-                @if (!string.IsNullOrWhiteSpace(RoleLabel))
-                {
-                    <span class="badge badge-xs shrink-0 @RoleBadgeClass">@RoleLabel</span>
-                }
+                <span class="badge badge-xs shrink-0 @RoleBadgeClass">@RoleLabel</span>
             </div>
         </div>
         <ul class="menu p-1">

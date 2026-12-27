@@ -625,16 +625,8 @@
 		<value>Préparation de votre assistant...</value>
 
 	</data>
-	<data name="Chat.Start.Greeting">
-		<value>Bonjour, {0}</value>
-
-	</data>
 	<data name="Chat.Start.InputPlaceholder">
 		<value>Dites-nous ce dont vous avez besoin...</value>
-
-	</data>
-	<data name="Chat.Start.Question">
-		<value>Comment puis-je vous aider aujourd'hui ?</value>
 
 	</data>
 	<data name="Chat.TextAttachmentKind">
@@ -655,10 +647,6 @@
 	</data>
 	<data name="Chat.ThreadUnreadLabel">
 		<value>Non lu</value>
-
-	</data>
-	<data name="Chat.TodoPanel.Empty">
-		<value>Aucune tâche pour le moment.</value>
 
 	</data>
 	<data name="Chat.TodoPanel.ProgressFormat">
@@ -787,7 +775,6 @@
 	<data name="Chat.ToolApprovalExecutionTargetLabel"><value>Cible d'exécution</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetHost"><value>Hôte</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetDisabled"><value>Exécution shell désactivée</value></data>
-	<data name="Chat.ToolApprovalExecutionTargetUnavailable"><value>Cible d'exécution indisponible</value></data>
 	<data name="Chat.ToolApprovalHostWarning"><value>S'exécute sur la machine qui exécute Oscova avec les autorisations de son compte de système d'exploitation.</value></data>
 	<data name="Chat.ToolApprovalScriptWarning"><value>L'approbation exécute le script entier. Ses commandes ne sont pas approuvées séparément.</value></data>
 	<data name="Chat.ApprovalModeSelectorPrefix"><value>Approbations :</value></data>

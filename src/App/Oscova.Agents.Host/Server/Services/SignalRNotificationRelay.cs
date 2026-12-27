@@ -13,7 +13,6 @@ namespace Oscova.Agents.Host.Server.Services;
 
 public sealed class SignalRNotificationRelay(
     NotificationHub<TaskStatusUpdate> taskStatusNotifications,
-    NotificationHub<ChannelStatus> channelStatusNotifications,
     NotificationHub<NotificationMessage> notificationMessages,
     NotificationHub<ChatThreadChanged> chatThreadNotifications,
     IHubContext<SystemHub> systemHubContext,
@@ -23,14 +22,12 @@ public sealed class SignalRNotificationRelay(
     IAgentCatalog agentCatalog) : IHostedService, IDisposable
 {
     private IDisposable? _taskStatusSubscription;
-    private IDisposable? _channelStatusSubscription;
     private IDisposable? _notificationSubscription;
     private IDisposable? _chatThreadSubscription;
 
     public Task StartAsync(CancellationToken cancellationToken)
     {
         _taskStatusSubscription = taskStatusNotifications.SubscribeAll(PublishTaskStatusAsync);
-        _channelStatusSubscription = channelStatusNotifications.SubscribeAll(PublishChannelStatusAsync);
         _notificationSubscription = notificationMessages.SubscribeAll(PublishNotificationAsync);
         _chatThreadSubscription = chatThreadNotifications.SubscribeAll(PublishThreadChangedAsync);
         return Task.CompletedTask;
@@ -51,17 +48,6 @@ public sealed class SignalRNotificationRelay(
 
         return systemHubContext.Clients.Group(HubGroupNames.ForUser(userId))
             .SendAsync(SystemHubEvents.TaskStatusUpdated, payload);
-    }
-
-    private Task PublishChannelStatusAsync(string? userId, ChannelStatus payload)
-    {
-        if (string.IsNullOrWhiteSpace(userId))
-        {
-            return Task.CompletedTask;
-        }
-
-        return systemHubContext.Clients.Group(HubGroupNames.ForUser(userId))
-            .SendAsync(SystemHubEvents.ChannelStatusChanged, payload);
     }
 
     private async Task PublishNotificationAsync(string? userId, NotificationMessage payload)
@@ -131,9 +117,6 @@ public sealed class SignalRNotificationRelay(
     {
         _taskStatusSubscription?.Dispose();
         _taskStatusSubscription = null;
-
-        _channelStatusSubscription?.Dispose();
-        _channelStatusSubscription = null;
 
         _notificationSubscription?.Dispose();
         _notificationSubscription = null;

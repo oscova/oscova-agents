@@ -23,7 +23,7 @@ export function create(container, options) {
 
     const handle = nextHandle++;
     const editor = createEditor(container, {
-        language: normalizeLanguage(options?.language),
+        language: options?.language,
         value: options?.value ?? "",
         readOnly: !!options?.readOnly,
         lineNumbers: false,
@@ -35,7 +35,7 @@ export function create(container, options) {
     editor.textarea.setAttribute("aria-label", options.label);
     handles.set(handle, editor);
     if (options?.observer) {
-        const state = { baseline: options.baseline ?? options.value ?? "", dirty: false, observer: options.observer };
+        const state = { baseline: options.baseline, dirty: false, observer: options.observer };
         state.dirty = editor.value.replace(/\r\n/g, "\n") !== state.baseline.replace(/\r\n/g, "\n");
         state.notify = () => {
             const dirty = editor.value.replace(/\r\n/g, "\n") !== state.baseline.replace(/\r\n/g, "\n");
@@ -76,17 +76,11 @@ export function setValue(handle, value) {
 }
 
 export function setLanguage(handle, language) {
-    handles.get(handle)?.setOptions({ language: normalizeLanguage(language) });
+    handles.get(handle)?.setOptions({ language });
 }
 
 export function setReadOnly(handle, readOnly) {
     handles.get(handle)?.setOptions({ readOnly: !!readOnly });
-}
-
-export function setHighlightVariables(handle, highlightVariables) {
-    handles.get(handle)?.setOptions({
-        onTokenize: highlightVariables ? tokenizeVariables : undefined
-    });
 }
 
 export function insertText(handle, text) {
@@ -98,10 +92,6 @@ export function insertText(handle, text) {
     insertEditorText(editor, text ?? "");
     observers.get(handle)?.notify();
     return editor.value;
-}
-
-export function focus(handle) {
-    handles.get(handle)?.textarea?.focus();
 }
 
 export function dispose(handle) {
@@ -117,23 +107,6 @@ export function dispose(handle) {
     handles.delete(handle);
 }
 
-function normalizeLanguage(language) {
-    switch ((language ?? "").toLowerCase()) {
-        case "json":
-            return "json";
-        case "yaml":
-        case "yml":
-            return "yaml";
-        case "markdown":
-        case "md":
-            return "markdown";
-        case "xml":
-            return "xml";
-        default:
-            return "text";
-    }
-}
-
 function installVariableGrammars() {
     installVariableGrammar(languages.markdown, "markup-bracket");
     installVariableGrammar(languages.yaml, "string");
@@ -142,16 +115,7 @@ function installVariableGrammars() {
 }
 
 function installVariableGrammar(grammar, beforeToken) {
-    if (!grammar || grammar["prompt-variable"]) {
-        return;
-    }
-
-    if (grammar[beforeToken]) {
-        insertBefore(grammar, beforeToken, { "prompt-variable": variableGrammarToken });
-        return;
-    }
-
-    grammar["prompt-variable"] = variableGrammarToken;
+    insertBefore(grammar, beforeToken, { "prompt-variable": variableGrammarToken });
 }
 
 function tokenizeVariables(tokens) {

@@ -12,7 +12,7 @@
 @inject IStringLocalizer<CommonText> CommonLoc
 @implements IDisposable
 
-<DropdownMenu Placement="@Placement"
+<DropdownMenu Placement="dropdown-right dropdown-start"
               OnOpen="@LoadAsync"
               TriggerClass="@($"btn btn-circle btn-ghost btn-sm relative {(HasUnreadNotifications ? "custom-notification-attention" : string.Empty)}")"
               ContentClass="bg-base-100 rounded-box mt-2 w-[22rem] max-w-[calc(100vw-1rem)] shadow-sm border border-base-200"
@@ -82,8 +82,6 @@
 </DropdownMenu>
 
 @code {
-    [Parameter] public string Placement { get; set; } = "dropdown-bottom dropdown-center sm:dropdown-end";
-
     private const string AllTab = "All";
     private const string TasksTab = "Tasks";
     private const string SystemTab = "System";

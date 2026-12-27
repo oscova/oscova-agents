@@ -14,9 +14,9 @@
                     : providerConfig.ModelId;
                 var canSelectProvider = !ModelSelectionLocked && ModelProviders.Count > 1;
                 <DropdownMenu RootClass="chat-model-selector min-w-0 max-w-full"
-                              Placement="@DropdownDirectionClass"
+                              Placement="dropdown-top"
                               TriggerClass="@($"{(canSelectProvider ? "cursor-pointer hover:opacity-100" : "cursor-default")} flex min-w-0 max-w-full items-center gap-1 opacity-60 transition-opacity")"
-                              ContentClass="@($"bg-base-100 rounded-box z-[1] {MenuSpacingClass} w-72 max-w-[calc(100vw-1.5rem)] border border-base-300 p-2 shadow-lg")"
+                              ContentClass="bg-base-100 rounded-box z-[1] mb-1 w-72 max-w-[calc(100vw-1.5rem)] border border-base-300 p-2 shadow-lg"
                               Title="@(ModelSelectionExplanation ?? $"{providerConfig.Name} · {modelLabel}")"
                               AriaLabel="@($"{providerConfig.Name} · {modelLabel}")"
                               Disabled="@(!canSelectProvider)">
@@ -26,7 +26,7 @@
                         </span>
                         @if (canSelectProvider)
                         {
-                            <iconify-icon icon="@ChevronIcon" width="10" height="10"></iconify-icon>
+                            <iconify-icon icon="lucide:chevron-up" width="10" height="10"></iconify-icon>
                         }
                     </TriggerContent>
                     <ChildContent>
@@ -43,12 +43,12 @@
             else if (ModelProviders.Count > 0)
             {
                 <DropdownMenu RootClass="chat-model-selector min-w-0 max-w-full"
-                              Placement="@DropdownDirectionClass"
+                              Placement="dropdown-top"
                               TriggerClass="flex min-w-0 max-w-full cursor-pointer items-center gap-1 opacity-60 transition-opacity hover:opacity-100"
-                              ContentClass="@($"bg-base-100 rounded-box z-[1] {MenuSpacingClass} w-72 max-w-[calc(100vw-1.5rem)] border border-base-300 p-2 shadow-lg")">
+                              ContentClass="bg-base-100 rounded-box z-[1] mb-1 w-72 max-w-[calc(100vw-1.5rem)] border border-base-300 p-2 shadow-lg">
                     <TriggerContent>
                         <span class="truncate">@Loc.GetOrDefault(ChatTextKeys.NoDefaultModelProviderSelected, "No default model provider selected")</span>
-                        <iconify-icon icon="@ChevronIcon" width="10" height="10"></iconify-icon>
+                        <iconify-icon icon="lucide:chevron-up" width="10" height="10"></iconify-icon>
                     </TriggerContent>
                     <ChildContent>
                         <ul class="menu p-0">
@@ -63,16 +63,16 @@
             }
 
             <span class="hidden opacity-30 sm:inline">|</span>
-            <DropdownMenu RootClass="chat-approval-selector" Placement="@DropdownDirectionClass"
+            <DropdownMenu RootClass="chat-approval-selector" Placement="dropdown-top"
                           TriggerClass="@($"flex max-w-[calc(50vw-1rem)] cursor-pointer items-center gap-1 transition-opacity hover:opacity-100 sm:max-w-none {GetApprovalModeAccent(SelectedPreset, "opacity-60")}")"
-                          ContentClass="@($"bg-base-100 rounded-box z-[1] {MenuSpacingClass} w-64 max-w-[calc(100vw-1.5rem)] border border-base-300 p-2 shadow-lg")"
+                          ContentClass="bg-base-100 rounded-box z-[1] mb-1 w-64 max-w-[calc(100vw-1.5rem)] border border-base-300 p-2 shadow-lg"
                           OnOpen="@RefreshPermissionsAsync"
                           Title="@GetApprovalModeMeaning(SelectedPreset)"
                           AriaLabel="@($"{Loc.GetOrDefault(ChatTextKeys.ApprovalModeSelectorPrefix, "Approvals:")} {GetApprovalModeLabel(SelectedPreset)}")">
                 <TriggerContent>
                     <span class="iconify lucide--shield size-3.5 shrink-0" aria-hidden="true"></span>
                     <span class="truncate">@GetApprovalModeLabel(SelectedPreset)</span>
-                    <iconify-icon icon="@ChevronIcon" width="10" height="10"></iconify-icon>
+                    <iconify-icon icon="lucide:chevron-up" width="10" height="10"></iconify-icon>
                 </TriggerContent>
                 <ChildContent>
                     @ApprovalChoices
@@ -82,9 +82,9 @@
             {
                 <span class="text-warning text-xs">@string.Format(Loc[ChatTextKeys.RunningPermission], GetApprovalModeLabel(running))</span>
             }
-            <DropdownMenu RootClass="chat-session-permissions" Placement="@DropdownDirectionClass" TriggerClass="text-xs opacity-70" OnOpen="@OnRefreshPermissions"
+            <DropdownMenu RootClass="chat-session-permissions" Placement="dropdown-top" TriggerClass="text-xs opacity-70" OnOpen="@OnRefreshPermissions"
                           Title="@Loc[ChatTextKeys.SessionLifetime]"
-                          ContentClass="@($"bg-base-100 rounded-box z-[1] {MenuSpacingClass} w-96 max-w-[calc(100vw-1.5rem)] border border-base-300 p-3 shadow-lg")">
+                          ContentClass="bg-base-100 rounded-box z-[1] mb-1 w-96 max-w-[calc(100vw-1.5rem)] border border-base-300 p-3 shadow-lg">
                 <TriggerContent><span>@Loc[ChatTextKeys.SessionPermissions]</span></TriggerContent>
                 <ChildContent>
                     @SessionPermissions
@@ -179,7 +179,6 @@ else
     [Parameter] public ChatPermissions? Permissions { get; set; }
     [Parameter] public EventCallback OnRefreshPermissions { get; set; }
     [Parameter] public EventCallback<string?> OnRevokePermission { get; set; }
-    [Parameter] public bool OpenUpwards { get; set; }
     [Parameter] public EventCallback<Guid?> OnSelectProvider { get; set; }
     [Parameter] public EventCallback<ChatPermissionPreset> OnSelectApprovalMode { get; set; }
     /// <summary>Agent plugin hooks awaiting review for this agent and project. The button shows only when above zero.</summary>
@@ -230,9 +229,6 @@ else
         ChatPermissionPreset.FullAccess => string.Format(Loc[ChatTextKeys.ModeMeaningFullAccess], Options.Permissions?.ExecutionMachine),
         _ => Loc[ChatTextKeys.ModeMeaningUsePolicy],
     };
-    private string DropdownDirectionClass => OpenUpwards ? "dropdown-top" : "dropdown-bottom";
-    private string MenuSpacingClass => OpenUpwards ? "mb-1" : "mt-1";
-    private string ChevronIcon => OpenUpwards ? "lucide:chevron-up" : "lucide:chevron-down";
 
     private RenderFragment ProviderChoices => @<text>
         @foreach (var provider in Options.ModelProviders)

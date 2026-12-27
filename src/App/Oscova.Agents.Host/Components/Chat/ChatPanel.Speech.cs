@@ -66,7 +66,6 @@ public partial class ChatPanel
     private readonly HashSet<string> _spokenToolCallIds = new(StringComparer.Ordinal);
     private string? _speechReceiptRunId;
     private TtsStreamState? _explicitSpeechStream;
-    private bool _explicitSpeechQueued;
     private AvatarCueScheduler? _avatarCues;
     private AvatarCueScheduler AvatarCues => _avatarCues ??= new AvatarCueScheduler(AvatarBridge, AvatarRuntimeSettings);
 
@@ -263,24 +262,23 @@ public partial class ChatPanel
         await InvokeAsync(MarkSpeechPlaybackFinishedAsync);
     }
 
-    private bool QueueSpeech(string text, TtsStreamState streamState, IReadOnlyList<AvatarMarkupCue> cues)
+    private void QueueSpeech(string text, TtsStreamState streamState, IReadOnlyList<AvatarMarkupCue> cues)
     {
         if (string.IsNullOrWhiteSpace(text) || !_isSpeechSynthesisEnabled)
         {
-            return false;
+            return;
         }
 
         var capturedSessionId = _ttsSessionId;
         if (string.IsNullOrWhiteSpace(capturedSessionId))
         {
-            return false;
+            return;
         }
 
         var capturedGeneration = Interlocked.Read(ref _ttsQueueGeneration);
         Interlocked.Increment(ref _pendingSpeechRequests);
         _ttsRequests ??= new();
         _ = ProcessSpeechRequestAsync(text, capturedSessionId, capturedGeneration, streamState, cues, _ttsRequests.Token);
-        return true;
     }
 
     /// <summary>Discards queued response speech while preserving the user's speech setting.</summary>
@@ -296,21 +294,20 @@ public partial class ChatPanel
         await StopAvatarSpeechIfStartedAsync();
     }
 
-    internal async Task<bool> QueueSpeechForMessageAsync(ChatDisplayMessage message, bool isFinal)
+    internal async Task QueueSpeechForMessageAsync(ChatDisplayMessage message, bool isFinal)
     {
         if (!_isSpeechSynthesisEnabled)
         {
-            return false;
+            return;
         }
 
         var messageId = message.MessageId;
         if (string.IsNullOrWhiteSpace(messageId))
         {
-            return false;
+            return;
         }
 
         var streamState = await GetSpeechStreamAsync(messageId);
-        var queuedAny = false;
         var textSegmentIndex = 0;
         foreach (var segment in message.Segments.Where(segment => segment.Type == ChatSegmentType.Text))
         {
@@ -338,7 +335,7 @@ public partial class ChatPanel
                         continue;
                     }
 
-                    queuedAny = QueueSpeech(plainSpeechText, streamState, cues) || queuedAny;
+                    QueueSpeech(plainSpeechText, streamState, cues);
                 }
             }
 
@@ -348,7 +345,7 @@ public partial class ChatPanel
 
         if (!isFinal)
         {
-            return queuedAny;
+            return;
         }
 
         var trailingText = streamState.SegmentProvider.Flush();
@@ -356,10 +353,10 @@ public partial class ChatPanel
 
         if (string.IsNullOrWhiteSpace(plainTrailingText))
         {
-            return queuedAny;
+            return;
         }
 
-        return QueueSpeech(plainTrailingText, streamState, trailingCues) || queuedAny;
+        QueueSpeech(plainTrailingText, streamState, trailingCues);
     }
 
     private async Task<TtsStreamState> GetSpeechStreamAsync(string messageId)
@@ -479,7 +476,7 @@ public partial class ChatPanel
     }
 
     // Explicit clips and streamed replies share output routing and playback coordination.
-    private async Task<bool> DeliverSpeechClipAsync(string text, SpeechSynthesisResponse tts, long capturedGeneration,
+    private async Task DeliverSpeechClipAsync(string text, SpeechSynthesisResponse tts, long capturedGeneration,
         TtsStreamState streamState, IReadOnlyList<AvatarMarkupCue> cues, SpeechOutputTarget targets)
     {
         var routeToAvatar = SpeechOutputPolicy.IncludesAvatar(targets) && streamState.AvatarRoutingEnabled;
@@ -520,7 +517,7 @@ public partial class ChatPanel
                 _voiceModePlaybackFinished = false;
             });
 
-            return !string.IsNullOrWhiteSpace(tts.FileUrl) || tts.Audio?.Length > 0;
+            return;
         }
 
         if (routeToAvatar)
@@ -528,13 +525,13 @@ public partial class ChatPanel
             if (string.IsNullOrWhiteSpace(tts.FileUrl))
             {
                 Logger.LogWarning("Avatar-only speech routing requires a synthesized clip FileUrl.");
-                return false;
+                return;
             }
 
             var dispatched = await NotifyAvatarSpeechQueueAsync(tts.FileUrl, text, streamState);
             if (!dispatched)
             {
-                return false;
+                return;
             }
 
             _voiceModePlaybackFinished = false;
@@ -550,15 +547,12 @@ public partial class ChatPanel
 
             _avatarQueueEndTimestamp = clipStart + (long)(playbackDurationMs * Stopwatch.Frequency / 1000);
             _ = CompleteAvatarOnlyPlaybackAfterDelayAsync(_avatarQueueEndTimestamp, capturedGeneration, streamState);
-            return true;
         }
-
-        return false;
     }
 
     private void RegisterPendingAvatarSpeech(string fileUrl, string text, long generation, TtsStreamState streamState, IReadOnlyList<AvatarMarkupCue> cues, double durationMs)
     {
-        if (!streamState.AvatarRoutingEnabled || string.IsNullOrWhiteSpace(fileUrl))
+        if (!streamState.AvatarRoutingEnabled)
         {
             return;
         }
@@ -568,21 +562,12 @@ public partial class ChatPanel
 
     private async Task<bool> NotifyAvatarSpeechQueueAsync(string fileUrl, string text, TtsStreamState streamState)
     {
-        if (!streamState.AvatarRoutingEnabled || string.IsNullOrWhiteSpace(fileUrl))
+        if (!streamState.AvatarRoutingEnabled)
         {
             return false;
         }
 
-        var audioUrl = WebHostInfo.BuildAbsoluteUrl(fileUrl);
-        if (string.IsNullOrWhiteSpace(audioUrl))
-        {
-            Logger.LogWarning("Avatar speech routing skipped: could not build an absolute URL for {FileUrl}.", fileUrl);
-            streamState.AvatarRoutingEnabled = false;
-            if (streamState.IsExplicit) { ShowExplicitSpeechDeliveryFailure(); }
-
-            return false;
-        }
-
+        var audioUrl = WebHostInfo.BuildAbsoluteUrl(fileUrl)!;
         var capturedGeneration = Interlocked.Read(ref _ttsQueueGeneration);
         var settings = await AvatarRuntimeSettings.GetSettingsAsync();
         var started = await AvatarBridge.NotifySpeechQueueAsync(audioUrl, text, settings.BridgeUrl);
@@ -668,14 +653,13 @@ public partial class ChatPanel
     }
 
     // Only the initiating live panel consumes prepared speech from completed tool results.
-    private async Task<bool> QueueExplicitSpeechAsync(string runId, IReadOnlyList<ChatDisplayMessage> messages)
+    private async Task QueueExplicitSpeechAsync(string runId, IReadOnlyList<ChatDisplayMessage> messages)
     {
         if (_speechReceiptRunId != runId)
         {
             _speechReceiptRunId = runId;
             _spokenToolCallIds.Clear();
             _explicitSpeechStream = new TtsStreamState { IsExplicit = true };
-            _explicitSpeechQueued = false;
         }
 
         var toolName = ToolNaming.BuildToolsetQualifiedName<SpeechToolset>(nameof(SpeechToolset.SpeakAsync));
@@ -723,7 +707,7 @@ public partial class ChatPanel
 
                 if (_isDisposed || generation != Interlocked.Read(ref _ttsQueueGeneration)) { continue; }
 
-                _explicitSpeechQueued |= await DeliverSpeechClipAsync(receipt.Text,
+                await DeliverSpeechClipAsync(receipt.Text,
                     new SpeechSynthesisResponse { FileUrl = receipt.FileUrl, DurationMs = receipt.DurationMs },
                     generation, stream, [], receipt.Targets);
             }
@@ -738,8 +722,6 @@ public partial class ChatPanel
                 Interlocked.Decrement(ref _pendingSpeechRequests);
             }
         }
-        // The final projection can arrive while a clip dispatched earlier is still playing.
-        return _explicitSpeechQueued;
     }
 
     private async Task MarkSpeechPlaybackFinishedAsync()
@@ -755,11 +737,6 @@ public partial class ChatPanel
 
     private static IEnumerable<string> EnumerateSpeechTokens(string text)
     {
-        if (string.IsNullOrEmpty(text))
-        {
-            yield break;
-        }
-
         var start = 0;
         for (var index = 0; index < text.Length; index++)
         {

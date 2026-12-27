@@ -12,9 +12,6 @@ export { scrollElementIntoView } from "./ui-services.js";
 // - resetEnvironment: submits an authorized reset, polls its opaque receipt, then navigates after restart
 // - copyToClipboard: copies text to the clipboard
 // - closeDropdowns/hidePopover: closes open DaisyUI dropdowns
-// - showModal: opens a <dialog> element via ElementReference
-// - closeModal: closes a <dialog> element via ElementReference
-// - insertTextAtCursor: inserts text into a textarea by id at the current caret or selection
 // - removeLeadingText: strips a leading token from a textarea by id
 
 let chatComposerEventsInitialized = false;
@@ -77,9 +74,6 @@ export function takeClipboardSelection(inputId) {
     return true;
 }
 
-export function showModal(element) { element.showModal(); }
-export function closeModal(element) { element.close(); }
-
 export function closeDropdowns() {
     // Keep native popover focus restoration so a following dialog remembers its trigger.
     document.querySelectorAll(":popover-open").forEach(hidePopover);
@@ -100,35 +94,6 @@ export function setCheckbox(elementId, checked) {
     if (element && "checked" in element) {
         element.checked = !!checked;
     }
-}
-
-// Inserts text into a textarea at the current selection/caret and returns the new value.
-export function insertTextAtCursor(elementId, text) {
-    if (!elementId) {
-        return null;
-    }
-
-    const element = document.getElementById(elementId);
-    if (!element || typeof element.value !== "string") {
-        return null;
-    }
-
-    if (typeof element.focus !== "function" || typeof element.setSelectionRange !== "function") {
-        return null;
-    }
-
-    const currentValue = element.value ?? "";
-    const start = typeof element.selectionStart === "number" ? element.selectionStart : currentValue.length;
-    const end = typeof element.selectionEnd === "number" ? element.selectionEnd : currentValue.length;
-
-    const updatedValue = `${currentValue.slice(0, start)}${text}${currentValue.slice(end)}`;
-    const caretPosition = start + text.length;
-
-    element.value = updatedValue;
-    element.focus();
-    element.setSelectionRange(caretPosition, caretPosition);
-
-    return updatedValue;
 }
 
 // Removes a leading token from the live textarea value so text typed after it survives server round trips.
@@ -165,7 +130,7 @@ export function scrollToLatest(element, smooth, force) {
         return;
     }
 
-    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     element.scrollTo({
         top: element.scrollHeight,
         behavior: smooth && !reduceMotion ? 'smooth' : 'auto'
@@ -186,14 +151,7 @@ export function restorePrependedChatScroll(element, top, previousHeight) {
 }
 
 export function isDesktop() {
-    try {
-        if (window.matchMedia) {
-            return window.matchMedia('(min-width: 1024px)').matches;
-        }
-        return window.innerWidth >= 1024;
-    } catch (e) {
-        return true; // default to desktop if JS env check fails
-    }
+    return window.matchMedia('(min-width: 1024px)').matches;
 }
 
 export function downloadFile(fileName, base64Data) {
@@ -297,7 +255,7 @@ export async function waitForHostReturn(url, attempts, delayMs) {
     for (let attempt = 0; attempt < attempts; attempt++) {
         try {
             const response = await fetch(url, { method: "GET", cache: "no-store" });
-            if (response.ok || response.status === 302 || response.status === 401) {
+            if (response.ok) {
                 return true;
             }
         } catch {
@@ -460,11 +418,6 @@ export async function resetEnvironment(url, token, request, completionBaseUrl, r
     try {
         accepted = await response.json();
     } catch {
-        setEnvironmentResetStatus(statusId, messages.uncertain);
-        return { accepted: true, completed: false, uncertain: true };
-    }
-
-    if (!accepted?.operationId || !accepted?.backupPath) {
         setEnvironmentResetStatus(statusId, messages.uncertain);
         return { accepted: true, completed: false, uncertain: true };
     }

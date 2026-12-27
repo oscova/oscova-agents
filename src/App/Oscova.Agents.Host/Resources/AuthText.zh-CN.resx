@@ -37,12 +37,9 @@
 	<data name="Auth.LoggingInButton"><value>正在登录...</value></data>
 	<data name="Auth.LoginButton"><value>登录</value></data>
 	<data name="Auth.InvalidLoginTicketError"><value>登录会话已过期。请重试。</value></data>
-	<data name="Auth.InvalidProfileError"><value>该个人资料已不可用。</value></data>
 	<data name="Auth.LoginFailedError"><value>登录失败。请重试。</value></data>
 	<data name="Auth.Home.Title"><value>谁在使用 Oscova Agents？</value></data>
 	<data name="Auth.Home.Subtitle"><value>选择个人资料以继续，或使用密码登录。</value></data>
-	<data name="Auth.Home.NoProfilesMessage"><value>暂无可用的个人资料。</value></data>
-	<data name="Auth.Home.ProfileFallbackName"><value>用户</value></data>
 	<data name="Auth.Home.ProfilesLabel"><value>个人资料</value></data>
 	<data name="Auth.Home.PinHelp"><value>输入 PIN 码以登录。</value></data>
 	<data name="Auth.Home.SwitchProfileButton"><value>切换</value></data>
@@ -53,7 +50,6 @@
 	<data name="Auth.Home.ContinueButton"><value>继续</value></data>
 	<data name="Auth.Home.AdminPasswordSignInButton"><value>密码登录</value></data>
 	<data name="Auth.Home.PinSessionExpiredError"><value>登录会话已过期。请重试。</value></data>
-	<data name="Auth.Home.ChooseProfileFirstError"><value>请先选择个人资料。</value></data>
 	<data name="Auth.Home.PinValidationError"><value>PIN 必须为 6–64 位数字（0–9）。</value></data>
 	<data name="Auth.AdminLogin.BackButton"><value>返回个人资料登录</value></data>
 	<data name="Auth.AdminSetup.Title"><value>创建首位操作员</value></data>
@@ -87,8 +83,6 @@
 	<data name="Auth.AdminSetup.RestoreFailed"><value>无法恢复该备份。</value></data>
 	<data name="Auth.AdminSetup.RestoreInProgress"><value>恢复备份可能需要一分钟。Oscova 准备重启期间请保持此窗口开启。</value></data>
 	<data name="Auth.AdminSetup.PasswordsDoNotMatchError"><value>两次输入的密码不一致。</value></data>
-	<data name="Auth.AdminSetup.UsernameExistsError"><value>该用户名的用户已存在。</value></data>
-	<data name="Auth.AdminSetup.EmailExistsError"><value>该电子邮箱的用户已存在。</value></data>
 	<data name="Auth.CliAuth.Title"><value>批准 CLI 访问权限</value></data>
 	<data name="Auth.CliAuth.Subtitle"><value>授权此终端使用你的 Oscova 账户。</value></data>
 	<data name="Auth.CliAuth.CodeLabel"><value>验证码</value></data>

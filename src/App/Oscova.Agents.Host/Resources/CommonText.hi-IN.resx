@@ -532,7 +532,6 @@
 	<data name="Admin.User.PinSetButton"><value>पिन सेट करें</value></data>
 	<data name="Admin.User.PinClearButton"><value>पिन हटाएं</value></data>
 	<data name="Admin.User.PinHashesHint"><value>सामान्य साइन-इन पिन हैश के रूप में संग्रहीत होते हैं।</value></data>
-	<data name="Admin.User.CannotDeleteOwnAccount"><value>आप अपना स्वयं का खाता नहीं हटा सकते।</value></data>
 	<data name="Admin.User.DeleteConfirmTitle"><value>हटाने की पुष्टि करें</value></data>
 	<data name="Admin.User.DeleteConfirmMessage"><value>क्या आप वाकई उपयोगकर्ता '{0}' को हटाना चाहते हैं? यह क्रिया पूर्ववत नहीं की जा सकती।</value></data>
 	<data name="Admin.GitHubSkills.ManageButton"><value>GitHub टोकन प्रबंधित करें</value></data>
@@ -684,9 +683,6 @@
   <data name="Common.Reconnect.Countdown" xml:space="preserve"><value>{0} सेकंड में फिर प्रयास होगा।</value></data>
   <data name="Common.Reconnect.Failed" xml:space="preserve"><value>फिर से कनेक्ट नहीं हो सका। अपना कनेक्शन जाँचें और फिर प्रयास करें।</value></data>
   <data name="Common.Reconnect.Expired" xml:space="preserve"><value>आपका सत्र समाप्त हो गया है। जारी रखने के लिए पुनः लोड करें। सहेजे नहीं गए बदलाव खो सकते हैं।</value></data>
-  <data name="Common.Reconnect.Paused" xml:space="preserve"><value>आपका सत्र रुका हुआ है। जारी रखने के लिए फिर शुरू करें।</value></data>
-  <data name="Common.Reconnect.Resuming" xml:space="preserve"><value>आपका सत्र फिर शुरू हो रहा है…</value></data>
-  <data name="Common.Reconnect.ResumeFailed" xml:space="preserve"><value>आपका सत्र फिर शुरू नहीं हो सका। फिर प्रयास करें।</value></data>
   <data name="Common.Reconnect.Updating" xml:space="preserve"><value>Oscova के पुनः आरंभ होने पर यह पेज फिर से लोड होगा। आपको फिर से साइन इन करना पड़ सकता है।</value></data>
   <data name="Common.Reload" xml:space="preserve"><value>पुनः लोड करें</value></data>
   <data name="Common.Resume" xml:space="preserve"><value>फिर शुरू करें</value></data>

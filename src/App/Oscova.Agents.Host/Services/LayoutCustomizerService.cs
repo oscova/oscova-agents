@@ -44,13 +44,6 @@ public class LayoutCustomizerService : IAsyncDisposable
         return await module.InvokeAsync<LayoutConfig>("getConfig").ConfigureAwait(false);
     }
 
-    public async Task InitializeAsync()
-    {
-        var module = await GetModuleAsync().ConfigureAwait(false);
-        var config = await module.InvokeAsync<LayoutConfig>("getConfig").ConfigureAwait(false);
-        await module.InvokeVoidAsync("applyConfig", config).ConfigureAwait(false);
-    }
-
     public async Task SetThemeAsync(string theme)
     {
         var module = await GetModuleAsync().ConfigureAwait(false);

@@ -119,10 +119,7 @@
 
     private void Deny()
     {
-        if (!string.IsNullOrWhiteSpace(Code))
-        {
-            Grants.Deny(Code);
-        }
+        Grants.Deny(Code!);
 
         _isApproved = false;
         _message = Loc.GetOrDefault(AuthTextKeys.CliAuthDeniedMessage, "CLI access denied.");

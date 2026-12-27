@@ -625,16 +625,8 @@
 		<value>आपका सहायक तैयार किया जा रहा है...</value>
 
 	</data>
-	<data name="Chat.Start.Greeting">
-		<value>नमस्ते, {0}</value>
-
-	</data>
 	<data name="Chat.Start.InputPlaceholder">
 		<value>हमें बताएं कि आपको क्या चाहिए...</value>
-
-	</data>
-	<data name="Chat.Start.Question">
-		<value>आज मैं आपकी क्या सहायता कर सकता हूँ?</value>
 
 	</data>
 	<data name="Chat.TextAttachmentKind">
@@ -655,10 +647,6 @@
 	</data>
 	<data name="Chat.ThreadUnreadLabel">
 		<value>अपठित</value>
-
-	</data>
-	<data name="Chat.TodoPanel.Empty">
-		<value>अभी कोई कार्य नहीं है।</value>
 
 	</data>
 	<data name="Chat.TodoPanel.ProgressFormat">
@@ -787,7 +775,6 @@
 	<data name="Chat.ToolApprovalExecutionTargetLabel"><value>निष्पादन लक्ष्य</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetHost"><value>होस्ट</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetDisabled"><value>शेल निष्पादन अक्षम</value></data>
-	<data name="Chat.ToolApprovalExecutionTargetUnavailable"><value>निष्पादन लक्ष्य उपलब्ध नहीं</value></data>
 	<data name="Chat.ToolApprovalHostWarning"><value>Oscova चलाने वाली मशीन पर उसके ऑपरेटिंग-सिस्टम खाते की अनुमतियों के साथ चलता है।</value></data>
 	<data name="Chat.ToolApprovalScriptWarning"><value>अनुमोदन पूरी स्क्रिप्ट चलाता है। उसके अंदर के कमांड अलग से अनुमोदित नहीं किए जाते।</value></data>
 	<data name="Chat.ApprovalModeSelectorPrefix"><value>स्वीकृतियां:</value></data>

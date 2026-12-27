@@ -532,7 +532,6 @@
 	<data name="Admin.User.PinSetButton"><value>পিন সেট করুন</value></data>
 	<data name="Admin.User.PinClearButton"><value>পিন মুছুন</value></data>
 	<data name="Admin.User.PinHashesHint"><value>সাধারণ সাইন-ইন পিন হ্যাশ হিসেবে সংরক্ষিত হয়।</value></data>
-	<data name="Admin.User.CannotDeleteOwnAccount"><value>আপনি আপনার নিজের অ্যাকাউন্ট মুছতে পারবেন না।</value></data>
 	<data name="Admin.User.DeleteConfirmTitle"><value>মুছে ফেলা নিশ্চিত করুন</value></data>
 	<data name="Admin.User.DeleteConfirmMessage"><value>আপনি কি নিশ্চিত যে আপনি ব্যবহারকারী '{0}'-কে মুছতে চান? এই ক্রিয়াটি পূর্বাবস্থায় ফেরানো যাবে না।</value></data>
 	<data name="Admin.GitHubSkills.ManageButton"><value>GitHub টোকেন পরিচালনা করুন</value></data>
@@ -684,9 +683,6 @@
   <data name="Common.Reconnect.Countdown" xml:space="preserve"><value>{0} সেকেন্ড পর আবার চেষ্টা করা হবে।</value></data>
   <data name="Common.Reconnect.Failed" xml:space="preserve"><value>পুনরায় সংযোগ করা যায়নি। আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</value></data>
   <data name="Common.Reconnect.Expired" xml:space="preserve"><value>আপনার সেশন শেষ হয়েছে। চালিয়ে যেতে পৃষ্ঠাটি পুনরায় লোড করুন। সংরক্ষণ না করা পরিবর্তন হারিয়ে যেতে পারে।</value></data>
-  <data name="Common.Reconnect.Paused" xml:space="preserve"><value>আপনার সেশন বিরতিতে আছে। চালিয়ে যেতে পুনরায় শুরু করুন।</value></data>
-  <data name="Common.Reconnect.Resuming" xml:space="preserve"><value>আপনার সেশন পুনরায় শুরু হচ্ছে…</value></data>
-  <data name="Common.Reconnect.ResumeFailed" xml:space="preserve"><value>আপনার সেশন পুনরায় শুরু করা যায়নি। আবার চেষ্টা করুন।</value></data>
   <data name="Common.Reconnect.Updating" xml:space="preserve"><value>Oscova পুনরায় চালু হলে এই পৃষ্ঠাটি আবার লোড হবে। আপনাকে আবার সাইন ইন করতে হতে পারে।</value></data>
   <data name="Common.Reload" xml:space="preserve"><value>পুনরায় লোড করুন</value></data>
   <data name="Common.Resume" xml:space="preserve"><value>পুনরায় শুরু করুন</value></data>

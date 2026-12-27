@@ -51,10 +51,6 @@ export function waitForAnimationFrame() {
     return new Promise(resolve => requestAnimationFrame(resolve));
 }
 
-export function setTheme(themeName) {
-    document.documentElement.setAttribute('data-theme', themeName);
-}
-
 // Returns focus to a trigger that lives outside the calling component's render tree.
 export function focusElement(elementId) {
     document.getElementById(elementId)?.focus();

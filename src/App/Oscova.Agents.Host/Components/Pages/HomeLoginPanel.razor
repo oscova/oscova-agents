@@ -20,96 +20,87 @@
     }
 
     <SignInRetryNotice RetryUntil="@_retryUntil" WasBlocked="@_wasBlocked" OnExpired="@ClearDisplayedWait" />
-    @if (_profiles.Count == 0)
-    {
-        <div class="alert alert-warning">
-            <span>@Loc.GetOrDefault(AuthTextKeys.NoProfilesMessage, "No profiles are available yet.")</span>
-        </div>
-    }
-    else
-    {
-        <div class="space-y-6">
-            <div>
-                <p class="fieldset-label mb-2 text-sm font-medium">@Loc.GetOrDefault(AuthTextKeys.ProfilesLabel, "Profiles")</p>
-                <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                    @foreach (var profile in _profiles)
-                    {
-                        var isSelected = string.Equals(_selectedUser?.Id, profile.Id, StringComparison.Ordinal);
+    <div class="space-y-6">
+        <div>
+            <p class="fieldset-label mb-2 text-sm font-medium">@Loc.GetOrDefault(AuthTextKeys.ProfilesLabel, "Profiles")</p>
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                @foreach (var profile in _profiles)
+                {
+                    var isSelected = string.Equals(_selectedUser?.Id, profile.Id, StringComparison.Ordinal);
 
-                        <button type="button"
-                                class="hover:bg-base-200 rounded-box cursor-pointer border border-transparent p-1 text-start transition-all @(isSelected ? "!border-primary/20 !bg-primary/10 text-primary" : string.Empty)"
-                                @onclick="() => SelectProfileAsync(profile)">
-                            <div class="bg-neutral text-neutral-content rounded-box flex aspect-square w-full items-center justify-center" aria-hidden="true">
-                                <span class="text-2xl font-medium">@StringUtils.GetInitials(profile.FullName)</span>
-                            </div>
-                            <div class="mt-2 px-1 pb-1">
-                                <div class="flex items-center justify-between gap-2">
-                                    <p class="truncate text-sm font-medium">@profile.FullName</p>
-                                </div>
-                                <p class="text-base-content/60 truncate text-xs">@($"@{profile.UserName}")</p>
-                            </div>
-                        </button>
-                    }
-                </div>
-            </div>
-
-            @if (_selectedUser is not null)
-            {
-                <EditForm Model="_pinModel" OnValidSubmit="SubmitPinAsync" class="space-y-4">
-                    <DataAnnotationsValidator />
-                    <ValidationSummary class="text-sm text-error" />
-
-                    <div class="rounded-box bg-base-200/50 border-base-300 space-y-4 border p-4">
-                        <div class="flex items-center justify-between gap-3">
-                            <div>
-                                <p class="text-sm font-medium">@_selectedUser.FullName</p>
-                                <p class="text-base-content/60 text-xs">@Loc.GetOrDefault(AuthTextKeys.PinHelp, "Enter PIN to sign in.")</p>
-                            </div>
-                            <button type="button" class="btn btn-ghost btn-sm" @onclick="ClearSelection">
-                                @Loc.GetOrDefault(AuthTextKeys.SwitchProfileButton, "Switch")
-                            </button>
+                    <button type="button"
+                            class="hover:bg-base-200 rounded-box cursor-pointer border border-transparent p-1 text-start transition-all @(isSelected ? "!border-primary/20 !bg-primary/10 text-primary" : string.Empty)"
+                            @onclick="() => SelectProfileAsync(profile)">
+                        <div class="bg-neutral text-neutral-content rounded-box flex aspect-square w-full items-center justify-center" aria-hidden="true">
+                            <span class="text-2xl font-medium">@StringUtils.GetInitials(profile.FullName)</span>
                         </div>
+                        <div class="mt-2 px-1 pb-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <p class="truncate text-sm font-medium">@profile.FullName</p>
+                            </div>
+                            <p class="text-base-content/60 truncate text-xs">@($"@{profile.UserName}")</p>
+                        </div>
+                    </button>
+                }
+            </div>
+        </div>
 
-                        <fieldset class="fieldset" disabled="@_isBusy">
-                            <legend class="fieldset-legend">@Loc.GetOrDefault(AuthTextKeys.PinLabel, "PIN")</legend>
-                            <label class="input w-full focus:outline-0">
-                                <iconify-icon icon="lucide:key-round" class="text-base-content/80 size-5"></iconify-icon>
-                                <InputText class="grow focus:outline-0"
-                                           placeholder="@(Loc.GetOrDefault(AuthTextKeys.PinPlaceholder, "6–64 digit PIN"))"
-                                           type="@(_showPin ? "text" : "password")"
-                                           @bind-Value="_pinModel.Pin"
-                                           inputmode="numeric" minlength="@PinPolicy.MinimumLength" maxlength="@PinPolicy.MaximumLength" aria-label="@Loc.GetOrDefault(AuthTextKeys.PinLabel, "PIN")" autocomplete="one-time-code" />
-                                <label class="swap btn btn-xs btn-ghost btn-circle text-base-content/60">
-                                    <input type="checkbox" @bind="_showPin" aria-label="@(Loc.GetOrDefault(AuthTextKeys.ShowPinLabel, "Show PIN"))" />
-                                    <iconify-icon icon="lucide:eye" class="swap-off size-4"></iconify-icon>
-                                    <iconify-icon icon="lucide:eye-off" class="swap-on size-4"></iconify-icon>
-                                </label>
-                            </label>
-                        </fieldset>
+        @if (_selectedUser is not null)
+        {
+            <EditForm Model="_pinModel" OnValidSubmit="SubmitPinAsync" class="space-y-4">
+                <DataAnnotationsValidator />
+                <ValidationSummary class="text-sm text-error" />
 
-                        <button class="btn btn-primary btn-block gap-3" type="submit" disabled="@(_isBusy || _retryUntil is not null)" aria-busy="@_isBusy">
-                            @if (_isBusy)
-                            {
-                                <span class="loading loading-dots loading-sm"></span>
-                                <span>@Loc.GetOrDefault(AuthTextKeys.SigningInButton, "Signing in...")</span>
-                            }
-                            else
-                            {
-                                <span class="iconify lucide--log-in size-4" aria-hidden="true"></span>
-                                <span>@(_isRetry ? Loc.GetOrDefault(AuthTextKeys.TryAgainButton, "Try again") : Loc.GetOrDefault(AuthTextKeys.ContinueButton, "Continue"))</span>
-                            }
+                <div class="rounded-box bg-base-200/50 border-base-300 space-y-4 border p-4">
+                    <div class="flex items-center justify-between gap-3">
+                        <div>
+                            <p class="text-sm font-medium">@_selectedUser.FullName</p>
+                            <p class="text-base-content/60 text-xs">@Loc.GetOrDefault(AuthTextKeys.PinHelp, "Enter PIN to sign in.")</p>
+                        </div>
+                        <button type="button" class="btn btn-ghost btn-sm" @onclick="ClearSelection">
+                            @Loc.GetOrDefault(AuthTextKeys.SwitchProfileButton, "Switch")
                         </button>
                     </div>
-                </EditForm>
-            }
 
-            <div class="text-center text-sm">
-                <button type="button" class="btn btn-ghost btn-sm text-base-content/70" @onclick="OpenAdminLogin">
-                    @Loc.GetOrDefault(AuthTextKeys.AdminPasswordSignInButton, "Password sign-in")
-                </button>
-            </div>
+                    <fieldset class="fieldset" disabled="@_isBusy">
+                        <legend class="fieldset-legend">@Loc.GetOrDefault(AuthTextKeys.PinLabel, "PIN")</legend>
+                        <label class="input w-full focus:outline-0">
+                            <iconify-icon icon="lucide:key-round" class="text-base-content/80 size-5"></iconify-icon>
+                            <InputText class="grow focus:outline-0"
+                                       placeholder="@(Loc.GetOrDefault(AuthTextKeys.PinPlaceholder, "6–64 digit PIN"))"
+                                       type="@(_showPin ? "text" : "password")"
+                                       @bind-Value="_pinModel.Pin"
+                                       inputmode="numeric" minlength="@PinPolicy.MinimumLength" maxlength="@PinPolicy.MaximumLength" aria-label="@Loc.GetOrDefault(AuthTextKeys.PinLabel, "PIN")" autocomplete="one-time-code" />
+                            <label class="swap btn btn-xs btn-ghost btn-circle text-base-content/60">
+                                <input type="checkbox" @bind="_showPin" aria-label="@(Loc.GetOrDefault(AuthTextKeys.ShowPinLabel, "Show PIN"))" />
+                                <iconify-icon icon="lucide:eye" class="swap-off size-4"></iconify-icon>
+                                <iconify-icon icon="lucide:eye-off" class="swap-on size-4"></iconify-icon>
+                            </label>
+                        </label>
+                    </fieldset>
+
+                    <button class="btn btn-primary btn-block gap-3" type="submit" disabled="@(_isBusy || _retryUntil is not null)" aria-busy="@_isBusy">
+                        @if (_isBusy)
+                        {
+                            <span class="loading loading-dots loading-sm"></span>
+                            <span>@Loc.GetOrDefault(AuthTextKeys.SigningInButton, "Signing in...")</span>
+                        }
+                        else
+                        {
+                            <span class="iconify lucide--log-in size-4" aria-hidden="true"></span>
+                            <span>@(_isRetry ? Loc.GetOrDefault(AuthTextKeys.TryAgainButton, "Try again") : Loc.GetOrDefault(AuthTextKeys.ContinueButton, "Continue"))</span>
+                        }
+                    </button>
+                </div>
+            </EditForm>
+        }
+
+        <div class="text-center text-sm">
+            <button type="button" class="btn btn-ghost btn-sm text-base-content/70" @onclick="OpenAdminLogin">
+                @Loc.GetOrDefault(AuthTextKeys.AdminPasswordSignInButton, "Password sign-in")
+            </button>
         </div>
-    }
+    </div>
 </SplitAuthLayout>
 
 @code {
@@ -143,7 +134,6 @@
             {
                 "invalid_ticket" => Loc.GetOrDefault(AuthTextKeys.PinSessionExpiredError, "Your sign-in session expired. Please try again."),
                 "invalid_credentials" => Loc.GetOrDefault(AuthTextKeys.SignInMismatch, "That didn't match. Try again."),
-                "invalid_profile" => Loc.GetOrDefault(AuthTextKeys.InvalidProfileError, "That profile is no longer available."),
                 _ => null
             };
 
@@ -160,10 +150,8 @@
             _profiles.Add(new LoginProfile
             {
                 Id = user.Id,
-                UserName = user.UserName ?? string.Empty,
-                FullName = string.IsNullOrWhiteSpace(user.FullName)
-                    ? (user.UserName ?? Loc.GetOrDefault(AuthTextKeys.ProfileFallbackName, "User"))
-                    : user.FullName
+                UserName = user.UserName!,
+                FullName = string.IsNullOrWhiteSpace(user.FullName) ? user.UserName! : user.FullName
             });
         }
         if (query.TryGetValue("failure", out var failureToken) && LoginTickets.TryConsumeFailure(failureToken.ToString(), out var failure) && failure is not null)
@@ -200,19 +188,12 @@
     {
         if (_isBusy || _retryUntil is not null) { return; }
         _error = null;
-
-        if (_selectedUser is null)
-        {
-            _error = Loc.GetOrDefault(AuthTextKeys.ChooseProfileFirstError, "Choose a profile first.");
-            return;
-        }
-
         _isBusy = true;
         await InvokeAsync(StateHasChanged);
 
         try
         {
-            var profile = _profiles.First(profile => string.Equals(profile.Id, _selectedUser.Id, StringComparison.Ordinal));
+            var profile = _profiles.First(profile => string.Equals(profile.Id, _selectedUser!.Id, StringComparison.Ordinal));
             await StartPinLoginAsync(profile);
         }
         catch (Exception ex)

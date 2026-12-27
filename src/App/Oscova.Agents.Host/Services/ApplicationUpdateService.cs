@@ -95,10 +95,6 @@ public sealed class ApplicationUpdateService(
         {
             var identity = options.ToolInstallation
                 ?? throw new ApplicationUpdateException("This installation must be updated from the terminal.");
-            if (options.StartConsole is null)
-            {
-                throw new ApplicationUpdateException("This Host cannot start the application update console.");
-            }
 
             if (!await backupService.TryAcquireAdmissionAsync(ct).ConfigureAwait(false))
             {
@@ -151,7 +147,7 @@ public sealed class ApplicationUpdateService(
             bool visible;
             try
             {
-                visible = await options.StartConsole(normalizedTarget, CancellationToken.None).ConfigureAwait(false);
+                visible = await options.StartConsole!(normalizedTarget, CancellationToken.None).ConfigureAwait(false);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {

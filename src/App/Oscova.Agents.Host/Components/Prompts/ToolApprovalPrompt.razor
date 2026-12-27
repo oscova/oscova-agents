@@ -23,7 +23,7 @@
 @if (Request.Outcome is null || _expanded)
 {
     <ChatBubble IsUser="false"
-            AssistantInitials="@(!string.IsNullOrWhiteSpace(AssistantInitials) ? AssistantInitials : "AI")"
+            AssistantInitials="@AssistantInitials"
             AssistantPictureUrl="@AssistantPictureUrl"
             ExtraBubbleClass="w-full max-w-md p-0 overflow-hidden">
         <article class="custom-chat-prompt">
@@ -67,7 +67,7 @@
                 else if (Request.Review?.Kind is "shell" or "skill-script")
                 {
                     <div class="rounded-box border border-base-300 bg-base-100 p-3 text-sm">
-                        <p class="font-medium">@GetExecutionTargetLabel(Request.Review.RunMode)</p>
+                        <p class="font-medium">@GetExecutionTargetLabel(Request.Review.RunMode!)</p>
                         @if (Request.Review.RunMode == "host")
                         {
                             <p class="text-warning mt-2 flex items-start gap-2 text-sm">
@@ -79,7 +79,7 @@
                         {
                             <p class="mt-2 text-sm">@Loc.GetOrDefault(ChatTextKeys.ToolApprovalProjectWarning, "Runs on the selected project's device with that device account's operating-system permissions.")</p>
                         }
-                        else if (Request.Review.RunMode is not (null or "disabled"))
+                        else if (Request.Review.RunMode != "disabled")
                         {
                             <p class="mt-2 text-sm">
                                 @Loc.GetOrDefault(ChatTextKeys.ToolApprovalExecutionEnvironmentWarning, "Runs in the selected execution environment.")
@@ -327,14 +327,14 @@
         _ => Request.Message
     };
 
-    private string GetExecutionTargetLabel(string? runMode)
+    private string GetExecutionTargetLabel(string runMode)
     {
         string target = runMode switch
         {
             "host" => Loc.GetOrDefault(ChatTextKeys.ToolApprovalExecutionTargetHost, "Host"),
             "project" => Loc.GetOrDefault(ChatTextKeys.ProjectDevice, "Device"),
             "disabled" => Loc.GetOrDefault(ChatTextKeys.ToolApprovalExecutionTargetDisabled, "Shell execution disabled"),
-            _ => runMode ?? Loc.GetOrDefault(ChatTextKeys.ToolApprovalExecutionTargetUnavailable, "Execution target unavailable")
+            _ => runMode
         };
         return $"{Loc.GetOrDefault(ChatTextKeys.ToolApprovalExecutionTargetLabel, "Execution target")}: {target}";
     }

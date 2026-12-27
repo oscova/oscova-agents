@@ -308,12 +308,6 @@
             return;
         }
 
-        if (entry.IsCurrentUser)
-        {
-            ToastService.Show(CommonLoc.GetOrDefault(CommonTextKeys.AdminUserCannotDeleteOwnAccount, "You cannot delete your own account."), ToastType.Error);
-            return;
-        }
-
         var confirmDialog = await DialogService.ShowAsync<ConfirmDialog>(
             CommonLoc.GetOrDefault(CommonTextKeys.AdminUserDeleteConfirmTitle, "Confirm Deletion"),
             FormatCommonText(CommonTextKeys.AdminUserDeleteConfirmMessage, "Are you sure you want to delete user '{0}'? This action cannot be undone.", entry.UserName));

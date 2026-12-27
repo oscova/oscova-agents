@@ -532,7 +532,6 @@
 	<data name="Admin.User.PinSetButton"><value>تعيين رمز PIN</value></data>
 	<data name="Admin.User.PinClearButton"><value>مسح رمز PIN</value></data>
 	<data name="Admin.User.PinHashesHint"><value>تُخزن رموز PIN العادية لتسجيل الدخول كتجزئات.</value></data>
-	<data name="Admin.User.CannotDeleteOwnAccount"><value>لا يمكنك حذف حسابك الخاص.</value></data>
 	<data name="Admin.User.DeleteConfirmTitle"><value>تأكيد الحذف</value></data>
 	<data name="Admin.User.DeleteConfirmMessage"><value>هل أنت متأكد من رغبتك في حذف المستخدم '{0}'؟ لا يمكن التراجع عن هذا الإجراء.</value></data>
 	<data name="Admin.GitHubSkills.ManageButton"><value>إدارة رمز GitHub</value></data>
@@ -684,9 +683,6 @@
   <data name="Common.Reconnect.Countdown" xml:space="preserve"><value>ستتم المحاولة مجددًا خلال {0} ثانية.</value></data>
   <data name="Common.Reconnect.Failed" xml:space="preserve"><value>تعذرت إعادة الاتصال. تحقق من اتصالك وحاول مرة أخرى.</value></data>
   <data name="Common.Reconnect.Expired" xml:space="preserve"><value>انتهت جلستك. أعد تحميل الصفحة للمتابعة. قد تفقد التغييرات غير المحفوظة.</value></data>
-  <data name="Common.Reconnect.Paused" xml:space="preserve"><value>جلستك متوقفة مؤقتًا. استأنف للمتابعة.</value></data>
-  <data name="Common.Reconnect.Resuming" xml:space="preserve"><value>جارٍ استئناف جلستك…</value></data>
-  <data name="Common.Reconnect.ResumeFailed" xml:space="preserve"><value>تعذر استئناف جلستك. حاول مرة أخرى.</value></data>
   <data name="Common.Reconnect.Updating" xml:space="preserve"><value>ستُعاد تحميل هذه الصفحة عند إعادة تشغيل Oscova. قد تحتاج إلى تسجيل الدخول مرة أخرى.</value></data>
   <data name="Common.Reload" xml:space="preserve"><value>إعادة التحميل</value></data>
   <data name="Common.Resume" xml:space="preserve"><value>استئناف</value></data>

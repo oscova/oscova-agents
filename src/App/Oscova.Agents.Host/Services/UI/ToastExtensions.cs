@@ -14,28 +14,6 @@ public static class ToastExtensions
         };
     }
 
-    public static string ToCssClass(this ToastHorizontalPosition horizontalPosition)
-    {
-        return horizontalPosition switch
-        {
-            ToastHorizontalPosition.Start => "toast-start",
-            ToastHorizontalPosition.Center => "toast-center",
-            ToastHorizontalPosition.End => "toast-end",
-            _ => "toast-center",
-        };
-    }
-
-    public static string ToCssClass(this ToastVerticalPosition verticalPosition)
-    {
-        return verticalPosition switch
-        {
-            ToastVerticalPosition.Top => "toast-top",
-            ToastVerticalPosition.Middle => "toast-middle",
-            ToastVerticalPosition.Bottom => "toast-bottom",
-            _ => "toast-top",
-        };
-    }
-
     public static string ToSvg(this ToastType toastType)
     {
         return toastType switch

@@ -5,7 +5,7 @@ let pointerRevision = null;
 let pending = Promise.resolve();
 let metadata = { width: 1000, height: 650 };
 let nextFrame, painting = false;
-let frames = 0, bytes = 0, lastInput = 0;
+let frames = 0;
 let pendingMove, moving = false;
 
 // Input goes in order. The stream contains images from the actual Chromium page.
@@ -68,7 +68,6 @@ function connect() {
     const context = canvas.getContext('2d');
     const pointer = root.querySelector('[data-agent-pointer]');
     socket = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + endpoint + '/' + encodeURIComponent(pageId) + '/frames');
-    socket.onopen = () => { root.dataset.connected = 'true'; };
     socket.onclose = () => { if (!stopped.signal.aborted) { root.querySelector('[data-error]').textContent = labels.disconnected; } };
     socket.onmessage = event => {
         if (typeof event.data === 'string') { metadata = JSON.parse(event.data); return; }
@@ -119,10 +118,6 @@ function connect() {
             canvas.dataset.viewportWidth = dimensions.width;
             canvas.dataset.viewportHeight = dimensions.height;
             canvas.dataset.frames = ++frames;
-            bytes += data.size;
-            canvas.dataset.bytes = bytes;
-            if (lastInput) { canvas.dataset.inputToFrameMs = Math.round(performance.now() - lastInput); lastInput = 0; }
-
         }
         } catch (error) {
             if (!stopped.signal.aborted) { root.querySelector('[data-error]').textContent = labels.failed; }
@@ -133,7 +128,6 @@ function connect() {
     const textInput = root.querySelector('[data-text-input]');
     canvas.addEventListener('focus', () => textInput.focus({ preventScroll: true }));
     function send(kind, text) {
-        lastInput = performance.now();
         flushMove();
         command({ kind, text });
     }
@@ -171,7 +165,6 @@ function connect() {
         clickCount = now - lastDown < 500 && Math.hypot(position.x - lastPoint.x, position.y - lastPoint.y) < 5 ? clickCount % 3 + 1 : 1;
         lastDown = now;
         lastPoint = position;
-        lastInput = performance.now();
         flushMove();
         command({ kind: 'down', ...position, clickCount });
     });

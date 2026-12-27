@@ -625,16 +625,8 @@
 		<value>جارٍ تجهيز مساعدك...</value>
 
 	</data>
-	<data name="Chat.Start.Greeting">
-		<value>مرحباً، {0}</value>
-
-	</data>
 	<data name="Chat.Start.InputPlaceholder">
 		<value>أخبرنا بما تحتاجه...</value>
-
-	</data>
-	<data name="Chat.Start.Question">
-		<value>كيف يمكنني مساعدتك اليوم؟</value>
 
 	</data>
 	<data name="Chat.TextAttachmentKind">
@@ -655,10 +647,6 @@
 	</data>
 	<data name="Chat.ThreadUnreadLabel">
 		<value>غير مقروء</value>
-
-	</data>
-	<data name="Chat.TodoPanel.Empty">
-		<value>لا توجد مهام بعد.</value>
 
 	</data>
 	<data name="Chat.TodoPanel.ProgressFormat">
@@ -787,7 +775,6 @@
 	<data name="Chat.ToolApprovalExecutionTargetLabel"><value>هدف التنفيذ</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetHost"><value>المضيف</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetDisabled"><value>تنفيذ الصدفة معطل</value></data>
-	<data name="Chat.ToolApprovalExecutionTargetUnavailable"><value>هدف التنفيذ غير متاح</value></data>
 	<data name="Chat.ToolApprovalHostWarning"><value>يعمل على الجهاز الذي يشغل Oscova بصلاحيات حساب نظام التشغيل الخاص به.</value></data>
 	<data name="Chat.ToolApprovalScriptWarning"><value>تؤدي الموافقة إلى تشغيل البرنامج النصي بالكامل. لا تتم الموافقة على الأوامر داخله بصورة منفصلة.</value></data>
 	<data name="Chat.ApprovalModeSelectorPrefix"><value>الموافقات:</value></data>

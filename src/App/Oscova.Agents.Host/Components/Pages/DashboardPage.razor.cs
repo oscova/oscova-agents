@@ -183,10 +183,6 @@ public partial class DashboardPage : ComponentBase, IDisposable
             await base.OnInitializedAsync();
         }
         // A refresh can dispose the component while startup API calls are still running.
-        catch (OperationCanceledException) when (_disposeCts.IsCancellationRequested)
-        {
-        }
-        // Treat externally canceled startup work as expected so it does not surface as an app error.
         catch (OperationCanceledException)
         {
         }
@@ -231,9 +227,6 @@ public partial class DashboardPage : ComponentBase, IDisposable
             }
         }
         // Ignore hub-connect cancellation when the first render is interrupted by disposal.
-        catch (OperationCanceledException) when (_disposeCts.IsCancellationRequested)
-        {
-        }
         catch (OperationCanceledException)
         {
         }
@@ -1032,9 +1025,7 @@ public partial class DashboardPage : ComponentBase, IDisposable
         // OAuth returns also carry settings=connectedaccounts, so keep their result keys for the Settings page toast.
         if (query.ContainsKey("oauth_connected") || query.ContainsKey("oauth_error"))
         {
-            _redirectPath = string.IsNullOrWhiteSpace(uri.Query)
-                ? SettingsRegistry.GetSectionRoute("connectedaccounts")
-                : $"{SettingsRegistry.GetSectionRoute("connectedaccounts")}{uri.Query}";
+            _redirectPath = $"{SettingsRegistry.GetSectionRoute("connectedaccounts")}{uri.Query}";
             return;
         }
 

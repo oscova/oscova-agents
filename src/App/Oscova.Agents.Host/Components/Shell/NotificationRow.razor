@@ -75,11 +75,7 @@
         }
 
         var auth = await AuthState.GetAuthenticationStateAsync();
-        var userId = auth.User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (string.IsNullOrWhiteSpace(userId))
-        {
-            return;
-        }
+        var userId = auth.User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
         if (!string.IsNullOrWhiteSpace(Entry.AgentId))
         {

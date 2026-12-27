@@ -16,7 +16,7 @@ Run `oscova` alone for chat. A dim line above input identifies host, agent, mode
 
 ## Everyday commands
 
-- `oscova start --detach` leaves the ready Host running. Updating or reinstalling preserves your environment. Startup reports version changes without a reset prompt.
+- `oscova start --detach` leaves the ready Host running. Updating or reinstalling preserves your environment.
 - Connect a project device with `oscova node --host <server-url> --name <device-name>`. Reuse its `--host` for that server.
 - `oscova logs read --level Error` reads Host errors. Review agent plugin hooks in chat or **Settings > Plugins** before they run.
 

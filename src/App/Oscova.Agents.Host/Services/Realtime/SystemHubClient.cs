@@ -19,7 +19,6 @@ public sealed class SystemHubClient(
     private bool _disposed;
 
     public Func<TaskStatusUpdate, Task>? OnTaskStatusUpdatedAsync { get; set; }
-    public Func<ChannelStatus, Task>? OnChannelStatusChangedAsync { get; set; }
     public Func<NotificationMessage, Task>? OnNotificationReceivedAsync { get; set; }
     public Func<ChatThreadChangedEvent, Task>? OnThreadChangedAsync { get; set; }
 
@@ -39,17 +38,14 @@ public sealed class SystemHubClient(
             var connection = _connection ?? BuildConnection();
             _connection = connection;
 
-            if (connection.State == HubConnectionState.Disconnected)
+            try
             {
-                try
-                {
-                    await connection.StartAsync(ct).ConfigureAwait(false);
-                }
-                // A cancelled start fails every transport, so SignalR reports it as an AggregateException.
-                catch (AggregateException) when (ct.IsCancellationRequested)
-                {
-                    throw new OperationCanceledException(ct);
-                }
+                await connection.StartAsync(ct).ConfigureAwait(false);
+            }
+            // A cancelled start fails every transport, so SignalR reports it as an AggregateException.
+            catch (AggregateException) when (ct.IsCancellationRequested)
+            {
+                throw new OperationCanceledException(ct);
             }
         }
         finally
@@ -70,7 +66,6 @@ public sealed class SystemHubClient(
         connection.HandshakeTimeout = TimeSpan.FromSeconds(30);
 
         connection.On<TaskStatusUpdate>(SystemHubEvents.TaskStatusUpdated, payload => PublishAsync(OnTaskStatusUpdatedAsync, payload));
-        connection.On<ChannelStatus>(SystemHubEvents.ChannelStatusChanged, payload => PublishAsync(OnChannelStatusChangedAsync, payload));
         connection.On<NotificationMessage>(SystemHubEvents.NotificationReceived, payload => PublishAsync(OnNotificationReceivedAsync, payload));
         connection.On<ChatThreadChangedEvent>(SystemHubEvents.ThreadChanged, payload => PublishAsync(OnThreadChangedAsync, payload));
         connection.Reconnecting += error =>

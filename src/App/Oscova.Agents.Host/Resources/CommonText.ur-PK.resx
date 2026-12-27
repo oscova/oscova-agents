@@ -532,7 +532,6 @@
 	<data name="Admin.User.PinSetButton"><value>پن متعین کریں</value></data>
 	<data name="Admin.User.PinClearButton"><value>پن صاف کریں</value></data>
 	<data name="Admin.User.PinHashesHint"><value>عام سائن ان پن ہیش کے طور پر محفوظ ہوتے ہیں۔</value></data>
-	<data name="Admin.User.CannotDeleteOwnAccount"><value>آپ اپنا اکاؤنٹ خود حذف نہیں کر سکتے۔</value></data>
 	<data name="Admin.User.DeleteConfirmTitle"><value>حذف کرنے کی تصدیق کریں</value></data>
 	<data name="Admin.User.DeleteConfirmMessage"><value>کیا آپ واقعی صارف '{0}' کو حذف کرنا چاہتے ہیں؟ اس کارروائی کو واپس نہیں لایا جا سکتا۔</value></data>
 	<data name="Admin.GitHubSkills.ManageButton"><value>GitHub ٹوکن کا نظم کریں</value></data>
@@ -684,9 +683,6 @@
   <data name="Common.Reconnect.Countdown" xml:space="preserve"><value>{0} سیکنڈ میں دوبارہ کوشش کی جائے گی۔</value></data>
   <data name="Common.Reconnect.Failed" xml:space="preserve"><value>دوبارہ رابطہ قائم نہیں ہو سکا۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔</value></data>
   <data name="Common.Reconnect.Expired" xml:space="preserve"><value>آپ کا سیشن ختم ہو گیا ہے۔ جاری رکھنے کے لیے صفحہ دوبارہ لوڈ کریں۔ غیر محفوظ شدہ تبدیلیاں ضائع ہو سکتی ہیں۔</value></data>
-  <data name="Common.Reconnect.Paused" xml:space="preserve"><value>آپ کا سیشن رکا ہوا ہے۔ جاری رکھنے کے لیے دوبارہ شروع کریں۔</value></data>
-  <data name="Common.Reconnect.Resuming" xml:space="preserve"><value>آپ کا سیشن دوبارہ شروع ہو رہا ہے…</value></data>
-  <data name="Common.Reconnect.ResumeFailed" xml:space="preserve"><value>آپ کا سیشن دوبارہ شروع نہیں ہو سکا۔ دوبارہ کوشش کریں۔</value></data>
   <data name="Common.Reconnect.Updating" xml:space="preserve"><value>Oscova کے دوبارہ شروع ہونے پر یہ صفحہ دوبارہ لوڈ ہوگا۔ آپ کو دوبارہ سائن ان کرنا پڑ سکتا ہے۔</value></data>
   <data name="Common.Reload" xml:space="preserve"><value>دوبارہ لوڈ کریں</value></data>
   <data name="Common.Resume" xml:space="preserve"><value>دوبارہ شروع کریں</value></data>

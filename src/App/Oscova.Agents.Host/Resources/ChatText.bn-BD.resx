@@ -625,16 +625,8 @@
 		<value>আপনার সহকারীকে প্রস্তুত করা হচ্ছে...</value>
 
 	</data>
-	<data name="Chat.Start.Greeting">
-		<value>হ্যালো, {0}</value>
-
-	</data>
 	<data name="Chat.Start.InputPlaceholder">
 		<value>আপনার কী প্রয়োজন তা আমাদের জানান...</value>
-
-	</data>
-	<data name="Chat.Start.Question">
-		<value>আজ আমি আপনাকে কীভাবে সাহায্য করতে পারি?</value>
 
 	</data>
 	<data name="Chat.TextAttachmentKind">
@@ -655,10 +647,6 @@
 	</data>
 	<data name="Chat.ThreadUnreadLabel">
 		<value>অপঠিত</value>
-
-	</data>
-	<data name="Chat.TodoPanel.Empty">
-		<value>এখনও কোনো কাজ নেই।</value>
 
 	</data>
 	<data name="Chat.TodoPanel.ProgressFormat">
@@ -787,7 +775,6 @@
 	<data name="Chat.ToolApprovalExecutionTargetLabel"><value>এক্সিকিউশন টার্গেট</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetHost"><value>হোস্ট</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetDisabled"><value>শেল এক্সিকিউশন নিষ্ক্রিয়</value></data>
-	<data name="Chat.ToolApprovalExecutionTargetUnavailable"><value>এক্সিকিউশন টার্গেট পাওয়া যাচ্ছে না</value></data>
 	<data name="Chat.ToolApprovalHostWarning"><value>Oscova চলমান মেশিনে তার অপারেটিং-সিস্টেম অ্যাকাউন্টের অনুমতি নিয়ে চলে।</value></data>
 	<data name="Chat.ToolApprovalScriptWarning"><value>অনুমোদন পুরো স্ক্রিপ্টটি চালায়। এর ভিতরের কমান্ডগুলি আলাদাভাবে অনুমোদিত হয় না।</value></data>
 	<data name="Chat.ApprovalModeSelectorPrefix"><value>অনুমোদনসমূহ:</value></data>

@@ -37,7 +37,7 @@ else if (!_isAuthenticated)
 {
     @if (AuthSettings.Mode == AuthMode.Standard)
     {
-        <LoginPanel OnSuccess="HandleLoginSuccess" RedirectOnSuccess="true" />
+        <LoginPanel />
     }
     else
     {
@@ -122,17 +122,14 @@ else
         if (_isAuthenticated)
         {
             var userId = state.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            if (!string.IsNullOrWhiteSpace(userId))
+            try
             {
-                try
-                {
-                    var scope = await UserServiceManager.GetOrCreateScopeAsync(userId);
-                    _shouldShowOnboarding = ShouldForceOnboardingForDevelopment() || !scope.OnboardingSettings.IsCompleted;
-                }
-                catch (Exception ex)
-                {
-                    Logger.LogWarning(ex, "Failed to evaluate onboarding state for user '{UserId}'.", userId);
-                }
+                var scope = await UserServiceManager.GetOrCreateScopeAsync(userId!);
+                _shouldShowOnboarding = ShouldForceOnboardingForDevelopment() || !scope.OnboardingSettings.IsCompleted;
+            }
+            catch (Exception ex)
+            {
+                Logger.LogWarning(ex, "Failed to evaluate onboarding state for user '{UserId}'.", userId);
             }
         }
     }
@@ -187,12 +184,6 @@ else
     }
 
     private async Task HandleAdminCompleted()
-    {
-        await RefreshStateAsync();
-        await InvokeAsync(StateHasChanged);
-    }
-
-    private async Task HandleLoginSuccess()
     {
         await RefreshStateAsync();
         await InvokeAsync(StateHasChanged);

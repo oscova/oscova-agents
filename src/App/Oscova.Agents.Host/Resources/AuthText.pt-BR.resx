@@ -37,12 +37,9 @@
 	<data name="Auth.LoggingInButton"><value>Entrando...</value></data>
 	<data name="Auth.LoginButton"><value>Entrar</value></data>
 	<data name="Auth.InvalidLoginTicketError"><value>Sua sessão de login expirou. Tente novamente.</value></data>
-	<data name="Auth.InvalidProfileError"><value>Esse perfil não está mais disponível.</value></data>
 	<data name="Auth.LoginFailedError"><value>Falha ao entrar. Tente novamente.</value></data>
 	<data name="Auth.Home.Title"><value>Quem está usando o Oscova Agents?</value></data>
 	<data name="Auth.Home.Subtitle"><value>Escolha um perfil para continuar ou entre com senha.</value></data>
-	<data name="Auth.Home.NoProfilesMessage"><value>Nenhum perfil disponível ainda.</value></data>
-	<data name="Auth.Home.ProfileFallbackName"><value>Usuário</value></data>
 	<data name="Auth.Home.ProfilesLabel"><value>Perfis</value></data>
 	<data name="Auth.Home.PinHelp"><value>Digite o PIN para entrar.</value></data>
 	<data name="Auth.Home.SwitchProfileButton"><value>Trocar</value></data>
@@ -53,7 +50,6 @@
 	<data name="Auth.Home.ContinueButton"><value>Continuar</value></data>
 	<data name="Auth.Home.AdminPasswordSignInButton"><value>Entrar com senha</value></data>
 	<data name="Auth.Home.PinSessionExpiredError"><value>Sua sessão expirou. Tente novamente.</value></data>
-	<data name="Auth.Home.ChooseProfileFirstError"><value>Escolha um perfil primeiro.</value></data>
 	<data name="Auth.Home.PinValidationError"><value>O PIN deve ter 6–64 dígitos (0–9).</value></data>
 	<data name="Auth.AdminLogin.BackButton"><value>Voltar ao login por perfil</value></data>
 	<data name="Auth.AdminSetup.Title"><value>Criar o primeiro operador</value></data>
@@ -87,8 +83,6 @@
 	<data name="Auth.AdminSetup.RestoreFailed"><value>Não foi possível restaurar o backup.</value></data>
 	<data name="Auth.AdminSetup.RestoreInProgress"><value>A restauração do backup pode levar um minuto. Mantenha esta janela aberta enquanto o Oscova prepara a reinicialização.</value></data>
 	<data name="Auth.AdminSetup.PasswordsDoNotMatchError"><value>As senhas não coincidem.</value></data>
-	<data name="Auth.AdminSetup.UsernameExistsError"><value>Já existe um usuário com este nome de usuário.</value></data>
-	<data name="Auth.AdminSetup.EmailExistsError"><value>Já existe um usuário com este e-mail.</value></data>
 	<data name="Auth.CliAuth.Title"><value>Aprovar acesso CLI</value></data>
 	<data name="Auth.CliAuth.Subtitle"><value>Autorize este terminal a usar sua conta Oscova.</value></data>
 	<data name="Auth.CliAuth.CodeLabel"><value>Código</value></data>

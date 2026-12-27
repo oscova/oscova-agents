@@ -33,12 +33,9 @@
                             <iconify-icon icon="lucide:arrow-right" width="20" height="20"></iconify-icon>
                         </button>
                     }
-                    @if (!string.IsNullOrWhiteSpace(_icon))
-                    {
-                        <span class="bg-primary/10 text-primary flex size-9 shrink-0 items-center justify-center rounded-lg" aria-hidden="true">
-                            <PresentationIcon ImageSource="@_iconImageSource" Icon="@_icon" />
-                        </span>
-                    }
+                    <span class="bg-primary/10 text-primary flex size-9 shrink-0 items-center justify-center rounded-lg" aria-hidden="true">
+                        <PresentationIcon ImageSource="@_iconImageSource" Icon="@_icon" />
+                    </span>
                     <p class="truncate text-lg font-medium">@_title</p>
                 </div>
                 <button class="btn btn-ghost btn-sm btn-circle shrink-0"

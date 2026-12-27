@@ -6,7 +6,7 @@
         <p class="mb-2 text-xs font-medium text-base-content/60">
             @Loc.GetOrDefault(ChatTextKeys.ToolCardResultLabel, "Result")
         </p>
-        <pre class="@PreviewClass" dir="auto">@VisibleText</pre>
+        <pre class="max-h-40 max-w-full overflow-auto whitespace-pre-wrap break-all pe-2 text-xs leading-relaxed" dir="auto">@VisibleText</pre>
         @if (IsTruncated)
         {
             @if (!_showFull)
@@ -25,13 +25,6 @@
 @code {
     [Parameter]
     public string? Text { get; set; }
-
-    [Parameter]
-    public bool Wrap { get; set; } = true;
-
-    private string PreviewClass => Wrap
-        ? "max-h-40 max-w-full overflow-auto whitespace-pre-wrap break-all pe-2 text-xs leading-relaxed"
-        : "max-h-40 max-w-full overflow-auto whitespace-pre pe-2 text-xs leading-relaxed";
 
     private const int PreviewLength = 1600;
     private bool _showFull;

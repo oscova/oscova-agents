@@ -532,7 +532,6 @@
 	<data name="Admin.User.PinSetButton"><value>Atur PIN</value></data>
 	<data name="Admin.User.PinClearButton"><value>Hapus PIN</value></data>
 	<data name="Admin.User.PinHashesHint"><value>PIN masuk biasa disimpan sebagai hash.</value></data>
-	<data name="Admin.User.CannotDeleteOwnAccount"><value>Anda tidak dapat menghapus akun Anda sendiri.</value></data>
 	<data name="Admin.User.DeleteConfirmTitle"><value>Konfirmasi Penghapusan</value></data>
 	<data name="Admin.User.DeleteConfirmMessage"><value>Apakah Anda yakin ingin menghapus pengguna '{0}'? Tindakan ini tidak dapat dibatalkan.</value></data>
 	<data name="Admin.GitHubSkills.ManageButton"><value>Kelola token GitHub</value></data>
@@ -684,9 +683,6 @@
   <data name="Common.Reconnect.Countdown" xml:space="preserve"><value>Mencoba lagi dalam {0} detik.</value></data>
   <data name="Common.Reconnect.Failed" xml:space="preserve"><value>Tidak dapat menghubungkan kembali. Periksa koneksi Anda dan coba lagi.</value></data>
   <data name="Common.Reconnect.Expired" xml:space="preserve"><value>Sesi Anda telah berakhir. Muat ulang untuk melanjutkan. Perubahan yang belum disimpan mungkin hilang.</value></data>
-  <data name="Common.Reconnect.Paused" xml:space="preserve"><value>Sesi Anda dijeda. Lanjutkan untuk meneruskan.</value></data>
-  <data name="Common.Reconnect.Resuming" xml:space="preserve"><value>Melanjutkan sesi Anda…</value></data>
-  <data name="Common.Reconnect.ResumeFailed" xml:space="preserve"><value>Tidak dapat melanjutkan sesi Anda. Coba lagi.</value></data>
   <data name="Common.Reconnect.Updating" xml:space="preserve"><value>Halaman ini akan dimuat ulang saat Oscova dimulai ulang. Anda mungkin perlu masuk lagi.</value></data>
   <data name="Common.Reload" xml:space="preserve"><value>Muat ulang</value></data>
   <data name="Common.Resume" xml:space="preserve"><value>Lanjutkan</value></data>

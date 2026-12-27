@@ -5,8 +5,6 @@ using Oscova.Agents.Core.ApiContracts.Audit;
 using Oscova.Agents.Core.ApiContracts.ModelProviders;
 using Oscova.Agents.Core.ApiContracts.Profile;
 using Oscova.Agents.Core.ApiContracts.Admin;
-using Oscova.Agents.Core.ApiContracts.Channels;
-using Oscova.Agents.Core.Notifications;
 using Oscova.Agents.Core.ApiContracts.Tasks;
 using Oscova.Agents.Core.ApiContracts.Prompts;
 using Oscova.Agents.Core.ApiContracts.OAuth;
@@ -15,7 +13,6 @@ using Oscova.Agents.Core.ApiContracts.Hooks;
 using Oscova.Agents.Core.ApiContracts.Dashboard;
 using Oscova.Agents.Core.ApiContracts.Achievements;
 using Oscova.Agents.Core.ApiContracts.Updates;
-using Oscova.Agents.Core.ApiContracts.HostControl;
 using Oscova.Agents.Core.ApiContracts.Environment;
 using Oscova.Agents.Core.ApiContracts.Images;
 using Oscova.Agents.Definitions;
@@ -44,11 +41,6 @@ public sealed class ManagementApiClient(HttpClient httpClient) : ApiClientBase
     public async Task<PromptDocument> GetTaskInstructionAsync(string taskId, CancellationToken ct = default) =>
         await httpClient.GetFromJsonAsync<PromptDocument>(ApiRoutes.Tasks.Instruction(taskId), ct).ConfigureAwait(false)
         ?? throw new InvalidOperationException("Task instruction response was empty.");
-
-    /// <summary>Reads the running Host version when release discovery is unavailable.</summary>
-    public async Task<HostVersionResponse> GetHostVersionAsync(CancellationToken ct = default) =>
-        await httpClient.GetFromJsonAsync<HostVersionResponse>(ApiRoutes.HostControl.Version, ct).ConfigureAwait(false)
-        ?? throw new InvalidOperationException("Host version response was empty.");
 
     /// <summary>Gets the Host-owned app-data path and validates reset eligibility.</summary>
     public async Task<EnvironmentResetPreview> GetEnvironmentResetPreviewAsync(CancellationToken ct = default)
@@ -459,13 +451,6 @@ public sealed class ManagementApiClient(HttpClient httpClient) : ApiClientBase
         return await ReadSuccessAsync(response, ct).ConfigureAwait(false);
     }
 
-    public async Task<SuccessResult> SaveUserRolesAsync(string userId, SaveUserRolesRequest request, CancellationToken ct = default)
-    {
-        using var response = await httpClient.PutAsJsonAsync(ApiRoutes.Admin.UserRoles(userId), request, ct).ConfigureAwait(false);
-        await EnsureSuccessAsync(response).ConfigureAwait(false);
-        return await ReadSuccessAsync(response, ct).ConfigureAwait(false);
-    }
-
     public async Task<SuccessResult> ResetPasswordAsync(string userId, ResetPasswordRequest request, CancellationToken ct = default)
     {
         using var response = await httpClient.PutAsJsonAsync(ApiRoutes.Admin.UserPasswordReset(userId), request, ct).ConfigureAwait(false);
@@ -700,15 +685,7 @@ public sealed class ManagementApiClient(HttpClient httpClient) : ApiClientBase
                 request.Kind,
                 request.Source,
                 request.SearchTerm),
-            ct).ConfigureAwait(false) ?? new EgressAuditPage
-            {
-                Entries = [],
-                CurrentPage = Math.Max(1, request.Page),
-                PageSize = Math.Clamp(request.PageSize, 1, 100),
-                TotalCount = 0,
-                TotalPages = 1,
-                Summary = new EgressAuditSummary(0, 0, 0, 0)
-            };
+            ct).ConfigureAwait(false) ?? throw new InvalidOperationException("Egress audit page response was empty.");
     }
 
     public async Task<TriggerTaskResult> TriggerTaskAsync(string taskId, CancellationToken ct = default)
@@ -774,39 +751,6 @@ public sealed class ManagementApiClient(HttpClient httpClient) : ApiClientBase
         await EnsureSuccessAsync(response).ConfigureAwait(false);
     }
 
-    /// <summary>Loads saved values and active metadata through the actionable error path.</summary>
-    public async Task<ChannelConfiguration> GetChannelConfigurationAsync(string channelId, CancellationToken ct = default)
-    {
-        using var response = await httpClient.GetAsync(ApiRoutes.Channels.ById(channelId), ct).ConfigureAwait(false);
-        await EnsureSuccessAsync(response).ConfigureAwait(false);
-        return await response.Content.ReadFromJsonAsync<ChannelConfiguration>(cancellationToken: ct).ConfigureAwait(false)
-            ?? throw new InvalidOperationException("Channel configuration response was empty.");
-    }
-
-    /// <summary>Applies plugin-saved configuration and returns any separate restart failure.</summary>
-    public async Task<ChannelSaveResult> ApplyChannelConfigurationAsync(string channelId, CancellationToken ct = default)
-    {
-        using var response = await httpClient.PostAsync(ApiRoutes.Channels.Apply(channelId), content: null, ct).ConfigureAwait(false);
-        await EnsureSuccessAsync(response).ConfigureAwait(false);
-        return await response.Content.ReadFromJsonAsync<ChannelSaveResult>(cancellationToken: ct).ConfigureAwait(false)
-            ?? throw new InvalidOperationException("Channel save response was empty.");
-    }
-
-    /// <summary>Starts the saved channel connection.</summary>
-    public Task<ChannelStatus> StartChannelAsync(string channelId, CancellationToken ct = default) =>
-        SendChannelCommandAsync(ApiRoutes.Channels.Start(channelId), ct);
-
-    /// <summary>Stops the channel connection and its admitted turns.</summary>
-    public Task<ChannelStatus> StopChannelAsync(string channelId, CancellationToken ct = default) =>
-        SendChannelCommandAsync(ApiRoutes.Channels.Stop(channelId), ct);
-
-    private async Task<ChannelStatus> SendChannelCommandAsync(string route, CancellationToken ct)
-    {
-        using var response = await httpClient.PostAsync(route, content: null, ct).ConfigureAwait(false);
-        await EnsureSuccessAsync(response).ConfigureAwait(false);
-        return await response.Content.ReadFromJsonAsync<ChannelStatus>(cancellationToken: ct).ConfigureAwait(false)
-            ?? throw new InvalidOperationException("Channel status response was empty.");
-    }
     public async Task<IReadOnlyList<string>> GetLogFilesAsync(
         string scope = "self",
         CancellationToken ct = default)
@@ -825,15 +769,8 @@ public sealed class ManagementApiClient(HttpClient httpClient) : ApiClientBase
     {
         return await httpClient.GetFromJsonAsync<LogPage>(
                    ApiRoutes.Logs.Page(fileName, level, searchTerm, page, pageSize, scope),
-                   ct)
-.ConfigureAwait(false) ?? new LogPage
-{
-    Entries = [],
-    CurrentPage = 1,
-    TotalPages = 1,
-    TotalCount = 0,
-    FileName = fileName ?? string.Empty
-};
+                   ct).ConfigureAwait(false)
+               ?? throw new InvalidOperationException("Log page response was empty.");
     }
 
     public async Task ClearLogFileAsync(
@@ -857,13 +794,8 @@ public sealed class ManagementApiClient(HttpClient httpClient) : ApiClientBase
     {
         return await httpClient.GetFromJsonAsync<ChatMemoryPage>(
                    ApiRoutes.ChatMemory.Page(agentId, threadId, page, pageSize),
-                   ct)
-.ConfigureAwait(false) ?? new ChatMemoryPage
-{
-    Entries = [],
-    CurrentPage = Math.Max(1, page),
-    HasNextPage = false
-};
+                   ct).ConfigureAwait(false)
+               ?? throw new InvalidOperationException("Chat memory page response was empty.");
     }
 
     /// <summary>

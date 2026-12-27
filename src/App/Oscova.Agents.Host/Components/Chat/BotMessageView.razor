@@ -82,7 +82,7 @@
                     ExtraFooterClass="@(IsCopyTarget(textSegment) ? "mt-1" : null)">
             <ChildContent>
                 <ChatMarkdown Markdown="@DisplayText(textSegment.Text)" Thread="@Thread" AgentId="@Message.AgentId"
-                              Artifacts="@(Artifacts ?? (Thread is null ? [] : ThreadArtifactProjector.Project(Thread.DisplayMessages, Thread.ProjectId is not null).Artifacts))"
+                              Artifacts="@Artifacts"
                               IsRunActive="@IsRunActive" />
             </ChildContent>
             <FooterContent>

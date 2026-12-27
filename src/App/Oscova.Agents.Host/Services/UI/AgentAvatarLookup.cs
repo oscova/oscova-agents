@@ -8,7 +8,7 @@ namespace Oscova.Agents.Host.Services.UI;
 /// </summary>
 public sealed class AgentAvatarLookup(IAgentDefinitionRepository agents, ProfilePictureRefreshState refreshState)
 {
-    /// <summary>Returns avatar URL and initials for a visible agent, or null when the agent is unknown.</summary>
+    /// <summary>Returns the avatar URL for a visible agent, or null when the agent is unknown.</summary>
     public async Task<AgentAvatar?> TryResolveAsync(string userId, string agentId, CancellationToken ct = default)
     {
         var agent = await agents.GetAgentAsync(userId, agentId, ct).ConfigureAwait(false);
@@ -18,16 +18,11 @@ public sealed class AgentAvatarLookup(IAgentDefinitionRepository agents, Profile
         }
 
         var pictureUrl = $"/{ApiRoutes.ProfilePictures.AgentById(agent.Id)}?v={refreshState.Version}";
-        return new AgentAvatar(pictureUrl, ComputeInitials(agent.Name));
-    }
-
-    private static string ComputeInitials(string? name)
-    {
-        return string.IsNullOrWhiteSpace(name) ? "A" : name.Trim()[..1].ToUpperInvariant();
+        return new AgentAvatar(pictureUrl);
     }
 }
 
 /// <summary>
 /// Avatar data displayed in notification rows.
 /// </summary>
-public sealed record AgentAvatar(string PictureUrl, string Initials);
+public sealed record AgentAvatar(string PictureUrl);

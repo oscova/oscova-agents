@@ -36,10 +36,7 @@
 
             @* Title + subtitle *@
             <h3 class="mt-6 text-center text-xl font-semibold md:mt-8 lg:mt-12">@Title</h3>
-            @if (!string.IsNullOrEmpty(Subtitle))
-            {
-                <p class="text-base-content/70 mt-2 text-center text-sm">@Subtitle</p>
-            }
+            <p class="text-base-content/70 mt-2 text-center text-sm">@Subtitle</p>
             @if (HeaderAction is not null)
             {
                 <div class="mt-4 flex justify-center">
@@ -72,7 +69,7 @@
         HeroCopies[Random.Shared.Next(HeroCopies.Length)];
 
     [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
-    [Parameter] public string? Subtitle { get; set; }
+    [Parameter, EditorRequired] public string Subtitle { get; set; } = string.Empty;
     [Parameter] public string PanelClass { get; set; } = "flex flex-col items-stretch p-6 md:p-8 lg:p-16";
     [Parameter] public string ContentClass { get; set; } = "mt-6 md:mt-10";
     [Parameter] public RenderFragment? HeaderAction { get; set; }

@@ -54,7 +54,7 @@
             <span class="workspace-rail-label">@Loc.GetOrDefault(NavigationTextKeys.Administration, "Administration")</span>
         </NavLink>
     }
-    <NotificationBell Placement="dropdown-right dropdown-start" />
+    <NotificationBell />
     <div class="workspace-rail-spacer"></div>
     <WorkspaceUtilities ActiveView="@ActiveView" OnCustomizerClicked="@OnCustomizerClicked" />
     @if (ActiveView == ActiveView.Settings)
@@ -196,11 +196,7 @@
 
     private async Task ExpandAndSaveCategory(string sectionKey)
     {
-        var activeCategory = SettingsRegistry.GetCategoryForSection(sectionKey);
-        if (activeCategory is not null)
-        {
-            SidebarState.SetExpanded(activeCategory.Key, true);
-        }
+        SidebarState.SetExpanded(SettingsRegistry.GetCategoryForSection(sectionKey)!.Key, true);
         await SaveCategoryStateAsync();
         await CloseNarrowSettingsNavigationAsync();
     }
@@ -261,10 +257,6 @@
         try
         {
             await _sidebarStateModule.InvokeVoidAsync("setCategoryState", CategoryStateStorageKey, SidebarState.Snapshot());
-        }
-        catch (JSException)
-        {
-            // Keep navigation responsive even if browser storage is unavailable.
         }
         catch (JSDisconnectedException)
         {

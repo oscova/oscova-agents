@@ -58,23 +58,24 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         string ComposerTextToRestore,
         bool ClearComposer,
         IReadOnlyList<PendingAttachment> Attachments,
+        IReadOnlyList<WorkspaceFileReference> Files,
         ToolApprovalRunMode ApprovalRunMode,
         bool ContinueSession = false,
         string? RecipientAgentId = null,
-        IReadOnlyList<WorkspaceFileReference>? Files = null, bool Spoken = false, ProvisionalVoiceTurn? Replaces = null);
+        bool Spoken = false, ProvisionalVoiceTurn? Replaces = null);
 
     private sealed record OptimisticRunRollback(
         ChatThread Thread,
         ChatDisplayMessage UserMessage,
         string InputText,
         IReadOnlyList<PendingAttachment> Attachments,
+        IReadOnlyList<WorkspaceFileReference> Files,
         string Title,
         string? AgentId,
         string? AgentName,
         bool ClearComposer,
         bool IsAdmitted = false,
-        bool AdmissionStarted = false,
-        IReadOnlyList<WorkspaceFileReference>? Files = null);
+        bool AdmissionStarted = false);
 
     private sealed record RegenerationRollback(
         ChatThread Thread,
@@ -259,8 +260,6 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
     private static readonly TimeSpan ScrollThrottleInterval = TimeSpan.FromMilliseconds(100);
 
     private readonly string _audioElementId = $"tts-audio-{Guid.NewGuid():N}";
-    private readonly HashSet<Guid> _pendingElicitationIds = [];
-    private readonly HashSet<string> _pendingToolApprovalIds = new(StringComparer.Ordinal);
 
     private string? _liveAnnouncement;
     private bool _isDisposed;
@@ -747,23 +746,8 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
 
         if (!string.IsNullOrWhiteSpace(sessionToStop))
         {
-            try
-            {
-                await SpeechService.ClearCacheAsync(sessionToStop);
-            }
-            catch (Exception ex)
-            {
-                Logger.LogWarning(ex, "Failed to clear speech cache for session {SessionId} during chat disposal.", sessionToStop);
-            }
-
-            try
-            {
-                await SpeechService.StopSessionAsync(sessionToStop);
-            }
-            catch (Exception ex)
-            {
-                Logger.LogWarning(ex, "Failed to stop speech session {SessionId} during chat disposal.", sessionToStop);
-            }
+            await SpeechService.ClearCacheAsync(sessionToStop);
+            await SpeechService.StopSessionAsync(sessionToStop);
         }
 
         ProfilePictureRefreshState.Changed -= OnProfilePictureChanged;
@@ -806,8 +790,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
     private string ActiveAgentName =>
         string.IsNullOrWhiteSpace(ActiveAgentDefinition.Name) ? Loc.GetOrDefault(ChatTextKeys.AssistantFallbackName, "Assistant") : ActiveAgentDefinition.Name;
 
-    private string ActiveAgentInitials =>
-        string.IsNullOrWhiteSpace(ActiveAgentName) ? "A" : ActiveAgentName[..1].ToUpperInvariant();
+    private string ActiveAgentInitials => ActiveAgentName[..1].ToUpperInvariant();
 
     private string UserPictureUrl => $"/{ApiRoutes.ProfilePictures.User}?v={ProfilePictureRefreshState.Version}";
 
@@ -919,14 +902,9 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
                 return GetModelProviderSetupMessage();
             }
 
-            if (!IsServiceRunning)
-            {
-                return string.IsNullOrWhiteSpace(ServiceStatusMessage)
-                    ? Loc.GetOrDefault(ChatTextKeys.ServiceNotRunning, "The chat service is not running. Start it and retry.")
-                    : ServiceStatusMessage;
-            }
-
-            return Loc.GetOrDefault(ChatTextKeys.StartQuestion, "How can I assist you today?");
+            return string.IsNullOrWhiteSpace(ServiceStatusMessage)
+                ? Loc.GetOrDefault(ChatTextKeys.ServiceNotRunning, "The chat service is not running. Start it and retry.")
+                : ServiceStatusMessage;
         }
     }
 
@@ -1013,13 +991,13 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
 
     private StartOpeningText FormatStartOpeningVariant(StartOpeningVariant variant)
     {
-        var greeting = FormatChatStartText(
-            $"{ChatStartTextKeys.DynamicPrefix}{variant.Id}.Greeting",
-            Loc.GetOrDefault(ChatTextKeys.StartGreeting, "Hi there, {0}"),
+        var greeting = string.Format(
+            CultureInfo.CurrentCulture,
+            StartLoc[$"{ChatStartTextKeys.DynamicPrefix}{variant.Id}.Greeting"],
             DisplayFirstName);
 
         var question = variant.HasQuestion
-            ? StartLoc.GetOrDefault($"{ChatStartTextKeys.DynamicPrefix}{variant.Id}.Question", StartQuestionText)
+            ? StartLoc[$"{ChatStartTextKeys.DynamicPrefix}{variant.Id}.Question"].Value
             : null;
 
         return new StartOpeningText(greeting, question, IsReady: true);
@@ -1370,44 +1348,31 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
 
     private async Task HandleBooleanElicitationResponse(BooleanElicitationChoice choice)
     {
-        await SubmitElicitationResponseAsync(
-            choice.RequestId,
-            () => ChatApiClient.SubmitBooleanElicitationAsync(choice.RequestId, choice.Value, choice.IsCancel),
-            CommonLoc.GetOrDefault(CommonTextKeys.DialogUnableToSubmitChoice, "Unable to submit that choice."));
+        await SubmitElicitationResponseAsync(() => ChatApiClient.SubmitBooleanElicitationAsync(choice.RequestId, choice.Value, choice.IsCancel));
     }
 
     private async Task HandleStringElicitationResponse(StringElicitationChoice choice)
     {
-        await SubmitElicitationResponseAsync(
-            choice.RequestId,
-            () => ChatApiClient.SubmitStringElicitationAsync(choice.RequestId, choice.Values, choice.IsCancel),
-            CommonLoc.GetOrDefault(CommonTextKeys.DialogUnableToSubmitChoice, "Unable to submit that choice."));
+        await SubmitElicitationResponseAsync(() => ChatApiClient.SubmitStringElicitationAsync(choice.RequestId, choice.Values, choice.IsCancel));
     }
 
     private async Task HandleNumberElicitationResponse(NumberElicitationChoice choice)
     {
-        var values = choice.Values?.ToDictionary(
+        var values = choice.Values.ToDictionary(
                 static pair => pair.Key,
                 static pair => new Core.ApiContracts.Chat.NumberElicitationValue
                 {
                     Value = pair.Value.Value,
                     IsInteger = pair.Value.IsInteger
                 },
-                StringComparer.OrdinalIgnoreCase)
-            ?? new Dictionary<string, Core.ApiContracts.Chat.NumberElicitationValue>(StringComparer.OrdinalIgnoreCase);
+                StringComparer.OrdinalIgnoreCase);
 
-        await SubmitElicitationResponseAsync(
-            choice.RequestId,
-            () => ChatApiClient.SubmitNumberElicitationAsync(choice.RequestId, values, choice.IsCancel),
-            CommonLoc.GetOrDefault(CommonTextKeys.DialogUnableToSubmitChoice, "Unable to submit that choice."));
+        await SubmitElicitationResponseAsync(() => ChatApiClient.SubmitNumberElicitationAsync(choice.RequestId, values, choice.IsCancel));
     }
 
     private async Task HandleEnumElicitationResponse(EnumElicitationChoice choice)
     {
-        await SubmitElicitationResponseAsync(
-            choice.RequestId,
-            () => ChatApiClient.SubmitEnumElicitationAsync(choice.RequestId, choice.Values, choice.IsCancel),
-            CommonLoc.GetOrDefault(CommonTextKeys.DialogUnableToSubmitChoice, "Unable to submit that choice."));
+        await SubmitElicitationResponseAsync(() => ChatApiClient.SubmitEnumElicitationAsync(choice.RequestId, choice.Values, choice.IsCancel));
     }
 
     private async Task HandleToolApprovalResponse(ToolApprovalChoice choice)
@@ -1674,11 +1639,6 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
     private async Task ExecuteSelectedSlashCommandAsync()
     {
         var commands = FilteredSlashCommands;
-        if (commands.Count == 0)
-        {
-            return;
-        }
-
         _selectedSlashCommandIndex = Math.Min(_selectedSlashCommandIndex, commands.Count - 1);
         await ExecuteSlashCommandAsync(commands[_selectedSlashCommandIndex].Name);
     }
@@ -1942,7 +1902,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
             ModelProviderId = send.ModelProviderId,
             PromptText = send.UserText,
             Attachments = [.. send.Attachments.Select(CreatePendingAttachmentSummary)],
-            WorkspaceFiles = send.Files ?? []
+            WorkspaceFiles = send.Files
         };
     }
 
@@ -2179,7 +2139,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         // Navigation invalidates work that has not reached server run admission.
         if (_runState != ChatRunState.Idle ||
             !string.Equals(send.ThreadId, ChatThread.Id, StringComparison.OrdinalIgnoreCase) ||
-            !send.ContinueSession && string.IsNullOrWhiteSpace(send.UserText) && send.Attachments.Count == 0 && (send.Files?.Count ?? 0) == 0)
+            !send.ContinueSession && string.IsNullOrWhiteSpace(send.UserText) && send.Attachments.Count == 0 && send.Files.Count == 0)
         {
             return;
         }
@@ -2202,7 +2162,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         // Snapshot pending attachments so send starts with a stable list even if the user
         // picks more files while the request is in flight.
         var attachmentsToSend = send.Attachments;
-        _pendingFiles.RemoveAll(file => send.Files?.Contains(file) == true);
+        _pendingFiles.RemoveAll(file => send.Files.Contains(file));
         _pendingAttachments.RemoveAll(attachment =>
             send.Attachments.Any(sent => string.Equals(sent.Id, attachment.Id, StringComparison.Ordinal)));
 
@@ -2231,7 +2191,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
                 Text = userText,
                 RecipientAgentId = send.RecipientAgentId ?? send.AgentId,
                 Attachments = [.. attachmentsToSend.Select(CreatePendingAttachmentPreview)],
-                WorkspaceFiles = send.Files ?? []
+                WorkspaceFiles = send.Files
             };
 
             _optimisticRunRollback = new OptimisticRunRollback(
@@ -2239,11 +2199,11 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
                 userMessage,
                 send.ComposerTextToRestore,
                 send.Attachments,
+                send.Files,
                 send.Thread.Title,
                 send.Thread.AgentId,
                 send.Thread.AgentName,
-                send.ClearComposer,
-                Files: send.Files);
+                send.ClearComposer);
             send.Thread.DisplayMessages.Add(userMessage);
 
             if (string.IsNullOrWhiteSpace(send.Thread.Title))
@@ -2303,7 +2263,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
                     ModelProviderId = send.ModelProviderId,
                     ApprovalRunMode = send.ApprovalRunMode,
                     AttachmentIds = stagedIds,
-                    WorkspaceFiles = send.Files ?? [],
+                    WorkspaceFiles = send.Files,
                     ContinueSession = send.ContinueSession
                 },
                 startCts.Token, ConfirmBudgetAsync);
@@ -2510,11 +2470,6 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
             return;
         }
 
-        if (IsRunActive)
-        {
-            return;
-        }
-
         await ProcessInput();
     }
 
@@ -2557,16 +2512,9 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         }
 
         var threadId = ChatThread.Id;
-        var runId = _activeOperationId;
-        if (string.IsNullOrWhiteSpace(runId))
-        {
-            ResetActiveRun();
-            return;
-        }
-
         try
         {
-            await ChatApiClient.StopRunAsync(threadId, runId);
+            await ChatApiClient.StopRunAsync(threadId, _activeOperationId!);
         }
         catch (Exception ex)
         {
@@ -3021,8 +2969,6 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         _observedProjectionInstanceId = 0;
         _lastProjectionSequence = -1;
         _projectionMessageIds.Clear();
-        _pendingElicitationIds.Clear();
-        _pendingToolApprovalIds.Clear();
         Interlocked.Exchange(ref _projectionStructuralRefreshPending, 0);
         _locallyStartedEffectRunId = null;
         _lastAppliedOutcome = ChatRunOutcome.None;
@@ -3182,11 +3128,6 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
             return;
         }
 
-        if (!string.Equals(ChatThread.Id, threadId, StringComparison.OrdinalIgnoreCase))
-        {
-            return;
-        }
-
         var isReplacement = snapshot.InstanceId != _observedProjectionInstanceId;
         if (!isReplacement &&
             (!string.Equals(snapshot.RunId, _observedRunId, StringComparison.Ordinal) ||
@@ -3319,21 +3260,6 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
             ChatThread.DisplayMessages = ChatThread.DisplayMessages.Where(message => message.MessageId != snapshot.UserMessageId).ToList();
         }
 
-        _pendingElicitationIds.Clear();
-        _pendingToolApprovalIds.Clear();
-        foreach (var message in snapshot.RunMessages ?? [])
-        {
-            if (message.Elicitation is { } elicitation)
-            {
-                _pendingElicitationIds.Add(elicitation.RequestId);
-            }
-
-            if (message.ToolApproval is { RequestId: { Length: > 0 } approvalId })
-            {
-                _pendingToolApprovalIds.Add(approvalId);
-            }
-        }
-
         if (_chatPermissions is not null)
         {
             _chatPermissions = _chatPermissions with
@@ -3429,7 +3355,8 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
                 .SkipWhile(message => message.MessageId != _spokenFollowUpId).Skip(1).ToArray();
         }
 
-        _ = speechMessages is { Count: > 0 } && await QueueExplicitSpeechAsync(snapshot.RunId, speechMessages);
+        if (speechMessages is { Count: > 0 }) { await QueueExplicitSpeechAsync(snapshot.RunId, speechMessages); }
+
         if (speechMessages is not null && IsSpeechSynthesisEnabled)
         {
             var runEnded = snapshot.Phase == ChatRunProjectionPhase.Terminal;
@@ -3620,7 +3547,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         rollback.Thread.Title = rollback.Title;
         rollback.Thread.AgentId = rollback.AgentId;
         rollback.Thread.AgentName = rollback.AgentName;
-        foreach (var file in rollback.Files ?? [])
+        foreach (var file in rollback.Files)
         {
             if (!_pendingFiles.Contains(file)) { _pendingFiles.Add(file); }
         }
@@ -3700,30 +3627,16 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         ResetActiveRun();
     }
 
-    private void CancelPendingRunStart()
-    {
-        try
-        {
-            _runStartCts?.Cancel();
-        }
-        catch (ObjectDisposedException)
-        {
-        }
-    }
+    private void CancelPendingRunStart() => _runStartCts?.Cancel();
 
     private async Task ShowSessionInspectorAsync()
     {
-        var thread = ChatThread;
         if (!IsSessionInspectorAvailable)
-        {
-            await RefreshSessionInspectorMetadataAsync();
-        }
-
-        if (!IsSessionInspectorAvailable || _isDisposed || !ReferenceEquals(thread, ChatThread))
         {
             return;
         }
 
+        var thread = ChatThread;
         var snapshot = await ChatApiClient.GetSessionInspectorAsync(thread.Id);
         // Inspection cannot combine a prior conversation's snapshot with the selected identity.
         if (_isDisposed || !ReferenceEquals(thread, ChatThread)) { return; }
@@ -3742,8 +3655,6 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
 
     private void ResetActiveRun()
     {
-        _pendingElicitationIds.Clear();
-        _pendingToolApprovalIds.Clear();
         _activeOperationId = null;
         _runState = ChatRunState.Idle;
     }
@@ -3806,10 +3717,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         }
     }
 
-    private async Task SubmitElicitationResponseAsync(
-        Guid requestId,
-        Func<Task> submitAction,
-        string errorMessage)
+    private async Task SubmitElicitationResponseAsync(Func<Task> submitAction)
     {
         try
         {
@@ -3817,7 +3725,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         }
         catch
         {
-            ToastService.Show(errorMessage, ToastType.Error);
+            ToastService.Show(CommonLoc.GetOrDefault(CommonTextKeys.DialogUnableToSubmitChoice, "Unable to submit that choice."), ToastType.Error);
         }
     }
 
@@ -3849,18 +3757,8 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         return string.Format(CultureInfo.CurrentCulture, Loc.GetOrDefault(key, fallback), args);
     }
 
-    private string FormatChatStartText(string key, string fallback, params object?[] args)
-    {
-        return string.Format(CultureInfo.CurrentCulture, StartLoc.GetOrDefault(key, fallback), args);
-    }
-
-    private static AttachmentKind GetPendingAttachmentKind(PendingAttachment attachment)
-    {
-        var extension = Path.GetExtension(attachment.File.Name);
-        return string.IsNullOrWhiteSpace(extension)
-            ? AttachmentKind.Text
-            : ChatAttachmentLimits.KindFor(extension);
-    }
+    private static AttachmentKind GetPendingAttachmentKind(PendingAttachment attachment) =>
+        ChatAttachmentLimits.KindFor(Path.GetExtension(attachment.File.Name));
 
     private static string FormatAttachmentSize(long sizeBytes) => ByteSize.Format(sizeBytes);
 

@@ -33,7 +33,6 @@ export function attachDashboardPanelResize(root, persist = true) {
         handle.dataset.attached = "true";
         const config = PANELS[kind];
         const panel = handle.parentElement;
-        if (!config || !panel) continue;
         const currentPercent = () => panel.getBoundingClientRect().width / root.clientWidth * 100;
         // Layout direction can change while these handlers remain attached.
         const direction = () => config.direction * (getComputedStyle(root).direction === "rtl" ? -1 : 1);

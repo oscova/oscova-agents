@@ -37,12 +37,9 @@
 	<data name="Auth.LoggingInButton"><value>Sedang masuk...</value></data>
 	<data name="Auth.LoginButton"><value>Masuk</value></data>
 	<data name="Auth.InvalidLoginTicketError"><value>Sesi masuk Anda telah kedaluwarsa. Silakan coba lagi.</value></data>
-	<data name="Auth.InvalidProfileError"><value>Profil tersebut tidak lagi tersedia.</value></data>
 	<data name="Auth.LoginFailedError"><value>Gagal masuk. Silakan coba lagi.</value></data>
 	<data name="Auth.Home.Title"><value>Siapa yang menggunakan Oscova Agents?</value></data>
 	<data name="Auth.Home.Subtitle"><value>Pilih profil untuk melanjutkan, atau gunakan masuk dengan kata sandi.</value></data>
-	<data name="Auth.Home.NoProfilesMessage"><value>Belum ada profil yang tersedia.</value></data>
-	<data name="Auth.Home.ProfileFallbackName"><value>Pengguna</value></data>
 	<data name="Auth.Home.ProfilesLabel"><value>Profil</value></data>
 	<data name="Auth.Home.PinHelp"><value>Masukkan PIN untuk masuk.</value></data>
 	<data name="Auth.Home.SwitchProfileButton"><value>Ganti</value></data>
@@ -53,7 +50,6 @@
 	<data name="Auth.Home.ContinueButton"><value>Lanjutkan</value></data>
 	<data name="Auth.Home.AdminPasswordSignInButton"><value>Masuk dengan kata sandi</value></data>
 	<data name="Auth.Home.PinSessionExpiredError"><value>Sesi masuk Anda telah kedaluwarsa. Silakan coba lagi.</value></data>
-	<data name="Auth.Home.ChooseProfileFirstError"><value>Pilih profil terlebih dahulu.</value></data>
 	<data name="Auth.Home.PinValidationError"><value>PIN harus terdiri dari 6–64 digit (0–9).</value></data>
 	<data name="Auth.AdminLogin.BackButton"><value>Kembali ke masuk profil</value></data>
 	<data name="Auth.AdminSetup.Title"><value>Buat operator pertama</value></data>
@@ -87,8 +83,6 @@
 	<data name="Auth.AdminSetup.RestoreFailed"><value>Cadangan tidak dapat dipulihkan.</value></data>
 	<data name="Auth.AdminSetup.RestoreInProgress"><value>Memulihkan cadangan mungkin memakan waktu sebentar. Biarkan jendela ini terbuka saat Oscova menyiapkan mulai ulang.</value></data>
 	<data name="Auth.AdminSetup.PasswordsDoNotMatchError"><value>Kata sandi tidak cocok.</value></data>
-	<data name="Auth.AdminSetup.UsernameExistsError"><value>Pengguna dengan nama pengguna ini sudah ada.</value></data>
-	<data name="Auth.AdminSetup.EmailExistsError"><value>Pengguna dengan email ini sudah ada.</value></data>
 	<data name="Auth.CliAuth.Title"><value>Setujui akses CLI</value></data>
 	<data name="Auth.CliAuth.Subtitle"><value>Otorisasi terminal ini untuk menggunakan akun Oscova Anda.</value></data>
 	<data name="Auth.CliAuth.CodeLabel"><value>Kode</value></data>

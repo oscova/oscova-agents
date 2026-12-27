@@ -625,16 +625,8 @@
 		<value>正在准备你的助手...</value>
 
 	</data>
-	<data name="Chat.Start.Greeting">
-		<value>你好，{0}</value>
-
-	</data>
 	<data name="Chat.Start.InputPlaceholder">
 		<value>告诉我们你需要什么...</value>
-
-	</data>
-	<data name="Chat.Start.Question">
-		<value>今天我能为你提供什么帮助？</value>
 
 	</data>
 	<data name="Chat.TextAttachmentKind">
@@ -655,10 +647,6 @@
 	</data>
 	<data name="Chat.ThreadUnreadLabel">
 		<value>未读</value>
-
-	</data>
-	<data name="Chat.TodoPanel.Empty">
-		<value>尚无任务。</value>
 
 	</data>
 	<data name="Chat.TodoPanel.ProgressFormat">
@@ -787,7 +775,6 @@
 	<data name="Chat.ToolApprovalExecutionTargetLabel"><value>执行目标</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetHost"><value>主机</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetDisabled"><value>Shell 执行已禁用</value></data>
-	<data name="Chat.ToolApprovalExecutionTargetUnavailable"><value>执行目标不可用</value></data>
 	<data name="Chat.ToolApprovalHostWarning"><value>在运行 Oscova 的计算机上以其操作系统账户的权限运行。</value></data>
 	<data name="Chat.ToolApprovalScriptWarning"><value>批准后会运行整个脚本。脚本内的命令不会单独审批。</value></data>
 	<data name="Chat.ApprovalModeSelectorPrefix"><value>审批：</value></data>

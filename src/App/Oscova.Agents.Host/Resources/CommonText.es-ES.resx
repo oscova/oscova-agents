@@ -503,7 +503,6 @@
 	<data name="Admin.User.PinSetButton"><value>Establecer PIN</value></data>
 	<data name="Admin.User.PinClearButton"><value>Limpiar PIN</value></data>
 	<data name="Admin.User.PinHashesHint"><value>Los PIN de acceso normales se almacenan como hashes.</value></data>
-	<data name="Admin.User.CannotDeleteOwnAccount"><value>No puedes eliminar tu propia cuenta.</value></data>
 	<data name="Admin.User.DeleteConfirmTitle"><value>Confirmar eliminación</value></data>
 	<data name="Admin.User.DeleteConfirmMessage"><value>¿Seguro que quieres eliminar el usuario '{0}'? Esta acción no se puede deshacer.</value></data>
 	<data name="Admin.GitHubSkills.ManageButton"><value>Administrar token de GitHub</value></data>
@@ -655,9 +654,6 @@
   <data name="Common.Reconnect.Countdown" xml:space="preserve"><value>Se intentará de nuevo en {0} segundos.</value></data>
   <data name="Common.Reconnect.Failed" xml:space="preserve"><value>No se pudo reconectar. Comprueba tu conexión e inténtalo de nuevo.</value></data>
   <data name="Common.Reconnect.Expired" xml:space="preserve"><value>Tu sesión ha terminado. Recarga para continuar. Es posible que se pierdan los cambios no guardados.</value></data>
-  <data name="Common.Reconnect.Paused" xml:space="preserve"><value>Tu sesión está en pausa. Reanúdala para continuar.</value></data>
-  <data name="Common.Reconnect.Resuming" xml:space="preserve"><value>Reanudando tu sesión…</value></data>
-  <data name="Common.Reconnect.ResumeFailed" xml:space="preserve"><value>No se pudo reanudar tu sesión. Inténtalo de nuevo.</value></data>
   <data name="Common.Reconnect.Updating" xml:space="preserve"><value>Esta página se recargará cuando Oscova se reinicie. Es posible que tengas que volver a iniciar sesión.</value></data>
   <data name="Common.Reload" xml:space="preserve"><value>Recargar</value></data>
   <data name="Common.Resume" xml:space="preserve"><value>Reanudar</value></data>

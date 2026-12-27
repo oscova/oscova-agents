@@ -12,12 +12,9 @@ public static class AuthTextKeys
     public const string LoggingInButton = "Auth.LoggingInButton";
     public const string LoginButton = "Auth.LoginButton";
     public const string InvalidLoginTicketError = "Auth.InvalidLoginTicketError";
-    public const string InvalidProfileError = "Auth.InvalidProfileError";
     public const string LoginFailedError = "Auth.LoginFailedError";
     public const string HomeTitle = "Auth.Home.Title";
     public const string HomeSubtitle = "Auth.Home.Subtitle";
-    public const string NoProfilesMessage = "Auth.Home.NoProfilesMessage";
-    public const string ProfileFallbackName = "Auth.Home.ProfileFallbackName";
     public const string ProfilesLabel = "Auth.Home.ProfilesLabel";
     public const string PinHelp = "Auth.Home.PinHelp";
     public const string SwitchProfileButton = "Auth.Home.SwitchProfileButton";
@@ -28,7 +25,6 @@ public static class AuthTextKeys
     public const string ContinueButton = "Auth.Home.ContinueButton";
     public const string AdminPasswordSignInButton = "Auth.Home.AdminPasswordSignInButton";
     public const string PinSessionExpiredError = "Auth.Home.PinSessionExpiredError";
-    public const string ChooseProfileFirstError = "Auth.Home.ChooseProfileFirstError";
     public const string PinValidationError = "Auth.Home.PinValidationError";
     public const string AdminLoginBackButton = "Auth.AdminLogin.BackButton";
     public const string AdminSetupTitle = "Auth.AdminSetup.Title";
@@ -62,8 +58,6 @@ public static class AuthTextKeys
     public const string AdminSetupRestoreFailed = "Auth.AdminSetup.RestoreFailed";
     public const string AdminSetupRestoreInProgress = "Auth.AdminSetup.RestoreInProgress";
     public const string PasswordsDoNotMatchError = "Auth.AdminSetup.PasswordsDoNotMatchError";
-    public const string UsernameExistsError = "Auth.AdminSetup.UsernameExistsError";
-    public const string EmailExistsError = "Auth.AdminSetup.EmailExistsError";
     public const string CliAuthTitle = "Auth.CliAuth.Title";
     public const string CliAuthSubtitle = "Auth.CliAuth.Subtitle";
     public const string CliAuthCodeLabel = "Auth.CliAuth.CodeLabel";

@@ -107,24 +107,12 @@ public static class HelpTopicRegistry
         [HelpTopics.TaskRunCondition] = new("dialog.task-run-condition.md"),
     };
 
-    public static HelpTopicDescriptor? Resolve(string? topicKey)
-    {
-        if (string.IsNullOrWhiteSpace(topicKey))
-        {
-            return null;
-        }
-
-        return Map.TryGetValue(topicKey, out var d) ? d : null;
-    }
+    public static HelpTopicDescriptor? Resolve(string topicKey) =>
+        Map.TryGetValue(topicKey, out var d) ? d : null;
 
     // Reverse lookup: turns an in-document link target ("settings.agents.md") into its topic key.
-    public static string? ResolveKeyByFile(string? fileName)
+    public static string? ResolveKeyByFile(string fileName)
     {
-        if (string.IsNullOrWhiteSpace(fileName))
-        {
-            return null;
-        }
-
         foreach (var pair in Map)
         {
             if (string.Equals(pair.Value.RelativePath, fileName, StringComparison.OrdinalIgnoreCase))

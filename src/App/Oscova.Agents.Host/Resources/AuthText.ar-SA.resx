@@ -37,12 +37,9 @@
 	<data name="Auth.LoggingInButton"><value>جارٍ تسجيل الدخول...</value></data>
 	<data name="Auth.LoginButton"><value>تسجيل الدخول</value></data>
 	<data name="Auth.InvalidLoginTicketError"><value>انتهت صلاحية جلسة تسجيل الدخول. يرجى المحاولة مرة أخرى.</value></data>
-	<data name="Auth.InvalidProfileError"><value>ذلك الملف الشخصي لم يعد متاحاً.</value></data>
 	<data name="Auth.LoginFailedError"><value>فشل تسجيل الدخول. يرجى المحاولة مرة أخرى.</value></data>
 	<data name="Auth.Home.Title"><value>من يستخدم Oscova Agents؟</value></data>
 	<data name="Auth.Home.Subtitle"><value>اختر ملفاً شخصياً للمتابعة، أو سجّل الدخول بكلمة المرور.</value></data>
-	<data name="Auth.Home.NoProfilesMessage"><value>لا توجد ملفات شخصية متاحة بعد.</value></data>
-	<data name="Auth.Home.ProfileFallbackName"><value>مستخدم</value></data>
 	<data name="Auth.Home.ProfilesLabel"><value>الملفات الشخصية</value></data>
 	<data name="Auth.Home.PinHelp"><value>أدخل رمز PIN لتسجيل الدخول.</value></data>
 	<data name="Auth.Home.SwitchProfileButton"><value>تبديل</value></data>
@@ -53,7 +50,6 @@
 	<data name="Auth.Home.ContinueButton"><value>متابعة</value></data>
 	<data name="Auth.Home.AdminPasswordSignInButton"><value>تسجيل الدخول بكلمة المرور</value></data>
 	<data name="Auth.Home.PinSessionExpiredError"><value>انتهت صلاحية جلسة تسجيل الدخول. يرجى المحاولة مرة أخرى.</value></data>
-	<data name="Auth.Home.ChooseProfileFirstError"><value>اختر ملفاً شخصياً أولاً.</value></data>
 	<data name="Auth.Home.PinValidationError"><value>يجب أن يتكون الرمز من 6–64 رقمًا (0–9).</value></data>
 	<data name="Auth.AdminLogin.BackButton"><value>العودة لتسجيل الدخول بالملف الشخصي</value></data>
 	<data name="Auth.AdminSetup.Title"><value>إنشاء المشغل الأول</value></data>
@@ -87,8 +83,6 @@
 	<data name="Auth.AdminSetup.RestoreFailed"><value>تعذرت استعادة النسخة الاحتياطية.</value></data>
 	<data name="Auth.AdminSetup.RestoreInProgress"><value>قد تستغرق استعادة النسخة الاحتياطية دقيقة. اترك هذه النافذة مفتوحة بينما يجهز Oscova لإعادة التشغيل.</value></data>
 	<data name="Auth.AdminSetup.PasswordsDoNotMatchError"><value>كلمتا المرور غير متطابقتين.</value></data>
-	<data name="Auth.AdminSetup.UsernameExistsError"><value>يوجد مستخدم بهذا الاسم بالفعل.</value></data>
-	<data name="Auth.AdminSetup.EmailExistsError"><value>يوجد مستخدم بهذا البريد الإلكتروني بالفعل.</value></data>
 	<data name="Auth.CliAuth.Title"><value>الموافقة على وصول CLI</value></data>
 	<data name="Auth.CliAuth.Subtitle"><value>فوّض هذه الطرفية لاستخدام حساب Oscova الخاص بك.</value></data>
 	<data name="Auth.CliAuth.CodeLabel"><value>الرمز</value></data>

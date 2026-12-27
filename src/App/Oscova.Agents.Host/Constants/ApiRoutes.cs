@@ -483,7 +483,6 @@ public static class ApiRoutes
         public static string UserPermissions(string userId) => $"{Users}/{Uri.EscapeDataString(userId)}/permissions";
 
         public static string UserProfile(string userId) => $"{Users}/{Uri.EscapeDataString(userId)}/profile";
-        public static string UserRoles(string userId) => $"{Users}/{Uri.EscapeDataString(userId)}/roles";
         public static string UserPasswordReset(string userId) => $"{Users}/{Uri.EscapeDataString(userId)}/password-reset";
         public static string UserPin(string userId) => $"{Users}/{Uri.EscapeDataString(userId)}/pin";
         public static string UserById(string userId) => $"{Users}/{Uri.EscapeDataString(userId)}";
@@ -576,15 +575,6 @@ public static class ApiRoutes
         public static string SecretCredentialByKey(string credentialKey) => $"{SecretCredentials}/{Uri.EscapeDataString(credentialKey)}";
     }
 
-    public static class Channels
-    {
-        public const string Base = "api/channels";
-        public static string ById(string id) => $"{Base}/{Uri.EscapeDataString(id)}";
-        public static string Status(string id) => $"{ById(id)}/status";
-        public static string Start(string id) => $"{ById(id)}/start";
-        public static string Stop(string id) => $"{ById(id)}/stop";
-        public static string Apply(string id) => $"{ById(id)}/apply";
-    }
     public static class Chat
     {
         private const string Base = "api/chat";

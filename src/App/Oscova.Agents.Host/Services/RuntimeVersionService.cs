@@ -20,27 +20,11 @@ public sealed class RuntimeVersionService
 
     private static RuntimeComponentVersion GetComponentVersion(Assembly assembly)
     {
-        var informationalVersion = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
-        var fileVersion = assembly.GetCustomAttribute<AssemblyFileVersionAttribute>()?.Version;
-        var assemblyVersion = assembly.GetName().Version?.ToString();
-        var fullVersion = FirstNonEmpty(informationalVersion, fileVersion, assemblyVersion, "dev");
+        var fullVersion = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
 
         return new RuntimeComponentVersion(
             DisplayVersion: TrimMetadata(fullVersion),
             FullVersion: fullVersion);
-    }
-
-    private static string FirstNonEmpty(params string?[] values)
-    {
-        foreach (var value in values)
-        {
-            if (!string.IsNullOrWhiteSpace(value))
-            {
-                return value.Trim();
-            }
-        }
-
-        return "dev";
     }
 
     private static string TrimMetadata(string version)

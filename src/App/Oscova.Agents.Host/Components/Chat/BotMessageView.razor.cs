@@ -26,7 +26,7 @@ public sealed partial class BotMessageView : ComponentBase, IDisposable
     public ChatDisplayMessage Message { get; set; } = default!;
 
     [Parameter] public ChatThread Thread { get; set; } = default!;
-    [Parameter] public IReadOnlyList<ThreadArtifact>? Artifacts { get; set; }
+    [Parameter] public IReadOnlyList<ThreadArtifact> Artifacts { get; set; } = [];
     [Parameter] public EventCallback<UserQuestionAnswer> OnSubmitQuestions { get; set; }
     [Parameter] public EventCallback<UserQuestions.Card> OnDismissQuestions { get; set; }
 

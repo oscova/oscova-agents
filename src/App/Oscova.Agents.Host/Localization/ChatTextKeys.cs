@@ -238,9 +238,7 @@ public static class ChatTextKeys
     public const string StopVoiceModeLabel = "Chat.StopVoiceModeLabel";
     public const string StartCardPrefix = "Chat.Start.Card.";
     public const string StartCheckingQuestion = "Chat.Start.CheckingQuestion";
-    public const string StartGreeting = "Chat.Start.Greeting";
     public const string StartInputPlaceholder = "Chat.Start.InputPlaceholder";
-    public const string StartQuestion = "Chat.Start.Question";
     public const string TextAttachmentKind = "Chat.TextAttachmentKind";
     public const string ThreadActionsLabel = "Chat.ThreadActionsLabel";
     public const string ThreadGroupOlder = "Chat.ThreadGroupOlder";
@@ -253,7 +251,6 @@ public static class ChatTextKeys
     public const string ThinkingLabel = "Chat.ThinkingLabel";
     public const string ThoughtDurationManyFormat = "Chat.ThoughtDurationManyFormat";
     public const string ThoughtDurationOneFormat = "Chat.ThoughtDurationOneFormat";
-    public const string TodoPanelEmpty = "Chat.TodoPanel.Empty";
     public const string TodoPanelProgressFormat = "Chat.TodoPanel.ProgressFormat";
     public const string TodoPanelTitle = "Chat.TodoPanel.Title";
     public const string FollowUpsLabel = "Chat.FollowUps.Label";
@@ -347,7 +344,6 @@ public static class ChatTextKeys
     public const string ToolApprovalExecutionTargetLabel = "Chat.ToolApprovalExecutionTargetLabel";
     public const string ToolApprovalExecutionTargetHost = "Chat.ToolApprovalExecutionTargetHost";
     public const string ToolApprovalExecutionTargetDisabled = "Chat.ToolApprovalExecutionTargetDisabled";
-    public const string ToolApprovalExecutionTargetUnavailable = "Chat.ToolApprovalExecutionTargetUnavailable";
     public const string ToolApprovalHostWarning = "Chat.ToolApprovalHostWarning";
     public const string ToolApprovalProjectWarning = "Chat.ToolApprovalProjectWarning";
     public const string ProjectNodeOffline = "Chat.Project.NodeOffline";

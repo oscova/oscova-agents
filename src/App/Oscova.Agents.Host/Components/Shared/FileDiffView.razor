@@ -24,9 +24,9 @@
         <table class="table table-xs table-pin-rows w-max min-w-full">
             <thead>
                 <tr>
-                    <th class="w-16 py-2 text-right leading-5">@OldLabel</th>
+                    <th class="w-16 py-2 text-right leading-5">-</th>
                     <th class="min-w-96 py-2 leading-5">@OldTitle</th>
-                    <th class="w-16 py-2 text-right leading-5">@NewLabel</th>
+                    <th class="w-16 py-2 text-right leading-5">+</th>
                     <th class="min-w-96 py-2 leading-5">@NewTitle</th>
                 </tr>
             </thead>
@@ -52,8 +52,6 @@
 @code {
     [Parameter] public string OldText { get; set; } = string.Empty;
     [Parameter] public string NewText { get; set; } = string.Empty;
-    [Parameter] public string OldLabel { get; set; } = "-";
-    [Parameter] public string NewLabel { get; set; } = "+";
     [Parameter] public string OldTitle { get; set; } = string.Empty;
     [Parameter] public string NewTitle { get; set; } = string.Empty;
     [Parameter] public bool Inline { get; set; }

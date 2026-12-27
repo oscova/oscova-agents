@@ -37,12 +37,9 @@
 	<data name="Auth.LoggingInButton"><value>Connexion en cours...</value></data>
 	<data name="Auth.LoginButton"><value>Connexion</value></data>
 	<data name="Auth.InvalidLoginTicketError"><value>Votre session de connexion a expiré. Veuillez réessayer.</value></data>
-	<data name="Auth.InvalidProfileError"><value>Ce profil n'est plus disponible.</value></data>
 	<data name="Auth.LoginFailedError"><value>Échec de la connexion. Veuillez réessayer.</value></data>
 	<data name="Auth.Home.Title"><value>Qui utilise Oscova Agents ?</value></data>
 	<data name="Auth.Home.Subtitle"><value>Choisissez un profil pour continuer, ou connectez-vous par mot de passe.</value></data>
-	<data name="Auth.Home.NoProfilesMessage"><value>Aucun profil n'est encore disponible.</value></data>
-	<data name="Auth.Home.ProfileFallbackName"><value>Utilisateur</value></data>
 	<data name="Auth.Home.ProfilesLabel"><value>Profils</value></data>
 	<data name="Auth.Home.PinHelp"><value>Entrez votre code PIN pour vous connecter.</value></data>
 	<data name="Auth.Home.SwitchProfileButton"><value>Changer</value></data>
@@ -53,7 +50,6 @@
 	<data name="Auth.Home.ContinueButton"><value>Continuer</value></data>
 	<data name="Auth.Home.AdminPasswordSignInButton"><value>Connexion par mot de passe</value></data>
 	<data name="Auth.Home.PinSessionExpiredError"><value>Votre session de connexion a expiré. Veuillez réessayer.</value></data>
-	<data name="Auth.Home.ChooseProfileFirstError"><value>Choisissez d'abord un profil.</value></data>
 	<data name="Auth.Home.PinValidationError"><value>Le code PIN doit contenir 6–64 chiffres (0–9).</value></data>
 	<data name="Auth.AdminLogin.BackButton"><value>Retour à la sélection du profil</value></data>
 	<data name="Auth.AdminSetup.Title"><value>Créer le premier opérateur</value></data>
@@ -87,8 +83,6 @@
 	<data name="Auth.AdminSetup.RestoreFailed"><value>Impossible de restaurer la sauvegarde.</value></data>
 	<data name="Auth.AdminSetup.RestoreInProgress"><value>La restauration de la sauvegarde peut prendre un moment. Laissez cette fenêtre ouverte pendant qu'Oscova prépare le redémarrage.</value></data>
 	<data name="Auth.AdminSetup.PasswordsDoNotMatchError"><value>Les mots de passe ne correspondent pas.</value></data>
-	<data name="Auth.AdminSetup.UsernameExistsError"><value>Un utilisateur avec ce nom d'utilisateur existe déjà.</value></data>
-	<data name="Auth.AdminSetup.EmailExistsError"><value>Un utilisateur avec cette adresse e-mail existe déjà.</value></data>
 	<data name="Auth.CliAuth.Title"><value>Approuver l'accès CLI</value></data>
 	<data name="Auth.CliAuth.Subtitle"><value>Autorisez ce terminal à utiliser votre compte Oscova.</value></data>
 	<data name="Auth.CliAuth.CodeLabel"><value>Code</value></data>

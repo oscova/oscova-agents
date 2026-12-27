@@ -1,6 +1,5 @@
 using Microsoft.Extensions.Logging;
 using Oscova.Agents.Definitions;
-using Oscova.Agents.Policies;
 using Oscova.Agents.Host.Services.Api;
 using Oscova.Agents.Host.Services.Realtime;
 using Spectre.Console;
@@ -100,7 +99,7 @@ public sealed class CliAskRunner(ILogger<AGUIChatClient> logger)
                 activity = BeginChatActivity();
             };
 
-            await client.RunAsync(threadId, runId, prompt, agent.Id, options.ModelProviderId, ToolApprovalRunMode.UseAgentPolicy, [], cancellationToken).ConfigureAwait(false);
+            await client.RunAsync(threadId, runId, prompt, agent.Id, options.ModelProviderId, cancellationToken).ConfigureAwait(false);
         }
         finally
         {

@@ -13,22 +13,15 @@
 @if (UserScope.IsInRole("Admin"))
 {
     <button type="button"
-            class="@(IconOnly ? "workspace-rail-button relative" : "btn btn-ghost btn-sm whitespace-nowrap")"
+            class="workspace-rail-button relative"
             aria-label="@Label"
             title="@Label"
             @onclick="OpenAsync">
-        @if (IconOnly)
+        <span class="iconify lucide--download size-4.5" aria-hidden="true"></span>
+        <span class="workspace-rail-label">@NavigationLoc.GetOrDefault(NavigationTextKeys.Updates, "Updates")</span>
+        @if (_status?.State == "Available")
         {
-            <span class="iconify lucide--download size-4.5" aria-hidden="true"></span>
-            <span class="workspace-rail-label">@NavigationLoc.GetOrDefault(NavigationTextKeys.Updates, "Updates")</span>
-            @if (_status?.State == "Available")
-            {
-                <span class="status status-primary status-xs absolute end-1 top-1" aria-hidden="true"></span>
-            }
-        }
-        else
-        {
-            @Label
+            <span class="status status-primary status-xs absolute end-1 top-1" aria-hidden="true"></span>
         }
     </button>
 }
@@ -46,8 +39,6 @@
 }
 
 @code {
-    [Parameter] public bool IconOnly { get; set; }
-
     internal const string ClientStatusElementId = "application-update-client-status";
 
     private readonly CancellationTokenSource _disposal = new();

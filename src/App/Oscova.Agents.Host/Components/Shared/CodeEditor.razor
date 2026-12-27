@@ -12,7 +12,6 @@
     [Parameter] public EventCallback<bool> DirtyChanged { get; set; }
     [Parameter] public string? Baseline { get; set; }
     [Parameter] public string FileName { get; set; } = string.Empty;
-    [Parameter] public string? Language { get; set; }
     [Parameter] public bool Disabled { get; set; }
     [Parameter] public bool HighlightVariables { get; set; }
     [Parameter] public string? Class { get; set; }
@@ -23,7 +22,6 @@
     private string _syncedValue = string.Empty;
     private string _syncedLanguage = string.Empty;
     private bool _syncedDisabled;
-    private bool _syncedHighlightVariables;
     private bool _disposed;
     private DotNetObjectReference<CodeEditor>? _self;
     private string? _syncedBaseline;
@@ -49,7 +47,6 @@
             _syncedValue = Value ?? string.Empty;
             _syncedLanguage = ResolveLanguage();
             _syncedDisabled = Disabled;
-            _syncedHighlightVariables = HighlightVariables;
             _syncedBaseline = Baseline;
             if (DirtyChanged.HasDelegate) { _self = DotNetObjectReference.Create(this); }
 
@@ -62,7 +59,7 @@
                     label = FileName,
                     value = _syncedValue,
                     readOnly = _syncedDisabled,
-                    highlightVariables = _syncedHighlightVariables,
+                    highlightVariables = HighlightVariables,
                     baseline = Baseline,
                     observer = _self
                 });
@@ -138,21 +135,10 @@
             _syncedDisabled = Disabled;
             await _module.InvokeVoidAsync("setReadOnly", _handle, _syncedDisabled);
         }
-
-        if (HighlightVariables != _syncedHighlightVariables)
-        {
-            await _module.InvokeVoidAsync("setHighlightVariables", _handle, HighlightVariables);
-            _syncedHighlightVariables = HighlightVariables;
-        }
     }
 
     private string ResolveLanguage()
     {
-        if (!string.IsNullOrWhiteSpace(Language))
-        {
-            return Language;
-        }
-
         string fileName = FileName ?? string.Empty;
 
         return Path.GetExtension(fileName).ToLowerInvariant() switch

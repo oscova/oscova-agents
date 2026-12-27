@@ -87,8 +87,6 @@
 	private bool _operatorCreated;
 	private string? _pendingNavUrl;
 
-	[Parameter] public EventCallback OnSuccess { get; set; }
-	[Parameter] public bool RedirectOnSuccess { get; set; }
 	[Parameter] public string? SecondaryActionLabel { get; set; }
 	[Parameter] public string? SecondaryActionUrl { get; set; }
 
@@ -103,7 +101,6 @@
 			{
 				"invalid_credentials" => Loc.GetOrDefault(AuthTextKeys.SignInMismatch, "That didn't match. Try again."),
 				"invalid_ticket" => Loc.GetOrDefault(AuthTextKeys.InvalidLoginTicketError, "Your login session expired. Please try again."),
-				"invalid_profile" => Loc.GetOrDefault(AuthTextKeys.InvalidProfileError, "That profile is no longer available."),
 				_ => null
 			};
 
@@ -148,11 +145,6 @@
 
 			// Trigger a render; OnAfterRenderAsync will perform the navigation after the UI shows busy state
 			await InvokeAsync(StateHasChanged);
-
-			if (OnSuccess.HasDelegate)
-			{
-				await OnSuccess.InvokeAsync();
-			}
 		}
 		catch (Exception ex)
 		{
@@ -175,11 +167,8 @@
 
 	private void NavigateToSecondaryAction()
 	{
-		if (!string.IsNullOrWhiteSpace(SecondaryActionUrl))
-		{
-			var url = QueryHelpers.AddQueryString(SecondaryActionUrl, "returnUrl", LoginNavigation.GetReturnUrl(NavigationManager));
-			NavigationManager.NavigateTo(url, forceLoad: true);
-		}
+		var url = QueryHelpers.AddQueryString(SecondaryActionUrl!, "returnUrl", LoginNavigation.GetReturnUrl(NavigationManager));
+		NavigationManager.NavigateTo(url, forceLoad: true);
 	}
 
 	private sealed class LoginModel

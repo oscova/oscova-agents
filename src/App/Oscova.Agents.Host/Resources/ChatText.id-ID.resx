@@ -625,16 +625,8 @@
 		<value>Menyiapkan asisten Anda...</value>
 
 	</data>
-	<data name="Chat.Start.Greeting">
-		<value>Halo, {0}</value>
-
-	</data>
 	<data name="Chat.Start.InputPlaceholder">
 		<value>Beritahu kami apa yang Anda butuhkan...</value>
-
-	</data>
-	<data name="Chat.Start.Question">
-		<value>Bagaimana saya bisa membantu Anda hari ini?</value>
 
 	</data>
 	<data name="Chat.TextAttachmentKind">
@@ -655,10 +647,6 @@
 	</data>
 	<data name="Chat.ThreadUnreadLabel">
 		<value>Belum dibaca</value>
-
-	</data>
-	<data name="Chat.TodoPanel.Empty">
-		<value>Belum ada tugas.</value>
 
 	</data>
 	<data name="Chat.TodoPanel.ProgressFormat">
@@ -787,7 +775,6 @@
 	<data name="Chat.ToolApprovalExecutionTargetLabel"><value>Target eksekusi</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetHost"><value>Host</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetDisabled"><value>Eksekusi shell dinonaktifkan</value></data>
-	<data name="Chat.ToolApprovalExecutionTargetUnavailable"><value>Target eksekusi tidak tersedia</value></data>
 	<data name="Chat.ToolApprovalHostWarning"><value>Berjalan pada mesin yang menjalankan Oscova dengan izin akun sistem operasinya.</value></data>
 	<data name="Chat.ToolApprovalScriptWarning"><value>Persetujuan menjalankan seluruh skrip. Perintah di dalamnya tidak disetujui secara terpisah.</value></data>
 	<data name="Chat.ApprovalModeSelectorPrefix"><value>Persetujuan:</value></data>

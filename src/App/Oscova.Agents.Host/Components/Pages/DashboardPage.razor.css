@@ -33,10 +33,6 @@
     width: min(92vw, 520px);
 }
 
-.activity-layout-wide .activity-column {
-    width: min(96vw, 760px);
-}
-
 @media (min-width: 1024px) {
     .chat-column ::deep .chat-resume-button {
         display: none;
@@ -121,8 +117,7 @@
 }
 
 @media (max-width: 640px) {
-    .activity-layout-standard .activity-column,
-    .activity-layout-wide .activity-column {
+    .activity-layout-standard .activity-column {
         width: 100%;
     }
 }

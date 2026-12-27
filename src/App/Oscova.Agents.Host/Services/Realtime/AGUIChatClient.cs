@@ -7,7 +7,6 @@ using Microsoft.Extensions.AI;
 using Oscova.Agents.Core.ApiContracts.Chat;
 using Oscova.Agents.Core.Hooks;
 using Oscova.Agents.Host.Constants;
-using Oscova.Agents.Policies;
 
 namespace Oscova.Agents.Host.Services.Realtime;
 
@@ -35,16 +34,12 @@ public sealed class AGUIChatClient(HttpClient httpClient, ILogger<AGUIChatClient
         string userText,
         string? agentId,
         string? modelProviderId,
-        ToolApprovalRunMode approvalRunMode,
-        IReadOnlyList<string> attachmentIds,
         CancellationToken ct)
     {
         var forwardedProps = new Dictionary<string, object?>
         {
             ["modelProviderId"] = modelProviderId,
-            ["agentId"] = agentId,
-            ["approvalRunMode"] = approvalRunMode.ToString(),
-            ["attachmentIds"] = attachmentIds
+            ["agentId"] = agentId
         };
 
         var input = new

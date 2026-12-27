@@ -1,5 +1,4 @@
 using Oscova.Agents.Conversations;
-using Microsoft.Extensions.AI;
 using Oscova.Agents.Core.ApiContracts.Chat;
 using Oscova.Agents.Core.ApiContracts.ModelProviders;
 using Oscova.Agents.Host.Constants;
@@ -182,24 +181,6 @@ public sealed class ChatApiClient(HttpClient httpClient) : ApiClientBase
             ?? throw new InvalidOperationException("The saved child chat was not returned.");
     }
 
-    /// <summary>Returns the recent thread the dashboard should resume, or null when the start screen should show.</summary>
-    public async Task<ChatThread?> GetRecentCurrentThreadAsync(CancellationToken ct = default)
-    {
-        using var response = await httpClient.GetAsync(ApiRoutes.Chat.RecentCurrentThread, ct).ConfigureAwait(false);
-        if (response.StatusCode == HttpStatusCode.NoContent)
-        {
-            return null;
-        }
-
-        await EnsureSuccessAsync(response).ConfigureAwait(false);
-        return await response.Content.ReadFromJsonAsync<ChatThread>(cancellationToken: ct).ConfigureAwait(false);
-    }
-
-    public async Task<IReadOnlyList<ChatMessage>> GetSessionMessagesAsync(string threadId, CancellationToken ct = default)
-    {
-        return await httpClient.GetFromJsonAsync<List<ChatMessage>>(ApiRoutes.Chat.SessionMessages(threadId), ct).ConfigureAwait(false) ?? [];
-    }
-
     public async Task<ChatSessionInspectorSnapshot> GetSessionInspectorAsync(string threadId, CancellationToken ct = default)
     {
         return await httpClient.GetFromJsonAsync<ChatSessionInspectorSnapshot>(ApiRoutes.Chat.SessionInspector(threadId), ct)
@@ -342,12 +323,6 @@ public sealed class ChatApiClient(HttpClient httpClient) : ApiClientBase
 .ConfigureAwait(false) ?? new ChatThread();
     }
 
-    public async Task SaveThreadAsync(ChatThread thread, CancellationToken ct = default)
-    {
-        using var response = await httpClient.PutAsJsonAsync(ApiRoutes.Chat.Thread(thread.Id), thread, ct).ConfigureAwait(false);
-        await EnsureSuccessAsync(response).ConfigureAwait(false);
-    }
-
     /// <summary>Updates the title of one chat thread owned by the current user.</summary>
     public async Task RenameThreadAsync(string threadId, string title, CancellationToken ct = default)
     {
@@ -403,11 +378,6 @@ public sealed class ChatApiClient(HttpClient httpClient) : ApiClientBase
         IReadOnlyList<PendingChatAttachment> attachments,
         CancellationToken ct = default)
     {
-        if (attachments.Count == 0)
-        {
-            return Array.Empty<StagedAttachmentResponse>();
-        }
-
         using var form = new MultipartFormDataContent();
         foreach (var attachment in attachments)
         {

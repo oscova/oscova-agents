@@ -1,23 +1,13 @@
-const charts = new Map();
-
-const chartTargets = {
-    usage: "metrics-usage-chart",
-    tokenMix: "metrics-token-mix-chart",
-    distribution: "metrics-distribution-chart"
-};
+const charts = [];
 
 export function renderMetricsDashboardCharts(payload) {
-    if (typeof window === "undefined" || !window.ApexCharts || !payload) {
-        return;
-    }
-
-    renderOrUpdate("usage", buildUsageOptions(payload));
-    renderOrUpdate("tokenMix", buildTokenMixOptions(payload));
-    renderOrUpdate("distribution", buildDistributionOptions(payload));
+    renderChart("metrics-usage-chart", buildUsageOptions(payload));
+    renderChart("metrics-token-mix-chart", buildTokenMixOptions(payload));
+    renderChart("metrics-distribution-chart", buildDistributionOptions(payload));
 }
 
 export function disposeMetricsDashboardCharts() {
-    for (const chart of charts.values()) {
+    for (const chart of charts) {
         try {
             chart.destroy();
         } catch {
@@ -25,54 +15,22 @@ export function disposeMetricsDashboardCharts() {
         }
     }
 
-    charts.clear();
+    charts.length = 0;
 }
 
-function renderOrUpdate(name, options) {
-    const element = document.getElementById(chartTargets[name]);
+function renderChart(elementId, options) {
+    // The user can leave the page while the call is on its way.
+    const element = document.getElementById(elementId);
     if (!element) {
-        destroyChart(name);
         return;
     }
 
-    const existingChart = charts.get(name);
-    if (existingChart) {
-        try {
-            existingChart.updateOptions(options, true, true);
-        } catch {
-            destroyChart(name);
-        }
-
-        return;
-    }
-
-    try {
-        const chart = new window.ApexCharts(element, options);
-        charts.set(name, chart);
-        chart.render();
-    } catch {
-        destroyChart(name);
-    }
-}
-
-function destroyChart(name) {
-    const chart = charts.get(name);
-    if (!chart) {
-        return;
-    }
-
-    try {
-        chart.destroy();
-    } catch {
-        // ApexCharts may already have detached during Blazor disposal.
-    }
-
-    charts.delete(name);
+    const chart = new ApexCharts(element, options);
+    charts.push(chart);
+    chart.render();
 }
 
 function buildUsageOptions(payload) {
-    const labels = readStringArray(payload.labels);
-
     return withBaseOptions({
         chart: {
             type: "line",
@@ -82,23 +40,23 @@ function buildUsageOptions(payload) {
         },
         series: [
             {
-                name: readNamedValues(payload.tokenMix)[0]?.name || "Input",
-                data: readNumberArray(payload.inputTokens, labels.length)
+                name: payload.tokenMix[0].name,
+                data: payload.inputTokens
             },
             {
-                name: readNamedValues(payload.tokenMix)[1]?.name || "Output",
-                data: readNumberArray(payload.outputTokens, labels.length)
+                name: payload.tokenMix[1].name,
+                data: payload.outputTokens
             },
             {
-                name: typeof payload.egressName === "string" ? payload.egressName : "Egress",
-                data: readNumberArray(payload.egress, labels.length)
+                name: payload.egressName,
+                data: payload.egress
             }
         ],
         stroke: {
             curve: "smooth",
             width: 3
         },
-        xaxis: { categories: labels },
+        xaxis: { categories: payload.labels },
         yaxis: [
             { min: 0 },
             { min: 0, show: false },
@@ -111,8 +69,6 @@ function buildUsageOptions(payload) {
 }
 
 function buildTokenMixOptions(payload) {
-    const tokenMix = readNamedValues(payload.tokenMix);
-
     return withBaseOptions({
         chart: {
             type: "donut",
@@ -121,8 +77,8 @@ function buildTokenMixOptions(payload) {
             toolbar: { show: false },
             background: "transparent"
         },
-        series: tokenMix.map((item) => item.value),
-        labels: tokenMix.map((item) => item.name),
+        series: payload.tokenMix.map((item) => item.value),
+        labels: payload.tokenMix.map((item) => item.name),
         legend: {
             position: "top",
             horizontalAlign: "left"
@@ -146,7 +102,7 @@ function buildTokenMixOptions(payload) {
                         value: { formatter: (value) => formatWholeNumber(value) },
                         total: {
                             show: true,
-                            label: typeof payload.tokenMixTotal === "string" ? payload.tokenMixTotal : "Total",
+                            label: payload.tokenMixTotal,
                             formatter: (chart) => formatWholeNumber(chart.globals.seriesTotals.reduce((sum, value) => sum + value, 0))
                         }
                     }
@@ -158,9 +114,6 @@ function buildTokenMixOptions(payload) {
 }
 
 function buildDistributionOptions(payload) {
-    const data = readNamedValues(payload.distribution);
-    const title = typeof payload.distributionTitle === "string" ? payload.distributionTitle : "";
-
     return withBaseOptions({
         chart: {
             type: "bar",
@@ -170,12 +123,12 @@ function buildDistributionOptions(payload) {
         },
         series: [
             {
-                name: title,
-                data: data.map((item) => item.value)
+                name: payload.distributionTitle,
+                data: payload.distribution.map((item) => item.value)
             }
         ],
         xaxis: {
-            categories: data.map((item) => item.name),
+            categories: payload.distribution.map((item) => item.name),
             labels: {
                 formatter: (value) => formatCompactNumber(value)
             }
@@ -210,10 +163,7 @@ function withBaseOptions(options) {
 
     return {
         ...options,
-        dataLabels: {
-            enabled: false,
-            ...(options.dataLabels ?? {})
-        },
+        dataLabels: { enabled: false },
         grid: {
             ...baseGrid,
             ...(options.grid ?? {})
@@ -227,36 +177,6 @@ function withBaseOptions(options) {
             text: ""
         }
     };
-}
-
-function readStringArray(value) {
-    if (!Array.isArray(value)) {
-        return [];
-    }
-
-    return value.map((item) => (typeof item === "string" ? item : String(item ?? "")));
-}
-
-function readNumberArray(value, length) {
-    const numbers = Array.isArray(value) ? value.map(toNumber) : [];
-    if (!Number.isInteger(length) || length <= numbers.length) {
-        return numbers;
-    }
-
-    return numbers.concat(Array.from({ length: length - numbers.length }, () => 0));
-}
-
-function readNamedValues(value) {
-    if (!Array.isArray(value)) {
-        return [];
-    }
-
-    return value
-        .map((item) => ({
-            name: typeof item?.name === "string" ? item.name : String(item?.name ?? ""),
-            value: toNumber(item?.value)
-        }))
-        .filter((item) => item.name.length > 0 || item.value > 0);
 }
 
 function toNumber(value) {

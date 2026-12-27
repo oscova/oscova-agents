@@ -8,9 +8,6 @@
         data-countdown="@CommonLoc.GetOrDefault(CommonTextKeys.ReconnectCountdown, "Trying again in {0} seconds.")"
         data-failed="@CommonLoc.GetOrDefault(CommonTextKeys.ReconnectFailed, "Couldn't reconnect. Check your connection and try again.")"
         data-expired="@CommonLoc.GetOrDefault(CommonTextKeys.ReconnectExpired, "Your session ended. Reload to continue. Unsaved changes may be lost.")"
-        data-paused="@CommonLoc.GetOrDefault(CommonTextKeys.ReconnectPaused, "Your session is paused. Resume to continue.")"
-        data-resuming="@CommonLoc.GetOrDefault(CommonTextKeys.ReconnectResuming, "Resuming your session…")"
-        data-resume-failed="@CommonLoc.GetOrDefault(CommonTextKeys.ReconnectResumeFailed, "Couldn't resume your session. Try again.")"
         data-updating="@CommonLoc.GetOrDefault(CommonTextKeys.ReconnectUpdating, "This page reloads when Oscova restarts. You may need to sign in again.")">
     <div class="modal-box custom-reconnect-box">
         <h2 id="custom-reconnect-title" aria-live="polite" aria-atomic="true">@CommonLoc.GetOrDefault(CommonTextKeys.ReconnectTitle, "Connection to Oscova")</h2>
@@ -20,9 +17,6 @@
         <div class="custom-reconnect-actions">
             <button id="custom-reconnect-retry" type="button" class="btn" hidden>
                 @CommonLoc.GetOrDefault(CommonTextKeys.Retry, "Retry")
-            </button>
-            <button id="custom-reconnect-resume" type="button" class="btn" hidden>
-                @CommonLoc.GetOrDefault(CommonTextKeys.Resume, "Resume")
             </button>
             <button id="custom-reconnect-reload" type="button" class="btn" hidden>
                 @CommonLoc.GetOrDefault(CommonTextKeys.Reload, "Reload")
