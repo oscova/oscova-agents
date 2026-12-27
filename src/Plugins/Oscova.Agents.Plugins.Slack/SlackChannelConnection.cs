@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Net;
 using System.Net.Http.Headers;
 using System.Net.WebSockets;
 using System.Text.Json;
@@ -140,7 +141,8 @@ internal sealed class SlackChannelConnection : IChannelConnection, ISlashCommand
 
             if (!_eventGuard.TryAccept(callback, _appId, _botUserId, out var message)) { return Task.CompletedTask; }
 
-            var inbound = new ChannelMessage(message.Text ?? string.Empty, message.User, message.User,
+            // The host gets &, < and > as the user typed them. Slack delivers them as HTML entities.
+            var inbound = new ChannelMessage(WebUtility.HtmlDecode(message.Text) ?? string.Empty, message.User, message.User,
                 message.Channel, message.ThreadTs, GetAttachments(message),
                 (text, ct) => _sender!.SendAsync(message.Channel, message.ThreadTs, text, ct), IsBot: false,
                 SendFileAsync: (name, content, ct) => UploadAsync(name, content, "channel_id", message.Channel, message.ThreadTs, ct));
