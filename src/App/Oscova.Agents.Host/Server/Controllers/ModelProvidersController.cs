@@ -279,7 +279,9 @@ public sealed class ModelProvidersController(
         return Ok(result);
     }
 
+    // A missing permission answers 403 with the permission to ask for.
     [HttpPost("available-models")]
+    [GovernedConfigurationException]
     public async Task<ActionResult<AvailableModelsResult>> GetAvailableModels([FromBody] ModelProviderConfig request, CancellationToken ct)
     {
         var userScope = await GetUserScopeAsync(ct);
