@@ -1,6 +1,6 @@
 # Egress audit
 
-Use the Egress Audit to identify the external service, time, and chat, task, agent, provider, model, or tool involved in outbound activity. It lists cloud-classified provider calls, Internet-classified tools, connected-channel replies, and cloud embedding activity.
+Use the Egress Audit to identify the external service, time, and chat, task, agent, provider, model, or tool involved in outbound activity. It lists cloud-classified provider calls, Internet-classified tools, messages and files sent to connected channels, and cloud embedding activity.
 
 > **Note:**
 > **Egress** describes outbound activity recorded by these integrations. An entry can describe an attempted call and does not by itself prove successful delivery.
@@ -78,14 +78,15 @@ The audit records provider, tool and embedding egress events, for example:
 
 - A chat or task using a hosted model provider.
 - A task using an internet-connected tool.
-- A Discord or Telegram run sending its outbound reply.
+- Each reply on a connected channel, recorded as the channel name followed by `_reply`, such as `telegram_reply`. Replies include answers, approval requests, questions, confirmations, command results and notices.
+- An agent notifying you on Telegram, Discord or Slack, recorded as the channel name followed by `_notify`, such as `telegram_notify`.
 - An agent sending a file to Telegram, Discord or Slack, recorded as the channel name followed by `_file`, such as `slack_file`. Each upload attempt appears once.
 - Conversation-memory or Library indexing and search using a cloud embedding model.
 
 When tracing an event, account for what each integration records:
 
-- Inbound Discord and Telegram gateway, polling and attachment traffic does not appear. Only the outbound reply carries run output to the channel service.
-- Local provider activity can appear in dashboard token totals without creating a provider egress event. Connected-channel replies appear even when the agent uses a local model.
+- Inbound Discord and Telegram gateway, polling and attachment traffic does not appear. Only outbound messages and files do.
+- Local provider activity can appear in dashboard token totals without creating a provider egress event. Channel messages appear even when the agent uses a local model or offline mode is on.
 - The **Memory indexing** and **Memory search** source labels also cover Library embedding work.
 - Tool events include successful and failed invocations, and a provider event can be recorded before its request finishes. An event does not prove that a remote call succeeded.
 - The audit is not a complete network monitor. Network access by host commands, network-enabled containers or tools declared **Can reach network** is not captured as a complete list of destinations. Review those permissions alongside the audit.

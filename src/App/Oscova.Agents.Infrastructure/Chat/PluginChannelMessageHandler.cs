@@ -71,18 +71,18 @@ public sealed class PluginChannelMessageHandler(
             var raw = files.Select(file => ChannelAttachmentPreflight.Map(file.FileName, file.ContentType, file.Size)).ToArray();
             var response = await turnProcessor.ProcessAsync(new TextChannelTurnInput(
                 ElicitationChannel.Plugin, userScope.UserId, userScope, message.Text, raw, origin, message.SenderId,
-                (threadId, ct) => StageAsync(threadId, files, ct), message.ReplyAsync,
+                (threadId, ct) => StageAsync(threadId, files, ct),
                 TextChannelRoute.ForPlugin(channel.Id, channel.Title, agentId), command), _lifetime.Token).ConfigureAwait(false);
             if (!string.IsNullOrWhiteSpace(response))
             {
-                await message.ReplyAsync(response, _lifetime.Token).ConfigureAwait(false);
+                await turnProcessor.SendReplyAsync(origin, response, _lifetime.Token).ConfigureAwait(false);
             }
         }
         catch (HookDeniedException ex)
         {
             try
             {
-                await message.ReplyAsync(string.IsNullOrWhiteSpace(ex.Message)
+                await turnProcessor.SendReplyAsync(origin, string.IsNullOrWhiteSpace(ex.Message)
                     ? "That request was blocked by a configured hook." : ex.Message, _lifetime.Token).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (_lifetime.IsCancellationRequested) { }

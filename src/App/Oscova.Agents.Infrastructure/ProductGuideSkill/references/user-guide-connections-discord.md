@@ -58,7 +58,7 @@ See [Notifications and agent messages](references/user-guide-automation-agent-ta
 | Workspace files | An agent with `notification__send_file` can send you a workspace file in the channel where you wrote, or as a DM when you ask from web chat or a task. See [Send files to Telegram, Discord or Slack](references/user-guide-connections-send-files.md). |
 | Unavailable agent | If the saved agent is deleted or no longer shared with you, the next message uses your main agent. The stale selection cannot enter or continue the former agent's conversation. |
 | History and metrics | Runs appear in the selected agent's current chat and in metrics. A session started from Discord has the title **Discord**. |
-| Egress Audit | Records outbound replies. Inbound gateway traffic and attachment downloads stay outside the ledger. |
+| Egress Audit | Records every message and file sent to Discord, including approval requests, questions and notices. Inbound gateway traffic and attachment downloads stay outside the ledger. |
 
 ### Attachments
 

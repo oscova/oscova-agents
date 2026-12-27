@@ -17,7 +17,6 @@ using Oscova.Agents.Infrastructure.Notifications;
 using Oscova.Agents.Infrastructure.Users;
 using Oscova.Agents.Infrastructure.Metrics;
 using Oscova.Agents.Middleware;
-using Oscova.Agents.Policies;
 using Oscova.Agents.Providers;
 using Oscova.Agents.Workspace;
 
@@ -61,7 +60,7 @@ public sealed class TextChannelTurnProcessor(
                 var (reply, request) = await RunCommandAsync(input, command, ct).ConfigureAwait(false);
                 if (request is null) { return reply; }
 
-                if (reply.Length > 0) { await input.SendReplyAsync(reply, ct).ConfigureAwait(false); }
+                if (reply.Length > 0) { await SendReplyAsync(input.Origin, reply, ct).ConfigureAwait(false); }
 
                 input = request;
             }
@@ -103,6 +102,20 @@ public sealed class TextChannelTurnProcessor(
         {
             input.UserScope.TextChannelRunGate.Release();
         }
+    }
+
+    /// <summary>Records a channel reply in the owner's Egress Audit, then sends it, so every text that can leave has a row.</summary>
+    public async Task SendReplyAsync(PluginElicitationOrigin origin, string text, CancellationToken ct, string? threadId = null, string? agentId = null)
+    {
+        await egressAuditStore.AppendAsync(origin.Key.OwnerId, new EgressAuditRecord
+        {
+            Kind = EgressAuditKinds.Tool,
+            Source = EgressAuditKinds.SourceChat,
+            ThreadId = threadId,
+            AgentId = agentId,
+            ToolName = $"{origin.Key.ChannelId}_reply"
+        }, ct).ConfigureAwait(false);
+        await origin.SendAsync(text, ct).ConfigureAwait(false);
     }
 
     private async Task<bool> TrySteerAsync(TextChannelTurnInput input, CancellationToken ct)
@@ -281,6 +294,7 @@ public sealed class TextChannelTurnProcessor(
         var replacedWhileWaiting = false;
         var origin = input.Origin with
         {
+            SendAsync = (text, token) => SendReplyAsync(input.Origin, text, token, thread.Id, agentDefinition.Id),
             CancelRun = () =>
             {
                 replacedWhileWaiting = true;
@@ -598,13 +612,11 @@ public sealed class TextChannelTurnProcessor(
                 // The channel reply is the outbound transport for this run; attachment downloads are ingress.
                 try
                 {
-                    await input.SendReplyAsync(replyText, runCancellation.Token).ConfigureAwait(false);
-                    toolInvocationLedger.RecordCompleted(channel.ReplyAuditName, NetworkScope.Egress);
+                    await origin.SendAsync(replyText, runCancellation.Token).ConfigureAwait(false);
                 }
                 catch (OperationCanceledException) when (runCancellation.IsCancellationRequested) { throw; }
                 catch (Exception ex)
                 {
-                    toolInvocationLedger.RecordFailed(channel.ReplyAuditName, NetworkScope.Egress);
                     logger.LogError(ex, "Channel reply failed for user {UserId} on {ChannelId}.", ownerUserId, channel.ChannelId);
                 }
 
@@ -675,7 +687,6 @@ public sealed record TextChannelTurnInput(
     PluginElicitationOrigin Origin,
     string SenderId,
     Func<string, CancellationToken, Task<List<ChatAttachment>>> StageAttachmentsAsync,
-    Func<string, CancellationToken, Task> SendReplyAsync,
     TextChannelRoute Route,
     ConversationCommand? Command = null)
 {
@@ -685,12 +696,12 @@ public sealed record TextChannelTurnInput(
 
 /// <summary>Supplies private execution identity and agent selection independently from the plugin transport.</summary>
 public sealed record TextChannelRoute(RunExecutionKind RunKind, string HookKind, ToolApprovalChannel ApprovalChannel,
-    string Title, string MetricsSource, string ReplyAuditName, string? AgentId, string ChannelId)
+    string Title, string MetricsSource, string? AgentId, string ChannelId)
 {
     /// <summary>Maps plugin channels to host-owned run and hook identities.</summary>
     public static TextChannelRoute ForPlugin(string channelId, string title, string? agentId)
         => new(RunExecutionKind.ChannelChat, HookExecutionKinds.ChannelChat, ToolApprovalChannel.Plugin,
-            title, channelId, $"{channelId}_reply", agentId, channelId);
+            title, channelId, agentId, channelId);
 
     /// <summary>Names a channel's audited file uploads, separate from its text replies.</summary>
     public static string FileAuditName(string channelId) => $"{channelId}_file";

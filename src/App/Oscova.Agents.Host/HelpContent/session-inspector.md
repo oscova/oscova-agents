@@ -1,6 +1,6 @@
 # Session Inspector
 
-Review a saved chat or task-run conversation alongside its audited egress (cloud providers, Internet tools, connected-channel replies and cloud embeddings).
+Review a saved chat or task-run conversation alongside its audited egress (cloud providers, Internet tools, messages sent to connected channels and cloud embeddings).
 
 ## Review a session
 

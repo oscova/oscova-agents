@@ -30,7 +30,7 @@ Your messages go only to your model provider, to the Internet tools you let the 
 | `alphacephei.com` | When you download a spoken-language model in **Preferences → Live Voice** | The selected Vosk model archive. Wake detection then runs on the Oscova host. |
 | Your model provider | Every chat turn | Your messages, to the provider you configured. With a local provider such as Ollama this stays on your machine or LAN. |
 | Internet tools you enable | When the agent calls a tool classified as **Internet**, such as web search | The tool's request, such as the search query, to that tool's service. Each call is listed in the Egress Audit. |
-| Messaging channels you connect | When an agent replies on a connected channel such as Discord, Telegram or Slack | The reply, to that channel's service. Each reply is listed in the Egress Audit. |
+| Messaging channels you connect | When Oscova sends a message or file to a connected channel such as Discord, Telegram or Slack | The message or file, to that channel's service. Each one is listed in the Egress Audit. |
 
 Windows itself, your browser and other programs make their own connections. The Ollama desktop app, for example, checks ollama.com for its own updates.
 

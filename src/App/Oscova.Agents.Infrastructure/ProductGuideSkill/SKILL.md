@@ -125,7 +125,7 @@ Use this when the user is new, wants to get to know Oscova, or asks what you or 
 
 #### Monitoring
 
-- [Egress audit](references/user-guide-monitoring-egress-audit.md): See what data your AI agents sent off your machine. The Egress Audit lists cloud-provider calls, Internet-tool calls, connected-channel replies and cloud embedding activity.
+- [Egress audit](references/user-guide-monitoring-egress-audit.md): See what data your AI agents sent off your machine. The Egress Audit lists cloud-provider calls, Internet-tool calls, messages sent to connected channels and cloud embedding activity.
 - [Metrics dashboard](references/user-guide-monitoring-metrics-dashboard.md): Read 30 days of AI agent token, estimated cost, tool, task and egress activity in the Oscova Agents metrics dashboard, including the admin per-user view.
 - [Session inspector](references/user-guide-monitoring-session-inspector.md): Inspect what an AI agent saw. The session inspector shows saved chat and task-run conversations, tool calls, egress entries and downloadable JSON evidence.
 

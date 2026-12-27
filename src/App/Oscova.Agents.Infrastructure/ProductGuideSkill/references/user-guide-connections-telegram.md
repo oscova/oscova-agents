@@ -56,7 +56,7 @@ See [Notifications and agent messages](references/user-guide-automation-agent-ta
 | Workspace files | An agent with `notification__send_file` can send you a workspace file in your private chat with the bot. See [Send files to Telegram, Discord or Slack](references/user-guide-connections-send-files.md). |
 | Unavailable agent | If the saved agent is deleted or no longer shared with you, the next message uses your main agent. The stale selection cannot enter or continue the former agent's conversation. |
 | History and metrics | Runs appear in the selected agent's current chat and in metrics. A session started from Telegram has the title **Telegram**. |
-| Egress Audit | Records outbound replies. Inbound polling and attachment downloads stay outside the ledger. |
+| Egress Audit | Records every message and file sent to Telegram, including approval requests, questions and notices. Inbound polling and attachment downloads stay outside the ledger. |
 | External traffic | Telegram polling and replies always use Telegram's external network service. A local-only user or agent does not download message attachments, but it does not make the Telegram channel itself offline. |
 
 ### Attachments

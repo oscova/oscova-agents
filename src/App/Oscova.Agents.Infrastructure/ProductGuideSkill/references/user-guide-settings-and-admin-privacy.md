@@ -91,7 +91,7 @@ Offline mode does not stop those bot connections, but local-only runs do not dow
 | Incoming message | Messages received through a channel run the selected agent under the user's global and agent-level local-only policy. Model, embedding, speech, shell and tool execution can stay local while the channel transport remains external. |
 | Agent selection | Choose any agent you can use for Discord, Telegram or Slack. Your user key encrypts the conversation. Unlock your Vault Password before using the connection. If the agent is deleted or you lose access, your main agent handles the next message. |
 | File uploads | An agent with `notification__send_file` can upload a workspace file to a running channel, also in Offline mode and for **Local only** agents, the same as a text reply. See [Send files to Telegram, Discord or Slack](references/user-guide-connections-send-files.md). |
-| Audit coverage | Outbound channel replies and sent files appear in the run's Egress Audit. Inbound gateway, polling and attachment transport stay outside that ledger because they bring data into Oscova rather than sending run data out. |
+| Audit coverage | Every message and file sent to a connected channel appears in the Egress Audit. Inbound gateway, polling and attachment transport stay outside that ledger because they bring data into Oscova rather than sending run data out. |
 
 To disconnect a transport now, select **Stop Bot** in the Discord, Telegram or Slack settings.
 

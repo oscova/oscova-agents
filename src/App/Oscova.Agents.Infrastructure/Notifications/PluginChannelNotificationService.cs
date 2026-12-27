@@ -1,6 +1,8 @@
 using Oscova.Agents.Harness;
 using System.Text.Json;
 using Oscova.Agents.Core.Channels;
+using Oscova.Agents.Core.Conversation;
+using Oscova.Agents.Policies;
 using Oscova.Agents.Tasks;
 using Oscova.Agents.Core.Settings;
 using Oscova.Agents.Infrastructure.Chat;
@@ -36,7 +38,16 @@ public sealed class PluginChannelNotificationService(string channelId, IChannelM
 
     private async Task SendAndBindAsync(string userId, string threadId, string message, CancellationToken ct)
     {
-        await manager.SendNotificationAsync(userId, channelId, message, ct).ConfigureAwait(false);
+        // The run's Egress Audit lists each attempted channel notification apart from the notify tool itself.
+        var ledger = new RunContextAccessor().Current?.ToolInvocationLedger;
+        try { await manager.SendNotificationAsync(userId, channelId, message, ct).ConfigureAwait(false); }
+        catch
+        {
+            ledger?.RecordFailed($"{channelId}_notify", NetworkScope.Egress);
+            throw;
+        }
+
+        ledger?.RecordCompleted($"{channelId}_notify", NetworkScope.Egress);
         bindings.Bind(userId, channelId, threadId, uiSettings.ChatResumeWindowMinutes);
     }
 

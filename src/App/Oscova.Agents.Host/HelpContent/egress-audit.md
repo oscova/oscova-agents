@@ -1,6 +1,6 @@
 # Egress Audit
 
-Review which external services Oscova contacted and why. The audit covers cloud providers, Internet tools, connected-channel replies and cloud embeddings for conversation memory or Library.
+Review which external services Oscova contacted and why. The audit covers cloud providers, Internet tools, messages sent to connected channels and cloud embeddings for conversation memory or Library.
 
 ## Review events
 

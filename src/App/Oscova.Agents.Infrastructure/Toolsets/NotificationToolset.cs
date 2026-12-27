@@ -19,7 +19,7 @@ public sealed class NotificationToolset(
     RunContextAccessor runContextAccessor,
     IEnumerable<IChannelNotificationService> channelServices) : IAgentToolset
 {
-    // Intentionally omit ToolNetworkScope: user-configured channels are user-owned, not product egress.
+    // Intentionally omit ToolNetworkScope: it would hide notify in Offline mode, and each channel send records its own audit row.
     [DisplayName("notify")]
     [AgentTool]
     [Description("""

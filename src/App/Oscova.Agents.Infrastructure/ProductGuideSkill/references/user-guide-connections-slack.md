@@ -99,7 +99,7 @@ Oscova accepts direct messages from the saved user and workspace. Group, shared-
 |---|---|
 | Threads and prompts | Direct-message threads share the selected agent's current Oscova conversation. A reply to a pending approval or follow-up question is consumed as that answer. |
 | Agent and settings | The selected agent's current provider, tools, memory and privacy settings apply. If that agent becomes unavailable, the next message uses the main agent. |
-| Replies | Replies are recorded in the run's Egress Audit. Long replies are sent in multiple Slack messages. |
+| Replies | The Egress Audit records every message and file sent to Slack, including approval requests, questions and notices. Long replies are sent in multiple Slack messages. |
 | Transport | Slack transport uses Slack's external servers for inbound messages, approvals and replies, even when the agent is local-only. |
 
 ### Attachments
