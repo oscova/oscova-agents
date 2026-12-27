@@ -68,9 +68,10 @@ public sealed class GmailChannelConnection(AgentPluginContext context, ChannelCo
     /// <inheritdoc />
     protected override async Task MarkReadAsync(IReadOnlyList<EmailMessage> messages, CancellationToken ct)
     {
-        foreach (var threadId in messages.Select(message => message.ThreadId).Distinct(StringComparer.Ordinal))
+        // Only the answered messages are marked, so a follow-up that arrived before the reply stays unread for the next check.
+        foreach (var message in messages)
         {
-            await SendAsync(HttpMethod.Post, $"threads/{Uri.EscapeDataString(threadId)}/modify",
+            await SendAsync(HttpMethod.Post, $"messages/{Uri.EscapeDataString(message.Id)}/modify",
                 new { removeLabelIds = new[] { "UNREAD" } }, ct).ConfigureAwait(false);
         }
     }
