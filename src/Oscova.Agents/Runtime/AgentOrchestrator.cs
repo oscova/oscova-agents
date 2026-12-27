@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using Oscova.Agents.Definitions;
 using Oscova.Agents.Collections;
 using Oscova.Agents.Conversations;
+using Oscova.Agents.Harness;
 using Oscova.Agents.Providers;
 using Oscova.Agents.Middleware;
 using Oscova.Agents.Workspace;
@@ -26,6 +27,9 @@ public sealed class AgentOrchestrator(IAgentRunScopeFactory? runScopeFactory = n
 {
     /// <summary>Model requests a run's tool loop may make before the framework forces a final answer.</summary>
     internal const int MaximumToolIterations = 40;
+
+    /// <summary>Longest one tool call may run before it fails, so a tool that never finishes cannot hold a run.</summary>
+    internal TimeSpan ToolTimeLimit { get; init; } = TimeSpan.FromMinutes(20);
 
     private readonly SemaphoreSlim _agentBuildGate = new(1, 1);
 
@@ -218,11 +222,14 @@ public sealed class AgentOrchestrator(IAgentRunScopeFactory? runScopeFactory = n
         {
             // Explicit caps pin framework defaults. Detailed tool exceptions stay out of model-visible
             // results; application code can still inspect FunctionResultContent.Exception.
-            static fic =>
+            fic =>
             {
                 fic.MaximumIterationsPerRequest = MaximumToolIterations;
                 fic.MaximumConsecutiveErrorsPerRequest = 3;
                 fic.IncludeDetailedErrors = false;
+
+                // Innermost invoker, so every later middleware sees a call that ran out of time as a failed call.
+                fic.FunctionInvoker = InvokeWithinTimeLimitAsync;
             }
         };
         var builder = chatClient.AsBuilder()
@@ -300,5 +307,33 @@ public sealed class AgentOrchestrator(IAgentRunScopeFactory? runScopeFactory = n
         }
 
         return AIAgents.GetOrAdd(agent);
+    }
+
+    /// <summary>Runs one tool call and fails it at <see cref="ToolTimeLimit"/>, so the run goes on without it.</summary>
+    private async ValueTask<object?> InvokeWithinTimeLimitAsync(FunctionInvocationContext context, CancellationToken cancellationToken)
+    {
+        // A call that runs another agent is that agent's run, and each of its own tool calls has the limit.
+        if (context.Function.AdditionalProperties.ContainsKey(AgentAsToolProvider.AgentIdProperty))
+        {
+            return await context.Function.InvokeAsync(context.Arguments, cancellationToken).ConfigureAwait(false);
+        }
+
+        using var ending = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        var token = ending.Token;
+
+        // Started apart from the caller, so a tool that blocks its thread still reaches the limit.
+        var call = Task.Run(() => context.Function.InvokeAsync(context.Arguments, token).AsTask());
+        try
+        {
+            return await call.WaitAsync(ToolTimeLimit).ConfigureAwait(false);
+        }
+        catch (TimeoutException) when (!call.IsCompleted)
+        {
+            // Ends a tool that honors its token. One that ignores it is left behind.
+            ending.Cancel();
+            throw new ToolFailureException(
+                $"'{context.Function.Name}' did not finish within {ToolTimeLimit.TotalMinutes:0} minutes.",
+                "It may still be running. Check what it changed before you call it again.");
+        }
     }
 }
