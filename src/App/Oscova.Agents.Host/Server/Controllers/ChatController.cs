@@ -830,10 +830,10 @@ public sealed class ChatController(
     public async Task<ActionResult<ChatGoal>> GetGoal(string threadId, CancellationToken ct)
     {
         var scope = await GetUserScopeAsync(ct);
-        var thread = await scope.ChatThreadRepository.GetThreadAsync(scope.UserId, threadId, ct);
-        if (thread is null) { return NotFound(); }
+        // The chat asks on every live update, so the answer never reads the transcript.
+        if (!await scope.ChatThreadRepository.ThreadExistsAsync(scope.UserId, threadId, ct)) { return NotFound(); }
 
-        var goal = await scope.ConversationGoals.GetAsync(scope.UserId, thread, ct);
+        var goal = await scope.ConversationGoals.GetAsync(scope.UserId, threadId, ct);
         return goal is null ? NoContent() : Ok(goal);
     }
 

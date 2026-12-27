@@ -19,6 +19,18 @@ public sealed class ConversationGoalStore(IAppSettingsRepository settings)
     public Task<ChatGoal?> GetAsync(string userId, ChatThread thread, CancellationToken ct = default) =>
         UpdateAsync(userId, thread, goal => goal, ct);
 
+    /// <summary>Reads a conversation's goal by its identity, without loading the conversation.</summary>
+    public async Task<ChatGoal?> GetAsync(string userId, string threadId, CancellationToken ct = default)
+    {
+        await _gate.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            return _incognito.GetValueOrDefault(threadId)
+                ?? (await ReadAsync(userId, ct).ConfigureAwait(false)).GetValueOrDefault(threadId);
+        }
+        finally { _gate.Release(); }
+    }
+
     /// <summary>Serializes state transitions so stale runs cannot overwrite an edited or cleared goal.</summary>
     public async Task<ChatGoal?> UpdateAsync(string userId, ChatThread thread,
         Func<ChatGoal?, ChatGoal?> update, CancellationToken ct = default)
