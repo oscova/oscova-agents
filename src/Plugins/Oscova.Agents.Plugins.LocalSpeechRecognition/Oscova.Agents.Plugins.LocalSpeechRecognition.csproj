@@ -65,10 +65,6 @@
     <AssemblyMetadata Include="WhisperNativePackageVersion" Value="$(WhisperNativePackageVersion)" />
   </ItemGroup>
 
-  <Target Name="ValidateLocalSpeechEdition" BeforeTargets="PrepareForBuild;GenerateNuspec">
-    <Error Condition="'$(LocalSpeechEdition)' != 'Cpu' and '$(LocalSpeechEdition)' != 'Cuda'" Text="LocalSpeechEdition must be Cpu or Cuda." />
-  </Target>
-
   <!-- Evaluate restored binary roots and the compiled assembly before packing custom manifests.
        NuGet reads these values to name the package file before GenerateNuspec runs. -->
   <Target Name="SetLocalSpeechNuspecProperties" BeforeTargets="_GetOutputItemsFromPack;GenerateNuspec" Condition="'$(LocalSpeechEdition)' == 'Cuda'">

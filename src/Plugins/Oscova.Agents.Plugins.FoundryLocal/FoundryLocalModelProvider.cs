@@ -242,17 +242,7 @@ public sealed class FoundryLocalModelProvider : IModelProvider, IModelDownloadPr
 
         // Native-to-native dependencies bypass AssemblyLoadContext, so load them in dependency order.
         var assembly = typeof(FoundryLocalManager).Assembly;
-        var onnxRuntime = NativeLibrary.Load("onnxruntime", assembly, null);
-        try
-        {
-            var onnxRuntimeGenAi = NativeLibrary.Load("onnxruntime-genai", assembly, null);
-            _onnxRuntimeHandle = onnxRuntime;
-            _onnxRuntimeGenAiHandle = onnxRuntimeGenAi;
-        }
-        catch
-        {
-            NativeLibrary.Free(onnxRuntime);
-            throw;
-        }
+        _onnxRuntimeHandle = NativeLibrary.Load("onnxruntime", assembly, null);
+        _onnxRuntimeGenAiHandle = NativeLibrary.Load("onnxruntime-genai", assembly, null);
     }
 }

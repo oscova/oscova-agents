@@ -102,7 +102,6 @@ internal sealed class SlackChannelConnection : IChannelConnection, ISlashCommand
             _connectTask = _socket.Connect(new SocketModeConnectionOptions { NumberOfConnections = 1 }, _lifetime.Token);
             await _connectTask.WaitAsync(startup.Token).ConfigureAwait(false);
             var appId = await _hello.Task.WaitAsync(startup.Token).ConfigureAwait(false);
-            startup.Token.ThrowIfCancellationRequested();
             lock (_activeApps)
             {
                 if (!_activeApps.Add(appId))
@@ -162,7 +161,6 @@ internal sealed class SlackChannelConnection : IChannelConnection, ISlashCommand
                 !string.Equals(command.TeamId, _workspaceId, StringComparison.Ordinal) ||
                 !string.Equals(command.UserId, _authorizedUserId, StringComparison.Ordinal) ||
                 command.ChannelId?.StartsWith('D') != true ||
-                !SlashCommands.Contains(command.Command, StringComparer.Ordinal) ||
                 (command.Command == "/new" && !string.IsNullOrWhiteSpace(command.Text)))
             {
                 return new SlashCommandResponse();
@@ -201,12 +199,10 @@ internal sealed class SlackChannelConnection : IChannelConnection, ISlashCommand
     [SuppressMessage("Design", "MA0054", Justification = "Vendor exceptions can carry tokens, so only a safe message leaves the plugin.")]
     private async Task<Stream> OpenReadAsync(Uri uri, CancellationToken ct)
     {
-        if (!TryGetSafeFileUri(uri.AbsoluteUri, out var safeUri)) { throw new IOException("Slack attachment URL is not allowed."); }
-
         try
         {
             // The host invokes this only after private attachment policy and hooks allow the download.
-            using var request = new HttpRequestMessage(HttpMethod.Get, safeUri);
+            using var request = new HttpRequestMessage(HttpMethod.Get, uri);
             // The bearer is per request because the shared client also posts file bytes to upload URLs, which take no token.
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _botToken);
             var response = await _files.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);

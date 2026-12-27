@@ -77,12 +77,10 @@ internal sealed class DockerBackgroundJobs(ILogger logger)
             job.Process.StandardInput.Close();
         }
 
-        using var waitCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        waitCts.CancelAfter(DockerPgidWait);
         try
         {
             // A Docker job needs its process group before it can be exposed for management.
-            if (await job.WaitForPgidAsync(DockerPgidWait, waitCts.Token).ConfigureAwait(false) is null) { throw new TimeoutException(); }
+            if (await job.WaitForPgidAsync(DockerPgidWait, cancellationToken).ConfigureAwait(false) is null) { throw new TimeoutException(); }
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -91,7 +89,7 @@ internal sealed class DockerBackgroundJobs(ILogger logger)
             await CleanupAsync(job).ConfigureAwait(false);
             throw;
         }
-        catch (Exception ex) when (!cancellationToken.IsCancellationRequested && (ex is OperationCanceledException or TimeoutException))
+        catch (TimeoutException ex)
         {
             logger.LogWarning(
                 ex,
@@ -168,14 +166,7 @@ internal sealed class DockerBackgroundJobs(ILogger logger)
     {
         await RunDockerExecShellAsync(job.DockerBinary!, job.ContainerName!, $"kill -TERM -{pgid} 2>/dev/null || true", cancellationToken)
             .ConfigureAwait(false);
-        try
-        {
-            await Task.Delay(KillGrace, cancellationToken).ConfigureAwait(false);
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            throw;
-        }
+        await Task.Delay(KillGrace, cancellationToken).ConfigureAwait(false);
 
         if (!job.HasExited)
         {
@@ -348,11 +339,6 @@ internal sealed class DockerBackgroundJobs(ILogger logger)
 
         public void AppendDockerOutputSnapshot(byte[] output, long totalBytes)
         {
-            if (totalBytes <= 0)
-            {
-                return;
-            }
-
             lock (_gate)
             {
                 if (totalBytes <= _dockerOutputBytesRead)
@@ -381,20 +367,12 @@ internal sealed class DockerBackgroundJobs(ILogger logger)
             }
         }
 
-        public bool TryCapturePgid(string line)
+        public void TryCapturePgid(string line)
         {
-            if (!line.StartsWith("PGID:", StringComparison.Ordinal))
+            if (line.StartsWith("PGID:", StringComparison.Ordinal) && long.TryParse(line.AsSpan("PGID:".Length), out long pgid))
             {
-                return false;
+                SetProcessGroupId(pgid);
             }
-
-            if (!long.TryParse(line.AsSpan("PGID:".Length), out long pgid))
-            {
-                return false;
-            }
-
-            SetProcessGroupId(pgid);
-            return true;
         }
 
         public void SetProcessGroupId(long processGroupId)

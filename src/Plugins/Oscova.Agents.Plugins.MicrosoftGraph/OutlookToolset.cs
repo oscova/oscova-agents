@@ -362,11 +362,6 @@ public sealed partial class OutlookToolset : IAgentToolset
         }
 
         var toRecipients = ParseRecipients(to);
-        if (toRecipients.Count == 0)
-        {
-            throw new ToolFailureException("At least one valid email recipient is required.");
-        }
-
         var ccRecipients = ParseRecipients(cc);
 
         return await MicrosoftGraphExecution.ExecuteAsync(async () =>
@@ -483,7 +478,6 @@ public sealed partial class OutlookToolset : IAgentToolset
 
         return [.. value
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Where(address => !string.IsNullOrWhiteSpace(address))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .Select(address => new Recipient
             {

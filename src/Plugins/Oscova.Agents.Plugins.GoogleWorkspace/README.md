@@ -8,7 +8,6 @@ The plugin declares provider titles, service descriptions and Client ID/Client S
 Hosts render these declarations using their own UI. Account connection does not grant tools.
 
 Oscova installs this plugin by default. Configure the Google app through the operator OAuth
-Providers dialog, then connect each user's account in Connected Accounts. Existing custom
-Google tool selections need reselection because plugin-qualified tool names replace built-in names.
+Providers dialog, then connect each user's account in Connected Accounts.
 
 No Google Drive, Docs or other Workspace services are included.

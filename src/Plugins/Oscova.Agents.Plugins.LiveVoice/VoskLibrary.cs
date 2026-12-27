@@ -53,8 +53,6 @@ internal static class VoskLibrary
 
         string grammar = JsonSerializer.Serialize(new[] { phrase, "[unk]" }, GrammarJson);
         nint handle = NewGrammar(GetModelHandle(model), 16000, grammar);
-        if (handle == 0) { throw new InvalidDataException("Vosk could not open the wake phrase grammar."); }
-
         var recognizer = WrapRecognizer(handle);
         recognizer.SetWords(true);
         recognizer.SetPartialWords(true);

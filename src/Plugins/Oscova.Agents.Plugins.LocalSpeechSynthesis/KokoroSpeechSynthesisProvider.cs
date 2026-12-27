@@ -50,11 +50,6 @@ internal sealed class KokoroSpeechSynthesisProvider : ISpeechSynthesisProvider, 
         string? voiceId,
         CancellationToken ct = default)
     {
-        if (string.IsNullOrWhiteSpace(userId))
-        {
-            throw new ArgumentException("userId required", nameof(userId));
-        }
-
         var selectedVoice = string.IsNullOrWhiteSpace(voiceId) ? DefaultVoice : voiceId;
         _sessions.AddOrUpdate(
             userId,
@@ -73,7 +68,7 @@ internal sealed class KokoroSpeechSynthesisProvider : ISpeechSynthesisProvider, 
         SpeechProviderConfig config,
         CancellationToken ct = default)
     {
-        if (!string.IsNullOrWhiteSpace(userId) && _sessions.TryRemove(userId, out var entry))
+        if (_sessions.TryRemove(userId, out var entry))
         {
             entry.Dispose();
         }
@@ -126,18 +121,6 @@ internal sealed class KokoroSpeechSynthesisProvider : ISpeechSynthesisProvider, 
         SpeechSynthesisRequest request,
         CancellationToken ct = default)
     {
-        ArgumentNullException.ThrowIfNull(request);
-
-        if (string.IsNullOrWhiteSpace(userId))
-        {
-            throw new ArgumentException("userId required", nameof(userId));
-        }
-
-        if (string.IsNullOrWhiteSpace(request.Text))
-        {
-            throw new ArgumentException("Text cannot be empty.", nameof(request));
-        }
-
         if (!File.Exists(ModelPath))
         {
             throw new SpeechModelUnavailableException("TTS model 'kokoro.onnx' is not available yet.");

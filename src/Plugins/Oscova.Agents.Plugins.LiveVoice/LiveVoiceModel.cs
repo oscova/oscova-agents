@@ -19,7 +19,7 @@ internal sealed record LiveVoiceModel(string Culture, string Id, long Bytes, str
 
     internal string DirectoryPath(AgentPluginContext context) => Path.Combine(context.ModelStorageDirectory, "vosk", Id);
 
-    // Downloads are shared by users. Only publish a directory after the entire archive verifies and Vosk opens it.
+    // Downloads are shared by users. Only publish a directory after the entire archive verifies.
     private static readonly SemaphoreSlim InstallLock = new(1, 1);
 
     internal async Task InstallAsync(AgentPluginContext context, CancellationToken ct)
@@ -50,11 +50,7 @@ internal sealed record LiveVoiceModel(string Culture, string Id, long Bytes, str
                 if (Directory.Exists(staging)) { Directory.Delete(staging, recursive: true); }
 
                 await ZipFile.ExtractToDirectoryAsync(zip, staging, ct).ConfigureAwait(false);
-                var extracted = Path.Combine(staging, Id);
-                VoskLibrary.Load(context.PluginDirectory);
-                using (VoskLibrary.OpenModel(extracted)) { }
-
-                Directory.Move(extracted, destination);
+                Directory.Move(Path.Combine(staging, Id), destination);
             }
             finally
             {

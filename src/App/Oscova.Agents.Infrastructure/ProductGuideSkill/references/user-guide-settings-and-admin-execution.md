@@ -83,7 +83,7 @@ Containerized MCP connections use the image independently of this selector.
 | Restore defaults | **Use default** restores the bundled instructions and rebuilds after confirmation. A rejected reset preserves the custom Dockerfile. |
 | View output | Closing the page keeps a build running. Reopening obtains status and future output. Each viewer keeps at most 500 lines, and **Clear** clears that viewer. |
 
-Only one manual build can run at a time, and builds have a five-minute deadline. Manual build and reset actions are disabled in Offline mode.
+Only one manual build can run at a time. Manual build and reset actions are disabled in Offline mode.
 
 The default image can be prepared offline only when `node:22-bookworm-slim` and the required build layers are locally cached, so build a missing custom image before enabling Offline mode.
 
