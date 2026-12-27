@@ -89,7 +89,7 @@ public sealed partial class WorkspaceFileAccess
             if (append) { stream.Seek(0, SeekOrigin.End); }
 
             write(stream);
-            stream.Flush();
+            stream.Flush(flushToDisk: true);
             return;
         }
 
@@ -118,7 +118,7 @@ public sealed partial class WorkspaceFileAccess
             using (var stream = new FileStream(handle, FileAccess.Write))
             {
                 write(stream);
-                stream.Flush();
+                stream.Flush(flushToDisk: true);
             }
 
             if (RenameAt(parent.DirectoryDescriptor, temporaryName, parent.DirectoryDescriptor, parent.TargetName) != 0)

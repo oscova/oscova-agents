@@ -15,6 +15,8 @@ internal static class DatabaseStartup
         try
         {
             await ValidateHistoryAsync(context, cancellationToken).ConfigureAwait(false);
+            // A killed start leaves its lock row, and EF Core waits for it forever. The environment lease rules out a second process.
+            await context.Database.ExecuteSqlRawAsync("DROP TABLE IF EXISTS __EFMigrationsLock", cancellationToken).ConfigureAwait(false);
             await context.Database.MigrateAsync(cancellationToken).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)

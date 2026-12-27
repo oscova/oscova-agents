@@ -292,7 +292,7 @@ public sealed class AgentTaskToolset(
                 ? null
                 : await taskRepository.GetRunAsync(userId, task.Id, runId.Trim(), cancellationToken).ConfigureAwait(false);
             // Only saved runs are read: a running run's live messages have not been redacted yet.
-            if (run is null || run.TaskId != task.Id)
+            if (run is null || run.TaskId != task.Id || taskScheduler.GetRunningTasks(userId).Any(running => running.Id == run.Id))
             {
                 throw new ToolFailureException($"runId '{runId}' is not a kept run of this task.",
                     $"Use a finished run id returned by {ToolNaming.BuildToolsetQualifiedName<AgentTaskToolset>(nameof(InspectTaskAsync))}. A running run can be read after it finishes.");

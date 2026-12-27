@@ -408,6 +408,8 @@ public class UserDirectoryService : IUserDirectoryService
 
                     await fileStream.WriteAsync(buffer.AsMemory(0, bytesRead)).ConfigureAwait(false);
                 }
+
+                fileStream.Flush(flushToDisk: true);
             }
 
             File.Move(tempPath, filePath, overwrite: true);

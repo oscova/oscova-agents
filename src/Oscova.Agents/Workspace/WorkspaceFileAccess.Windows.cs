@@ -88,7 +88,7 @@ public sealed partial class WorkspaceFileAccess
             RejectReparsePoint(handle, path.FullPath);
             using var stream = new FileStream(handle, FileAccess.Write);
             write(stream);
-            stream.Flush();
+            stream.Flush(flushToDisk: true);
             return;
         }
 
@@ -111,7 +111,7 @@ public sealed partial class WorkspaceFileAccess
                 try
                 {
                     write(stream);
-                    stream.Flush();
+                    stream.Flush(flushToDisk: true);
                     ReplaceRelativeWindows(handle, parent.DirectoryHandle, parent.TargetName, path.FullPath);
                 }
                 catch

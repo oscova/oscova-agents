@@ -40,6 +40,8 @@ public static class FileUtil
             {
                 await writer.WriteAsync(content.AsMemory(), cancellationToken).ConfigureAwait(false);
                 await writer.FlushAsync(cancellationToken).ConfigureAwait(false);
+                // The rename can reach the disk before the content, so a power cut would leave an empty file.
+                stream.Flush(flushToDisk: true);
             }
             // Close staging handles before publication so readers can open the replacement immediately.
             await MoveOverTargetWithRetryAsync(tempPath, path, cancellationToken).ConfigureAwait(false);
@@ -62,7 +64,7 @@ public static class FileUtil
             await using (var stream = CreateStagingStream(tempPath, asynchronous: true))
             {
                 await content.CopyToAsync(stream, cancellationToken).ConfigureAwait(false);
-                await stream.FlushAsync(cancellationToken).ConfigureAwait(false);
+                stream.Flush(flushToDisk: true);
             }
             // Close staging handles before publication so readers can open the replacement immediately.
             await MoveOverTargetWithRetryAsync(tempPath, path, cancellationToken).ConfigureAwait(false);
@@ -89,6 +91,7 @@ public static class FileUtil
             {
                 writer.Write(content);
                 writer.Flush();
+                stream.Flush(flushToDisk: true);
             }
             // Close staging handles before publication so readers can open the replacement immediately.
             MoveOverTargetWithRetry(tempPath, path);
@@ -112,6 +115,7 @@ public static class FileUtil
         await using (stream.ConfigureAwait(false))
         {
             await stream.WriteAsync(bytes, cancellationToken).ConfigureAwait(false);
+            stream.Flush(flushToDisk: true);
         }
     }
 
@@ -126,7 +130,8 @@ public static class FileUtil
         var lines = new List<string>();
         while (reader.ReadLine() is { } line)
         {
-            lines.Add(line);
+            // A power cut during an append leaves zero bytes, which hold nothing to recover.
+            if (line.Trim('\0') is { Length: > 0 } text) { lines.Add(text); }
         }
 
         return [.. lines];

@@ -112,6 +112,8 @@ public sealed class ChatAttachmentService(
 
                     await output.WriteAsync(buffer.AsMemory(0, read), ct).ConfigureAwait(false);
                 }
+
+                output.Flush(flushToDisk: true);
             }
 
             File.Move(tempPath, finalPath, overwrite: false);
