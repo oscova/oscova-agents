@@ -107,9 +107,6 @@
 	<data name="Common.Close">
 		<value>Cerrar</value>
 	</data>
-	<data name="Common.Connected">
-		<value>Conectado</value>
-	</data>
 	<data name="Common.CopyName">
 		<value>Copia</value>
 	</data>
@@ -121,9 +118,6 @@
 	</data>
 	<data name="Common.Description">
 		<value>Descripción</value>
-	</data>
-	<data name="Common.Disconnected">
-		<value>Desconectado</value>
 	</data>
 	<data name="Common.Download">
 		<value>Descargar</value>
@@ -197,7 +191,6 @@
 	<data name="Common.Assistant"><value>Asistente</value></data>
 	<data name="Common.Clear"><value>Limpiar</value></data>
 	<data name="Common.ConfirmPassword"><value>Confirmar contraseña</value></data>
-	<data name="Common.Content"><value>Contenido</value></data>
 	<data name="Common.CurrentPassword"><value>Contraseña actual</value></data>
 	<data name="Common.Email"><value>Correo electrónico</value></data>
 	<data name="Common.FullName"><value>Nombre completo</value></data>
@@ -231,9 +224,6 @@
 	<data name="Dialog.ClearLogConfirmMessage"><value>¿Seguro que quieres limpiar el archivo de registro actual? Esta acción no se puede deshacer.</value></data>
 	<data name="Dialog.ClearLogConfirmTitle"><value>Confirmar limpieza del registro</value></data>
 	<data name="Dialog.ClearLogTitleAttribute"><value>Limpiar archivo de registro actual</value></data>
-	<data name="Dialog.CloseChatMemoryLabel"><value>Cerrar diálogo de memoria de chat</value></data>
-	<data name="Dialog.CloseLogsLabel"><value>Cerrar diálogo de registros</value></data>
-	<data name="Dialog.CloseProfileLabel"><value>Cerrar diálogo de perfil</value></data>
 	<data name="Dialog.ContentTypeCall"><value>llamada</value></data>
 	<data name="Dialog.ContentTypeReasoning"><value>Razonamiento</value></data>
 	<data name="Dialog.ContentTypeResult"><value>resultado</value></data>
@@ -242,7 +232,6 @@
 	<data name="Dialog.FailedLoadChatMemoryError"><value>No se pudo cargar la memoria de chat:</value></data>
 	<data name="Dialog.FailedLoadLogsError"><value>No se pudieron cargar los registros:</value></data>
 	<data name="Dialog.InspectorJsonTab"><value>JSON</value></data>
-	<data name="Dialog.InspectorVisualTab"><value>Visual</value></data>
 	<data name="Dialog.LogDetailException"><value>Excepción</value></data>
 	<data name="Dialog.LogDetailMetadata"><value>Metadatos</value></data>
 	<data name="Dialog.LogEntriesCount"><value>{0} entradas</value></data>
@@ -265,7 +254,6 @@
 	<data name="Dialog.NoStructuredLogsFound"><value>No se encontraron archivos de registro estructurados. Los registros aparecerán aquí cuando la aplicación escriba nuevas entradas.</value></data>
 	<data name="Notifications.AllTab"><value>Todo</value></data>
 	<data name="Notifications.Clear"><value>Borrar notificaciones</value></data>
-	<data name="Notifications.DetailKindLabel"><value>Tipo</value></data>
 	<data name="Notifications.DialogTitle"><value>Notificaciones</value></data>
 	<data name="Notifications.EmptyState"><value>Todo al día.</value></data>
 	<data name="Notifications.MarkAllRead"><value>Marcar todo como leído</value></data>
@@ -275,13 +263,10 @@
 	<data name="Notifications.HoursAgo"><value>Hace {0} h</value></data>
 	<data name="Notifications.Task.CompletedTitle"><value>Tarea completada</value></data>
 	<data name="Notifications.Task.NeedsAttentionTitle"><value>La tarea requiere atención</value></data>
-	<data name="Notifications.Task.CompletedInSeconds"><value>Completada en {0} segundos.</value></data>
-	<data name="Notifications.Task.Skipped"><value>La tarea se omitió.</value></data>
 	<data name="Notifications.Task.MissingChatProvider"><value>No hay ningún proveedor de modelo de chat configurado. Configura uno en Ajustes &gt; Agentes e IA &gt; Proveedores de modelos para ejecutar esta tarea.</value></data>
 	<data name="Notifications.Task.MissingEmbeddingProvider"><value>No hay ningún proveedor de modelo de embeddings configurado. Configura uno en Ajustes &gt; Agentes e IA &gt; Proveedores de modelos &gt; Proveedor de embeddings para ejecutar esta tarea.</value></data>
 	<data name="Notifications.Task.HandlerUnavailable"><value>El controlador de ejecución de esta tarea no está disponible. Activa o reinstala su complemento y reinicia la aplicación para ejecutarla.</value></data>
 	<data name="Notifications.Task.StepLimitReached"><value>La tarea se detuvo en el límite de {0} pasos antes de terminar.</value></data>
-	<data name="Notifications.Task.Finished"><value>La ejecución de la tarea finalizó.</value></data>
 	<data name="Notifications.Task.OutcomeHidden"><value>Abre la tarea para ver el resultado.</value></data>
 	<data name="Notifications.Task.SkippedLocked"><value>Esta tarea no se ejecutó porque tu frase de contraseña confidencial está bloqueada. Desbloquéala para continuar.</value></data>
 	<data name="Notifications.Settings"><value>Configuración de notificaciones</value></data>
@@ -302,20 +287,10 @@
 	<data name="Dialog.SessionJsonDownloaded"><value>Evidencia de sesión descargada.</value></data>
 	<data name="Dialog.InspectorConversationTab"><value>Conversación</value></data>
 	<data name="Dialog.InspectorMessageSummary"><value>{0} mensajes</value></data>
-	<data name="Dialog.MessageCountBadge"><value>{0} mensajes</value></data>
-	<data name="Dialog.NoSystemInstruction"><value>No se capturó ninguna instrucción del sistema.</value></data>
-	<data name="Dialog.Egress.CloudLabel"><value>Nube</value></data>
-	<data name="Dialog.Egress.LocalLabel"><value>Local</value></data>
-	<data name="Dialog.Egress.IndeterminateDescription"><value>Algunas llamadas a herramientas no se pudieron asociar con los metadatos de herramientas.</value></data>
-	<data name="Dialog.Egress.IndeterminateTitle"><value>No se pudo verificar completamente la salida</value></data>
 	<data name="Dialog.Egress.NoDataDescription"><value>Es posible que las sesiones antiguas no incluyan registros de salida del proveedor.</value></data>
 	<data name="Dialog.Egress.NoDataTitle"><value>No hay datos de salida registrados</value></data>
 	<data name="Dialog.Egress.ReachedInternetDescription"><value>Se usaron proveedores en la nube o herramientas de internet durante esta sesión.</value></data>
 	<data name="Dialog.Egress.ReachedInternetTitle"><value>Esta sesión llegó a internet</value></data>
-	<data name="Dialog.Egress.StayedOnDeviceDescription"><value>Los proveedores registrados fueron locales y no se detectaron herramientas de internet.</value></data>
-	<data name="Dialog.Egress.StayedOnDeviceTitle"><value>Esta sesión permaneció en el dispositivo</value></data>
-	<data name="Dialog.Egress.ToolCallCount"><value>{0} llamadas a herramientas de internet</value></data>
-	<data name="Dialog.Egress.UnknownToolCallCount"><value>{0} llamadas a herramientas desconocidas</value></data>
 	<data name="Dialog.Egress.EntryCount"><value>{0} entradas de salida auditadas</value></data>
 	<data name="Dialog.Egress.ProviderKind"><value>Proveedor</value></data>
 	<data name="Dialog.Egress.ToolKind"><value>Herramienta</value></data>
@@ -447,7 +422,6 @@
 	<data name="Common.Task.ServerLocalTime"><value>hora local del servidor</value></data>
 	<data name="Common.Task.StartedAt"><value>Inició {0}</value></data>
 	<data name="Common.Task.StatusHealthy"><value>Correcta</value></data>
-	<data name="Common.Task.StatusIdle"><value>Inactiva</value></data>
 	<data name="Common.Task.StatusNeedsAttention"><value>Requiere atención</value></data>
 	<data name="Common.Task.StatusOrphan"><value>Huérfana</value></data>
 	<data name="Common.Task.StatusPaused"><value>En pausa</value></data>
@@ -459,7 +433,6 @@
 	<data name="Common.Task.UpdatedSuccessfully"><value>Tarea actualizada correctamente.</value></data>
 	<data name="Common.Task.WatchingForNextWindow"><value>Esperando la próxima ventana programada</value></data>
 	<data name="Common.Task.Page.AllStatusesOption"><value>Todos los estados</value></data>
-	<data name="Common.Task.Page.CategoryLabel"><value>Orquestación</value></data>
 	<data name="Common.Task.Page.CompletedMetric"><value>Completadas</value></data>
 	<data name="Common.Task.Page.ConfiguredBadge"><value>Configurado</value></data>
 	<data name="Common.Task.Page.CreateTaskButton"><value>Crear tarea</value></data>
@@ -486,8 +459,6 @@
 	<data name="Common.Task.Page.RunsButton"><value>Ejecuciones</value></data>
 	<data name="Common.Task.Page.ScheduleHeader"><value>Programación</value></data>
 	<data name="Common.Task.Page.SearchPlaceholder"><value>Buscar tareas o agentes</value></data>
-	<data name="Common.Task.Page.SelectTaskDescription"><value>Elige una tarea de la lista para mantener visible su resumen de ejecución, último estado y ejecuciones recientes.</value></data>
-	<data name="Common.Task.Page.SelectTaskTitle"><value>Selecciona una tarea</value></data>
 	<data name="Common.Task.Page.StateHeader"><value>Estado</value></data>
 	<data name="Common.Task.Page.TaskHeader"><value>Tarea</value></data>
 	<data name="Common.Task.Page.Title"><value>Operaciones de agentes</value></data>
@@ -520,7 +491,6 @@
 	<data name="Admin.User.DeleteTitleAttribute"><value>Eliminar usuario</value></data>
 	<data name="Admin.User.ProfileTitle"><value>Perfil</value></data>
 	<data name="Admin.User.SaveProfileButton"><value>Guardar perfil</value></data>
-	<data name="Admin.User.SaveRolesButton"><value>Guardar roles</value></data>
 	<data name="Admin.User.PasswordResetTitle"><value>Restablecer contraseña</value></data>
 	<data name="Admin.User.ResetPasswordButton"><value>Restablecer contraseña</value></data>
 	<data name="Admin.User.ResetPasswordCurrentUserHint"><value>Usa el diálogo de perfil para cambiar tu propia contraseña.</value></data>
@@ -623,17 +593,7 @@
 	<data name="Common.Validation.Submit"><value>Enviar</value></data>
 	<data name="Common.Validation.ThisFieldRequired"><value>Este campo es obligatorio.</value></data>
 	<data name="Common.Task.RunsTitle"><value>Ejecuciones - {0}</value></data>
-	<data name="Admin.User.DeleteTitle"><value>Eliminar usuario</value></data>
-	<data name="Dialog.ConfirmNewPasswordLabel"><value>Confirmar nueva contrasena</value></data>
-	<data name="Dialog.ContentTypeException"><value>Excepcion</value></data>
-	<data name="Dialog.CurrentPasswordLabel"><value>Contrasena actual</value></data>
-	<data name="Dialog.JsonTab"><value>JSON</value></data>
 	<data name="Dialog.InspectorEgressTab"><value>Egreso</value></data>
-	<data name="Dialog.NewPasswordLabel"><value>Nueva contrasena</value></data>
-	<data name="Dialog.PasswordLeaveBlankHelper"><value>Dejalo en blanco para conservar tu contrasena actual.</value></data>
-	<data name="Dialog.ReasoningTitle"><value>Razonamiento</value></data>
-	<data name="Dialog.VisualTab"><value>Visual</value></data>
-	<data name="Common.Task.ScheduleKindLabel"><value>Tipo de programacion</value></data>
   <data name="Common.SignOut"><value>Cerrar sesión</value></data>
   <data name="Common.Unlock"><value>Desbloquear</value></data>
   <data name="Dialog.VaultPassword.Title"><value>Contraseña de la bóveda</value></data>
@@ -748,7 +708,6 @@
   <data name="ModelBudgetAlerts" xml:space="preserve"><value>Avisarme al alcanzar el 80% de un límite</value></data>
   <data name="ModelBudgetBlank" xml:space="preserve"><value>Estimaciones en USD. Deje un límite vacío para no limitarlo. Los proveedores compartidos tienen un presupuesto para todos sus usuarios.</value></data>
   <data name="ModelBudgetIncomplete" xml:space="preserve"><value>Estimación incompleta. No se pudo calcular el precio o leer parte del uso.</value></data>
-  <data name="ModelBudgetLocal" xml:space="preserve"><value>Inferencia local: sin cargo estimado.</value></data>
   <data name="ModelBudgetOwnerExceeded" xml:space="preserve"><value>Se ha alcanzado el presupuesto de {0}. Puede continuar esta operación de todos modos.</value></data>
   <data name="ModelBudgetSharedExceeded" xml:space="preserve"><value>Se ha alcanzado el presupuesto de {0}. Contacte con su operador o elija otro proveedor de modelos.</value></data>
   <data name="ModelBudgetContinue" xml:space="preserve"><value>Continuar de todos modos</value></data>

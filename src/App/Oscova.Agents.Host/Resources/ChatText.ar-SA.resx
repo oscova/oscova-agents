@@ -138,10 +138,6 @@
 		<value>جارٍ التحقق من التوفر</value>
 
 	</data>
-	<data name="Chat.DefaultInputPlaceholder">
-		<value>اكتب رسالتك...</value>
-
-	</data>
 	<data name="Chat.DeleteThreadConfirmMessage">
 		<value>حذف هذه المحادثة؟ لا يمكن التراجع. ستُحذف المرفقات المؤقتة والصور المُنشأة وملفات مخرجات الأدوات أيضًا، حتى إذا حفظت تعديلاتها أولًا. تبقى ملفات مساحة العمل والمشروع العادية.</value>
 
@@ -202,10 +198,6 @@
 	</data>
 	<data name="Chat.NoConversationsFound">
 		<value>لم يتم العثور على محادثات</value>
-
-	</data>
-	<data name="Chat.NoModelProviderConfigured">
-		<value>لم يتم تكوين مزود نماذج</value>
 
 	</data>
 	<data name="Chat.NoModelProvidersConfigured">
@@ -704,10 +696,6 @@
 		<value>'{0}' ليس نوع ملف مدعوماً حتى الآن.</value>
 
 	</data>
-	<data name="Chat.UsingProviderPrefix">
-		<value>باستخدام</value>
-
-	</data>
 	<data name="Chat.VoiceModeListeningPlaceholder">
 		<value>جارٍ الاستماع...</value>
 
@@ -737,7 +725,6 @@
 	<data name="Chat.ToolCard.DocumentTitle"><value>قراءة المستند</value></data>
 	<data name="Chat.ToolCard.ExternalTitle"><value>بحث عبر الإنترنت</value></data>
 	<data name="Chat.ToolCard.FileChangeTitle"><value>تعديل الملف</value></data>
-	<data name="Chat.ToolCard.FileLabel"><value>ملف</value></data>
 	<data name="Chat.ToolCard.FileReadTitle"><value>قراءة الملف</value></data>
 	<data name="Chat.ToolCard.Installing"><value>جارٍ التثبيت...</value></data>
 	<data name="Chat.ToolCard.MemoryTitle"><value>استخدام الذاكرة</value></data>
@@ -764,8 +751,6 @@
 	<data name="Chat.SpeechModelsUnavailableTooltip"><value>نماذج الصوت غير متوفرة. قم بإعداده من الإعدادات ← الصوت.</value></data>
 	<data name="Chat.ToolApprovalTitle"><value>يلزم اعتماد الأداة</value></data>
 	<data name="Chat.ToolApprovalArgumentsLabel"><value>الوسائط</value></data>
-	<data name="Chat.ToolApprovalApproveButton"><value>موافقة</value></data>
-	<data name="Chat.ToolApprovalRejectButton"><value>رفض</value></data>
 	<data name="Chat.ToolApprovalSubmitFailed"><value>تعذر إرسال هذا الاعتماد.</value></data>
 	<data name="Chat.ToolApprovalSkillCreateMessage"><value>هل توافق على إنشاء هذه المهارة؟</value></data>
 	<data name="Chat.ToolApprovalSkillUpdateMessage"><value>هل توافق على تحديث هذه المهارة؟</value></data>
@@ -801,11 +786,9 @@
 	<data name="Chat.ToolApprovalTaskAutoApproveWarning"><value>الموافقة على هذا التغيير تتيح للأدوات التي تتطلب اعتماداً العمل دون مراقبة. يمكن لأوامر صدفة المضيف تغيير الجهاز الذي يشغل Oscova.</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetLabel"><value>هدف التنفيذ</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetHost"><value>المضيف</value></data>
-	<data name="Chat.ToolApprovalExecutionTargetContainer"><value>Docker</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetDisabled"><value>تنفيذ الصدفة معطل</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetUnavailable"><value>هدف التنفيذ غير متاح</value></data>
 	<data name="Chat.ToolApprovalHostWarning"><value>يعمل على الجهاز الذي يشغل Oscova بصلاحيات حساب نظام التشغيل الخاص به.</value></data>
-	<data name="Chat.ToolApprovalContainerWarning"><value>يعمل داخل Docker مع تحميل المجلدات الممنوحة.</value></data>
 	<data name="Chat.ToolApprovalScriptWarning"><value>تؤدي الموافقة إلى تشغيل البرنامج النصي بالكامل. لا تتم الموافقة على الأوامر داخله بصورة منفصلة.</value></data>
 	<data name="Chat.ApprovalModeSelectorPrefix"><value>الموافقات:</value></data>
 	<data name="Chat.ApprovalModeUsePolicy"><value>استخدام سياسة الوكيل</value></data>
@@ -836,23 +819,14 @@
 	<data name="Chat.ContextWindowWarning.OverageLabel"><value>التجاوز المقدر</value></data>
 	<data name="Chat.ContextWindowWarning.ProviderLabel"><value>المزود</value></data>
 	<data name="Chat.ContextWindowWarning.SummaryFormat"><value>يقدر {0} عدد {1:N0} من رموز الإدخال بالإضافة إلى {2:N0} من رموز الإخراج المحجوزة لنافذة سعتها {3:N0} رمز، أي زيادة بنحو {4:N0} رمز.</value></data>
-	<data name="Chat.Activity.CommandRanTitle"><value>تم تشغيل الأمر</value></data>
 	<data name="Chat.Activity.Collapse"><value>إغلاق مساحة العمل</value></data>
 	<data name="Chat.Activity.DetailsTitle"><value>مساحة العمل</value></data>
-	<data name="Chat.Activity.FileReadTitle"><value>تمت قراءة الملف</value></data>
-	<data name="Chat.Activity.FileUpdatedTitle"><value>تم تحديث الملف</value></data>
-	<data name="Chat.Activity.InProgress"><value>قيد التقدم</value></data>
 	<data name="Chat.Activity.JumpToLatest"><value>الانتقال إلى الأحدث</value></data>
 	<data name="Chat.Activity.ManyActivitiesFormat"><value>{0} من الأنشطة</value></data>
-	<data name="Chat.Activity.MemoryReadTitle"><value>تمت قراءة الذاكرة</value></data>
 	<data name="Chat.Activity.OneActivity"><value>نشاط واحد</value></data>
 	<data name="Chat.Activity.Open"><value>فتح مساحة العمل</value></data>
-	<data name="Chat.Activity.SkillUsedTitle"><value>تم استخدام المهارة</value></data>
-	<data name="Chat.Activity.StatusSuccess"><value>نجاح</value></data>
 	<data name="Chat.Activity.UseStandardView"><value>العودة إلى المحادثة</value></data>
 	<data name="Chat.Activity.UseWideView"><value>فتح العرض الكامل</value></data>
-	<data name="Chat.Activity.WebSearchedTitle"><value>تم البحث في الويب</value></data>
-	<data name="Chat.Activity.WorkspaceSearchedTitle"><value>تم البحث في مساحة العمل</value></data>
 	<data name="Chat.ResizeThreadListLabel"><value>تغيير حجم قائمة المحادثات</value></data>
 	<data name="Chat.ResizeDetailsPanelLabel"><value>تغيير حجم لوحة مساحة العمل</value></data>
 	<data name="Chat.Artifacts.Tab"><value>العناصر الناتجة</value></data>
@@ -861,7 +835,6 @@
 	<data name="Chat.Artifacts.Download"><value>تنزيل العنصر الناتج</value></data>
 	<data name="Chat.Artifacts.PreviewUnavailable"><value>هذه المعاينة لم تعد متوفرة.</value></data>
 	<data name="Chat.Artifacts.DownloadOnly"><value>المعاينة غير متوفرة لهذا النوع من الملفات.</value></data>
-	<data name="Chat.Artifacts.FileType"><value>ملف</value></data>
 	<data name="Chat.IncognitoChatDisclosure"><value>لا يتم حفظ هذه الدردشة. يتم حذفها عند تسجيل الخروج، أو بعد حوالي 30 دقيقة من عدم النشاط، أو عند إعادة تشغيل Oscova. تُحذف المرفقات معها. قد تظل النماذج والأدوات الخارجية تتلقى ما ترسله.</value></data>
 	<data name="Chat.IncognitoChatDisclosureSummary"><value>لا يتم الحفظ · يُمسح بعد نحو 30 دقيقة</value></data>
 	<data name="Chat.IncognitoChatExpiredToast"><value>انتهت صلاحية المحادثة المتخفية وتم حذفها.</value></data>
@@ -945,7 +918,6 @@
   <data name="Chat.Project.ChangesLimit" xml:space="preserve"><value>يُعرض حتى 2000 تغيير. قلّل التغييرات في عميل Git.</value></data>
   <data name="Chat.Project.RepositoryScope" xml:space="preserve"><value>تشمل تغييرات المستودع تعديلات جميع المحادثات والأدوات الأخرى.</value></data>
   <data name="Chat.Project.Choose" xml:space="preserve"><value>اختر مشروعاً لمراجعة تغييرات Git.</value></data>
-  <data name="Chat.Project.SendFirst" xml:space="preserve"><value>أرسل رسالة لاستعراض مجلدات الوكيل.</value></data>
   <data name="Chat.Project.NoChanges" xml:space="preserve"><value>لا توجد تغييرات.</value></data>
   <data name="Chat.Project.staged" xml:space="preserve"><value>مُرحّلة</value></data>
   <data name="Chat.Project.unstaged" xml:space="preserve"><value>غير مُرحّلة</value></data>

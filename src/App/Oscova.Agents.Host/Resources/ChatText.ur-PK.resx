@@ -138,10 +138,6 @@
 		<value>دستیابی کی جانچ کی جا رہی ہے</value>
 
 	</data>
-	<data name="Chat.DefaultInputPlaceholder">
-		<value>اپنا پیغام ٹائپ کریں...</value>
-
-	</data>
 	<data name="Chat.DeleteThreadConfirmMessage">
 		<value>یہ چیٹ حذف کریں؟ واپس نہیں ہو سکتی۔ عارضی منسلکات، بنائی گئی تصاویر اور ٹول آؤٹ پٹ فائلیں بھی حذف ہوں گی، پہلے تبدیلیاں محفوظ کرنے کے باوجود۔ عام ورک اسپیس اور پروجیکٹ فائلیں باقی رہیں گی۔</value>
 
@@ -202,10 +198,6 @@
 	</data>
 	<data name="Chat.NoConversationsFound">
 		<value>کوئی گفتگو نہیں ملی</value>
-
-	</data>
-	<data name="Chat.NoModelProviderConfigured">
-		<value>کوئی ماڈل فراہم کنندہ ترتیب نہیں دیا گیا</value>
 
 	</data>
 	<data name="Chat.NoModelProvidersConfigured">
@@ -704,10 +696,6 @@
 		<value>'{0}' فی الحال معاون فائل فارمیٹ نہیں ہے۔</value>
 
 	</data>
-	<data name="Chat.UsingProviderPrefix">
-		<value>زیر استعمال</value>
-
-	</data>
 	<data name="Chat.VoiceModeListeningPlaceholder">
 		<value>سن رہا ہے...</value>
 
@@ -737,7 +725,6 @@
 	<data name="Chat.ToolCard.DocumentTitle"><value>دستاویز پڑھی جا رہی ہے</value></data>
 	<data name="Chat.ToolCard.ExternalTitle"><value>آن لائن تلاش</value></data>
 	<data name="Chat.ToolCard.FileChangeTitle"><value>فائل تبدیل کی جا رہی ہے</value></data>
-	<data name="Chat.ToolCard.FileLabel"><value>فائل</value></data>
 	<data name="Chat.ToolCard.FileReadTitle"><value>فائل پڑھی جا رہی ہے</value></data>
 	<data name="Chat.ToolCard.Installing"><value>انسٹال کیا جا رہا ہے...</value></data>
 	<data name="Chat.ToolCard.MemoryTitle"><value>میموری کا استعمال</value></data>
@@ -764,8 +751,6 @@
 	<data name="Chat.SpeechModelsUnavailableTooltip"><value>صوتی ماڈلز دستیاب نہیں ہیں۔ اسے ترتیبات ← آواز میں سیٹ اپ کریں۔</value></data>
 	<data name="Chat.ToolApprovalTitle"><value>ٹول کی منظوری درکار ہے</value></data>
 	<data name="Chat.ToolApprovalArgumentsLabel"><value>آرگومنٹس</value></data>
-	<data name="Chat.ToolApprovalApproveButton"><value>منظور کریں</value></data>
-	<data name="Chat.ToolApprovalRejectButton"><value>مسترد کریں</value></data>
 	<data name="Chat.ToolApprovalSubmitFailed"><value>وہ منظوری جمع کروانے سے قاصر۔</value></data>
 	<data name="Chat.ToolApprovalSkillCreateMessage"><value>کیا یہ مہارت بنانے کی منظوری دیں؟</value></data>
 	<data name="Chat.ToolApprovalSkillUpdateMessage"><value>کیا یہ مہارت اپ ڈیٹ کرنے کی منظوری دیں؟</value></data>
@@ -801,11 +786,9 @@
 	<data name="Chat.ToolApprovalTaskAutoApproveWarning"><value>اس ٹاسک کی تبدیلی کو منظور کرنے سے منظوری درکار ٹولز بغیر نگرانی چل سکتے ہیں۔ ہوسٹ شیل کمانڈز Oscova چلانے والی مشین کو تبدیل کر سکتی ہیں۔</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetLabel"><value>نفاذ کا ہدف</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetHost"><value>ہوسٹ</value></data>
-	<data name="Chat.ToolApprovalExecutionTargetContainer"><value>Docker</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetDisabled"><value>شیل کا نفاذ غیر فعال ہے</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetUnavailable"><value>نفاذ کا ہدف دستیاب نہیں</value></data>
 	<data name="Chat.ToolApprovalHostWarning"><value>Oscova چلانے والی مشین پر اس کے آپریٹنگ سسٹم اکاؤنٹ کی اجازتوں کے ساتھ چلتا ہے۔</value></data>
-	<data name="Chat.ToolApprovalContainerWarning"><value>اجازت یافتہ فولڈرز کو ماؤنٹ کر کے Docker کے اندر چلتا ہے۔</value></data>
 	<data name="Chat.ToolApprovalScriptWarning"><value>منظوری پوری اسکرپٹ کو چلاتی ہے۔ اس کے اندر موجود کمانڈز کو الگ سے منظور نہیں کیا جاتا۔</value></data>
 	<data name="Chat.ApprovalModeSelectorPrefix"><value>منظوریاں:</value></data>
 	<data name="Chat.ApprovalModeUsePolicy"><value>ایجنٹ پالیسی استعمال کریں</value></data>
@@ -836,23 +819,14 @@
 	<data name="Chat.ContextWindowWarning.OverageLabel"><value>تخمینہ شدہ اضافہ</value></data>
 	<data name="Chat.ContextWindowWarning.ProviderLabel"><value>فراہم کنندہ</value></data>
 	<data name="Chat.ContextWindowWarning.SummaryFormat"><value>{0} کے تخمینے کے مطابق {3:N0} ٹوکنز کی ونڈو کے لیے {1:N0} ان پٹ ٹوکنز اور {2:N0} مختص آؤٹ پٹ ٹوکنز درکار ہیں، یعنی حد سے تقریباً {4:N0} ٹوکنز زیادہ۔</value></data>
-	<data name="Chat.Activity.CommandRanTitle"><value>کمانڈ چلائی گئی</value></data>
 	<data name="Chat.Activity.Collapse"><value>ورک اسپیس بند کریں</value></data>
 	<data name="Chat.Activity.DetailsTitle"><value>ورک اسپیس</value></data>
-	<data name="Chat.Activity.FileReadTitle"><value>فائل پڑھی گئی</value></data>
-	<data name="Chat.Activity.FileUpdatedTitle"><value>فائل اپ ڈیٹ کی گئی</value></data>
-	<data name="Chat.Activity.InProgress"><value>جاری ہے</value></data>
 	<data name="Chat.Activity.JumpToLatest"><value>تازہ ترین پر جائیں</value></data>
 	<data name="Chat.Activity.ManyActivitiesFormat"><value>{0} سرگرمیاں</value></data>
-	<data name="Chat.Activity.MemoryReadTitle"><value>میموری پڑھی گئی</value></data>
 	<data name="Chat.Activity.OneActivity"><value>1 سرگرمی</value></data>
 	<data name="Chat.Activity.Open"><value>ورک اسپیس کھولیں</value></data>
-	<data name="Chat.Activity.SkillUsedTitle"><value>مہارت استعمال کی گئی</value></data>
-	<data name="Chat.Activity.StatusSuccess"><value>کامیاب</value></data>
 	<data name="Chat.Activity.UseStandardView"><value>چیٹ پر واپس جائیں</value></data>
 	<data name="Chat.Activity.UseWideView"><value>مکمل منظر کھولیں</value></data>
-	<data name="Chat.Activity.WebSearchedTitle"><value>ویب پر تلاش کی گئی</value></data>
-	<data name="Chat.Activity.WorkspaceSearchedTitle"><value>ورک اسپیس میں تلاش کی گئی</value></data>
 	<data name="Chat.ResizeThreadListLabel"><value>گفتگو کی فہرست کا سائز تبدیل کریں</value></data>
 	<data name="Chat.ResizeDetailsPanelLabel"><value>ورک اسپیس پینل کا سائز بدلیں</value></data>
 	<data name="Chat.Artifacts.Tab"><value>آرٹیفیکٹس</value></data>
@@ -861,7 +835,6 @@
 	<data name="Chat.Artifacts.Download"><value>آرٹیفیکٹ ڈاؤن لوڈ کریں</value></data>
 	<data name="Chat.Artifacts.PreviewUnavailable"><value>یہ پیش نظارہ اب دستیاب نہیں ہے۔</value></data>
 	<data name="Chat.Artifacts.DownloadOnly"><value>اس قسم کی فائل کے لیے پیش نظارہ دستیاب نہیں ہے۔</value></data>
-	<data name="Chat.Artifacts.FileType"><value>فائل</value></data>
 	<data name="Chat.IncognitoChatDisclosure"><value>یہ چیٹ محفوظ نہیں کی جاتی۔ جب آپ سائن آؤٹ کرتے ہیں، تقریباً 30 منٹ کی غیر سرگرمی کے بعد، یا جب Oscova دوبارہ شروع ہوتا ہے تو اسے حذف کر دیا جاتا ہے۔ منسلکات بھی اس کے ساتھ ہی حذف ہو جاتے ہیں۔ بیرونی ماڈلز اور ٹولز اب بھی آپ کا بھیجا ہوا مواد موصول کر سکتے ہیں۔</value></data>
 	<data name="Chat.IncognitoChatDisclosureSummary"><value>محفوظ نہیں کیا جاتا · تقریباً 30 منٹ بعد صاف ہو جاتا ہے</value></data>
 	<data name="Chat.IncognitoChatExpiredToast"><value>پوشیدہ چیٹ کی میعاد ختم ہو گئی اور اسے حذف کر دیا گیا۔</value></data>
@@ -945,7 +918,6 @@
   <data name="Chat.Project.ChangesLimit" xml:space="preserve"><value>زیادہ سے زیادہ 2,000 تبدیلیاں دکھائی جاتی ہیں۔ Git کلائنٹ میں تبدیلیاں کم کریں۔</value></data>
   <data name="Chat.Project.RepositoryScope" xml:space="preserve"><value>ریپوزٹری کی تبدیلیوں میں تمام چیٹس اور دوسرے ٹولز کی ترامیم شامل ہیں۔</value></data>
   <data name="Chat.Project.Choose" xml:space="preserve"><value>Git کی تبدیلیاں دیکھنے کے لیے پروجیکٹ منتخب کریں۔</value></data>
-  <data name="Chat.Project.SendFirst" xml:space="preserve"><value>ایجنٹ کے فولڈرز دیکھنے کے لیے پیغام بھیجیں۔</value></data>
   <data name="Chat.Project.NoChanges" xml:space="preserve"><value>کوئی تبدیلی نہیں۔</value></data>
   <data name="Chat.Project.staged" xml:space="preserve"><value>اسٹیج شدہ</value></data>
   <data name="Chat.Project.unstaged" xml:space="preserve"><value>غیر اسٹیج شدہ</value></data>

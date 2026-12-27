@@ -25,13 +25,10 @@ public static class NotificationTextKeys
     public const string ProviderAttentionBody = "Notifications.Providers.AttentionBody";
     public const string TaskCompletedTitle = "Notifications.Task.CompletedTitle";
     public const string TaskNeedsAttentionTitle = "Notifications.Task.NeedsAttentionTitle";
-    public const string TaskCompletedInSeconds = "Notifications.Task.CompletedInSeconds";
-    public const string TaskSkipped = "Notifications.Task.Skipped";
     public const string TaskMissingChatProvider = "Notifications.Task.MissingChatProvider";
     public const string TaskMissingEmbeddingProvider = "Notifications.Task.MissingEmbeddingProvider";
     public const string TaskHandlerUnavailable = "Notifications.Task.HandlerUnavailable";
     public const string TaskStepLimitReached = "Notifications.Task.StepLimitReached";
-    public const string TaskRunFinished = "Notifications.Task.Finished";
     public const string TaskOutcomeHidden = "Notifications.Task.OutcomeHidden";
     public const string TaskSkippedLocked = "Notifications.Task.SkippedLocked";
     public const string TaskSkippedLowBattery = "Notifications.Task.SkippedLowBattery";

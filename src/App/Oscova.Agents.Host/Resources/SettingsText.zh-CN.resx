@@ -138,36 +138,10 @@
 	<data name="Settings.Section.ConnectedAccounts.Description"><value>连接 Google 与 Microsoft 账户以进行基于 OAuth 的集成。</value></data>
 	<data name="Settings.Section.Credentials.Label"><value>凭据</value></data>
 	<data name="Settings.Section.Credentials.Description"><value>管理保存的 API 密钥与令牌。</value></data>
-	<data name="Settings.Channels.CredentialsTitle"><value>机器人凭据</value></data>
-	<data name="Settings.Channels.AgentHint"><value>选择在此频道中回复的智能体。</value></data>
-	<data name="Settings.Channels.EnableAtStartupHint"><value>启用后，机器人将在应用程序启动时自动连接</value></data>
-	<data name="Settings.Channels.NewCredentialButton"><value>管理凭据</value></data>
-	<data name="Settings.Channels.SavedTokenHeading"><value>已保存的机器人令牌</value></data>
-	<data name="Settings.Channels.SaveSettingsButton"><value>保存设置</value></data>
-	<data name="Settings.Channels.StartBotButton"><value>启动机器人</value></data>
-	<data name="Settings.Channels.StopBotButton"><value>停止机器人</value></data>
-	<data name="Settings.Channels.StatusTitle"><value>机器人状态</value></data>
-	<data name="Settings.Channels.TokensManagedDescription"><value>机器人令牌在“凭据”选项卡中统一集中管理。</value></data>
-	<data name="Settings.Discord.ConfigurationTitle"><value>Discord 机器人配置</value></data>
-	<data name="Settings.Discord.ConfigurationDescription"><value>配置你的 Discord 机器人以发送和接收消息。</value></data>
-	<data name="Settings.Discord.EnableAtStartupLabel"><value>启动时启用 Discord 机器人</value></data>
-	<data name="Settings.Discord.CredentialsDescription"><value>设置授权的 Discord 用户 ID。机器人令牌在“凭据”选项卡中管理。</value></data>
-	<data name="Settings.Discord.CredentialSelectLabel"><value>Discord 机器人凭据</value></data>
-	<data name="Settings.Discord.CredentialTypeHint"><value>为 Discord 使用 `BotToken` 凭据。</value></data>
-	<data name="Settings.Discord.StatusDescription"><value>Discord 机器人连接的当前状态。</value></data>
-	<data name="Settings.Discord.CredentialValidStatus"><value>所选凭据具有已存储的令牌。</value></data>
-	<data name="Settings.Discord.CredentialInvalidStatus"><value>未选择有效的 Discord 机器人凭据。</value></data>
-	<data name="Settings.Discord.UserIdRequiredError"><value>用户 ID 为必填项。</value></data>
-	<data name="Settings.Discord.UserIdInvalidFormatError"><value>无效的用户 ID 格式。必须是纯数字的 Discord 用户 ID。</value></data>
-	<data name="Settings.Discord.CredentialRequiredWarning"><value>在启动机器人之前，请选择并保存 Discord 机器人凭据。</value></data>
-	<data name="Settings.Discord.UserIdSaveWarning"><value>在启动机器人之前，请保存你的用户 ID。</value></data>
-	<data name="Settings.Discord.UserIdRequiredForStartup"><value>在启动时启用机器人之前，必须提供 Discord 用户 ID。</value></data>
-	<data name="Settings.Discord.CredentialRequiredForStartup"><value>在启动时启用机器人之前，请选择机器人令牌凭据。</value></data>
 	<data name="Settings.Section.ImportExport.Label"><value>备份</value></data>
 	<data name="Settings.Section.ImportExport.Description"><value>导出加密备份或重置可恢复的应用数据。</value></data>
 	<data name="Settings.ImportExport.ExportTitle"><value>导出环境</value></data>
 	<data name="Settings.ImportExport.ExportDescription"><value>将可恢复环境下载为加密的 .oscb 备份。模型、语音、日志和待处理操作不包含在内。</value></data>
-	<data name="Settings.ImportExport.ExportPassphraseLabel"><value>密码短语</value></data>
 	<data name="Settings.ImportExport.ExportPassphraseHint"><value>请使用你可以妥善保管的密码短语。恢复此备份需要相同的密码短语。</value></data>
 	<data name="Settings.ImportExport.ExportButton"><value>导出</value></data>
 	<data name="Settings.ImportExport.ExportDialogTitle"><value>导出环境</value></data>
@@ -357,14 +331,11 @@
 	<data name="Settings.Credentials.SavedCredentialsTitle"><value>已保存的凭据</value></data>
 	<data name="Settings.Credentials.SavedCredentialsDescription"><value>集中管理 API 密钥和机器人令牌，然后从提供商和 Discord 设置中链接它们。</value></data>
 	<data name="Settings.Credentials.AddCredentialButton"><value>添加凭据</value></data>
-	<data name="Settings.Credentials.LangsearchInfo"><value>创建键为 `langsearch` 的 `ApiKey` 凭据以启用 `web_search` 工具。</value></data>
 	<data name="Settings.Credentials.IntegrationCredentialsHeading"><value>集成凭据</value></data>
 	<data name="Settings.Credentials.NoIntegrationCredentialsMessage"><value>不需要集成凭据。</value></data>
 	<data name="Settings.Credentials.UserCredentialsHeading"><value>您的凭据</value></data>
 	<data name="Settings.Credentials.NoCredentialsEmpty"><value>尚无已保存的凭据。</value></data>
 	<data name="Settings.Credentials.ColumnAlias"><value>别名</value></data>
-	<data name="Settings.Credentials.ColumnKind"><value>种类</value></data>
-	<data name="Settings.Credentials.ColumnKey"><value>键</value></data>
 	<data name="Settings.Credentials.ColumnValue"><value>值</value></data>
 	<data name="Settings.Credentials.ValueSetBadge"><value>已设置</value></data>
 	<data name="Settings.Credentials.ValueNotSetBadge"><value>未设置</value></data>
@@ -374,16 +345,8 @@
 	<data name="Settings.Credentials.EncryptionDescription"><value>机密值以加密形式存储，保存后绝不显示。</value></data>
 	<data name="Settings.Credentials.AliasLabel"><value>名称</value></data>
 	<data name="Settings.Credentials.AliasPlaceholder"><value>LangSearch API</value></data>
-	<data name="Settings.Credentials.KeyLabel"><value>凭据键</value></data>
-	<data name="Settings.Credentials.KeyPlaceholder"><value>langsearch</value></data>
-	<data name="Settings.Credentials.KeyHint"><value>仅限小写字母、数字和连字符。创建后该键将变为只读。</value></data>
-	<data name="Settings.Credentials.KindLabel"><value>种类</value></data>
 	<data name="Settings.Credentials.DescriptionPlaceholder"><value>此凭据的用途</value></data>
-	<data name="Settings.Credentials.SecretValueLabel"><value>机密值</value></data>
-	<data name="Settings.Credentials.SecretValueNewPlaceholder"><value>粘贴机密值</value></data>
 	<data name="Settings.Credentials.SecretValueEditPlaceholder"><value>留空以保留当前值</value></data>
-	<data name="Settings.Credentials.SecretValueNewHint"><value>新凭据必填。</value></data>
-	<data name="Settings.Credentials.SecretValueEditHint"><value>若仅更新元数据，请留空。</value></data>
 	<data name="Settings.Credentials.ValueFieldLabel"><value>值</value></data>
 	<data name="Settings.Credentials.StoredValueOption"><value>输入值</value></data>
 	<data name="Settings.Credentials.EnvironmentValueOption"><value>使用环境变量</value></data>
@@ -394,11 +357,6 @@
 	<data name="Settings.Credentials.SaveButton"><value>保存凭据</value></data>
 	<data name="Settings.Credentials.NotFoundToast"><value>未找到凭据。</value></data>
 	<data name="Settings.Credentials.AliasRequiredError"><value>凭据名称为必填项。</value></data>
-	<data name="Settings.Credentials.KeyRequiredError"><value>凭据键为必填项。</value></data>
-	<data name="Settings.Credentials.KeyInvalidFormatError"><value>凭据键必须仅使用小写字母、数字和连字符。</value></data>
-	<data name="Settings.Credentials.KeyAlreadyExistsError"><value>凭据键已存在。</value></data>
-	<data name="Settings.Credentials.SecretRequiredError"><value>新凭据必须提供机密值。</value></data>
-	<data name="Settings.Credentials.CreatedToast"><value>凭据已创建。</value></data>
 	<data name="Settings.Credentials.UpdatedToast"><value>凭据已更新。</value></data>
 	<data name="Settings.Credentials.DeleteConfirmTitle"><value>删除凭据</value></data>
 	<data name="Settings.Credentials.DeleteConfirmMessage"><value>确定要删除“{0}”吗？</value></data>
@@ -463,12 +421,9 @@
 	<data name="Settings.Avatar.FullscreenLabel"><value>全屏</value></data>
 	<data name="Settings.Avatar.BackgroundColorLabel"><value>背景颜色</value></data>
 	<data name="Settings.Avatar.ApplyWindowButton"><value>应用窗口设置</value></data>
-	<data name="Settings.Avatar.MessageAppearanceHeading"><value>消息外观</value></data>
 	<data name="Settings.Avatar.MessageFontSizeLabel"><value>消息字体大小</value></data>
 	<data name="Settings.Avatar.MessageColorLabel"><value>颜色</value></data>
 	<data name="Settings.Avatar.MessageColorOpacityLabel"><value>不透明度</value></data>
-	<data name="Settings.Avatar.ApplyMessageAppearanceButton"><value>应用外观</value></data>
-	<data name="Settings.Avatar.MessageBoxHeading"><value>消息框</value></data>
 	<data name="Settings.Avatar.EditMessageLayoutButton"><value>编辑布局</value></data>
 	<data name="Settings.Avatar.MessageLayoutDialogTitle"><value>消息布局</value></data>
 	<data name="Settings.Avatar.MessageLayoutDialogSubtitle"><value>在 {0} x {1} 的虚拟形象屏幕上放置消息框。</value></data>
@@ -482,15 +437,10 @@
 	<data name="Settings.Avatar.TransformHeightLabel"><value>高度 (%)</value></data>
 	<data name="Settings.Avatar.MessageDisplayDurationLabel"><value>显示时长</value></data>
 	<data name="Settings.Avatar.SecondsUnit"><value>秒</value></data>
-	<data name="Settings.Avatar.ApplyMessageBoxButton"><value>应用消息框</value></data>
-	<data name="Settings.Avatar.MessagePreviewHeading"><value>消息预览</value></data>
 	<data name="Settings.Avatar.PreviewTextLabel"><value>预览文本</value></data>
-	<data name="Settings.Avatar.PreviewTextPlaceholder"><value>输入消息以在虚拟形象消息框中预览</value></data>
 	<data name="Settings.Avatar.SendPreviewButton"><value>发送预览</value></data>
 	<data name="Settings.Avatar.ClearPreviewButton"><value>清除</value></data>
-	<data name="Settings.Avatar.CameraHeading"><value>摄像机</value></data>
 	<data name="Settings.Avatar.CameraYawLabel"><value>摄像机偏航角</value></data>
-	<data name="Settings.Avatar.ApplyCameraButton"><value>应用摄像机设置</value></data>
 	<data name="Settings.Avatar.AudioHeading"><value>音频</value></data>
 	<data name="Settings.Avatar.SpeechVolumeLabel"><value>语音音量</value></data>
 	<data name="Settings.Avatar.ApplyAudioButton"><value>应用音频设置</value></data>
@@ -526,15 +476,6 @@
 	<data name="Settings.Avatar.WindowApplyFailedToast"><value>未能应用窗口设置：{0}</value></data>
 	<data name="Settings.Avatar.WindowSettingsAppliedToast"><value>已应用窗口设置</value></data>
 	<data name="Settings.Avatar.WindowApplyErrorToast"><value>应用窗口设置时出错：{0}</value></data>
-	<data name="Settings.Avatar.MessageAppearanceApplyFailedToast"><value>未能应用消息外观：{0}</value></data>
-	<data name="Settings.Avatar.MessageAppearanceAppliedToast"><value>已应用消息外观</value></data>
-	<data name="Settings.Avatar.MessageAppearanceApplyErrorToast"><value>应用消息外观时出错：{0}</value></data>
-	<data name="Settings.Avatar.MessageBoxApplyFailedToast"><value>未能应用消息框设置：{0}</value></data>
-	<data name="Settings.Avatar.MessageBoxAppliedToast"><value>已应用消息框设置</value></data>
-	<data name="Settings.Avatar.MessageBoxApplyErrorToast"><value>应用消息框设置时出错：{0}</value></data>
-	<data name="Settings.Avatar.CameraYawAppliedToast"><value>摄像机偏航角已设置为 {0} 度</value></data>
-	<data name="Settings.Avatar.CameraYawApplyFailedToast"><value>未能应用摄像机偏航角：{0}</value></data>
-	<data name="Settings.Avatar.CameraYawApplyErrorToast"><value>应用摄像机偏航角时出错：{0}</value></data>
 	<data name="Settings.Avatar.AudioSettingsAppliedToast"><value>已应用音频设置 ({0}%)</value></data>
 	<data name="Settings.Avatar.AudioApplyFailedToast"><value>未能应用音频设置：{0}</value></data>
 	<data name="Settings.Avatar.AudioApplyErrorToast"><value>应用音频设置时出错：{0}</value></data>
@@ -549,11 +490,8 @@
 	<data name="Settings.Avatar.ShutdownErrorToast"><value>关闭出错：{0}</value></data>
 	<data name="Settings.Avatar.SettingsSavedToast"><value>虚拟形象设置已保存</value></data>
 	<data name="Settings.Avatar.SaveSettingsFailedToast"><value>未能保存虚拟形象设置：{0}</value></data>
-	<data name="Settings.Speech.VoiceLabel"><value>语音</value></data>
-	<data name="Settings.Speech.NoVoicesOption"><value>（未找到语音）</value></data>
 	<data name="Settings.Speech.TestVoiceButton"><value>测试语音</value></data>
 	<data name="Settings.Speech.TestingButton"><value>正在测试</value></data>
-	<data name="Settings.Speech.VoiceHelperText"><value>点击“保存语音设置”以应用此语音。</value></data>
 	<data name="Settings.Speech.SampleTextLabel"><value>示例文本</value></data>
 	<data name="Settings.Speech.SampleTextPlaceholder"><value>输入内容以预览所选语音...</value></data>
 	<data name="Settings.Speech.DefaultSampleText"><value>这是快速语音预览。</value></data>
@@ -570,7 +508,6 @@
 	<data name="Settings.Speech.CancelDownloadButton"><value>取消</value></data>
 	<data name="Settings.ModelProviders.DefaultProviderTitle"><value>默认提供商</value></data>
 	<data name="Settings.ModelProviders.DefaultProviderDescription"><value>添加你的提供商并选择默认使用哪一个。</value></data>
-	<data name="Settings.ModelProviders.SelectPlaceholder"><value>添加提供商以开始</value></data>
 	<data name="Settings.ModelProviders.SelectDefaultPlaceholder"><value>选择提供商</value></data>
 	<data name="Settings.ModelProviders.FallbackProviderTitle"><value>后备提供商</value></data>
 	<data name="Settings.ModelProviders.FallbackProviderDescription"><value>如果默认提供商失败，将自动使用此提供商。</value></data>
@@ -580,14 +517,12 @@
 	<data name="Settings.ModelProviders.AddButton"><value>添加自定义提供商</value></data>
 	<data name="Settings.ModelProviders.EmbeddingProviderTitle"><value>嵌入提供商</value></data>
 	<data name="Settings.ModelProviders.EmbeddingProviderDescription"><value>为智能体记忆搜索配置嵌入模型。</value></data>
-	<data name="Settings.ModelProviders.NoEmbeddingConfiguredMessage"><value>未配置嵌入提供商。智能体记忆功能需要嵌入模型。</value></data>
 	<data name="Settings.ModelProviders.AddEmbeddingButton"><value>添加嵌入提供商</value></data>
 	<data name="Settings.ModelProviders.ConfiguredProvidersTitle"><value>已配置的提供商</value></data>
 	<data name="Settings.ModelProviders.SelectedProviderLabel"><value>所选提供商：{0}</value></data>
 	<data name="Settings.ModelProviders.NoProvidersMessage"><value>添加模型提供商以开始聊天。</value></data>
 	<data name="Settings.ModelProviders.TableHeaderProvider"><value>提供商</value></data>
 	<data name="Settings.ModelProviders.TableHeaderModel"><value>模型</value></data>
-	<data name="Settings.ModelProviders.TableHeaderCredential"><value>凭据</value></data>
 	<data name="Settings.ModelProviders.TableHeaderCapabilities"><value>功能特性</value></data>
 	<data name="Settings.ModelProviders.TableHeaderLastTest"><value>上次测试</value></data>
 	<data name="Settings.ModelProviders.OpenDetailsTitle"><value>打开提供商详情</value></data>
@@ -740,11 +675,9 @@
 	<data name="Settings.Agents.DescriptionPlaceholder"><value>对此智能体的简短描述...</value></data>
 	<data name="Settings.Agents.SystemInstructionLabel"><value>系统指令</value></data>
 	<data name="Settings.Agents.SystemInstructionPlaceholder"><value>输入系统指令以引导助手...</value></data>
-	<data name="Settings.Agents.PreviewInstructionButton"><value>预览</value></data>
 	<data name="Settings.Agents.PreviewInstructionTitle"><value>已解析的系统指令</value></data>
 	<data name="Settings.Agents.PreviewInstructionGeneratedAt"><value>生成于 {0}</value></data>
 	<data name="Settings.Agents.PreviewInstructionFailed"><value>无法估算上下文用量：{0}</value></data>
-	<data name="Settings.Agents.PreviewInstructionTokenCount"><value>{0} 个 Token</value></data>
 	<data name="Settings.PromptVariables.AgentName"><value>当前智能体名称。</value></data>
 	<data name="Settings.PromptVariables.CurrentDate"><value>当前本地日期。</value></data>
 	<data name="Settings.PromptVariables.UserName"><value>当前用户的显示名称。</value></data>
@@ -791,39 +724,14 @@
 	<data name="Settings.Agents.LibraryWorkspaceDescription"><value>选择资料库将授予只读文件访问权限并添加资料库搜索工具。</value></data>
 	<data name="Settings.Agents.SharedFolderLabel"><value>共享文件夹</value></data>
 	<data name="Settings.Agents.SharedFolderDescription"><value>授予对此服务器上所有获准用户共享的文件夹（位于 /shared）的读写权限。</value></data>
-	<data name="Settings.Agents.AdditionalFolderAccessTitle"><value>额外文件夹访问权限</value></data>
-	<data name="Settings.Agents.AdditionalFolderAccessDescription"><value>添加外部主机文件夹或受管用户文件夹，以进行显式的 /mnt 访问。</value></data>
-	<data name="Settings.Agents.AutomaticDataRootLabel"><value>自动数据根目录</value></data>
-	<data name="Settings.Agents.AutomaticDataRootDescription"><value>始终对该智能体可用；私有笔记位于 /data/notes 下。</value></data>
-	<data name="Settings.Agents.AddDirectoryButton"><value>添加目录</value></data>
-	<data name="Settings.Agents.NoDirectoriesMessage"><value>未配置其他文件夹。</value></data>
-	<data name="Settings.Agents.DirectorySourceLabel"><value>来源</value></data>
-	<data name="Settings.Agents.DirectorySourceExternal"><value>外部</value></data>
-	<data name="Settings.Agents.DirectorySourceManaged"><value>托管</value></data>
-	<data name="Settings.Agents.DirectoryPathLabel"><value>现有文件夹路径</value></data>
-	<data name="Settings.Agents.DirectoryPathPlaceholder"><value>项目文件夹路径</value></data>
-	<data name="Settings.Agents.ManagedDirectoryPathLabel"><value>用户文件夹路径</value></data>
-	<data name="Settings.Agents.ManagedDirectoryPathPlaceholder"><value>agents/main/data/notes</value></data>
-	<data name="Settings.Agents.DirectoryLabelLabel"><value>标签</value></data>
-	<data name="Settings.Agents.DirectoryLabelPlaceholder"><value>Obsidian 仓库</value></data>
-	<data name="Settings.Agents.DirectoryAccessLabel"><value>访问权限</value></data>
-	<data name="Settings.Agents.AccessModeReadOnly"><value>只读</value></data>
-	<data name="Settings.Agents.AccessModeReadWrite"><value>读写</value></data>
-	<data name="Settings.Agents.RemoveDirectoryTitle"><value>移除目录</value></data>
-	<data name="Settings.Agents.MountNameCollisionMessage"><value>工作区名称和文件夹标签必须解析为唯一的挂载名称。冲突：{0}。</value></data>
-	<data name="Settings.Agents.ProfilePictureUpdatedToast"><value>头像已更新。</value></data>
-	<data name="Settings.Agents.ProfilePictureUpdateFailedToast"><value>无法更新头像：{0}</value></data>
 	<data name="Settings.Prompts.CatalogTitle"><value>自定义提示词</value></data>
 	<data name="Settings.Prompts.CatalogDescription"><value>查看和编辑记忆、资料库搜索、压缩、技能以及运行时上下文功能所使用的提示词模板。</value></data>
 	<data name="Settings.Prompts.CatalogCountBadge"><value>{0} 个提示词</value></data>
 	<data name="Settings.Prompts.CompactionInstructionLabel"><value>压缩指令</value></data>
 	<data name="Settings.Prompts.CompactionDescription"><value>控制当上下文窗口需要空间时如何总结长会话。</value></data>
 	<data name="Settings.Prompts.StoredAsLabel"><value>存储为</value></data>
-	<data name="Settings.Prompts.OpenInFileEditorLink"><value>在文件编辑器中打开</value></data>
-	<data name="Settings.Prompts.CompactionPlaceholder"><value>输入用于总结会话历史记录的指令...</value></data>
 	<data name="Settings.Prompts.EnvironmentPromptLabel"><value>环境提示词</value></data>
 	<data name="Settings.Prompts.EnvironmentPromptDescription"><value>构建添加到智能体指令中的运行时环境上下文。</value></data>
-	<data name="Settings.Prompts.EnvironmentPromptPlaceholder"><value>输入运行时环境上下文的提示词模板...</value></data>
 	<data name="Settings.Prompts.LibraryPromptLabel"><value>资料库指令</value></data>
 	<data name="Settings.Prompts.LibraryPromptDescription"><value>指导智能体如何搜索持久化的资料库文件，并将其与对话记忆区分开来。</value></data>
 	<data name="Settings.Prompts.ToolSearchPromptLabel"><value>工具发现指令</value></data>
@@ -839,13 +747,9 @@
 	<data name="Settings.Prompts.VariablesBadge"><value>{0} 个变量</value></data>
 	<data name="Settings.Prompts.NoVariablesBadge"><value>无变量</value></data>
 	<data name="Settings.Prompts.VariablePickerHelperText"><value>单击变量以在光标处插入。</value></data>
-	<data name="Settings.Skills.ScriptExecutionTitle"><value>Shell 和技能脚本执行</value></data>
 	<data name="Settings.Skills.ScriptExecutionDescription"><value>操作员为所有账户选择 shell 命令和技能脚本的运行环境。默认为主机。更改环境后，请开始新的运行。</value></data>
-	<data name="Settings.Skills.ExecutionModeLabel"><value>执行模式</value></data>
 	<data name="Settings.Skills.SaveExecutionModeButton"><value>保存执行环境</value></data>
 	<data name="Settings.Skills.SupportedScriptTypesTitle"><value>支持的随附脚本类型</value></data>
-	<data name="Settings.Skills.SupportedScriptTypesDescription"><value>容器沙盒直接运行 .py、.js 和 .sh 文件；每个文件都需要有效的 #! 第一行来指定镜像中安装的运行时。</value></data>
-	<data name="Settings.Skills.SupportedScriptTypesHostDescription"><value>主机模式通过主机 Shell 运行文件，并且需要 PATH 中存在匹配的运行时。</value></data>
 	<data name="Settings.Skills.InstalledSkillsTitle"><value>已安装的技能</value></data>
 	<data name="Settings.Skills.InstalledSkillsDescription"><value>管理可分配给智能体的技能包。</value></data>
 	<data name="Settings.Skills.ImportSkillButton"><value>导入技能</value></data>
@@ -868,13 +772,10 @@
 	<data name="Settings.Skills.DeleteConfirmTitle"><value>卸载技能</value></data>
 	<data name="Settings.Skills.DeleteConfirmMessage"><value>确定要卸载“{0}”吗？这将从你的所有智能体中将其移除。</value></data>
 	<data name="Settings.Skills.DeletedToast"><value>技能已卸载。</value></data>
-	<data name="Settings.Skills.ImportedSkillsInfoNote"><value>导入的技能位于你的 skills/ 目录中，目前可以从“文件”页面手动将其移除。</value></data>
 	<data name="Settings.Skills.ExecutionModeDisabled"><value>已禁用</value></data>
 	<data name="Settings.Skills.ExecutionModeHost"><value>主机</value></data>
-	<data name="Settings.Skills.ExecutionModeContainerSandboxed"><value>容器沙盒</value></data>
 	<data name="Settings.Skills.ExecutionModeDisabledDescription"><value>Shell 命令和随附的技能脚本无法运行。</value></data>
 	<data name="Settings.Skills.ExecutionModeHostDescription"><value>命令直接在运行 Oscova 的计算机上执行，并使用其操作系统账户的权限。审批遵循智能体和运行设置。</value></data>
-	<data name="Settings.Skills.ExecutionModeContainerSandboxedDescription"><value>命令在 Docker 内运行，并挂载您授权的文件夹。仅安装在容器内的工具会在容器删除时丢失。主机上安装的工具不会自动可用。</value></data>
 	<data name="Settings.Skills.ExecutionModeSavedToast"><value>执行环境已保存。开始新运行以使用它。</value></data>
 	<data name="Settings.Tools.AutoApproveHostWarning"><value>启用主机执行时，自动批准的 Shell 命令可以更改运行 Oscova 的计算机。</value></data>
 	<data name="Settings.Skills.ImportDialogTitle"><value>导入技能</value></data>
@@ -912,7 +813,6 @@
 	<data name="Settings.Tools.ApprovalAutoApprove"><value>自动批准</value></data>
 	<data name="Settings.Tools.ApprovalDeny"><value>拒绝</value></data>
 	<data name="Settings.Tools.ApprovalUnavailable"><value>未选择</value></data>
-	<data name="Settings.Tools.NetworkYes"><value>互联网</value></data>
 	<data name="Settings.Tools.NetworkNo"><value>仅限本地</value></data>
 	<data name="Settings.Tools.NoMatchesMessage"><value>没有工具符合当前筛选条件。</value></data>
 	<data name="Settings.Plugins.LoadingMessage"><value>正在加载插件设置...</value></data>
@@ -1019,12 +919,7 @@
 	<data name="Settings.McpServers.EnvironmentVariablesPlaceholder"><value>API_KEY
 NODE_ENV=production</value></data>
 	<data name="Settings.McpServers.EnvironmentVariablesHelp"><value>使用 KEY=VALUE 保存字面值。对于主机进程，使用 KEY 在启动时从 Oscova 读取同名环境变量；缺失的变量将被忽略，解析后的值绝不会被保存或显示。</value></data>
-	<data name="Settings.McpServers.SaveAndReconnectButton"><value>保存并全部重新连接</value></data>
-	<data name="Settings.McpServers.CompleteRequiredFieldsToast"><value>保存前请填写每个 MCP 服务器的必填字段。</value></data>
-	<data name="Settings.McpServers.SavedReconnectStartedToast"><value>MCP 服务器已保存，并已开始重新连接。</value></data>
-	<data name="Settings.McpServers.SaveFailedToast"><value>保存 MCP 服务器失败：{0}</value></data>
 	<data name="Settings.McpServers.ImportedToast"><value>已导入 {0} 个 MCP 服务器。</value></data>
-	<data name="Settings.McpServers.ImportFailedToast"><value>导入 MCP 服务器失败：{0}</value></data>
 	<data name="Settings.McpServers.ReconnectAllButton"><value>全部重新连接</value></data>
 	<data name="Settings.McpServers.ServerAddedToast"><value>MCP 服务器“{0}”已添加并连接。要使用其工具，请在代理设置的“允许的工具”中选择它们。</value></data>
 	<data name="Settings.McpServers.ServerUpdatedToast"><value>MCP 服务器“{0}”已更新并重新连接。</value></data>
@@ -1149,12 +1044,7 @@ NODE_ENV=production</value></data>
 	<data name="Settings.Hooks.DeleteSecretConfirmTitle"><value>删除出站 HTTP Hook 机密</value></data>
 	<data name="Settings.Hooks.DeleteSecretConfirmMessage"><value>确定删除出站 HTTP Hook 机密“{0}”吗？</value></data>
 	<data name="Settings.Hooks.DeleteSecretReferencedConfirmMessage"><value>确定删除出站 HTTP Hook 机密“{0}”吗？一个或多个 HTTP Hook 仍引用此凭据。</value></data>
-	<data name="Settings.General.AssistantNameLabel"><value>助手名称</value></data>
-	<data name="Settings.General.AssistantNamePlaceholder"><value>输入助手名称...</value></data>
-	<data name="Settings.General.SaveNameTitle"><value>保存名称</value></data>
 	<data name="Settings.General.UnsavedChangesHint"><value>更改不会自动保存。</value></data>
-	<data name="Settings.General.ShowTopBarProfileLabel"><value>在顶部栏中显示个人资料</value></data>
-	<data name="Settings.General.ShowTopBarProfileDescription"><value>在顶部栏中显示您的头像、姓名和用户名</value></data>
 	<data name="Settings.General.GamificationLabel"><value>成就与经验值 (XP)</value></data>
 	<data name="Settings.General.GamificationDescription"><value>显示成就与经验值 (XP)，并在解锁时发送通知</value></data>
 	<data name="Settings.General.TimeZoneLabel"><value>时区</value></data>
@@ -1168,7 +1058,6 @@ NODE_ENV=production</value></data>
 	<data name="Settings.General.DeleteConversationsConfirmTitle"><value>确认删除</value></data>
 	<data name="Settings.General.DeleteConversationsConfirmMessage"><value>永久删除全部 {0} 个对话吗？此操作无法撤消。</value></data>
 	<data name="Settings.Shared.SaveSettingsToast"><value>设置已成功保存。</value></data>
-	<data name="Settings.SharedAgentPersonalContext.Back"><value>返回</value></data>
 	<data name="Settings.SharedAgentPersonalContext.Customize"><value>自定义：{0}</value></data>
 	<data name="Settings.SharedAgentPersonalContext.Description"><value>添加个人背景信息，该信息将在您的会话中注入到此共享智能体的指令中，例如首选称呼或称谓偏好。</value></data>
 	<data name="Settings.SharedAgentPersonalContext.Label"><value>个人背景信息</value></data>
@@ -1263,7 +1152,6 @@ NODE_ENV=production</value></data>
 	<data name="Settings.ImageGeneration.OffOption"><value>关闭</value></data>
 	<data name="Settings.ImageGeneration.SaveButton"><value>保存图像生成设置</value></data>
 	<data name="Settings.ImageGeneration.SavedToast"><value>图像生成设置已保存。</value></data>
-	<data name="Settings.Credentials.ConfiguredStatus"><value>已配置</value></data>
 	<data name="Settings.Credentials.MissingStatus"><value>缺少值</value></data>
 	<data name="Settings.Section.Privacy.Label"><value>隐私</value></data>
 	<data name="Settings.Section.Privacy.Description"><value>控制离线模式、自动退出登录以及智能体可以向外发送的内容。</value></data>
@@ -1294,7 +1182,6 @@ NODE_ENV=production</value></data>
 	<data name="Settings.Privacy.SaveButton"><value>保存隐私设置</value></data>
 	<data name="Settings.Privacy.LoadErrorToast"><value>隐私设置加载错误：{0}</value></data>
 	<data name="Settings.Privacy.SaveSuccessToast"><value>隐私设置已保存</value></data>
-	<data name="Settings.Privacy.SaveFailedToast"><value>无法保存隐私设置。</value></data>
 	<data name="Settings.Privacy.SaveFailedWithMessageToast"><value>保存隐私设置失败：{0}</value></data>
 	<data name="Settings.Privacy.MaskedWords.Title"><value>屏蔽词</value></data>
 	<data name="Settings.Privacy.MaskedWords.Description"><value>智能体读取你的文件时，看到的是替换文本。你的文件保留真实文本，你在聊天中输入的文本不会被替换。</value></data>
@@ -1410,9 +1297,6 @@ NODE_ENV=production</value></data>
   <data name="Settings.ApplicationUpdate.BackupLocation" xml:space="preserve">
     <value>恢复文件：{0}</value>
   </data>
-  <data name="Settings.ApplicationUpdate.Preparing" xml:space="preserve">
-    <value>正在准备更新</value>
-  </data>
   <data name="Settings.ApplicationUpdate.Restarting" xml:space="preserve">
     <value>正在更新。等待 Oscova 重新启动...</value>
   </data>
@@ -1470,8 +1354,6 @@ NODE_ENV=production</value></data>
   <data name="Settings.ApplicationUpdate.TakingLonger" xml:space="preserve">
     <value>此次更新耗时较长。Oscova 可能仍在备份你的数据或下载组件。你可以继续等待，或运行 'oscova update status' 查看状态。</value>
   </data>
-  <data name="Settings.Channels.EnableAtStartupLabel" xml:space="preserve"><value>启动时连接</value></data>
-  <data name="Settings.Channels.SaveBeforeStartHint" xml:space="preserve"><value>启动频道前请保存更改。</value></data>
 	<data name="Settings.Plugins.VerifiedBadge"><value>已验证</value></data>
 	<data name="Settings.Plugins.ReplaceButton"><value>替换插件</value></data>
 	<data name="Settings.Plugins.ReplaceConfirmTitle"><value>用 {1} 替换 {0}？</value></data>

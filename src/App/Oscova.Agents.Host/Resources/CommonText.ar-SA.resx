@@ -110,10 +110,6 @@
 		<value>إغلاق</value>
 
 	</data>
-	<data name="Common.Connected">
-		<value>متصل</value>
-
-	</data>
 	<data name="Common.CopyName">
 		<value>نسخة</value>
 
@@ -128,10 +124,6 @@
 	</data>
 	<data name="Common.Description">
 		<value>الوصف</value>
-
-	</data>
-	<data name="Common.Disconnected">
-		<value>غير متصل</value>
 
 	</data>
 	<data name="Common.Download">
@@ -228,7 +220,6 @@
 	<data name="Common.Assistant"><value>المساعد</value></data>
 	<data name="Common.Clear"><value>مسح</value></data>
 	<data name="Common.ConfirmPassword"><value>تأكيد كلمة المرور</value></data>
-	<data name="Common.Content"><value>المحتوى</value></data>
 	<data name="Common.CurrentPassword"><value>كلمة المرور الحالية</value></data>
 	<data name="Common.Email"><value>البريد الإلكتروني</value></data>
 	<data name="Common.FullName"><value>الاسم الكامل</value></data>
@@ -262,9 +253,6 @@
 	<data name="Dialog.ClearLogConfirmMessage"><value>هل أنت متأكد من رغبتك في مسح ملف السجل الحالي؟ لا يمكن التراجع عن هذا الإجراء.</value></data>
 	<data name="Dialog.ClearLogConfirmTitle"><value>تأكيد مسح السجل</value></data>
 	<data name="Dialog.ClearLogTitleAttribute"><value>مسح ملف السجل الحالي</value></data>
-	<data name="Dialog.CloseChatMemoryLabel"><value>إغلاق مربع حوار ذاكرة المحادثة</value></data>
-	<data name="Dialog.CloseLogsLabel"><value>إغلاق مربع حوار السجلات</value></data>
-	<data name="Dialog.CloseProfileLabel"><value>إغلاق مربع حوار الملف الشخصي</value></data>
 	<data name="Dialog.ContentTypeCall"><value>استدعاء</value></data>
 	<data name="Dialog.ContentTypeReasoning"><value>الاستدلال</value></data>
 	<data name="Dialog.ContentTypeResult"><value>نتيجة</value></data>
@@ -273,7 +261,6 @@
 	<data name="Dialog.FailedLoadChatMemoryError"><value>فشل تحميل ذاكرة المحادثة:</value></data>
 	<data name="Dialog.FailedLoadLogsError"><value>فشل تحميل السجلات:</value></data>
 	<data name="Dialog.InspectorJsonTab"><value>JSON</value></data>
-	<data name="Dialog.InspectorVisualTab"><value>مرئي</value></data>
 	<data name="Dialog.LogDetailException"><value>استثناء</value></data>
 	<data name="Dialog.LogDetailMetadata"><value>بيانات التعريف</value></data>
 	<data name="Dialog.LogEntriesCount"><value>عدد إدخالات السجل: {0}</value></data>
@@ -296,7 +283,6 @@
 	<data name="Dialog.NoStructuredLogsFound"><value>لم يتم العثور على ملفات سجل منظمة. ستظهر السجلات هنا بعد أن يكتب التطبيق إدخالات جديدة.</value></data>
 	<data name="Notifications.AllTab"><value>الكل</value></data>
 	<data name="Notifications.Clear"><value>مسح الإشعارات</value></data>
-	<data name="Notifications.DetailKindLabel"><value>النوع</value></data>
 	<data name="Notifications.DialogTitle"><value>الإشعارات</value></data>
 	<data name="Notifications.EmptyState"><value>أنت على اطلاع بكل جديد.</value></data>
 	<data name="Notifications.MarkAllRead"><value>تحديد الكل كمقروء</value></data>
@@ -306,13 +292,10 @@
 	<data name="Notifications.HoursAgo"><value>منذ {0} س</value></data>
 	<data name="Notifications.Task.CompletedTitle"><value>اكتملت المهمة</value></data>
 	<data name="Notifications.Task.NeedsAttentionTitle"><value>المهمة تحتاج إلى انتباه</value></data>
-	<data name="Notifications.Task.CompletedInSeconds"><value>اكتملت في {0} ثانية.</value></data>
-	<data name="Notifications.Task.Skipped"><value>تم تخطي المهمة.</value></data>
 	<data name="Notifications.Task.MissingChatProvider"><value>لم يتم تكوين موفر نموذج دردشة. قم بإعداد واحد في الإعدادات &gt; الوكلاء والذكاء الاصطناعي &gt; مزودو النماذج لتشغيل هذه المهمة.</value></data>
 	<data name="Notifications.Task.MissingEmbeddingProvider"><value>لم يتم تكوين موفر نموذج تضمين. قم بإعداد واحد في الإعدادات &gt; الوكلاء والذكاء الاصطناعي &gt; مزودو النماذج &gt; مزود التضمين لتشغيل هذه المهمة.</value></data>
 	<data name="Notifications.Task.HandlerUnavailable"><value>معالج تنفيذ هذه المهمة غير متاح. فعّل الإضافة الخاصة بها أو أعد تثبيتها، ثم أعد تشغيل التطبيق لتشغيل المهمة.</value></data>
 	<data name="Notifications.Task.StepLimitReached"><value>توقفت المهمة عند حد {0} خطوة قبل أن تنتهي.</value></data>
-	<data name="Notifications.Task.Finished"><value>انتهى تشغيل المهمة.</value></data>
 	<data name="Notifications.Task.OutcomeHidden"><value>افتح المهمة لعرض النتيجة.</value></data>
 	<data name="Notifications.Task.SkippedLocked"><value>لم يتم تشغيل هذه المهمة لأن كلمة مرور الخزنة مقفلة. افتح قفلها للمتابعة.</value></data>
 	<data name="Notifications.Settings"><value>إعدادات الإشعارات</value></data>
@@ -333,20 +316,10 @@
 	<data name="Dialog.SessionJsonDownloaded"><value>تم تنزيل أدلة الجلسة.</value></data>
 	<data name="Dialog.InspectorConversationTab"><value>المحادثة</value></data>
 	<data name="Dialog.InspectorMessageSummary"><value>{0} من الرسائل</value></data>
-	<data name="Dialog.MessageCountBadge"><value>{0} من الرسائل</value></data>
-	<data name="Dialog.NoSystemInstruction"><value>لم يتم التقاط أي تعليمات للنظام.</value></data>
-	<data name="Dialog.Egress.CloudLabel"><value>سحابي</value></data>
-	<data name="Dialog.Egress.LocalLabel"><value>محلي</value></data>
-	<data name="Dialog.Egress.IndeterminateDescription"><value>تعذر مطابقة بعض استدعاءات الأدوات مع بيانات التعريف الخاصة بها.</value></data>
-	<data name="Dialog.Egress.IndeterminateTitle"><value>تعذر التحقق من خروج البيانات بالكامل</value></data>
 	<data name="Dialog.Egress.NoDataDescription"><value>قد لا تتضمن الجلسات القديمة سجلات خروج بيانات المزود.</value></data>
 	<data name="Dialog.Egress.NoDataTitle"><value>لم يتم تسجيل أي بيانات صادرة</value></data>
 	<data name="Dialog.Egress.ReachedInternetDescription"><value>تم استخدام مزودي خدمات سحابية أو أدوات إنترنت خلال هذه الجلسة.</value></data>
 	<data name="Dialog.Egress.ReachedInternetTitle"><value>وصلت هذه الجلسة إلى الإنترنت</value></data>
-	<data name="Dialog.Egress.StayedOnDeviceDescription"><value>كان المزودون المسجلون محليين ولم يتم اكتشاف أي أدوات إنترنت.</value></data>
-	<data name="Dialog.Egress.StayedOnDeviceTitle"><value>بقيت هذه الجلسة على الجهاز</value></data>
-	<data name="Dialog.Egress.ToolCallCount"><value>{0} من استدعاءات أدوات الإنترنت</value></data>
-	<data name="Dialog.Egress.UnknownToolCallCount"><value>{0} من استدعاءات الأدوات غير المعروفة</value></data>
 	<data name="Dialog.Egress.EntryCount"><value>إدخالات خروج البيانات المدققة: {0}</value></data>
 	<data name="Dialog.Egress.ProviderKind"><value>المزود</value></data>
 	<data name="Dialog.Egress.ToolKind"><value>أداة</value></data>
@@ -478,7 +451,6 @@
 	<data name="Common.Task.ServerLocalTime"><value>التوقيت المحلي للخادم</value></data>
 	<data name="Common.Task.StartedAt"><value>بدأ في {0}</value></data>
 	<data name="Common.Task.StatusHealthy"><value>سليمة</value></data>
-	<data name="Common.Task.StatusIdle"><value>خاملة</value></data>
 	<data name="Common.Task.StatusNeedsAttention"><value>تحتاج إلى انتباه</value></data>
 	<data name="Common.Task.StatusOrphan"><value>يتيمة</value></data>
 	<data name="Common.Task.StatusPaused"><value>متوقفة مؤقتاً</value></data>
@@ -490,7 +462,6 @@
 	<data name="Common.Task.UpdatedSuccessfully"><value>تم تحديث المهمة بنجاح.</value></data>
 	<data name="Common.Task.WatchingForNextWindow"><value>في انتظار النافذة المجدولة التالية</value></data>
 	<data name="Common.Task.Page.AllStatusesOption"><value>جميع الحالات</value></data>
-	<data name="Common.Task.Page.CategoryLabel"><value>التنسيق</value></data>
 	<data name="Common.Task.Page.CompletedMetric"><value>مكتملة</value></data>
 	<data name="Common.Task.Page.ConfiguredBadge"><value>تم التكوين</value></data>
 	<data name="Common.Task.Page.CreateTaskButton"><value>إنشاء مهمة</value></data>
@@ -517,8 +488,6 @@
 	<data name="Common.Task.Page.RunsButton"><value>التشغيلات</value></data>
 	<data name="Common.Task.Page.ScheduleHeader"><value>الجدول</value></data>
 	<data name="Common.Task.Page.SearchPlaceholder"><value>البحث في المهام أو الوكلاء</value></data>
-	<data name="Common.Task.Page.SelectTaskDescription"><value>اختر مهمة من القائمة للاحتفاظ بملخص تنفيذها وأحدث حالتها وتشغيلاتها الأخيرة مرئية.</value></data>
-	<data name="Common.Task.Page.SelectTaskTitle"><value>تحديد مهمة</value></data>
 	<data name="Common.Task.Page.StateHeader"><value>الحالة</value></data>
 	<data name="Common.Task.Page.TaskHeader"><value>المهمة</value></data>
 	<data name="Common.Task.Page.Title"><value>عمليات الوكيل</value></data>
@@ -551,7 +520,6 @@
 	<data name="Admin.User.DeleteTitleAttribute"><value>حذف المستخدم</value></data>
 	<data name="Admin.User.ProfileTitle"><value>الملف الشخصي</value></data>
 	<data name="Admin.User.SaveProfileButton"><value>حفظ الملف الشخصي</value></data>
-	<data name="Admin.User.SaveRolesButton"><value>حفظ الأدوار</value></data>
 	<data name="Admin.User.PasswordResetTitle"><value>إعادة تعيين كلمة المرور</value></data>
 	<data name="Admin.User.ResetPasswordButton"><value>إعادة تعيين كلمة المرور</value></data>
 	<data name="Admin.User.ResetPasswordCurrentUserHint"><value>استخدم مربع حوار الملف الشخصي لتغيير كلمة المرور الخاصة بك.</value></data>
@@ -654,17 +622,7 @@
 	<data name="Common.Validation.Submit"><value>إرسال</value></data>
 	<data name="Common.Validation.ThisFieldRequired"><value>هذا الحقل مطلوب.</value></data>
 	<data name="Common.Task.RunsTitle"><value>التشغيلات - {0}</value></data>
-	<data name="Admin.User.DeleteTitle"><value>حذف المستخدم</value></data>
-	<data name="Dialog.ConfirmNewPasswordLabel"><value>تأكيد كلمة المرور الجديدة</value></data>
-	<data name="Dialog.ContentTypeException"><value>استثناء</value></data>
-	<data name="Dialog.CurrentPasswordLabel"><value>كلمة المرور الحالية</value></data>
-	<data name="Dialog.JsonTab"><value>JSON</value></data>
 	<data name="Dialog.InspectorEgressTab"><value>البيانات الصادرة</value></data>
-	<data name="Dialog.NewPasswordLabel"><value>كلمة المرور الجديدة</value></data>
-	<data name="Dialog.PasswordLeaveBlankHelper"><value>اتركه فارغًا للاحتفاظ بكلمة المرور الحالية.</value></data>
-	<data name="Dialog.ReasoningTitle"><value>الاستدلال</value></data>
-	<data name="Dialog.VisualTab"><value>مرئي</value></data>
-	<data name="Common.Task.ScheduleKindLabel"><value>نوع الجدول الزمني</value></data>
   <data name="Common.SignOut"><value>تسجيل الخروج</value></data>
   <data name="Common.Unlock"><value>إلغاء القفل</value></data>
   <data name="Dialog.VaultPassword.Title"><value>كلمة مرور الخزينة</value></data>
@@ -779,7 +737,6 @@
   <data name="ModelBudgetAlerts" xml:space="preserve"><value>إشعاري عند بلوغ 80% من الحد</value></data>
   <data name="ModelBudgetBlank" xml:space="preserve"><value>تقديرات بالدولار الأمريكي. اترك الحد فارغًا لعدم تقييده. للموفرين المشتركين ميزانية واحدة لجميع المستخدمين.</value></data>
   <data name="ModelBudgetIncomplete" xml:space="preserve"><value>التقدير غير مكتمل. تعذّر تسعير بعض الاستخدام أو قراءته.</value></data>
-  <data name="ModelBudgetLocal" xml:space="preserve"><value>الاستدلال المحلي: لا توجد تكلفة مقدّرة.</value></data>
   <data name="ModelBudgetOwnerExceeded" xml:space="preserve"><value>تم بلوغ ميزانية {0}. يمكنك متابعة هذه العملية على أي حال.</value></data>
   <data name="ModelBudgetSharedExceeded" xml:space="preserve"><value>تم بلوغ ميزانية {0}. تواصل مع المشغّل أو اختر موفر نماذج آخر.</value></data>
   <data name="ModelBudgetContinue" xml:space="preserve"><value>المتابعة على أي حال</value></data>

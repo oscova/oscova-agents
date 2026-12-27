@@ -110,26 +110,11 @@
 	<data name="Navigation.Manage">
 		<value>সেটিংস</value>
 	</data>
-	<data name="Navigation.Orchestration">
-		<value>অর্কেস্ট্রেশন</value>
-	</data>
-	<data name="Navigation.AgentTasks">
-		<value>এজেন্ট টাস্ক</value>
-	</data>
 	<data name="Navigation.Administration">
 		<value>প্রশাসন</value>
 	</data>
-	<data name="Navigation.ToggleSidebarHover">
-		<value>সাইডবার হোভার টগল করুন</value>
-	</data>
 	<data name="Navigation.CloseSidebar">
 		<value>সাইডবার বন্ধ করুন</value>
-	</data>
-	<data name="Navigation.ToggleSidebar">
-		<value>সাইডবার টগল করুন</value>
-	</data>
-	<data name="Navigation.ToggleTheme">
-		<value>থিম টগল করুন</value>
 	</data>
 	<data name="Navigation.OpenCustomization">
 		<value>কাস্টমাইজেশন খুলুন</value>
@@ -137,7 +122,6 @@
 	<data name="Navigation.SettingsMenuTrigger">
 		<value>{0} মেনু ট্রিগার</value>
 	</data>
-	<data name="Navigation.ToggleLayoutSidebar"><value>লেআউট সাইডবার টগল করুন</value></data>
 	<data name="Navigation.Customization"><value>কাস্টমাইজেশন</value></data>
 	<data name="Navigation.Reset"><value>রিসেট</value></data>
 	<data name="Navigation.CustomizationResetToast"><value>কাস্টমাইজেশন ডিফল্টে রিসেট করা হয়েছে।</value></data>
@@ -165,7 +149,6 @@
 	<data name="Navigation.HelpButtonAriaLabel"><value>সহায়তা খুলুন</value></data>
 	<data name="Navigation.Dashboard"><value>ড্যাশবোর্ড</value></data>
 	<data name="Navigation.Dashboard.Window"><value>গত ৩০ দিন</value></data>
-	<data name="Navigation.Dashboard.Loading"><value>ড্যাশবোর্ড লোড হচ্ছে...</value></data>
 	<data name="Navigation.Dashboard.Error"><value>ড্যাশবোর্ড মেট্রিক্স লোড করা যায়নি।</value></data>
 	<data name="Navigation.Dashboard.Empty"><value>এখনও কোনো মেট্রিক্স নেই</value></data>
 	<data name="Navigation.Dashboard.EmptyHint"><value>এই ড্যাশবোর্ড পূরণ শুরু করতে একটি চ্যাট বা এজেন্ট টাস্ক চালান।</value></data>
@@ -181,30 +164,22 @@
 	<data name="Navigation.Dashboard.TaskRuns"><value>টাস্ক রান</value></data>
 	<data name="Navigation.Dashboard.Agents"><value>এজেন্টস</value></data>
 	<data name="Navigation.Dashboard.ModelProviders"><value>মডেল প্রদানকারী</value></data>
-	<data name="Navigation.Dashboard.McpServers"><value>MCP সার্ভার</value></data>
-	<data name="Navigation.Dashboard.Skills"><value>স্কিলস</value></data>
 	<data name="Navigation.Dashboard.InputOutput"><value>ইনপুট / আউটপুট</value></data>
-	<data name="Navigation.Dashboard.Cloud"><value>ক্লাউড</value></data>
-	<data name="Navigation.Dashboard.Local"><value>লোকাল</value></data>
 	<data name="Navigation.Dashboard.AuditedEvents"><value>অডিট করা ডেটা বহির্গমন ইভেন্ট</value></data>
 	<data name="Navigation.Dashboard.OpenEgressAudit"><value>{0}টি ইভেন্টের জন্য বহির্গমন অডিট বিবরণ খুলুন</value></data>
 	<data name="Navigation.Dashboard.EgressAuditAction"><value>অডিট</value></data>
-	<data name="Navigation.Dashboard.TokenBreakdown"><value>টোকেন বিভাজন</value></data>
 	<data name="Navigation.Dashboard.ByProvider"><value>প্রদানকারী অনুসারে</value></data>
 	<data name="Navigation.Dashboard.ByAgent"><value>এজেন্ট অনুসারে</value></data>
 	<data name="Navigation.Dashboard.ByModel"><value>মডেল অনুসারে</value></data>
 	<data name="Navigation.Dashboard.ToolUsage"><value>টুল ব্যবহার</value></data>
-	<data name="Navigation.Dashboard.Timeline"><value>সাম্প্রতিক কার্যকলাপ</value></data>
 	<data name="Navigation.Dashboard.AdminUsage"><value>ব্যবহারকারীভিত্তিক ব্যবহার (প্রশাসন)</value></data>
 	<data name="Navigation.Dashboard.StorageByUser"><value>ব্যবহারকারী অনুযায়ী স্টোরেজ</value></data>
 	<data name="Navigation.Dashboard.Date"><value>তারিখ</value></data>
 	<data name="Navigation.Dashboard.Provider"><value>প্রদানকারী</value></data>
 	<data name="Navigation.Dashboard.Agent"><value>এজেন্ট</value></data>
 	<data name="Navigation.Dashboard.Model"><value>মডেল</value></data>
-	<data name="Navigation.Dashboard.Tool"><value>টুল</value></data>
 	<data name="Navigation.Dashboard.Succeeded"><value>সফল</value></data>
 	<data name="Navigation.Dashboard.Failed"><value>ব্যর্থ</value></data>
-	<data name="Navigation.Dashboard.User"><value>ব্যবহারকারী</value></data>
 	<data name="Navigation.Dashboard.Tokens"><value>টোকেন</value></data>
 	<data name="Navigation.Dashboard.File"><value>ফাইল</value></data>
 	<data name="Navigation.Dashboard.Files"><value>ফাইল</value></data>
@@ -219,7 +194,6 @@
 	<data name="Navigation.Dashboard.TaskSuccessRate"><value>টাস্ক সফলতার হার</value></data>
 	<data name="Navigation.Dashboard.AverageTaskDuration"><value>গড় টাস্কের সময়কাল</value></data>
 	<data name="Navigation.Dashboard.Fallbacks"><value>ফলব্যাক</value></data>
-	<data name="Navigation.Dashboard.LocalCloudMix"><value>লোকাল / ক্লাউড মিশ্রণ</value></data>
 	<data name="Navigation.Dashboard.Distribution"><value>ব্যবহারের বন্টন</value></data>
 	<data name="Navigation.Dashboard.TokenMix"><value>টোকেন মিশ্রণ</value></data>
 	<data name="Navigation.Dashboard.SecondsShort"><value>সে</value></data>

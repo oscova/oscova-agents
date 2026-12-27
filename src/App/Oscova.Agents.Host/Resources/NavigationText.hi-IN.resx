@@ -110,26 +110,11 @@
 	<data name="Navigation.Manage">
 		<value>सेटिंग्स</value>
 	</data>
-	<data name="Navigation.Orchestration">
-		<value>ऑर्केस्ट्रेशन</value>
-	</data>
-	<data name="Navigation.AgentTasks">
-		<value>एजेंट कार्य</value>
-	</data>
 	<data name="Navigation.Administration">
 		<value>प्रशासन</value>
 	</data>
-	<data name="Navigation.ToggleSidebarHover">
-		<value>साइडबार होवर टॉगल करें</value>
-	</data>
 	<data name="Navigation.CloseSidebar">
 		<value>साइडबार बंद करें</value>
-	</data>
-	<data name="Navigation.ToggleSidebar">
-		<value>साइडबार टॉगल करें</value>
-	</data>
-	<data name="Navigation.ToggleTheme">
-		<value>थीम टॉगल करें</value>
 	</data>
 	<data name="Navigation.OpenCustomization">
 		<value>कस्टमाइज़ेशन खोलें</value>
@@ -137,7 +122,6 @@
 	<data name="Navigation.SettingsMenuTrigger">
 		<value>{0} मेनू ट्रिगर</value>
 	</data>
-	<data name="Navigation.ToggleLayoutSidebar"><value>लेआउट साइडबार टॉगल करें</value></data>
 	<data name="Navigation.Customization"><value>कस्टमाइज़ेशन</value></data>
 	<data name="Navigation.Reset"><value>रीसेट करें</value></data>
 	<data name="Navigation.CustomizationResetToast"><value>कस्टमाइज़ेशन डिफ़ॉल्ट पर रीसेट कर दिया गया।</value></data>
@@ -165,7 +149,6 @@
 	<data name="Navigation.HelpButtonAriaLabel"><value>सहायता खोलें</value></data>
 	<data name="Navigation.Dashboard"><value>डैशबोर्ड</value></data>
 	<data name="Navigation.Dashboard.Window"><value>पिछले 30 दिन</value></data>
-	<data name="Navigation.Dashboard.Loading"><value>डैशबोर्ड लोड हो रहा है...</value></data>
 	<data name="Navigation.Dashboard.Error"><value>डैशबोर्ड मेट्रिक्स लोड नहीं किए जा सके।</value></data>
 	<data name="Navigation.Dashboard.Empty"><value>अभी तक कोई मेट्रिक्स नहीं</value></data>
 	<data name="Navigation.Dashboard.EmptyHint"><value>इस डैशबोर्ड को भरना शुरू करने के लिए चैट या एजेंट कार्य चलाएं।</value></data>
@@ -181,30 +164,22 @@
 	<data name="Navigation.Dashboard.TaskRuns"><value>कार्य निष्पादन</value></data>
 	<data name="Navigation.Dashboard.Agents"><value>एजेंट्स</value></data>
 	<data name="Navigation.Dashboard.ModelProviders"><value>मॉडल प्रदाता</value></data>
-	<data name="Navigation.Dashboard.McpServers"><value>MCP सर्वर</value></data>
-	<data name="Navigation.Dashboard.Skills"><value>स्किल्स</value></data>
 	<data name="Navigation.Dashboard.InputOutput"><value>इनपुट / आउटपुट</value></data>
-	<data name="Navigation.Dashboard.Cloud"><value>क्लाउड</value></data>
-	<data name="Navigation.Dashboard.Local"><value>लोकल</value></data>
 	<data name="Navigation.Dashboard.AuditedEvents"><value>ऑडिट की गई डेटा-निकास घटनाएं</value></data>
 	<data name="Navigation.Dashboard.OpenEgressAudit"><value>{0} घटनाओं के लिए डेटा निकास ऑडिट विवरण खोलें</value></data>
 	<data name="Navigation.Dashboard.EgressAuditAction"><value>ऑडिट</value></data>
-	<data name="Navigation.Dashboard.TokenBreakdown"><value>टोकन विवरण</value></data>
 	<data name="Navigation.Dashboard.ByProvider"><value>प्रदाता अनुसार</value></data>
 	<data name="Navigation.Dashboard.ByAgent"><value>एजेंट अनुसार</value></data>
 	<data name="Navigation.Dashboard.ByModel"><value>मॉडल अनुसार</value></data>
 	<data name="Navigation.Dashboard.ToolUsage"><value>टूल उपयोग</value></data>
-	<data name="Navigation.Dashboard.Timeline"><value>हाल की गतिविधि</value></data>
 	<data name="Navigation.Dashboard.AdminUsage"><value>प्रति उपयोगकर्ता उपयोग (प्रशासन)</value></data>
 	<data name="Navigation.Dashboard.StorageByUser"><value>उपयोगकर्ता अनुसार संग्रहण</value></data>
 	<data name="Navigation.Dashboard.Date"><value>दिनांक</value></data>
 	<data name="Navigation.Dashboard.Provider"><value>प्रदाता</value></data>
 	<data name="Navigation.Dashboard.Agent"><value>एजेंट</value></data>
 	<data name="Navigation.Dashboard.Model"><value>मॉडल</value></data>
-	<data name="Navigation.Dashboard.Tool"><value>टूल</value></data>
 	<data name="Navigation.Dashboard.Succeeded"><value>सफल</value></data>
 	<data name="Navigation.Dashboard.Failed"><value>विफल</value></data>
-	<data name="Navigation.Dashboard.User"><value>उपयोगकर्ता</value></data>
 	<data name="Navigation.Dashboard.Tokens"><value>टोकन</value></data>
 	<data name="Navigation.Dashboard.File"><value>फ़ाइल</value></data>
 	<data name="Navigation.Dashboard.Files"><value>फ़ाइलें</value></data>
@@ -219,7 +194,6 @@
 	<data name="Navigation.Dashboard.TaskSuccessRate"><value>कार्य सफलता दर</value></data>
 	<data name="Navigation.Dashboard.AverageTaskDuration"><value>औसत कार्य अवधि</value></data>
 	<data name="Navigation.Dashboard.Fallbacks"><value>फ़ॉलबैक</value></data>
-	<data name="Navigation.Dashboard.LocalCloudMix"><value>लोकल / क्लाउड मिश्रण</value></data>
 	<data name="Navigation.Dashboard.Distribution"><value>उपयोग वितरण</value></data>
 	<data name="Navigation.Dashboard.TokenMix"><value>टोकन मिश्रण</value></data>
 	<data name="Navigation.Dashboard.SecondsShort"><value>से</value></data>

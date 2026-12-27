@@ -138,10 +138,6 @@
 		<value>正在检查可用性</value>
 
 	</data>
-	<data name="Chat.DefaultInputPlaceholder">
-		<value>输入你的消息...</value>
-
-	</data>
 	<data name="Chat.DeleteThreadConfirmMessage">
 		<value>删除此聊天？此操作无法撤销。暂存附件、生成的图片和工具输出文件也会被删除，即使先保存编辑。普通工作区和项目文件会保留。</value>
 
@@ -202,10 +198,6 @@
 	</data>
 	<data name="Chat.NoConversationsFound">
 		<value>未找到对话</value>
-
-	</data>
-	<data name="Chat.NoModelProviderConfigured">
-		<value>未配置模型提供商</value>
 
 	</data>
 	<data name="Chat.NoModelProvidersConfigured">
@@ -704,10 +696,6 @@
 		<value>'{0}' 尚不是受支持的文件类型。</value>
 
 	</data>
-	<data name="Chat.UsingProviderPrefix">
-		<value>使用</value>
-
-	</data>
 	<data name="Chat.VoiceModeListeningPlaceholder">
 		<value>正在聆听...</value>
 
@@ -737,7 +725,6 @@
 	<data name="Chat.ToolCard.DocumentTitle"><value>正在读取文档</value></data>
 	<data name="Chat.ToolCard.ExternalTitle"><value>在线查询</value></data>
 	<data name="Chat.ToolCard.FileChangeTitle"><value>正在修改文件</value></data>
-	<data name="Chat.ToolCard.FileLabel"><value>文件</value></data>
 	<data name="Chat.ToolCard.FileReadTitle"><value>正在读取文件</value></data>
 	<data name="Chat.ToolCard.Installing"><value>正在安装...</value></data>
 	<data name="Chat.ToolCard.MemoryTitle"><value>正在使用记忆</value></data>
@@ -764,8 +751,6 @@
 	<data name="Chat.SpeechModelsUnavailableTooltip"><value>语音模型不可用。请在“设置 → 语音”中设置。</value></data>
 	<data name="Chat.ToolApprovalTitle"><value>需要工具审批</value></data>
 	<data name="Chat.ToolApprovalArgumentsLabel"><value>参数</value></data>
-	<data name="Chat.ToolApprovalApproveButton"><value>批准</value></data>
-	<data name="Chat.ToolApprovalRejectButton"><value>拒绝</value></data>
 	<data name="Chat.ToolApprovalSubmitFailed"><value>无法提交该审批。</value></data>
 	<data name="Chat.ToolApprovalSkillCreateMessage"><value>批准创建此技能？</value></data>
 	<data name="Chat.ToolApprovalSkillUpdateMessage"><value>批准更新此技能？</value></data>
@@ -801,11 +786,9 @@
 	<data name="Chat.ToolApprovalTaskAutoApproveWarning"><value>批准此任务更改后，需要审批的工具可在无人值守的情况下运行。主机 Shell 命令可以更改运行 Oscova 的计算机。</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetLabel"><value>执行目标</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetHost"><value>主机</value></data>
-	<data name="Chat.ToolApprovalExecutionTargetContainer"><value>Docker</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetDisabled"><value>Shell 执行已禁用</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetUnavailable"><value>执行目标不可用</value></data>
 	<data name="Chat.ToolApprovalHostWarning"><value>在运行 Oscova 的计算机上以其操作系统账户的权限运行。</value></data>
-	<data name="Chat.ToolApprovalContainerWarning"><value>在 Docker 内运行，并挂载已授予的文件夹。</value></data>
 	<data name="Chat.ToolApprovalScriptWarning"><value>批准后会运行整个脚本。脚本内的命令不会单独审批。</value></data>
 	<data name="Chat.ApprovalModeSelectorPrefix"><value>审批：</value></data>
 	<data name="Chat.ApprovalModeUsePolicy"><value>使用智能体策略</value></data>
@@ -836,23 +819,14 @@
 	<data name="Chat.ContextWindowWarning.OverageLabel"><value>预估超出量</value></data>
 	<data name="Chat.ContextWindowWarning.ProviderLabel"><value>提供商</value></data>
 	<data name="Chat.ContextWindowWarning.SummaryFormat"><value>{0} 预估输入 Token {1:N0} 个，外加预留输出 Token {2:N0} 个，对应 {3:N0} 个 Token 的窗口，超出约 {4:N0} 个 Token。</value></data>
-	<data name="Chat.Activity.CommandRanTitle"><value>运行了命令</value></data>
 	<data name="Chat.Activity.Collapse"><value>关闭工作区</value></data>
 	<data name="Chat.Activity.DetailsTitle"><value>工作区</value></data>
-	<data name="Chat.Activity.FileReadTitle"><value>读取了文件</value></data>
-	<data name="Chat.Activity.FileUpdatedTitle"><value>更新了文件</value></data>
-	<data name="Chat.Activity.InProgress"><value>进行中</value></data>
 	<data name="Chat.Activity.JumpToLatest"><value>跳至最新</value></data>
 	<data name="Chat.Activity.ManyActivitiesFormat"><value>{0} 项活动</value></data>
-	<data name="Chat.Activity.MemoryReadTitle"><value>读取了记忆</value></data>
 	<data name="Chat.Activity.OneActivity"><value>1 项活动</value></data>
 	<data name="Chat.Activity.Open"><value>打开工作区</value></data>
-	<data name="Chat.Activity.SkillUsedTitle"><value>使用了技能</value></data>
-	<data name="Chat.Activity.StatusSuccess"><value>成功</value></data>
 	<data name="Chat.Activity.UseStandardView"><value>返回聊天</value></data>
 	<data name="Chat.Activity.UseWideView"><value>进入完整视图</value></data>
-	<data name="Chat.Activity.WebSearchedTitle"><value>搜索了网络</value></data>
-	<data name="Chat.Activity.WorkspaceSearchedTitle"><value>搜索了工作区</value></data>
 	<data name="Chat.ResizeThreadListLabel"><value>调整会话列表大小</value></data>
 	<data name="Chat.ResizeDetailsPanelLabel"><value>调整工作区面板大小</value></data>
 	<data name="Chat.Artifacts.Tab"><value>工件</value></data>
@@ -861,7 +835,6 @@
 	<data name="Chat.Artifacts.Download"><value>下载工件</value></data>
 	<data name="Chat.Artifacts.PreviewUnavailable"><value>此预览已不再可用。</value></data>
 	<data name="Chat.Artifacts.DownloadOnly"><value>此文件类型不支持预览。</value></data>
-	<data name="Chat.Artifacts.FileType"><value>文件</value></data>
 	<data name="Chat.IncognitoChatDisclosure"><value>此对话不会保存。它将在你退出登录、闲置约 30 分钟或 Oscova 重启时被删除。附件也会随之删除。外部模型和工具仍可能接收你发送的内容。</value></data>
 	<data name="Chat.IncognitoChatDisclosureSummary"><value>不保存 · 约 30 分钟后清除</value></data>
 	<data name="Chat.IncognitoChatExpiredToast"><value>无痕对话已过期并被删除。</value></data>
@@ -945,7 +918,6 @@
   <data name="Chat.Project.ChangesLimit" xml:space="preserve"><value>最多显示 2,000 项更改。请在 Git 客户端中缩小更改范围。</value></data>
   <data name="Chat.Project.RepositoryScope" xml:space="preserve"><value>整个仓库的更改包括所有聊天及其他工具的编辑。</value></data>
   <data name="Chat.Project.Choose" xml:space="preserve"><value>选择一个项目以查看 Git 更改。</value></data>
-  <data name="Chat.Project.SendFirst" xml:space="preserve"><value>发送消息后即可浏览此代理的文件夹。</value></data>
   <data name="Chat.Project.NoChanges" xml:space="preserve"><value>没有更改。</value></data>
   <data name="Chat.Project.staged" xml:space="preserve"><value>已暂存</value></data>
   <data name="Chat.Project.unstaged" xml:space="preserve"><value>未暂存</value></data>

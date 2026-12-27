@@ -110,10 +110,6 @@
 		<value>关闭</value>
 
 	</data>
-	<data name="Common.Connected">
-		<value>已连接</value>
-
-	</data>
 	<data name="Common.CopyName">
 		<value>副本</value>
 
@@ -128,10 +124,6 @@
 	</data>
 	<data name="Common.Description">
 		<value>描述</value>
-
-	</data>
-	<data name="Common.Disconnected">
-		<value>已断开</value>
 
 	</data>
 	<data name="Common.Download">
@@ -228,7 +220,6 @@
 	<data name="Common.Assistant"><value>助手</value></data>
 	<data name="Common.Clear"><value>清除</value></data>
 	<data name="Common.ConfirmPassword"><value>确认密码</value></data>
-	<data name="Common.Content"><value>内容</value></data>
 	<data name="Common.CurrentPassword"><value>当前密码</value></data>
 	<data name="Common.Email"><value>电子邮箱</value></data>
 	<data name="Common.FullName"><value>全名</value></data>
@@ -262,9 +253,6 @@
 	<data name="Dialog.ClearLogConfirmMessage"><value>确定要清除当前的日志文件吗？此操作无法撤销。</value></data>
 	<data name="Dialog.ClearLogConfirmTitle"><value>确认清除日志</value></data>
 	<data name="Dialog.ClearLogTitleAttribute"><value>清除当前日志文件</value></data>
-	<data name="Dialog.CloseChatMemoryLabel"><value>关闭对话记忆对话框</value></data>
-	<data name="Dialog.CloseLogsLabel"><value>关闭日志对话框</value></data>
-	<data name="Dialog.CloseProfileLabel"><value>关闭个人资料对话框</value></data>
 	<data name="Dialog.ContentTypeCall"><value>调用</value></data>
 	<data name="Dialog.ContentTypeReasoning"><value>推理</value></data>
 	<data name="Dialog.ContentTypeResult"><value>结果</value></data>
@@ -273,7 +261,6 @@
 	<data name="Dialog.FailedLoadChatMemoryError"><value>加载对话记忆失败：</value></data>
 	<data name="Dialog.FailedLoadLogsError"><value>加载日志失败：</value></data>
 	<data name="Dialog.InspectorJsonTab"><value>JSON</value></data>
-	<data name="Dialog.InspectorVisualTab"><value>可视化</value></data>
 	<data name="Dialog.LogDetailException"><value>异常</value></data>
 	<data name="Dialog.LogDetailMetadata"><value>元数据</value></data>
 	<data name="Dialog.LogEntriesCount"><value>{0} 条记录</value></data>
@@ -296,7 +283,6 @@
 	<data name="Dialog.NoStructuredLogsFound"><value>未找到结构化日志文件。应用程序写入新记录后，日志将显示在此处。</value></data>
 	<data name="Notifications.AllTab"><value>全部</value></data>
 	<data name="Notifications.Clear"><value>清除通知</value></data>
-	<data name="Notifications.DetailKindLabel"><value>类型</value></data>
 	<data name="Notifications.DialogTitle"><value>通知</value></data>
 	<data name="Notifications.EmptyState"><value>你已处理完所有通知。</value></data>
 	<data name="Notifications.MarkAllRead"><value>全部标为已读</value></data>
@@ -306,13 +292,10 @@
 	<data name="Notifications.HoursAgo"><value>{0} 小时前</value></data>
 	<data name="Notifications.Task.CompletedTitle"><value>任务已完成</value></data>
 	<data name="Notifications.Task.NeedsAttentionTitle"><value>任务需要处理</value></data>
-	<data name="Notifications.Task.CompletedInSeconds"><value>在 {0} 秒内完成。</value></data>
-	<data name="Notifications.Task.Skipped"><value>任务已跳过。</value></data>
 	<data name="Notifications.Task.MissingChatProvider"><value>未配置聊天模型提供商。请在“设置 &gt; 智能体与 AI &gt; 模型提供商”中配置一个以运行此任务。</value></data>
 	<data name="Notifications.Task.MissingEmbeddingProvider"><value>未配置嵌入模型提供商。请在“设置 &gt; 智能体与 AI &gt; 模型提供商 &gt; 嵌入提供商”中配置一个以运行此任务。</value></data>
 	<data name="Notifications.Task.HandlerUnavailable"><value>此任务的执行处理程序不可用。请启用或重新安装其插件，并重启应用以运行此任务。</value></data>
 	<data name="Notifications.Task.StepLimitReached"><value>任务在完成前达到了 {0} 步上限而停止。</value></data>
-	<data name="Notifications.Task.Finished"><value>任务运行已完成。</value></data>
 	<data name="Notifications.Task.OutcomeHidden"><value>打开任务以查看结果。</value></data>
 	<data name="Notifications.Task.SkippedLocked"><value>由于保管库密码已被锁定，此任务未运行。请解锁以恢复。</value></data>
 	<data name="Notifications.Settings"><value>通知设置</value></data>
@@ -333,20 +316,10 @@
 	<data name="Dialog.SessionJsonDownloaded"><value>会话证据已下载。</value></data>
 	<data name="Dialog.InspectorConversationTab"><value>对话</value></data>
 	<data name="Dialog.InspectorMessageSummary"><value>{0} 条消息</value></data>
-	<data name="Dialog.MessageCountBadge"><value>{0} 条消息</value></data>
-	<data name="Dialog.NoSystemInstruction"><value>未捕获到系统指令。</value></data>
-	<data name="Dialog.Egress.CloudLabel"><value>云端</value></data>
-	<data name="Dialog.Egress.LocalLabel"><value>本地</value></data>
-	<data name="Dialog.Egress.IndeterminateDescription"><value>部分工具调用无法与工具元数据匹配。</value></data>
-	<data name="Dialog.Egress.IndeterminateTitle"><value>无法完全验证出站</value></data>
 	<data name="Dialog.Egress.NoDataDescription"><value>较早的会话可能不包含提供商出站记录。</value></data>
 	<data name="Dialog.Egress.NoDataTitle"><value>未记录出站数据</value></data>
 	<data name="Dialog.Egress.ReachedInternetDescription"><value>此会话期间使用了云提供商或互联网工具。</value></data>
 	<data name="Dialog.Egress.ReachedInternetTitle"><value>此会话访问了互联网</value></data>
-	<data name="Dialog.Egress.StayedOnDeviceDescription"><value>记录的提供商均为本地，且未检测到互联网工具。</value></data>
-	<data name="Dialog.Egress.StayedOnDeviceTitle"><value>此会话保留在设备上</value></data>
-	<data name="Dialog.Egress.ToolCallCount"><value>{0} 次互联网工具调用</value></data>
-	<data name="Dialog.Egress.UnknownToolCallCount"><value>{0} 次未知工具调用</value></data>
 	<data name="Dialog.Egress.EntryCount"><value>{0} 条已审计的出站记录</value></data>
 	<data name="Dialog.Egress.ProviderKind"><value>提供商</value></data>
 	<data name="Dialog.Egress.ToolKind"><value>工具</value></data>
@@ -478,7 +451,6 @@
 	<data name="Common.Task.ServerLocalTime"><value>服务器本地时间</value></data>
 	<data name="Common.Task.StartedAt"><value>开始于 {0}</value></data>
 	<data name="Common.Task.StatusHealthy"><value>健康</value></data>
-	<data name="Common.Task.StatusIdle"><value>空闲</value></data>
 	<data name="Common.Task.StatusNeedsAttention"><value>需要关注</value></data>
 	<data name="Common.Task.StatusOrphan"><value>孤立</value></data>
 	<data name="Common.Task.StatusPaused"><value>已暂停</value></data>
@@ -490,7 +462,6 @@
 	<data name="Common.Task.UpdatedSuccessfully"><value>任务更新成功。</value></data>
 	<data name="Common.Task.WatchingForNextWindow"><value>正在等待下一个计划时间段</value></data>
 	<data name="Common.Task.Page.AllStatusesOption"><value>所有状态</value></data>
-	<data name="Common.Task.Page.CategoryLabel"><value>编排</value></data>
 	<data name="Common.Task.Page.CompletedMetric"><value>已完成</value></data>
 	<data name="Common.Task.Page.ConfiguredBadge"><value>已配置</value></data>
 	<data name="Common.Task.Page.CreateTaskButton"><value>创建任务</value></data>
@@ -517,8 +488,6 @@
 	<data name="Common.Task.Page.RunsButton"><value>运行记录</value></data>
 	<data name="Common.Task.Page.ScheduleHeader"><value>计划</value></data>
 	<data name="Common.Task.Page.SearchPlaceholder"><value>搜索任务或智能体</value></data>
-	<data name="Common.Task.Page.SelectTaskDescription"><value>从列表中选择一项任务，以保持其执行摘要、最新状态和近期运行记录可见。</value></data>
-	<data name="Common.Task.Page.SelectTaskTitle"><value>选择任务</value></data>
 	<data name="Common.Task.Page.StateHeader"><value>状态</value></data>
 	<data name="Common.Task.Page.TaskHeader"><value>任务</value></data>
 	<data name="Common.Task.Page.Title"><value>智能体运维</value></data>
@@ -551,7 +520,6 @@
 	<data name="Admin.User.DeleteTitleAttribute"><value>删除用户</value></data>
 	<data name="Admin.User.ProfileTitle"><value>个人资料</value></data>
 	<data name="Admin.User.SaveProfileButton"><value>保存资料</value></data>
-	<data name="Admin.User.SaveRolesButton"><value>保存角色</value></data>
 	<data name="Admin.User.PasswordResetTitle"><value>重置密码</value></data>
 	<data name="Admin.User.ResetPasswordButton"><value>重置密码</value></data>
 	<data name="Admin.User.ResetPasswordCurrentUserHint"><value>使用个人资料对话框更改您自己的密码。</value></data>
@@ -654,17 +622,7 @@
 	<data name="Common.Validation.Submit"><value>提交</value></data>
 	<data name="Common.Validation.ThisFieldRequired"><value>此字段为必填项。</value></data>
 	<data name="Common.Task.RunsTitle"><value>运行记录 - {0}</value></data>
-	<data name="Admin.User.DeleteTitle"><value>删除用户</value></data>
-	<data name="Dialog.ConfirmNewPasswordLabel"><value>确认新密码</value></data>
-	<data name="Dialog.ContentTypeException"><value>异常</value></data>
-	<data name="Dialog.CurrentPasswordLabel"><value>当前密码</value></data>
-	<data name="Dialog.JsonTab"><value>JSON</value></data>
 	<data name="Dialog.InspectorEgressTab"><value>数据出站</value></data>
-	<data name="Dialog.NewPasswordLabel"><value>新密码</value></data>
-	<data name="Dialog.PasswordLeaveBlankHelper"><value>留空以保留当前密码。</value></data>
-	<data name="Dialog.ReasoningTitle"><value>推理</value></data>
-	<data name="Dialog.VisualTab"><value>可视化</value></data>
-	<data name="Common.Task.ScheduleKindLabel"><value>计划类型</value></data>
   <data name="Common.SignOut"><value>退出登录</value></data>
   <data name="Common.Unlock"><value>解锁</value></data>
   <data name="Dialog.VaultPassword.Title"><value>保管库密码</value></data>
@@ -779,7 +737,6 @@
   <data name="ModelBudgetAlerts" xml:space="preserve"><value>达到限额的 80% 时通知我</value></data>
   <data name="ModelBudgetBlank" xml:space="preserve"><value>以美元估算。将限额留空表示不限制。共享提供商的所有使用者共用一个预算。</value></data>
   <data name="ModelBudgetIncomplete" xml:space="preserve"><value>估算不完整。部分用量无法定价或读取。</value></data>
-  <data name="ModelBudgetLocal" xml:space="preserve"><value>本地推理：无估算费用。</value></data>
   <data name="ModelBudgetOwnerExceeded" xml:space="preserve"><value>{0} 的预算已用完。您仍可继续本次操作。</value></data>
   <data name="ModelBudgetSharedExceeded" xml:space="preserve"><value>{0} 的预算已用完。请联系操作员或选择其他模型提供商。</value></data>
   <data name="ModelBudgetContinue" xml:space="preserve"><value>仍然继续</value></data>

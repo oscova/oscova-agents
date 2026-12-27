@@ -110,10 +110,6 @@
 		<value>বন্ধ করুন</value>
 
 	</data>
-	<data name="Common.Connected">
-		<value>সংযুক্ত</value>
-
-	</data>
 	<data name="Common.CopyName">
 		<value>অনুলিপি</value>
 
@@ -128,10 +124,6 @@
 	</data>
 	<data name="Common.Description">
 		<value>বিবরণ</value>
-
-	</data>
-	<data name="Common.Disconnected">
-		<value>বিচ্ছিন্ন</value>
 
 	</data>
 	<data name="Common.Download">
@@ -228,7 +220,6 @@
 	<data name="Common.Assistant"><value>সহকারী</value></data>
 	<data name="Common.Clear"><value>সাফ করুন</value></data>
 	<data name="Common.ConfirmPassword"><value>পাসওয়ার্ড নিশ্চিত করুন</value></data>
-	<data name="Common.Content"><value>বিষয়বস্তু</value></data>
 	<data name="Common.CurrentPassword"><value>বর্তমান পাসওয়ার্ড</value></data>
 	<data name="Common.Email"><value>ইমেল</value></data>
 	<data name="Common.FullName"><value>পুরো নাম</value></data>
@@ -262,9 +253,6 @@
 	<data name="Dialog.ClearLogConfirmMessage"><value>আপনি কি নিশ্চিত যে আপনি বর্তমান লগ ফাইলটি সাফ করতে চান? এই ক্রিয়াটি পূর্বাবস্থায় ফেরানো যাবে না।</value></data>
 	<data name="Dialog.ClearLogConfirmTitle"><value>লগ সাফ করার বিষয়টি নিশ্চিত করুন</value></data>
 	<data name="Dialog.ClearLogTitleAttribute"><value>বর্তমান লগ ফাইল সাফ করুন</value></data>
-	<data name="Dialog.CloseChatMemoryLabel"><value>চ্যাট মেমোরি ডায়ালগ বন্ধ করুন</value></data>
-	<data name="Dialog.CloseLogsLabel"><value>লগ ডায়ালগ বন্ধ করুন</value></data>
-	<data name="Dialog.CloseProfileLabel"><value>প্রোফাইল ডায়ালগ বন্ধ করুন</value></data>
 	<data name="Dialog.ContentTypeCall"><value>কল</value></data>
 	<data name="Dialog.ContentTypeReasoning"><value>যুক্তি</value></data>
 	<data name="Dialog.ContentTypeResult"><value>ফলাফল</value></data>
@@ -273,7 +261,6 @@
 	<data name="Dialog.FailedLoadChatMemoryError"><value>চ্যাট মেমোরি লোড করতে ব্যর্থ হয়েছে:</value></data>
 	<data name="Dialog.FailedLoadLogsError"><value>লগ লোড করতে ব্যর্থ হয়েছে:</value></data>
 	<data name="Dialog.InspectorJsonTab"><value>JSON</value></data>
-	<data name="Dialog.InspectorVisualTab"><value>ভিজ্যুয়াল</value></data>
 	<data name="Dialog.LogDetailException"><value>ব্যতিক্রম</value></data>
 	<data name="Dialog.LogDetailMetadata"><value>মেটাডেটা</value></data>
 	<data name="Dialog.LogEntriesCount"><value>{0}টি এন্ট্রি</value></data>
@@ -296,7 +283,6 @@
 	<data name="Dialog.NoStructuredLogsFound"><value>কোনো কাঠামোগত লগ ফাইল পাওয়া যায়নি। অ্যাপ্লিকেশন নতুন এন্ট্রি লেখার পরে লগগুলি এখানে প্রদর্শিত হবে।</value></data>
 	<data name="Notifications.AllTab"><value>সব</value></data>
 	<data name="Notifications.Clear"><value>বিজ্ঞপ্তি সাফ করুন</value></data>
-	<data name="Notifications.DetailKindLabel"><value>ধরন</value></data>
 	<data name="Notifications.DialogTitle"><value>বিজ্ঞপ্তি</value></data>
 	<data name="Notifications.EmptyState"><value>আপনার সব দেখা শেষ।</value></data>
 	<data name="Notifications.MarkAllRead"><value>সব পঠিত হিসেবে চিহ্নিত করুন</value></data>
@@ -306,13 +292,10 @@
 	<data name="Notifications.HoursAgo"><value>{0} ঘণ্টা আগে</value></data>
 	<data name="Notifications.Task.CompletedTitle"><value>কাজ সম্পন্ন হয়েছে</value></data>
 	<data name="Notifications.Task.NeedsAttentionTitle"><value>কাজটির প্রতি মনোযোগ প্রয়োজন</value></data>
-	<data name="Notifications.Task.CompletedInSeconds"><value>{0} সেকেন্ডে সম্পন্ন হয়েছে।</value></data>
-	<data name="Notifications.Task.Skipped"><value>টাস্কটি এড়িয়ে যাওয়া হয়েছে।</value></data>
 	<data name="Notifications.Task.MissingChatProvider"><value>কোনো চ্যাট মডেল প্রদানকারী কনফিগার করা নেই। এই টাস্কটি চালাতে সেটিংস &gt; এজেন্টস এবং AI &gt; মডেল প্রদানকারী-এ একটি সেট আপ করুন।</value></data>
 	<data name="Notifications.Task.MissingEmbeddingProvider"><value>কোনো এম্বেডিং মডেল প্রদানকারী কনফিগার করা নেই। এই টাস্কটি চালাতে সেটিংস &gt; এজেন্টস এবং AI &gt; মডেল প্রদানকারী &gt; এমবেডিং প্রদানকারী-এ একটি সেট আপ করুন।</value></data>
 	<data name="Notifications.Task.HandlerUnavailable"><value>এই কাজের এক্সিকিউশন হ্যান্ডলার উপলভ্য নেই। কাজটি চালাতে এর প্লাগইন সক্রিয় করুন বা আবার ইনস্টল করুন এবং অ্যাপটি পুনরায় চালু করুন।</value></data>
 	<data name="Notifications.Task.StepLimitReached"><value>কাজটি শেষ হওয়ার আগেই {0}-ধাপের সীমায় থেমে গেছে।</value></data>
-	<data name="Notifications.Task.Finished"><value>টাস্ক রান সম্পন্ন হয়েছে।</value></data>
 	<data name="Notifications.Task.OutcomeHidden"><value>ফলাফল দেখতে টাস্কটি খুলুন।</value></data>
 	<data name="Notifications.Task.SkippedLocked"><value>এই টাস্কটি চলেনি কারণ আপনার ভল্ট পাসওয়ার্ড লক করা আছে। পুনরায় শুরু করতে এটি আনলক করুন।</value></data>
 	<data name="Notifications.Settings"><value>বিজ্ঞপ্তি সেটিংস</value></data>
@@ -333,20 +316,10 @@
 	<data name="Dialog.SessionJsonDownloaded"><value>সেশন প্রমাণ ডাউনলোড করা হয়েছে।</value></data>
 	<data name="Dialog.InspectorConversationTab"><value>কথোপকথন</value></data>
 	<data name="Dialog.InspectorMessageSummary"><value>{0}টি বার্তা</value></data>
-	<data name="Dialog.MessageCountBadge"><value>{0}টি বার্তা</value></data>
-	<data name="Dialog.NoSystemInstruction"><value>কোনো সিস্টেম নির্দেশ ধারণ করা যায়নি।</value></data>
-	<data name="Dialog.Egress.CloudLabel"><value>ক্লাউড</value></data>
-	<data name="Dialog.Egress.LocalLabel"><value>স্থানীয়</value></data>
-	<data name="Dialog.Egress.IndeterminateDescription"><value>কিছু টুল কল টুল মেটাডেটার সাথে মেলানো যায়নি।</value></data>
-	<data name="Dialog.Egress.IndeterminateTitle"><value>বহির্গমন সম্পূর্ণরূপে যাচাই করা যায়নি</value></data>
 	<data name="Dialog.Egress.NoDataDescription"><value>পুরানো সেশনগুলোতে প্রদানকারী বহির্গমন রেকর্ড অন্তর্ভুক্ত নাও থাকতে পারে।</value></data>
 	<data name="Dialog.Egress.NoDataTitle"><value>কোনো বহির্গমন ডেটা রেকর্ড করা হয়নি</value></data>
 	<data name="Dialog.Egress.ReachedInternetDescription"><value>এই সেশনের সময় ক্লাউড প্রদানকারী বা ইন্টারনেট টুল ব্যবহার করা হয়েছিল।</value></data>
 	<data name="Dialog.Egress.ReachedInternetTitle"><value>এই সেশনটি ইন্টারনেটে সংযুক্ত হয়েছিল</value></data>
-	<data name="Dialog.Egress.StayedOnDeviceDescription"><value>রেকর্ডকৃত প্রদানকারীরা স্থানীয় ছিল এবং কোনো ইন্টারনেট টুল শনাক্ত করা যায়নি।</value></data>
-	<data name="Dialog.Egress.StayedOnDeviceTitle"><value>এই সেশনটি ডিভাইসের মধ্যেই সীমাবদ্ধ ছিল</value></data>
-	<data name="Dialog.Egress.ToolCallCount"><value>{0}টি ইন্টারনেট টুল কল</value></data>
-	<data name="Dialog.Egress.UnknownToolCallCount"><value>{0}টি অজানা টুল কল</value></data>
 	<data name="Dialog.Egress.EntryCount"><value>{0}টি অডিটকৃত বহির্গমন এন্ট্রি</value></data>
 	<data name="Dialog.Egress.ProviderKind"><value>প্রদানকারী</value></data>
 	<data name="Dialog.Egress.ToolKind"><value>টুল</value></data>
@@ -478,7 +451,6 @@
 	<data name="Common.Task.ServerLocalTime"><value>সার্ভারের স্থানীয় সময়</value></data>
 	<data name="Common.Task.StartedAt"><value>{0} এ শুরু হয়েছে</value></data>
 	<data name="Common.Task.StatusHealthy"><value>স্বাভাবিক</value></data>
-	<data name="Common.Task.StatusIdle"><value>নিষ্ক্রিয়</value></data>
 	<data name="Common.Task.StatusNeedsAttention"><value>মনোযোগ প্রয়োজন</value></data>
 	<data name="Common.Task.StatusOrphan"><value>অভিভাবকহীন</value></data>
 	<data name="Common.Task.StatusPaused"><value>স্থগিত</value></data>
@@ -490,7 +462,6 @@
 	<data name="Common.Task.UpdatedSuccessfully"><value>টাস্ক সফলভাবে আপডেট হয়েছে।</value></data>
 	<data name="Common.Task.WatchingForNextWindow"><value>পরবর্তী নির্ধারিত উইন্ডোর জন্য অপেক্ষা করা হচ্ছে</value></data>
 	<data name="Common.Task.Page.AllStatusesOption"><value>সমস্ত স্ট্যাটাস</value></data>
-	<data name="Common.Task.Page.CategoryLabel"><value>অর্কেস্ট্রেশন</value></data>
 	<data name="Common.Task.Page.CompletedMetric"><value>সম্পন্ন</value></data>
 	<data name="Common.Task.Page.ConfiguredBadge"><value>কনফিগার করা হয়েছে</value></data>
 	<data name="Common.Task.Page.CreateTaskButton"><value>টাস্ক তৈরি করুন</value></data>
@@ -517,8 +488,6 @@
 	<data name="Common.Task.Page.RunsButton"><value>রানসমূহ</value></data>
 	<data name="Common.Task.Page.ScheduleHeader"><value>শিডিউল</value></data>
 	<data name="Common.Task.Page.SearchPlaceholder"><value>টাস্ক বা এজেন্ট খুঁজুন</value></data>
-	<data name="Common.Task.Page.SelectTaskDescription"><value>এর সম্পাদনের সারাংশ, সর্বশেষ অবস্থা এবং সাম্প্রতিক রানগুলো দৃশ্যমান রাখতে তালিকা থেকে একটি টাস্ক বেছে নিন।</value></data>
-	<data name="Common.Task.Page.SelectTaskTitle"><value>একটি টাস্ক নির্বাচন করুন</value></data>
 	<data name="Common.Task.Page.StateHeader"><value>অবস্থা</value></data>
 	<data name="Common.Task.Page.TaskHeader"><value>টাস্ক</value></data>
 	<data name="Common.Task.Page.Title"><value>এজেন্ট অপারেশনস</value></data>
@@ -551,7 +520,6 @@
 	<data name="Admin.User.DeleteTitleAttribute"><value>ব্যবহারকারী মুছে ফেলুন</value></data>
 	<data name="Admin.User.ProfileTitle"><value>প্রোফাইল</value></data>
 	<data name="Admin.User.SaveProfileButton"><value>প্রোফাইল সংরক্ষণ করুন</value></data>
-	<data name="Admin.User.SaveRolesButton"><value>ভূমিকা সংরক্ষণ করুন</value></data>
 	<data name="Admin.User.PasswordResetTitle"><value>পাসওয়ার্ড রিসেট</value></data>
 	<data name="Admin.User.ResetPasswordButton"><value>পাসওয়ার্ড রিসেট করুন</value></data>
 	<data name="Admin.User.ResetPasswordCurrentUserHint"><value>আপনার নিজের পাসওয়ার্ড পরিবর্তন করতে প্রোফাইল ডায়ালগ ব্যবহার করুন।</value></data>
@@ -654,17 +622,7 @@
 	<data name="Common.Validation.Submit"><value>জমা দিন</value></data>
 	<data name="Common.Validation.ThisFieldRequired"><value>এই ক্ষেত্রটি পূরণ করা বাধ্যতামূলক।</value></data>
 	<data name="Common.Task.RunsTitle"><value>রান - {0}</value></data>
-	<data name="Admin.User.DeleteTitle"><value>ব্যবহারকারী মুছে ফেলুন</value></data>
-	<data name="Dialog.ConfirmNewPasswordLabel"><value>নতুন পাসওয়ার্ড নিশ্চিত করুন</value></data>
-	<data name="Dialog.ContentTypeException"><value>ব্যতিক্রম</value></data>
-	<data name="Dialog.CurrentPasswordLabel"><value>বর্তমান পাসওয়ার্ড</value></data>
-	<data name="Dialog.JsonTab"><value>JSON</value></data>
 	<data name="Dialog.InspectorEgressTab"><value>বহির্গামী ডেটা</value></data>
-	<data name="Dialog.NewPasswordLabel"><value>নতুন পাসওয়ার্ড</value></data>
-	<data name="Dialog.PasswordLeaveBlankHelper"><value>আপনার বর্তমান পাসওয়ার্ড রাখতে ফাঁকা রাখুন।</value></data>
-	<data name="Dialog.ReasoningTitle"><value>যুক্তি</value></data>
-	<data name="Dialog.VisualTab"><value>ভিজ্যুয়াল</value></data>
-	<data name="Common.Task.ScheduleKindLabel"><value>সময়সূচীর ধরন</value></data>
   <data name="Common.SignOut"><value>সাইন আউট</value></data>
   <data name="Common.Unlock"><value>আনলক করুন</value></data>
   <data name="Dialog.VaultPassword.Title"><value>ভল্ট পাসওয়ার্ড</value></data>
@@ -779,7 +737,6 @@
   <data name="ModelBudgetAlerts" xml:space="preserve"><value>সীমার ৮০% হলে আমাকে জানান</value></data>
   <data name="ModelBudgetBlank" xml:space="preserve"><value>USD-তে আনুমানিক খরচ। সীমা না রাখতে ঘর খালি রাখুন। ভাগ করা প্রদানকারীর সব ব্যবহারকারীর জন্য একটি বাজেট থাকে।</value></data>
   <data name="ModelBudgetIncomplete" xml:space="preserve"><value>হিসাব অসম্পূর্ণ। কিছু ব্যবহারের মূল্য নির্ধারণ বা তথ্য পড়া যায়নি।</value></data>
-  <data name="ModelBudgetLocal" xml:space="preserve"><value>স্থানীয় ইনফারেন্স: আনুমানিক চার্জ নেই।</value></data>
   <data name="ModelBudgetOwnerExceeded" xml:space="preserve"><value>{0}-এর বাজেট শেষ হয়েছে। আপনি তবুও এই কাজটি চালিয়ে যেতে পারেন।</value></data>
   <data name="ModelBudgetSharedExceeded" xml:space="preserve"><value>{0}-এর বাজেট শেষ হয়েছে। আপনার অপারেটরের সঙ্গে যোগাযোগ করুন অথবা অন্য মডেল প্রদানকারী বেছে নিন।</value></data>
   <data name="ModelBudgetContinue" xml:space="preserve"><value>তবুও চালিয়ে যান</value></data>

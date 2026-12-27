@@ -110,26 +110,11 @@
 	<data name="Navigation.Manage">
 		<value>Settings</value>
 	</data>
-	<data name="Navigation.Orchestration">
-		<value>Orchestration</value>
-	</data>
-	<data name="Navigation.AgentTasks">
-		<value>Agent Tasks</value>
-	</data>
 	<data name="Navigation.Administration">
 		<value>Administration</value>
 	</data>
-	<data name="Navigation.ToggleSidebarHover">
-		<value>Toggle sidebar hover</value>
-	</data>
 	<data name="Navigation.CloseSidebar">
 		<value>Close sidebar</value>
-	</data>
-	<data name="Navigation.ToggleSidebar">
-		<value>Toggle sidebar</value>
-	</data>
-	<data name="Navigation.ToggleTheme">
-		<value>Toggle Theme</value>
 	</data>
 	<data name="Navigation.OpenCustomization">
 		<value>Open customization</value>
@@ -137,7 +122,6 @@
 	<data name="Navigation.SettingsMenuTrigger">
 		<value>{0} menu trigger</value>
 	</data>
-	<data name="Navigation.ToggleLayoutSidebar"><value>Toggle layout sidebar</value></data>
 	<data name="Navigation.Customization"><value>Customization</value></data>
 	<data name="Navigation.Reset"><value>Reset</value></data>
 	<data name="Navigation.CustomizationResetToast"><value>Customization reset to defaults.</value></data>
@@ -165,7 +149,6 @@
 	<data name="Navigation.HelpButtonAriaLabel"><value>Open help</value></data>
 	<data name="Navigation.Dashboard"><value>Dashboard</value></data>
 	<data name="Navigation.Dashboard.Window"><value>Last 30 days</value></data>
-	<data name="Navigation.Dashboard.Loading"><value>Loading dashboard...</value></data>
 	<data name="Navigation.Dashboard.Error"><value>Could not load dashboard metrics.</value></data>
 	<data name="Navigation.Dashboard.Empty"><value>No metrics yet</value></data>
 	<data name="Navigation.Dashboard.EmptyHint"><value>Run a chat or agent task to start filling this dashboard.</value></data>
@@ -181,30 +164,22 @@
 	<data name="Navigation.Dashboard.TaskRuns"><value>Task runs</value></data>
 	<data name="Navigation.Dashboard.Agents"><value>Agents</value></data>
 	<data name="Navigation.Dashboard.ModelProviders"><value>Model providers</value></data>
-	<data name="Navigation.Dashboard.McpServers"><value>MCP servers</value></data>
-	<data name="Navigation.Dashboard.Skills"><value>Skills</value></data>
 	<data name="Navigation.Dashboard.InputOutput"><value>Input / Output</value></data>
-	<data name="Navigation.Dashboard.Cloud"><value>Cloud</value></data>
-	<data name="Navigation.Dashboard.Local"><value>Local</value></data>
 	<data name="Navigation.Dashboard.AuditedEvents"><value>Audited data-leaving events</value></data>
 	<data name="Navigation.Dashboard.OpenEgressAudit"><value>Open egress audit details for {0} events</value></data>
 	<data name="Navigation.Dashboard.EgressAuditAction"><value>Audit</value></data>
-	<data name="Navigation.Dashboard.TokenBreakdown"><value>Token breakdown</value></data>
 	<data name="Navigation.Dashboard.ByProvider"><value>By provider</value></data>
 	<data name="Navigation.Dashboard.ByAgent"><value>By agent</value></data>
 	<data name="Navigation.Dashboard.ByModel"><value>By model</value></data>
 	<data name="Navigation.Dashboard.ToolUsage"><value>Tool usage</value></data>
-	<data name="Navigation.Dashboard.Timeline"><value>Recent activity</value></data>
 	<data name="Navigation.Dashboard.AdminUsage"><value>Admin usage by user</value></data>
 	<data name="Navigation.Dashboard.StorageByUser"><value>Storage by user</value></data>
 	<data name="Navigation.Dashboard.Date"><value>Date</value></data>
 	<data name="Navigation.Dashboard.Provider"><value>Provider</value></data>
 	<data name="Navigation.Dashboard.Agent"><value>Agent</value></data>
 	<data name="Navigation.Dashboard.Model"><value>Model</value></data>
-	<data name="Navigation.Dashboard.Tool"><value>Tool</value></data>
 	<data name="Navigation.Dashboard.Succeeded"><value>Succeeded</value></data>
 	<data name="Navigation.Dashboard.Failed"><value>Failed</value></data>
-	<data name="Navigation.Dashboard.User"><value>User</value></data>
 	<data name="Navigation.Dashboard.Tokens"><value>Tokens</value></data>
 	<data name="Navigation.Dashboard.File"><value>file</value></data>
 	<data name="Navigation.Dashboard.Files"><value>files</value></data>
@@ -219,7 +194,6 @@
 	<data name="Navigation.Dashboard.TaskSuccessRate"><value>Task success rate</value></data>
 	<data name="Navigation.Dashboard.AverageTaskDuration"><value>Average task duration</value></data>
 	<data name="Navigation.Dashboard.Fallbacks"><value>Fallbacks</value></data>
-	<data name="Navigation.Dashboard.LocalCloudMix"><value>Local / cloud mix</value></data>
 	<data name="Navigation.Dashboard.Distribution"><value>Usage distribution</value></data>
 	<data name="Navigation.Dashboard.TokenMix"><value>Token mix</value></data>
 	<data name="Navigation.Dashboard.SecondsShort"><value>s</value></data>

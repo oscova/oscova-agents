@@ -128,9 +128,6 @@
 	<data name="Chat.CheckingAvailability">
 		<value>Comprobando disponibilidad</value>
 	</data>
-	<data name="Chat.DefaultInputPlaceholder">
-		<value>Escribe tu mensaje...</value>
-	</data>
 	<data name="Chat.DeleteThreadConfirmMessage">
 		<value>¿Eliminar este chat? No se puede deshacer. También se eliminan sus adjuntos temporales, imágenes generadas y archivos de resultados de herramientas, aunque guardes cambios antes. Los archivos normales del espacio de trabajo y del proyecto permanecen.</value>
 	</data>
@@ -178,9 +175,6 @@
 	</data>
 	<data name="Chat.NoConversationsFound">
 		<value>No se encontraron conversaciones</value>
-	</data>
-	<data name="Chat.NoModelProviderConfigured">
-		<value>No hay proveedor de modelos configurado</value>
 	</data>
 	<data name="Chat.NoModelProvidersConfigured">
 		<value>No hay proveedores de modelos configurados</value>
@@ -636,9 +630,6 @@
 	<data name="Chat.UnsupportedFileType">
 		<value>'{0}' aún no es un tipo de archivo compatible.</value>
 	</data>
-	<data name="Chat.UsingProviderPrefix">
-		<value>Usando</value>
-	</data>
 	<data name="Chat.VoiceModeListeningPlaceholder">
 		<value>Escuchando...</value>
 	</data>
@@ -665,7 +656,6 @@
 	<data name="Chat.ToolCard.DocumentTitle"><value>Leyendo documento</value></data>
 	<data name="Chat.ToolCard.ExternalTitle"><value>Búsqueda en línea</value></data>
 	<data name="Chat.ToolCard.FileChangeTitle"><value>Cambiando archivo</value></data>
-	<data name="Chat.ToolCard.FileLabel"><value>Archivo</value></data>
 	<data name="Chat.ToolCard.FileReadTitle"><value>Leyendo archivo</value></data>
 	<data name="Chat.ToolCard.Installing"><value>Instalando...</value></data>
 	<data name="Chat.ToolCard.MemoryTitle"><value>Usando memoria</value></data>
@@ -692,8 +682,6 @@
 	<data name="Chat.SpeechModelsUnavailableTooltip"><value>Los modelos de voz no están disponibles. Configura la voz en Ajustes → Voz.</value></data>
 	<data name="Chat.ToolApprovalTitle"><value>Aprobación de herramienta requerida</value></data>
 	<data name="Chat.ToolApprovalArgumentsLabel"><value>Argumentos</value></data>
-	<data name="Chat.ToolApprovalApproveButton"><value>Aprobar</value></data>
-	<data name="Chat.ToolApprovalRejectButton"><value>Rechazar</value></data>
 	<data name="Chat.ToolApprovalSubmitFailed"><value>No se pudo enviar la aprobación.</value></data>
 	<data name="Chat.ToolApprovalSkillCreateMessage"><value>¿Aprobar la creación de esta habilidad?</value></data>
 	<data name="Chat.ToolApprovalSkillUpdateMessage"><value>¿Aprobar la actualización de esta habilidad?</value></data>
@@ -729,11 +717,9 @@
 	<data name="Chat.ToolApprovalTaskAutoApproveWarning"><value>Aprobar este cambio permite que las herramientas que requieren aprobación se ejecuten sin supervisión. Los comandos del shell del host pueden cambiar la máquina donde se ejecuta Oscova.</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetLabel"><value>Destino de ejecución</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetHost"><value>Host</value></data>
-	<data name="Chat.ToolApprovalExecutionTargetContainer"><value>Docker</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetDisabled"><value>Ejecución del shell deshabilitada</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetUnavailable"><value>Destino de ejecución no disponible</value></data>
 	<data name="Chat.ToolApprovalHostWarning"><value>Se ejecuta en la máquina que ejecuta Oscova con los permisos de su cuenta del sistema operativo.</value></data>
-	<data name="Chat.ToolApprovalContainerWarning"><value>Se ejecuta dentro de Docker con las carpetas concedidas montadas.</value></data>
 	<data name="Chat.ToolApprovalScriptWarning"><value>La aprobación ejecuta el script completo. Los comandos que contiene no se aprueban por separado.</value></data>
 	<data name="Chat.ApprovalModeSelectorPrefix"><value>Aprobaciones:</value></data>
 	<data name="Chat.ApprovalModeUsePolicy"><value>Usar política del agente</value></data>
@@ -764,23 +750,14 @@
 	<data name="Chat.ContextWindowWarning.OverageLabel"><value>Exceso estimado</value></data>
 	<data name="Chat.ContextWindowWarning.ProviderLabel"><value>Proveedor</value></data>
 	<data name="Chat.ContextWindowWarning.SummaryFormat"><value>{0} estima {1:N0} tokens de entrada más {2:N0} tokens de salida reservados para una ventana de {3:N0} tokens, unos {4:N0} tokens por encima.</value></data>
-	<data name="Chat.Activity.CommandRanTitle"><value>Se ejecutó el comando</value></data>
 	<data name="Chat.Activity.Collapse"><value>Cerrar espacio de trabajo</value></data>
 	<data name="Chat.Activity.DetailsTitle"><value>Espacio de trabajo</value></data>
-	<data name="Chat.Activity.FileReadTitle"><value>Archivo leído</value></data>
-	<data name="Chat.Activity.FileUpdatedTitle"><value>Archivo actualizado</value></data>
-	<data name="Chat.Activity.InProgress"><value>En curso</value></data>
 	<data name="Chat.Activity.JumpToLatest"><value>Ir a lo más reciente</value></data>
 	<data name="Chat.Activity.ManyActivitiesFormat"><value>{0} actividades</value></data>
-	<data name="Chat.Activity.MemoryReadTitle"><value>Memoria consultada</value></data>
 	<data name="Chat.Activity.OneActivity"><value>1 actividad</value></data>
 	<data name="Chat.Activity.Open"><value>Abrir espacio de trabajo</value></data>
-	<data name="Chat.Activity.SkillUsedTitle"><value>Habilidad utilizada</value></data>
-	<data name="Chat.Activity.StatusSuccess"><value>Éxito</value></data>
 	<data name="Chat.Activity.UseStandardView"><value>Volver al chat</value></data>
 	<data name="Chat.Activity.UseWideView"><value>Abrir vista completa</value></data>
-	<data name="Chat.Activity.WebSearchedTitle"><value>Búsqueda en la web</value></data>
-	<data name="Chat.Activity.WorkspaceSearchedTitle"><value>Búsqueda en el espacio de trabajo</value></data>
 	<data name="Chat.ResizeThreadListLabel"><value>Cambiar el tamaño de la lista de conversaciones</value></data>
 	<data name="Chat.ResizeDetailsPanelLabel"><value>Cambiar tamaño del panel de trabajo</value></data>
 	<data name="Chat.Artifacts.Tab"><value>Artefactos</value></data>
@@ -789,7 +766,6 @@
 	<data name="Chat.Artifacts.Download"><value>Descargar artefacto</value></data>
 	<data name="Chat.Artifacts.PreviewUnavailable"><value>Esta vista previa ya no está disponible.</value></data>
 	<data name="Chat.Artifacts.DownloadOnly"><value>La vista previa no está disponible para este tipo de archivo.</value></data>
-	<data name="Chat.Artifacts.FileType"><value>Archivo</value></data>
 	<data name="Chat.IncognitoChatDisclosure"><value>Este chat no se guarda. Se elimina al cerrar sesión, tras unos 30 minutos de inactividad o cuando Oscova se reinicia. Sus archivos adjuntos también se eliminan. Los modelos y herramientas externos aún pueden recibir lo que envíes.</value></data>
 	<data name="Chat.IncognitoChatDisclosureSummary"><value>No se guarda · Se elimina tras ~30 min</value></data>
 	<data name="Chat.IncognitoChatExpiredToast"><value>El chat de incógnito caducó y se eliminó.</value></data>
@@ -873,7 +849,6 @@
   <data name="Chat.Project.ChangesLimit" xml:space="preserve"><value>Se muestran hasta 2000 cambios. Reduce los cambios en tu cliente Git.</value></data>
   <data name="Chat.Project.RepositoryScope" xml:space="preserve"><value>Los cambios del repositorio incluyen ediciones de todos los chats y otras herramientas.</value></data>
   <data name="Chat.Project.Choose" xml:space="preserve"><value>Elige un proyecto para revisar los cambios de Git.</value></data>
-  <data name="Chat.Project.SendFirst" xml:space="preserve"><value>Envía un mensaje para explorar las carpetas del agente.</value></data>
   <data name="Chat.Project.NoChanges" xml:space="preserve"><value>Sin cambios.</value></data>
   <data name="Chat.Project.staged" xml:space="preserve"><value>Preparados</value></data>
   <data name="Chat.Project.unstaged" xml:space="preserve"><value>Sin preparar</value></data>

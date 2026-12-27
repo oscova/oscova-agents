@@ -110,26 +110,11 @@
 	<data name="Navigation.Manage">
 		<value>Pengaturan</value>
 	</data>
-	<data name="Navigation.Orchestration">
-		<value>Orkestrasi</value>
-	</data>
-	<data name="Navigation.AgentTasks">
-		<value>Tugas agen</value>
-	</data>
 	<data name="Navigation.Administration">
 		<value>Administrasi</value>
 	</data>
-	<data name="Navigation.ToggleSidebarHover">
-		<value>Alihkan mode layang bilah sisi</value>
-	</data>
 	<data name="Navigation.CloseSidebar">
 		<value>Tutup bilah sisi</value>
-	</data>
-	<data name="Navigation.ToggleSidebar">
-		<value>Alihkan bilah sisi</value>
-	</data>
-	<data name="Navigation.ToggleTheme">
-		<value>Alihkan tema</value>
 	</data>
 	<data name="Navigation.OpenCustomization">
 		<value>Buka kustomisasi</value>
@@ -137,7 +122,6 @@
 	<data name="Navigation.SettingsMenuTrigger">
 		<value>Pemicu menu {0}</value>
 	</data>
-	<data name="Navigation.ToggleLayoutSidebar"><value>Alihkan bilah sisi tata letak</value></data>
 	<data name="Navigation.Customization"><value>Kustomisasi</value></data>
 	<data name="Navigation.Reset"><value>Atur ulang</value></data>
 	<data name="Navigation.CustomizationResetToast"><value>Kustomisasi diatur ulang ke default.</value></data>
@@ -165,7 +149,6 @@
 	<data name="Navigation.HelpButtonAriaLabel"><value>Buka bantuan</value></data>
 	<data name="Navigation.Dashboard"><value>Dasbor</value></data>
 	<data name="Navigation.Dashboard.Window"><value>30 hari terakhir</value></data>
-	<data name="Navigation.Dashboard.Loading"><value>Memuat dasbor...</value></data>
 	<data name="Navigation.Dashboard.Error"><value>Tidak dapat memuat metrik dasbor.</value></data>
 	<data name="Navigation.Dashboard.Empty"><value>Belum ada metrik</value></data>
 	<data name="Navigation.Dashboard.EmptyHint"><value>Jalankan obrolan atau tugas agen untuk mulai mengisi dasbor ini.</value></data>
@@ -181,30 +164,22 @@
 	<data name="Navigation.Dashboard.TaskRuns"><value>Eksekusi tugas</value></data>
 	<data name="Navigation.Dashboard.Agents"><value>Agen</value></data>
 	<data name="Navigation.Dashboard.ModelProviders"><value>Penyedia model</value></data>
-	<data name="Navigation.Dashboard.McpServers"><value>Server MCP</value></data>
-	<data name="Navigation.Dashboard.Skills"><value>Keterampilan</value></data>
 	<data name="Navigation.Dashboard.InputOutput"><value>Masukan / Keluaran</value></data>
-	<data name="Navigation.Dashboard.Cloud"><value>Cloud</value></data>
-	<data name="Navigation.Dashboard.Local"><value>Lokal</value></data>
 	<data name="Navigation.Dashboard.AuditedEvents"><value>Peristiwa audit data keluar</value></data>
 	<data name="Navigation.Dashboard.OpenEgressAudit"><value>Buka detail audit data keluar untuk {0} peristiwa</value></data>
 	<data name="Navigation.Dashboard.EgressAuditAction"><value>Audit</value></data>
-	<data name="Navigation.Dashboard.TokenBreakdown"><value>Rincian token</value></data>
 	<data name="Navigation.Dashboard.ByProvider"><value>Berdasarkan penyedia</value></data>
 	<data name="Navigation.Dashboard.ByAgent"><value>Berdasarkan agen</value></data>
 	<data name="Navigation.Dashboard.ByModel"><value>Berdasarkan model</value></data>
 	<data name="Navigation.Dashboard.ToolUsage"><value>Penggunaan alat</value></data>
-	<data name="Navigation.Dashboard.Timeline"><value>Aktivitas terbaru</value></data>
 	<data name="Navigation.Dashboard.AdminUsage"><value>Penggunaan per pengguna (tampilan admin)</value></data>
 	<data name="Navigation.Dashboard.StorageByUser"><value>Penyimpanan menurut pengguna</value></data>
 	<data name="Navigation.Dashboard.Date"><value>Tanggal</value></data>
 	<data name="Navigation.Dashboard.Provider"><value>Penyedia</value></data>
 	<data name="Navigation.Dashboard.Agent"><value>Agen</value></data>
 	<data name="Navigation.Dashboard.Model"><value>Model</value></data>
-	<data name="Navigation.Dashboard.Tool"><value>Alat</value></data>
 	<data name="Navigation.Dashboard.Succeeded"><value>Berhasil</value></data>
 	<data name="Navigation.Dashboard.Failed"><value>Gagal</value></data>
-	<data name="Navigation.Dashboard.User"><value>Pengguna</value></data>
 	<data name="Navigation.Dashboard.Tokens"><value>Token</value></data>
 	<data name="Navigation.Dashboard.File"><value>berkas</value></data>
 	<data name="Navigation.Dashboard.Files"><value>berkas</value></data>
@@ -219,7 +194,6 @@
 	<data name="Navigation.Dashboard.TaskSuccessRate"><value>Tingkat keberhasilan tugas</value></data>
 	<data name="Navigation.Dashboard.AverageTaskDuration"><value>Durasi tugas rata-rata</value></data>
 	<data name="Navigation.Dashboard.Fallbacks"><value>Peralihan ke cadangan</value></data>
-	<data name="Navigation.Dashboard.LocalCloudMix"><value>Perpaduan lokal / cloud</value></data>
 	<data name="Navigation.Dashboard.Distribution"><value>Distribusi penggunaan</value></data>
 	<data name="Navigation.Dashboard.TokenMix"><value>Perpaduan token</value></data>
 	<data name="Navigation.Dashboard.SecondsShort"><value>dtk</value></data>

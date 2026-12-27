@@ -110,26 +110,11 @@
 	<data name="Navigation.Manage">
 		<value>Paramètres</value>
 	</data>
-	<data name="Navigation.Orchestration">
-		<value>Orchestration</value>
-	</data>
-	<data name="Navigation.AgentTasks">
-		<value>Tâches de l'agent</value>
-	</data>
 	<data name="Navigation.Administration">
 		<value>Administration</value>
 	</data>
-	<data name="Navigation.ToggleSidebarHover">
-		<value>Basculer le survol de la barre latérale</value>
-	</data>
 	<data name="Navigation.CloseSidebar">
 		<value>Fermer la barre latérale</value>
-	</data>
-	<data name="Navigation.ToggleSidebar">
-		<value>Basculer la barre latérale</value>
-	</data>
-	<data name="Navigation.ToggleTheme">
-		<value>Basculer le thème</value>
 	</data>
 	<data name="Navigation.OpenCustomization">
 		<value>Ouvrir la personnalisation</value>
@@ -137,7 +122,6 @@
 	<data name="Navigation.SettingsMenuTrigger">
 		<value>Déclencheur du menu {0}</value>
 	</data>
-	<data name="Navigation.ToggleLayoutSidebar"><value>Basculer la barre latérale de mise en page</value></data>
 	<data name="Navigation.Customization"><value>Personnalisation</value></data>
 	<data name="Navigation.Reset"><value>Réinitialiser</value></data>
 	<data name="Navigation.CustomizationResetToast"><value>Personnalisation réinitialisée aux valeurs par défaut.</value></data>
@@ -165,7 +149,6 @@
 	<data name="Navigation.HelpButtonAriaLabel"><value>Ouvrir l'aide</value></data>
 	<data name="Navigation.Dashboard"><value>Tableau de bord</value></data>
 	<data name="Navigation.Dashboard.Window"><value>30 derniers jours</value></data>
-	<data name="Navigation.Dashboard.Loading"><value>Chargement du tableau de bord...</value></data>
 	<data name="Navigation.Dashboard.Error"><value>Impossible de charger les métriques du tableau de bord.</value></data>
 	<data name="Navigation.Dashboard.Empty"><value>Aucune métrique pour le moment</value></data>
 	<data name="Navigation.Dashboard.EmptyHint"><value>Lancez un chat ou une tâche d'agent pour commencer à alimenter ce tableau de bord.</value></data>
@@ -181,30 +164,22 @@
 	<data name="Navigation.Dashboard.TaskRuns"><value>Exécutions de tâches</value></data>
 	<data name="Navigation.Dashboard.Agents"><value>Agents</value></data>
 	<data name="Navigation.Dashboard.ModelProviders"><value>Fournisseurs de modèles</value></data>
-	<data name="Navigation.Dashboard.McpServers"><value>Serveurs MCP</value></data>
-	<data name="Navigation.Dashboard.Skills"><value>Compétences</value></data>
 	<data name="Navigation.Dashboard.InputOutput"><value>Entrée / Sortie</value></data>
-	<data name="Navigation.Dashboard.Cloud"><value>Cloud</value></data>
-	<data name="Navigation.Dashboard.Local"><value>Local</value></data>
 	<data name="Navigation.Dashboard.AuditedEvents"><value>Événements audités de sortie de données</value></data>
 	<data name="Navigation.Dashboard.OpenEgressAudit"><value>Ouvrir les détails de l'audit de sortie pour {0} événements</value></data>
 	<data name="Navigation.Dashboard.EgressAuditAction"><value>Audit</value></data>
-	<data name="Navigation.Dashboard.TokenBreakdown"><value>Répartition des tokens</value></data>
 	<data name="Navigation.Dashboard.ByProvider"><value>Par fournisseur</value></data>
 	<data name="Navigation.Dashboard.ByAgent"><value>Par agent</value></data>
 	<data name="Navigation.Dashboard.ByModel"><value>Par modèle</value></data>
 	<data name="Navigation.Dashboard.ToolUsage"><value>Utilisation des outils</value></data>
-	<data name="Navigation.Dashboard.Timeline"><value>Activité récente</value></data>
 	<data name="Navigation.Dashboard.AdminUsage"><value>Utilisation par utilisateur (administration)</value></data>
 	<data name="Navigation.Dashboard.StorageByUser"><value>Stockage par utilisateur</value></data>
 	<data name="Navigation.Dashboard.Date"><value>Date</value></data>
 	<data name="Navigation.Dashboard.Provider"><value>Fournisseur</value></data>
 	<data name="Navigation.Dashboard.Agent"><value>Agent</value></data>
 	<data name="Navigation.Dashboard.Model"><value>Modèle</value></data>
-	<data name="Navigation.Dashboard.Tool"><value>Outil</value></data>
 	<data name="Navigation.Dashboard.Succeeded"><value>Réussies</value></data>
 	<data name="Navigation.Dashboard.Failed"><value>Échouées</value></data>
-	<data name="Navigation.Dashboard.User"><value>Utilisateur</value></data>
 	<data name="Navigation.Dashboard.Tokens"><value>Tokens</value></data>
 	<data name="Navigation.Dashboard.File"><value>fichier</value></data>
 	<data name="Navigation.Dashboard.Files"><value>fichiers</value></data>
@@ -219,7 +194,6 @@
 	<data name="Navigation.Dashboard.TaskSuccessRate"><value>Taux de réussite des tâches</value></data>
 	<data name="Navigation.Dashboard.AverageTaskDuration"><value>Durée moyenne des tâches</value></data>
 	<data name="Navigation.Dashboard.Fallbacks"><value>Solutions de repli</value></data>
-	<data name="Navigation.Dashboard.LocalCloudMix"><value>Mix local / cloud</value></data>
 	<data name="Navigation.Dashboard.Distribution"><value>Répartition de l'utilisation</value></data>
 	<data name="Navigation.Dashboard.TokenMix"><value>Mix de tokens</value></data>
 	<data name="Navigation.Dashboard.SecondsShort"><value>s</value></data>

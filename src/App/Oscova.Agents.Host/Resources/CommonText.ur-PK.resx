@@ -110,10 +110,6 @@
 		<value>بند کریں</value>
 
 	</data>
-	<data name="Common.Connected">
-		<value>منسلک</value>
-
-	</data>
 	<data name="Common.CopyName">
 		<value>کاپی</value>
 
@@ -128,10 +124,6 @@
 	</data>
 	<data name="Common.Description">
 		<value>تفصیل</value>
-
-	</data>
-	<data name="Common.Disconnected">
-		<value>منقطع</value>
 
 	</data>
 	<data name="Common.Download">
@@ -228,7 +220,6 @@
 	<data name="Common.Assistant"><value>معاون</value></data>
 	<data name="Common.Clear"><value>صاف کریں</value></data>
 	<data name="Common.ConfirmPassword"><value>پاس ورڈ کی تصدیق کریں</value></data>
-	<data name="Common.Content"><value>مواد</value></data>
 	<data name="Common.CurrentPassword"><value>موجودہ پاس ورڈ</value></data>
 	<data name="Common.Email"><value>ای میل</value></data>
 	<data name="Common.FullName"><value>مکمل نام</value></data>
@@ -262,9 +253,6 @@
 	<data name="Dialog.ClearLogConfirmMessage"><value>کیا آپ واقعی موجودہ لاگ فائل صاف کرنا چاہتے ہیں؟ اس کارروائی کو کالعدم نہیں کیا جا سکتا۔</value></data>
 	<data name="Dialog.ClearLogConfirmTitle"><value>لاگ صاف کرنے کی تصدیق کریں</value></data>
 	<data name="Dialog.ClearLogTitleAttribute"><value>موجودہ لاگ فائل صاف کریں</value></data>
-	<data name="Dialog.CloseChatMemoryLabel"><value>چیٹ میموری ڈائیلاگ بند کریں</value></data>
-	<data name="Dialog.CloseLogsLabel"><value>لاگز ڈائیلاگ بند کریں</value></data>
-	<data name="Dialog.CloseProfileLabel"><value>پروفائل ڈائیلاگ بند کریں</value></data>
 	<data name="Dialog.ContentTypeCall"><value>کال</value></data>
 	<data name="Dialog.ContentTypeReasoning"><value>استدلال</value></data>
 	<data name="Dialog.ContentTypeResult"><value>نتیجہ</value></data>
@@ -273,7 +261,6 @@
 	<data name="Dialog.FailedLoadChatMemoryError"><value>چیٹ میموری لوڈ کرنے میں ناکامی:</value></data>
 	<data name="Dialog.FailedLoadLogsError"><value>لاگز لوڈ کرنے میں ناکامی:</value></data>
 	<data name="Dialog.InspectorJsonTab"><value>JSON</value></data>
-	<data name="Dialog.InspectorVisualTab"><value>بصری</value></data>
 	<data name="Dialog.LogDetailException"><value>استثناء</value></data>
 	<data name="Dialog.LogDetailMetadata"><value>میٹا ڈیٹا</value></data>
 	<data name="Dialog.LogEntriesCount"><value>اندراجات: {0}</value></data>
@@ -296,7 +283,6 @@
 	<data name="Dialog.NoStructuredLogsFound"><value>کوئی منظم لاگ فائل نہیں ملی۔ ایپلیکیشن کے نئے اندراجات لکھنے کے بعد لاگز یہاں ظاہر ہوں گے۔</value></data>
 	<data name="Notifications.AllTab"><value>تمام</value></data>
 	<data name="Notifications.Clear"><value>اطلاعات صاف کریں</value></data>
-	<data name="Notifications.DetailKindLabel"><value>قسم</value></data>
 	<data name="Notifications.DialogTitle"><value>اطلاعات</value></data>
 	<data name="Notifications.EmptyState"><value>آپ سب کچھ دیکھ چکے ہیں۔</value></data>
 	<data name="Notifications.MarkAllRead"><value>سب کو پڑھا ہوا نشان زد کریں</value></data>
@@ -306,13 +292,10 @@
 	<data name="Notifications.HoursAgo"><value>گزرے ہوئے گھنٹے: {0}</value></data>
 	<data name="Notifications.Task.CompletedTitle"><value>کام مکمل ہو گیا</value></data>
 	<data name="Notifications.Task.NeedsAttentionTitle"><value>کام پر توجہ درکار ہے</value></data>
-	<data name="Notifications.Task.CompletedInSeconds"><value>{0} سیکنڈ میں مکمل ہوئی۔</value></data>
-	<data name="Notifications.Task.Skipped"><value>ٹاسک چھوڑ دیا گیا۔</value></data>
 	<data name="Notifications.Task.MissingChatProvider"><value>کوئی چیٹ ماڈل فراہم کنندہ ترتیب نہیں دیا گیا۔ اس ٹاسک کو چلانے کے لیے ترتیبات &gt; ایجنٹس اور AI &gt; ماڈل فراہم کنندگان میں ایک فراہم کنندہ سیٹ کریں۔</value></data>
 	<data name="Notifications.Task.MissingEmbeddingProvider"><value>کوئی ایمبیڈنگ ماڈل فراہم کنندہ ترتیب نہیں دیا گیا۔ اس ٹاسک کو چلانے کے لیے ترتیبات &gt; ایجنٹس اور AI &gt; ماڈل فراہم کنندگان &gt; ایمبیڈنگ فراہم کنندہ میں ایک فراہم کنندہ سیٹ کریں۔</value></data>
 	<data name="Notifications.Task.HandlerUnavailable"><value>اس ٹاسک کا ایگزیکیوشن ہینڈلر دستیاب نہیں ہے۔ اسے چلانے کے لیے اس کا پلگ ان فعال کریں یا دوبارہ انسٹال کریں اور ایپ کو دوبارہ شروع کریں۔</value></data>
 	<data name="Notifications.Task.StepLimitReached"><value>ٹاسک مکمل ہونے سے پہلے {0} مراحل کی حد پر رک گیا۔</value></data>
-	<data name="Notifications.Task.Finished"><value>ٹاسک رن مکمل ہو گیا۔</value></data>
 	<data name="Notifications.Task.OutcomeHidden"><value>نتیجہ دیکھنے کے لیے ٹاسک کھولیں۔</value></data>
 	<data name="Notifications.Task.SkippedLocked"><value>یہ ٹاسک نہیں چل سکا کیونکہ آپ کا والٹ پاس ورڈ لاک ہے۔ دوبارہ شروع کرنے کے لیے اسے انلاک کریں۔</value></data>
 	<data name="Notifications.Settings"><value>اطلاعات کی ترتیبات</value></data>
@@ -333,20 +316,10 @@
 	<data name="Dialog.SessionJsonDownloaded"><value>سیشن کے شواہد ڈاؤن لوڈ ہو گئے۔</value></data>
 	<data name="Dialog.InspectorConversationTab"><value>گفتگو</value></data>
 	<data name="Dialog.InspectorMessageSummary"><value>پیغامات: {0}</value></data>
-	<data name="Dialog.MessageCountBadge"><value>پیغامات: {0}</value></data>
-	<data name="Dialog.NoSystemInstruction"><value>کوئی سسٹم ہدایات کیپچر نہیں کی گئیں۔</value></data>
-	<data name="Dialog.Egress.CloudLabel"><value>کلاؤڈ</value></data>
-	<data name="Dialog.Egress.LocalLabel"><value>مقامی</value></data>
-	<data name="Dialog.Egress.IndeterminateDescription"><value>کچھ ٹول کالز کا ٹول میٹا ڈیٹا سے ملاپ نہیں کیا جا سکا۔</value></data>
-	<data name="Dialog.Egress.IndeterminateTitle"><value>ڈیٹا خروج کی مکمل تصدیق نہیں ہو سکی</value></data>
 	<data name="Dialog.Egress.NoDataDescription"><value>پرانے سیشنز میں فراہم کنندہ کے ڈیٹا خروج کے ریکارڈز شامل نہیں ہو سکتے۔</value></data>
 	<data name="Dialog.Egress.NoDataTitle"><value>باہر بھیجے جانے والے ڈیٹا کا کوئی ریکارڈ نہیں ملا</value></data>
 	<data name="Dialog.Egress.ReachedInternetDescription"><value>اس سیشن کے دوران کلاؤڈ فراہم کنندگان یا انٹرنیٹ ٹولز استعمال کیے گئے تھے۔</value></data>
 	<data name="Dialog.Egress.ReachedInternetTitle"><value>اس سیشن نے انٹرنیٹ تک رسائی حاصل کی</value></data>
-	<data name="Dialog.Egress.StayedOnDeviceDescription"><value>ریکارڈ شدہ فراہم کنندگان مقامی تھے اور کسی انٹرنیٹ ٹول کی نشاندہی نہیں ہوئی۔</value></data>
-	<data name="Dialog.Egress.StayedOnDeviceTitle"><value>یہ سیشن ڈیوائس تک ہی محدود رہا</value></data>
-	<data name="Dialog.Egress.ToolCallCount"><value>{0} انٹرنیٹ ٹول کالز</value></data>
-	<data name="Dialog.Egress.UnknownToolCallCount"><value>{0} نامعلوم ٹول کالز</value></data>
 	<data name="Dialog.Egress.EntryCount"><value>{0} آڈٹ شدہ اخراجی اندراجات</value></data>
 	<data name="Dialog.Egress.ProviderKind"><value>فراہم کنندہ</value></data>
 	<data name="Dialog.Egress.ToolKind"><value>ٹول</value></data>
@@ -478,7 +451,6 @@
 	<data name="Common.Task.ServerLocalTime"><value>سرور کا مقامی وقت</value></data>
 	<data name="Common.Task.StartedAt"><value>{0} پر شروع ہوا</value></data>
 	<data name="Common.Task.StatusHealthy"><value>درست</value></data>
-	<data name="Common.Task.StatusIdle"><value>بے عمل</value></data>
 	<data name="Common.Task.StatusNeedsAttention"><value>توجہ طلب</value></data>
 	<data name="Common.Task.StatusOrphan"><value>یتیم</value></data>
 	<data name="Common.Task.StatusPaused"><value>موقوف</value></data>
@@ -490,7 +462,6 @@
 	<data name="Common.Task.UpdatedSuccessfully"><value>ٹاسک کامیابی سے اپ ڈیٹ ہو گیا۔</value></data>
 	<data name="Common.Task.WatchingForNextWindow"><value>اگلے شیڈول ونڈو کا انتظار کر رہا ہے</value></data>
 	<data name="Common.Task.Page.AllStatusesOption"><value>تمام کیفیات</value></data>
-	<data name="Common.Task.Page.CategoryLabel"><value>آرکیسٹریشن</value></data>
 	<data name="Common.Task.Page.CompletedMetric"><value>مکمل</value></data>
 	<data name="Common.Task.Page.ConfiguredBadge"><value>کنفیگر شدہ</value></data>
 	<data name="Common.Task.Page.CreateTaskButton"><value>ٹاسک بنائیں</value></data>
@@ -517,8 +488,6 @@
 	<data name="Common.Task.Page.RunsButton"><value>رنز</value></data>
 	<data name="Common.Task.Page.ScheduleHeader"><value>شیڈول</value></data>
 	<data name="Common.Task.Page.SearchPlaceholder"><value>ٹاسکس یا ایجنٹس تلاش کریں</value></data>
-	<data name="Common.Task.Page.SelectTaskDescription"><value>فہرست سے کوئی ٹاسک منتخب کریں تاکہ اس کے عمل درآمد کا خلاصہ، تازہ ترین حالت اور حالیہ رنز نظر آتے رہیں۔</value></data>
-	<data name="Common.Task.Page.SelectTaskTitle"><value>ٹاسک منتخب کریں</value></data>
 	<data name="Common.Task.Page.StateHeader"><value>حالت</value></data>
 	<data name="Common.Task.Page.TaskHeader"><value>ٹاسک</value></data>
 	<data name="Common.Task.Page.Title"><value>ایجنٹ آپریشنز</value></data>
@@ -551,7 +520,6 @@
 	<data name="Admin.User.DeleteTitleAttribute"><value>صارف حذف کریں</value></data>
 	<data name="Admin.User.ProfileTitle"><value>پروفائل</value></data>
 	<data name="Admin.User.SaveProfileButton"><value>پروفائل محفوظ کریں</value></data>
-	<data name="Admin.User.SaveRolesButton"><value>کردار محفوظ کریں</value></data>
 	<data name="Admin.User.PasswordResetTitle"><value>پاس ورڈ ری سیٹ</value></data>
 	<data name="Admin.User.ResetPasswordButton"><value>پاس ورڈ ری سیٹ کریں</value></data>
 	<data name="Admin.User.ResetPasswordCurrentUserHint"><value>اپنا پاس ورڈ تبدیل کرنے کے لیے پروفائل ڈائیلاگ استعمال کریں۔</value></data>
@@ -654,17 +622,7 @@
 	<data name="Common.Validation.Submit"><value>جمع کروائیں</value></data>
 	<data name="Common.Validation.ThisFieldRequired"><value>یہ خانہ لازمی ہے۔</value></data>
 	<data name="Common.Task.RunsTitle"><value>رنز - {0}</value></data>
-	<data name="Admin.User.DeleteTitle"><value>صارف حذف کریں</value></data>
-	<data name="Dialog.ConfirmNewPasswordLabel"><value>نئے پاس ورڈ کی تصدیق کریں</value></data>
-	<data name="Dialog.ContentTypeException"><value>استثناء</value></data>
-	<data name="Dialog.CurrentPasswordLabel"><value>موجودہ پاس ورڈ</value></data>
-	<data name="Dialog.JsonTab"><value>JSON</value></data>
 	<data name="Dialog.InspectorEgressTab"><value>ڈیٹا کا خروج</value></data>
-	<data name="Dialog.NewPasswordLabel"><value>نیا پاس ورڈ</value></data>
-	<data name="Dialog.PasswordLeaveBlankHelper"><value>اپنا موجودہ پاس ورڈ برقرار رکھنے کے لیے خالی چھوڑیں۔</value></data>
-	<data name="Dialog.ReasoningTitle"><value>استدلال</value></data>
-	<data name="Dialog.VisualTab"><value>بصری</value></data>
-	<data name="Common.Task.ScheduleKindLabel"><value>شیڈول کی قسم</value></data>
   <data name="Common.SignOut"><value>سائن آؤٹ</value></data>
   <data name="Common.Unlock"><value>ان لاک کریں</value></data>
   <data name="Dialog.VaultPassword.Title"><value>والٹ پاس ورڈ</value></data>
@@ -779,7 +737,6 @@
   <data name="ModelBudgetAlerts" xml:space="preserve"><value>حد کے 80% پر مجھے مطلع کریں</value></data>
   <data name="ModelBudgetBlank" xml:space="preserve"><value>USD میں تخمینہ۔ حد مقرر نہ کرنے کے لیے خانہ خالی چھوڑیں۔ مشترکہ فراہم کنندگان کا تمام صارفین کے لیے ایک بجٹ ہوتا ہے۔</value></data>
   <data name="ModelBudgetIncomplete" xml:space="preserve"><value>تخمینہ نامکمل ہے۔ کچھ استعمال کی قیمت معلوم نہیں ہو سکی یا اسے پڑھا نہیں جا سکا۔</value></data>
-  <data name="ModelBudgetLocal" xml:space="preserve"><value>مقامی انفرنس: کوئی تخمینی خرچ نہیں۔</value></data>
   <data name="ModelBudgetOwnerExceeded" xml:space="preserve"><value>{0} کا بجٹ ختم ہو گیا ہے۔ آپ پھر بھی یہ کارروائی جاری رکھ سکتے ہیں۔</value></data>
   <data name="ModelBudgetSharedExceeded" xml:space="preserve"><value>{0} کا بجٹ ختم ہو گیا ہے۔ اپنے آپریٹر سے رابطہ کریں یا کوئی دوسرا ماڈل فراہم کنندہ منتخب کریں۔</value></data>
   <data name="ModelBudgetContinue" xml:space="preserve"><value>پھر بھی جاری رکھیں</value></data>

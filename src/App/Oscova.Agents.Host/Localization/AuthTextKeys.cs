@@ -11,7 +11,6 @@ public static class AuthTextKeys
     public const string ShowPasswordLabel = "Auth.ShowPasswordLabel";
     public const string LoggingInButton = "Auth.LoggingInButton";
     public const string LoginButton = "Auth.LoginButton";
-    public const string InvalidCredentialsError = "Auth.InvalidCredentialsError";
     public const string InvalidLoginTicketError = "Auth.InvalidLoginTicketError";
     public const string InvalidProfileError = "Auth.InvalidProfileError";
     public const string LoginFailedError = "Auth.LoginFailedError";
@@ -30,8 +29,6 @@ public static class AuthTextKeys
     public const string AdminPasswordSignInButton = "Auth.Home.AdminPasswordSignInButton";
     public const string PinSessionExpiredError = "Auth.Home.PinSessionExpiredError";
     public const string ChooseProfileFirstError = "Auth.Home.ChooseProfileFirstError";
-    public const string MissingPinError = "Auth.Home.MissingPinError";
-    public const string InvalidPinError = "Auth.Home.InvalidPinError";
     public const string PinValidationError = "Auth.Home.PinValidationError";
     public const string AdminLoginBackButton = "Auth.AdminLogin.BackButton";
     public const string AdminSetupTitle = "Auth.AdminSetup.Title";
@@ -52,7 +49,6 @@ public static class AuthTextKeys
     public const string CreateAdminButton = "Auth.AdminSetup.CreateAdminButton";
     public const string AdminSetupRestoreTitle = "Auth.AdminSetup.RestoreTitle";
     public const string AdminSetupRestoreDescription = "Auth.AdminSetup.RestoreDescription";
-    public const string AdminSetupRestoreFileLabel = "Auth.AdminSetup.RestoreFileLabel";
     public const string AdminSetupRestorePassphraseLabel = "Auth.AdminSetup.RestorePassphraseLabel";
     public const string AdminSetupRestorePassphrasePlaceholder = "Auth.AdminSetup.RestorePassphrasePlaceholder";
     public const string AdminSetupRestoreButton = "Auth.AdminSetup.RestoreButton";
@@ -65,7 +61,6 @@ public static class AuthTextKeys
     public const string AdminSetupCreated = "Auth.AdminSetup.Created";
     public const string AdminSetupRestoreFailed = "Auth.AdminSetup.RestoreFailed";
     public const string AdminSetupRestoreInProgress = "Auth.AdminSetup.RestoreInProgress";
-    public const string AdminSetupRestoreRestarting = "Auth.AdminSetup.RestoreRestarting";
     public const string PasswordsDoNotMatchError = "Auth.AdminSetup.PasswordsDoNotMatchError";
     public const string UsernameExistsError = "Auth.AdminSetup.UsernameExistsError";
     public const string EmailExistsError = "Auth.AdminSetup.EmailExistsError";

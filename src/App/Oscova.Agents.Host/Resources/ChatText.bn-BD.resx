@@ -138,10 +138,6 @@
 		<value>প্রাপ্যতা পরীক্ষা করা হচ্ছে</value>
 
 	</data>
-	<data name="Chat.DefaultInputPlaceholder">
-		<value>আপনার বার্তা টাইপ করুন...</value>
-
-	</data>
 	<data name="Chat.DeleteThreadConfirmMessage">
 		<value>এই চ্যাট মুছবেন? ফেরানো যাবে না। আগে পরিবর্তন সংরক্ষণ করলেও অস্থায়ী সংযুক্তি, তৈরি করা ছবি ও টুলের আউটপুট ফাইল মুছে যাবে। সাধারণ কর্মক্ষেত্র ও প্রকল্পের ফাইল থাকবে।</value>
 
@@ -202,10 +198,6 @@
 	</data>
 	<data name="Chat.NoConversationsFound">
 		<value>কোনো কথোপকথন পাওয়া যায়নি</value>
-
-	</data>
-	<data name="Chat.NoModelProviderConfigured">
-		<value>কোনো মডেল প্রদানকারী কনফিগার করা নেই</value>
 
 	</data>
 	<data name="Chat.NoModelProvidersConfigured">
@@ -704,10 +696,6 @@
 		<value>'{0}' এখনো একটি সমর্থিত ফাইল টাইপ নয়।</value>
 
 	</data>
-	<data name="Chat.UsingProviderPrefix">
-		<value>ব্যবহার হচ্ছে</value>
-
-	</data>
 	<data name="Chat.VoiceModeListeningPlaceholder">
 		<value>শুনছে...</value>
 
@@ -737,7 +725,6 @@
 	<data name="Chat.ToolCard.DocumentTitle"><value>নথি পড়া হচ্ছে</value></data>
 	<data name="Chat.ToolCard.ExternalTitle"><value>অনলাইন অনুসন্ধান</value></data>
 	<data name="Chat.ToolCard.FileChangeTitle"><value>ফাইল পরিবর্তন করা হচ্ছে</value></data>
-	<data name="Chat.ToolCard.FileLabel"><value>ফাইল</value></data>
 	<data name="Chat.ToolCard.FileReadTitle"><value>ফাইল পড়া হচ্ছে</value></data>
 	<data name="Chat.ToolCard.Installing"><value>ইনস্টল করা হচ্ছে...</value></data>
 	<data name="Chat.ToolCard.MemoryTitle"><value>মেমরি ব্যবহার করা হচ্ছে</value></data>
@@ -764,8 +751,6 @@
 	<data name="Chat.SpeechModelsUnavailableTooltip"><value>ভয়েস মডেল অনুপলব্ধ। সেটিংস → ভয়েস থেকে এটি সেট আপ করুন।</value></data>
 	<data name="Chat.ToolApprovalTitle"><value>টুলের অনুমোদন প্রয়োজন</value></data>
 	<data name="Chat.ToolApprovalArgumentsLabel"><value>আর্গুমেন্ট</value></data>
-	<data name="Chat.ToolApprovalApproveButton"><value>অনুমোদন করুন</value></data>
-	<data name="Chat.ToolApprovalRejectButton"><value>প্রত্যাখ্যান করুন</value></data>
 	<data name="Chat.ToolApprovalSubmitFailed"><value>সেই অনুমোদন জমা দেওয়া যায়নি।</value></data>
 	<data name="Chat.ToolApprovalSkillCreateMessage"><value>এই স্কিলটি তৈরি করার অনুমোদন দেবেন?</value></data>
 	<data name="Chat.ToolApprovalSkillUpdateMessage"><value>এই স্কিলটি আপডেট করার অনুমোদন দেবেন?</value></data>
@@ -801,11 +786,9 @@
 	<data name="Chat.ToolApprovalTaskAutoApproveWarning"><value>এই টাস্ক পরিবর্তন অনুমোদন করলে অনুমোদন-প্রয়োজনীয় টুলগুলি তদারকি ছাড়াই চলতে পারে। হোস্ট শেল কমান্ড Oscova চলমান মেশিনটি পরিবর্তন করতে পারে।</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetLabel"><value>এক্সিকিউশন টার্গেট</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetHost"><value>হোস্ট</value></data>
-	<data name="Chat.ToolApprovalExecutionTargetContainer"><value>Docker</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetDisabled"><value>শেল এক্সিকিউশন নিষ্ক্রিয়</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetUnavailable"><value>এক্সিকিউশন টার্গেট পাওয়া যাচ্ছে না</value></data>
 	<data name="Chat.ToolApprovalHostWarning"><value>Oscova চলমান মেশিনে তার অপারেটিং-সিস্টেম অ্যাকাউন্টের অনুমতি নিয়ে চলে।</value></data>
-	<data name="Chat.ToolApprovalContainerWarning"><value>অনুমোদিত ফোল্ডার মাউন্ট করে Docker-এর ভিতরে চলে।</value></data>
 	<data name="Chat.ToolApprovalScriptWarning"><value>অনুমোদন পুরো স্ক্রিপ্টটি চালায়। এর ভিতরের কমান্ডগুলি আলাদাভাবে অনুমোদিত হয় না।</value></data>
 	<data name="Chat.ApprovalModeSelectorPrefix"><value>অনুমোদনসমূহ:</value></data>
 	<data name="Chat.ApprovalModeUsePolicy"><value>এজেন্ট নীতি ব্যবহার করুন</value></data>
@@ -836,23 +819,14 @@
 	<data name="Chat.ContextWindowWarning.OverageLabel"><value>আনুমানিক অতিরিক্ত</value></data>
 	<data name="Chat.ContextWindowWarning.ProviderLabel"><value>প্রদানকারী</value></data>
 	<data name="Chat.ContextWindowWarning.SummaryFormat"><value>{0}-এর হিসাবে, {3:N0} টোকেনের কনটেক্সট উইন্ডোতে {1:N0}টি ইনপুট টোকেন এবং আউটপুটের জন্য সংরক্ষিত {2:N0}টি টোকেন লাগবে, যা সীমার চেয়ে প্রায় {4:N0}টি টোকেন বেশি।</value></data>
-	<data name="Chat.Activity.CommandRanTitle"><value>কমান্ড চালানো হয়েছে</value></data>
 	<data name="Chat.Activity.Collapse"><value>কর্মক্ষেত্র বন্ধ করুন</value></data>
 	<data name="Chat.Activity.DetailsTitle"><value>কর্মক্ষেত্র</value></data>
-	<data name="Chat.Activity.FileReadTitle"><value>ফাইল পড়া হয়েছে</value></data>
-	<data name="Chat.Activity.FileUpdatedTitle"><value>ফাইল আপডেট করা হয়েছে</value></data>
-	<data name="Chat.Activity.InProgress"><value>চলমান</value></data>
 	<data name="Chat.Activity.JumpToLatest"><value>সাম্প্রতিকটিতে যান</value></data>
 	<data name="Chat.Activity.ManyActivitiesFormat"><value>{0}টি কার্যকলাপ</value></data>
-	<data name="Chat.Activity.MemoryReadTitle"><value>মেমরি পড়া হয়েছে</value></data>
 	<data name="Chat.Activity.OneActivity"><value>১টি কার্যকলাপ</value></data>
 	<data name="Chat.Activity.Open"><value>কর্মক্ষেত্র খুলুন</value></data>
-	<data name="Chat.Activity.SkillUsedTitle"><value>স্কিল ব্যবহার করা হয়েছে</value></data>
-	<data name="Chat.Activity.StatusSuccess"><value>সফল</value></data>
 	<data name="Chat.Activity.UseStandardView"><value>চ্যাটে ফিরুন</value></data>
 	<data name="Chat.Activity.UseWideView"><value>পূর্ণ দৃশ্য খুলুন</value></data>
-	<data name="Chat.Activity.WebSearchedTitle"><value>ওয়েব অনুসন্ধান করা হয়েছে</value></data>
-	<data name="Chat.Activity.WorkspaceSearchedTitle"><value>ওয়ার্কস্পেসে অনুসন্ধান করা হয়েছে</value></data>
 	<data name="Chat.ResizeThreadListLabel"><value>কথোপকথন তালিকার আকার পরিবর্তন করুন</value></data>
 	<data name="Chat.ResizeDetailsPanelLabel"><value>কর্মক্ষেত্র প্যানেলের আকার বদলান</value></data>
 	<data name="Chat.Artifacts.Tab"><value>আর্টিফ্যাক্টস</value></data>
@@ -861,7 +835,6 @@
 	<data name="Chat.Artifacts.Download"><value>আর্টিফ্যাক্ট ডাউনলোড করুন</value></data>
 	<data name="Chat.Artifacts.PreviewUnavailable"><value>এই প্রিভিউটি আর উপলব্ধ নেই।</value></data>
 	<data name="Chat.Artifacts.DownloadOnly"><value>এই ধরণের ফাইলের জন্য প্রিভিউ উপলব্ধ নেই।</value></data>
-	<data name="Chat.Artifacts.FileType"><value>ফাইল</value></data>
 	<data name="Chat.IncognitoChatDisclosure"><value>এই চ্যাটটি সংরক্ষণ করা হয় না। আপনি সাইন আউট করলে, প্রায় ৩০ মিনিট নিষ্ক্রিয় থাকার পর, বা Oscova রিস্টার্ট হলে এটি মুছে ফেলা হয়। সংযুক্তিগুলিও এর সাথে মুছে ফেলা হয়। বাহ্যিক মডেল এবং টুলগুলি এখনও আপনার পাঠানো তথ্য পেতে পারে।</value></data>
 	<data name="Chat.IncognitoChatDisclosureSummary"><value>সংরক্ষিত নয় · প্রায় ৩০ মিনিট পর মুছে যাবে</value></data>
 	<data name="Chat.IncognitoChatExpiredToast"><value>ছদ্মবেশী চ্যাট মেয়াদোত্তীর্ণ হয়েছে এবং মুছে ফেলা হয়েছে।</value></data>
@@ -945,7 +918,6 @@
   <data name="Chat.Project.ChangesLimit" xml:space="preserve"><value>সর্বোচ্চ ২,০০০টি পরিবর্তন দেখানো হচ্ছে। Git ক্লায়েন্টে পরিবর্তন কমান।</value></data>
   <data name="Chat.Project.RepositoryScope" xml:space="preserve"><value>রিপোজিটরির পরিবর্তনে সব চ্যাট ও অন্যান্য টুলের সম্পাদনা অন্তর্ভুক্ত।</value></data>
   <data name="Chat.Project.Choose" xml:space="preserve"><value>Git পরিবর্তন দেখতে একটি প্রকল্প বেছে নিন।</value></data>
-  <data name="Chat.Project.SendFirst" xml:space="preserve"><value>এজেন্টের ফোল্ডার দেখতে বার্তা পাঠান।</value></data>
   <data name="Chat.Project.NoChanges" xml:space="preserve"><value>কোনো পরিবর্তন নেই।</value></data>
   <data name="Chat.Project.staged" xml:space="preserve"><value>স্টেজ করা</value></data>
   <data name="Chat.Project.unstaged" xml:space="preserve"><value>স্টেজ করা হয়নি</value></data>

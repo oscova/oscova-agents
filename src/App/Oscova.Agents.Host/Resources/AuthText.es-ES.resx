@@ -36,7 +36,6 @@
 	<data name="Auth.ShowPasswordLabel"><value>Mostrar contraseña</value></data>
 	<data name="Auth.LoggingInButton"><value>Iniciando sesión...</value></data>
 	<data name="Auth.LoginButton"><value>Iniciar sesión</value></data>
-	<data name="Auth.InvalidCredentialsError"><value>Nombre de usuario o contraseña no válidos.</value></data>
 	<data name="Auth.InvalidLoginTicketError"><value>Tu sesión de inicio de sesión expiró. Inténtalo de nuevo.</value></data>
 	<data name="Auth.InvalidProfileError"><value>Ese perfil ya no está disponible.</value></data>
 	<data name="Auth.LoginFailedError"><value>No se pudo iniciar sesión. Inténtalo de nuevo.</value></data>
@@ -55,8 +54,6 @@
 	<data name="Auth.Home.AdminPasswordSignInButton"><value>Inicio de sesión con contraseña</value></data>
 	<data name="Auth.Home.PinSessionExpiredError"><value>Tu sesión de inicio de sesión expiró. Inténtalo de nuevo.</value></data>
 	<data name="Auth.Home.ChooseProfileFirstError"><value>Elige primero un perfil.</value></data>
-	<data name="Auth.Home.MissingPinError"><value>Este perfil aún no tiene PIN. Pide al operador que configure uno.</value></data>
-	<data name="Auth.Home.InvalidPinError"><value>PIN no válido.</value></data>
 	<data name="Auth.Home.PinValidationError"><value>El PIN debe tener 6–64 dígitos (0–9).</value></data>
 	<data name="Auth.AdminLogin.BackButton"><value>Volver al inicio de sesión por perfil</value></data>
 	<data name="Auth.AdminSetup.Title"><value>Crear el primer operador</value></data>
@@ -77,7 +74,6 @@
 	<data name="Auth.AdminSetup.CreateAdminButton"><value>Crear operador</value></data>
 	<data name="Auth.AdminSetup.RestoreTitle"><value>Restaurar desde copia</value></data>
 	<data name="Auth.AdminSetup.RestoreDescription"><value>Usa esto solo en una instalación nueva. Selecciona una copia .oscb cifrada e introduce su frase de contraseña.</value></data>
-	<data name="Auth.AdminSetup.RestoreFileLabel"><value>Archivo de copia</value></data>
 	<data name="Auth.AdminSetup.RestorePassphraseLabel"><value>Frase de contraseña de la copia</value></data>
 	<data name="Auth.AdminSetup.RestorePassphrasePlaceholder"><value>Introduce la frase de contraseña de la copia</value></data>
 	<data name="Auth.AdminSetup.RestoreButton"><value>Restaurar copia</value></data>
@@ -90,7 +86,6 @@
 	<data name="Auth.AdminSetup.Created"><value>Operador creado. Inicia sesión con tu nueva cuenta.</value></data>
 	<data name="Auth.AdminSetup.RestoreFailed"><value>No se pudo restaurar la copia.</value></data>
 	<data name="Auth.AdminSetup.RestoreInProgress"><value>Restaurar la copia puede tardar un minuto. Mantén esta ventana abierta mientras Oscova prepara el reinicio.</value></data>
-	<data name="Auth.AdminSetup.RestoreRestarting"><value>Copia restaurada. Oscova se está reiniciando...</value></data>
 	<data name="Auth.AdminSetup.PasswordsDoNotMatchError"><value>Las contraseñas no coinciden.</value></data>
 	<data name="Auth.AdminSetup.UsernameExistsError"><value>Ya existe un usuario con este nombre de usuario.</value></data>
 	<data name="Auth.AdminSetup.EmailExistsError"><value>Ya existe un usuario con este correo electrónico.</value></data>

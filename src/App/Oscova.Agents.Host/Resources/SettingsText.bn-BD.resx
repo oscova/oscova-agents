@@ -138,36 +138,10 @@
 	<data name="Settings.Section.ConnectedAccounts.Description"><value>OAuth-ভিত্তিক ইন্টিগ্রেশনের জন্য Google এবং Microsoft অ্যাকাউন্ট সংযুক্ত করুন।</value></data>
 	<data name="Settings.Section.Credentials.Label"><value>ক্রেডেনশিয়াল</value></data>
 	<data name="Settings.Section.Credentials.Description"><value>সংরক্ষিত API কী এবং টোকেন পরিচালনা করুন।</value></data>
-	<data name="Settings.Channels.CredentialsTitle"><value>বট ক্রেডেনশিয়াল</value></data>
-	<data name="Settings.Channels.AgentHint"><value>এই চ্যানেলে উত্তর দেবে এমন এজেন্ট বেছে নিন।</value></data>
-	<data name="Settings.Channels.EnableAtStartupHint"><value>সক্ষম করা হলে, অ্যাপ্লিকেশন শুরুতে বট স্বয়ংক্রিয়ভাবে সংযুক্ত হবে</value></data>
-	<data name="Settings.Channels.NewCredentialButton"><value>ক্রেডেনশিয়াল পরিচালনা করুন</value></data>
-	<data name="Settings.Channels.SavedTokenHeading"><value>সংরক্ষিত বট টোকেন</value></data>
-	<data name="Settings.Channels.SaveSettingsButton"><value>সেটিংস সংরক্ষণ করুন</value></data>
-	<data name="Settings.Channels.StartBotButton"><value>বট চালু করুন</value></data>
-	<data name="Settings.Channels.StopBotButton"><value>বট বন্ধ করুন</value></data>
-	<data name="Settings.Channels.StatusTitle"><value>বট স্থিতি</value></data>
-	<data name="Settings.Channels.TokensManagedDescription"><value>বট টোকেনগুলি ক্রেডেনশিয়াল ট্যাবে কেন্দ্রীয়ভাবে পরিচালিত হয়।</value></data>
-	<data name="Settings.Discord.ConfigurationTitle"><value>Discord বট কনফিগারেশন</value></data>
-	<data name="Settings.Discord.ConfigurationDescription"><value>বার্তা পাঠানো এবং গ্রহণের জন্য আপনার Discord বট কনফিগার করুন।</value></data>
-	<data name="Settings.Discord.EnableAtStartupLabel"><value>স্টার্টআপে Discord বট সক্ষম করুন</value></data>
-	<data name="Settings.Discord.CredentialsDescription"><value>অনুমোদিত Discord ব্যবহারকারী ID সেট করুন। বট টোকেন ক্রেডেনশিয়াল ট্যাবে পরিচালিত হয়।</value></data>
-	<data name="Settings.Discord.CredentialSelectLabel"><value>Discord বট ক্রেডেনশিয়াল</value></data>
-	<data name="Settings.Discord.CredentialTypeHint"><value>Discord-এর জন্য একটি `BotToken` ক্রেডেনশিয়াল ব্যবহার করুন।</value></data>
-	<data name="Settings.Discord.StatusDescription"><value>আপনার Discord বট সংযোগের বর্তমান স্থিতি।</value></data>
-	<data name="Settings.Discord.CredentialValidStatus"><value>নির্বাচিত ক্রেডেনশিয়ালে একটি সংরক্ষিত টোকেন রয়েছে।</value></data>
-	<data name="Settings.Discord.CredentialInvalidStatus"><value>কোনো বৈধ Discord বট ক্রেডেনশিয়াল নির্বাচিত নেই।</value></data>
-	<data name="Settings.Discord.UserIdRequiredError"><value>ব্যবহারকারী ID আবশ্যক।</value></data>
-	<data name="Settings.Discord.UserIdInvalidFormatError"><value>অবৈধ ব্যবহারকারী ID বিন্যাস। অবশ্যই একটি সংখ্যাসূচক Discord ব্যবহারকারী ID হতে হবে।</value></data>
-	<data name="Settings.Discord.CredentialRequiredWarning"><value>বট শুরু করার আগে একটি Discord বট ক্রেডেনশিয়াল নির্বাচন এবং সংরক্ষণ করুন।</value></data>
-	<data name="Settings.Discord.UserIdSaveWarning"><value>বট শুরু করার আগে অনুগ্রহ করে আপনার ব্যবহারকারী ID সংরক্ষণ করুন।</value></data>
-	<data name="Settings.Discord.UserIdRequiredForStartup"><value>স্টার্টআপে বট সক্ষম করার আগে Discord ব্যবহারকারী ID আবশ্যক।</value></data>
-	<data name="Settings.Discord.CredentialRequiredForStartup"><value>স্টার্টআপে বট সক্ষম করার আগে একটি বট টোকেন ক্রেডেনশিয়াল নির্বাচন করুন।</value></data>
 	<data name="Settings.Section.ImportExport.Label"><value>ব্যাকআপ</value></data>
 	<data name="Settings.Section.ImportExport.Description"><value>একটি এনক্রিপ্ট করা ব্যাকআপ রপ্তানি করুন বা পুনরুদ্ধারযোগ্য অ্যাপ ডেটা রিসেট করুন।</value></data>
 	<data name="Settings.ImportExport.ExportTitle"><value>পরিবেশ রপ্তানি করুন</value></data>
 	<data name="Settings.ImportExport.ExportDescription"><value>আপনার পুনরুদ্ধারযোগ্য পরিবেশকে একটি এনক্রিপ্ট করা .oscb ব্যাকআপ হিসেবে ডাউনলোড করুন। মডেল, ভয়েস, লগ এবং মুলতুবি ক্রিয়াকলাপ অন্তর্ভুক্ত নয়।</value></data>
-	<data name="Settings.ImportExport.ExportPassphraseLabel"><value>পাসফ্রেজ</value></data>
 	<data name="Settings.ImportExport.ExportPassphraseHint"><value>এমন একটি পাসফ্রেজ ব্যবহার করুন যা আপনি নিরাপদে রাখতে পারেন। এই ব্যাকআপটি পুনরুদ্ধার করতে একই পাসফ্রেজের প্রয়োজন হবে।</value></data>
 	<data name="Settings.ImportExport.ExportButton"><value>রপ্তানি করুন</value></data>
 	<data name="Settings.ImportExport.ExportDialogTitle"><value>পরিবেশ রপ্তানি করুন</value></data>
@@ -357,14 +331,11 @@
 	<data name="Settings.Credentials.SavedCredentialsTitle"><value>সংরক্ষিত ক্রেডেনশিয়াল</value></data>
 	<data name="Settings.Credentials.SavedCredentialsDescription"><value>API কী এবং বট টোকেনগুলি কেন্দ্রীয়ভাবে পরিচালনা করুন, তারপর প্রদানকারী এবং Discord সেটিংস থেকে সেগুলি লিঙ্ক করুন।</value></data>
 	<data name="Settings.Credentials.AddCredentialButton"><value>ক্রেডেনশিয়াল যোগ করুন</value></data>
-	<data name="Settings.Credentials.LangsearchInfo"><value>`web_search` টুল সক্ষম করতে `langsearch` কী সহ একটি `ApiKey` ক্রেডেনশিয়াল তৈরি করুন।</value></data>
 	<data name="Settings.Credentials.IntegrationCredentialsHeading"><value>একত্রীকরণ ক্রেডেনশিয়াল</value></data>
 	<data name="Settings.Credentials.NoIntegrationCredentialsMessage"><value>কোনো একত্রীকরণ ক্রেডেনশিয়ালের প্রয়োজন নেই।</value></data>
 	<data name="Settings.Credentials.UserCredentialsHeading"><value>আপনার ক্রেডেনশিয়াল</value></data>
 	<data name="Settings.Credentials.NoCredentialsEmpty"><value>এখনও কোনো ক্রেডেনশিয়াল সংরক্ষিত হয়নি।</value></data>
 	<data name="Settings.Credentials.ColumnAlias"><value>উপনাম</value></data>
-	<data name="Settings.Credentials.ColumnKind"><value>ধরন</value></data>
-	<data name="Settings.Credentials.ColumnKey"><value>কী</value></data>
 	<data name="Settings.Credentials.ColumnValue"><value>মান</value></data>
 	<data name="Settings.Credentials.ValueSetBadge"><value>সেট করা হয়েছে</value></data>
 	<data name="Settings.Credentials.ValueNotSetBadge"><value>সেট করা হয়নি</value></data>
@@ -374,16 +345,8 @@
 	<data name="Settings.Credentials.EncryptionDescription"><value>গোপন মানগুলি সঞ্চিত অবস্থায় এনক্রিপ্ট করা থাকে এবং সংরক্ষণের পরে কখনই প্রদর্শিত হয় না।</value></data>
 	<data name="Settings.Credentials.AliasLabel"><value>নাম</value></data>
 	<data name="Settings.Credentials.AliasPlaceholder"><value>LangSearch API</value></data>
-	<data name="Settings.Credentials.KeyLabel"><value>ক্রেডেনশিয়ালের কী</value></data>
-	<data name="Settings.Credentials.KeyPlaceholder"><value>langsearch</value></data>
-	<data name="Settings.Credentials.KeyHint"><value>কেবল ছোট হাতের অক্ষর, সংখ্যা এবং ড্যাশ। তৈরির পরে কীটি কেবল-পঠনযোগ্য হয়ে যায়।</value></data>
-	<data name="Settings.Credentials.KindLabel"><value>ধরন</value></data>
 	<data name="Settings.Credentials.DescriptionPlaceholder"><value>এই ক্রেডেনশিয়ালটি কী কাজে ব্যবহৃত হয়</value></data>
-	<data name="Settings.Credentials.SecretValueLabel"><value>গোপন মান</value></data>
-	<data name="Settings.Credentials.SecretValueNewPlaceholder"><value>গোপন মানটি পেস্ট করুন</value></data>
 	<data name="Settings.Credentials.SecretValueEditPlaceholder"><value>বর্তমান মান রাখতে ফাঁকা রাখুন</value></data>
-	<data name="Settings.Credentials.SecretValueNewHint"><value>নতুন ক্রেডেনশিয়ালের জন্য আবশ্যক।</value></data>
-	<data name="Settings.Credentials.SecretValueEditHint"><value>আপনি যদি কেবল মেটাডেটা আপডেট করতে চান তবে ফাঁকা রাখুন।</value></data>
 	<data name="Settings.Credentials.ValueFieldLabel"><value>মান</value></data>
 	<data name="Settings.Credentials.StoredValueOption"><value>একটি মান লিখুন</value></data>
 	<data name="Settings.Credentials.EnvironmentValueOption"><value>একটি পরিবেশ পরিবর্তনশীল ব্যবহার করুন</value></data>
@@ -394,11 +357,6 @@
 	<data name="Settings.Credentials.SaveButton"><value>ক্রেডেনশিয়াল সংরক্ষণ করুন</value></data>
 	<data name="Settings.Credentials.NotFoundToast"><value>ক্রেডেনশিয়াল পাওয়া যায়নি।</value></data>
 	<data name="Settings.Credentials.AliasRequiredError"><value>একটি ক্রেডেনশিয়ালের নাম আবশ্যক।</value></data>
-	<data name="Settings.Credentials.KeyRequiredError"><value>ক্রেডেনশিয়ালের কী আবশ্যক।</value></data>
-	<data name="Settings.Credentials.KeyInvalidFormatError"><value>ক্রেডেনশিয়ালের কীতে কেবল ছোট হাতের অক্ষর, সংখ্যা এবং ড্যাশ ব্যবহার করতে হবে।</value></data>
-	<data name="Settings.Credentials.KeyAlreadyExistsError"><value>ক্রেডেনশিয়ালের কী ইতিমধ্যে বিদ্যমান।</value></data>
-	<data name="Settings.Credentials.SecretRequiredError"><value>নতুন ক্রেডেনশিয়ালের জন্য গোপন মান আবশ্যক।</value></data>
-	<data name="Settings.Credentials.CreatedToast"><value>ক্রেডেনশিয়াল তৈরি হয়েছে।</value></data>
 	<data name="Settings.Credentials.UpdatedToast"><value>ক্রেডেনশিয়াল আপডেট হয়েছে।</value></data>
 	<data name="Settings.Credentials.DeleteConfirmTitle"><value>ক্রেডেনশিয়াল মুছুন</value></data>
 	<data name="Settings.Credentials.DeleteConfirmMessage"><value>আপনি কি নিশ্চিত যে আপনি '{0}' মুছতে চান?</value></data>
@@ -463,12 +421,9 @@
 	<data name="Settings.Avatar.FullscreenLabel"><value>পূর্ণ পর্দা</value></data>
 	<data name="Settings.Avatar.BackgroundColorLabel"><value>পটভূমির রঙ</value></data>
 	<data name="Settings.Avatar.ApplyWindowButton"><value>উইন্ডো প্রয়োগ করুন</value></data>
-	<data name="Settings.Avatar.MessageAppearanceHeading"><value>বার্তার প্রদর্শনশৈলী</value></data>
 	<data name="Settings.Avatar.MessageFontSizeLabel"><value>বার্তার ফন্টের আকার</value></data>
 	<data name="Settings.Avatar.MessageColorLabel"><value>রঙ</value></data>
 	<data name="Settings.Avatar.MessageColorOpacityLabel"><value>অস্বচ্ছতা</value></data>
-	<data name="Settings.Avatar.ApplyMessageAppearanceButton"><value>প্রদর্শনশৈলী প্রয়োগ করুন</value></data>
-	<data name="Settings.Avatar.MessageBoxHeading"><value>বার্তা বাক্স</value></data>
 	<data name="Settings.Avatar.EditMessageLayoutButton"><value>লেআউট সম্পাদনা করুন</value></data>
 	<data name="Settings.Avatar.MessageLayoutDialogTitle"><value>বার্তার লেআউট</value></data>
 	<data name="Settings.Avatar.MessageLayoutDialogSubtitle"><value>{0} x {1} অবতার স্ক্রিনে বার্তা বাক্সটি স্থাপন করুন।</value></data>
@@ -482,15 +437,10 @@
 	<data name="Settings.Avatar.TransformHeightLabel"><value>উচ্চতা (%)</value></data>
 	<data name="Settings.Avatar.MessageDisplayDurationLabel"><value>প্রদর্শনের সময়কাল</value></data>
 	<data name="Settings.Avatar.SecondsUnit"><value>সেকেন্ড</value></data>
-	<data name="Settings.Avatar.ApplyMessageBoxButton"><value>বার্তা বাক্স প্রয়োগ করুন</value></data>
-	<data name="Settings.Avatar.MessagePreviewHeading"><value>বার্তা প্রাকদর্শন</value></data>
 	<data name="Settings.Avatar.PreviewTextLabel"><value>প্রাকদর্শন টেক্সট</value></data>
-	<data name="Settings.Avatar.PreviewTextPlaceholder"><value>অ্যাভাটার বার্তা বাক্সে দেখতে একটি বার্তা লিখুন</value></data>
 	<data name="Settings.Avatar.SendPreviewButton"><value>প্রাকদর্শন পাঠান</value></data>
 	<data name="Settings.Avatar.ClearPreviewButton"><value>সাফ করুন</value></data>
-	<data name="Settings.Avatar.CameraHeading"><value>ক্যামেরা</value></data>
 	<data name="Settings.Avatar.CameraYawLabel"><value>ক্যামেরা ইয়াও (Yaw)</value></data>
-	<data name="Settings.Avatar.ApplyCameraButton"><value>ক্যামেরা প্রয়োগ করুন</value></data>
 	<data name="Settings.Avatar.AudioHeading"><value>অডিও</value></data>
 	<data name="Settings.Avatar.SpeechVolumeLabel"><value>স্পিচ ভলিউম</value></data>
 	<data name="Settings.Avatar.ApplyAudioButton"><value>অডিও প্রয়োগ করুন</value></data>
@@ -526,15 +476,6 @@
 	<data name="Settings.Avatar.WindowApplyFailedToast"><value>উইন্ডো প্রয়োগ করতে ব্যর্থ: {0}</value></data>
 	<data name="Settings.Avatar.WindowSettingsAppliedToast"><value>উইন্ডো সেটিংস প্রয়োগ করা হয়েছে</value></data>
 	<data name="Settings.Avatar.WindowApplyErrorToast"><value>উইন্ডো প্রয়োগ করার সময় ত্রুটি: {0}</value></data>
-	<data name="Settings.Avatar.MessageAppearanceApplyFailedToast"><value>বার্তার প্রদর্শনশৈলী প্রয়োগ করতে ব্যর্থ: {0}</value></data>
-	<data name="Settings.Avatar.MessageAppearanceAppliedToast"><value>বার্তার প্রদর্শনশৈলী প্রয়োগ করা হয়েছে</value></data>
-	<data name="Settings.Avatar.MessageAppearanceApplyErrorToast"><value>বার্তার প্রদর্শনশৈলী প্রয়োগ করার সময় ত্রুটি: {0}</value></data>
-	<data name="Settings.Avatar.MessageBoxApplyFailedToast"><value>বার্তা বাক্স প্রয়োগ করতে ব্যর্থ: {0}</value></data>
-	<data name="Settings.Avatar.MessageBoxAppliedToast"><value>বার্তা বাক্স প্রয়োগ করা হয়েছে</value></data>
-	<data name="Settings.Avatar.MessageBoxApplyErrorToast"><value>বার্তা বাক্স প্রয়োগ করার সময় ত্রুটি: {0}</value></data>
-	<data name="Settings.Avatar.CameraYawAppliedToast"><value>ক্যামেরা ইয়াও {0} ডিগ্রিতে সেট করা হয়েছে</value></data>
-	<data name="Settings.Avatar.CameraYawApplyFailedToast"><value>ক্যামেরা ইয়াও প্রয়োগ করতে ব্যর্থ: {0}</value></data>
-	<data name="Settings.Avatar.CameraYawApplyErrorToast"><value>ক্যামেরা ইয়াও প্রয়োগ করার সময় ত্রুটি: {0}</value></data>
 	<data name="Settings.Avatar.AudioSettingsAppliedToast"><value>অডিও সেটিংস প্রয়োগ করা হয়েছে ({0}%)</value></data>
 	<data name="Settings.Avatar.AudioApplyFailedToast"><value>অডিও প্রয়োগ করতে ব্যর্থ: {0}</value></data>
 	<data name="Settings.Avatar.AudioApplyErrorToast"><value>অডিও প্রয়োগ করার সময় ত্রুটি: {0}</value></data>
@@ -549,11 +490,8 @@
 	<data name="Settings.Avatar.ShutdownErrorToast"><value>বন্ধ করার ত্রুটি: {0}</value></data>
 	<data name="Settings.Avatar.SettingsSavedToast"><value>অ্যাভাটার সেটিংস সংরক্ষিত হয়েছে</value></data>
 	<data name="Settings.Avatar.SaveSettingsFailedToast"><value>অ্যাভাটার সেটিংস সংরক্ষণ করতে ব্যর্থ: {0}</value></data>
-	<data name="Settings.Speech.VoiceLabel"><value>ভয়েস</value></data>
-	<data name="Settings.Speech.NoVoicesOption"><value>(কোনো ভয়েস পাওয়া যায়নি)</value></data>
 	<data name="Settings.Speech.TestVoiceButton"><value>ভয়েস পরীক্ষা করুন</value></data>
 	<data name="Settings.Speech.TestingButton"><value>পরীক্ষা করা হচ্ছে</value></data>
-	<data name="Settings.Speech.VoiceHelperText"><value>এই ভয়েসটি প্রয়োগ করতে 'ভয়েস সেটিংস সংরক্ষণ করুন'-এ ক্লিক করুন।</value></data>
 	<data name="Settings.Speech.SampleTextLabel"><value>নমুনা টেক্সট</value></data>
 	<data name="Settings.Speech.SampleTextPlaceholder"><value>নির্বাচিত ভয়েস প্রাকদর্শন করতে কিছু লিখুন...</value></data>
 	<data name="Settings.Speech.DefaultSampleText"><value>এটি একটি দ্রুত ভয়েস প্রাকদর্শন।</value></data>
@@ -570,7 +508,6 @@
 	<data name="Settings.Speech.CancelDownloadButton"><value>বাতিল করুন</value></data>
 	<data name="Settings.ModelProviders.DefaultProviderTitle"><value>ডিফল্ট প্রদানকারী</value></data>
 	<data name="Settings.ModelProviders.DefaultProviderDescription"><value>আপনার প্রদানকারীদের যোগ করুন এবং ডিফল্ট হিসেবে কোনটি ব্যবহার করা উচিত তা বাছুন।</value></data>
-	<data name="Settings.ModelProviders.SelectPlaceholder"><value>শুরু করতে একটি প্রদানকারী যোগ করুন</value></data>
 	<data name="Settings.ModelProviders.SelectDefaultPlaceholder"><value>একটি প্রদানকারী নির্বাচন করুন</value></data>
 	<data name="Settings.ModelProviders.FallbackProviderTitle"><value>ফলব্যাক প্রদানকারী</value></data>
 	<data name="Settings.ModelProviders.FallbackProviderDescription"><value>ডিফল্ট প্রদানকারী ব্যর্থ হলে স্বয়ংক্রিয়ভাবে ব্যবহৃত হয়।</value></data>
@@ -580,14 +517,12 @@
 	<data name="Settings.ModelProviders.AddButton"><value>কাস্টম প্রদানকারী যোগ করুন</value></data>
 	<data name="Settings.ModelProviders.EmbeddingProviderTitle"><value>এমবেডিং প্রদানকারী</value></data>
 	<data name="Settings.ModelProviders.EmbeddingProviderDescription"><value>এজেন্ট মেমরি অনুসন্ধানের জন্য একটি এমবেডিং মডেল কনফিগার করুন।</value></data>
-	<data name="Settings.ModelProviders.NoEmbeddingConfiguredMessage"><value>কোনো এমবেডিং প্রদানকারী কনফিগার করা নেই। এজেন্ট মেমরি ফিচারের জন্য একটি এমবেডিং মডেল প্রয়োজন।</value></data>
 	<data name="Settings.ModelProviders.AddEmbeddingButton"><value>এমবেডিং প্রদানকারী যোগ করুন</value></data>
 	<data name="Settings.ModelProviders.ConfiguredProvidersTitle"><value>কনফিগার করা প্রদানকারীসমূহ</value></data>
 	<data name="Settings.ModelProviders.SelectedProviderLabel"><value>নির্বাচিত প্রদানকারী: {0}</value></data>
 	<data name="Settings.ModelProviders.NoProvidersMessage"><value>চ্যাট শুরু করতে একটি মডেল প্রদানকারী যোগ করুন।</value></data>
 	<data name="Settings.ModelProviders.TableHeaderProvider"><value>প্রদানকারী</value></data>
 	<data name="Settings.ModelProviders.TableHeaderModel"><value>মডেল</value></data>
-	<data name="Settings.ModelProviders.TableHeaderCredential"><value>ক্রেডেনশিয়াল</value></data>
 	<data name="Settings.ModelProviders.TableHeaderCapabilities"><value>সক্ষমতা</value></data>
 	<data name="Settings.ModelProviders.TableHeaderLastTest"><value>সর্বশেষ পরীক্ষা</value></data>
 	<data name="Settings.ModelProviders.OpenDetailsTitle"><value>প্রদানকারীর বিবরণ খুলুন</value></data>
@@ -740,11 +675,9 @@
 	<data name="Settings.Agents.DescriptionPlaceholder"><value>এই এজেন্টের একটি সংক্ষিপ্ত বিবরণ...</value></data>
 	<data name="Settings.Agents.SystemInstructionLabel"><value>সিস্টেম নির্দেশাবলী</value></data>
 	<data name="Settings.Agents.SystemInstructionPlaceholder"><value>সহকারীকে পরিচালনা করতে একটি সিস্টেম নির্দেশ লিখুন...</value></data>
-	<data name="Settings.Agents.PreviewInstructionButton"><value>পূর্বরূপ</value></data>
 	<data name="Settings.Agents.PreviewInstructionTitle"><value>মান বসানোর পর প্রস্তুত সিস্টেম নির্দেশাবলী</value></data>
 	<data name="Settings.Agents.PreviewInstructionGeneratedAt"><value>তৈরি করা হয়েছে {0}</value></data>
 	<data name="Settings.Agents.PreviewInstructionFailed"><value>প্রসঙ্গের ব্যবহার অনুমান করা যায়নি: {0}</value></data>
-	<data name="Settings.Agents.PreviewInstructionTokenCount"><value>{0} টি টোকেন</value></data>
 	<data name="Settings.PromptVariables.AgentName"><value>বর্তমান এজেন্টের নাম।</value></data>
 	<data name="Settings.PromptVariables.CurrentDate"><value>বর্তমান স্থানীয় তারিখ।</value></data>
 	<data name="Settings.PromptVariables.UserName"><value>বর্তমান ব্যবহারকারীর প্রদর্শনের নাম।</value></data>
@@ -791,39 +724,14 @@
 	<data name="Settings.Agents.LibraryWorkspaceDescription"><value>লাইব্রেরি নির্বাচন করলে ফাইলের শুধুমাত্র পড়ার অনুমতি প্রদান করে এবং লাইব্রেরি অনুসন্ধান সরঞ্জাম যোগ করে।</value></data>
 	<data name="Settings.Agents.SharedFolderLabel"><value>শেয়ার করা ফোল্ডার</value></data>
 	<data name="Settings.Agents.SharedFolderDescription"><value>এই সার্ভারের সব অনুমোদিত ব্যবহারকারীর শেয়ার করা ফোল্ডার /shared-এ পড়া ও লেখার অ্যাক্সেস দেয়।</value></data>
-	<data name="Settings.Agents.AdditionalFolderAccessTitle"><value>অতিরিক্ত ফোল্ডার অ্যাক্সেস</value></data>
-	<data name="Settings.Agents.AdditionalFolderAccessDescription"><value>সুস্পষ্ট /mnt অ্যাক্সেসের জন্য বহিরাগত হোস্ট ফোল্ডার বা পরিচালিত ব্যবহারকারী ফোল্ডার যোগ করুন।</value></data>
-	<data name="Settings.Agents.AutomaticDataRootLabel"><value>স্বয়ংক্রিয় ডেটা রুট</value></data>
-	<data name="Settings.Agents.AutomaticDataRootDescription"><value>এই এজেন্টের জন্য সর্বদা উপলব্ধ; ব্যক্তিগত নোটগুলি /data/notes-এর অধীনে থাকে।</value></data>
-	<data name="Settings.Agents.AddDirectoryButton"><value>ডিরেক্টরি যোগ করুন</value></data>
-	<data name="Settings.Agents.NoDirectoriesMessage"><value>কোনো অতিরিক্ত ফোল্ডার কনফিগার করা হয়নি।</value></data>
-	<data name="Settings.Agents.DirectorySourceLabel"><value>উৎস</value></data>
-	<data name="Settings.Agents.DirectorySourceExternal"><value>বাহ্যিক</value></data>
-	<data name="Settings.Agents.DirectorySourceManaged"><value>পরিচালিত</value></data>
-	<data name="Settings.Agents.DirectoryPathLabel"><value>বিদ্যমান ফোল্ডার পাথ</value></data>
-	<data name="Settings.Agents.DirectoryPathPlaceholder"><value>প্রজেক্ট ফোল্ডার পাথ</value></data>
-	<data name="Settings.Agents.ManagedDirectoryPathLabel"><value>ব্যবহারকারী ফোল্ডার পাথ</value></data>
-	<data name="Settings.Agents.ManagedDirectoryPathPlaceholder"><value>agents/main/data/notes</value></data>
-	<data name="Settings.Agents.DirectoryLabelLabel"><value>লেবেল</value></data>
-	<data name="Settings.Agents.DirectoryLabelPlaceholder"><value>Obsidian ভল্ট</value></data>
-	<data name="Settings.Agents.DirectoryAccessLabel"><value>অ্যাক্সেস</value></data>
-	<data name="Settings.Agents.AccessModeReadOnly"><value>কেবল পঠনযোগ্য</value></data>
-	<data name="Settings.Agents.AccessModeReadWrite"><value>পড়া এবং লেখা</value></data>
-	<data name="Settings.Agents.RemoveDirectoryTitle"><value>ডিরেক্টরি সরান</value></data>
-	<data name="Settings.Agents.MountNameCollisionMessage"><value>ওয়ার্কস্পেসের নাম এবং ফোল্ডার লেবেল অবশ্যই অনন্য মাউন্ট নামে রূপান্তর হতে হবে। বিরোধ: {0}।</value></data>
-	<data name="Settings.Agents.ProfilePictureUpdatedToast"><value>প্রোফাইল ছবি আপডেট হয়েছে।</value></data>
-	<data name="Settings.Agents.ProfilePictureUpdateFailedToast"><value>প্রোফাইল ছবি আপডেট করা যায়নি: {0}</value></data>
 	<data name="Settings.Prompts.CatalogTitle"><value>কাস্টম প্রম্পট</value></data>
 	<data name="Settings.Prompts.CatalogDescription"><value>মেমরি, লাইব্রেরি সার্চ, কম্প্যাকশন, স্কিলস এবং রানটাইম কনটেক্সট বৈশিষ্ট্যগুলির জন্য ব্যবহৃত প্রম্পট টেমপ্লেটগুলি পর্যালোচনা ও সম্পাদনা করুন।</value></data>
 	<data name="Settings.Prompts.CatalogCountBadge"><value>{0}টি প্রম্পট</value></data>
 	<data name="Settings.Prompts.CompactionInstructionLabel"><value>কম্প্যাকশন নির্দেশিকা</value></data>
 	<data name="Settings.Prompts.CompactionDescription"><value>কনটেক্সট উইন্ডোতে স্থানের প্রয়োজন হলে দীর্ঘ কথোপকথন কীভাবে সংক্ষিপ্ত করা হয় তা নিয়ন্ত্রণ করে।</value></data>
 	<data name="Settings.Prompts.StoredAsLabel"><value>সংরক্ষণ করা হয়েছে</value></data>
-	<data name="Settings.Prompts.OpenInFileEditorLink"><value>ফাইল এডিটর-এ খুলুন</value></data>
-	<data name="Settings.Prompts.CompactionPlaceholder"><value>কথোপকথনের ইতিহাস সংক্ষিপ্ত করার জন্য একটি নির্দেশিকা লিখুন...</value></data>
 	<data name="Settings.Prompts.EnvironmentPromptLabel"><value>পরিবেশ প্রম্পট</value></data>
 	<data name="Settings.Prompts.EnvironmentPromptDescription"><value>এজেন্টের নির্দেশিকায় যুক্ত রানটাইম পরিবেশের কনটেক্সট তৈরি করে।</value></data>
-	<data name="Settings.Prompts.EnvironmentPromptPlaceholder"><value>রানটাইম পরিবেশ কনটেক্সটের জন্য প্রম্পট টেমপ্লেট লিখুন...</value></data>
 	<data name="Settings.Prompts.LibraryPromptLabel"><value>লাইব্রেরি নির্দেশিকা</value></data>
 	<data name="Settings.Prompts.LibraryPromptDescription"><value>এজেন্টরা কীভাবে স্থায়ী লাইব্রেরি ফাইলগুলিতে অনুসন্ধান করে এবং সেগুলিকে কথোপকথনের মেমরি থেকে আলাদা করে তা নির্দেশ করে।</value></data>
 	<data name="Settings.Prompts.ToolSearchPromptLabel"><value>টুল আবিষ্কার নির্দেশিকা</value></data>
@@ -839,13 +747,9 @@
 	<data name="Settings.Prompts.VariablesBadge"><value>{0}টি ভেরিয়েবল</value></data>
 	<data name="Settings.Prompts.NoVariablesBadge"><value>কোনো ভেরিয়েবল নেই</value></data>
 	<data name="Settings.Prompts.VariablePickerHelperText"><value>কার্সারে সন্নিবেশ করতে একটি ভেরিয়েবলে ক্লিক করুন।</value></data>
-	<data name="Settings.Skills.ScriptExecutionTitle"><value>শেল ও স্কিল স্ক্রিপ্ট এক্সিকিউশন</value></data>
 	<data name="Settings.Skills.ScriptExecutionDescription"><value>অপারেটর সব অ্যাকাউন্টের জন্য শেল কমান্ড ও দক্ষতার স্ক্রিপ্ট চালানোর পরিবেশ বেছে নেন। হোস্ট ডিফল্ট। পরিবেশ পরিবর্তনের পর নতুন রান শুরু করুন।</value></data>
-	<data name="Settings.Skills.ExecutionModeLabel"><value>এক্সিকিউশন মোড</value></data>
 	<data name="Settings.Skills.SaveExecutionModeButton"><value>কার্যকরকরণের পরিবেশ সংরক্ষণ করুন</value></data>
 	<data name="Settings.Skills.SupportedScriptTypesTitle"><value>সমর্থিত বান্ডিল স্ক্রিপ্টের ধরন</value></data>
-	<data name="Settings.Skills.SupportedScriptTypesDescription"><value>কন্টেইনার স্যান্ডবক্সড সরাসরি .py, .js, এবং .sh ফাইল চালায়; প্রতিটির জন্য ইমেজে ইনস্টল করা রানটাইমের জন্য একটি বৈধ #! প্রথম লাইন প্রয়োজন।</value></data>
-	<data name="Settings.Skills.SupportedScriptTypesHostDescription"><value>হোস্ট মোড হোস্ট শেলের মাধ্যমে ফাইল চালায় এবং PATH-এ মিলে যাওয়া রানটাইম প্রয়োজন।</value></data>
 	<data name="Settings.Skills.InstalledSkillsTitle"><value>ইনস্টল করা স্কিলস</value></data>
 	<data name="Settings.Skills.InstalledSkillsDescription"><value>আপনার এজেন্টদের জন্য বরাদ্দ করার উপলব্ধ স্কিল প্যাকেজ পরিচালনা করুন।</value></data>
 	<data name="Settings.Skills.ImportSkillButton"><value>স্কিল আমদানি করুন</value></data>
@@ -868,13 +772,10 @@
 	<data name="Settings.Skills.DeleteConfirmTitle"><value>স্কিল আনইনস্টল করুন</value></data>
 	<data name="Settings.Skills.DeleteConfirmMessage"><value>আপনি কি নিশ্চিত যে আপনি "{0}" আনইনস্টল করতে চান? এটি আপনার সমস্ত এজেন্ট থেকে এটি সরিয়ে দেবে।</value></data>
 	<data name="Settings.Skills.DeletedToast"><value>স্কিল আনইনস্টল করা হয়েছে।</value></data>
-	<data name="Settings.Skills.ImportedSkillsInfoNote"><value>আমদানি করা স্কিলগুলি আপনার skills/ ডিরেক্টরিতে থাকে এবং বর্তমানে ফাইল পৃষ্ঠা থেকে ম্যানুয়ালি সরানো যেতে পারে।</value></data>
 	<data name="Settings.Skills.ExecutionModeDisabled"><value>নিষ্ক্রিয়</value></data>
 	<data name="Settings.Skills.ExecutionModeHost"><value>হোস্ট</value></data>
-	<data name="Settings.Skills.ExecutionModeContainerSandboxed"><value>কন্টেইনার স্যান্ডবক্সড</value></data>
 	<data name="Settings.Skills.ExecutionModeDisabledDescription"><value>শেল কমান্ড এবং বান্ডিল করা স্কিল স্ক্রিপ্ট চলতে পারে না।</value></data>
 	<data name="Settings.Skills.ExecutionModeHostDescription"><value>কমান্ডগুলি Oscova চালানো মেশিনে সরাসরি তার অপারেটিং-সিস্টেম অ্যাকাউন্টের অনুমতি নিয়ে চলে। অনুমোদন এজেন্ট ও রান সেটিংস অনুসরণ করে।</value></data>
-	<data name="Settings.Skills.ExecutionModeContainerSandboxedDescription"><value>কমান্ডগুলি Docker-এর ভিতরে আপনার অনুমোদিত ফোল্ডার মাউন্ট করে চলে। শুধু কন্টেইনারে ইনস্টল করা টুল সেটি অপসারণ করলে হারিয়ে যায়। হোস্টে ইনস্টল করা টুল স্বয়ংক্রিয়ভাবে পাওয়া যায় না।</value></data>
 	<data name="Settings.Skills.ExecutionModeSavedToast"><value>পরিবেশ সংরক্ষিত হয়েছে। এটি ব্যবহার করতে নতুন রান শুরু করুন।</value></data>
 	<data name="Settings.Tools.AutoApproveHostWarning"><value>হোস্ট এক্সিকিউশন চালু থাকলে স্বয়ংক্রিয়ভাবে অনুমোদিত শেল কমান্ড Oscova চলমান মেশিনটি পরিবর্তন করতে পারে।</value></data>
 	<data name="Settings.Skills.ImportDialogTitle"><value>স্কিল আমদানি করুন</value></data>
@@ -912,7 +813,6 @@
 	<data name="Settings.Tools.ApprovalAutoApprove"><value>স্বয়ংক্রিয় অনুমোদন</value></data>
 	<data name="Settings.Tools.ApprovalDeny"><value>অস্বীকার করুন</value></data>
 	<data name="Settings.Tools.ApprovalUnavailable"><value>নির্বাচিত নয়</value></data>
-	<data name="Settings.Tools.NetworkYes"><value>ইন্টারনেট</value></data>
 	<data name="Settings.Tools.NetworkNo"><value>কেবল স্থানীয়</value></data>
 	<data name="Settings.Tools.NoMatchesMessage"><value>বর্তমান ফিল্টারগুলির সাথে কোনো টুল মিলছে না।</value></data>
 	<data name="Settings.Plugins.LoadingMessage"><value>প্লাগইন সেটিংস লোড হচ্ছে...</value></data>
@@ -1019,12 +919,7 @@
 	<data name="Settings.McpServers.EnvironmentVariablesPlaceholder"><value>API_KEY
 NODE_ENV=production</value></data>
 	<data name="Settings.McpServers.EnvironmentVariablesHelp"><value>কোনো মান সরাসরি সংরক্ষণ করতে KEY=VALUE ব্যবহার করুন। হোস্ট প্রসেসে লঞ্চের সময় Oscova থেকে মান পড়তে শুধু KEY লিখুন; অনুপস্থিত কীগুলি বাদ দেওয়া হয়, এবং পড়ে নেওয়া মানগুলি কখনও সংরক্ষণ বা প্রদর্শন করা হয় না।</value></data>
-	<data name="Settings.McpServers.SaveAndReconnectButton"><value>সংরক্ষণ ও সবগুলো পুনরায় সংযোগ করুন</value></data>
-	<data name="Settings.McpServers.CompleteRequiredFieldsToast"><value>সংরক্ষণ করার আগে প্রতিটি MCP সার্ভারের প্রয়োজনীয় ক্ষেত্রগুলি পূরণ করুন।</value></data>
-	<data name="Settings.McpServers.SavedReconnectStartedToast"><value>MCP সার্ভারগুলি সংরক্ষিত হয়েছে এবং পুনরায় সংযোগ শুরু হয়েছে।</value></data>
-	<data name="Settings.McpServers.SaveFailedToast"><value>MCP সার্ভার সংরক্ষণ করতে ব্যর্থ হয়েছে: {0}</value></data>
 	<data name="Settings.McpServers.ImportedToast"><value>{0}টি MCP সার্ভার আমদানি করা হয়েছে।</value></data>
-	<data name="Settings.McpServers.ImportFailedToast"><value>MCP সার্ভার আমদানি করতে ব্যর্থ হয়েছে: {0}</value></data>
 	<data name="Settings.McpServers.ReconnectAllButton"><value>সবগুলো পুনরায় সংযোগ করুন</value></data>
 	<data name="Settings.McpServers.ServerAddedToast"><value>MCP সার্ভার "{0}" যোগ করা হয়েছে এবং সংযুক্ত হয়েছে। এর সরঞ্জাম ব্যবহার করতে, কোনো এজেন্টের সেটিংসে অনুমোদিত সরঞ্জাম অংশে সেগুলি নির্বাচন করুন।</value></data>
 	<data name="Settings.McpServers.ServerUpdatedToast"><value>MCP সার্ভার "{0}" আপডেট করা হয়েছে এবং পুনরায় সংযুক্ত হয়েছে।</value></data>
@@ -1149,12 +1044,7 @@ NODE_ENV=production</value></data>
 	<data name="Settings.Hooks.DeleteSecretConfirmTitle"><value>আউটবাউন্ড HTTP হুক গোপনীয় তথ্য মুছুন</value></data>
 	<data name="Settings.Hooks.DeleteSecretConfirmMessage"><value>আউটবাউন্ড HTTP হুক গোপনীয় তথ্য "{0}" কি মুছে ফেলবেন?</value></data>
 	<data name="Settings.Hooks.DeleteSecretReferencedConfirmMessage"><value>আউটবাউন্ড HTTP হুক গোপনীয় তথ্য "{0}" কি মুছে ফেলবেন? এক বা একাধিক HTTP হুক এখনও এই ক্রেডেনশিয়ালের উল্লেখ করছে।</value></data>
-	<data name="Settings.General.AssistantNameLabel"><value>সহকারীর নাম</value></data>
-	<data name="Settings.General.AssistantNamePlaceholder"><value>সহকারীর নাম লিখুন...</value></data>
-	<data name="Settings.General.SaveNameTitle"><value>নাম সংরক্ষণ করুন</value></data>
 	<data name="Settings.General.UnsavedChangesHint"><value>পরিবর্তনগুলি স্বয়ংক্রিয়ভাবে সংরক্ষিত হয় না।</value></data>
-	<data name="Settings.General.ShowTopBarProfileLabel"><value>শীর্ষ বারে প্রোফাইল দেখান</value></data>
-	<data name="Settings.General.ShowTopBarProfileDescription"><value>শীর্ষ বারে আপনার অবতার, নাম এবং ব্যবহারকারীর নাম প্রদর্শন করুন</value></data>
 	<data name="Settings.General.GamificationLabel"><value>অর্জন এবং XP</value></data>
 	<data name="Settings.General.GamificationDescription"><value>অর্জন এবং XP প্রদর্শন করুন এবং আনলক বিজ্ঞপ্তি পাঠান</value></data>
 	<data name="Settings.General.TimeZoneLabel"><value>সময় অঞ্চল</value></data>
@@ -1168,7 +1058,6 @@ NODE_ENV=production</value></data>
 	<data name="Settings.General.DeleteConversationsConfirmTitle"><value>মোছার বিষয়টি নিশ্চিত করুন</value></data>
 	<data name="Settings.General.DeleteConversationsConfirmMessage"><value>স্থায়ীভাবে সমস্ত {0} কথোপকথন মুছে ফেলতে চান? এটি পূর্বাবস্থায় ফিরিয়ে আনা যাবে না।</value></data>
 	<data name="Settings.Shared.SaveSettingsToast"><value>সেটিংস সফলভাবে সংরক্ষিত হয়েছে।</value></data>
-	<data name="Settings.SharedAgentPersonalContext.Back"><value>পিছনে</value></data>
 	<data name="Settings.SharedAgentPersonalContext.Customize"><value>কাস্টমাইজ করুন: {0}</value></data>
 	<data name="Settings.SharedAgentPersonalContext.Description"><value>ব্যক্তিগত প্রসঙ্গ যোগ করুন যা আপনার সেশনগুলির জন্য এই ভাগ করা এজেন্টের নির্দেশাবলীতে প্রবেশ করানো হবে, যেমন পছন্দের নাম বা ডাকার পছন্দ।</value></data>
 	<data name="Settings.SharedAgentPersonalContext.Label"><value>ব্যক্তিগত প্রসঙ্গ</value></data>
@@ -1263,7 +1152,6 @@ NODE_ENV=production</value></data>
 	<data name="Settings.ImageGeneration.OffOption"><value>বন্ধ</value></data>
 	<data name="Settings.ImageGeneration.SaveButton"><value>ছবি তৈরির সেটিংস সংরক্ষণ করুন</value></data>
 	<data name="Settings.ImageGeneration.SavedToast"><value>ছবি তৈরির সেটিংস সংরক্ষিত হয়েছে।</value></data>
-	<data name="Settings.Credentials.ConfiguredStatus"><value>কনফিগার করা হয়েছে</value></data>
 	<data name="Settings.Credentials.MissingStatus"><value>অনুপস্থিত মান</value></data>
 	<data name="Settings.Section.Privacy.Label"><value>গোপনীয়তা</value></data>
 	<data name="Settings.Section.Privacy.Description"><value>অফলাইন মোড, স্বয়ংক্রিয় সাইন-আউট এবং আপনার এজেন্ট কী পাঠাতে পারে তা নিয়ন্ত্রণ করুন।</value></data>
@@ -1294,7 +1182,6 @@ NODE_ENV=production</value></data>
 	<data name="Settings.Privacy.SaveButton"><value>গোপনীয়তা সেটিংস সংরক্ষণ করুন</value></data>
 	<data name="Settings.Privacy.LoadErrorToast"><value>গোপনীয়তা সেটিংস লোড ত্রুটি: {0}</value></data>
 	<data name="Settings.Privacy.SaveSuccessToast"><value>গোপনীয়তা সেটিংস সংরক্ষিত হয়েছে</value></data>
-	<data name="Settings.Privacy.SaveFailedToast"><value>গোপনীয়তা সেটিংস সংরক্ষণ করা যায়নি।</value></data>
 	<data name="Settings.Privacy.SaveFailedWithMessageToast"><value>গোপনীয়তা সেটিংস সংরক্ষণ করতে ব্যর্থ হয়েছে: {0}</value></data>
 	<data name="Settings.Privacy.MaskedWords.Title"><value>মাস্ক করা শব্দ</value></data>
 	<data name="Settings.Privacy.MaskedWords.Description"><value>কোনো এজেন্ট আপনার ফাইল পড়লে প্রতিস্থাপনটি দেখতে পায়। আপনার ফাইলে আসল লেখা থেকে যায়, আর চ্যাটে আপনার লেখা টেক্সট প্রতিস্থাপিত হয় না।</value></data>
@@ -1410,9 +1297,6 @@ NODE_ENV=production</value></data>
   <data name="Settings.ApplicationUpdate.BackupLocation" xml:space="preserve">
     <value>পুনরুদ্ধার ফাইল: {0}</value>
   </data>
-  <data name="Settings.ApplicationUpdate.Preparing" xml:space="preserve">
-    <value>আপডেট প্রস্তুত হচ্ছে</value>
-  </data>
   <data name="Settings.ApplicationUpdate.Restarting" xml:space="preserve">
     <value>আপডেট হচ্ছে। Oscova পুনরায় চালু হওয়ার অপেক্ষা চলছে...</value>
   </data>
@@ -1470,8 +1354,6 @@ NODE_ENV=production</value></data>
   <data name="Settings.ApplicationUpdate.TakingLonger" xml:space="preserve">
     <value>এই আপডেটে বেশি সময় লাগছে। Oscova হয়তো এখনও আপনার ডেটার ব্যাকআপ নিচ্ছে বা উপাদান ডাউনলোড করছে। আপনি অপেক্ষা করতে পারেন অথবা 'oscova update status' দিয়ে অবস্থা দেখতে পারেন।</value>
   </data>
-  <data name="Settings.Channels.EnableAtStartupLabel" xml:space="preserve"><value>চালু হলে সংযোগ করুন</value></data>
-  <data name="Settings.Channels.SaveBeforeStartHint" xml:space="preserve"><value>চ্যানেল চালু করার আগে পরিবর্তনগুলি সংরক্ষণ করুন।</value></data>
 	<data name="Settings.Plugins.VerifiedBadge"><value>যাচাইকৃত</value></data>
 	<data name="Settings.Plugins.ReplaceButton"><value>প্লাগইন প্রতিস্থাপন করুন</value></data>
 	<data name="Settings.Plugins.ReplaceConfirmTitle"><value>{0} এর পরিবর্তে {1} ব্যবহার করবেন?</value></data>

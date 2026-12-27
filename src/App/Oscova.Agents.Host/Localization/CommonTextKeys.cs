@@ -39,7 +39,6 @@ public static class CommonTextKeys
     public const string ModelBudgetReset = NotificationTextKeys.ModelBudgetReset;
     public const string ModelBudgetSharedReset = NotificationTextKeys.ModelBudgetSharedReset;
     public const string ModelBudgetIncomplete = "ModelBudgetIncomplete";
-    public const string ModelBudgetLocal = "ModelBudgetLocal";
     public const string DialogOperatorVaultTitle = "Common.DialogOperatorVaultTitle";
     public const string DialogOperatorVaultDescription = "Common.DialogOperatorVaultDescription";
     public const string AdminPermissionApprovedSkills = "Common.AdminPermissionApprovedSkills";
@@ -58,15 +57,12 @@ public static class CommonTextKeys
     public const string Clear = "Common.Clear";
     public const string Close = "Common.Close";
     public const string Completed = "Common.Completed";
-    public const string Connected = "Common.Connected";
     public const string ConfirmPassword = "Common.ConfirmPassword";
-    public const string Content = "Common.Content";
     public const string CopyName = "Common.CopyName";
     public const string Create = "Common.Create";
     public const string CurrentPassword = "Common.CurrentPassword";
     public const string Delete = "Common.Delete";
     public const string Description = "Common.Description";
-    public const string Disconnected = "Common.Disconnected";
     public const string Download = "Common.Download";
     public const string Duplicate = "Common.Duplicate";
     public const string Edit = "Common.Edit";
@@ -163,7 +159,6 @@ public static class CommonTextKeys
     public const string TaskFinishedAt = "Common.Task.FinishedAt";
     public const string TaskMessagesCount = "Common.Task.MessagesCount";
     public const string TaskStatusHealthy = "Common.Task.StatusHealthy";
-    public const string TaskStatusIdle = "Common.Task.StatusIdle";
     public const string TaskStatusNeedsAttention = "Common.Task.StatusNeedsAttention";
     public const string TaskStatusPaused = "Common.Task.StatusPaused";
     public const string TaskStatusPending = "Common.Task.StatusPending";
@@ -234,7 +229,6 @@ public static class CommonTextKeys
     public const string AdminCreateUserButton = "Admin.User.CreateButton";
     public const string AdminCreateUserDescription = "Admin.User.CreateDescription";
     public const string AdminCreateUserTitle = "Admin.User.CreateTitle";
-    public const string AdminDeleteUserTitle = "Admin.User.DeleteTitle";
     public const string AdminDeleteUserTitleAttribute = "Admin.User.DeleteTitleAttribute";
     public const string AdminDescription = "Admin.Description";
     public const string AdminHomeModeRequiresPin = "Admin.AuthMode.HomeRequiresPin";
@@ -263,7 +257,6 @@ public static class CommonTextKeys
     public const string AdminResetPasswordCurrentUserHint = "Admin.User.ResetPasswordCurrentUserHint";
     public const string AdminSaveAuthSettingsButton = "Admin.AuthMode.SaveButton";
     public const string AdminSaveProfileButton = "Admin.User.SaveProfileButton";
-    public const string AdminSaveRolesButton = "Admin.User.SaveRolesButton";
     public const string AdminTitle = "Admin.Title";
     public const string AdminUserCannotDeleteOwnAccount = "Admin.User.CannotDeleteOwnAccount";
     public const string AdminUserDeleteConfirmMessage = "Admin.User.DeleteConfirmMessage";
@@ -289,31 +282,18 @@ public static class CommonTextKeys
     public const string DialogChatMemoryHeaderContent = "Dialog.ChatMemory.HeaderContent";
     public const string DialogChatMemoryHeaderThread = "Dialog.ChatMemory.HeaderThread";
     public const string DialogChatMemoryStoreTitle = "Dialog.ChatMemoryStoreTitle";
-    public const string DialogCloseChatMemoryLabel = "Dialog.CloseChatMemoryLabel";
-    public const string DialogCloseLogsLabel = "Dialog.CloseLogsLabel";
-    public const string DialogCloseProfileLabel = "Dialog.CloseProfileLabel";
     public const string DialogClearLogButton = "Dialog.ClearLogButton";
     public const string DialogClearLogConfirmMessage = "Dialog.ClearLogConfirmMessage";
     public const string DialogClearLogConfirmTitle = "Dialog.ClearLogConfirmTitle";
     public const string DialogClearLogTitleAttribute = "Dialog.ClearLogTitleAttribute";
-    public const string DialogConfirmNewPasswordLabel = "Dialog.ConfirmNewPasswordLabel";
     public const string DialogContentTypeCall = "Dialog.ContentTypeCall";
-    public const string DialogContentTypeException = "Dialog.ContentTypeException";
     public const string DialogContentTypeReasoning = "Dialog.ContentTypeReasoning";
     public const string DialogContentTypeResult = "Dialog.ContentTypeResult";
     public const string DialogDataContentBytes = "Dialog.DataContentBytes";
-    public const string DialogEgressCloudLabel = "Dialog.Egress.CloudLabel";
-    public const string DialogEgressLocalLabel = "Dialog.Egress.LocalLabel";
-    public const string DialogEgressIndeterminateDescription = "Dialog.Egress.IndeterminateDescription";
-    public const string DialogEgressIndeterminateTitle = "Dialog.Egress.IndeterminateTitle";
     public const string DialogEgressNoDataDescription = "Dialog.Egress.NoDataDescription";
     public const string DialogEgressNoDataTitle = "Dialog.Egress.NoDataTitle";
     public const string DialogEgressReachedInternetDescription = "Dialog.Egress.ReachedInternetDescription";
     public const string DialogEgressReachedInternetTitle = "Dialog.Egress.ReachedInternetTitle";
-    public const string DialogEgressStayedOnDeviceDescription = "Dialog.Egress.StayedOnDeviceDescription";
-    public const string DialogEgressStayedOnDeviceTitle = "Dialog.Egress.StayedOnDeviceTitle";
-    public const string DialogEgressToolCallCount = "Dialog.Egress.ToolCallCount";
-    public const string DialogEgressUnknownToolCallCount = "Dialog.Egress.UnknownToolCallCount";
     public const string DialogEgressEntryCount = "Dialog.Egress.EntryCount";
     public const string DialogEgressProviderKind = "Dialog.Egress.ProviderKind";
     public const string DialogEgressToolKind = "Dialog.Egress.ToolKind";
@@ -352,7 +332,6 @@ public static class CommonTextKeys
     public const string EgressAuditTotalEvents = "Dialog.EgressAudit.TotalEvents";
     public const string EgressAuditTypeColumn = "Dialog.EgressAudit.TypeColumn";
     public const string EgressAuditUserColumn = "Dialog.EgressAudit.UserColumn";
-    public const string DialogCurrentPasswordLabel = "Dialog.CurrentPasswordLabel";
     public const string DialogChangePasswordTitle = "Dialog.ChangePasswordTitle";
     public const string DialogVaultPasswordChangeButton = "Dialog.VaultPassword.ChangeButton";
     public const string DialogVaultPasswordChangeSuccess = "Dialog.VaultPassword.ChangeSuccess";
@@ -406,12 +385,10 @@ public static class CommonTextKeys
     public const string DialogEmailAddressLabel = "Dialog.EmailAddressLabel";
     public const string DialogFailedLoadChatMemoryError = "Dialog.FailedLoadChatMemoryError";
     public const string DialogFailedLoadLogsError = "Dialog.FailedLoadLogsError";
-    public const string DialogJsonTab = "Dialog.JsonTab";
     public const string DialogInspectorConversationTab = "Dialog.InspectorConversationTab";
     public const string DialogInspectorEgressTab = "Dialog.InspectorEgressTab";
     public const string DialogInspectorJsonTab = "Dialog.InspectorJsonTab";
     public const string DialogInspectorMessageSummary = "Dialog.InspectorMessageSummary";
-    public const string DialogInspectorVisualTab = "Dialog.InspectorVisualTab";
     public const string DialogLogDetailException = "Dialog.LogDetailException";
     public const string DialogLogDetailMetadata = "Dialog.LogDetailMetadata";
     public const string DialogLogEntriesCount = "Dialog.LogEntriesCount";
@@ -426,8 +403,6 @@ public static class CommonTextKeys
     public const string DialogLogsHeaderLevel = "Dialog.LogsHeaderLevel";
     public const string DialogLogsHeaderLogger = "Dialog.LogsHeaderLogger";
     public const string DialogLogsHeaderMessage = "Dialog.LogsHeaderMessage";
-    public const string DialogMessageCountBadge = "Dialog.MessageCountBadge";
-    public const string DialogNoSystemInstruction = "Dialog.NoSystemInstruction";
     public const string DialogSystemInstructionTitle = "Dialog.SystemInstructionTitle";
     public const string DialogTokenCountBadge = "Dialog.TokenCountBadge";
     public const string DialogUsageInputTokens = "Dialog.UsageInputTokens";
@@ -436,7 +411,6 @@ public static class CommonTextKeys
     public const string DialogLogsScopeMine = "Dialog.LogsScope.Mine";
     public const string DialogLogsScopeLabel = "Dialog.LogsScope.Label";
     public const string DialogLogsFileLabel = "Dialog.LogsFile.Label";
-    public const string DialogNewPasswordLabel = "Dialog.NewPasswordLabel";
     public const string DialogNoChatMemoryEntries = "Dialog.NoChatMemoryEntries";
     public const string DialogNoLogEntriesMatch = "Dialog.NoLogEntriesMatch";
     public const string DialogNoLogFilesOption = "Dialog.NoLogFilesOption";
@@ -444,7 +418,6 @@ public static class CommonTextKeys
     public const string DialogNoStructuredLogsFound = "Dialog.NoStructuredLogsFound";
     public const string NotificationsAllTab = "Notifications.AllTab";
     public const string NotificationsClear = "Notifications.Clear";
-    public const string NotificationsDetailKindLabel = "Notifications.DetailKindLabel";
     public const string NotificationsDialogTitle = "Notifications.DialogTitle";
     public const string NotificationsEmptyState = "Notifications.EmptyState";
     public const string NotificationsMarkAllRead = "Notifications.MarkAllRead";
@@ -457,14 +430,12 @@ public static class CommonTextKeys
     public const string NotificationsTasksTab = "Notifications.TasksTab";
     public const string NotificationsTitle = "Notifications.Title";
     public const string NotificationsViewAll = "Notifications.ViewAll";
-    public const string DialogPasswordLeaveBlankHelper = "Dialog.PasswordLeaveBlankHelper";
     public const string DialogPasswordBlankHint = "Dialog.PasswordBlankHint";
     public const string DialogProfileDescription = "Dialog.ProfileDescription";
     public const string DialogProfilePictureUpdated = "Dialog.ProfilePictureUpdated";
     public const string DialogProfilePictureUpdateFailed = "Dialog.ProfilePictureUpdateFailed";
     public const string DialogWallpaperUpdated = "Dialog.WallpaperUpdated";
     public const string DialogWallpaperUpdateFailed = "Dialog.WallpaperUpdateFailed";
-    public const string DialogReasoningTitle = "Dialog.ReasoningTitle";
     public const string DialogSearchLogsPlaceholder = "Dialog.SearchLogsPlaceholder";
     public const string DialogSessionInspectorTitle = "Dialog.SessionInspectorTitle";
     public const string DialogSessionJsonCopied = "Dialog.SessionJsonCopied";
@@ -473,7 +444,6 @@ public static class CommonTextKeys
     public const string DialogStoredContent = "Dialog.StoredContent";
     public const string DialogToggleDetailsTitle = "Dialog.ToggleDetailsTitle";
     public const string DialogUnableToSubmitChoice = "Dialog.UnableToSubmitChoice";
-    public const string DialogVisualTab = "Dialog.VisualTab";
     public const string DialogYourProfileTitle = "Dialog.YourProfileTitle";
 
     public const string OAuthClientIdLabel = "Admin.OAuth.ClientIdLabel";
@@ -495,7 +465,6 @@ public static class CommonTextKeys
 
     public const string TaskAgentUnavailable = "Common.Task.AgentUnavailable";
     public const string TaskPageAllStatusesOption = "Common.Task.Page.AllStatusesOption";
-    public const string TaskPageCategoryLabel = "Common.Task.Page.CategoryLabel";
     public const string TaskPageCompletedMetric = "Common.Task.Page.CompletedMetric";
     public const string TaskPageConfiguredBadge = "Common.Task.Page.ConfiguredBadge";
     public const string TaskPageCreateTaskButton = "Common.Task.Page.CreateTaskButton";
@@ -522,8 +491,6 @@ public static class CommonTextKeys
     public const string TaskPageRunsButton = "Common.Task.Page.RunsButton";
     public const string TaskPageScheduleHeader = "Common.Task.Page.ScheduleHeader";
     public const string TaskPageSearchPlaceholder = "Common.Task.Page.SearchPlaceholder";
-    public const string TaskPageSelectTaskDescription = "Common.Task.Page.SelectTaskDescription";
-    public const string TaskPageSelectTaskTitle = "Common.Task.Page.SelectTaskTitle";
     public const string TaskPageStateHeader = "Common.Task.Page.StateHeader";
     public const string TaskPageTaskHeader = "Common.Task.Page.TaskHeader";
     public const string TaskPageTitle = "Common.Task.Page.Title";
@@ -560,7 +527,6 @@ public static class CommonTextKeys
     public const string TaskApprovalModeAutoReject = "Common.Task.ApprovalModeAutoReject";
     public const string TaskApprovalModeAutoApprove = "Common.Task.ApprovalModeAutoApprove";
     public const string TaskApprovalModeHint = "Common.Task.ApprovalModeHint";
-    public const string TaskApprovalModeInvalid = "Common.Task.ApprovalModeInvalid";
     public const string TaskAgentCreatedBadge = "Common.Task.AgentCreatedBadge";
     public const string TaskRunScopeLabel = "Common.Task.RunScope.Label";
     public const string TaskRunScopeCustomTitle = "Common.Task.RunScope.CustomTitle";
@@ -614,7 +580,6 @@ public static class CommonTextKeys
     public const string TaskScheduleCron = "Common.Task.ScheduleCron";
     public const string TaskScheduleExamples = "Common.Task.ScheduleExamples";
     public const string TaskScheduleInterval = "Common.Task.ScheduleInterval";
-    public const string TaskScheduleKindLabel = "Common.Task.ScheduleKindLabel";
     public const string TaskScheduleOneShot = "Common.Task.ScheduleOneShot";
     public const string TaskScheduleTimeZoneHint = "Common.Task.ScheduleTimeZoneHint";
     public const string TaskStatusOrphan = "Common.Task.StatusOrphan";

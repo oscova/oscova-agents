@@ -36,7 +36,6 @@
 	<data name="Auth.ShowPasswordLabel"><value>显示密码</value></data>
 	<data name="Auth.LoggingInButton"><value>正在登录...</value></data>
 	<data name="Auth.LoginButton"><value>登录</value></data>
-	<data name="Auth.InvalidCredentialsError"><value>用户名或密码无效。</value></data>
 	<data name="Auth.InvalidLoginTicketError"><value>登录会话已过期。请重试。</value></data>
 	<data name="Auth.InvalidProfileError"><value>该个人资料已不可用。</value></data>
 	<data name="Auth.LoginFailedError"><value>登录失败。请重试。</value></data>
@@ -55,8 +54,6 @@
 	<data name="Auth.Home.AdminPasswordSignInButton"><value>密码登录</value></data>
 	<data name="Auth.Home.PinSessionExpiredError"><value>登录会话已过期。请重试。</value></data>
 	<data name="Auth.Home.ChooseProfileFirstError"><value>请先选择个人资料。</value></data>
-	<data name="Auth.Home.MissingPinError"><value>此个人资料尚未设置 PIN 码。请联系操作员进行配置。</value></data>
-	<data name="Auth.Home.InvalidPinError"><value>PIN 码无效。</value></data>
 	<data name="Auth.Home.PinValidationError"><value>PIN 必须为 6–64 位数字（0–9）。</value></data>
 	<data name="Auth.AdminLogin.BackButton"><value>返回个人资料登录</value></data>
 	<data name="Auth.AdminSetup.Title"><value>创建首位操作员</value></data>
@@ -77,7 +74,6 @@
 	<data name="Auth.AdminSetup.CreateAdminButton"><value>创建操作员</value></data>
 	<data name="Auth.AdminSetup.RestoreTitle"><value>从备份中恢复</value></data>
 	<data name="Auth.AdminSetup.RestoreDescription"><value>仅在全新安装时使用。选择加密的 .oscb 备份文件并输入其密码短语。</value></data>
-	<data name="Auth.AdminSetup.RestoreFileLabel"><value>备份文件</value></data>
 	<data name="Auth.AdminSetup.RestorePassphraseLabel"><value>备份密码短语</value></data>
 	<data name="Auth.AdminSetup.RestorePassphrasePlaceholder"><value>输入备份密码短语</value></data>
 	<data name="Auth.AdminSetup.RestoreButton"><value>恢复备份</value></data>
@@ -90,7 +86,6 @@
 	<data name="Auth.AdminSetup.Created"><value>已创建操作员。请使用新账户登录。</value></data>
 	<data name="Auth.AdminSetup.RestoreFailed"><value>无法恢复该备份。</value></data>
 	<data name="Auth.AdminSetup.RestoreInProgress"><value>恢复备份可能需要一分钟。Oscova 准备重启期间请保持此窗口开启。</value></data>
-	<data name="Auth.AdminSetup.RestoreRestarting"><value>备份已恢复。Oscova 正在重启...</value></data>
 	<data name="Auth.AdminSetup.PasswordsDoNotMatchError"><value>两次输入的密码不一致。</value></data>
 	<data name="Auth.AdminSetup.UsernameExistsError"><value>该用户名的用户已存在。</value></data>
 	<data name="Auth.AdminSetup.EmailExistsError"><value>该电子邮箱的用户已存在。</value></data>

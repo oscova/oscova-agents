@@ -36,7 +36,6 @@
 	<data name="Auth.ShowPasswordLabel"><value>إظهار كلمة المرور</value></data>
 	<data name="Auth.LoggingInButton"><value>جارٍ تسجيل الدخول...</value></data>
 	<data name="Auth.LoginButton"><value>تسجيل الدخول</value></data>
-	<data name="Auth.InvalidCredentialsError"><value>اسم المستخدم أو كلمة المرور غير صالحة.</value></data>
 	<data name="Auth.InvalidLoginTicketError"><value>انتهت صلاحية جلسة تسجيل الدخول. يرجى المحاولة مرة أخرى.</value></data>
 	<data name="Auth.InvalidProfileError"><value>ذلك الملف الشخصي لم يعد متاحاً.</value></data>
 	<data name="Auth.LoginFailedError"><value>فشل تسجيل الدخول. يرجى المحاولة مرة أخرى.</value></data>
@@ -55,8 +54,6 @@
 	<data name="Auth.Home.AdminPasswordSignInButton"><value>تسجيل الدخول بكلمة المرور</value></data>
 	<data name="Auth.Home.PinSessionExpiredError"><value>انتهت صلاحية جلسة تسجيل الدخول. يرجى المحاولة مرة أخرى.</value></data>
 	<data name="Auth.Home.ChooseProfileFirstError"><value>اختر ملفاً شخصياً أولاً.</value></data>
-	<data name="Auth.Home.MissingPinError"><value>لا يحتوي هذا الملف الشخصي على رمز PIN بعد. اطلب من المشغل تعيين رمز.</value></data>
-	<data name="Auth.Home.InvalidPinError"><value>رمز PIN غير صالح.</value></data>
 	<data name="Auth.Home.PinValidationError"><value>يجب أن يتكون الرمز من 6–64 رقمًا (0–9).</value></data>
 	<data name="Auth.AdminLogin.BackButton"><value>العودة لتسجيل الدخول بالملف الشخصي</value></data>
 	<data name="Auth.AdminSetup.Title"><value>إنشاء المشغل الأول</value></data>
@@ -77,7 +74,6 @@
 	<data name="Auth.AdminSetup.CreateAdminButton"><value>إنشاء المشغل</value></data>
 	<data name="Auth.AdminSetup.RestoreTitle"><value>استعادة من نسخة احتياطية</value></data>
 	<data name="Auth.AdminSetup.RestoreDescription"><value>استخدم هذا الخيار فقط في التثبيت الجديد. حدد ملف نسخة احتياطية مشفر .oscb وأدخل عبارة المرور الخاصة به.</value></data>
-	<data name="Auth.AdminSetup.RestoreFileLabel"><value>ملف النسخة الاحتياطية</value></data>
 	<data name="Auth.AdminSetup.RestorePassphraseLabel"><value>عبارة مرور النسخة الاحتياطية</value></data>
 	<data name="Auth.AdminSetup.RestorePassphrasePlaceholder"><value>أدخل عبارة مرور النسخة الاحتياطية</value></data>
 	<data name="Auth.AdminSetup.RestoreButton"><value>استعادة النسخة الاحتياطية</value></data>
@@ -90,7 +86,6 @@
 	<data name="Auth.AdminSetup.Created"><value>تم إنشاء المشغّل. سجّل الدخول بحسابك الجديد.</value></data>
 	<data name="Auth.AdminSetup.RestoreFailed"><value>تعذرت استعادة النسخة الاحتياطية.</value></data>
 	<data name="Auth.AdminSetup.RestoreInProgress"><value>قد تستغرق استعادة النسخة الاحتياطية دقيقة. اترك هذه النافذة مفتوحة بينما يجهز Oscova لإعادة التشغيل.</value></data>
-	<data name="Auth.AdminSetup.RestoreRestarting"><value>تمت استعادة النسخة الاحتياطية. جارٍ إعادة تشغيل Oscova...</value></data>
 	<data name="Auth.AdminSetup.PasswordsDoNotMatchError"><value>كلمتا المرور غير متطابقتين.</value></data>
 	<data name="Auth.AdminSetup.UsernameExistsError"><value>يوجد مستخدم بهذا الاسم بالفعل.</value></data>
 	<data name="Auth.AdminSetup.EmailExistsError"><value>يوجد مستخدم بهذا البريد الإلكتروني بالفعل.</value></data>

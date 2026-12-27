@@ -36,7 +36,6 @@
 	<data name="Auth.ShowPasswordLabel"><value>پاس ورڈ دکھائیں</value></data>
 	<data name="Auth.LoggingInButton"><value>لاگ ان ہو رہا ہے...</value></data>
 	<data name="Auth.LoginButton"><value>لاگ ان</value></data>
-	<data name="Auth.InvalidCredentialsError"><value>غلط صارف نام یا پاس ورڈ۔</value></data>
 	<data name="Auth.InvalidLoginTicketError"><value>آپ کے لاگ ان سیشن کی میعاد ختم ہو گئی ہے۔ براہ کرم دوبارہ کوشش کریں۔</value></data>
 	<data name="Auth.InvalidProfileError"><value>وہ پروفائل اب دستیاب نہیں ہے۔</value></data>
 	<data name="Auth.LoginFailedError"><value>لاگ ان ناکام ہو گیا۔ براہ کرم دوبارہ کوشش کریں۔</value></data>
@@ -55,8 +54,6 @@
 	<data name="Auth.Home.AdminPasswordSignInButton"><value>پاس ورڈ سے سائن ان</value></data>
 	<data name="Auth.Home.PinSessionExpiredError"><value>آپ کے سائن ان سیشن کی میعاد ختم ہو گئی ہے۔ براہ کرم دوبارہ کوشش کریں۔</value></data>
 	<data name="Auth.Home.ChooseProfileFirstError"><value>پہلے ایک پروفائل منتخب کریں۔</value></data>
-	<data name="Auth.Home.MissingPinError"><value>اس پروفائل کے لیے ابھی پن سیٹ نہیں ہے۔ آپریٹر سے پن سیٹ کرنے کو کہیں۔</value></data>
-	<data name="Auth.Home.InvalidPinError"><value>غلط پن۔</value></data>
 	<data name="Auth.Home.PinValidationError"><value>پن میں 6–64 ہندسے (0–9) ہونے چاہئیں۔</value></data>
 	<data name="Auth.AdminLogin.BackButton"><value>پروفائل سائن ان پر واپس جائیں</value></data>
 	<data name="Auth.AdminSetup.Title"><value>پہلا آپریٹر بنائیں</value></data>
@@ -77,7 +74,6 @@
 	<data name="Auth.AdminSetup.CreateAdminButton"><value>آپریٹر بنائیں</value></data>
 	<data name="Auth.AdminSetup.RestoreTitle"><value>بیک اپ سے بحال کریں</value></data>
 	<data name="Auth.AdminSetup.RestoreDescription"><value>اسے صرف نئی انسٹالیشن پر استعمال کریں۔ انکرپٹ شدہ .oscb بیک اپ فائل منتخب کریں اور پاس فریز درج کریں۔</value></data>
-	<data name="Auth.AdminSetup.RestoreFileLabel"><value>بیک اپ فائل</value></data>
 	<data name="Auth.AdminSetup.RestorePassphraseLabel"><value>بیک اپ پاس فریز</value></data>
 	<data name="Auth.AdminSetup.RestorePassphrasePlaceholder"><value>بیک اپ پاس فریز درج کریں</value></data>
 	<data name="Auth.AdminSetup.RestoreButton"><value>بیک اپ بحال کریں</value></data>
@@ -90,7 +86,6 @@
 	<data name="Auth.AdminSetup.Created"><value>آپریٹر بن گیا۔ اپنے نئے اکاؤنٹ سے سائن ان کریں۔</value></data>
 	<data name="Auth.AdminSetup.RestoreFailed"><value>بیک اپ بحال نہیں ہو سکا۔</value></data>
 	<data name="Auth.AdminSetup.RestoreInProgress"><value>بیک اپ بحال کرنے میں کچھ وقت لگ سکتا ہے۔ جب Oscova دوبارہ شروع ہونے کی تیاری کر رہا ہو تو اس ونڈو کو کھلا رکھیں۔</value></data>
-	<data name="Auth.AdminSetup.RestoreRestarting"><value>بیک اپ بحال ہو گیا۔ Oscova دوبارہ شروع ہو رہا ہے...</value></data>
 	<data name="Auth.AdminSetup.PasswordsDoNotMatchError"><value>پاس ورڈ مماثل نہیں ہیں۔</value></data>
 	<data name="Auth.AdminSetup.UsernameExistsError"><value>اس صارف نام والا صارف پہلے سے موجود ہے۔</value></data>
 	<data name="Auth.AdminSetup.EmailExistsError"><value>اس ای میل والا صارف پہلے سے موجود ہے۔</value></data>

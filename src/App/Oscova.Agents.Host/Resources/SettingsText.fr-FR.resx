@@ -138,36 +138,10 @@
 	<data name="Settings.Section.ConnectedAccounts.Description"><value>Connectez des comptes Google et Microsoft pour les intégrations basées sur OAuth.</value></data>
 	<data name="Settings.Section.Credentials.Label"><value>Identifiants</value></data>
 	<data name="Settings.Section.Credentials.Description"><value>Gérez les clés API et jetons enregistrés.</value></data>
-	<data name="Settings.Channels.CredentialsTitle"><value>Identifiants du bot</value></data>
-	<data name="Settings.Channels.AgentHint"><value>Choisissez l’agent qui répond dans ce canal.</value></data>
-	<data name="Settings.Channels.EnableAtStartupHint"><value>Lorsqu'il est activé, le bot se connecte automatiquement au démarrage de l'application</value></data>
-	<data name="Settings.Channels.NewCredentialButton"><value>Gérer les identifiants</value></data>
-	<data name="Settings.Channels.SavedTokenHeading"><value>Jeton de bot enregistré</value></data>
-	<data name="Settings.Channels.SaveSettingsButton"><value>Enregistrer les paramètres</value></data>
-	<data name="Settings.Channels.StartBotButton"><value>Démarrer le bot</value></data>
-	<data name="Settings.Channels.StopBotButton"><value>Arrêter le bot</value></data>
-	<data name="Settings.Channels.StatusTitle"><value>État du bot</value></data>
-	<data name="Settings.Channels.TokensManagedDescription"><value>Les jetons de bot sont gérés de manière centralisée dans l'onglet Identifiants.</value></data>
-	<data name="Settings.Discord.ConfigurationTitle"><value>Configuration du bot Discord</value></data>
-	<data name="Settings.Discord.ConfigurationDescription"><value>Configurez votre bot Discord pour envoyer et recevoir des messages.</value></data>
-	<data name="Settings.Discord.EnableAtStartupLabel"><value>Activer le bot Discord au démarrage</value></data>
-	<data name="Settings.Discord.CredentialsDescription"><value>Définissez l'identifiant d'utilisateur Discord autorisé. Le jeton du bot est géré dans l'onglet Identifiants.</value></data>
-	<data name="Settings.Discord.CredentialSelectLabel"><value>Identifiant du bot Discord</value></data>
-	<data name="Settings.Discord.CredentialTypeHint"><value>Utilisez un identifiant `BotToken` pour Discord.</value></data>
-	<data name="Settings.Discord.StatusDescription"><value>État actuel de la connexion de votre bot Discord.</value></data>
-	<data name="Settings.Discord.CredentialValidStatus"><value>L'identifiant sélectionné comporte un jeton enregistré.</value></data>
-	<data name="Settings.Discord.CredentialInvalidStatus"><value>Aucun identifiant de bot Discord valide n'est sélectionné.</value></data>
-	<data name="Settings.Discord.UserIdRequiredError"><value>L'ID utilisateur est obligatoire.</value></data>
-	<data name="Settings.Discord.UserIdInvalidFormatError"><value>Format d'ID utilisateur non valide. Doit être un ID utilisateur Discord numérique.</value></data>
-	<data name="Settings.Discord.CredentialRequiredWarning"><value>Sélectionnez et enregistrez un identifiant de bot Discord avant de démarrer le bot.</value></data>
-	<data name="Settings.Discord.UserIdSaveWarning"><value>Veuillez enregistrer votre ID utilisateur avant de démarrer le bot.</value></data>
-	<data name="Settings.Discord.UserIdRequiredForStartup"><value>L'ID utilisateur Discord est obligatoire avant d'activer le bot au démarrage.</value></data>
-	<data name="Settings.Discord.CredentialRequiredForStartup"><value>Sélectionnez un identifiant de jeton de bot avant d'activer le bot au démarrage.</value></data>
 	<data name="Settings.Section.ImportExport.Label"><value>Sauvegarde</value></data>
 	<data name="Settings.Section.ImportExport.Description"><value>Exportez une sauvegarde chiffrée ou réinitialisez les données restaurables de l'application.</value></data>
 	<data name="Settings.ImportExport.ExportTitle"><value>Exporter l'environnement</value></data>
 	<data name="Settings.ImportExport.ExportDescription"><value>Téléchargez votre environnement restaurable sous forme de sauvegarde .oscb chiffrée. Les modèles, les voix, les journaux et les opérations en attente ne sont pas inclus.</value></data>
-	<data name="Settings.ImportExport.ExportPassphraseLabel"><value>Phrase secrète</value></data>
 	<data name="Settings.ImportExport.ExportPassphraseHint"><value>Utilisez une phrase secrète que vous pouvez conserver en lieu sûr. La restauration de cette sauvegarde nécessite la même phrase secrète.</value></data>
 	<data name="Settings.ImportExport.ExportButton"><value>Exporter</value></data>
 	<data name="Settings.ImportExport.ExportDialogTitle"><value>Exporter l'environnement</value></data>
@@ -357,14 +331,11 @@
 	<data name="Settings.Credentials.SavedCredentialsTitle"><value>Identifiants enregistrés</value></data>
 	<data name="Settings.Credentials.SavedCredentialsDescription"><value>Gérez les clés API et les jetons de bot de manière centralisée, puis associez-les depuis les paramètres des fournisseurs et de Discord.</value></data>
 	<data name="Settings.Credentials.AddCredentialButton"><value>Ajouter un identifiant</value></data>
-	<data name="Settings.Credentials.LangsearchInfo"><value>Créez un identifiant `ApiKey` avec la clé `langsearch` pour activer l'outil `web_search`.</value></data>
 	<data name="Settings.Credentials.IntegrationCredentialsHeading"><value>Identifiants d'intégration</value></data>
 	<data name="Settings.Credentials.NoIntegrationCredentialsMessage"><value>Aucun identifiant d'intégration n'est requis.</value></data>
 	<data name="Settings.Credentials.UserCredentialsHeading"><value>Vos identifiants</value></data>
 	<data name="Settings.Credentials.NoCredentialsEmpty"><value>Aucun identifiant enregistré pour le moment.</value></data>
 	<data name="Settings.Credentials.ColumnAlias"><value>Alias</value></data>
-	<data name="Settings.Credentials.ColumnKind"><value>Type</value></data>
-	<data name="Settings.Credentials.ColumnKey"><value>Clé</value></data>
 	<data name="Settings.Credentials.ColumnValue"><value>Valeur</value></data>
 	<data name="Settings.Credentials.ValueSetBadge"><value>Défini</value></data>
 	<data name="Settings.Credentials.ValueNotSetBadge"><value>Non défini</value></data>
@@ -374,16 +345,8 @@
 	<data name="Settings.Credentials.EncryptionDescription"><value>Les valeurs secrètes restent chiffrées au repos et ne sont jamais affichées après l'enregistrement.</value></data>
 	<data name="Settings.Credentials.AliasLabel"><value>Nom</value></data>
 	<data name="Settings.Credentials.AliasPlaceholder"><value>LangSearch API</value></data>
-	<data name="Settings.Credentials.KeyLabel"><value>Clé de l'identifiant</value></data>
-	<data name="Settings.Credentials.KeyPlaceholder"><value>langsearch</value></data>
-	<data name="Settings.Credentials.KeyHint"><value>Lettres minuscules, chiffres et tirets uniquement. La clé devient en lecture seule après la création.</value></data>
-	<data name="Settings.Credentials.KindLabel"><value>Type</value></data>
 	<data name="Settings.Credentials.DescriptionPlaceholder"><value>À quoi sert cet identifiant</value></data>
-	<data name="Settings.Credentials.SecretValueLabel"><value>Valeur secrète</value></data>
-	<data name="Settings.Credentials.SecretValueNewPlaceholder"><value>Collez la valeur secrète</value></data>
 	<data name="Settings.Credentials.SecretValueEditPlaceholder"><value>Laisser vide pour conserver la valeur actuelle</value></data>
-	<data name="Settings.Credentials.SecretValueNewHint"><value>Requis pour les nouveaux identifiants.</value></data>
-	<data name="Settings.Credentials.SecretValueEditHint"><value>Laisser vide si vous souhaitez uniquement mettre à jour les métadonnées.</value></data>
 	<data name="Settings.Credentials.ValueFieldLabel"><value>Valeur</value></data>
 	<data name="Settings.Credentials.StoredValueOption"><value>Saisir une valeur</value></data>
 	<data name="Settings.Credentials.EnvironmentValueOption"><value>Utiliser une variable d'environnement</value></data>
@@ -394,11 +357,6 @@
 	<data name="Settings.Credentials.SaveButton"><value>Enregistrer l'identifiant</value></data>
 	<data name="Settings.Credentials.NotFoundToast"><value>Identifiant introuvable.</value></data>
 	<data name="Settings.Credentials.AliasRequiredError"><value>Un nom d'identifiant est requis.</value></data>
-	<data name="Settings.Credentials.KeyRequiredError"><value>La clé de l'identifiant est requise.</value></data>
-	<data name="Settings.Credentials.KeyInvalidFormatError"><value>La clé de l'identifiant doit utiliser uniquement des lettres minuscules, des chiffres et des tirets.</value></data>
-	<data name="Settings.Credentials.KeyAlreadyExistsError"><value>Cette clé d'identifiant existe déjà.</value></data>
-	<data name="Settings.Credentials.SecretRequiredError"><value>La valeur secrète est requise pour les nouveaux identifiants.</value></data>
-	<data name="Settings.Credentials.CreatedToast"><value>Identifiant créé.</value></data>
 	<data name="Settings.Credentials.UpdatedToast"><value>Identifiant mis à jour.</value></data>
 	<data name="Settings.Credentials.DeleteConfirmTitle"><value>Supprimer l'identifiant</value></data>
 	<data name="Settings.Credentials.DeleteConfirmMessage"><value>Voulez-vous vraiment supprimer « {0} » ?</value></data>
@@ -463,12 +421,9 @@
 	<data name="Settings.Avatar.FullscreenLabel"><value>Plein écran</value></data>
 	<data name="Settings.Avatar.BackgroundColorLabel"><value>Couleur d'arrière-plan</value></data>
 	<data name="Settings.Avatar.ApplyWindowButton"><value>Appliquer la fenêtre</value></data>
-	<data name="Settings.Avatar.MessageAppearanceHeading"><value>Apparence du message</value></data>
 	<data name="Settings.Avatar.MessageFontSizeLabel"><value>Taille de police du message</value></data>
 	<data name="Settings.Avatar.MessageColorLabel"><value>Couleur</value></data>
 	<data name="Settings.Avatar.MessageColorOpacityLabel"><value>Opacité</value></data>
-	<data name="Settings.Avatar.ApplyMessageAppearanceButton"><value>Appliquer l'apparence</value></data>
-	<data name="Settings.Avatar.MessageBoxHeading"><value>Boîte de message</value></data>
 	<data name="Settings.Avatar.EditMessageLayoutButton"><value>Modifier la disposition</value></data>
 	<data name="Settings.Avatar.MessageLayoutDialogTitle"><value>Disposition du message</value></data>
 	<data name="Settings.Avatar.MessageLayoutDialogSubtitle"><value>Positionnez la boîte de message sur l’écran de l’avatar de {0} x {1}.</value></data>
@@ -482,15 +437,10 @@
 	<data name="Settings.Avatar.TransformHeightLabel"><value>Hauteur (%)</value></data>
 	<data name="Settings.Avatar.MessageDisplayDurationLabel"><value>Durée d'affichage</value></data>
 	<data name="Settings.Avatar.SecondsUnit"><value>secondes</value></data>
-	<data name="Settings.Avatar.ApplyMessageBoxButton"><value>Appliquer la boîte de message</value></data>
-	<data name="Settings.Avatar.MessagePreviewHeading"><value>Aperçu du message</value></data>
 	<data name="Settings.Avatar.PreviewTextLabel"><value>Texte d'aperçu</value></data>
-	<data name="Settings.Avatar.PreviewTextPlaceholder"><value>Tapez un message pour le prévisualiser dans la boîte de message de l'avatar</value></data>
 	<data name="Settings.Avatar.SendPreviewButton"><value>Envoyer l'aperçu</value></data>
 	<data name="Settings.Avatar.ClearPreviewButton"><value>Effacer</value></data>
-	<data name="Settings.Avatar.CameraHeading"><value>Caméra</value></data>
 	<data name="Settings.Avatar.CameraYawLabel"><value>Lacet de la caméra</value></data>
-	<data name="Settings.Avatar.ApplyCameraButton"><value>Appliquer la caméra</value></data>
 	<data name="Settings.Avatar.AudioHeading"><value>Audio</value></data>
 	<data name="Settings.Avatar.SpeechVolumeLabel"><value>Volume de la parole</value></data>
 	<data name="Settings.Avatar.ApplyAudioButton"><value>Appliquer l'audio</value></data>
@@ -526,15 +476,6 @@
 	<data name="Settings.Avatar.WindowApplyFailedToast"><value>Échec de l'application de la fenêtre : {0}</value></data>
 	<data name="Settings.Avatar.WindowSettingsAppliedToast"><value>Paramètres de fenêtre appliqués</value></data>
 	<data name="Settings.Avatar.WindowApplyErrorToast"><value>Erreur lors de l'application de la fenêtre : {0}</value></data>
-	<data name="Settings.Avatar.MessageAppearanceApplyFailedToast"><value>Échec de l'application de l'apparence du message : {0}</value></data>
-	<data name="Settings.Avatar.MessageAppearanceAppliedToast"><value>Apparence du message appliquée</value></data>
-	<data name="Settings.Avatar.MessageAppearanceApplyErrorToast"><value>Erreur lors de l'application de l'apparence du message : {0}</value></data>
-	<data name="Settings.Avatar.MessageBoxApplyFailedToast"><value>Échec de l'application de la boîte de message : {0}</value></data>
-	<data name="Settings.Avatar.MessageBoxAppliedToast"><value>Boîte de message appliquée</value></data>
-	<data name="Settings.Avatar.MessageBoxApplyErrorToast"><value>Erreur lors de l'application de la boîte de message : {0}</value></data>
-	<data name="Settings.Avatar.CameraYawAppliedToast"><value>Lacet de la caméra défini sur {0} degrés</value></data>
-	<data name="Settings.Avatar.CameraYawApplyFailedToast"><value>Échec de l'application du lacet de la caméra : {0}</value></data>
-	<data name="Settings.Avatar.CameraYawApplyErrorToast"><value>Erreur lors de l'application du lacet de la caméra : {0}</value></data>
 	<data name="Settings.Avatar.AudioSettingsAppliedToast"><value>Paramètres audio appliqués ({0} %)</value></data>
 	<data name="Settings.Avatar.AudioApplyFailedToast"><value>Échec de l'application de l'audio : {0}</value></data>
 	<data name="Settings.Avatar.AudioApplyErrorToast"><value>Erreur lors de l'application de l'audio : {0}</value></data>
@@ -549,11 +490,8 @@
 	<data name="Settings.Avatar.ShutdownErrorToast"><value>Erreur d'arrêt : {0}</value></data>
 	<data name="Settings.Avatar.SettingsSavedToast"><value>Paramètres de l'avatar enregistrés</value></data>
 	<data name="Settings.Avatar.SaveSettingsFailedToast"><value>Échec de l'enregistrement des paramètres de l'avatar : {0}</value></data>
-	<data name="Settings.Speech.VoiceLabel"><value>Voix</value></data>
-	<data name="Settings.Speech.NoVoicesOption"><value>(aucune voix trouvée)</value></data>
 	<data name="Settings.Speech.TestVoiceButton"><value>Tester la voix</value></data>
 	<data name="Settings.Speech.TestingButton"><value>Test en cours</value></data>
-	<data name="Settings.Speech.VoiceHelperText"><value>Cliquez sur Enregistrer les paramètres vocaux pour appliquer cette voix.</value></data>
 	<data name="Settings.Speech.SampleTextLabel"><value>Exemple de texte</value></data>
 	<data name="Settings.Speech.SampleTextPlaceholder"><value>Tapez quelque chose pour écouter un aperçu de la voix sélectionnée...</value></data>
 	<data name="Settings.Speech.DefaultSampleText"><value>Ceci est un aperçu vocal rapide.</value></data>
@@ -570,7 +508,6 @@
 	<data name="Settings.Speech.CancelDownloadButton"><value>Annuler</value></data>
 	<data name="Settings.ModelProviders.DefaultProviderTitle"><value>Fournisseur par défaut</value></data>
 	<data name="Settings.ModelProviders.DefaultProviderDescription"><value>Ajoutez vos fournisseurs et choisissez celui qui doit être utilisé par défaut.</value></data>
-	<data name="Settings.ModelProviders.SelectPlaceholder"><value>Ajoutez un fournisseur pour commencer</value></data>
 	<data name="Settings.ModelProviders.SelectDefaultPlaceholder"><value>Sélectionner un fournisseur</value></data>
 	<data name="Settings.ModelProviders.FallbackProviderTitle"><value>Fournisseur de secours</value></data>
 	<data name="Settings.ModelProviders.FallbackProviderDescription"><value>Utilisé automatiquement en cas d'échec du fournisseur par défaut.</value></data>
@@ -580,14 +517,12 @@
 	<data name="Settings.ModelProviders.AddButton"><value>Ajouter un fournisseur personnalisé</value></data>
 	<data name="Settings.ModelProviders.EmbeddingProviderTitle"><value>Fournisseur d'embeddings</value></data>
 	<data name="Settings.ModelProviders.EmbeddingProviderDescription"><value>Configurez un modèle d'embeddings pour la recherche dans la mémoire de l'agent.</value></data>
-	<data name="Settings.ModelProviders.NoEmbeddingConfiguredMessage"><value>Aucun fournisseur d'embeddings configuré. Les fonctionnalités de mémoire de l'agent nécessitent un modèle d'embeddings.</value></data>
 	<data name="Settings.ModelProviders.AddEmbeddingButton"><value>Ajouter un fournisseur d'embeddings</value></data>
 	<data name="Settings.ModelProviders.ConfiguredProvidersTitle"><value>Fournisseurs configurés</value></data>
 	<data name="Settings.ModelProviders.SelectedProviderLabel"><value>Fournisseur sélectionné : {0}</value></data>
 	<data name="Settings.ModelProviders.NoProvidersMessage"><value>Ajoutez un fournisseur de modèle pour commencer à discuter.</value></data>
 	<data name="Settings.ModelProviders.TableHeaderProvider"><value>Fournisseur</value></data>
 	<data name="Settings.ModelProviders.TableHeaderModel"><value>Modèle</value></data>
-	<data name="Settings.ModelProviders.TableHeaderCredential"><value>Identifiant</value></data>
 	<data name="Settings.ModelProviders.TableHeaderCapabilities"><value>Capacités</value></data>
 	<data name="Settings.ModelProviders.TableHeaderLastTest"><value>Dernier test</value></data>
 	<data name="Settings.ModelProviders.OpenDetailsTitle"><value>Ouvrir les détails du fournisseur</value></data>
@@ -740,11 +675,9 @@
 	<data name="Settings.Agents.DescriptionPlaceholder"><value>Une brève description de cet agent...</value></data>
 	<data name="Settings.Agents.SystemInstructionLabel"><value>Instruction système</value></data>
 	<data name="Settings.Agents.SystemInstructionPlaceholder"><value>Saisissez une instruction système pour guider l'assistant...</value></data>
-	<data name="Settings.Agents.PreviewInstructionButton"><value>Aperçu</value></data>
 	<data name="Settings.Agents.PreviewInstructionTitle"><value>Instruction système résolue</value></data>
 	<data name="Settings.Agents.PreviewInstructionGeneratedAt"><value>Généré {0}</value></data>
 	<data name="Settings.Agents.PreviewInstructionFailed"><value>Impossible d’estimer l’utilisation du contexte : {0}</value></data>
-	<data name="Settings.Agents.PreviewInstructionTokenCount"><value>{0} jetons</value></data>
 	<data name="Settings.PromptVariables.AgentName"><value>Le nom de l'agent actuel.</value></data>
 	<data name="Settings.PromptVariables.CurrentDate"><value>La date locale actuelle.</value></data>
 	<data name="Settings.PromptVariables.UserName"><value>Le nom d'affichage de l'utilisateur actuel.</value></data>
@@ -791,39 +724,14 @@
 	<data name="Settings.Agents.LibraryWorkspaceDescription"><value>La sélection de la Bibliothèque accorde un accès en lecture seule aux fichiers et ajoute les outils de recherche dans la Bibliothèque.</value></data>
 	<data name="Settings.Agents.SharedFolderLabel"><value>Dossier partagé</value></data>
 	<data name="Settings.Agents.SharedFolderDescription"><value>Accorde l'accès en lecture et en écriture au dossier partagé par tous les utilisateurs autorisés de ce serveur, dans /shared.</value></data>
-	<data name="Settings.Agents.AdditionalFolderAccessTitle"><value>Accès supplémentaire aux dossiers</value></data>
-	<data name="Settings.Agents.AdditionalFolderAccessDescription"><value>Ajoutez des dossiers hôtes externes ou des dossiers utilisateur gérés pour un accès explicite à /mnt.</value></data>
-	<data name="Settings.Agents.AutomaticDataRootLabel"><value>Racine de données automatique</value></data>
-	<data name="Settings.Agents.AutomaticDataRootDescription"><value>Toujours disponible pour cet agent ; les notes privées se trouvent sous /data/notes.</value></data>
-	<data name="Settings.Agents.AddDirectoryButton"><value>Ajouter un répertoire</value></data>
-	<data name="Settings.Agents.NoDirectoriesMessage"><value>Aucun dossier supplémentaire configuré.</value></data>
-	<data name="Settings.Agents.DirectorySourceLabel"><value>Source</value></data>
-	<data name="Settings.Agents.DirectorySourceExternal"><value>Externe</value></data>
-	<data name="Settings.Agents.DirectorySourceManaged"><value>Géré</value></data>
-	<data name="Settings.Agents.DirectoryPathLabel"><value>Chemin du dossier existant</value></data>
-	<data name="Settings.Agents.DirectoryPathPlaceholder"><value>Chemin du dossier de projet</value></data>
-	<data name="Settings.Agents.ManagedDirectoryPathLabel"><value>Chemin du dossier utilisateur</value></data>
-	<data name="Settings.Agents.ManagedDirectoryPathPlaceholder"><value>agents/main/data/notes</value></data>
-	<data name="Settings.Agents.DirectoryLabelLabel"><value>Libellé</value></data>
-	<data name="Settings.Agents.DirectoryLabelPlaceholder"><value>Coffre Obsidian</value></data>
-	<data name="Settings.Agents.DirectoryAccessLabel"><value>Accès</value></data>
-	<data name="Settings.Agents.AccessModeReadOnly"><value>Lecture seule</value></data>
-	<data name="Settings.Agents.AccessModeReadWrite"><value>Lecture et écriture</value></data>
-	<data name="Settings.Agents.RemoveDirectoryTitle"><value>Supprimer le répertoire</value></data>
-	<data name="Settings.Agents.MountNameCollisionMessage"><value>Les noms d'espaces de travail et les libellés de dossiers doivent correspondre à des noms de montage uniques. Conflits : {0}.</value></data>
-	<data name="Settings.Agents.ProfilePictureUpdatedToast"><value>Photo de profil mise à jour.</value></data>
-	<data name="Settings.Agents.ProfilePictureUpdateFailedToast"><value>Impossible de mettre à jour la photo de profil : {0}</value></data>
 	<data name="Settings.Prompts.CatalogTitle"><value>Prompts personnalisés</value></data>
 	<data name="Settings.Prompts.CatalogDescription"><value>Passez en revue et modifiez les modèles de prompt utilisés par la mémoire, la recherche dans la bibliothèque, le compactage, les compétences et le contexte d'exécution.</value></data>
 	<data name="Settings.Prompts.CatalogCountBadge"><value>{0} prompts</value></data>
 	<data name="Settings.Prompts.CompactionInstructionLabel"><value>Instruction de compactage</value></data>
 	<data name="Settings.Prompts.CompactionDescription"><value>Contrôle la manière dont les longues conversations sont résumées lorsque la fenêtre de contexte a besoin d'espace.</value></data>
 	<data name="Settings.Prompts.StoredAsLabel"><value>Stocké sous</value></data>
-	<data name="Settings.Prompts.OpenInFileEditorLink"><value>Ouvrir dans l'éditeur de fichiers</value></data>
-	<data name="Settings.Prompts.CompactionPlaceholder"><value>Entrez une instruction pour résumer l'historique des conversations...</value></data>
 	<data name="Settings.Prompts.EnvironmentPromptLabel"><value>Prompt d'environnement</value></data>
 	<data name="Settings.Prompts.EnvironmentPromptDescription"><value>Construit le contexte d'environnement d'exécution ajouté aux instructions de l'agent.</value></data>
-	<data name="Settings.Prompts.EnvironmentPromptPlaceholder"><value>Entrez le modèle de prompt pour le contexte de l'environnement d'exécution...</value></data>
 	<data name="Settings.Prompts.LibraryPromptLabel"><value>Instruction de bibliothèque</value></data>
 	<data name="Settings.Prompts.LibraryPromptDescription"><value>Guide la manière dont les agents effectuent des recherches dans les fichiers persistants de la Bibliothèque et les distinguent de la mémoire de conversation.</value></data>
 	<data name="Settings.Prompts.ToolSearchPromptLabel"><value>Instruction de découverte d'outils</value></data>
@@ -839,13 +747,9 @@
 	<data name="Settings.Prompts.VariablesBadge"><value>{0} variables</value></data>
 	<data name="Settings.Prompts.NoVariablesBadge"><value>Aucune variable</value></data>
 	<data name="Settings.Prompts.VariablePickerHelperText"><value>Cliquez sur une variable pour l'insérer au niveau du curseur.</value></data>
-	<data name="Settings.Skills.ScriptExecutionTitle"><value>Exécution du shell et des scripts de compétences</value></data>
 	<data name="Settings.Skills.ScriptExecutionDescription"><value>L’opérateur choisit où les commandes shell et les scripts de compétences s’exécutent pour tous les comptes. Hôte est le choix par défaut. Démarrez une nouvelle exécution après avoir changé d’environnement.</value></data>
-	<data name="Settings.Skills.ExecutionModeLabel"><value>Mode d'exécution</value></data>
 	<data name="Settings.Skills.SaveExecutionModeButton"><value>Enregistrer l’environnement</value></data>
 	<data name="Settings.Skills.SupportedScriptTypesTitle"><value>Types de scripts intégrés pris en charge</value></data>
-	<data name="Settings.Skills.SupportedScriptTypesDescription"><value>Le conteneur isolé exécute directement les fichiers .py, .js et .sh ; chacun nécessite une première ligne #! valide pour un environnement d'exécution installé dans l'image.</value></data>
-	<data name="Settings.Skills.SupportedScriptTypesHostDescription"><value>Le mode Hôte exécute les fichiers via le shell hôte et requiert l'environnement d'exécution correspondant sur le PATH.</value></data>
 	<data name="Settings.Skills.InstalledSkillsTitle"><value>Compétences installées</value></data>
 	<data name="Settings.Skills.InstalledSkillsDescription"><value>Gérez les packages de compétences disponibles pour attribution à vos agents.</value></data>
 	<data name="Settings.Skills.ImportSkillButton"><value>Importer une compétence</value></data>
@@ -868,13 +772,10 @@
 	<data name="Settings.Skills.DeleteConfirmTitle"><value>Désinstaller la compétence</value></data>
 	<data name="Settings.Skills.DeleteConfirmMessage"><value>Êtes-vous sûr de vouloir désinstaller « {0} » ? Cela la supprimera de tous vos agents.</value></data>
 	<data name="Settings.Skills.DeletedToast"><value>Compétence désinstallée.</value></data>
-	<data name="Settings.Skills.ImportedSkillsInfoNote"><value>Les compétences importées résident dans votre répertoire skills/ et peuvent actuellement être supprimées manuellement depuis la page Fichiers.</value></data>
 	<data name="Settings.Skills.ExecutionModeDisabled"><value>Désactivé</value></data>
 	<data name="Settings.Skills.ExecutionModeHost"><value>Hôte</value></data>
-	<data name="Settings.Skills.ExecutionModeContainerSandboxed"><value>Conteneur isolé</value></data>
 	<data name="Settings.Skills.ExecutionModeDisabledDescription"><value>Les commandes shell et les scripts de compétences intégrés ne peuvent pas s'exécuter.</value></data>
 	<data name="Settings.Skills.ExecutionModeHostDescription"><value>Les commandes s'exécutent directement sur la machine qui exécute Oscova avec les autorisations de son compte de système d'exploitation. L'approbation suit les paramètres de l'agent et de l'exécution.</value></data>
-	<data name="Settings.Skills.ExecutionModeContainerSandboxedDescription"><value>Les commandes s'exécutent dans Docker avec les dossiers accordés montés. Les outils installés uniquement dans le conteneur sont perdus lorsqu'il est supprimé. Les outils installés sur l'hôte ne sont pas disponibles automatiquement.</value></data>
 	<data name="Settings.Skills.ExecutionModeSavedToast"><value>Environnement enregistré. Lancez une nouvelle exécution pour l’utiliser.</value></data>
 	<data name="Settings.Tools.AutoApproveHostWarning"><value>Les commandes shell approuvées automatiquement peuvent modifier la machine qui exécute Oscova lorsque l'exécution sur l'hôte est activée.</value></data>
 	<data name="Settings.Skills.ImportDialogTitle"><value>Importer une compétence</value></data>
@@ -912,7 +813,6 @@
 	<data name="Settings.Tools.ApprovalAutoApprove"><value>Approbation automatique</value></data>
 	<data name="Settings.Tools.ApprovalDeny"><value>Refuser</value></data>
 	<data name="Settings.Tools.ApprovalUnavailable"><value>Non sélectionné</value></data>
-	<data name="Settings.Tools.NetworkYes"><value>Internet</value></data>
 	<data name="Settings.Tools.NetworkNo"><value>Local uniquement</value></data>
 	<data name="Settings.Tools.NoMatchesMessage"><value>Aucun outil ne correspond aux filtres actuels.</value></data>
 	<data name="Settings.Plugins.LoadingMessage"><value>Chargement des paramètres du plugin...</value></data>
@@ -1019,12 +919,7 @@
 	<data name="Settings.McpServers.EnvironmentVariablesPlaceholder"><value>API_KEY
 NODE_ENV=production</value></data>
 	<data name="Settings.McpServers.EnvironmentVariablesHelp"><value>Utilisez CLÉ=VALEUR pour enregistrer une valeur littérale. Pour les processus hôtes, utilisez CLÉ pour la lire depuis Oscova au lancement ; les clés manquantes sont omises, et les valeurs résolues ne sont jamais enregistrées ni affichées.</value></data>
-	<data name="Settings.McpServers.SaveAndReconnectButton"><value>Tout enregistrer et reconnecter</value></data>
-	<data name="Settings.McpServers.CompleteRequiredFieldsToast"><value>Renseignez les champs obligatoires de chaque serveur MCP avant d'enregistrer.</value></data>
-	<data name="Settings.McpServers.SavedReconnectStartedToast"><value>Serveurs MCP enregistrés et reconnexion démarrée.</value></data>
-	<data name="Settings.McpServers.SaveFailedToast"><value>Échec de l'enregistrement des serveurs MCP : {0}</value></data>
 	<data name="Settings.McpServers.ImportedToast"><value>{0} serveur(s) MCP importé(s).</value></data>
-	<data name="Settings.McpServers.ImportFailedToast"><value>Échec de l'importation des serveurs MCP : {0}</value></data>
 	<data name="Settings.McpServers.ReconnectAllButton"><value>Tout reconnecter</value></data>
 	<data name="Settings.McpServers.ServerAddedToast"><value>Serveur MCP « {0} » ajouté et connecté. Pour utiliser ses outils, sélectionnez-les dans Outils autorisés, dans les paramètres d'un agent.</value></data>
 	<data name="Settings.McpServers.ServerUpdatedToast"><value>Serveur MCP « {0} » mis à jour et reconnecté.</value></data>
@@ -1149,12 +1044,7 @@ NODE_ENV=production</value></data>
 	<data name="Settings.Hooks.DeleteSecretConfirmTitle"><value>Supprimer le secret du hook HTTP sortant</value></data>
 	<data name="Settings.Hooks.DeleteSecretConfirmMessage"><value>Supprimer le secret du hook HTTP sortant « {0} » ?</value></data>
 	<data name="Settings.Hooks.DeleteSecretReferencedConfirmMessage"><value>Supprimer le secret du hook HTTP sortant « {0} » ? Un ou plusieurs hooks HTTP font encore référence à cet identifiant.</value></data>
-	<data name="Settings.General.AssistantNameLabel"><value>Nom de l'assistant</value></data>
-	<data name="Settings.General.AssistantNamePlaceholder"><value>Entrez le nom de l'assistant...</value></data>
-	<data name="Settings.General.SaveNameTitle"><value>Enregistrer le nom</value></data>
 	<data name="Settings.General.UnsavedChangesHint"><value>Les modifications ne sont pas enregistrées automatiquement.</value></data>
-	<data name="Settings.General.ShowTopBarProfileLabel"><value>Afficher le profil dans la barre supérieure</value></data>
-	<data name="Settings.General.ShowTopBarProfileDescription"><value>Afficher votre avatar, votre nom et votre nom d'utilisateur dans la barre supérieure</value></data>
 	<data name="Settings.General.GamificationLabel"><value>Succès et XP</value></data>
 	<data name="Settings.General.GamificationDescription"><value>Afficher les succès et l'XP, et envoyer des notifications de déverrouillage</value></data>
 	<data name="Settings.General.TimeZoneLabel"><value>Fuseau horaire</value></data>
@@ -1168,7 +1058,6 @@ NODE_ENV=production</value></data>
 	<data name="Settings.General.DeleteConversationsConfirmTitle"><value>Confirmer la suppression</value></data>
 	<data name="Settings.General.DeleteConversationsConfirmMessage"><value>Supprimer définitivement les {0} conversations ? Cette action est irréversible.</value></data>
 	<data name="Settings.Shared.SaveSettingsToast"><value>Paramètres enregistrés avec succès.</value></data>
-	<data name="Settings.SharedAgentPersonalContext.Back"><value>Retour</value></data>
 	<data name="Settings.SharedAgentPersonalContext.Customize"><value>Personnaliser : {0}</value></data>
 	<data name="Settings.SharedAgentPersonalContext.Description"><value>Ajoutez un contexte personnel qui sera injecté dans les instructions de cet agent partagé pour vos sessions, comme les noms préférés ou les préférences d'appellation.</value></data>
 	<data name="Settings.SharedAgentPersonalContext.Label"><value>Contexte personnel</value></data>
@@ -1263,7 +1152,6 @@ NODE_ENV=production</value></data>
 	<data name="Settings.ImageGeneration.OffOption"><value>Désactivé</value></data>
 	<data name="Settings.ImageGeneration.SaveButton"><value>Enregistrer les paramètres de génération d'images</value></data>
 	<data name="Settings.ImageGeneration.SavedToast"><value>Paramètres de génération d'images enregistrés.</value></data>
-	<data name="Settings.Credentials.ConfiguredStatus"><value>Configuré</value></data>
 	<data name="Settings.Credentials.MissingStatus"><value>Valeur manquante</value></data>
 	<data name="Settings.Section.Privacy.Label"><value>Confidentialité</value></data>
 	<data name="Settings.Section.Privacy.Description"><value>Contrôlez le mode hors ligne, la déconnexion automatique et ce que votre agent peut envoyer.</value></data>
@@ -1294,7 +1182,6 @@ NODE_ENV=production</value></data>
 	<data name="Settings.Privacy.SaveButton"><value>Enregistrer les paramètres de confidentialité</value></data>
 	<data name="Settings.Privacy.LoadErrorToast"><value>Erreur de chargement des paramètres de confidentialité : {0}</value></data>
 	<data name="Settings.Privacy.SaveSuccessToast"><value>Paramètres de confidentialité enregistrés</value></data>
-	<data name="Settings.Privacy.SaveFailedToast"><value>Impossible d'enregistrer les paramètres de confidentialité.</value></data>
 	<data name="Settings.Privacy.SaveFailedWithMessageToast"><value>Échec de l'enregistrement des paramètres de confidentialité : {0}</value></data>
 	<data name="Settings.Privacy.MaskedWords.Title"><value>Mots masqués</value></data>
 	<data name="Settings.Privacy.MaskedWords.Description"><value>Lorsqu'un agent lit vos fichiers, il voit le remplacement. Vos fichiers conservent le texte réel, et le texte que vous saisissez dans le chat n'est pas remplacé.</value></data>
@@ -1410,9 +1297,6 @@ NODE_ENV=production</value></data>
   <data name="Settings.ApplicationUpdate.BackupLocation" xml:space="preserve">
     <value>Fichiers de récupération : {0}</value>
   </data>
-  <data name="Settings.ApplicationUpdate.Preparing" xml:space="preserve">
-    <value>Préparation de la mise à jour</value>
-  </data>
   <data name="Settings.ApplicationUpdate.Restarting" xml:space="preserve">
     <value>Mise à jour en cours. En attente du redémarrage d’Oscova...</value>
   </data>
@@ -1470,8 +1354,6 @@ NODE_ENV=production</value></data>
   <data name="Settings.ApplicationUpdate.TakingLonger" xml:space="preserve">
     <value>Cette mise à jour prend plus de temps. Oscova sauvegarde peut-être encore vos données ou télécharge des composants. Vous pouvez patienter ou consulter 'oscova update status'.</value>
   </data>
-  <data name="Settings.Channels.EnableAtStartupLabel" xml:space="preserve"><value>Connecter au démarrage</value></data>
-  <data name="Settings.Channels.SaveBeforeStartHint" xml:space="preserve"><value>Enregistrez les modifications avant de démarrer le canal.</value></data>
 	<data name="Settings.Plugins.VerifiedBadge"><value>Vérifié</value></data>
 	<data name="Settings.Plugins.ReplaceButton"><value>Remplacer le plugin</value></data>
 	<data name="Settings.Plugins.ReplaceConfirmTitle"><value>Remplacer {0} par {1} ?</value></data>

@@ -138,36 +138,10 @@
 	<data name="Settings.Section.ConnectedAccounts.Description"><value>Hubungkan akun Google dan Microsoft untuk integrasi berbasis OAuth.</value></data>
 	<data name="Settings.Section.Credentials.Label"><value>Kredensial</value></data>
 	<data name="Settings.Section.Credentials.Description"><value>Kelola kunci API dan token tersimpan.</value></data>
-	<data name="Settings.Channels.CredentialsTitle"><value>Kredensial Bot</value></data>
-	<data name="Settings.Channels.AgentHint"><value>Pilih agen yang membalas di saluran ini.</value></data>
-	<data name="Settings.Channels.EnableAtStartupHint"><value>Jika diaktifkan, bot akan otomatis terhubung saat aplikasi dimulai</value></data>
-	<data name="Settings.Channels.NewCredentialButton"><value>Kelola kredensial</value></data>
-	<data name="Settings.Channels.SavedTokenHeading"><value>Token Bot Tersimpan</value></data>
-	<data name="Settings.Channels.SaveSettingsButton"><value>Simpan Pengaturan</value></data>
-	<data name="Settings.Channels.StartBotButton"><value>Mulai Bot</value></data>
-	<data name="Settings.Channels.StopBotButton"><value>Hentikan Bot</value></data>
-	<data name="Settings.Channels.StatusTitle"><value>Status Bot</value></data>
-	<data name="Settings.Channels.TokensManagedDescription"><value>Token bot dikelola secara terpusat di tab Kredensial.</value></data>
-	<data name="Settings.Discord.ConfigurationTitle"><value>Konfigurasi Bot Discord</value></data>
-	<data name="Settings.Discord.ConfigurationDescription"><value>Konfigurasikan bot Discord Anda untuk mengirim dan menerima pesan.</value></data>
-	<data name="Settings.Discord.EnableAtStartupLabel"><value>Aktifkan bot Discord saat mulai</value></data>
-	<data name="Settings.Discord.CredentialsDescription"><value>Tetapkan ID pengguna Discord yang diizinkan. Token bot dikelola di tab Kredensial.</value></data>
-	<data name="Settings.Discord.CredentialSelectLabel"><value>Kredensial Bot Discord</value></data>
-	<data name="Settings.Discord.CredentialTypeHint"><value>Gunakan kredensial `BotToken` untuk Discord.</value></data>
-	<data name="Settings.Discord.StatusDescription"><value>Status koneksi bot Discord Anda saat ini.</value></data>
-	<data name="Settings.Discord.CredentialValidStatus"><value>Kredensial yang dipilih memiliki token tersimpan.</value></data>
-	<data name="Settings.Discord.CredentialInvalidStatus"><value>Tidak ada kredensial bot Discord valid yang dipilih.</value></data>
-	<data name="Settings.Discord.UserIdRequiredError"><value>ID Pengguna wajib diisi.</value></data>
-	<data name="Settings.Discord.UserIdInvalidFormatError"><value>Format ID Pengguna tidak valid. Harus berupa ID pengguna Discord numerik.</value></data>
-	<data name="Settings.Discord.CredentialRequiredWarning"><value>Pilih dan simpan kredensial bot Discord sebelum memulai bot.</value></data>
-	<data name="Settings.Discord.UserIdSaveWarning"><value>Harap simpan ID pengguna Anda sebelum memulai bot.</value></data>
-	<data name="Settings.Discord.UserIdRequiredForStartup"><value>ID Pengguna Discord diperlukan sebelum mengaktifkan bot saat mulai.</value></data>
-	<data name="Settings.Discord.CredentialRequiredForStartup"><value>Pilih kredensial token bot sebelum mengaktifkan bot saat mulai.</value></data>
 	<data name="Settings.Section.ImportExport.Label"><value>Cadangan</value></data>
 	<data name="Settings.Section.ImportExport.Description"><value>Ekspor cadangan terenkripsi atau reset data aplikasi yang dapat dipulihkan.</value></data>
 	<data name="Settings.ImportExport.ExportTitle"><value>Ekspor Lingkungan</value></data>
 	<data name="Settings.ImportExport.ExportDescription"><value>Unduh lingkungan Anda yang dapat dipulihkan sebagai cadangan .oscb terenkripsi. Model, suara, log, dan operasi tertunda tidak disertakan.</value></data>
-	<data name="Settings.ImportExport.ExportPassphraseLabel"><value>Frasa Sandi</value></data>
 	<data name="Settings.ImportExport.ExportPassphraseHint"><value>Gunakan frasa sandi yang dapat Anda simpan dengan aman. Memulihkan cadangan ini memerlukan frasa sandi yang sama.</value></data>
 	<data name="Settings.ImportExport.ExportButton"><value>Ekspor</value></data>
 	<data name="Settings.ImportExport.ExportDialogTitle"><value>Ekspor lingkungan</value></data>
@@ -357,14 +331,11 @@
 	<data name="Settings.Credentials.SavedCredentialsTitle"><value>Kredensial Tersimpan</value></data>
 	<data name="Settings.Credentials.SavedCredentialsDescription"><value>Kelola kunci API dan token bot secara terpusat, lalu tautkan dari pengaturan penyedia dan Discord.</value></data>
 	<data name="Settings.Credentials.AddCredentialButton"><value>Tambah Kredensial</value></data>
-	<data name="Settings.Credentials.LangsearchInfo"><value>Buat kredensial `ApiKey` dengan kunci `langsearch` untuk mengaktifkan alat `web_search`.</value></data>
 	<data name="Settings.Credentials.IntegrationCredentialsHeading"><value>Kredensial integrasi</value></data>
 	<data name="Settings.Credentials.NoIntegrationCredentialsMessage"><value>Tidak ada kredensial integrasi yang diperlukan.</value></data>
 	<data name="Settings.Credentials.UserCredentialsHeading"><value>Kredensial Anda</value></data>
 	<data name="Settings.Credentials.NoCredentialsEmpty"><value>Belum ada kredensial yang disimpan.</value></data>
 	<data name="Settings.Credentials.ColumnAlias"><value>Alias</value></data>
-	<data name="Settings.Credentials.ColumnKind"><value>Jenis</value></data>
-	<data name="Settings.Credentials.ColumnKey"><value>Kunci</value></data>
 	<data name="Settings.Credentials.ColumnValue"><value>Nilai</value></data>
 	<data name="Settings.Credentials.ValueSetBadge"><value>Ditetapkan</value></data>
 	<data name="Settings.Credentials.ValueNotSetBadge"><value>Belum ditetapkan</value></data>
@@ -374,16 +345,8 @@
 	<data name="Settings.Credentials.EncryptionDescription"><value>Nilai rahasia tetap dienkripsi saat disimpan dan tidak pernah ditampilkan setelah disimpan.</value></data>
 	<data name="Settings.Credentials.AliasLabel"><value>Nama</value></data>
 	<data name="Settings.Credentials.AliasPlaceholder"><value>LangSearch API</value></data>
-	<data name="Settings.Credentials.KeyLabel"><value>Kunci Kredensial</value></data>
-	<data name="Settings.Credentials.KeyPlaceholder"><value>langsearch</value></data>
-	<data name="Settings.Credentials.KeyHint"><value>Hanya huruf kecil, angka, dan tanda hubung. Kunci menjadi hanya-baca setelah dibuat.</value></data>
-	<data name="Settings.Credentials.KindLabel"><value>Jenis</value></data>
 	<data name="Settings.Credentials.DescriptionPlaceholder"><value>Untuk apa kredensial ini digunakan</value></data>
-	<data name="Settings.Credentials.SecretValueLabel"><value>Nilai Rahasia</value></data>
-	<data name="Settings.Credentials.SecretValueNewPlaceholder"><value>Tempelkan nilai rahasia</value></data>
 	<data name="Settings.Credentials.SecretValueEditPlaceholder"><value>Biarkan kosong untuk mempertahankan nilai saat ini</value></data>
-	<data name="Settings.Credentials.SecretValueNewHint"><value>Wajib untuk kredensial baru.</value></data>
-	<data name="Settings.Credentials.SecretValueEditHint"><value>Biarkan kosong jika Anda hanya ingin memperbarui metadata.</value></data>
 	<data name="Settings.Credentials.ValueFieldLabel"><value>Nilai</value></data>
 	<data name="Settings.Credentials.StoredValueOption"><value>Masukkan nilai</value></data>
 	<data name="Settings.Credentials.EnvironmentValueOption"><value>Gunakan variabel lingkungan</value></data>
@@ -394,11 +357,6 @@
 	<data name="Settings.Credentials.SaveButton"><value>Simpan Kredensial</value></data>
 	<data name="Settings.Credentials.NotFoundToast"><value>Kredensial tidak ditemukan.</value></data>
 	<data name="Settings.Credentials.AliasRequiredError"><value>Nama kredensial wajib diisi.</value></data>
-	<data name="Settings.Credentials.KeyRequiredError"><value>Kunci kredensial wajib diisi.</value></data>
-	<data name="Settings.Credentials.KeyInvalidFormatError"><value>Kunci kredensial hanya boleh menggunakan huruf kecil, angka, dan tanda hubung.</value></data>
-	<data name="Settings.Credentials.KeyAlreadyExistsError"><value>Kunci kredensial sudah ada.</value></data>
-	<data name="Settings.Credentials.SecretRequiredError"><value>Nilai rahasia wajib untuk kredensial baru.</value></data>
-	<data name="Settings.Credentials.CreatedToast"><value>Kredensial dibuat.</value></data>
 	<data name="Settings.Credentials.UpdatedToast"><value>Kredensial diperbarui.</value></data>
 	<data name="Settings.Credentials.DeleteConfirmTitle"><value>Hapus kredensial</value></data>
 	<data name="Settings.Credentials.DeleteConfirmMessage"><value>Apakah Anda yakin ingin menghapus '{0}'?</value></data>
@@ -463,12 +421,9 @@
 	<data name="Settings.Avatar.FullscreenLabel"><value>Layar Penuh</value></data>
 	<data name="Settings.Avatar.BackgroundColorLabel"><value>Warna Latar Belakang</value></data>
 	<data name="Settings.Avatar.ApplyWindowButton"><value>Terapkan Jendela</value></data>
-	<data name="Settings.Avatar.MessageAppearanceHeading"><value>Tampilan Pesan</value></data>
 	<data name="Settings.Avatar.MessageFontSizeLabel"><value>Ukuran Font Pesan</value></data>
 	<data name="Settings.Avatar.MessageColorLabel"><value>Warna</value></data>
 	<data name="Settings.Avatar.MessageColorOpacityLabel"><value>Opasitas</value></data>
-	<data name="Settings.Avatar.ApplyMessageAppearanceButton"><value>Terapkan Tampilan</value></data>
-	<data name="Settings.Avatar.MessageBoxHeading"><value>Kotak Pesan</value></data>
 	<data name="Settings.Avatar.EditMessageLayoutButton"><value>Edit tata letak</value></data>
 	<data name="Settings.Avatar.MessageLayoutDialogTitle"><value>Tata letak pesan</value></data>
 	<data name="Settings.Avatar.MessageLayoutDialogSubtitle"><value>Posisikan kotak pesan pada layar avatar {0} x {1}.</value></data>
@@ -482,15 +437,10 @@
 	<data name="Settings.Avatar.TransformHeightLabel"><value>Tinggi (%)</value></data>
 	<data name="Settings.Avatar.MessageDisplayDurationLabel"><value>Durasi Tampilan</value></data>
 	<data name="Settings.Avatar.SecondsUnit"><value>detik</value></data>
-	<data name="Settings.Avatar.ApplyMessageBoxButton"><value>Terapkan Kotak Pesan</value></data>
-	<data name="Settings.Avatar.MessagePreviewHeading"><value>Pratinjau Pesan</value></data>
 	<data name="Settings.Avatar.PreviewTextLabel"><value>Teks Pratinjau</value></data>
-	<data name="Settings.Avatar.PreviewTextPlaceholder"><value>Ketik pesan untuk melihat pratinjau di kotak pesan avatar</value></data>
 	<data name="Settings.Avatar.SendPreviewButton"><value>Kirim Pratinjau</value></data>
 	<data name="Settings.Avatar.ClearPreviewButton"><value>Hapus</value></data>
-	<data name="Settings.Avatar.CameraHeading"><value>Kamera</value></data>
 	<data name="Settings.Avatar.CameraYawLabel"><value>Yaw Kamera</value></data>
-	<data name="Settings.Avatar.ApplyCameraButton"><value>Terapkan Kamera</value></data>
 	<data name="Settings.Avatar.AudioHeading"><value>Audio</value></data>
 	<data name="Settings.Avatar.SpeechVolumeLabel"><value>Volume Ucapan</value></data>
 	<data name="Settings.Avatar.ApplyAudioButton"><value>Terapkan Audio</value></data>
@@ -526,15 +476,6 @@
 	<data name="Settings.Avatar.WindowApplyFailedToast"><value>Gagal menerapkan jendela: {0}</value></data>
 	<data name="Settings.Avatar.WindowSettingsAppliedToast"><value>Pengaturan jendela diterapkan</value></data>
 	<data name="Settings.Avatar.WindowApplyErrorToast"><value>Terjadi kesalahan saat menerapkan jendela: {0}</value></data>
-	<data name="Settings.Avatar.MessageAppearanceApplyFailedToast"><value>Gagal menerapkan tampilan pesan: {0}</value></data>
-	<data name="Settings.Avatar.MessageAppearanceAppliedToast"><value>Tampilan pesan diterapkan</value></data>
-	<data name="Settings.Avatar.MessageAppearanceApplyErrorToast"><value>Terjadi kesalahan saat menerapkan tampilan pesan: {0}</value></data>
-	<data name="Settings.Avatar.MessageBoxApplyFailedToast"><value>Gagal menerapkan kotak pesan: {0}</value></data>
-	<data name="Settings.Avatar.MessageBoxAppliedToast"><value>Kotak pesan diterapkan</value></data>
-	<data name="Settings.Avatar.MessageBoxApplyErrorToast"><value>Terjadi kesalahan saat menerapkan kotak pesan: {0}</value></data>
-	<data name="Settings.Avatar.CameraYawAppliedToast"><value>Yaw kamera diatur ke {0} derajat</value></data>
-	<data name="Settings.Avatar.CameraYawApplyFailedToast"><value>Gagal menerapkan yaw kamera: {0}</value></data>
-	<data name="Settings.Avatar.CameraYawApplyErrorToast"><value>Terjadi kesalahan saat menerapkan yaw kamera: {0}</value></data>
 	<data name="Settings.Avatar.AudioSettingsAppliedToast"><value>Pengaturan audio diterapkan ({0}%)</value></data>
 	<data name="Settings.Avatar.AudioApplyFailedToast"><value>Gagal menerapkan audio: {0}</value></data>
 	<data name="Settings.Avatar.AudioApplyErrorToast"><value>Terjadi kesalahan saat menerapkan audio: {0}</value></data>
@@ -549,11 +490,8 @@
 	<data name="Settings.Avatar.ShutdownErrorToast"><value>Terjadi kesalahan saat mematikan: {0}</value></data>
 	<data name="Settings.Avatar.SettingsSavedToast"><value>Pengaturan avatar disimpan</value></data>
 	<data name="Settings.Avatar.SaveSettingsFailedToast"><value>Gagal menyimpan pengaturan avatar: {0}</value></data>
-	<data name="Settings.Speech.VoiceLabel"><value>Suara</value></data>
-	<data name="Settings.Speech.NoVoicesOption"><value>(tidak ada suara yang ditemukan)</value></data>
 	<data name="Settings.Speech.TestVoiceButton"><value>Uji Suara</value></data>
 	<data name="Settings.Speech.TestingButton"><value>Menguji</value></data>
-	<data name="Settings.Speech.VoiceHelperText"><value>Klik Simpan pengaturan suara untuk menerapkan suara ini.</value></data>
 	<data name="Settings.Speech.SampleTextLabel"><value>Teks sampel</value></data>
 	<data name="Settings.Speech.SampleTextPlaceholder"><value>Ketik sesuatu untuk melihat pratinjau suara yang dipilih...</value></data>
 	<data name="Settings.Speech.DefaultSampleText"><value>Ini adalah pratinjau suara singkat.</value></data>
@@ -570,7 +508,6 @@
 	<data name="Settings.Speech.CancelDownloadButton"><value>Batal</value></data>
 	<data name="Settings.ModelProviders.DefaultProviderTitle"><value>Penyedia Default</value></data>
 	<data name="Settings.ModelProviders.DefaultProviderDescription"><value>Tambahkan penyedia Anda dan pilih mana yang harus digunakan secara default.</value></data>
-	<data name="Settings.ModelProviders.SelectPlaceholder"><value>Tambahkan penyedia untuk memulai</value></data>
 	<data name="Settings.ModelProviders.SelectDefaultPlaceholder"><value>Pilih penyedia</value></data>
 	<data name="Settings.ModelProviders.FallbackProviderTitle"><value>Penyedia cadangan</value></data>
 	<data name="Settings.ModelProviders.FallbackProviderDescription"><value>Digunakan secara otomatis jika penyedia default gagal.</value></data>
@@ -580,14 +517,12 @@
 	<data name="Settings.ModelProviders.AddButton"><value>Tambah penyedia kustom</value></data>
 	<data name="Settings.ModelProviders.EmbeddingProviderTitle"><value>Penyedia Embedding</value></data>
 	<data name="Settings.ModelProviders.EmbeddingProviderDescription"><value>Konfigurasikan model embedding untuk pencarian memori agen.</value></data>
-	<data name="Settings.ModelProviders.NoEmbeddingConfiguredMessage"><value>Belum ada penyedia embedding yang dikonfigurasi. Fitur memori agen memerlukan model embedding.</value></data>
 	<data name="Settings.ModelProviders.AddEmbeddingButton"><value>Tambah penyedia embedding</value></data>
 	<data name="Settings.ModelProviders.ConfiguredProvidersTitle"><value>Penyedia Terkonfigurasi</value></data>
 	<data name="Settings.ModelProviders.SelectedProviderLabel"><value>Penyedia terpilih: {0}</value></data>
 	<data name="Settings.ModelProviders.NoProvidersMessage"><value>Tambahkan penyedia model untuk mulai mengobrol.</value></data>
 	<data name="Settings.ModelProviders.TableHeaderProvider"><value>Penyedia</value></data>
 	<data name="Settings.ModelProviders.TableHeaderModel"><value>Model</value></data>
-	<data name="Settings.ModelProviders.TableHeaderCredential"><value>Kredensial</value></data>
 	<data name="Settings.ModelProviders.TableHeaderCapabilities"><value>Kemampuan</value></data>
 	<data name="Settings.ModelProviders.TableHeaderLastTest"><value>Uji Terakhir</value></data>
 	<data name="Settings.ModelProviders.OpenDetailsTitle"><value>Buka detail penyedia</value></data>
@@ -740,11 +675,9 @@
 	<data name="Settings.Agents.DescriptionPlaceholder"><value>Deskripsi singkat tentang agen ini...</value></data>
 	<data name="Settings.Agents.SystemInstructionLabel"><value>Instruksi Sistem</value></data>
 	<data name="Settings.Agents.SystemInstructionPlaceholder"><value>Masukkan instruksi sistem untuk mengarahkan asisten...</value></data>
-	<data name="Settings.Agents.PreviewInstructionButton"><value>Pratinjau</value></data>
 	<data name="Settings.Agents.PreviewInstructionTitle"><value>Instruksi sistem setelah pemrosesan</value></data>
 	<data name="Settings.Agents.PreviewInstructionGeneratedAt"><value>Dibuat {0}</value></data>
 	<data name="Settings.Agents.PreviewInstructionFailed"><value>Tidak dapat memperkirakan penggunaan konteks: {0}</value></data>
-	<data name="Settings.Agents.PreviewInstructionTokenCount"><value>{0} token</value></data>
 	<data name="Settings.PromptVariables.AgentName"><value>Nama agen saat ini.</value></data>
 	<data name="Settings.PromptVariables.CurrentDate"><value>Tanggal lokal saat ini.</value></data>
 	<data name="Settings.PromptVariables.UserName"><value>Nama tampilan pengguna saat ini.</value></data>
@@ -791,39 +724,14 @@
 	<data name="Settings.Agents.LibraryWorkspaceDescription"><value>Memilih Pustaka memberikan akses berkas hanya-baca dan menambahkan alat Pencarian Pustaka.</value></data>
 	<data name="Settings.Agents.SharedFolderLabel"><value>Folder bersama</value></data>
 	<data name="Settings.Agents.SharedFolderDescription"><value>Memberikan akses baca dan tulis ke folder yang dibagikan oleh semua pengguna yang diizinkan di server ini, di /shared.</value></data>
-	<data name="Settings.Agents.AdditionalFolderAccessTitle"><value>Akses Folder Tambahan</value></data>
-	<data name="Settings.Agents.AdditionalFolderAccessDescription"><value>Tambahkan folder host eksternal atau folder pengguna terkelola untuk akses /mnt eksplisit.</value></data>
-	<data name="Settings.Agents.AutomaticDataRootLabel"><value>Root data otomatis</value></data>
-	<data name="Settings.Agents.AutomaticDataRootDescription"><value>Selalu tersedia untuk agen ini; catatan pribadi berada di bawah /data/notes.</value></data>
-	<data name="Settings.Agents.AddDirectoryButton"><value>Tambah Direktori</value></data>
-	<data name="Settings.Agents.NoDirectoriesMessage"><value>Tidak ada folder tambahan yang dikonfigurasi.</value></data>
-	<data name="Settings.Agents.DirectorySourceLabel"><value>Sumber</value></data>
-	<data name="Settings.Agents.DirectorySourceExternal"><value>Eksternal</value></data>
-	<data name="Settings.Agents.DirectorySourceManaged"><value>Dikelola</value></data>
-	<data name="Settings.Agents.DirectoryPathLabel"><value>Jalur folder yang ada</value></data>
-	<data name="Settings.Agents.DirectoryPathPlaceholder"><value>Jalur folder proyek</value></data>
-	<data name="Settings.Agents.ManagedDirectoryPathLabel"><value>Jalur folder pengguna</value></data>
-	<data name="Settings.Agents.ManagedDirectoryPathPlaceholder"><value>agents/main/data/notes</value></data>
-	<data name="Settings.Agents.DirectoryLabelLabel"><value>Label</value></data>
-	<data name="Settings.Agents.DirectoryLabelPlaceholder"><value>Brankas Obsidian</value></data>
-	<data name="Settings.Agents.DirectoryAccessLabel"><value>Akses</value></data>
-	<data name="Settings.Agents.AccessModeReadOnly"><value>Hanya baca</value></data>
-	<data name="Settings.Agents.AccessModeReadWrite"><value>Baca &amp; tulis</value></data>
-	<data name="Settings.Agents.RemoveDirectoryTitle"><value>Hapus direktori</value></data>
-	<data name="Settings.Agents.MountNameCollisionMessage"><value>Nama ruang kerja dan label folder harus menghasilkan nama mount yang unik. Konflik: {0}.</value></data>
-	<data name="Settings.Agents.ProfilePictureUpdatedToast"><value>Foto profil diperbarui.</value></data>
-	<data name="Settings.Agents.ProfilePictureUpdateFailedToast"><value>Tidak dapat memperbarui foto profil: {0}</value></data>
 	<data name="Settings.Prompts.CatalogTitle"><value>Prompt kustom</value></data>
 	<data name="Settings.Prompts.CatalogDescription"><value>Tinjau dan edit templat prompt yang digunakan oleh memori, Pencarian Pustaka, pemadatan, keterampilan, dan fitur konteks runtime.</value></data>
 	<data name="Settings.Prompts.CatalogCountBadge"><value>{0} prompt</value></data>
 	<data name="Settings.Prompts.CompactionInstructionLabel"><value>Instruksi pemadatan</value></data>
 	<data name="Settings.Prompts.CompactionDescription"><value>Mengontrol bagaimana percakapan panjang diringkas saat jendela konteks membutuhkan ruang.</value></data>
 	<data name="Settings.Prompts.StoredAsLabel"><value>Disimpan sebagai</value></data>
-	<data name="Settings.Prompts.OpenInFileEditorLink"><value>Buka di editor berkas</value></data>
-	<data name="Settings.Prompts.CompactionPlaceholder"><value>Masukkan instruksi untuk meringkas riwayat percakapan...</value></data>
 	<data name="Settings.Prompts.EnvironmentPromptLabel"><value>Prompt lingkungan</value></data>
 	<data name="Settings.Prompts.EnvironmentPromptDescription"><value>Membangun konteks lingkungan runtime yang ditambahkan ke instruksi agen.</value></data>
-	<data name="Settings.Prompts.EnvironmentPromptPlaceholder"><value>Masukkan templat prompt untuk konteks lingkungan runtime...</value></data>
 	<data name="Settings.Prompts.LibraryPromptLabel"><value>Instruksi pustaka</value></data>
 	<data name="Settings.Prompts.LibraryPromptDescription"><value>Memandu cara agen mencari di dalam berkas Pustaka persisten dan membedakannya dari memori percakapan.</value></data>
 	<data name="Settings.Prompts.ToolSearchPromptLabel"><value>Instruksi penemuan alat</value></data>
@@ -839,13 +747,9 @@
 	<data name="Settings.Prompts.VariablesBadge"><value>{0} variabel</value></data>
 	<data name="Settings.Prompts.NoVariablesBadge"><value>Tidak ada variabel</value></data>
 	<data name="Settings.Prompts.VariablePickerHelperText"><value>Klik variabel untuk memasukkannya pada kursor.</value></data>
-	<data name="Settings.Skills.ScriptExecutionTitle"><value>Eksekusi shell dan skrip keterampilan</value></data>
 	<data name="Settings.Skills.ScriptExecutionDescription"><value>Operator memilih tempat perintah shell dan skrip keterampilan dijalankan untuk semua akun. Host adalah pilihan bawaan. Mulai proses baru setelah mengganti lingkungan.</value></data>
-	<data name="Settings.Skills.ExecutionModeLabel"><value>Mode eksekusi</value></data>
 	<data name="Settings.Skills.SaveExecutionModeButton"><value>Simpan lingkungan eksekusi</value></data>
 	<data name="Settings.Skills.SupportedScriptTypesTitle"><value>Jenis skrip bawaan yang didukung</value></data>
-	<data name="Settings.Skills.SupportedScriptTypesDescription"><value>Kotak Pasir Kontainer menjalankan berkas .py, .js, dan .sh secara langsung; masing-masing memerlukan baris pertama #! yang valid untuk runtime yang terinstal di citra.</value></data>
-	<data name="Settings.Skills.SupportedScriptTypesHostDescription"><value>Host menjalankan berkas melalui shell host dan memerlukan runtime yang cocok di PATH.</value></data>
 	<data name="Settings.Skills.InstalledSkillsTitle"><value>Keterampilan terinstal</value></data>
 	<data name="Settings.Skills.InstalledSkillsDescription"><value>Kelola paket keterampilan yang tersedia untuk ditetapkan ke agen Anda.</value></data>
 	<data name="Settings.Skills.ImportSkillButton"><value>Impor keterampilan</value></data>
@@ -868,13 +772,10 @@
 	<data name="Settings.Skills.DeleteConfirmTitle"><value>Copot Pemasangan Keterampilan</value></data>
 	<data name="Settings.Skills.DeleteConfirmMessage"><value>Apakah Anda yakin ingin mencopot pemasangan "{0}"? Tindakan ini akan menghapusnya dari semua agen Anda.</value></data>
 	<data name="Settings.Skills.DeletedToast"><value>Keterampilan dicopot pemasangannya.</value></data>
-	<data name="Settings.Skills.ImportedSkillsInfoNote"><value>Keterampilan yang diimpor berada di direktori skills/ Anda dan saat ini dapat dihapus secara manual dari halaman Berkas.</value></data>
 	<data name="Settings.Skills.ExecutionModeDisabled"><value>Dinonaktifkan</value></data>
 	<data name="Settings.Skills.ExecutionModeHost"><value>Host</value></data>
-	<data name="Settings.Skills.ExecutionModeContainerSandboxed"><value>Kotak Pasir Kontainer</value></data>
 	<data name="Settings.Skills.ExecutionModeDisabledDescription"><value>Perintah shell dan skrip keterampilan bawaan tidak dapat dijalankan.</value></data>
 	<data name="Settings.Skills.ExecutionModeHostDescription"><value>Perintah dijalankan langsung di mesin yang menjalankan Oscova dengan izin akun sistem operasinya. Persetujuan mengikuti pengaturan agen dan eksekusi.</value></data>
-	<data name="Settings.Skills.ExecutionModeContainerSandboxedDescription"><value>Perintah dijalankan di dalam Docker dengan folder yang Anda izinkan terpasang. Alat yang hanya dipasang di kontainer akan hilang saat kontainer dihapus. Alat yang dipasang di host tidak tersedia secara otomatis.</value></data>
 	<data name="Settings.Skills.ExecutionModeSavedToast"><value>Lingkungan disimpan. Mulai eksekusi baru untuk menggunakannya.</value></data>
 	<data name="Settings.Tools.AutoApproveHostWarning"><value>Perintah shell yang disetujui otomatis dapat mengubah mesin yang menjalankan Oscova saat eksekusi host diaktifkan.</value></data>
 	<data name="Settings.Skills.ImportDialogTitle"><value>Impor Keterampilan</value></data>
@@ -912,7 +813,6 @@
 	<data name="Settings.Tools.ApprovalAutoApprove"><value>Setujui otomatis</value></data>
 	<data name="Settings.Tools.ApprovalDeny"><value>Tolak</value></data>
 	<data name="Settings.Tools.ApprovalUnavailable"><value>Tidak dipilih</value></data>
-	<data name="Settings.Tools.NetworkYes"><value>Internet</value></data>
 	<data name="Settings.Tools.NetworkNo"><value>Hanya lokal</value></data>
 	<data name="Settings.Tools.NoMatchesMessage"><value>Tidak ada alat yang cocok dengan filter saat ini.</value></data>
 	<data name="Settings.Plugins.LoadingMessage"><value>Memuat pengaturan plugin...</value></data>
@@ -1019,12 +919,7 @@
 	<data name="Settings.McpServers.EnvironmentVariablesPlaceholder"><value>API_KEY
 NODE_ENV=production</value></data>
 	<data name="Settings.McpServers.EnvironmentVariablesHelp"><value>Gunakan KUNCI=NILAI untuk nilai literal tersimpan. Untuk proses Host, gunakan KUNCI untuk membacanya dari Oscova saat peluncuran; kunci yang hilang diabaikan, dan nilai yang terselesaikan tidak pernah disimpan atau ditampilkan.</value></data>
-	<data name="Settings.McpServers.SaveAndReconnectButton"><value>Simpan &amp; Hubungkan Ulang Semua</value></data>
-	<data name="Settings.McpServers.CompleteRequiredFieldsToast"><value>Lengkapi kolom wajib setiap server MCP sebelum menyimpan.</value></data>
-	<data name="Settings.McpServers.SavedReconnectStartedToast"><value>Server MCP disimpan dan penyambungan ulang dimulai.</value></data>
-	<data name="Settings.McpServers.SaveFailedToast"><value>Gagal menyimpan server MCP: {0}</value></data>
 	<data name="Settings.McpServers.ImportedToast"><value>{0} server MCP berhasil diimpor.</value></data>
-	<data name="Settings.McpServers.ImportFailedToast"><value>Gagal mengimpor server MCP: {0}</value></data>
 	<data name="Settings.McpServers.ReconnectAllButton"><value>Hubungkan ulang semua</value></data>
 	<data name="Settings.McpServers.ServerAddedToast"><value>Server MCP "{0}" ditambahkan dan terhubung. Untuk menggunakan alatnya, pilih alat tersebut di Alat yang Diizinkan pada pengaturan agen.</value></data>
 	<data name="Settings.McpServers.ServerUpdatedToast"><value>Server MCP "{0}" diperbarui dan dihubungkan ulang.</value></data>
@@ -1149,12 +1044,7 @@ NODE_ENV=production</value></data>
 	<data name="Settings.Hooks.DeleteSecretConfirmTitle"><value>Hapus rahasia hook HTTP keluar</value></data>
 	<data name="Settings.Hooks.DeleteSecretConfirmMessage"><value>Hapus rahasia hook HTTP keluar "{0}"?</value></data>
 	<data name="Settings.Hooks.DeleteSecretReferencedConfirmMessage"><value>Hapus rahasia hook HTTP keluar "{0}"? Satu atau beberapa hook HTTP masih mereferensikan kredensial ini.</value></data>
-	<data name="Settings.General.AssistantNameLabel"><value>Nama Asisten</value></data>
-	<data name="Settings.General.AssistantNamePlaceholder"><value>Masukkan nama asisten...</value></data>
-	<data name="Settings.General.SaveNameTitle"><value>Simpan nama</value></data>
 	<data name="Settings.General.UnsavedChangesHint"><value>Perubahan tidak disimpan secara otomatis.</value></data>
-	<data name="Settings.General.ShowTopBarProfileLabel"><value>Tampilkan profil di bilah atas</value></data>
-	<data name="Settings.General.ShowTopBarProfileDescription"><value>Tampilkan avatar, nama, dan nama pengguna Anda di bilah atas</value></data>
 	<data name="Settings.General.GamificationLabel"><value>Pencapaian dan XP</value></data>
 	<data name="Settings.General.GamificationDescription"><value>Tampilkan pencapaian dan XP, serta kirim pemberitahuan saat terbuka</value></data>
 	<data name="Settings.General.TimeZoneLabel"><value>Zona Waktu</value></data>
@@ -1168,7 +1058,6 @@ NODE_ENV=production</value></data>
 	<data name="Settings.General.DeleteConversationsConfirmTitle"><value>Konfirmasi Penghapusan</value></data>
 	<data name="Settings.General.DeleteConversationsConfirmMessage"><value>Hapus secara permanen semua {0} percakapan? Tindakan ini tidak dapat dibatalkan.</value></data>
 	<data name="Settings.Shared.SaveSettingsToast"><value>Pengaturan berhasil disimpan.</value></data>
-	<data name="Settings.SharedAgentPersonalContext.Back"><value>Kembali</value></data>
 	<data name="Settings.SharedAgentPersonalContext.Customize"><value>Sesuaikan: {0}</value></data>
 	<data name="Settings.SharedAgentPersonalContext.Description"><value>Tambahkan konteks pribadi yang akan dimasukkan ke dalam instruksi agen bersama ini untuk sesi Anda, seperti nama panggilan atau preferensi panggilan yang diinginkan.</value></data>
 	<data name="Settings.SharedAgentPersonalContext.Label"><value>Konteks Pribadi</value></data>
@@ -1263,7 +1152,6 @@ NODE_ENV=production</value></data>
 	<data name="Settings.ImageGeneration.OffOption"><value>Nonaktif</value></data>
 	<data name="Settings.ImageGeneration.SaveButton"><value>Simpan pengaturan pembuatan gambar</value></data>
 	<data name="Settings.ImageGeneration.SavedToast"><value>Pengaturan pembuatan gambar disimpan.</value></data>
-	<data name="Settings.Credentials.ConfiguredStatus"><value>Terkonfigurasi</value></data>
 	<data name="Settings.Credentials.MissingStatus"><value>Nilai hilang</value></data>
 	<data name="Settings.Section.Privacy.Label"><value>Privasi</value></data>
 	<data name="Settings.Section.Privacy.Description"><value>Kontrol mode offline, keluar otomatis, dan apa yang dapat dikirim oleh agen Anda.</value></data>
@@ -1294,7 +1182,6 @@ NODE_ENV=production</value></data>
 	<data name="Settings.Privacy.SaveButton"><value>Simpan Pengaturan Privasi</value></data>
 	<data name="Settings.Privacy.LoadErrorToast"><value>Kesalahan memuat pengaturan privasi: {0}</value></data>
 	<data name="Settings.Privacy.SaveSuccessToast"><value>Pengaturan privasi disimpan</value></data>
-	<data name="Settings.Privacy.SaveFailedToast"><value>Pengaturan privasi tidak dapat disimpan.</value></data>
 	<data name="Settings.Privacy.SaveFailedWithMessageToast"><value>Gagal menyimpan pengaturan privasi: {0}</value></data>
 	<data name="Settings.Privacy.MaskedWords.Title"><value>Kata tersamar</value></data>
 	<data name="Settings.Privacy.MaskedWords.Description"><value>Saat agen membaca file Anda, agen melihat penggantinya. File Anda tetap menyimpan teks asli, dan teks yang Anda ketik di obrolan tidak diganti.</value></data>
@@ -1410,9 +1297,6 @@ NODE_ENV=production</value></data>
   <data name="Settings.ApplicationUpdate.BackupLocation" xml:space="preserve">
     <value>File pemulihan: {0}</value>
   </data>
-  <data name="Settings.ApplicationUpdate.Preparing" xml:space="preserve">
-    <value>Menyiapkan pembaruan</value>
-  </data>
   <data name="Settings.ApplicationUpdate.Restarting" xml:space="preserve">
     <value>Memperbarui. Menunggu Oscova dimulai ulang...</value>
   </data>
@@ -1470,8 +1354,6 @@ NODE_ENV=production</value></data>
   <data name="Settings.ApplicationUpdate.TakingLonger" xml:space="preserve">
     <value>Pembaruan ini memerlukan waktu lebih lama. Oscova mungkin masih mencadangkan data Anda atau mengunduh komponen. Anda dapat terus menunggu atau memeriksa 'oscova update status'.</value>
   </data>
-  <data name="Settings.Channels.EnableAtStartupLabel" xml:space="preserve"><value>Hubungkan saat mulai</value></data>
-  <data name="Settings.Channels.SaveBeforeStartHint" xml:space="preserve"><value>Simpan perubahan sebelum memulai saluran.</value></data>
 	<data name="Settings.Plugins.VerifiedBadge"><value>Terverifikasi</value></data>
 	<data name="Settings.Plugins.ReplaceButton"><value>Ganti plugin</value></data>
 	<data name="Settings.Plugins.ReplaceConfirmTitle"><value>Ganti {0} dengan {1}?</value></data>

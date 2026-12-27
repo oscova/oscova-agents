@@ -138,10 +138,6 @@
 		<value>Memeriksa ketersediaan</value>
 
 	</data>
-	<data name="Chat.DefaultInputPlaceholder">
-		<value>Ketik pesan Anda...</value>
-
-	</data>
 	<data name="Chat.DeleteThreadConfirmMessage">
 		<value>Hapus percakapan ini? Tidak dapat dibatalkan. Lampiran sementara, gambar yang dibuat, dan berkas hasil alat juga dihapus meskipun perubahan disimpan terlebih dahulu. Berkas ruang kerja dan proyek biasa tetap ada.</value>
 
@@ -202,10 +198,6 @@
 	</data>
 	<data name="Chat.NoConversationsFound">
 		<value>Tidak ada percakapan ditemukan</value>
-
-	</data>
-	<data name="Chat.NoModelProviderConfigured">
-		<value>Tidak ada penyedia model yang dikonfigurasi</value>
 
 	</data>
 	<data name="Chat.NoModelProvidersConfigured">
@@ -704,10 +696,6 @@
 		<value>'{0}' belum merupakan jenis berkas yang didukung.</value>
 
 	</data>
-	<data name="Chat.UsingProviderPrefix">
-		<value>Menggunakan</value>
-
-	</data>
 	<data name="Chat.VoiceModeListeningPlaceholder">
 		<value>Mendengarkan...</value>
 
@@ -737,7 +725,6 @@
 	<data name="Chat.ToolCard.DocumentTitle"><value>Membaca dokumen</value></data>
 	<data name="Chat.ToolCard.ExternalTitle"><value>Pencarian online</value></data>
 	<data name="Chat.ToolCard.FileChangeTitle"><value>Mengubah berkas</value></data>
-	<data name="Chat.ToolCard.FileLabel"><value>Berkas</value></data>
 	<data name="Chat.ToolCard.FileReadTitle"><value>Membaca berkas</value></data>
 	<data name="Chat.ToolCard.Installing"><value>Menginstal...</value></data>
 	<data name="Chat.ToolCard.MemoryTitle"><value>Menggunakan memori</value></data>
@@ -764,8 +751,6 @@
 	<data name="Chat.SpeechModelsUnavailableTooltip"><value>Model suara tidak tersedia. Atur suara di Pengaturan → Suara.</value></data>
 	<data name="Chat.ToolApprovalTitle"><value>Persetujuan alat diperlukan</value></data>
 	<data name="Chat.ToolApprovalArgumentsLabel"><value>Argumen</value></data>
-	<data name="Chat.ToolApprovalApproveButton"><value>Setujui</value></data>
-	<data name="Chat.ToolApprovalRejectButton"><value>Tolak</value></data>
 	<data name="Chat.ToolApprovalSubmitFailed"><value>Tidak dapat mengirimkan persetujuan tersebut.</value></data>
 	<data name="Chat.ToolApprovalSkillCreateMessage"><value>Setujui pembuatan keterampilan ini?</value></data>
 	<data name="Chat.ToolApprovalSkillUpdateMessage"><value>Setujui pembaruan keterampilan ini?</value></data>
@@ -801,11 +786,9 @@
 	<data name="Chat.ToolApprovalTaskAutoApproveWarning"><value>Menyetujui perubahan tugas ini mengizinkan alat yang memerlukan persetujuan berjalan tanpa pengawasan. Perintah shell host dapat mengubah mesin yang menjalankan Oscova.</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetLabel"><value>Target eksekusi</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetHost"><value>Host</value></data>
-	<data name="Chat.ToolApprovalExecutionTargetContainer"><value>Docker</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetDisabled"><value>Eksekusi shell dinonaktifkan</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetUnavailable"><value>Target eksekusi tidak tersedia</value></data>
 	<data name="Chat.ToolApprovalHostWarning"><value>Berjalan pada mesin yang menjalankan Oscova dengan izin akun sistem operasinya.</value></data>
-	<data name="Chat.ToolApprovalContainerWarning"><value>Berjalan di dalam Docker dengan folder yang diizinkan terpasang.</value></data>
 	<data name="Chat.ToolApprovalScriptWarning"><value>Persetujuan menjalankan seluruh skrip. Perintah di dalamnya tidak disetujui secara terpisah.</value></data>
 	<data name="Chat.ApprovalModeSelectorPrefix"><value>Persetujuan:</value></data>
 	<data name="Chat.ApprovalModeUsePolicy"><value>Gunakan kebijakan agen</value></data>
@@ -836,23 +819,14 @@
 	<data name="Chat.ContextWindowWarning.OverageLabel"><value>Perkiraan kelebihan</value></data>
 	<data name="Chat.ContextWindowWarning.ProviderLabel"><value>Penyedia</value></data>
 	<data name="Chat.ContextWindowWarning.SummaryFormat"><value>{0} memperkirakan {1:N0} token input ditambah {2:N0} token output yang dicadangkan untuk jendela {3:N0} token, sekitar {4:N0} token lebih banyak.</value></data>
-	<data name="Chat.Activity.CommandRanTitle"><value>Menjalankan perintah</value></data>
 	<data name="Chat.Activity.Collapse"><value>Tutup ruang kerja</value></data>
 	<data name="Chat.Activity.DetailsTitle"><value>Ruang kerja</value></data>
-	<data name="Chat.Activity.FileReadTitle"><value>Membaca berkas</value></data>
-	<data name="Chat.Activity.FileUpdatedTitle"><value>Memperbarui berkas</value></data>
-	<data name="Chat.Activity.InProgress"><value>Sedang berlangsung</value></data>
 	<data name="Chat.Activity.JumpToLatest"><value>Lompat ke yang terbaru</value></data>
 	<data name="Chat.Activity.ManyActivitiesFormat"><value>{0} aktivitas</value></data>
-	<data name="Chat.Activity.MemoryReadTitle"><value>Membaca memori</value></data>
 	<data name="Chat.Activity.OneActivity"><value>1 aktivitas</value></data>
 	<data name="Chat.Activity.Open"><value>Buka ruang kerja</value></data>
-	<data name="Chat.Activity.SkillUsedTitle"><value>Menggunakan keterampilan</value></data>
-	<data name="Chat.Activity.StatusSuccess"><value>Berhasil</value></data>
 	<data name="Chat.Activity.UseStandardView"><value>Kembali ke obrolan</value></data>
 	<data name="Chat.Activity.UseWideView"><value>Buka tampilan penuh</value></data>
-	<data name="Chat.Activity.WebSearchedTitle"><value>Menelusuri web</value></data>
-	<data name="Chat.Activity.WorkspaceSearchedTitle"><value>Menelusuri ruang kerja</value></data>
 	<data name="Chat.ResizeThreadListLabel"><value>Ubah ukuran daftar percakapan</value></data>
 	<data name="Chat.ResizeDetailsPanelLabel"><value>Ubah ukuran panel ruang kerja</value></data>
 	<data name="Chat.Artifacts.Tab"><value>Artefak</value></data>
@@ -861,7 +835,6 @@
 	<data name="Chat.Artifacts.Download"><value>Unduh artefak</value></data>
 	<data name="Chat.Artifacts.PreviewUnavailable"><value>Pratinjau ini tidak lagi tersedia.</value></data>
 	<data name="Chat.Artifacts.DownloadOnly"><value>Pratinjau tidak tersedia untuk jenis berkas ini.</value></data>
-	<data name="Chat.Artifacts.FileType"><value>Berkas</value></data>
 	<data name="Chat.IncognitoChatDisclosure"><value>Obrolan ini tidak disimpan. Ini akan dihapus saat Anda keluar, setelah sekitar 30 menit tidak aktif, atau saat Oscova dimulai ulang. Lampiran akan dihapus bersamanya. Model dan alat eksternal mungkin masih menerima apa yang Anda kirimkan.</value></data>
 	<data name="Chat.IncognitoChatDisclosureSummary"><value>Tidak disimpan · Dihapus setelah ~30 mnt</value></data>
 	<data name="Chat.IncognitoChatExpiredToast"><value>Obrolan penyamaran kedaluwarsa dan dihapus.</value></data>
@@ -945,7 +918,6 @@
   <data name="Chat.Project.ChangesLimit" xml:space="preserve"><value>Menampilkan hingga 2.000 perubahan. Kurangi perubahan melalui klien Git.</value></data>
   <data name="Chat.Project.RepositoryScope" xml:space="preserve"><value>Perubahan repositori mencakup suntingan semua percakapan dan alat lain.</value></data>
   <data name="Chat.Project.Choose" xml:space="preserve"><value>Pilih proyek untuk meninjau perubahan Git.</value></data>
-  <data name="Chat.Project.SendFirst" xml:space="preserve"><value>Kirim pesan untuk menjelajahi folder agen.</value></data>
   <data name="Chat.Project.NoChanges" xml:space="preserve"><value>Tidak ada perubahan.</value></data>
   <data name="Chat.Project.staged" xml:space="preserve"><value>Dalam staging</value></data>
   <data name="Chat.Project.unstaged" xml:space="preserve"><value>Belum staging</value></data>

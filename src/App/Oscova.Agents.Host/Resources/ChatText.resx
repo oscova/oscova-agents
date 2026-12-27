@@ -128,9 +128,6 @@
 	<data name="Chat.CheckingAvailability">
 		<value>Checking availability</value>
 	</data>
-	<data name="Chat.DefaultInputPlaceholder">
-		<value>Type your message...</value>
-	</data>
 	<data name="Chat.DeleteThreadConfirmMessage">
 		<value>Delete this chat? This cannot be undone. Its staged attachments, generated images and tool-output files are deleted too, even if you save edits to them first. Ordinary workspace and project files remain.</value>
 	</data>
@@ -178,9 +175,6 @@
 	</data>
 	<data name="Chat.NoConversationsFound">
 		<value>No conversations found</value>
-	</data>
-	<data name="Chat.NoModelProviderConfigured">
-		<value>No model provider configured</value>
 	</data>
 	<data name="Chat.NoModelProvidersConfigured">
 		<value>No model providers configured</value>
@@ -636,9 +630,6 @@
 	<data name="Chat.UnsupportedFileType">
 		<value>'{0}' isn't a supported file type yet.</value>
 	</data>
-	<data name="Chat.UsingProviderPrefix">
-		<value>Using</value>
-	</data>
 	<data name="Chat.VoiceModeListeningPlaceholder">
 		<value>Listening...</value>
 	</data>
@@ -665,7 +656,6 @@
 	<data name="Chat.ToolCard.DocumentTitle"><value>Reading document</value></data>
 	<data name="Chat.ToolCard.ExternalTitle"><value>Online lookup</value></data>
 	<data name="Chat.ToolCard.FileChangeTitle"><value>Changing file</value></data>
-	<data name="Chat.ToolCard.FileLabel"><value>File</value></data>
 	<data name="Chat.ToolCard.FileReadTitle"><value>Reading file</value></data>
 	<data name="Chat.ToolCard.Installing"><value>Installing...</value></data>
 	<data name="Chat.ToolCard.MemoryTitle"><value>Using memory</value></data>
@@ -692,8 +682,6 @@
 	<data name="Chat.SpeechModelsUnavailableTooltip"><value>Speech models are unavailable. Set up speech in Settings → Speech.</value></data>
 	<data name="Chat.ToolApprovalTitle"><value>Tool approval required</value></data>
 	<data name="Chat.ToolApprovalArgumentsLabel"><value>Arguments</value></data>
-	<data name="Chat.ToolApprovalApproveButton"><value>Approve</value></data>
-	<data name="Chat.ToolApprovalRejectButton"><value>Reject</value></data>
 	<data name="Chat.ToolApprovalSubmitFailed"><value>Unable to submit that approval.</value></data>
 	<data name="Chat.ToolApprovalSkillCreateMessage"><value>Approve creating this skill?</value></data>
 	<data name="Chat.ToolApprovalSkillUpdateMessage"><value>Approve updating this skill?</value></data>
@@ -729,11 +717,9 @@
 	<data name="Chat.ToolApprovalTaskAutoApproveWarning"><value>Approving this task change allows approval-required tools to run unattended. Host shell commands can change the machine running Oscova.</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetLabel"><value>Execution target</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetHost"><value>Host</value></data>
-	<data name="Chat.ToolApprovalExecutionTargetContainer"><value>Docker</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetDisabled"><value>Shell execution disabled</value></data>
 	<data name="Chat.ToolApprovalExecutionTargetUnavailable"><value>Execution target unavailable</value></data>
 	<data name="Chat.ToolApprovalHostWarning"><value>Runs on the machine running Oscova with its operating-system account's permissions.</value></data>
-	<data name="Chat.ToolApprovalContainerWarning"><value>Runs inside Docker with granted folders mounted.</value></data>
 	<data name="Chat.ToolApprovalScriptWarning"><value>Approval runs the whole script. Commands inside it are not approved separately.</value></data>
 	<data name="Chat.ApprovalModeSelectorPrefix"><value>Approvals:</value></data>
 	<data name="Chat.ApprovalModeUsePolicy"><value>Use agent policy</value></data>
@@ -764,23 +750,14 @@
 	<data name="Chat.ContextWindowWarning.OverageLabel"><value>Estimated overage</value></data>
 	<data name="Chat.ContextWindowWarning.ProviderLabel"><value>Provider</value></data>
 	<data name="Chat.ContextWindowWarning.SummaryFormat"><value>{0} estimates {1:N0} input tokens plus {2:N0} reserved output tokens for a {3:N0}-token window, about {4:N0} tokens over.</value></data>
-	<data name="Chat.Activity.CommandRanTitle"><value>Ran command</value></data>
 	<data name="Chat.Activity.Collapse"><value>Close workspace</value></data>
 	<data name="Chat.Activity.DetailsTitle"><value>Workspace</value></data>
-	<data name="Chat.Activity.FileReadTitle"><value>Read file</value></data>
-	<data name="Chat.Activity.FileUpdatedTitle"><value>Updated file</value></data>
-	<data name="Chat.Activity.InProgress"><value>In progress</value></data>
 	<data name="Chat.Activity.JumpToLatest"><value>Jump to latest</value></data>
 	<data name="Chat.Activity.ManyActivitiesFormat"><value>{0} activities</value></data>
-	<data name="Chat.Activity.MemoryReadTitle"><value>Read memory</value></data>
 	<data name="Chat.Activity.OneActivity"><value>1 activity</value></data>
 	<data name="Chat.Activity.Open"><value>Open workspace</value></data>
-	<data name="Chat.Activity.SkillUsedTitle"><value>Used skill</value></data>
-	<data name="Chat.Activity.StatusSuccess"><value>Success</value></data>
 	<data name="Chat.Activity.UseStandardView"><value>Return to chat</value></data>
 	<data name="Chat.Activity.UseWideView"><value>Enter full view</value></data>
-	<data name="Chat.Activity.WebSearchedTitle"><value>Searched the web</value></data>
-	<data name="Chat.Activity.WorkspaceSearchedTitle"><value>Searched workspace</value></data>
 	<data name="Chat.ResizeThreadListLabel"><value>Resize conversation list</value></data>
 	<data name="Chat.ResizeDetailsPanelLabel"><value>Resize workspace panel</value></data>
 	<data name="Chat.Artifacts.Tab"><value>Artifacts</value></data>
@@ -789,7 +766,6 @@
 	<data name="Chat.Artifacts.Download"><value>Download artifact</value></data>
 	<data name="Chat.Artifacts.PreviewUnavailable"><value>This preview is no longer available.</value></data>
 	<data name="Chat.Artifacts.DownloadOnly"><value>Preview is not available for this file type.</value></data>
-	<data name="Chat.Artifacts.FileType"><value>File</value></data>
 	<data name="Chat.IncognitoChatDisclosure"><value>This chat is not saved. It is deleted when you sign out, after about 30 minutes of inactivity, or when Oscova restarts. Attachments are deleted with it. External models and tools may still receive what you send.</value></data>
 	<data name="Chat.IncognitoChatDisclosureSummary"><value>Not saved · Clears after ~30 min</value></data>
 	<data name="Chat.IncognitoChatExpiredToast"><value>Incognito chat expired and was deleted.</value></data>
@@ -873,7 +849,6 @@
   <data name="Chat.Project.ChangesLimit" xml:space="preserve"><value>Showing up to 2,000 changes. Narrow the changes in your Git client.</value></data>
   <data name="Chat.Project.RepositoryScope" xml:space="preserve"><value>Repository-wide changes include edits from all chats and other tools.</value></data>
   <data name="Chat.Project.Choose" xml:space="preserve"><value>Choose a project to review Git changes.</value></data>
-  <data name="Chat.Project.SendFirst" xml:space="preserve"><value>Send a message to browse this agent's folders.</value></data>
   <data name="Chat.Project.NoChanges" xml:space="preserve"><value>No changes.</value></data>
   <data name="Chat.Project.staged" xml:space="preserve"><value>Staged</value></data>
   <data name="Chat.Project.unstaged" xml:space="preserve"><value>Unstaged</value></data>

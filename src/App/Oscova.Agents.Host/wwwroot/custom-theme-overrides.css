@@ -425,22 +425,7 @@ body:has(#layout-sidebar) .dropdown-content {
     }
 }
 
-/* Light themes keep page heroes neutral so primary text stays clear over the wallpaper. */
-html[data-theme="light"] body:has(#layout-sidebar) .app-page-hero {
-    background-color: color-mix(in oklab, var(--app-solid-base-100) 68%, transparent);
-    border: 1px solid var(--app-glass-border);
-    -webkit-backdrop-filter: blur(18px) saturate(115%);
-    backdrop-filter: blur(18px) saturate(115%);
-}
-
 @media (prefers-color-scheme: light) {
-    :root:not([data-theme]) body:has(#layout-sidebar) .app-page-hero {
-        background-color: color-mix(in oklab, var(--app-solid-base-100) 68%, transparent);
-        border: 1px solid var(--app-glass-border);
-        -webkit-backdrop-filter: blur(18px) saturate(115%);
-        backdrop-filter: blur(18px) saturate(115%);
-    }
-
     :root:not([data-theme])[data-wallpaper-effects="off"] :is(
         #layout-content:has(.custom-settings-page),
         .custom-settings-page,
@@ -514,12 +499,6 @@ html[data-theme="light"] body:has(#layout-sidebar) .app-page-hero {
 
 html[data-wallpaper-effects="off"] body:has(#layout-sidebar) #layout-root {
     background-image: none;
-}
-
-html[data-wallpaper-effects="off"] body:has(#layout-sidebar) .app-page-hero {
-    background-color: var(--app-solid-base-100);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
 }
 
 html[data-wallpaper-effects="off"] #layout-sidebar[data-theme="dark"] {

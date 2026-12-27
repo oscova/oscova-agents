@@ -110,26 +110,11 @@
 	<data name="Navigation.Manage">
 		<value>ترتیبات</value>
 	</data>
-	<data name="Navigation.Orchestration">
-		<value>آرکیسٹریشن</value>
-	</data>
-	<data name="Navigation.AgentTasks">
-		<value>ایجنٹ ٹاسکس</value>
-	</data>
 	<data name="Navigation.Administration">
 		<value>انتظامیہ</value>
 	</data>
-	<data name="Navigation.ToggleSidebarHover">
-		<value>سائیڈ بار ہاور تبدیل کریں</value>
-	</data>
 	<data name="Navigation.CloseSidebar">
 		<value>سائیڈ بار بند کریں</value>
-	</data>
-	<data name="Navigation.ToggleSidebar">
-		<value>سائیڈ بار تبدیل کریں</value>
-	</data>
-	<data name="Navigation.ToggleTheme">
-		<value>تھیم تبدیل کریں</value>
 	</data>
 	<data name="Navigation.OpenCustomization">
 		<value>تخصیص کھولیں</value>
@@ -137,7 +122,6 @@
 	<data name="Navigation.SettingsMenuTrigger">
 		<value>{0} مینو ٹریگر</value>
 	</data>
-	<data name="Navigation.ToggleLayoutSidebar"><value>لے آؤٹ سائیڈ بار تبدیل کریں</value></data>
 	<data name="Navigation.Customization"><value>تخصیص</value></data>
 	<data name="Navigation.Reset"><value>دوبارہ ترتیب دیں</value></data>
 	<data name="Navigation.CustomizationResetToast"><value>تخصیص پہلے سے طے شدہ ترتیبات پر بحال کر دی گئی۔</value></data>
@@ -165,7 +149,6 @@
 	<data name="Navigation.HelpButtonAriaLabel"><value>مدد کھولیں</value></data>
 	<data name="Navigation.Dashboard"><value>ڈیش بورڈ</value></data>
 	<data name="Navigation.Dashboard.Window"><value>پچھلے 30 دن</value></data>
-	<data name="Navigation.Dashboard.Loading"><value>ڈیش بورڈ لوڈ ہو رہا ہے...</value></data>
 	<data name="Navigation.Dashboard.Error"><value>ڈیش بورڈ میٹرکس لوڈ نہیں ہو سکے۔</value></data>
 	<data name="Navigation.Dashboard.Empty"><value>ابھی تک کوئی میٹرکس نہیں ہیں</value></data>
 	<data name="Navigation.Dashboard.EmptyHint"><value>اس ڈیش بورڈ کو بھرنا شروع کرنے کے لیے چیٹ یا ایجنٹ کا کام چلائیں۔</value></data>
@@ -181,30 +164,22 @@
 	<data name="Navigation.Dashboard.TaskRuns"><value>ٹاسک رنز</value></data>
 	<data name="Navigation.Dashboard.Agents"><value>ایجنٹس</value></data>
 	<data name="Navigation.Dashboard.ModelProviders"><value>ماڈل فراہم کنندگان</value></data>
-	<data name="Navigation.Dashboard.McpServers"><value>MCP سرورز</value></data>
-	<data name="Navigation.Dashboard.Skills"><value>مہارتیں</value></data>
 	<data name="Navigation.Dashboard.InputOutput"><value>ان پٹ / آؤٹ پٹ</value></data>
-	<data name="Navigation.Dashboard.Cloud"><value>کلاؤڈ</value></data>
-	<data name="Navigation.Dashboard.Local"><value>لوکل</value></data>
 	<data name="Navigation.Dashboard.AuditedEvents"><value>آڈٹ شدہ ڈیٹا خروج کے واقعات</value></data>
 	<data name="Navigation.Dashboard.OpenEgressAudit"><value>{0} واقعات کے لیے ڈیٹا خروج کی آڈٹ تفصیلات کھولیں</value></data>
 	<data name="Navigation.Dashboard.EgressAuditAction"><value>آڈٹ</value></data>
-	<data name="Navigation.Dashboard.TokenBreakdown"><value>ٹوکن کی تفصیلات</value></data>
 	<data name="Navigation.Dashboard.ByProvider"><value>بلحاظ فراہم کنندہ</value></data>
 	<data name="Navigation.Dashboard.ByAgent"><value>بلحاظ ایجنٹ</value></data>
 	<data name="Navigation.Dashboard.ByModel"><value>بلحاظ ماڈل</value></data>
 	<data name="Navigation.Dashboard.ToolUsage"><value>ٹول کا استعمال</value></data>
-	<data name="Navigation.Dashboard.Timeline"><value>حالیہ سرگرمی</value></data>
 	<data name="Navigation.Dashboard.AdminUsage"><value>صارف کے لحاظ سے استعمال (انتظامی منظر)</value></data>
 	<data name="Navigation.Dashboard.StorageByUser"><value>بلحاظ صارف اسٹوریج</value></data>
 	<data name="Navigation.Dashboard.Date"><value>تاریخ</value></data>
 	<data name="Navigation.Dashboard.Provider"><value>فراہم کنندہ</value></data>
 	<data name="Navigation.Dashboard.Agent"><value>ایجنٹ</value></data>
 	<data name="Navigation.Dashboard.Model"><value>ماڈل</value></data>
-	<data name="Navigation.Dashboard.Tool"><value>ٹول</value></data>
 	<data name="Navigation.Dashboard.Succeeded"><value>کامیاب</value></data>
 	<data name="Navigation.Dashboard.Failed"><value>ناکام</value></data>
-	<data name="Navigation.Dashboard.User"><value>صارف</value></data>
 	<data name="Navigation.Dashboard.Tokens"><value>ٹوکنز</value></data>
 	<data name="Navigation.Dashboard.File"><value>فائل</value></data>
 	<data name="Navigation.Dashboard.Files"><value>فائلیں</value></data>
@@ -219,7 +194,6 @@
 	<data name="Navigation.Dashboard.TaskSuccessRate"><value>ٹاسک کی کامیابی کی شرح</value></data>
 	<data name="Navigation.Dashboard.AverageTaskDuration"><value>ٹاسک کا اوسط دورانیہ</value></data>
 	<data name="Navigation.Dashboard.Fallbacks"><value>فال بیکس</value></data>
-	<data name="Navigation.Dashboard.LocalCloudMix"><value>لوکل / کلاؤڈ کا تناسب</value></data>
 	<data name="Navigation.Dashboard.Distribution"><value>استعمال کی تقسیم</value></data>
 	<data name="Navigation.Dashboard.TokenMix"><value>ٹوکن مکس</value></data>
 	<data name="Navigation.Dashboard.SecondsShort"><value>سیکنڈ</value></data>

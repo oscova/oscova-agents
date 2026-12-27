@@ -36,7 +36,6 @@
 	<data name="Auth.ShowPasswordLabel"><value>Show password</value></data>
 	<data name="Auth.LoggingInButton"><value>Logging in...</value></data>
 	<data name="Auth.LoginButton"><value>Login</value></data>
-	<data name="Auth.InvalidCredentialsError"><value>Invalid username or password.</value></data>
 	<data name="Auth.InvalidLoginTicketError"><value>Your login session expired. Please try again.</value></data>
 	<data name="Auth.InvalidProfileError"><value>That profile is no longer available.</value></data>
 	<data name="Auth.LoginFailedError"><value>Login failed. Please try again.</value></data>
@@ -55,8 +54,6 @@
 	<data name="Auth.Home.AdminPasswordSignInButton"><value>Password sign-in</value></data>
 	<data name="Auth.Home.PinSessionExpiredError"><value>Your sign-in session expired. Please try again.</value></data>
 	<data name="Auth.Home.ChooseProfileFirstError"><value>Choose a profile first.</value></data>
-	<data name="Auth.Home.MissingPinError"><value>This profile doesn't have a PIN yet. Ask the operator to set one.</value></data>
-	<data name="Auth.Home.InvalidPinError"><value>Invalid PIN.</value></data>
 	<data name="Auth.Home.PinValidationError"><value>PIN must be 6–64 digits (0–9).</value></data>
 	<data name="Auth.AdminLogin.BackButton"><value>Back to profile sign-in</value></data>
 	<data name="Auth.AdminSetup.Title"><value>Create the first operator</value></data>
@@ -77,7 +74,6 @@
 	<data name="Auth.AdminSetup.CreateAdminButton"><value>Create operator</value></data>
 	<data name="Auth.AdminSetup.RestoreTitle"><value>Restore from backup</value></data>
 	<data name="Auth.AdminSetup.RestoreDescription"><value>Use this only on a fresh install. Select an encrypted .oscb backup and enter its passphrase.</value></data>
-	<data name="Auth.AdminSetup.RestoreFileLabel"><value>Backup file</value></data>
 	<data name="Auth.AdminSetup.RestorePassphraseLabel"><value>Backup passphrase</value></data>
 	<data name="Auth.AdminSetup.RestorePassphrasePlaceholder"><value>Enter the backup passphrase</value></data>
 	<data name="Auth.AdminSetup.RestoreButton"><value>Restore backup</value></data>
@@ -90,7 +86,6 @@
 	<data name="Auth.AdminSetup.Created"><value>Operator created. Sign in with your new account.</value></data>
 	<data name="Auth.AdminSetup.RestoreFailed"><value>The backup could not be restored.</value></data>
 	<data name="Auth.AdminSetup.RestoreInProgress"><value>Restoring the backup can take a minute. Keep this window open while Oscova prepares the restart.</value></data>
-	<data name="Auth.AdminSetup.RestoreRestarting"><value>Backup restored. Oscova is restarting...</value></data>
 	<data name="Auth.AdminSetup.PasswordsDoNotMatchError"><value>Passwords do not match.</value></data>
 	<data name="Auth.AdminSetup.UsernameExistsError"><value>A user with this username already exists.</value></data>
 	<data name="Auth.AdminSetup.EmailExistsError"><value>A user with this email already exists.</value></data>

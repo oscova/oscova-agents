@@ -36,7 +36,6 @@
 	<data name="Auth.ShowPasswordLabel"><value>पासवर्ड दिखाएं</value></data>
 	<data name="Auth.LoggingInButton"><value>लॉग इन हो रहा है...</value></data>
 	<data name="Auth.LoginButton"><value>लॉग इन करें</value></data>
-	<data name="Auth.InvalidCredentialsError"><value>अमान्य उपयोगकर्ता नाम या पासवर्ड।</value></data>
 	<data name="Auth.InvalidLoginTicketError"><value>आपका लॉगिन सत्र समाप्त हो गया है। कृपया पुनः प्रयास करें।</value></data>
 	<data name="Auth.InvalidProfileError"><value>वह प्रोफ़ाइल अब उपलब्ध नहीं है।</value></data>
 	<data name="Auth.LoginFailedError"><value>लॉगिन विफल रहा। कृपया पुनः प्रयास करें।</value></data>
@@ -55,8 +54,6 @@
 	<data name="Auth.Home.AdminPasswordSignInButton"><value>पासवर्ड से साइन इन</value></data>
 	<data name="Auth.Home.PinSessionExpiredError"><value>आपका साइन-इन सत्र समाप्त हो गया है। कृपया पुनः प्रयास करें।</value></data>
 	<data name="Auth.Home.ChooseProfileFirstError"><value>पहले एक प्रोफ़ाइल चुनें।</value></data>
-	<data name="Auth.Home.MissingPinError"><value>इस प्रोफ़ाइल में अभी कोई पिन नहीं है। ऑपरेटर से एक सेट करने के लिए कहें।</value></data>
-	<data name="Auth.Home.InvalidPinError"><value>अमान्य पिन।</value></data>
 	<data name="Auth.Home.PinValidationError"><value>पिन में 6–64 अंक (0–9) होने चाहिए।</value></data>
 	<data name="Auth.AdminLogin.BackButton"><value>प्रोफ़ाइल साइन-इन पर वापस जाएं</value></data>
 	<data name="Auth.AdminSetup.Title"><value>पहला ऑपरेटर बनाएं</value></data>
@@ -77,7 +74,6 @@
 	<data name="Auth.AdminSetup.CreateAdminButton"><value>ऑपरेटर बनाएं</value></data>
 	<data name="Auth.AdminSetup.RestoreTitle"><value>बैकअप से पुनर्स्थापित करें</value></data>
 	<data name="Auth.AdminSetup.RestoreDescription"><value>इसे केवल नए इंस्टॉलेशन पर उपयोग करें। एक एन्क्रिप्टेड .oscb बैकअप फ़ाइल चुनें और उसका पासफ़्रेज़ दर्ज करें।</value></data>
-	<data name="Auth.AdminSetup.RestoreFileLabel"><value>बैकअप फ़ाइल</value></data>
 	<data name="Auth.AdminSetup.RestorePassphraseLabel"><value>बैकअप पासफ़्रेज़</value></data>
 	<data name="Auth.AdminSetup.RestorePassphrasePlaceholder"><value>बैकअप पासफ़्रेज़ दर्ज करें</value></data>
 	<data name="Auth.AdminSetup.RestoreButton"><value>बैकअप पुनर्स्थापित करें</value></data>
@@ -90,7 +86,6 @@
 	<data name="Auth.AdminSetup.Created"><value>ऑपरेटर बन गया। अपने नए खाते से साइन इन करें।</value></data>
 	<data name="Auth.AdminSetup.RestoreFailed"><value>बैकअप पुनर्स्थापित नहीं किया जा सका।</value></data>
 	<data name="Auth.AdminSetup.RestoreInProgress"><value>बैकअप पुनर्स्थापित करने में एक मिनट लग सकता है। जब Oscova रीस्टार्ट की तैयारी कर रहा हो, तब इस विंडो को खुला रखें।</value></data>
-	<data name="Auth.AdminSetup.RestoreRestarting"><value>बैकअप पुनर्स्थापित हुआ। Oscova रीस्टार्ट हो रहा है...</value></data>
 	<data name="Auth.AdminSetup.PasswordsDoNotMatchError"><value>पासवर्ड मेल नहीं खाते।</value></data>
 	<data name="Auth.AdminSetup.UsernameExistsError"><value>इस उपयोगकर्ता नाम वाला उपयोगकर्ता पहले से मौजूद है।</value></data>
 	<data name="Auth.AdminSetup.EmailExistsError"><value>इस ईमेल वाला उपयोगकर्ता पहले से मौजूद है।</value></data>

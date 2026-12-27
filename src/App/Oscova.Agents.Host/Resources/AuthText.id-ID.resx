@@ -36,7 +36,6 @@
 	<data name="Auth.ShowPasswordLabel"><value>Tampilkan kata sandi</value></data>
 	<data name="Auth.LoggingInButton"><value>Sedang masuk...</value></data>
 	<data name="Auth.LoginButton"><value>Masuk</value></data>
-	<data name="Auth.InvalidCredentialsError"><value>Nama pengguna atau kata sandi tidak valid.</value></data>
 	<data name="Auth.InvalidLoginTicketError"><value>Sesi masuk Anda telah kedaluwarsa. Silakan coba lagi.</value></data>
 	<data name="Auth.InvalidProfileError"><value>Profil tersebut tidak lagi tersedia.</value></data>
 	<data name="Auth.LoginFailedError"><value>Gagal masuk. Silakan coba lagi.</value></data>
@@ -55,8 +54,6 @@
 	<data name="Auth.Home.AdminPasswordSignInButton"><value>Masuk dengan kata sandi</value></data>
 	<data name="Auth.Home.PinSessionExpiredError"><value>Sesi masuk Anda telah kedaluwarsa. Silakan coba lagi.</value></data>
 	<data name="Auth.Home.ChooseProfileFirstError"><value>Pilih profil terlebih dahulu.</value></data>
-	<data name="Auth.Home.MissingPinError"><value>Profil ini belum memiliki PIN. Minta operator untuk mengaturnya.</value></data>
-	<data name="Auth.Home.InvalidPinError"><value>PIN tidak valid.</value></data>
 	<data name="Auth.Home.PinValidationError"><value>PIN harus terdiri dari 6–64 digit (0–9).</value></data>
 	<data name="Auth.AdminLogin.BackButton"><value>Kembali ke masuk profil</value></data>
 	<data name="Auth.AdminSetup.Title"><value>Buat operator pertama</value></data>
@@ -77,7 +74,6 @@
 	<data name="Auth.AdminSetup.CreateAdminButton"><value>Buat operator</value></data>
 	<data name="Auth.AdminSetup.RestoreTitle"><value>Pulihkan dari cadangan</value></data>
 	<data name="Auth.AdminSetup.RestoreDescription"><value>Gunakan ini hanya pada instalasi baru. Pilih file cadangan .oscb terenkripsi dan masukkan frasa sandinya.</value></data>
-	<data name="Auth.AdminSetup.RestoreFileLabel"><value>File cadangan</value></data>
 	<data name="Auth.AdminSetup.RestorePassphraseLabel"><value>Frasa sandi cadangan</value></data>
 	<data name="Auth.AdminSetup.RestorePassphrasePlaceholder"><value>Masukkan frasa sandi cadangan</value></data>
 	<data name="Auth.AdminSetup.RestoreButton"><value>Pulihkan cadangan</value></data>
@@ -90,7 +86,6 @@
 	<data name="Auth.AdminSetup.Created"><value>Operator dibuat. Masuk dengan akun baru Anda.</value></data>
 	<data name="Auth.AdminSetup.RestoreFailed"><value>Cadangan tidak dapat dipulihkan.</value></data>
 	<data name="Auth.AdminSetup.RestoreInProgress"><value>Memulihkan cadangan mungkin memakan waktu sebentar. Biarkan jendela ini terbuka saat Oscova menyiapkan mulai ulang.</value></data>
-	<data name="Auth.AdminSetup.RestoreRestarting"><value>Cadangan dipulihkan. Oscova sedang memulai ulang...</value></data>
 	<data name="Auth.AdminSetup.PasswordsDoNotMatchError"><value>Kata sandi tidak cocok.</value></data>
 	<data name="Auth.AdminSetup.UsernameExistsError"><value>Pengguna dengan nama pengguna ini sudah ada.</value></data>
 	<data name="Auth.AdminSetup.EmailExistsError"><value>Pengguna dengan email ini sudah ada.</value></data>

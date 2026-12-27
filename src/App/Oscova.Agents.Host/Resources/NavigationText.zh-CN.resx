@@ -110,26 +110,11 @@
 	<data name="Navigation.Manage">
 		<value>设置</value>
 	</data>
-	<data name="Navigation.Orchestration">
-		<value>编排</value>
-	</data>
-	<data name="Navigation.AgentTasks">
-		<value>智能体任务</value>
-	</data>
 	<data name="Navigation.Administration">
 		<value>管理</value>
 	</data>
-	<data name="Navigation.ToggleSidebarHover">
-		<value>切换侧边栏悬停展开</value>
-	</data>
 	<data name="Navigation.CloseSidebar">
 		<value>关闭侧边栏</value>
-	</data>
-	<data name="Navigation.ToggleSidebar">
-		<value>切换侧边栏</value>
-	</data>
-	<data name="Navigation.ToggleTheme">
-		<value>切换主题</value>
 	</data>
 	<data name="Navigation.OpenCustomization">
 		<value>打开自定义</value>
@@ -137,7 +122,6 @@
 	<data name="Navigation.SettingsMenuTrigger">
 		<value>{0} 菜单触发器</value>
 	</data>
-	<data name="Navigation.ToggleLayoutSidebar"><value>切换布局侧边栏</value></data>
 	<data name="Navigation.Customization"><value>自定义</value></data>
 	<data name="Navigation.Reset"><value>重置</value></data>
 	<data name="Navigation.CustomizationResetToast"><value>自定义已重置为默认值。</value></data>
@@ -165,7 +149,6 @@
 	<data name="Navigation.HelpButtonAriaLabel"><value>打开帮助</value></data>
 	<data name="Navigation.Dashboard"><value>仪表板</value></data>
 	<data name="Navigation.Dashboard.Window"><value>最近 30 天</value></data>
-	<data name="Navigation.Dashboard.Loading"><value>正在加载仪表板...</value></data>
 	<data name="Navigation.Dashboard.Error"><value>无法加载仪表板指标。</value></data>
 	<data name="Navigation.Dashboard.Empty"><value>暂无指标数据</value></data>
 	<data name="Navigation.Dashboard.EmptyHint"><value>发起对话或运行智能体任务以开始填充此仪表板。</value></data>
@@ -181,30 +164,22 @@
 	<data name="Navigation.Dashboard.TaskRuns"><value>任务运行次数</value></data>
 	<data name="Navigation.Dashboard.Agents"><value>智能体</value></data>
 	<data name="Navigation.Dashboard.ModelProviders"><value>模型提供商</value></data>
-	<data name="Navigation.Dashboard.McpServers"><value>MCP 服务器</value></data>
-	<data name="Navigation.Dashboard.Skills"><value>技能</value></data>
 	<data name="Navigation.Dashboard.InputOutput"><value>输入 / 输出</value></data>
-	<data name="Navigation.Dashboard.Cloud"><value>云端</value></data>
-	<data name="Navigation.Dashboard.Local"><value>本地</value></data>
 	<data name="Navigation.Dashboard.AuditedEvents"><value>已审计的数据出站事件</value></data>
 	<data name="Navigation.Dashboard.OpenEgressAudit"><value>打开 {0} 个事件的出站审计详情</value></data>
 	<data name="Navigation.Dashboard.EgressAuditAction"><value>审计</value></data>
-	<data name="Navigation.Dashboard.TokenBreakdown"><value>Token 明细</value></data>
 	<data name="Navigation.Dashboard.ByProvider"><value>按提供商</value></data>
 	<data name="Navigation.Dashboard.ByAgent"><value>按智能体</value></data>
 	<data name="Navigation.Dashboard.ByModel"><value>按模型</value></data>
 	<data name="Navigation.Dashboard.ToolUsage"><value>工具使用情况</value></data>
-	<data name="Navigation.Dashboard.Timeline"><value>近期活动</value></data>
 	<data name="Navigation.Dashboard.AdminUsage"><value>用户使用情况（管理员）</value></data>
 	<data name="Navigation.Dashboard.StorageByUser"><value>用户存储占用</value></data>
 	<data name="Navigation.Dashboard.Date"><value>日期</value></data>
 	<data name="Navigation.Dashboard.Provider"><value>提供商</value></data>
 	<data name="Navigation.Dashboard.Agent"><value>智能体</value></data>
 	<data name="Navigation.Dashboard.Model"><value>模型</value></data>
-	<data name="Navigation.Dashboard.Tool"><value>工具</value></data>
 	<data name="Navigation.Dashboard.Succeeded"><value>成功</value></data>
 	<data name="Navigation.Dashboard.Failed"><value>失败</value></data>
-	<data name="Navigation.Dashboard.User"><value>用户</value></data>
 	<data name="Navigation.Dashboard.Tokens"><value>Token</value></data>
 	<data name="Navigation.Dashboard.File"><value>文件</value></data>
 	<data name="Navigation.Dashboard.Files"><value>文件</value></data>
@@ -219,7 +194,6 @@
 	<data name="Navigation.Dashboard.TaskSuccessRate"><value>任务成功率</value></data>
 	<data name="Navigation.Dashboard.AverageTaskDuration"><value>平均任务时长</value></data>
 	<data name="Navigation.Dashboard.Fallbacks"><value>回退</value></data>
-	<data name="Navigation.Dashboard.LocalCloudMix"><value>本地 / 云端配比</value></data>
 	<data name="Navigation.Dashboard.Distribution"><value>使用分布</value></data>
 	<data name="Navigation.Dashboard.TokenMix"><value>Token 配比</value></data>
 	<data name="Navigation.Dashboard.SecondsShort"><value>秒</value></data>

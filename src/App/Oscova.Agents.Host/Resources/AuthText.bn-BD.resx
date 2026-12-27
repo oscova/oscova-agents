@@ -36,7 +36,6 @@
 	<data name="Auth.ShowPasswordLabel"><value>পাসওয়ার্ড দেখান</value></data>
 	<data name="Auth.LoggingInButton"><value>লগ ইন হচ্ছে...</value></data>
 	<data name="Auth.LoginButton"><value>লগ ইন</value></data>
-	<data name="Auth.InvalidCredentialsError"><value>অবৈধ ব্যবহারকারীর নাম বা পাসওয়ার্ড।</value></data>
 	<data name="Auth.InvalidLoginTicketError"><value>আপনার লগইন সেশনের মেয়াদ শেষ হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।</value></data>
 	<data name="Auth.InvalidProfileError"><value>সেই প্রোফাইলটি আর উপলব্ধ নেই।</value></data>
 	<data name="Auth.LoginFailedError"><value>লগইন ব্যর্থ হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।</value></data>
@@ -55,8 +54,6 @@
 	<data name="Auth.Home.AdminPasswordSignInButton"><value>পাসওয়ার্ড দিয়ে সাইন ইন</value></data>
 	<data name="Auth.Home.PinSessionExpiredError"><value>আপনার সাইন-ইন সেশনের মেয়াদ শেষ হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।</value></data>
 	<data name="Auth.Home.ChooseProfileFirstError"><value>প্রথমে একটি প্রোফাইল বেছে নিন।</value></data>
-	<data name="Auth.Home.MissingPinError"><value>এই প্রোফাইলে এখনও পিন সেট করা নেই। অপারেটরকে একটি পিন সেট করতে বলুন।</value></data>
-	<data name="Auth.Home.InvalidPinError"><value>অবৈধ পিন।</value></data>
 	<data name="Auth.Home.PinValidationError"><value>পিনে 6–64টি অঙ্ক (0–9) থাকতে হবে।</value></data>
 	<data name="Auth.AdminLogin.BackButton"><value>প্রোফাইল সাইন-ইনে ফিরে যান</value></data>
 	<data name="Auth.AdminSetup.Title"><value>প্রথম অপারেটর তৈরি করুন</value></data>
@@ -77,7 +74,6 @@
 	<data name="Auth.AdminSetup.CreateAdminButton"><value>অপারেটর তৈরি করুন</value></data>
 	<data name="Auth.AdminSetup.RestoreTitle"><value>ব্যাকআপ থেকে পুনরুদ্ধার করুন</value></data>
 	<data name="Auth.AdminSetup.RestoreDescription"><value>এটি শুধুমাত্র নতুন ইনস্টলেশনে ব্যবহার করুন। একটি এনক্রিপ্ট করা .oscb ব্যাকআপ ফাইল নির্বাচন করুন এবং পাসফ্রেজ দিন।</value></data>
-	<data name="Auth.AdminSetup.RestoreFileLabel"><value>ব্যাকআপ ফাইল</value></data>
 	<data name="Auth.AdminSetup.RestorePassphraseLabel"><value>ব্যাকআপ পাসফ্রেজ</value></data>
 	<data name="Auth.AdminSetup.RestorePassphrasePlaceholder"><value>ব্যাকআপ পাসফ্রেজ লিখুন</value></data>
 	<data name="Auth.AdminSetup.RestoreButton"><value>ব্যাকআপ পুনরুদ্ধার করুন</value></data>
@@ -90,7 +86,6 @@
 	<data name="Auth.AdminSetup.Created"><value>অপারেটর তৈরি হয়েছে। আপনার নতুন অ্যাকাউন্ট দিয়ে সাইন ইন করুন।</value></data>
 	<data name="Auth.AdminSetup.RestoreFailed"><value>ব্যাকআপ পুনরুদ্ধার করা যায়নি।</value></data>
 	<data name="Auth.AdminSetup.RestoreInProgress"><value>ব্যাকআপ পুনরুদ্ধার করতে এক মিনিট সময় লাগতে পারে। Oscova রিস্টার্টের প্রস্তুতি নেওয়ার সময় এই উইন্ডোটি খোলা রাখুন।</value></data>
-	<data name="Auth.AdminSetup.RestoreRestarting"><value>ব্যাকআপ পুনরুদ্ধার সম্পন্ন হয়েছে। Oscova রিস্টার্ট হচ্ছে...</value></data>
 	<data name="Auth.AdminSetup.PasswordsDoNotMatchError"><value>পাসওয়ার্ড দুটি মেলেনি।</value></data>
 	<data name="Auth.AdminSetup.UsernameExistsError"><value>এই ব্যবহারকারীর নামের একজন ব্যবহারকারী ইতিমধ্যেই বিদ্যমান।</value></data>
 	<data name="Auth.AdminSetup.EmailExistsError"><value>এই ইমেলের একজন ব্যবহারকারী ইতিমধ্যেই বিদ্যমান।</value></data>

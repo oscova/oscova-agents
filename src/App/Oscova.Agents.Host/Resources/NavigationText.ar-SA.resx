@@ -110,26 +110,11 @@
 	<data name="Navigation.Manage">
 		<value>الإعدادات</value>
 	</data>
-	<data name="Navigation.Orchestration">
-		<value>التنسيق</value>
-	</data>
-	<data name="Navigation.AgentTasks">
-		<value>مهام الوكيل</value>
-	</data>
 	<data name="Navigation.Administration">
 		<value>الإدارة</value>
 	</data>
-	<data name="Navigation.ToggleSidebarHover">
-		<value>تبديل إظهار الشريط الجانبي عند تمرير المؤشر</value>
-	</data>
 	<data name="Navigation.CloseSidebar">
 		<value>إغلاق الشريط الجانبي</value>
-	</data>
-	<data name="Navigation.ToggleSidebar">
-		<value>تبديل الشريط الجانبي</value>
-	</data>
-	<data name="Navigation.ToggleTheme">
-		<value>تبديل المظهر</value>
 	</data>
 	<data name="Navigation.OpenCustomization">
 		<value>فتح التخصيص</value>
@@ -137,7 +122,6 @@
 	<data name="Navigation.SettingsMenuTrigger">
 		<value>مشغّل قائمة {0}</value>
 	</data>
-	<data name="Navigation.ToggleLayoutSidebar"><value>تبديل الشريط الجانبي للتخطيط</value></data>
 	<data name="Navigation.Customization"><value>التخصيص</value></data>
 	<data name="Navigation.Reset"><value>إعادة تعيين</value></data>
 	<data name="Navigation.CustomizationResetToast"><value>تمت إعادة تعيين التخصيص إلى الإعدادات الافتراضية.</value></data>
@@ -165,7 +149,6 @@
 	<data name="Navigation.HelpButtonAriaLabel"><value>فتح المساعدة</value></data>
 	<data name="Navigation.Dashboard"><value>لوحة التحكم</value></data>
 	<data name="Navigation.Dashboard.Window"><value>آخر 30 يومًا</value></data>
-	<data name="Navigation.Dashboard.Loading"><value>جارٍ تحميل لوحة التحكم...</value></data>
 	<data name="Navigation.Dashboard.Error"><value>تعذر تحميل مقاييس لوحة التحكم.</value></data>
 	<data name="Navigation.Dashboard.Empty"><value>لا توجد مقاييس بعد</value></data>
 	<data name="Navigation.Dashboard.EmptyHint"><value>شغّل دردشة أو مهمة وكيل لبدء ملء لوحة التحكم هذه.</value></data>
@@ -181,30 +164,22 @@
 	<data name="Navigation.Dashboard.TaskRuns"><value>تشغيلات المهام</value></data>
 	<data name="Navigation.Dashboard.Agents"><value>الوكلاء</value></data>
 	<data name="Navigation.Dashboard.ModelProviders"><value>مزودو النماذج</value></data>
-	<data name="Navigation.Dashboard.McpServers"><value>خوادم MCP</value></data>
-	<data name="Navigation.Dashboard.Skills"><value>المهارات</value></data>
 	<data name="Navigation.Dashboard.InputOutput"><value>الإدخال / الإخراج</value></data>
-	<data name="Navigation.Dashboard.Cloud"><value>سحابي</value></data>
-	<data name="Navigation.Dashboard.Local"><value>محلي</value></data>
 	<data name="Navigation.Dashboard.AuditedEvents"><value>أحداث خروج البيانات المدققة</value></data>
 	<data name="Navigation.Dashboard.OpenEgressAudit"><value>فتح تفاصيل تدقيق خروج البيانات لـ {0} من الأحداث</value></data>
 	<data name="Navigation.Dashboard.EgressAuditAction"><value>التدقيق</value></data>
-	<data name="Navigation.Dashboard.TokenBreakdown"><value>تفصيل الرموز</value></data>
 	<data name="Navigation.Dashboard.ByProvider"><value>حسب المزود</value></data>
 	<data name="Navigation.Dashboard.ByAgent"><value>حسب الوكيل</value></data>
 	<data name="Navigation.Dashboard.ByModel"><value>حسب النموذج</value></data>
 	<data name="Navigation.Dashboard.ToolUsage"><value>استخدام الأدوات</value></data>
-	<data name="Navigation.Dashboard.Timeline"><value>النشاط الأخير</value></data>
 	<data name="Navigation.Dashboard.AdminUsage"><value>الاستخدام حسب المستخدم (للإدارة)</value></data>
 	<data name="Navigation.Dashboard.StorageByUser"><value>التخزين حسب المستخدم</value></data>
 	<data name="Navigation.Dashboard.Date"><value>التاريخ</value></data>
 	<data name="Navigation.Dashboard.Provider"><value>المزود</value></data>
 	<data name="Navigation.Dashboard.Agent"><value>الوكيل</value></data>
 	<data name="Navigation.Dashboard.Model"><value>النموذج</value></data>
-	<data name="Navigation.Dashboard.Tool"><value>الأداة</value></data>
 	<data name="Navigation.Dashboard.Succeeded"><value>ناجحة</value></data>
 	<data name="Navigation.Dashboard.Failed"><value>فاشلة</value></data>
-	<data name="Navigation.Dashboard.User"><value>المستخدم</value></data>
 	<data name="Navigation.Dashboard.Tokens"><value>الرموز</value></data>
 	<data name="Navigation.Dashboard.File"><value>ملف</value></data>
 	<data name="Navigation.Dashboard.Files"><value>ملفات</value></data>
@@ -219,7 +194,6 @@
 	<data name="Navigation.Dashboard.TaskSuccessRate"><value>معدل نجاح المهام</value></data>
 	<data name="Navigation.Dashboard.AverageTaskDuration"><value>متوسط مدة المهمة</value></data>
 	<data name="Navigation.Dashboard.Fallbacks"><value>البدائل الاحتياطية</value></data>
-	<data name="Navigation.Dashboard.LocalCloudMix"><value>مزيج محلي / سحابي</value></data>
 	<data name="Navigation.Dashboard.Distribution"><value>توزيع الاستخدام</value></data>
 	<data name="Navigation.Dashboard.TokenMix"><value>مزيج الرموز</value></data>
 	<data name="Navigation.Dashboard.SecondsShort"><value>ث</value></data>

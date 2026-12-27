@@ -110,10 +110,6 @@
 		<value>Tutup</value>
 
 	</data>
-	<data name="Common.Connected">
-		<value>Terhubung</value>
-
-	</data>
 	<data name="Common.CopyName">
 		<value>Salinan</value>
 
@@ -128,10 +124,6 @@
 	</data>
 	<data name="Common.Description">
 		<value>Deskripsi</value>
-
-	</data>
-	<data name="Common.Disconnected">
-		<value>Terputus</value>
 
 	</data>
 	<data name="Common.Download">
@@ -228,7 +220,6 @@
 	<data name="Common.Assistant"><value>Asisten</value></data>
 	<data name="Common.Clear"><value>Bersihkan</value></data>
 	<data name="Common.ConfirmPassword"><value>Konfirmasi kata sandi</value></data>
-	<data name="Common.Content"><value>Konten</value></data>
 	<data name="Common.CurrentPassword"><value>Kata sandi saat ini</value></data>
 	<data name="Common.Email"><value>Email</value></data>
 	<data name="Common.FullName"><value>Nama lengkap</value></data>
@@ -262,9 +253,6 @@
 	<data name="Dialog.ClearLogConfirmMessage"><value>Apakah Anda yakin ingin menghapus berkas log saat ini? Tindakan ini tidak dapat dibatalkan.</value></data>
 	<data name="Dialog.ClearLogConfirmTitle"><value>Konfirmasi Pembersihan Log</value></data>
 	<data name="Dialog.ClearLogTitleAttribute"><value>Hapus berkas log saat ini</value></data>
-	<data name="Dialog.CloseChatMemoryLabel"><value>Tutup dialog memori obrolan</value></data>
-	<data name="Dialog.CloseLogsLabel"><value>Tutup dialog log</value></data>
-	<data name="Dialog.CloseProfileLabel"><value>Tutup dialog profil</value></data>
 	<data name="Dialog.ContentTypeCall"><value>panggilan</value></data>
 	<data name="Dialog.ContentTypeReasoning"><value>Penalaran</value></data>
 	<data name="Dialog.ContentTypeResult"><value>hasil</value></data>
@@ -273,7 +261,6 @@
 	<data name="Dialog.FailedLoadChatMemoryError"><value>Gagal memuat memori obrolan:</value></data>
 	<data name="Dialog.FailedLoadLogsError"><value>Gagal memuat log:</value></data>
 	<data name="Dialog.InspectorJsonTab"><value>JSON</value></data>
-	<data name="Dialog.InspectorVisualTab"><value>Visual</value></data>
 	<data name="Dialog.LogDetailException"><value>Pengecualian</value></data>
 	<data name="Dialog.LogDetailMetadata"><value>Metadata</value></data>
 	<data name="Dialog.LogEntriesCount"><value>{0} entri</value></data>
@@ -296,7 +283,6 @@
 	<data name="Dialog.NoStructuredLogsFound"><value>Tidak ada berkas log terstruktur yang ditemukan. Log akan muncul di sini setelah aplikasi menulis entri baru.</value></data>
 	<data name="Notifications.AllTab"><value>Semua</value></data>
 	<data name="Notifications.Clear"><value>Hapus notifikasi</value></data>
-	<data name="Notifications.DetailKindLabel"><value>Jenis</value></data>
 	<data name="Notifications.DialogTitle"><value>Notifikasi</value></data>
 	<data name="Notifications.EmptyState"><value>Semua sudah selesai dibaca.</value></data>
 	<data name="Notifications.MarkAllRead"><value>Tandai semua sudah dibaca</value></data>
@@ -306,13 +292,10 @@
 	<data name="Notifications.HoursAgo"><value>{0} jam lalu</value></data>
 	<data name="Notifications.Task.CompletedTitle"><value>Tugas selesai</value></data>
 	<data name="Notifications.Task.NeedsAttentionTitle"><value>Tugas memerlukan perhatian</value></data>
-	<data name="Notifications.Task.CompletedInSeconds"><value>Selesai dalam {0} detik.</value></data>
-	<data name="Notifications.Task.Skipped"><value>Tugas dilewati.</value></data>
 	<data name="Notifications.Task.MissingChatProvider"><value>Belum ada penyedia model chat yang dikonfigurasi. Siapkan satu di Pengaturan &gt; Agen &amp; AI &gt; Penyedia Model untuk menjalankan tugas ini.</value></data>
 	<data name="Notifications.Task.MissingEmbeddingProvider"><value>Belum ada penyedia model embedding yang dikonfigurasi. Siapkan satu di Pengaturan &gt; Agen &amp; AI &gt; Penyedia Model &gt; Penyedia Embedding untuk menjalankan tugas ini.</value></data>
 	<data name="Notifications.Task.HandlerUnavailable"><value>Penangan eksekusi tugas ini tidak tersedia. Aktifkan atau instal ulang pluginnya, lalu mulai ulang aplikasi untuk menjalankannya.</value></data>
 	<data name="Notifications.Task.StepLimitReached"><value>Tugas berhenti pada batas {0} langkah sebelum selesai.</value></data>
-	<data name="Notifications.Task.Finished"><value>Eksekusi tugas selesai.</value></data>
 	<data name="Notifications.Task.OutcomeHidden"><value>Buka tugas untuk melihat hasilnya.</value></data>
 	<data name="Notifications.Task.SkippedLocked"><value>Tugas ini tidak berjalan karena Sandi Brankas Anda terkunci. Buka kunci untuk melanjutkan.</value></data>
 	<data name="Notifications.Settings"><value>Pengaturan notifikasi</value></data>
@@ -333,20 +316,10 @@
 	<data name="Dialog.SessionJsonDownloaded"><value>Bukti sesi diunduh.</value></data>
 	<data name="Dialog.InspectorConversationTab"><value>Percakapan</value></data>
 	<data name="Dialog.InspectorMessageSummary"><value>{0} pesan</value></data>
-	<data name="Dialog.MessageCountBadge"><value>{0} pesan</value></data>
-	<data name="Dialog.NoSystemInstruction"><value>Tidak ada instruksi sistem yang ditangkap.</value></data>
-	<data name="Dialog.Egress.CloudLabel"><value>Cloud</value></data>
-	<data name="Dialog.Egress.LocalLabel"><value>Lokal</value></data>
-	<data name="Dialog.Egress.IndeterminateDescription"><value>Beberapa panggilan alat tidak dapat dicocokkan dengan metadata alat.</value></data>
-	<data name="Dialog.Egress.IndeterminateTitle"><value>Data keluar tidak dapat diverifikasi sepenuhnya</value></data>
 	<data name="Dialog.Egress.NoDataDescription"><value>Sesi yang lebih lama mungkin tidak menyertakan rekaman data keluar penyedia.</value></data>
 	<data name="Dialog.Egress.NoDataTitle"><value>Tidak ada catatan data keluar</value></data>
 	<data name="Dialog.Egress.ReachedInternetDescription"><value>Penyedia cloud atau alat internet digunakan selama sesi ini.</value></data>
 	<data name="Dialog.Egress.ReachedInternetTitle"><value>Sesi ini mengakses internet</value></data>
-	<data name="Dialog.Egress.StayedOnDeviceDescription"><value>Penyedia yang direkam bersifat lokal dan tidak ada alat internet yang terdeteksi.</value></data>
-	<data name="Dialog.Egress.StayedOnDeviceTitle"><value>Sesi ini tetap berada di perangkat</value></data>
-	<data name="Dialog.Egress.ToolCallCount"><value>{0} panggilan alat internet</value></data>
-	<data name="Dialog.Egress.UnknownToolCallCount"><value>{0} panggilan alat tidak dikenal</value></data>
 	<data name="Dialog.Egress.EntryCount"><value>{0} entri data keluar yang diaudit</value></data>
 	<data name="Dialog.Egress.ProviderKind"><value>Penyedia</value></data>
 	<data name="Dialog.Egress.ToolKind"><value>Alat</value></data>
@@ -478,7 +451,6 @@
 	<data name="Common.Task.ServerLocalTime"><value>waktu lokal server</value></data>
 	<data name="Common.Task.StartedAt"><value>Dimulai pada {0}</value></data>
 	<data name="Common.Task.StatusHealthy"><value>Sehat</value></data>
-	<data name="Common.Task.StatusIdle"><value>Menganggur</value></data>
 	<data name="Common.Task.StatusNeedsAttention"><value>Perlu perhatian</value></data>
 	<data name="Common.Task.StatusOrphan"><value>Tanpa induk</value></data>
 	<data name="Common.Task.StatusPaused"><value>Dijeda</value></data>
@@ -490,7 +462,6 @@
 	<data name="Common.Task.UpdatedSuccessfully"><value>Tugas berhasil diperbarui.</value></data>
 	<data name="Common.Task.WatchingForNextWindow"><value>Menunggu jendela terjadwal berikutnya</value></data>
 	<data name="Common.Task.Page.AllStatusesOption"><value>Semua status</value></data>
-	<data name="Common.Task.Page.CategoryLabel"><value>Orkestrasi</value></data>
 	<data name="Common.Task.Page.CompletedMetric"><value>Selesai</value></data>
 	<data name="Common.Task.Page.ConfiguredBadge"><value>Dikonfigurasi</value></data>
 	<data name="Common.Task.Page.CreateTaskButton"><value>Buat Tugas</value></data>
@@ -517,8 +488,6 @@
 	<data name="Common.Task.Page.RunsButton"><value>Eksekusi</value></data>
 	<data name="Common.Task.Page.ScheduleHeader"><value>Jadwal</value></data>
 	<data name="Common.Task.Page.SearchPlaceholder"><value>Cari tugas atau agen</value></data>
-	<data name="Common.Task.Page.SelectTaskDescription"><value>Pilih tugas dari daftar agar ringkasan eksekusi, status terbaru, dan eksekusi terkini tetap terlihat.</value></data>
-	<data name="Common.Task.Page.SelectTaskTitle"><value>Pilih tugas</value></data>
 	<data name="Common.Task.Page.StateHeader"><value>Status</value></data>
 	<data name="Common.Task.Page.TaskHeader"><value>Tugas</value></data>
 	<data name="Common.Task.Page.Title"><value>Operasi Agen</value></data>
@@ -551,7 +520,6 @@
 	<data name="Admin.User.DeleteTitleAttribute"><value>Hapus pengguna</value></data>
 	<data name="Admin.User.ProfileTitle"><value>Profil</value></data>
 	<data name="Admin.User.SaveProfileButton"><value>Simpan profil</value></data>
-	<data name="Admin.User.SaveRolesButton"><value>Simpan peran</value></data>
 	<data name="Admin.User.PasswordResetTitle"><value>Reset Kata Sandi</value></data>
 	<data name="Admin.User.ResetPasswordButton"><value>Reset kata sandi</value></data>
 	<data name="Admin.User.ResetPasswordCurrentUserHint"><value>Gunakan dialog profil untuk mengubah kata sandi Anda sendiri.</value></data>
@@ -654,17 +622,7 @@
 	<data name="Common.Validation.Submit"><value>Kirim</value></data>
 	<data name="Common.Validation.ThisFieldRequired"><value>Bidang ini wajib diisi.</value></data>
 	<data name="Common.Task.RunsTitle"><value>Eksekusi - {0}</value></data>
-	<data name="Admin.User.DeleteTitle"><value>Hapus pengguna</value></data>
-	<data name="Dialog.ConfirmNewPasswordLabel"><value>Konfirmasi kata sandi baru</value></data>
-	<data name="Dialog.ContentTypeException"><value>Pengecualian</value></data>
-	<data name="Dialog.CurrentPasswordLabel"><value>Kata sandi saat ini</value></data>
-	<data name="Dialog.JsonTab"><value>JSON</value></data>
 	<data name="Dialog.InspectorEgressTab"><value>Data keluar</value></data>
-	<data name="Dialog.NewPasswordLabel"><value>Kata sandi baru</value></data>
-	<data name="Dialog.PasswordLeaveBlankHelper"><value>Biarkan kosong untuk mempertahankan kata sandi Anda saat ini.</value></data>
-	<data name="Dialog.ReasoningTitle"><value>Penalaran</value></data>
-	<data name="Dialog.VisualTab"><value>Visual</value></data>
-	<data name="Common.Task.ScheduleKindLabel"><value>Jenis jadwal</value></data>
   <data name="Common.SignOut"><value>Keluar</value></data>
   <data name="Common.Unlock"><value>Buka kunci</value></data>
   <data name="Dialog.VaultPassword.Title"><value>Kata Sandi Brankas</value></data>
@@ -779,7 +737,6 @@
   <data name="ModelBudgetAlerts" xml:space="preserve"><value>Beri tahu saya saat mencapai 80% batas</value></data>
   <data name="ModelBudgetBlank" xml:space="preserve"><value>Perkiraan dalam USD. Kosongkan batas jika tidak ingin membatasi. Penyedia bersama memiliki satu anggaran untuk semua penggunanya.</value></data>
   <data name="ModelBudgetIncomplete" xml:space="preserve"><value>Perkiraan belum lengkap. Sebagian penggunaan tidak dapat dihitung biayanya atau dibaca.</value></data>
-  <data name="ModelBudgetLocal" xml:space="preserve"><value>Inferensi lokal: tanpa perkiraan biaya.</value></data>
   <data name="ModelBudgetOwnerExceeded" xml:space="preserve"><value>Anggaran {0} telah tercapai. Anda dapat tetap melanjutkan operasi ini.</value></data>
   <data name="ModelBudgetSharedExceeded" xml:space="preserve"><value>Anggaran {0} telah tercapai. Hubungi operator Anda atau pilih penyedia model lain.</value></data>
   <data name="ModelBudgetContinue" xml:space="preserve"><value>Tetap lanjutkan</value></data>

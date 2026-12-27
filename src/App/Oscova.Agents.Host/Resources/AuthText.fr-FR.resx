@@ -36,7 +36,6 @@
 	<data name="Auth.ShowPasswordLabel"><value>Afficher le mot de passe</value></data>
 	<data name="Auth.LoggingInButton"><value>Connexion en cours...</value></data>
 	<data name="Auth.LoginButton"><value>Connexion</value></data>
-	<data name="Auth.InvalidCredentialsError"><value>Nom d'utilisateur ou mot de passe non valide.</value></data>
 	<data name="Auth.InvalidLoginTicketError"><value>Votre session de connexion a expiré. Veuillez réessayer.</value></data>
 	<data name="Auth.InvalidProfileError"><value>Ce profil n'est plus disponible.</value></data>
 	<data name="Auth.LoginFailedError"><value>Échec de la connexion. Veuillez réessayer.</value></data>
@@ -55,8 +54,6 @@
 	<data name="Auth.Home.AdminPasswordSignInButton"><value>Connexion par mot de passe</value></data>
 	<data name="Auth.Home.PinSessionExpiredError"><value>Votre session de connexion a expiré. Veuillez réessayer.</value></data>
 	<data name="Auth.Home.ChooseProfileFirstError"><value>Choisissez d'abord un profil.</value></data>
-	<data name="Auth.Home.MissingPinError"><value>Ce profil n'a pas encore de code PIN. Demandez à l'opérateur d'en définir un.</value></data>
-	<data name="Auth.Home.InvalidPinError"><value>Code PIN non valide.</value></data>
 	<data name="Auth.Home.PinValidationError"><value>Le code PIN doit contenir 6–64 chiffres (0–9).</value></data>
 	<data name="Auth.AdminLogin.BackButton"><value>Retour à la sélection du profil</value></data>
 	<data name="Auth.AdminSetup.Title"><value>Créer le premier opérateur</value></data>
@@ -77,7 +74,6 @@
 	<data name="Auth.AdminSetup.CreateAdminButton"><value>Créer l'opérateur</value></data>
 	<data name="Auth.AdminSetup.RestoreTitle"><value>Restaurer à partir d'une sauvegarde</value></data>
 	<data name="Auth.AdminSetup.RestoreDescription"><value>À utiliser uniquement sur une nouvelle installation. Sélectionnez une sauvegarde chiffrée .oscb et saisissez sa phrase secrète.</value></data>
-	<data name="Auth.AdminSetup.RestoreFileLabel"><value>Fichier de sauvegarde</value></data>
 	<data name="Auth.AdminSetup.RestorePassphraseLabel"><value>Phrase secrète de sauvegarde</value></data>
 	<data name="Auth.AdminSetup.RestorePassphrasePlaceholder"><value>Saisissez la phrase secrète de sauvegarde</value></data>
 	<data name="Auth.AdminSetup.RestoreButton"><value>Restaurer la sauvegarde</value></data>
@@ -90,7 +86,6 @@
 	<data name="Auth.AdminSetup.Created"><value>Opérateur créé. Connectez-vous avec votre nouveau compte.</value></data>
 	<data name="Auth.AdminSetup.RestoreFailed"><value>Impossible de restaurer la sauvegarde.</value></data>
 	<data name="Auth.AdminSetup.RestoreInProgress"><value>La restauration de la sauvegarde peut prendre un moment. Laissez cette fenêtre ouverte pendant qu'Oscova prépare le redémarrage.</value></data>
-	<data name="Auth.AdminSetup.RestoreRestarting"><value>Sauvegarde restaurée. Oscova redémarre...</value></data>
 	<data name="Auth.AdminSetup.PasswordsDoNotMatchError"><value>Les mots de passe ne correspondent pas.</value></data>
 	<data name="Auth.AdminSetup.UsernameExistsError"><value>Un utilisateur avec ce nom d'utilisateur existe déjà.</value></data>
 	<data name="Auth.AdminSetup.EmailExistsError"><value>Un utilisateur avec cette adresse e-mail existe déjà.</value></data>
