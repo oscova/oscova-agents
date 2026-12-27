@@ -317,7 +317,7 @@ public sealed class AgentTaskSchedulerService(
                 // Subscribers reload task definitions, so publish after one-shot disable or deletion.
                 await taskStatusNotifications.NotifyAsync(
                     task.UserId,
-                    new TaskStatusUpdate(task.Id, task.Name, run.Status, StatusMessageFor(run))).ConfigureAwait(false);
+                    new TaskStatusUpdate(task.Id, task.Name, run.Status)).ConfigureAwait(false);
                 statusNotificationSent = true;
             }
         }
@@ -342,7 +342,7 @@ public sealed class AgentTaskSchedulerService(
                 await PersistRunAsync(cancelledRun).ConfigureAwait(false);
                 await taskStatusNotifications.NotifyAsync(
                     task.UserId,
-                    new TaskStatusUpdate(task.Id, task.Name, cancelledRun.Status, StatusMessageFor(cancelledRun))).ConfigureAwait(false);
+                    new TaskStatusUpdate(task.Id, task.Name, cancelledRun.Status)).ConfigureAwait(false);
             }
         }
         catch (Exception ex)
@@ -367,7 +367,7 @@ public sealed class AgentTaskSchedulerService(
                 await PersistRunAsync(failedRun).ConfigureAwait(false);
                 await taskStatusNotifications.NotifyAsync(
                     task.UserId,
-                    new TaskStatusUpdate(task.Id, task.Name, failedRun.Status, StatusMessageFor(failedRun))).ConfigureAwait(false);
+                    new TaskStatusUpdate(task.Id, task.Name, failedRun.Status)).ConfigureAwait(false);
             }
         }
         finally
@@ -389,7 +389,7 @@ public sealed class AgentTaskSchedulerService(
         {
             await taskStatusNotifications.NotifyAsync(
                 task.UserId,
-                new TaskStatusUpdate(task.Id, task.Name, returnedRun.Status, StatusMessageFor(returnedRun))).ConfigureAwait(false);
+                new TaskStatusUpdate(task.Id, task.Name, returnedRun.Status)).ConfigureAwait(false);
         }
     }
 
@@ -403,59 +403,20 @@ public sealed class AgentTaskSchedulerService(
         try
         {
             var enabledTasks = await repository.GetAllEnabledTasksAsync(ct).ConfigureAwait(false);
-            var afterTasksById = enabledTasks
+            var dependentTasks = enabledTasks
                 .Where(task => string.Equals(task.UserId, completedTask.UserId, StringComparison.OrdinalIgnoreCase) &&
-                               task.Schedule.Kind == TaskScheduleKind.AfterTask)
-                .ToDictionary(task => task.Id, StringComparer.Ordinal);
+                               task.Schedule.Kind == TaskScheduleKind.AfterTask &&
+                               string.Equals(task.Schedule.PredecessorTaskId, completedTask.Id, StringComparison.Ordinal));
 
-            foreach (var candidate in afterTasksById.Values)
+            foreach (var dependentTask in dependentTasks)
             {
-                if (!string.Equals(candidate.Schedule.PredecessorTaskId, completedTask.Id, StringComparison.Ordinal))
-                {
-                    continue;
-                }
-
-                if (WouldCreateAfterTaskCycle(afterTasksById, completedTask, candidate))
-                {
-                    continue;
-                }
-
-                QueueTaskExecution(candidate, timeProvider.GetUtcNow(), TaskTriggerSource.AfterTask, new Dictionary<string, JsonElement>());
+                QueueTaskExecution(dependentTask, timeProvider.GetUtcNow(), TaskTriggerSource.AfterTask, new Dictionary<string, JsonElement>());
             }
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Failed to queue dependent tasks after task '{TaskId}' completed.", completedTask.Id);
         }
-    }
-
-    private static bool WouldCreateAfterTaskCycle(
-        IReadOnlyDictionary<string, AgentTaskDefinition> afterTasksById,
-        AgentTaskDefinition completedTask,
-        AgentTaskDefinition candidate)
-    {
-        var cursorId = completedTask.Schedule.Kind == TaskScheduleKind.AfterTask
-            ? completedTask.Schedule.PredecessorTaskId
-            : null;
-        var visitedTaskIds = new HashSet<string>(StringComparer.Ordinal);
-
-        while (!string.IsNullOrWhiteSpace(cursorId) && visitedTaskIds.Add(cursorId))
-        {
-            if (string.Equals(cursorId, candidate.Id, StringComparison.Ordinal))
-            {
-                return true;
-            }
-
-            if (!afterTasksById.TryGetValue(cursorId, out var cursor) ||
-                cursor.Schedule.Kind != TaskScheduleKind.AfterTask)
-            {
-                return false;
-            }
-
-            cursorId = cursor.Schedule.PredecessorTaskId;
-        }
-
-        return false;
     }
 
     /// <summary>
@@ -713,99 +674,93 @@ public sealed class AgentTaskSchedulerService(
                 };
             }
 
-            while (true)
+            if (_runningTasks.TryGetValue(taskKey, out var existingRun))
             {
-                if (_runningTasks.TryGetValue(taskKey, out var existingRun))
-                {
-                    return new TaskTriggerOutcome
-                    {
-                        Started = false,
-                        RunId = existingRun.Id,
-                        Status = existingRun.Status,
-                        Message = "That task is already running."
-                    };
-                }
-
-                var queuedRun = new AgentTaskRun
-                {
-                    TaskId = task.Id,
-                    UserId = task.UserId,
-                    StartedAt = startedAt,
-                    Status = AgentTaskStatus.Running,
-                    TriggerSource = source,
-                    TriggerParameters = parameters.ToDictionary(
-                        pair => pair.Key,
-                        pair => pair.Value.Clone(),
-                        StringComparer.OrdinalIgnoreCase),
-                    LiveMessages = [],
-                };
-
-                if (!_runningTasks.TryAdd(taskKey, queuedRun))
-                {
-                    continue;
-                }
-
-                var userRun = _userRuns.Acquire(task.UserId, task.Id, queuedRun.Id);
-                if (userRun is null)
-                {
-                    _runningTasks.TryRemove(taskKey, out _);
-                    return new TaskTriggerOutcome
-                    {
-                        Started = false,
-                        Status = AgentTaskStatus.Pending,
-                        Message = "The user's tasks are being stopped. Try again after cleanup finishes."
-                    };
-                }
-
-                _lastRunPerTask[taskKey] = queuedRun;
-                Task startNotification = taskStatusNotifications.NotifyAsync(task.UserId, new TaskStatusUpdate(
-                    task.Id,
-                    task.Name,
-                    queuedRun.Status,
-                    GetStartMessage(source)));
-                _ = startNotification.ContinueWith(
-                    t => logger.LogWarning(t.Exception, "Failed to send task status notification for task '{TaskId}'.", task.Id),
-                    TaskContinuationOptions.OnlyOnFaulted);
-
-                logger.LogDebug("Starting task {TaskId} via {Source}", task.Id, source);
-
-                var executionCancellation = CancellationTokenSource.CreateLinkedTokenSource(
-                    _executionLifetimeCancellation.Token, userRun.CancellationToken);
-                var execution = ExecuteTaskAfterStartNotificationAsync(
-                    task,
-                    queuedRun,
-                    startNotification,
-                    executionCancellation.Token);
-                var ownedExecution = new OwnedTaskExecution(executionCancellation, execution);
-                _ownedExecutions[taskKey] = ownedExecution;
-                _ = execution.ContinueWith(
-                    _ =>
-                    {
-                        lock (_executionLifetimeGate)
-                        {
-                            if (_ownedExecutions.TryGetValue(taskKey, out var current) &&
-                                ReferenceEquals(current, ownedExecution))
-                            {
-                                _ownedExecutions.Remove(taskKey);
-                            }
-                        }
-
-                        executionCancellation.Dispose();
-                        // Release only after execution, persistence, notifications and owned-resource cleanup finish.
-                        userRun.Dispose();
-                    },
-                    CancellationToken.None,
-                    TaskContinuationOptions.ExecuteSynchronously,
-                    TaskScheduler.Default);
-
                 return new TaskTriggerOutcome
                 {
-                    Started = true,
-                    RunId = queuedRun.Id,
-                    Status = queuedRun.Status,
-                    Message = $"Started \"{task.Name}\"."
+                    Started = false,
+                    RunId = existingRun.Id,
+                    Status = existingRun.Status,
+                    Message = "That task is already running."
                 };
             }
+
+            var queuedRun = new AgentTaskRun
+            {
+                TaskId = task.Id,
+                UserId = task.UserId,
+                StartedAt = startedAt,
+                Status = AgentTaskStatus.Running,
+                TriggerSource = source,
+                TriggerParameters = parameters.ToDictionary(
+                    pair => pair.Key,
+                    pair => pair.Value.Clone(),
+                    StringComparer.OrdinalIgnoreCase),
+                LiveMessages = [],
+            };
+
+            _runningTasks[taskKey] = queuedRun;
+
+            var userRun = _userRuns.Acquire(task.UserId, task.Id, queuedRun.Id);
+            if (userRun is null)
+            {
+                _runningTasks.TryRemove(taskKey, out _);
+                return new TaskTriggerOutcome
+                {
+                    Started = false,
+                    Status = AgentTaskStatus.Pending,
+                    Message = "The user's tasks are being stopped. Try again after cleanup finishes."
+                };
+            }
+
+            _lastRunPerTask[taskKey] = queuedRun;
+            Task startNotification = taskStatusNotifications.NotifyAsync(task.UserId, new TaskStatusUpdate(
+                task.Id,
+                task.Name,
+                queuedRun.Status,
+                GetStartMessage(source)));
+            _ = startNotification.ContinueWith(
+                t => logger.LogWarning(t.Exception, "Failed to send task status notification for task '{TaskId}'.", task.Id),
+                TaskContinuationOptions.OnlyOnFaulted);
+
+            logger.LogDebug("Starting task {TaskId} via {Source}", task.Id, source);
+
+            var executionCancellation = CancellationTokenSource.CreateLinkedTokenSource(
+                _executionLifetimeCancellation.Token, userRun.CancellationToken);
+            var execution = ExecuteTaskAfterStartNotificationAsync(
+                task,
+                queuedRun,
+                startNotification,
+                executionCancellation.Token);
+            var ownedExecution = new OwnedTaskExecution(executionCancellation, execution);
+            _ownedExecutions[taskKey] = ownedExecution;
+            _ = execution.ContinueWith(
+                _ =>
+                {
+                    lock (_executionLifetimeGate)
+                    {
+                        if (_ownedExecutions.TryGetValue(taskKey, out var current) &&
+                            ReferenceEquals(current, ownedExecution))
+                        {
+                            _ownedExecutions.Remove(taskKey);
+                        }
+                    }
+
+                    executionCancellation.Dispose();
+                    // Release only after execution, persistence, notifications and owned-resource cleanup finish.
+                    userRun.Dispose();
+                },
+                CancellationToken.None,
+                TaskContinuationOptions.ExecuteSynchronously,
+                TaskScheduler.Default);
+
+            return new TaskTriggerOutcome
+            {
+                Started = true,
+                RunId = queuedRun.Id,
+                Status = queuedRun.Status,
+                Message = $"Started \"{task.Name}\"."
+            };
         }
     }
 
@@ -841,8 +796,6 @@ public sealed class AgentTaskSchedulerService(
             _ => "Task started on schedule."
         };
     }
-
-    private static string? StatusMessageFor(AgentTaskRun run) => null;
 
     private async Task<bool> PersistRunAsync(AgentTaskRun run)
     {

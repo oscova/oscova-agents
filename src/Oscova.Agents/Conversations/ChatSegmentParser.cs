@@ -25,30 +25,23 @@ public class ChatSegmentParser : IToolTrackingObserver
     /// <summary>Feed a streaming update into the parser to produce segments.</summary>
     public void Process(AgentResponseUpdate update)
     {
-        if (update.Contents != null)
+        foreach (var content in update.Contents)
         {
-            foreach (var content in update.Contents)
+            switch (content)
             {
-                switch (content)
-                {
-                    case FunctionCallContent fc:
-                        HandleFunctionCallContent(update, fc);
-                        break;
-                    case FunctionResultContent fr:
-                        HandleFunctionResultContent(update, fr);
-                        break;
-                    case TextReasoningContent trc:
-                        HandleReasoningContent(update, trc.Text);
-                        break;
-                    case TextContent tc:
-                        HandleTextContent(update, tc.Text);
-                        break;
-                }
+                case FunctionCallContent fc:
+                    HandleFunctionCallContent(update, fc);
+                    break;
+                case FunctionResultContent fr:
+                    HandleFunctionResultContent(update, fr);
+                    break;
+                case TextReasoningContent trc:
+                    HandleReasoningContent(update, trc.Text);
+                    break;
+                case TextContent tc:
+                    HandleTextContent(update, tc.Text);
+                    break;
             }
-        }
-        else if (!string.IsNullOrEmpty(update.Text))
-        {
-            HandleTextContent(update, update.Text);
         }
 
         OnSegmentChanged?.Invoke();

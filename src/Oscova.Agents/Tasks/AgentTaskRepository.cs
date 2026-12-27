@@ -29,8 +29,7 @@ public sealed class AgentTaskRepository(
 {
     private static string RunIndexPurpose(string taskId) => $"task\0{taskId}\0index";
 
-    private readonly Func<string> _usersRootResolver = usersRootResolver
-        ?? throw new ArgumentNullException(nameof(usersRootResolver));
+    private readonly Func<string> _usersRootResolver = usersRootResolver;
     private readonly IReadOnlySet<string> _reservedTaskSlugs =
         new HashSet<string>(reservedTaskSlugs ?? [], StringComparer.OrdinalIgnoreCase);
 
@@ -306,7 +305,7 @@ public sealed class AgentTaskRepository(
 
         return Task.FromResult(indexRow is null
             ? null
-            : MapRunToDomain(indexRow, runsDirectory, taskId, ownerUserId!, includeContent: true));
+            : MapRunToDomain(indexRow, runsDirectory, ownerUserId!, includeContent: true));
     }
 
     /// <inheritdoc />
@@ -334,7 +333,7 @@ public sealed class AgentTaskRepository(
             .FirstOrDefault(row => string.Equals(row.Id, runId, StringComparison.OrdinalIgnoreCase));
         return Task.FromResult(indexRow is null
             ? null
-            : MapRunToDomain(indexRow, runsDirectory, taskId, ownerUserId!, includeContent: false));
+            : MapRunToDomain(indexRow, runsDirectory, ownerUserId!, includeContent: false));
     }
 
     /// <inheritdoc />
@@ -354,7 +353,7 @@ public sealed class AgentTaskRepository(
             var row = ReadLatestRunIndexRow(runsDirectory, taskId, ownerUserId);
             if (row is not null)
             {
-                runs[taskId] = MapRunSummary(row, runsDirectory, taskId, ownerUserId);
+                runs[taskId] = MapRunSummary(row, runsDirectory, ownerUserId);
             }
         }
 
@@ -389,8 +388,8 @@ public sealed class AgentTaskRepository(
             .OrderByDescending(RunStartedAt)
             .Take(limit)
             .Select(row => includeTranscripts
-                ? MapRunToDomain(row, runsDirectory, taskId, ownerUserId!, includeContent: true)
-                : MapRunSummary(row, runsDirectory, taskId, ownerUserId!))
+                ? MapRunToDomain(row, runsDirectory, ownerUserId!, includeContent: true)
+                : MapRunSummary(row, runsDirectory, ownerUserId!))
             .ToList();
     }
 
@@ -550,7 +549,7 @@ public sealed class AgentTaskRepository(
     {
         var runsDirectory = GetRunsDirectory(taskDirectory);
         var row = ReadLatestRunIndexRow(runsDirectory, containingTaskId, ownerUserId);
-        return row is null ? null : MapRunToDomain(row, runsDirectory, containingTaskId, ownerUserId, includeContent);
+        return row is null ? null : MapRunToDomain(row, runsDirectory, ownerUserId, includeContent);
     }
 
     private AgentTaskRunIndexFile? ReadLatestRunIndexRow(string runsDirectory, string containingTaskId, string ownerUserId)
@@ -562,9 +561,9 @@ public sealed class AgentTaskRepository(
     }
 
     // The result and error live in the already opened index row, so no transcript or session is read.
-    private AgentTaskRun MapRunSummary(AgentTaskRunIndexFile row, string runsDirectory, string containingTaskId, string ownerUserId)
+    private AgentTaskRun MapRunSummary(AgentTaskRunIndexFile row, string runsDirectory, string ownerUserId)
     {
-        var run = MapRunToDomain(row, runsDirectory, containingTaskId, ownerUserId, includeContent: false);
+        var run = MapRunToDomain(row, runsDirectory, ownerUserId, includeContent: false);
         run.ResultSummary = row.ResultSummary;
         run.Error = row.Error;
         return run;
@@ -579,11 +578,6 @@ public sealed class AgentTaskRepository(
         out AgentTaskRunIndexFile? run)
     {
         run = null;
-        if (string.IsNullOrWhiteSpace(line))
-        {
-            return false;
-        }
-
         var opened = contentProtector.Unprotect(ownerUserId, RunIndexPurpose(containingTaskId), line)
             ?? throw new InvalidOperationException("The encrypted task index cannot be read.");
         try
@@ -645,20 +639,12 @@ public sealed class AgentTaskRepository(
     }
 
     private AgentTaskRun MapRunToDomain(
-        AgentTaskRunIndexFile file, string runsDirectory, string containingTaskId,
-        string ownerUserId, bool includeContent)
+        AgentTaskRunIndexFile file, string runsDirectory, string ownerUserId, bool includeContent)
     {
-        var taskId = file.TaskId;
-        if (string.IsNullOrWhiteSpace(taskId))
-        {
-            taskId = containingTaskId;
-            logger.LogWarning("Run '{RunId}' is missing task_id. Using containing task '{TaskId}'.", file.Id, containingTaskId);
-        }
-
         return new AgentTaskRun
         {
             Id = file.Id,
-            TaskId = taskId,
+            TaskId = file.TaskId,
             UserId = ownerUserId,
             Status = ParseEnum(file.Status, AgentTaskStatus.Pending),
             StartedAt = string.IsNullOrWhiteSpace(file.StartedAt) ? null : IsoTimestamp.Parse(file.StartedAt),
@@ -669,8 +655,8 @@ public sealed class AgentTaskRepository(
             Error = includeContent ? file.Error : null,
             SystemInstruction = includeContent ? file.SystemInstruction : null,
             TriggerParameters = includeContent ? CloneParameters(file.TriggerParameters) : [],
-            SessionElement = includeContent ? ReadRunSession(runsDirectory, file.Id, taskId, ownerUserId) : null,
-            LiveMessages = includeContent ? ReadRunMessages(runsDirectory, file.Id, taskId, ownerUserId) : null
+            SessionElement = includeContent ? ReadRunSession(runsDirectory, file.Id, file.TaskId, ownerUserId) : null,
+            LiveMessages = includeContent ? ReadRunMessages(runsDirectory, file.Id, file.TaskId, ownerUserId) : null
         };
     }
 

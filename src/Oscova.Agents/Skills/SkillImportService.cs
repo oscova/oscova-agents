@@ -35,7 +35,7 @@ public sealed class SkillImportService : ISkillImportService
         Func<string, string> skillsRootResolver,
         ILogger<SkillImportService> logger)
     {
-        _skillsRootResolver = skillsRootResolver ?? throw new ArgumentNullException(nameof(skillsRootResolver));
+        _skillsRootResolver = skillsRootResolver;
         _logger = logger;
     }
 
@@ -285,7 +285,6 @@ public sealed class SkillImportService : ISkillImportService
                 throw new ArgumentException($"SKILL.md name must match '{expectedSkillName}'.");
             }
 
-            string conflictMessage = $"A skill named '{discoveredName}' is already installed.";
             await importGate.WaitAsync(cancellationToken).ConfigureAwait(false);
             importGateHeld = true;
 
@@ -295,7 +294,7 @@ public sealed class SkillImportService : ISkillImportService
             var destinationDirectory = installed ?? Path.Combine(skillsRoot, expectedSkillName ?? discoveredName);
             if (conflictMode == ImportConflictMode.FailIfExists && installed is not null)
             {
-                throw new SkillImportConflictException(conflictMessage);
+                throw new SkillImportConflictException($"A skill named '{discoveredName}' is already installed.");
             }
 
             if (conflictMode == ImportConflictMode.ReplaceExisting)
@@ -313,14 +312,7 @@ public sealed class SkillImportService : ISkillImportService
             else
             {
                 // Staging and destination share the selected skills root's parent directory.
-                try
-                {
-                    Directory.Move(normalizedSkillDirectory, destinationDirectory);
-                }
-                catch (IOException) when (Directory.Exists(destinationDirectory))
-                {
-                    throw new SkillImportConflictException(conflictMessage);
-                }
+                Directory.Move(normalizedSkillDirectory, destinationDirectory);
             }
 
             return result;

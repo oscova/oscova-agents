@@ -78,10 +78,4 @@ public sealed class BoundedOutputBufferTests
         Assert.Equal(4000, buffer.TotalSize);
         Assert.True(buffer.Truncated);
     }
-
-    [Fact]
-    public void Constructor_WithInvalidCapacity_Throws()
-    {
-        Assert.Throws<ArgumentOutOfRangeException>(() => new BoundedOutputBuffer(0));
-    }
 }

@@ -14,7 +14,7 @@ public sealed class FileSettingsRepository : IAppSettingsRepository
     /// <summary>Initializes a file repository with a caller-owned directory resolver.</summary>
     public FileSettingsRepository(Func<string, string> settingsDirectoryResolver)
     {
-        _settingsDirectoryResolver = settingsDirectoryResolver ?? throw new ArgumentNullException(nameof(settingsDirectoryResolver));
+        _settingsDirectoryResolver = settingsDirectoryResolver;
     }
 
     /// <inheritdoc />

@@ -38,21 +38,6 @@ public sealed class AgentPluginContext
         string pluginDirectory,
         string modelStorageDirectory)
     {
-        ArgumentNullException.ThrowIfNull(credentialResolver);
-        ArgumentNullException.ThrowIfNull(services);
-        ArgumentNullException.ThrowIfNull(loggerFactory);
-        ArgumentNullException.ThrowIfNull(timeProvider);
-
-        if (string.IsNullOrWhiteSpace(pluginDirectory) || !Path.IsPathFullyQualified(pluginDirectory))
-        {
-            throw new ArgumentException("Plugin directory must be a fully qualified path.", nameof(pluginDirectory));
-        }
-
-        if (string.IsNullOrWhiteSpace(modelStorageDirectory) || !Path.IsPathFullyQualified(modelStorageDirectory))
-        {
-            throw new ArgumentException("Model storage directory must be a fully qualified path.", nameof(modelStorageDirectory));
-        }
-
         CredentialResolver = credentialResolver;
         Services = services;
         LoggerFactory = loggerFactory;

@@ -1,5 +1,5 @@
 using System;
-using System.Collections.Generic;
+using System.Collections.Concurrent;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -8,8 +8,7 @@ namespace Oscova.Agents.Persistence;
 /// <summary>Serializes process-local updates to session index files that are rewritten atomically.</summary>
 public sealed class FileSessionIndexCoordinator
 {
-    private readonly Lock _entriesLock = new();
-    private readonly Dictionary<string, LockEntry> _entries = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, SemaphoreSlim> _gates = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Runs an update while excluding concurrent updates for the same user.</summary>
     public Task RunForUserAsync(
@@ -49,62 +48,13 @@ public sealed class FileSessionIndexCoordinator
 
     private async Task<IDisposable> EnterAsync(string key, CancellationToken ct)
     {
-        var entry = AcquireEntry(key);
-        try
-        {
-            await entry.Gate.WaitAsync(ct).ConfigureAwait(false);
-            return new Lease(this, key, entry);
-        }
-        catch
-        {
-            ReleaseEntry(key, entry);
-            throw;
-        }
+        var gate = _gates.GetOrAdd(key, static _ => new SemaphoreSlim(1, 1));
+        await gate.WaitAsync(ct).ConfigureAwait(false);
+        return new Lease(gate);
     }
 
-    private sealed class Lease(FileSessionIndexCoordinator owner, string key, LockEntry entry) : IDisposable
+    private sealed class Lease(SemaphoreSlim gate) : IDisposable
     {
-        public void Dispose()
-        {
-            entry.Gate.Release();
-            owner.ReleaseEntry(key, entry);
-        }
-    }
-
-    private LockEntry AcquireEntry(string key)
-    {
-        lock (_entriesLock)
-        {
-            if (!_entries.TryGetValue(key, out var entry))
-            {
-                entry = new LockEntry();
-                _entries.Add(key, entry);
-            }
-
-            entry.ReferenceCount++;
-            return entry;
-        }
-    }
-
-    private void ReleaseEntry(string key, LockEntry entry)
-    {
-        lock (_entriesLock)
-        {
-            entry.ReferenceCount--;
-            if (entry.ReferenceCount == 0 &&
-                _entries.TryGetValue(key, out var current) &&
-                ReferenceEquals(current, entry))
-            {
-                _entries.Remove(key);
-                entry.Gate.Dispose();
-            }
-        }
-    }
-
-    private sealed class LockEntry
-    {
-        public SemaphoreSlim Gate { get; } = new(1, 1);
-
-        public int ReferenceCount { get; set; }
+        public void Dispose() => gate.Release();
     }
 }

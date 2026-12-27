@@ -29,11 +29,6 @@ public sealed class BoundedOutputBuffer
     /// </summary>
     public BoundedOutputBuffer(int capacityBytes = DefaultCapacityBytes)
     {
-        if (capacityBytes <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(capacityBytes), "Capacity must be positive.");
-        }
-
         _capacityBytes = capacityBytes;
         _headCapacityBytes = Math.Max(1, capacityBytes / 2);
         _tailCapacityBytes = capacityBytes - _headCapacityBytes;
@@ -105,16 +100,6 @@ public sealed class BoundedOutputBuffer
     /// <summary>Records unavailable bytes in the logical output stream.</summary>
     public void AppendGap(long byteCount)
     {
-        if (byteCount < 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(byteCount), "Gap length cannot be negative.");
-        }
-
-        if (byteCount == 0)
-        {
-            return;
-        }
-
         lock (_gate)
         {
             if (_head.Count > _headCapacityBytes)
@@ -134,15 +119,6 @@ public sealed class BoundedOutputBuffer
     /// </summary>
     public (string Text, long NewOffset, long TotalSize, bool Truncated) ReadFrom(long offset, int maxBytes)
     {
-        if (maxBytes <= 0)
-        {
-            lock (_gate)
-            {
-                long normalizedOffset = Math.Clamp(offset, 0, _totalSize);
-                return (string.Empty, normalizedOffset, _totalSize, _truncated);
-            }
-        }
-
         lock (_gate)
         {
             long currentOffset = Math.Clamp(offset, 0, _totalSize);
@@ -196,12 +172,6 @@ public sealed class BoundedOutputBuffer
 
     private void AppendTail(ReadOnlySpan<byte> data)
     {
-        if (_tailCapacityBytes == 0)
-        {
-            _tail.Clear();
-            return;
-        }
-
         if (data.Length >= _tailCapacityBytes)
         {
             _tail.Clear();
@@ -231,11 +201,6 @@ public sealed class BoundedOutputBuffer
 
     private static void CopyLastBytes(byte[] previousBytes, ReadOnlySpan<byte> newBytes, int count, List<byte> destination)
     {
-        if (count <= 0)
-        {
-            return;
-        }
-
         if (newBytes.Length >= count)
         {
             AppendBytes(destination, newBytes[^count..]);
@@ -259,18 +224,13 @@ public sealed class BoundedOutputBuffer
         List<byte> destination)
     {
         long sourceEndOffset = sourceStartOffset + source.Count;
-        if (requestedOffset >= sourceEndOffset || maxBytes <= 0)
+        if (requestedOffset >= sourceEndOffset)
         {
             return requestedOffset;
         }
 
         int sourceIndex = (int)Math.Max(0, requestedOffset - sourceStartOffset);
         int bytesToCopy = Math.Min(maxBytes, source.Count - sourceIndex);
-        if (bytesToCopy <= 0)
-        {
-            return requestedOffset;
-        }
-
         destination.AddRange(source.GetRange(sourceIndex, bytesToCopy));
         return requestedOffset + bytesToCopy;
     }

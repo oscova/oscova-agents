@@ -29,9 +29,6 @@ public sealed class NotificationHub<T>(ILogger<NotificationHub<T>> logger)
     /// <returns>A disposable subscription that removes the handler.</returns>
     public IDisposable Subscribe(string userId, Func<T, Task> handler)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(userId);
-        ArgumentNullException.ThrowIfNull(handler);
-
         var subscriptionId = Guid.NewGuid();
         var handlers = _subscriptions.GetOrAdd(userId, static _ => []);
         handlers[subscriptionId] = handler;
@@ -47,8 +44,6 @@ public sealed class NotificationHub<T>(ILogger<NotificationHub<T>> logger)
     /// <returns>A disposable subscription that removes the handler.</returns>
     public IDisposable SubscribeAll(Func<T, Task> handler)
     {
-        ArgumentNullException.ThrowIfNull(handler);
-
         var subscriptionId = Guid.NewGuid();
         _globalSubscriptions[subscriptionId] = handler;
 
@@ -62,8 +57,6 @@ public sealed class NotificationHub<T>(ILogger<NotificationHub<T>> logger)
     /// <returns>A disposable subscription that removes the handler.</returns>
     public IDisposable SubscribeAll(Func<string?, T, Task> handler)
     {
-        ArgumentNullException.ThrowIfNull(handler);
-
         var subscriptionId = Interlocked.Increment(ref _nextContextSubscriptionId);
         _globalContextSubscriptions[subscriptionId] = handler;
 
@@ -78,7 +71,6 @@ public sealed class NotificationHub<T>(ILogger<NotificationHub<T>> logger)
     /// <returns>A task that completes after subscribed handlers have been invoked.</returns>
     public Task NotifyAsync(string userId, T payload)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(userId);
         return NotifyHandlersAsync(GetHandlers(userId), userId, payload);
     }
 

@@ -355,7 +355,6 @@ public class SummarizingChatReducer(
             var message = messages[i];
             if (message.Role == ChatRole.Tool)
             {
-                CollectFunctionNames(message, omittedToolNames);
                 continue;
             }
 
@@ -394,14 +393,6 @@ public class SummarizingChatReducer(
         }
 
         return result;
-    }
-
-    private static void CollectFunctionNames(ChatMessage message, List<string> omittedToolNames)
-    {
-        foreach (var functionCall in message.Contents.OfType<FunctionCallContent>())
-        {
-            omittedToolNames.Add(functionCall.Name);
-        }
     }
 
     private static void FlushToolTrace(List<ChatMessage> messages, List<string> omittedToolNames)

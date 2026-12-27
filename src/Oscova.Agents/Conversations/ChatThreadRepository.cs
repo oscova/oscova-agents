@@ -32,8 +32,7 @@ public sealed class ChatThreadRepository(
     private const string HeaderKind = "header";
     private const string MessageKind = "message";
 
-    private readonly Func<string> _usersRootResolver = usersRootResolver
-        ?? throw new ArgumentNullException(nameof(usersRootResolver));
+    private readonly Func<string> _usersRootResolver = usersRootResolver;
 
     // Incognito threads live here for the life of the process and never reach disk.
     private readonly ConcurrentDictionary<(string UserId, string ThreadId), ChatThread> _incognitoThreads =
@@ -723,11 +722,11 @@ public sealed class ChatThreadRepository(
             userId,
             thread => string.Equals(thread.AgentId, agentId, StringComparison.Ordinal));
 
-        List<ChatSessionIndexEntry> removedRows = [];
+        var removedCount = 0;
         await indexCoordinator.RunForUserAsync(userId, async cancellationToken =>
         {
             var rows = ReadIndex(userId);
-            removedRows = [.. rows.Where(row => string.Equals(row.AgentId, agentId, StringComparison.Ordinal))];
+            var removedRows = rows.Where(row => string.Equals(row.AgentId, agentId, StringComparison.Ordinal)).ToList();
             if (removedRows.Count == 0)
             {
                 return;
@@ -738,17 +737,18 @@ public sealed class ChatThreadRepository(
                 ValidateThreadId(userId, row.SessionId);
             }
 
-            rows.RemoveAll(row => string.Equals(row.AgentId, agentId, StringComparison.Ordinal));
+            // Files go before their index rows, so a failed delete is reported and can be repeated.
+            foreach (var row in removedRows)
+            {
+                File.Delete(GetTranscriptPath(userId, row.SessionId));
+                File.Delete(GetSessionPath(userId, row.SessionId));
+            }
+
+            removedCount = rows.RemoveAll(row => string.Equals(row.AgentId, agentId, StringComparison.Ordinal));
             await WriteIndexAsync(userId, rows, cancellationToken).ConfigureAwait(false);
         }, ct).ConfigureAwait(false);
 
-        foreach (var row in removedRows)
-        {
-            TryDelete(GetTranscriptPath(userId, row.SessionId));
-            TryDelete(GetSessionPath(userId, row.SessionId));
-        }
-
-        return removedRows.Count + incognitoCount;
+        return removedCount + incognitoCount;
     }
 
     private int RemoveIncognitoThreads(string userId, Func<ChatThread, bool> predicate)
@@ -906,31 +906,26 @@ public sealed class ChatThreadRepository(
         var transcriptPath = GetTranscriptPath(userId, thread.Id);
         var lines = FileUtil.ReadAllLinesShared(transcriptPath).ToList();
         var header = await CreateHeaderRecordAsync(userId, thread, existing, ct).ConfigureAwait(false);
-        var headerIndex = FindHeaderLine(userId, thread.Id, lines, transcriptPath);
 
-        if (headerIndex is not null)
+        // The header is always the first line. A first save cancelled before writing it leaves an empty file.
+        if (lines.Count == 0)
         {
-            var stored = DeserializeTranscriptRecord(contentProtector.Unprotect(userId, TranscriptPurpose(thread.Id), lines[headerIndex.Value])
-                    ?? throw new InvalidOperationException("The encrypted transcript cannot be read."));
-            if (stored is not null && string.Equals(
+            lines.Add(SerializeRecord(header, userId, thread.Id));
+        }
+        else
+        {
+            var stored = ReadTranscriptRecord(userId, thread.Id, lines[0], 0, transcriptPath);
+            if (string.Equals(
                     JsonSerializer.Serialize(stored, JsonOptions),
                     JsonSerializer.Serialize(header, JsonOptions),
                     StringComparison.Ordinal))
             {
                 return;
             }
+
+            lines[0] = SerializeRecord(header, userId, thread.Id);
         }
 
-        var serializedHeader = SerializeRecord(header, userId, thread.Id);
-
-        if (headerIndex is null)
-        {
-            lines.Insert(0, serializedHeader);
-            await WriteTranscriptLinesAsync(transcriptPath, lines, ct).ConfigureAwait(false);
-            return;
-        }
-
-        lines[headerIndex.Value] = serializedHeader;
         await WriteTranscriptLinesAsync(transcriptPath, lines, ct).ConfigureAwait(false);
     }
 
@@ -1079,11 +1074,6 @@ public sealed class ChatThreadRepository(
         for (var index = 0; index < lines.Length; index++)
         {
             var line = lines[index];
-            if (string.IsNullOrWhiteSpace(line))
-            {
-                continue;
-            }
-
             try
             {
                 var row = JsonSerializer.Deserialize<ChatSessionIndexEntry>(
@@ -1119,33 +1109,6 @@ public sealed class ChatThreadRepository(
             : string.Join(Environment.NewLine, lines) + Environment.NewLine;
 
         await FileUtil.WriteAllTextAtomicAsync(transcriptPath, content, ct).ConfigureAwait(false);
-    }
-
-    private int? FindHeaderLine(string userId, string threadId, IReadOnlyList<string> lines, string transcriptPath)
-    {
-        for (var index = 0; index < lines.Count; index++)
-        {
-            if (string.IsNullOrWhiteSpace(lines[index]))
-            {
-                continue;
-            }
-
-            try
-            {
-                var record = DeserializeTranscriptRecord(contentProtector.Unprotect(userId, TranscriptPurpose(threadId), lines[index])
-                        ?? throw new InvalidOperationException("The encrypted transcript cannot be read."));
-                if (string.Equals(record?.Kind, HeaderKind, StringComparison.OrdinalIgnoreCase))
-                {
-                    return index;
-                }
-            }
-            catch (JsonException ex)
-            {
-                logger.LogWarning(ex, "Skipping malformed chat transcript line {LineNumber} in '{TranscriptPath}'.", index + 1, transcriptPath);
-            }
-        }
-
-        return null;
     }
 
     private ChatSessionIndexEntry? TryReadIndexEntry(string userId, string threadId)
@@ -1206,8 +1169,6 @@ public sealed class ChatThreadRepository(
 
     private ChatTranscriptRecord? ReadTranscriptRecord(string userId, string threadId, string line, int index, string path)
     {
-        if (string.IsNullOrWhiteSpace(line)) { return null; }
-
         try
         {
             return DeserializeTranscriptRecord(contentProtector.Unprotect(userId, TranscriptPurpose(threadId), line)
@@ -1234,11 +1195,6 @@ public sealed class ChatThreadRepository(
         for (var index = 0; index < lines.Length; index++)
         {
             var line = lines[index];
-            if (string.IsNullOrWhiteSpace(line))
-            {
-                continue;
-            }
-
             var record = ReadTranscriptRecord(userId, threadId, line, index, transcriptPath);
             if (record is null) { continue; }
 
@@ -1540,21 +1496,6 @@ public sealed class ChatThreadRepository(
             return HashCode.Combine(
                 StringComparer.Ordinal.GetHashCode(key.UserId),
                 StringComparer.OrdinalIgnoreCase.GetHashCode(key.ThreadId));
-        }
-    }
-
-    private static void TryDelete(string path)
-    {
-        try
-        {
-            if (File.Exists(path))
-            {
-                File.Delete(path);
-            }
-        }
-        catch
-        {
-            // Deleting sidecar files is best-effort after the index entry is removed.
         }
     }
 }
