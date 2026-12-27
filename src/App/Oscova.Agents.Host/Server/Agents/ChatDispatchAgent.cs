@@ -273,6 +273,7 @@ public sealed class ChatDispatchAgent(
         var speakerIncludesChatHistory = true;
         ChatDisplayMessage? botMessage = null;
         var assistantProgressPendingPersistence = false;
+        var unfinishedRowIds = new HashSet<string>(StringComparer.Ordinal);
         var runCompleted = false;
         var runCancelled = false;
         var interruptedUpdates = new List<ChatResponseUpdate>();
@@ -420,16 +421,37 @@ public sealed class ChatDispatchAgent(
 
         async Task SaveThreadForAssistantProgressAsync()
         {
-            if (!assistantProgressPendingPersistence)
+            if (assistantProgressPendingPersistence || unfinishedRowIds.Count > 0)
             {
-                return;
+                await SaveThreadAsync().ConfigureAwait(false);
             }
+        }
 
+        // A save only appends rows, so a row saved with an unfinished call is rewritten once that call settles.
+        async Task SaveThreadAsync()
+        {
             await prep.UserScope.ChatThreadRepository.SaveThreadAsync(
                 prep.UserScope.UserId,
                 prep.Thread,
                 ct: CancellationToken.None).ConfigureAwait(false);
             assistantProgressPendingPersistence = false;
+
+            List<ChatDisplayMessage> settled = [];
+            lock (prep.Thread.DisplayMessages)
+            {
+                foreach (var message in prep.Thread.DisplayMessages.Skip(runMessageStartIndex))
+                {
+                    if (message.Segments.Any(IsUnfinishedCall)) { unfinishedRowIds.Add(message.MessageId); }
+                    else if (unfinishedRowIds.Remove(message.MessageId)) { settled.Add(message); }
+                }
+            }
+
+            foreach (var message in settled)
+            {
+                await prep.UserScope.ChatThreadRepository.TryReplaceDisplayMessageAsync(
+                    prep.UserScope.UserId, prep.Thread.Id, message, CancellationToken.None).ConfigureAwait(false);
+            }
+
             await NotifyThreadChangedAsync(prep.UserScope.UserId).ConfigureAwait(false);
         }
 
@@ -1150,12 +1172,7 @@ public sealed class ChatDispatchAgent(
                 PublishProjection(
                     ChatRunProjectionPhase.Streaming,
                     ChatRunChangeKind.Structural);
-                await prep.UserScope.ChatThreadRepository.SaveThreadAsync(
-                    prep.UserScope.UserId,
-                    prep.Thread,
-                    ct: CancellationToken.None).ConfigureAwait(false);
-                assistantProgressPendingPersistence = false;
-                await NotifyThreadChangedAsync(prep.UserScope.UserId).ConfigureAwait(false);
+                await SaveThreadAsync().ConfigureAwait(false);
                 QueueTitleGenerationIfNeeded(prep, egressLedger, ((ChatDispatchRunOptions)options!).OnTitleGenerationCompleted);
                 runCompleted = true;
 
@@ -1183,8 +1200,7 @@ public sealed class ChatDispatchAgent(
                             foreach (var segment in prep.Thread.DisplayMessages.Skip(runMessageStartIndex)
                                          .SelectMany(message => message.Segments))
                             {
-                                if (segment.Type == ChatSegmentType.ToolCall &&
-                                    segment.ExecutionState is ToolExecutionState.Pending or ToolExecutionState.Executing)
+                                if (IsUnfinishedCall(segment))
                                 {
                                     segment.ExecutionState = ToolExecutionState.Cancelled;
                                     segment.State = ChatSegmentState.Completed;
@@ -1552,6 +1568,11 @@ public sealed class ChatDispatchAgent(
         var gestureNames = string.Join(", ", gestures.Gestures);
         return new AgentPersonalContextProvider(template, _ => Task.FromResult<object>(new { emotion_names = emotionNames, gesture_names = gestureNames }));
     }
+
+    /// <summary>Recognizes a tool call that has no final state yet.</summary>
+    private static bool IsUnfinishedCall(ChatSegment segment) =>
+        segment.Type == ChatSegmentType.ToolCall &&
+        segment.ExecutionState is ToolExecutionState.Pending or ToolExecutionState.Executing;
 
     private Task NotifyThreadChangedAsync(string userId)
     {
