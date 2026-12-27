@@ -764,13 +764,13 @@ public sealed class AgentTaskRepository(
 
         rows.Add(indexRow);
 
-        // Keep last runs: only finished runs are saved, so the newest N rows are the runs to keep,
+        // Keep last runs: older runs expire once this run has finished, so the newest N rows are the runs to keep,
         // plus the run a persistent task resumes from and the newest Completed run.
         // The newest Completed run dates task_since, so a long run of skips must not delete it.
         var newestRows = rows.OrderByDescending(RunStartedAt).ToList();
         var resumeRow = keepResumeRow ? FindResumeRow(runsDirectory, rows) : null;
         var completedRow = newestRows.FirstOrDefault(row => ParseEnum(row.Status, AgentTaskStatus.Pending) == AgentTaskStatus.Completed);
-        var expiredRows = keepLastRuns is > 0
+        var expiredRows = run.Status != AgentTaskStatus.Running && keepLastRuns is > 0
             ? newestRows.Skip(keepLastRuns.Value).Where(row => row != resumeRow && row != completedRow).ToList()
             : [];
         rows.RemoveAll(expiredRows.Contains);
@@ -815,11 +815,12 @@ public sealed class AgentTaskRepository(
         {
             Id = run.Id,
             TaskId = run.TaskId,
-            Status = TaskFileValueFormatter.ToSnakeCase(run.Status.ToString()),
+            // A saved run that never reports its outcome was interrupted.
+            Status = TaskFileValueFormatter.ToSnakeCase((run.Status == AgentTaskStatus.Running ? AgentTaskStatus.Failed : run.Status).ToString()),
             StartedAt = run.StartedAt.HasValue ? IsoTimestamp.FormatMilliseconds(run.StartedAt.Value) : null,
             CompletedAt = run.CompletedAt.HasValue ? IsoTimestamp.FormatMilliseconds(run.CompletedAt.Value) : null,
             ResultSummary = run.ResultSummary,
-            Error = run.Error,
+            Error = run.Status == AgentTaskStatus.Running ? "Oscova stopped before this run finished." : run.Error,
             TokensUsed = run.TokensUsed,
             TriggerSource = TaskFileValueFormatter.ToSnakeCase(run.TriggerSource.ToString()),
             TriggerParameters = run.TriggerParameters.Count == 0
