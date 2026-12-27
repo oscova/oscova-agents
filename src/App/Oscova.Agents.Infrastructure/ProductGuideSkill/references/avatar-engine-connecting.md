@@ -64,7 +64,7 @@ For an engine installed by Oscova on the same Windows computer:
 5. Choose an access mode and select **Connect**.
 6. Enter the six-digit code shown in the Avatar Engine window.
 
-The start button appears only when the exact managed executable exists and the configured engine is not reachable. It uses the port from the current draft **Bridge URL**, but always binds the local engine to `127.0.0.1`.
+The start button appears only when the exact managed executable exists and the configured engine is not reachable. It uses the port from the current draft **Bridge URL** and listens on `0.0.0.0`, so other devices on your network can reach it.
 
 For a separately started or remote engine:
 

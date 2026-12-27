@@ -88,7 +88,7 @@ The proxy preserves its normal response status convention and returns that resul
 
 `presentation/settings` accepts `Mode`, shared `DurationSeconds`, and both `Subtitle` and `Side` layouts. Each layout contains `Yaw`, normalized `PositionX` and `PositionY`, `Width`, `Height`, `FontSize`, and normalized RGBA values. The endpoint validates and applies the complete request together.
 
-The two `local-engine` routes belong only to the Oscova Host. They are not direct Unreal `/avatarbridge/*` routes. Local start always passes `-BridgeAddress=127.0.0.1` and the effective port from `bridgeUrl`. It rejects unsupported operating systems and URLs that are not absolute `http` URLs for `localhost` or `127.0.0.1`.
+The two `local-engine` routes belong only to the Oscova Host. They are not direct Unreal `/avatarbridge/*` routes. Local start always passes `-BridgeAddress=0.0.0.0` and the effective port from `bridgeUrl`. It rejects unsupported operating systems and URLs that are not absolute `http` URLs for `localhost` or `127.0.0.1`.
 
 The installed check returns `false` outside Windows or if the exact executable is missing.
 
