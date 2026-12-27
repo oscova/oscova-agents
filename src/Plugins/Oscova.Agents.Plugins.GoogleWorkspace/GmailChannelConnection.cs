@@ -34,8 +34,9 @@ public sealed class GmailChannelConnection(AgentPluginContext context, ChannelCo
     {
         var query = Uri.EscapeDataString($"from:{Sender} is:unread in:inbox");
         var result = await SendAsync(HttpMethod.Get, $"messages?q={query}", null, ct).ConfigureAwait(false);
+        // Gmail lists the newest message first, and the channel answers emails in the order they were sent.
         return result.TryGetProperty("messages", out var messages)
-            ? [.. messages.EnumerateArray().Select(message => message.GetProperty("id").GetString()!)] : [];
+            ? [.. messages.EnumerateArray().Select(message => message.GetProperty("id").GetString()!).Reverse()] : [];
     }
 
     /// <inheritdoc />
