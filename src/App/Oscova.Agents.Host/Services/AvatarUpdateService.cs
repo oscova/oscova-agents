@@ -53,7 +53,10 @@ public sealed class AvatarUpdateService(AvatarEngineHostOptions options, Environ
             AvatarUpdateStatus? operation;
             lock (_operationGate) { operation = _operation; }
 
-            if (operation is { IsBusy: false } && _published is not null && operation.AvailableRelease?.MatchesContent(_published) != true)
+            // A finished result belongs to its own release, and a failed check never reports the earlier success.
+            if (operation is { IsBusy: false } && (_published is null
+                ? operation.State == "Succeeded"
+                : operation.AvailableRelease?.MatchesContent(_published) != true))
             {
                 operation = null;
             }
