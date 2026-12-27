@@ -10,6 +10,8 @@ public static class NotificationTextKeys
     public const string ModelBudgetOwnerExceeded = "ModelBudgetOwnerExceeded";
     public const string ModelBudgetSharedExceeded = "ModelBudgetSharedExceeded";
     public const string ModelBudgetContinue = "ModelBudgetContinue";
+    public const string ModelBudgetReset = "ModelBudgetReset";
+    public const string ModelBudgetSharedReset = "ModelBudgetSharedReset";
     public const string ModelBudgetTaskSkipped = "ModelBudgetTaskSkipped";
     public const string ModelBudgetSearchPaused = "ModelBudgetSearchPaused";
     public const string ModelBudgetThreshold = "ModelBudgetThreshold";

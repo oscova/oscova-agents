@@ -156,7 +156,7 @@ public static class ChatAgentStreamEndpoint
     {
         ProjectFolderUnavailableException => "The project folder is missing. Restore it, then try again.",
         ToolQuotaExceededException limit => limit.UserMessage,
-        NodeUnavailableException or ModelProviderRequestRejectedException => failure.Message,
+        NodeUnavailableException or ModelProviderRequestRejectedException or ModelBudgetReachedException => failure.Message,
         _ => null
     };
 }

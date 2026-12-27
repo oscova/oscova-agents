@@ -180,6 +180,18 @@ public sealed class ModelBudgetService(
             status.ProviderName);
     }
 
+    /// <summary>Explains exhaustion and its reset time where no override can be offered.</summary>
+    public async Task<string> ResetNoticeAsync(string userId, ModelBudgetStatus status, CancellationToken ct = default)
+    {
+        var scope = await users.GetOrCreateScopeAsync(userId, ct).ConfigureAwait(false);
+        // The composer strip shows the same two texts.
+        return status.CanOverride
+            ? text.Localize(scope.UiSettings.CultureName, NotificationTextKeys.ModelBudgetReset,
+                "Budget reached. Resets {0:g}.", status.AvailableAt!)
+            : text.Localize(scope.UiSettings.CultureName, NotificationTextKeys.ModelBudgetSharedReset,
+                "Budget reached. Resets {0:g}. Choose another provider or contact your operator.", status.AvailableAt!);
+    }
+
     /// <summary>Explains an embedding pause without reporting an empty search or a provider failure.</summary>
     public async Task<string?> EmbeddingPauseAsync(string userId, Guid providerId, CancellationToken ct = default)
     {

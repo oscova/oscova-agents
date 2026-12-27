@@ -36,8 +36,8 @@ public static class CommonTextKeys
     public const string ModelBudgetEdit = "ModelBudgetEdit";
     public const string ModelBudgetDailyUsage = "ModelBudgetDailyUsage";
     public const string ModelBudgetMonthlyUsage = "ModelBudgetMonthlyUsage";
-    public const string ModelBudgetReset = "ModelBudgetReset";
-    public const string ModelBudgetSharedReset = "ModelBudgetSharedReset";
+    public const string ModelBudgetReset = NotificationTextKeys.ModelBudgetReset;
+    public const string ModelBudgetSharedReset = NotificationTextKeys.ModelBudgetSharedReset;
     public const string ModelBudgetIncomplete = "ModelBudgetIncomplete";
     public const string ModelBudgetLocal = "ModelBudgetLocal";
     public const string DialogOperatorVaultTitle = "Common.DialogOperatorVaultTitle";

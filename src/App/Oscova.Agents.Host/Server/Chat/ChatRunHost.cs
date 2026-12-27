@@ -449,7 +449,8 @@ public sealed class ChatRunHost(
                     scope.ModelProviderSettings.SelectedChatModelProviderId?.ToString());
                 var selected = scope.AppService.ResolveChatModelProvider(definition, providerId);
                 var resolution = await scope.AppService.GetChatClientResolutionAsync(definition, selected, ownerRequiresLocalOnly).ConfigureAwait(false);
-                if (!await budgets.AdmitAsync(run.UserId, resolution.EffectiveProvider.Id, ct: runToken).ConfigureAwait(false))
+                var budget = await budgets.GetAsync(run.UserId, resolution.EffectiveProvider.Id, runToken).ConfigureAwait(false);
+                if (budget.IsExceeded)
                 {
                     // Budget denial keeps accepted follow-up input available for retry.
                     if (run.FollowUp is { } followUp) { RestoreFollowUp(run.UserId, followUp, run.FollowUpIndex); }
@@ -462,8 +463,15 @@ public sealed class ChatRunHost(
                                 ? current.WithStatus(ChatGoalStatus.Paused, "Budget reached") : current,
                             CancellationToken.None).ConfigureAwait(false);
                     }
-                    // Queued work has no active confirmation dialog. Leave history untouched and notify its owner.
+                    // Leave history untouched. A streamed viewer reads the reason, queued work notifies its owner.
                     outcome = ChatRunOutcome.Stopped;
+                    if (run.Stream is not null)
+                    {
+                        failure = new ModelBudgetReachedException(
+                            await budgets.ResetNoticeAsync(run.UserId, budget, runToken).ConfigureAwait(false));
+                        return;
+                    }
+
                     await budgets.NotifyDeniedAsync(run.UserId, resolution.EffectiveProvider.Id, runToken).ConfigureAwait(false);
                     return;
                 }

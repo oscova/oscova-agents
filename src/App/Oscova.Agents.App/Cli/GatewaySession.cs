@@ -377,6 +377,12 @@ public sealed class GatewaySession(
                 AnsiConsole.MarkupLine("[grey58]run canceled[/]");
                 return;
             }
+            // A run the host ends with an error shows its reason and keeps the session open.
+            catch (InvalidOperationException ex)
+            {
+                CliOutput.Error(ex.Message);
+                return;
+            }
             // Recovery resubmits the prompt because transport failure leaves delivery unknown.
             catch (Exception ex) when (IsConnectionFailure(ex, cancellationToken))
             {
