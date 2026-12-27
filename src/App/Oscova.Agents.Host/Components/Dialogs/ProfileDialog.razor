@@ -149,7 +149,7 @@
 	private readonly ProfileModel _model = new();
 	private string? _statusMessage;
 	private string? _errorMessage;
-	private string _savedEmail = string.Empty;
+	private UserProfile _saved = new();
     private bool _isSaving;
 
 	// Append the version token so a successful upload forces the browser to fetch the new picture.
@@ -173,18 +173,20 @@
 
 		try
 		{
+			// Send only this dialog's edits so a value saved in another tab survives.
+			var current = await ManagementApiClient.GetProfileAsync();
 			var result = await ManagementApiClient.SaveProfileAsync(new SaveProfileRequest
 			{
-				FullName = _model.NewFullName,
-				Nickname = _model.Nickname,
-				Email = _model.NewEmail,
+				FullName = _model.NewFullName != _saved.FullName ? _model.NewFullName : current.FullName,
+				Nickname = _model.Nickname != _saved.Nickname ? _model.Nickname : current.Nickname,
+				Email = _model.NewEmail != _saved.Email ? _model.NewEmail : current.Email,
 				CurrentPassword = _model.CurrentPassword,
 				NewPassword = _model.NewPassword,
 				ConfirmNewPassword = _model.ConfirmNewPassword
 			});
 
 			// Password and email changes renew the sign-in stamp, which ends this tab's API access.
-			if (!string.IsNullOrWhiteSpace(_model.NewPassword) || !string.Equals(_model.NewEmail, _savedEmail, StringComparison.OrdinalIgnoreCase))
+			if (!string.IsNullOrWhiteSpace(_model.NewPassword) || !string.Equals(_model.NewEmail, _saved.Email, StringComparison.OrdinalIgnoreCase))
 			{
 				var user = (await AuthenticationStateProvider.GetAuthenticationStateAsync()).User;
 				var userId = Uri.EscapeDataString(user.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty);
@@ -207,11 +209,10 @@
 
 	private async Task LoadProfileAsync()
 	{
-		var profile = await ManagementApiClient.GetProfileAsync();
-		_model.NewFullName = profile.FullName;
-		_model.Nickname = profile.Nickname;
-		_model.NewEmail = profile.Email;
-		_savedEmail = profile.Email;
+		_saved = await ManagementApiClient.GetProfileAsync();
+		_model.NewFullName = _saved.FullName;
+		_model.Nickname = _saved.Nickname;
+		_model.NewEmail = _saved.Email;
 	}
 
 	private async Task OpenVaultPasswordDialogAsync()
