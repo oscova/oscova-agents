@@ -363,7 +363,7 @@ public sealed class LlamaSharpModelProvider : IModelProvider, IModelProviderConf
             {
                 ObjectDisposedException.ThrowIf(_retired, this);
                 ResetConversation();
-                return await _requestClient.GetResponseAsync(messages, options, cancellationToken).ConfigureAwait(false);
+                return await _requestClient.GetResponseAsync(messages, WithOutputBudget(options), cancellationToken).ConfigureAwait(false);
             }
             finally { FinishCall(); }
         }
@@ -376,13 +376,22 @@ public sealed class LlamaSharpModelProvider : IModelProvider, IModelProviderConf
             {
                 ObjectDisposedException.ThrowIf(_retired, this);
                 ResetConversation();
-                await foreach (var update in _requestClient.GetStreamingResponseAsync(messages, options, cancellationToken).ConfigureAwait(false)) { yield return update; }
+                await foreach (var update in _requestClient.GetStreamingResponseAsync(messages, WithOutputBudget(options), cancellationToken).ConfigureAwait(false)) { yield return update; }
             }
             finally { FinishCall(); }
         }
 
         public override object? GetService(Type serviceType, object? serviceKey = null) =>
             serviceKey is null && serviceType.IsInstanceOfType(this) ? this : _requestClient.GetService(serviceType, serviceKey);
+
+        // A request without an output limit may run until the model stops, for at most one context window of tokens.
+        // LLamaSharp would otherwise end every such reply after 256 tokens.
+        private ChatOptions WithOutputBudget(ChatOptions? options)
+        {
+            options = options?.Clone() ?? new();
+            options.MaxOutputTokens ??= (int)context.ContextSize;
+            return options;
+        }
 
         private void ResetConversation()
         {

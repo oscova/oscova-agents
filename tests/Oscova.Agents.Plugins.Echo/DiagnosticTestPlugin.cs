@@ -3,6 +3,7 @@ using Oscova.Agents.Llm;
 using System.Runtime.InteropServices;
 using System.Runtime.Loader;
 using System.Diagnostics;
+using System.Globalization;
 using System.Reflection;
 
 namespace Oscova.Agents.Plugins.Echo;
@@ -24,6 +25,8 @@ internal sealed partial class DiagnosticTestProvider(AgentPluginContext context)
     public async Task<LocalModelDiagnosticResult> RunDiagnosticAsync(ModelProviderConfig config, CancellationToken cancellationToken = default)
     {
         if (config.ModelId == "native-lifetime") { return await CheckNativeLifetimeAsync(config, cancellationToken).ConfigureAwait(false); }
+
+        if (config.ModelId == "native-reply-length") { return await MeasureUnlimitedReplyAsync(config, cancellationToken).ConfigureAwait(false); }
 
         if (config.ModelId == "native-benchmark") { return await RunNativeBenchmarkAsync(config, cancellationToken).ConfigureAwait(false); }
 
@@ -91,6 +94,29 @@ internal sealed partial class DiagnosticTestProvider(AgentPluginContext context)
         var nativeContext = new AgentPluginContext(context.CredentialResolver, context.Services, context.LoggerFactory,
             context.TimeProvider, plugin.PluginDirectory, context.ModelStorageDirectory);
         return plugin.ModelProviders.Single().Factory(nativeContext);
+    }
+
+    /// <summary>Streams a long reply that sets no output limit and reports how many updates arrived.</summary>
+    private async Task<LocalModelDiagnosticResult> MeasureUnlimitedReplyAsync(ModelProviderConfig request, CancellationToken ct)
+    {
+        var provider = CreateNativeProvider(request);
+        using var providerLifetime = (IDisposable)provider;
+        using var client = await provider.CreateClientAsync(new()
+        {
+            Id = Guid.NewGuid(),
+            Type = ModelProviderKeys.Local,
+            ModelId = request.Options!["modelId"],
+            ContextWindowSize = 2048
+        }, cancellationToken: ct).ConfigureAwait(false);
+
+        // Every update carries at least one sampled token, so the count is a floor for the reply length in tokens.
+        var updates = 0;
+        await foreach (var _ in client.GetStreamingResponseAsync("Count from 1 to 300, one number per line.", new ChatOptions { Temperature = 0 }, ct).ConfigureAwait(false))
+        {
+            if (++updates == 300) { break; }
+        }
+
+        return new("passed", "native-reply-length-measured", updates.ToString(CultureInfo.InvariantCulture));
     }
 
     private async Task<LocalModelDiagnosticResult> CheckNativeLifetimeAsync(ModelProviderConfig request, CancellationToken ct)
