@@ -14,7 +14,7 @@ public sealed record StoredFileSnapshot(ProjectReadState State, byte[] Bytes, st
 /// <summary>Shares bounded snapshots and contained conditional replacement between server and node.</summary>
 public static class StoredFileEditing
 {
-    // ponytail: one process save gate, use per-file gates if human saves contend.
+    // Saves in this process run one at a time. Use one gate per file if user saves start waiting on each other.
     private static readonly SemaphoreSlim SaveGate = new(1, 1);
     private static readonly UTF8Encoding Utf8 = new(false, true);
 

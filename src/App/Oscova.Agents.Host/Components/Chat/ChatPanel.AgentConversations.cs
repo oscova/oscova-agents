@@ -144,7 +144,7 @@ public partial class ChatPanel
             ? null
             : $"/{ApiRoutes.ProfilePictures.AgentById(agentId)}?v={ProfilePictureRefreshState.Version}";
 
-    // ponytail: polls every 2 seconds during a live run, a server push of worker changes can replace it if needed.
+    // Polls every 2 seconds during a live run. A server push of worker changes can replace it if needed.
     private void EnsureAgentConversationPolling()
     {
         if (!HasLiveRun || _agentConversationPolling is { IsCompleted: false }) { return; }

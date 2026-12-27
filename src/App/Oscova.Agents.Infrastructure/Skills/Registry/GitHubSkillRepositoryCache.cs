@@ -49,7 +49,7 @@ public sealed class GitHubSkillRepositoryCache(
             }
 
             onProgress?.Invoke(new(SkillRegistryPreparationStage.Waiting));
-            // ponytail: one gate serializes acquisition, use per-source gates if preparation contention grows.
+            // Repositories are prepared one at a time. Use one gate per source if waiting becomes a problem.
             await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
             try
             {

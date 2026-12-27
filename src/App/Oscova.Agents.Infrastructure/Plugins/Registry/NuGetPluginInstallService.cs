@@ -257,7 +257,7 @@ public sealed class NuGetPluginInstallService : IPluginInstallService
             : pluginDirectory;
     }
 
-    // ponytail: prunes only the plugin package itself; superseded dependency versions stay until the cache folder is cleared.
+    // Prunes only the plugin package itself. Superseded dependency versions stay until the cache folder is cleared.
     private void PruneOtherCachedVersions(string packageId, NuGetVersion version)
     {
         var packageDirectory = Path.Combine(_packageCacheRoot, packageId.ToLowerInvariant());

@@ -9,7 +9,7 @@ namespace Oscova.Agents.Infrastructure.Memory;
 /// <summary>Composes encrypted vector indexes and coordinates their physical storage lifetime.</summary>
 public static class EncryptedVectorStorage
 {
-    // ponytail: one gate serializes vector IO across users, split by user only if measured contention requires it.
+    // One gate serializes vector IO across all users. Split it by user only if measured contention requires it.
     internal static SemaphoreSlim AccessGate { get; } = new(1, 1);
 
     /// <summary>Creates an index whose file and database access requires an unlocked vault.</summary>

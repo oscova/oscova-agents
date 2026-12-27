@@ -9,7 +9,7 @@ namespace Oscova.Agents.Infrastructure.Auth;
 public sealed class SignInThrottle(IDbContextFactory<ApplicationDbContext> contexts, TimeProvider clock) : IDisposable
 {
     private static readonly TimeSpan IdleReset = TimeSpan.FromMinutes(15);
-    // ponytail: one gate per encountered account until restart, add eviction only for sustained account churn.
+    // Keeps one gate per account seen until restart. Add eviction only if many accounts keep coming and going.
     private readonly ConcurrentDictionary<string, SemaphoreSlim> _gates = new(StringComparer.Ordinal);
     private readonly MemoryCache _unknownNames = new(new MemoryCacheOptions { SizeLimit = 4096 });
     private readonly Lock _unknownLock = new();
