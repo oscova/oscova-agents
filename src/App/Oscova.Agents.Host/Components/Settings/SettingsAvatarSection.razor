@@ -222,7 +222,8 @@
                                class="input input-bordered input-sm w-24"
                                aria-label="@Loc.GetOrDefault(SettingsTextKeys.AvatarCueBlendInLabel, "Cue Blend-In Seconds")"
                                value="@_draft.EmotionCueBlendInSeconds.ToString(CultureInfo.InvariantCulture)"
-                               @oninput="HandleCueBlendInChange" />
+                               @oninput="args => HandleCueBlendInChange(args, typing: true)"
+                               @onchange="args => HandleCueBlendInChange(args)" />
                     </div>
                 </div>
             </div>
@@ -362,7 +363,7 @@
                         <label for="@(prefix + "-font")" class="label pl-0">@Loc.GetOrDefault(SettingsTextKeys.AvatarMessageFontSizeLabel, "Message Font Size")</label>
                         <div class="flex items-center gap-3 max-w-md">
                             <input id="@(prefix + "-font")" type="range" min="8" max="120" step="1" class="range range-primary" @bind="layout.FontSize" @bind:event="oninput" />
-                            <input id="@(prefix + "-font-value")" type="number" min="8" max="120" class="input input-bordered input-sm w-24" aria-label="@Loc.GetOrDefault(SettingsTextKeys.AvatarMessageFontSizeLabel, "Message Font Size")" value="@(layout.FontSize)" @oninput="args => HandleMessageFontSizeChange(layout, args)" />
+                            <input id="@(prefix + "-font-value")" type="number" min="8" max="120" class="input input-bordered input-sm w-24" aria-label="@Loc.GetOrDefault(SettingsTextKeys.AvatarMessageFontSizeLabel, "Message Font Size")" value="@(layout.FontSize)" @oninput="args => HandleMessageFontSizeChange(layout, args, typing: true)" @onchange="args => HandleMessageFontSizeChange(layout, args)" />
                         </div>
                     </div>
                     <div class="form-control">
@@ -772,9 +773,10 @@
         }
     }
 
-    private void HandleCueBlendInChange(ChangeEventArgs args)
+    private void HandleCueBlendInChange(ChangeEventArgs args, bool typing = false)
     {
-        if (TryParseDisplayValue(args, out var value))
+        // A first digit can be below the minimum, so the value is raised only when the user leaves the field.
+        if (TryParseDisplayValue(args, out var value) && (!typing || value >= 0.1f))
         {
             _draft.EmotionCueBlendInSeconds = Math.Clamp(value, 0.1f, 2.0f);
         }
@@ -788,9 +790,10 @@
         }
     }
 
-    private void HandleMessageFontSizeChange(AvatarPresentationLayout layout, ChangeEventArgs args)
+    private void HandleMessageFontSizeChange(AvatarPresentationLayout layout, ChangeEventArgs args, bool typing = false)
     {
-        if (TryParseDisplayValue(args, out var value))
+        // A first digit can be below the minimum, so the value is raised only when the user leaves the field.
+        if (TryParseDisplayValue(args, out var value) && (!typing || value >= 8.0f))
         {
             layout.FontSize = (int)MathF.Round(Math.Clamp(value, 8.0f, 120.0f));
         }
