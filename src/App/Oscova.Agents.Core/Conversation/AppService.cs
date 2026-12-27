@@ -132,13 +132,6 @@ public class AppService(
             await LoadThreadSummariesAsync(userId).ConfigureAwait(false);
             await userDirectoryService.EnsureUserDirectoryExistsAsync(userId).ConfigureAwait(false);
 
-            var defaultProvidersAdded = EnsureModelProviderConfigDefaults();
-
-            if (defaultProvidersAdded)
-            {
-                await llmSettings.SaveAsync().ConfigureAwait(false);
-            }
-
             crewService.InvalidateAll();
             // MCP servers are listed in the background, so no server holds back the unlock.
             mcpServerHub.LoadTools(mcpSettings.GetAvailable());
@@ -557,35 +550,6 @@ public class AppService(
     {
         return llmSettings.ModelProviderConfigs.FirstOrDefault(provider =>
             !llmSettings.EmbeddingProviderIds.Contains(provider.Id) && string.Equals(provider.Id.ToString(), providerId, StringComparison.OrdinalIgnoreCase));
-    }
-
-    private bool EnsureModelProviderConfigDefaults()
-    {
-        if (llmSettings.UsesOperatorCatalog) { return false; }
-
-        if (!onboardingSettings.IsCompleted && IsOnlyProviderTheOldLocalOnboardingSeed())
-        {
-            llmSettings.ModelProviderConfigs.Clear();
-            llmSettings.SelectedChatModelProviderId = null;
-            llmSettings.FallbackChatModelProviderId = null;
-            return true;
-        }
-
-        return false;
-    }
-
-    private bool IsOnlyProviderTheOldLocalOnboardingSeed()
-    {
-        if (llmSettings.ModelProviderConfigs.Count != 1)
-        {
-            return false;
-        }
-
-        var config = llmSettings.ModelProviderConfigs[0];
-        return config.Type == ModelProviderKeys.Local &&
-            llmSettings.SelectedChatModelProviderId == config.Id &&
-            !string.IsNullOrWhiteSpace(modelDownloadSettings.DefaultLocalModelFileName) &&
-            string.Equals(config.ModelId, modelDownloadSettings.DefaultLocalModelFileName, StringComparison.Ordinal);
     }
 
     // Loads the user's main agent. The file is seeded eagerly by UserServiceManager.ProvisionUserAsync
