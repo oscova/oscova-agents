@@ -755,7 +755,8 @@ public static class WebHostStartup
 
         if (!NuGetVersion.TryParse(previousVersion, out var previous) || !NuGetVersion.TryParse(currentVersion, out var current))
         {
-            if (File.Exists(markerPath) || File.Exists(Path.Combine(appDataPath, "app.db")) || Directory.Exists(Path.Combine(appDataPath, "users")))
+            // A first start that did not finish leaves data without a marker, so only an unreadable version is reported.
+            if (File.Exists(markerPath))
             {
                 report?.Invoke($"Previous Oscova version is unavailable. Preparing your existing environment with {currentVersion}.");
             }
