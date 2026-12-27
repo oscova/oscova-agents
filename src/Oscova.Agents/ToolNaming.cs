@@ -132,7 +132,6 @@ public static partial class ToolNaming
     /// </summary>
     public static string GetToolsetOwner(Type toolsetType)
     {
-        ArgumentNullException.ThrowIfNull(toolsetType);
         // A class display name opts into a readable owner without changing existing toolset names.
         string? displayName = toolsetType.GetCustomAttribute<DisplayNameAttribute>()?.DisplayName;
         var name = string.IsNullOrWhiteSpace(displayName)
@@ -151,8 +150,6 @@ public static partial class ToolNaming
     /// <returns>A tuple containing the normalized qualifier and tool name segments.</returns>
     public static (string Qualifier, string Tool) SplitQualifiedName(string qualifiedName)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(qualifiedName);
-
         var segments = SplitQualifier(qualifiedName).Select(NormalizeSegment).Where(segment => segment.Length > 0).ToList();
         if (segments.Count == 0)
         {

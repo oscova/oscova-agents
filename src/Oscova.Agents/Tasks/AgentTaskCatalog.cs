@@ -34,7 +34,7 @@ public sealed class AgentTaskCatalog : IAgentTaskCatalog
         Func<string, bool>? userIdValidator = null,
         Func<AgentTaskDefinitionFile, string?>? persistedDefinitionValidator = null)
     {
-        _usersRootResolver = usersRootResolver ?? throw new ArgumentNullException(nameof(usersRootResolver));
+        _usersRootResolver = usersRootResolver;
         _yamlCodec = yamlCodec;
         _logger = logger;
         _protector = protector;
@@ -195,8 +195,6 @@ public sealed class AgentTaskCatalog : IAgentTaskCatalog
             return entries;
         }
 
-        var seenTaskIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
         foreach (var taskDirectoryPath in Directory.EnumerateDirectories(tasksRoot))
         {
             ct.ThrowIfCancellationRequested();
@@ -236,16 +234,6 @@ public sealed class AgentTaskCatalog : IAgentTaskCatalog
                         taskId,
                         taskFilePath,
                         validationError);
-                }
-
-                if (!seenTaskIds.Add(taskId))
-                {
-                    _logger.LogWarning(
-                        "Duplicate task id '{TaskId}' within user '{OwnerUserId}' at '{TaskDirectoryPath}'. Keeping the first catalogue entry.",
-                        taskId,
-                        ownerUserId,
-                        taskDirectoryPath);
-                    continue;
                 }
 
                 entries.Add(new AgentTaskCatalogEntry(

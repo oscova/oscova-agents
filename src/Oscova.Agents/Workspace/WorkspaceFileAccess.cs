@@ -13,7 +13,7 @@ public sealed partial class WorkspaceFileAccess : IWorkspaceFileAccess
     /// <summary>Creates workspace access backed by the current directory grants.</summary>
     public WorkspaceFileAccess(Func<IReadOnlyList<AllowedDirectory>> workspaceResolver)
     {
-        _workspaceResolver = workspaceResolver ?? throw new ArgumentNullException(nameof(workspaceResolver));
+        _workspaceResolver = workspaceResolver;
     }
 
     /// <inheritdoc />
@@ -33,7 +33,6 @@ public sealed partial class WorkspaceFileAccess : IWorkspaceFileAccess
     /// <inheritdoc />
     public void Write(string path, Action<Stream> write, bool append = false)
     {
-        ArgumentNullException.ThrowIfNull(write);
         ResolvedWorkspacePath resolved = Resolve(path, WorkspacePathAccess.Write);
         WritePlatform(resolved, write, append);
     }
@@ -41,7 +40,6 @@ public sealed partial class WorkspaceFileAccess : IWorkspaceFileAccess
     /// <summary>Creates a new file in an existing authorized directory, failing if the destination already exists.</summary>
     public void WriteNew(string path, Action<Stream> write)
     {
-        ArgumentNullException.ThrowIfNull(write);
         ResolvedWorkspacePath resolved = Resolve(path, WorkspacePathAccess.Write);
         WritePlatform(resolved, write, append: false, createNew: true);
     }
@@ -115,17 +113,7 @@ public sealed partial class WorkspaceFileAccess : IWorkspaceFileAccess
 
     private static Stream OpenReadPlatform(ResolvedWorkspacePath path)
     {
-        if (OperatingSystem.IsWindows())
-        {
-            return OpenReadWindows(path);
-        }
-
-        if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
-        {
-            return OpenReadUnix(path);
-        }
-
-        throw new PlatformNotSupportedException("Contained workspace access supports Windows, Linux, and macOS.");
+        return OperatingSystem.IsWindows() ? OpenReadWindows(path) : OpenReadUnix(path);
     }
 
     private static void WritePlatform(ResolvedWorkspacePath path, Action<Stream> write, bool append, bool createNew = false)
@@ -133,16 +121,11 @@ public sealed partial class WorkspaceFileAccess : IWorkspaceFileAccess
         if (OperatingSystem.IsWindows())
         {
             WriteWindows(path, write, append, createNew);
-            return;
         }
-
-        if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
+        else
         {
             WriteUnix(path, write, append, createNew);
-            return;
         }
-
-        throw new PlatformNotSupportedException("Contained workspace access supports Windows, Linux, and macOS.");
     }
 
     private static void DeletePlatform(ResolvedWorkspacePath path)
@@ -150,46 +133,21 @@ public sealed partial class WorkspaceFileAccess : IWorkspaceFileAccess
         if (OperatingSystem.IsWindows())
         {
             DeleteWindows(path);
-            return;
         }
-
-        if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
+        else
         {
             DeleteUnix(path);
-            return;
         }
-
-        throw new PlatformNotSupportedException("Contained workspace access supports Windows, Linux, and macOS.");
     }
 
     private static WorkspaceFileEntry? GetEntryPlatform(ResolvedWorkspacePath path)
     {
-        if (OperatingSystem.IsWindows())
-        {
-            return GetEntryWindows(path);
-        }
-
-        if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
-        {
-            return GetEntryUnix(path);
-        }
-
-        throw new PlatformNotSupportedException("Contained workspace access supports Windows, Linux, and macOS.");
+        return OperatingSystem.IsWindows() ? GetEntryWindows(path) : GetEntryUnix(path);
     }
 
     private static IEnumerable<WorkspaceFileEntry> EnumeratePlatform(ResolvedWorkspacePath path)
     {
-        if (OperatingSystem.IsWindows())
-        {
-            return EnumerateWindows(path);
-        }
-
-        if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
-        {
-            return EnumerateUnix(path);
-        }
-
-        throw new PlatformNotSupportedException("Contained workspace access supports Windows, Linux, and macOS.");
+        return OperatingSystem.IsWindows() ? EnumerateWindows(path) : EnumerateUnix(path);
     }
 
     private readonly record struct ResolvedWorkspacePath(
