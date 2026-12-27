@@ -115,9 +115,8 @@ public sealed class McpController(UserServiceManager userServiceManager, ILogger
         await userScope.McpToolSettings.SaveDefinitionsAsync(
             [.. userScope.McpToolSettings.McpServerConfigs, normalizedServer], false, ct);
 
-        using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        timeoutCts.CancelAfter(TimeSpan.FromSeconds(30));
-        var connection = await ConnectAsync(userScope, normalizedServer, timeoutCts.Token);
+        // The attempt ends itself and reports a timeout, so a slow server is still answered as saved.
+        var connection = await ConnectAsync(userScope, normalizedServer, ct);
         SyncMcpTools(userScope);
 
         return Ok(new McpServerSaveResult
