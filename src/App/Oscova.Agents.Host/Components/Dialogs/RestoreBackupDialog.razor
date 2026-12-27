@@ -120,12 +120,15 @@
 
     private bool IsRestoreDisabled => _isRestoring;
 
-    private Task SelectFileAsync(InputFileChangeEventArgs args)
+    private async Task SelectFileAsync(InputFileChangeEventArgs args)
     {
         _error = null;
         _hasFile = false;
         _selectedFileName = string.Empty;
         _showFileValidation = false;
+
+        await using var utilsModule = await JS.InvokeAsync<IJSObjectReference>("import", "./js/utils.js");
+        await utilsModule.InvokeVoidAsync("keepUploadFile", RestoreFileInputId);
 
         _selectedFileName = args.File.Name;
         _hasFile = Path.GetExtension(args.File.Name).Equals(".oscb", StringComparison.OrdinalIgnoreCase);
@@ -133,8 +136,6 @@
         {
             _error = Loc.GetOrDefault(AuthTextKeys.AdminSetupRestoreUnsupportedFile, "Only .oscb backup files are supported.");
         }
-
-        return Task.CompletedTask;
     }
 
     private async Task RestoreAsync()

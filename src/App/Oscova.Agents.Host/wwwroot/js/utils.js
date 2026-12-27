@@ -6,6 +6,7 @@ export { scrollElementIntoView } from "./ui-services.js";
 // - downloadFile: downloads a file from base64 data
 // - downloadFileFromStream: downloads a streamed .NET response
 // - postDownloadFile: submits a POST form so the browser can stream a download natively
+// - keepUploadFile: keeps the chosen file of a file input for postUploadFile
 // - postUploadFile: uploads a file with fields through a native browser multipart POST
 // - restoreEnvironmentBackup: uploads a backup, waits for host return, then navigates after restart
 // - resetEnvironment: submits an authorized reset, polls its opaque receipt, then navigates after restart
@@ -267,9 +268,15 @@ export function postDownloadFile(url, fields) {
     form.remove();
 }
 
+// Blazor empties a file input each time its chooser opens, so a cancelled chooser would lose the chosen file.
+export function keepUploadFile(fileInputId) {
+    const input = document.getElementById(fileInputId);
+    input._uploadFile = input.files[0];
+}
+
 export async function postUploadFile(url, fileInputId, fields) {
     const input = document.getElementById(fileInputId);
-    const file = input?.files?.[0];
+    const file = input?._uploadFile;
     if (!file) {
         return { ok: false, status: 0, body: "No file selected." };
     }

@@ -15,6 +15,9 @@ export function showModal(elementId, dotNetRef) {
     // Whether the dialog may actually close is decided there, so no state is copied down here.
     // Callers without a dotNetRef (HelpPanel) own Escape through their own @onkeydown handler.
     const cancelHandler = (event) => {
+        // A cancelled file chooser inside the dialog bubbles its own 'cancel' here and must leave the dialog open.
+        if (event.target !== element) { return; }
+
         event.preventDefault();
         if (dotNetRef) {
             dotNetRef.invokeMethodAsync('OnDialogCancelled');
