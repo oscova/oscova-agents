@@ -164,9 +164,18 @@ public sealed class ProfileController(
             return Unauthorized();
         }
 
-        var retryUntil = await throttle.GetRetryUntilAsync(user.Id, CredentialCategory.Vault, ct);
-        var status = await ReadVaultStatusAsync(user.Id, ct, retryUntil);
-        return Ok(status);
+        // Vault setup and unlock hold this gate until the account is prepared, so an open vault is reported only once it can serve calls.
+        var gate = throttle.GetAccountGate(user.Id);
+        await gate.WaitAsync(ct);
+        try
+        {
+            var retryUntil = await throttle.GetRetryUntilAsync(user.Id, CredentialCategory.Vault, ct);
+            return Ok(await ReadVaultStatusAsync(user.Id, ct, retryUntil));
+        }
+        finally
+        {
+            gate.Release();
+        }
     }
 
     /// <summary>Creates the current user's Vault Password.</summary>
@@ -187,20 +196,30 @@ public sealed class ProfileController(
             return BadRequest(new ErrorResult { Message = validationError });
         }
 
-        var state = await vaultDataProtector.GetStateAsync(user.Id, ct);
-        if (state.IsConfigured)
+        // The gate is held until the new account is prepared, as unlock holds it, so the vault status waits for that.
+        var gate = throttle.GetAccountGate(user.Id);
+        await gate.WaitAsync(ct);
+        try
         {
-            return Conflict(new ErrorResult { Message = "A Vault Password is already configured." });
+            var state = await vaultDataProtector.GetStateAsync(user.Id, ct);
+            if (state.IsConfigured)
+            {
+                return Conflict(new ErrorResult { Message = "A Vault Password is already configured." });
+            }
+
+            await vaultDataProtector.SetPasswordAsync(user.Id, request.Password, ct);
+            await userServiceManager.ProvisionUserAsync(user.Id, ct);
+            var scope = await userServiceManager.GetOrCreateScopeAsync(user.Id, ct);
+            var migrated = await recordFormatMigration.RunAsync(scope, ct);
+            await chatSessionService.CleanupAgentReferencesAfterUnlockAsync(user.Id, ct);
+            if (migrated) { maintenance.VaultPrepared(scope); }
+
+            return Ok(await ReadVaultStatusAsync(user.Id, ct));
         }
-
-        await vaultDataProtector.SetPasswordAsync(user.Id, request.Password, ct);
-        await userServiceManager.ProvisionUserAsync(user.Id, ct);
-        var scope = await userServiceManager.GetOrCreateScopeAsync(user.Id, ct);
-        var migrated = await recordFormatMigration.RunAsync(scope, ct);
-        await chatSessionService.CleanupAgentReferencesAfterUnlockAsync(user.Id, ct);
-        if (migrated) { maintenance.VaultPrepared(scope); }
-
-        return Ok(await ReadVaultStatusAsync(user.Id, ct));
+        finally
+        {
+            gate.Release();
+        }
     }
 
     /// <summary>Unlocks the current user's vault for this Host process.</summary>

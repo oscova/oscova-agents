@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Oscova.Agents.App.Commands;
 using Oscova.Agents.Core.ApiContracts.Agents;
+using Oscova.Agents.Core.ApiContracts.Profile;
 using Oscova.Agents.Definitions;
 using Oscova.Agents.Host.Constants;
 using Spectre.Console;
@@ -99,12 +100,41 @@ public sealed class GatewaySession(
     {
         var host = await resolver.ResolveAsync(_settings, requireToken: true, cancellationToken).ConfigureAwait(false);
         using var client = apiClient.Create(host);
+        await WaitForVaultAsync(client, host, cancellationToken).ConfigureAwait(false);
         var configuration = await GetAuthenticatedJsonAsync<AgentConfiguration>(client, host, ApiRoutes.Agents.Configuration, cancellationToken)
 .ConfigureAwait(false) ?? new AgentConfiguration();
         var configuredAgentId = configStore.Read().DefaultAgentId;
         _agents = [configuration.MainAgent, .. configuration.CustomAgents];
         _agent = ResolveAgent(configuration, _agent.Id, configuredAgentId);
         _report = await inspector.InspectAsync(_settings, cancellationToken).ConfigureAwait(false);
+    }
+
+    // The host refuses every other call until the account's Vault is open, and a new account has no Vault Password
+    // until its setup finishes in the browser. The session waits for that step, so a first run opens once it is done.
+    private static async Task WaitForVaultAsync(HttpClient client, ResolvedHost host, CancellationToken cancellationToken)
+    {
+        CliActivity? activity = null;
+        try
+        {
+            while (await GetAuthenticatedJsonAsync<VaultStatus>(client, host, ApiRoutes.Profile.Vault, cancellationToken)
+                .ConfigureAwait(false) is { IsOperatorReady: true, IsUnlocked: false } status)
+            {
+                var capabilities = AnsiConsole.Profile.Capabilities;
+                activity ??= new CliActivity(
+                    capabilities.Interactive && capabilities.Ansi,
+                    status.IsConfigured
+                        ? "Waiting for you to unlock your Vault in the browser..."
+                        : "Waiting for you to set your Vault Password in the browser...");
+                await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken).ConfigureAwait(false);
+            }
+        }
+        finally
+        {
+            if (activity is not null)
+            {
+                await activity.StopAsync().ConfigureAwait(false);
+            }
+        }
     }
 
     private void RenderSessionHeader()
