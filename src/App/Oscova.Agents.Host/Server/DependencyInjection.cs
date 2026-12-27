@@ -29,7 +29,6 @@ public static class DependencyInjection
         services.AddHostedService<AchievementWatcher>();
         services.AddSingleton<ChatMaintenanceService>();
         services.AddHostedService(provider => provider.GetRequiredService<ChatMaintenanceService>());
-        services.AddSignalR();
 
         services.AddAGUIServer();
         services.AddHttpContextAccessor();

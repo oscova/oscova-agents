@@ -207,7 +207,6 @@ public static class WebHostStartup
         });
         builder.Services.AddDeviceNodes();
 
-        builder.Services.AddLogging();
         builder.Services.AddScoped<IChatSpeechService, ChatSpeechService>();
         builder.Services.AddScoped<IAvatarBridgeClient, AvatarBridgeClient>();
         builder.Services.AddScoped<LayoutCustomizerService>();
@@ -225,7 +224,6 @@ public static class WebHostStartup
         builder.Services.AddScoped<IdleLogoutActivityState>();
         builder.Services.AddScoped<AgentAvatarLookup>();
         builder.Services.AddAgentsServer();
-        builder.Services.AddHttpClient();
         builder.Services.AddScoped<ModelTestCircuitHandler>();
         builder.Services.AddScoped<CircuitHandler>(sp => sp.GetRequiredService<ModelTestCircuitHandler>());
         builder.Services.Configure<ForwardedHeadersOptions>(forwarding =>
@@ -244,7 +242,6 @@ public static class WebHostStartup
         builder.Services.AddSingleton<ICliDeviceCodeStore, CliDeviceCodeStore>();
         builder.Services.AddSingleton<HostProcessRelauncher>();
         builder.Services.AddScoped<ApiAccessTokenProvider>();
-        builder.Services.AddScoped<ApiAuthorizationHandler>();
         builder.Services.AddScoped<SettingsApiClient>();
         builder.Services.AddScoped<ManagementApiClient>();
         builder.Services.AddScoped<OAuthApiClient>();
@@ -435,7 +432,6 @@ public static class WebHostStartup
 
         // Use cookie-based auth state with Blazor Server
         builder.Services.AddCascadingAuthenticationState();
-        builder.Services.AddHttpContextAccessor();
 
         // HttpClient for Blazor Server components and services.
         // UserServiceManager may create scoped services at process startup, before any Blazor
