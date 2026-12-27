@@ -389,12 +389,13 @@ public sealed class AgentTaskToolset(
             };
 
             EnsureRunConditionUsable(manager, request);
-            var (savedTask, _) = await manager
+            var (savedTask, saveError) = await manager
                 .SaveAsync(request, existing: null, createdByAgentId: currentAgentId, ct: cancellationToken)
                 .ConfigureAwait(false);
             if (savedTask is null)
             {
-                throw new ToolFailureException("The task could not be created.", "Check the task settings and try again.");
+                // The agent gets the save's own reason, so it can name the setting to correct.
+                throw new ToolFailureException(saveError ?? "The task could not be created.", "Check the task settings and try again.");
             }
 
             var taskNames = new Dictionary<string, string>(StringComparer.Ordinal)
@@ -577,12 +578,13 @@ public sealed class AgentTaskToolset(
             }
 
             EnsureRunConditionUsable(manager, task);
-            var (savedTask, _) = await manager
+            var (savedTask, saveError) = await manager
                 .SaveAsync(task, expectedTask, createdByAgentId: null, ct: cancellationToken)
                 .ConfigureAwait(false);
             if (savedTask is null)
             {
-                throw new ToolFailureException("The task could not be updated.", "Check the task settings and try again.");
+                // The agent gets the save's own reason, so it can name the setting to correct.
+                throw new ToolFailureException(saveError ?? "The task could not be updated.", "Check the task settings and try again.");
             }
 
             var tasks = await taskRepository.GetTasksByUserAsync(userId, cancellationToken).ConfigureAwait(false);
