@@ -107,16 +107,17 @@ export function removeLeadingText(elementId, prefix) {
     element.value = element.value.slice(prefix.length);
 }
 
-export function isScrolledNearBottom(element, threshold = 72) {
+export function isScrolledNearBottom(element, following = false) {
     if (!element) {
         return true;
     }
 
     const distance = element.scrollHeight - element.scrollTop - element.clientHeight;
-    // Shrinking text moves a chat at its end up with it, which is not the reader scrolling up.
-    if (distance <= 1) { element.followedTop = element.scrollTop; }
+    // Following starts where the reader returns to the end. Shrinking text moves a chat at its end up with it.
+    if (distance <= (following ? 1 : 72)) { element.followedTop = element.scrollTop; }
 
-    return distance <= threshold;
+    // New text moves the end away from a chat that follows it. Only a scroll up stops the following.
+    return distance <= 72 || (following && element.scrollTop >= element.followedTop - 1);
 }
 
 export function scrollToLatest(element, smooth, force) {

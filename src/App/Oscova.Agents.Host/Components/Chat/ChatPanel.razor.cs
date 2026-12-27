@@ -1189,7 +1189,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
                 Drafts.SetScrollPosition(threadId, metrics[0]);
             }
 
-            var nearBottom = await _utilsModule.InvokeAsync<bool>("isScrolledNearBottom", _chatScrollBody);
+            var nearBottom = await _utilsModule.InvokeAsync<bool>("isScrolledNearBottom", _chatScrollBody, _followLatest);
             if (_isDisposed || _followLatest == nearBottom)
             {
                 return;
