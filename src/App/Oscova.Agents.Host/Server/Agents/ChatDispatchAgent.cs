@@ -255,7 +255,7 @@ public sealed class ChatDispatchAgent(
 
         // Stream updates, invocation starts, and interaction prompts share one reader.
         // Prompts remain visible while a tool is waiting for the user's response.
-        var channel = Channel.CreateUnbounded<(AgentResponseUpdate? Update, FunctionCallContent? ToolCall, DateTimeOffset? CompletedAt, ChatDisplayMessage? Steered, IReadOnlyList<ChatTodoItem>? Todos, bool IncludeChatHistory, TaskCompletionSource? Committed)>(new UnboundedChannelOptions
+        var channel = Channel.CreateUnbounded<(AgentResponseUpdate? Update, FunctionCallContent? ToolCall, (DateTimeOffset At, bool Succeeded)? Finished, ChatDisplayMessage? Steered, IReadOnlyList<ChatTodoItem>? Todos, bool IncludeChatHistory, TaskCompletionSource? Committed)>(new UnboundedChannelOptions
         {
             SingleReader = true,
             SingleWriter = false
@@ -274,6 +274,7 @@ public sealed class ChatDispatchAgent(
         ChatDisplayMessage? botMessage = null;
         var assistantProgressPendingPersistence = false;
         var unfinishedRowIds = new HashSet<string>(StringComparer.Ordinal);
+        var succeededCallIds = new HashSet<string>(StringComparer.Ordinal);
         var runCompleted = false;
         var runCancelled = false;
         var interruptedUpdates = new List<ChatResponseUpdate>();
@@ -883,7 +884,7 @@ public sealed class ChatDispatchAgent(
             prep.ObserverAccessor.Observer = new ChatRunSessionObserver(prep.Thread, steering,
                 goalLifecycle is null ? null : goalLifecycle.CaptureRequest);
             // Serialize invocation notifications with stream updates before publishing display state.
-            prep.ToolObserverAccessor.Observer = new ToolExecutionObserver((call, completedAt) => channel.Writer.TryWrite((null, call, completedAt, null, null, true, null)));
+            prep.ToolObserverAccessor.Observer = new ToolExecutionObserver((call, finished) => channel.Writer.TryWrite((null, call, finished, null, null, true, null)));
             var producerTask = Task.Run(async () =>
             {
                 Exception? error = null;
@@ -1022,7 +1023,7 @@ public sealed class ChatDispatchAgent(
 
             try
             {
-                await foreach (var (update, toolCall, completedAt, steered, todos, includeChatHistory, committed) in channel.Reader.ReadAllAsync(CancellationToken.None).ConfigureAwait(false))
+                await foreach (var (update, toolCall, finished, steered, todos, includeChatHistory, committed) in channel.Reader.ReadAllAsync(CancellationToken.None).ConfigureAwait(false))
                 {
                     if (steered is not null && committed is not null)
                     {
@@ -1073,6 +1074,8 @@ public sealed class ChatDispatchAgent(
 
                     if (toolCall is not null)
                     {
+                        if (finished is { Succeeded: true }) { succeededCallIds.Add(toolCall.CallId); }
+
                         lock (prep.Thread.DisplayMessages)
                         {
                             // Approval can partition the call into an already committed message.
@@ -1082,8 +1085,8 @@ public sealed class ChatDispatchAgent(
                             if (segment is not null)
                             {
                                 // Argument streaming can finish before invocation. Use the actual tool completion time.
-                                segment.ProcessedAt = completedAt;
-                                if (completedAt is null && segment.ExecutionState == ToolExecutionState.Pending)
+                                segment.ProcessedAt = finished?.At;
+                                if (finished is null && segment.ExecutionState == ToolExecutionState.Pending)
                                 {
                                     segment.ExecutionState = ToolExecutionState.Executing;
                                 }
@@ -1192,21 +1195,21 @@ public sealed class ChatDispatchAgent(
                 if (!runCompleted)
                 {
                     CommitBotMessageIfAny();
-                    if (runCancelled || runCt.IsCancellationRequested)
+                    var stopped = runCancelled || runCt.IsCancellationRequested;
+                    // Include calls committed before an approval or elicitation split the message.
+                    lock (prep.Thread.DisplayMessages)
                     {
-                        // Include calls committed before an approval or elicitation split the message.
-                        lock (prep.Thread.DisplayMessages)
+                        foreach (var segment in prep.Thread.DisplayMessages.Skip(runMessageStartIndex)
+                                     .SelectMany(message => message.Segments))
                         {
-                            foreach (var segment in prep.Thread.DisplayMessages.Skip(runMessageStartIndex)
-                                         .SelectMany(message => message.Segments))
+                            if (IsUnfinishedCall(segment))
                             {
-                                if (IsUnfinishedCall(segment))
-                                {
-                                    segment.ExecutionState = ToolExecutionState.Cancelled;
-                                    segment.State = ChatSegmentState.Completed;
-                                    segment.ProcessedAt = DateTimeOffset.UtcNow;
-                                    assistantProgressPendingPersistence = true;
-                                }
+                                // An ended run leaves no call running. A failed run keeps the outcome of calls that finished.
+                                segment.ExecutionState = stopped ? ToolExecutionState.Cancelled
+                                    : succeededCallIds.Contains(segment.FunctionCall!.CallId) ? ToolExecutionState.Completed
+                                    : ToolExecutionState.Failed;
+                                segment.State = ChatSegmentState.Completed;
+                                assistantProgressPendingPersistence = true;
                             }
                         }
                     }
@@ -2167,15 +2170,15 @@ public sealed class ChatDispatchAgent(
         return length == 0 ? "New Chat" : title[..length].TrimEnd();
     }
 
-    /// <summary>Forwards invocation timing while stream results retain terminal status ownership.</summary>
-    private sealed class ToolExecutionObserver(Action<FunctionCallContent, DateTimeOffset?> onChanged) : IToolTrackingObserver
+    /// <summary>Forwards invocation timing and outcome while stream results retain terminal status ownership.</summary>
+    private sealed class ToolExecutionObserver(Action<FunctionCallContent, (DateTimeOffset At, bool Succeeded)?> onChanged) : IToolTrackingObserver
     {
         /// <inheritdoc />
         public void OnToolStarted(FunctionCallContent functionCall) => onChanged(functionCall, null);
         /// <inheritdoc />
-        public void OnToolCompleted(FunctionCallContent functionCall) => onChanged(functionCall, DateTimeOffset.UtcNow);
+        public void OnToolCompleted(FunctionCallContent functionCall) => onChanged(functionCall, (DateTimeOffset.UtcNow, true));
         /// <inheritdoc />
-        public void OnToolFailed(FunctionCallContent functionCall) => onChanged(functionCall, DateTimeOffset.UtcNow);
+        public void OnToolFailed(FunctionCallContent functionCall) => onChanged(functionCall, (DateTimeOffset.UtcNow, false));
     }
 
     private sealed class RunPreparation
