@@ -14,7 +14,7 @@ Unlock your **Vault Password** before using encrypted chats or task runs.
 
 ## Choose access
 
-- **Allowed Tools** controls tools and approvals. General-purpose tools and **Tool discovery** start enabled. New main agents include unpinned saved-chat listing. Existing agents select it manually.
+- **Allowed Tools** controls tools and approvals. General-purpose tools and **Tool discovery** start enabled.
 - Filter with **Show enabled tools only**. **Agent Tools** selects exposed agents and **Skills** selects imported packages.
 - Name a workspace for files outside the default. Library adds read-only search. **Shared folder** starts selected with read/write access for permitted users at `/shared`.
 - Projects grant external folders. Project shell uses the selected computer's native project path.
@@ -22,7 +22,7 @@ Unlock your **Vault Password** before using encrypted chats or task runs.
 
 ## Related
 
-- [Agents](settings.agents.md) - create custom agents.
-- [Instructions](settings.prompts.md) - edit shared prompt templates.
-- [Context usage](dialog.context-usage.md) - inspect the current instruction estimate.
-- [Choose picture or wallpaper](dialog.image-gallery.md) - change a saved agent's picture.
+- [Agents](settings.agents.md)
+- [Instructions](settings.prompts.md)
+- [Context usage](dialog.context-usage.md)
+- [Choose picture or wallpaper](dialog.image-gallery.md)

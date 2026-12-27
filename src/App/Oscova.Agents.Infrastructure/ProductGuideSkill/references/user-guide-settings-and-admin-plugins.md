@@ -84,6 +84,7 @@ Unattended startup installs the four defaults and leaves optional choices for a 
 | **Oscova DeepSeek** (`Oscova.Agents.Plugins.DeepSeek`) | Adds dictation and spoken replies. Enable it, restart and select DeepSeek in [Speech settings](references/user-guide-getting-started-voice.md). Both can use your saved DeepSeek chat credential. |
 | **Oscova ElevenLabs** (`Oscova.Agents.Plugins.ElevenLabs`) | Provides hosted speech recognition and synthesis with one user-owned API key. Enable it, restart and select the credential and an account voice in [Speech settings](references/user-guide-getting-started-voice.md). Both use ElevenLabs credits. |
 | Discord, Telegram and Slack | Each optional plugin adds a page under **Settings > Channels**. Activation and channel configuration save separately. Disabling or uninstalling removes the page after restart and keeps the configuration. |
+| Google Workspace and Microsoft Graph | Each optional plugin adds sign-in and tools for its own accounts. Connect each one in [Connected accounts](references/user-guide-connections-connected-accounts.md). Removing one leaves the other available after restart. |
 | Browser | Browser is installed by default and supplies the managed browser in the chat Workspace. Chromium starts on demand and downloads on first use. See [browsing in chat](references/user-guide-chat-and-agents-main-agent-chat.md). |
 | Live Voice | Enable the optional Live Voice plugin and restart. Under Preferences, select your providers in Speech and download a wake model in Live Voice. Start Live Voice from the chat header. |
 | Docker | The optional Docker plugin adds an environment and operator image panel under [Execution](references/user-guide-settings-and-admin-execution.md) and supplies containerized STDIO launching. Install and enable it, then restart. |
@@ -123,7 +124,7 @@ LLamaSharp offers base and NVIDIA CUDA editions with the same plugin identity. B
 Use the existing replacement flow and restart, then run **Test** on a saved Local provider to verify inference and any observed offload. Foundry Local selects its own runtime, so its placement remains managed.
 
 1. Select **Find plugins online**, enter a package name or search term and select **Search**. Oscova searches NuGet.org for packages with the `OscovaPlugin` package type.
-2. Review the publisher, project, license and package in **Details**. A **Verified** badge appears only when NuGet marks the result verified. Neither the badge nor Oscova's validation proves the code is safe.
+2. Review the publisher, project, license and package in **Details**. A **Verified** badge appears only when NuGet marks the result verified. Oscova's validation checks package structure, not signatures or reputation. Neither it nor the badge proves the code is safe.
 3. Select **Install or update**. The button shows **Installing...** while Oscova downloads and validates the package, then **Installed** when it is ready. If the install fails, the error appears below the row and the button changes to **Retry**.
 4. Enable the new **Inactive** plugin and restart Oscova Agents.
 

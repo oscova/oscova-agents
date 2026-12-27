@@ -15,7 +15,7 @@ Set appearance, chat behavior, time zone, language and battery protection. Appea
 ## Skip tasks on low battery
 
 - **Skip scheduled tasks on low battery** (off by default) skips scheduled and chained starts while the computer running Oscova is unplugged and below **Battery threshold (%)** (1 to 100, default 10).
-- Turning it on needs battery and power readings. Without them tasks run, and you can still turn it off.
+- Turning it on needs battery and power readings.
 
 ## Delete saved conversations
 

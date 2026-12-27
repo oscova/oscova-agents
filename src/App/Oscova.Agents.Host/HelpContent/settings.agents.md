@@ -4,7 +4,7 @@ Create specialized agents with their own instructions and access.
 
 ## Create and configure
 
-- Use **Browse prebuilt agents** for starters. Plugins supply names, descriptions, setup guidance and optional built-in pictures. Refresh Agents before retrying an uncertain installation.
+- Use **Browse prebuilt agents** for starters. Refresh Agents before retrying an uncertain installation.
 - **New Agent** immediately saves an agent named **Assistant**, numbered if needed, and opens its editor. Use `{{ user_nickname }}` for the user's preferred name. The editor omits the changing current-time variable, so allow a date/time tool when the agent needs the clock.
 - Delegated agents may inherit their caller's shared folders. A Project chat grants its external folder on the selected computer.
 - Host Shell appears only when the selected execution provider supports it, and scheduled tasks or delegated agents never receive it.
@@ -26,9 +26,9 @@ Unlock your vault for encrypted chats and task runs. Agent and task definitions,
 
 ## Related
 
-- [Main Agent](settings.main-agent.md) - configure the default agent.
-- [Tools](settings.tools.md) - browse available tools.
-- [Files](settings.files.md) - manage Library files.
+- [Main Agent](settings.main-agent.md)
+- [Tools](settings.tools.md)
+- [Files](settings.files.md)
 - [Import agent](dialog.agent-import.md)
-- [Context usage](dialog.context-usage.md) - inspect the current instruction estimate.
-- [Choose picture or wallpaper](dialog.image-gallery.md) - change a saved agent's picture.
+- [Context usage](dialog.context-usage.md)
+- [Choose picture or wallpaper](dialog.image-gallery.md)

@@ -222,7 +222,7 @@ A delegated agent's tool calls appear in its transcript under **Agent conversati
 
 ### Manage session permissions
 
-Open **Session permissions** beside the composer to see current grants from the server. Select **Revoke** to remove one or **Revoke all** to remove every grant for this conversation.
+Open **Session permissions** beside the composer to see current grants from the server. Each grant names its agent and, when available, its device. Under **Auto-approve**, **Auto-reject** or **Full access**, grants show as unused. Select **Revoke** to remove one or **Revoke all** to remove every grant for this conversation.
 
 Revocation affects future decisions. Approved work stays in place and running processes continue. Changing presets keeps grants. Auto-reject takes precedence over grants, and revoking them leaves Full access on.
 

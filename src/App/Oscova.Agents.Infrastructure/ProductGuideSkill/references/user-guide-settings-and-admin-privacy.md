@@ -45,7 +45,7 @@ Local model providers, local tools, loopback services and LAN endpoints remain a
 | Reads, searches or lists files, or extracts text from a PDF | Each match shows the replacement, including in file names. |
 | Writes, edits or patches a file | The replacement it wrote is saved as the real text. |
 
-Matching is exact and case-sensitive. Use a replacement that does not appear in your files, because every occurrence of it is written back as the real text.
+Each entry needs its own text and its own replacement. Matching is exact and case-sensitive. Use a replacement that does not appear in your files, because every occurrence of it is written back as the real text.
 
 > **Important:**
 > Masked words cover the built-in file tools, including encrypted files and files on a paired device. Text you type in chat, attachments, images, shell commands and plugin or MCP tools are sent as they are.

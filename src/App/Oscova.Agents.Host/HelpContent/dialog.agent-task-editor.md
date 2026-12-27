@@ -13,7 +13,7 @@ Choose an agent, its instructions and a schedule.
 ## Schedule and notify
 
 - **Interval** starts at one minute. **One-shot** and **Cron** show the schedule's time zone.
-- Cron examples include weekdays at 09:30 (`30 9 * * 1-5`), every six hours (`0 */6 * * *`) and 09:00 monthly on the first (`0 9 1 * *`).
+- Cron examples include weekdays at 09:30 (`30 9 * * 1-5`) and every six hours (`0 */6 * * *`).
 - **After another task** needs a different existing task without a dependency cycle.
 - **Run only if** shows the check a scheduled or chained start must pass, or **Not set**. **Edit** opens it. **One-shot** tasks have none.
 - **Wait while I'm using the provider** delays scheduled starts during your active provider requests.
