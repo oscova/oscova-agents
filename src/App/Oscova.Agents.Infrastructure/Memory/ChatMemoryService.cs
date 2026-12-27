@@ -239,16 +239,20 @@ public sealed class ChatMemoryService : IChatMemoryService, IDisposable
             return null;
         }
 
-        var chatContent = BuildConversationText(messages);
-        if (string.IsNullOrWhiteSpace(chatContent))
+        // Split at each hour, so an excerpt keeps the time of its messages however late it is indexed.
+        var chunks = new List<(string Text, DateTimeOffset SentAt)>();
+        foreach (var hour in messages.GroupBy(static message => message.CreatedAt.ToUnixTimeSeconds() / 3600))
         {
-            return null;
-        }
+            var chatContent = BuildConversationText(hour);
+            if (string.IsNullOrWhiteSpace(chatContent)) { continue; }
 
+            var sentAt = hour.Last().CreatedAt;
 #pragma warning disable SKEXP0050 // Type is for evaluation purposes only
-        var lines = TextChunker.SplitPlainTextLines(chatContent, 100, tokenCounter: AgentTokenCounter.CountTokens);
-        var chunks = TextChunker.SplitPlainTextParagraphs(lines, 400, 80, tokenCounter: AgentTokenCounter.CountTokens);
+            var lines = TextChunker.SplitPlainTextLines(chatContent, 100, tokenCounter: AgentTokenCounter.CountTokens);
+            var texts = TextChunker.SplitPlainTextParagraphs(lines, 400, 80, tokenCounter: AgentTokenCounter.CountTokens);
 #pragma warning restore SKEXP0050
+            chunks.AddRange(texts.Select(text => (text, sentAt)));
+        }
 
         if (chunks.Count == 0)
         {
@@ -278,21 +282,20 @@ public sealed class ChatMemoryService : IChatMemoryService, IDisposable
 
         // Retain the admitted outbound attempt even when generation fails.
         await WriteEmbeddingEgressAsync(userId, EgressAuditKinds.SourceEmbeddingIndexing, threadId, ct).ConfigureAwait(false);
-        var embeddings = await generator.GenerateAsync(chunks, cancellationToken: ct).ConfigureAwait(false);
+        var embeddings = await generator.GenerateAsync(chunks.Select(static chunk => chunk.Text), cancellationToken: ct).ConfigureAwait(false);
 
         var recordsToSave = new List<DurableVectorChunk>();
-        DateTimeOffset timestamp = DateTimeOffset.UtcNow;
         for (var i = 0; i < chunks.Count; i++)
         {
             recordsToSave.Add(new DurableVectorChunk(
-                chunks[i],
+                chunks[i].Text,
                 embeddings[i].Vector,
                 i,
-                Timestamp: timestamp));
+                Timestamp: chunks[i].SentAt));
         }
 
         string generationId = $"{expectedPosition}:{nextPosition}:" +
-            Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(chatContent)));
+            Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Concat(chunks.Select(static chunk => chunk.Text)))));
         // Recheck after embedding, sharing only publication with deletion so indexing never blocks chat admission.
         await _publicationGate.WaitAsync(ct).ConfigureAwait(false);
         try
@@ -319,7 +322,7 @@ public sealed class ChatMemoryService : IChatMemoryService, IDisposable
         finally { _publicationGate.Release(); }
     }
 
-    private static string BuildConversationText(IReadOnlyList<ChatDisplayMessage> messages)
+    private static string BuildConversationText(IEnumerable<ChatDisplayMessage> messages)
     {
         var sb = new StringBuilder();
         foreach (var message in messages)
