@@ -806,7 +806,9 @@ body:has(#layout-sidebar) .app-aurora-dialog .modal-box {
     overflow-y: auto;
 }
 
-.custom-chat-active-composer {
+/* The budget notice shares the message box column. */
+.custom-chat-active-composer,
+.custom-chat-budget-notice {
     width: calc(100% - 2rem);
     max-width: 48rem;
     margin: 0 auto .75rem;
