@@ -10,7 +10,6 @@
 		<PackageReference Include="Markdig" Version="1.6.0" />
 		<PackageReference Include="Microsoft.Extensions.VectorData.Abstractions" Version="11.0.1" />
 		<PackageReference Include="ModelContextProtocol.Core" Version="2.4.1" />
-		<PackageReference Include="OllamaSharp" Version="5.5.2" />
 	</ItemGroup>
 
 	<ItemGroup>

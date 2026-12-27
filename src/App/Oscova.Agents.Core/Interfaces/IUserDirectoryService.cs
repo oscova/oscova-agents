@@ -5,7 +5,6 @@ public interface IUserDirectoryService
     string GetUserDirectoryPath(string userId);
     string GetSkillsDirectoryPath(string userId);
     string GetMemoryDirectoryPath(string userId);
-    string GetPromptDirectoryPath(string userId);
     string GetLogsDirectoryPath(string userId);
     string GetWorkspaceRootPath(string userId);
     string GetWorkspaceDirectoryPath(string userId, string workspaceName);

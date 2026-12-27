@@ -70,12 +70,6 @@ public class UserDirectoryService : IUserDirectoryService
         return Path.Combine(PathUtil.UsersPath, userId, MemoryRootDirectoryName);
     }
 
-    public string GetPromptDirectoryPath(string userId)
-    {
-        ValidateUserId(userId);
-        return Path.Combine(PathUtil.UsersPath, userId, PromptsRootDirectoryName);
-    }
-
     public string GetLogsDirectoryPath(string userId)
     {
         ValidateUserId(userId);

@@ -217,13 +217,6 @@ public static class DependencyInjection
         serviceCollection.AddSingleton<INotificationInbox, NotificationInbox>();
         serviceCollection.AddHostedService<NotificationInboxBootstrapper>();
         serviceCollection.AddSingleton<FileSessionIndexCoordinator>();
-        serviceCollection.AddScoped<IChatThreadRepository>(sp =>
-            new ChatThreadRepository(
-                () => PathUtil.UsersPath,
-                sp.GetRequiredService<FileSessionIndexCoordinator>(),
-                sp.GetRequiredService<IRedactionService>(),
-                sp.GetRequiredService<IContentProtector>(),
-                sp.GetRequiredService<ILogger<ChatThreadRepository>>()));
         serviceCollection.AddSingleton<IMetricsEventStore, MetricsEventStore>();
         serviceCollection.AddSingleton<ModelBudgetService>();
         serviceCollection.AddSingleton<IEgressAuditStore, EgressAuditStore>();

@@ -21,10 +21,8 @@ public static class PathUtil
     /// <summary>Stores shared repository copies used for skill discovery and installation.</summary>
     public static string SkillRegistryCachePath => Path.Combine(AppDataPath, "skill-registry-cache");
 
-    public const string PluginPackageCacheFolderName = "plugin-package-cache";
-
     /// <summary>Stores NuGet packages restored for plugin installs so later installs reuse them.</summary>
-    public static string PluginPackageCachePath => Path.Combine(AppDataPath, PluginPackageCacheFolderName);
+    public const string PluginPackageCacheFolderName = "plugin-package-cache";
 
     public static string DatabasePath
     {
@@ -87,14 +85,6 @@ public static class PathUtil
         get
         {
             return Path.Combine(ModelsPath, "gguf");
-        }
-    }
-
-    public static string VoicesPath
-    {
-        get
-        {
-            return Path.Combine(AppDataPath, "voices");
         }
     }
 
