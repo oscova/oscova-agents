@@ -620,7 +620,7 @@ public sealed class ChatController(
             userId,
             new QueuedFollowUp(request.MessageId, request.Text, context),
             steer: request.Mode == ChatFollowUpMode.Steer,
-            atFront: false,
+            takenIndex: null,
             requestAborted);
     }
 
@@ -639,7 +639,7 @@ public sealed class ChatController(
         var accepted = false;
         try
         {
-            var result = await DispatchFollowUpAsync(userId, taken.Value.Item, steer: true, atFront: true, requestAborted);
+            var result = await DispatchFollowUpAsync(userId, taken.Value.Item, steer: true, takenIndex: taken.Value.Index, requestAborted);
             accepted = result is OkObjectResult;
             return result;
         }
@@ -667,7 +667,7 @@ public sealed class ChatController(
         string userId,
         QueuedFollowUp item,
         bool steer,
-        bool atFront,
+        int? takenIndex,
         CancellationToken requestAborted)
     {
         var scope = await GetUserScopeAsync(requestAborted);
@@ -710,7 +710,7 @@ public sealed class ChatController(
             }
         }
 
-        var started = chatRunHost.EnqueueOrStart(userId, item, atFront, requestAborted);
+        var started = chatRunHost.EnqueueOrStart(userId, item, takenIndex, requestAborted);
         if (started is null) { return Conflict("The conversation is busy. Try again when the current operation finishes."); }
 
         return Ok(new ChatFollowUpResult(

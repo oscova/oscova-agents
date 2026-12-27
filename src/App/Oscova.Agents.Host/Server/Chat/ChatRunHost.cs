@@ -85,11 +85,13 @@ public sealed class ChatRunHost(
         TryStart(userId, context, admissionCancellation, false, true, out _, lease, answer, budgetAdmitted: true);
 
     /// <summary>Starts the follow-up at once when the thread is idle, otherwise queues it behind the live run.</summary>
-    internal bool? EnqueueOrStart(string userId, QueuedFollowUp item, bool atFront, CancellationToken admissionCancellation)
+    /// <remarks>A steered item passes the place it held in the queue. A new message passes null.</remarks>
+    internal bool? EnqueueOrStart(string userId, QueuedFollowUp item, int? takenIndex, CancellationToken admissionCancellation)
     {
         lock (_executionLifetimeGate)
         {
-            if (TryStart(userId, item.Context, admissionCancellation, createViewer: false, requiresExistingThread: true, out _, followUp: item))
+            if (TryStart(userId, item.Context, admissionCancellation, createViewer: false, requiresExistingThread: true, out _,
+                    followUp: item, followUpIndex: takenIndex ?? 0))
             {
                 return true;
             }
@@ -110,7 +112,7 @@ public sealed class ChatRunHost(
                 _followUps[key] = items;
             }
 
-            items.Insert(atFront ? 0 : items.Count, item);
+            items.Insert(takenIndex is null ? items.Count : 0, item);
             return false;
         }
     }
@@ -299,7 +301,8 @@ public sealed class ChatRunHost(
         UserQuestionAnswer? answer = null,
         bool budgetAdmitted = false,
         ChatGoal? goal = null,
-        QueuedFollowUp? followUp = null)
+        QueuedFollowUp? followUp = null,
+        int followUpIndex = 0)
     {
         lock (_executionLifetimeGate)
         {
@@ -334,7 +337,7 @@ public sealed class ChatRunHost(
                 // Until task tracking completes, a disconnected initiator still cancels this exact admission.
                 admissionRegistration = admissionCancellation.Register(
                     () => threadRunGuard.CancelExact(userId, threadId, runId));
-                var run = new ChatRunExecution(userId, context, guard, projection, stream, requiresExistingThread, answer, budgetAdmitted, goal, followUp, replaces);
+                var run = new ChatRunExecution(userId, context, guard, projection, stream, requiresExistingThread, answer, budgetAdmitted, goal, followUp, followUpIndex, replaces);
                 executionTask = Task.Run(() => RunAsync(run), CancellationToken.None);
             }
             catch (Exception ex)
@@ -448,7 +451,7 @@ public sealed class ChatRunHost(
                 if (!await budgets.AdmitAsync(run.UserId, resolution.EffectiveProvider.Id, ct: runToken).ConfigureAwait(false))
                 {
                     // Budget denial keeps accepted follow-up input available for retry.
-                    if (run.FollowUp is { } followUp) { RestoreFollowUp(run.UserId, followUp, 0); }
+                    if (run.FollowUp is { } followUp) { RestoreFollowUp(run.UserId, followUp, run.FollowUpIndex); }
 
                     if (thread is not null)
                     {
@@ -617,6 +620,12 @@ public sealed class ChatRunHost(
 
             var hasPreparedInput = projectionStore.TryGetSnapshot(
                 run.UserId, run.Context.Input.ThreadId, out var snapshot) && snapshot?.RunMessages is not null;
+            // A queued message whose turn fails before it is saved returns to its place in the queue.
+            if (!hasPreparedInput && failure is not null && run.FollowUp is { } unsaved)
+            {
+                RestoreFollowUp(run.UserId, unsaved, run.FollowUpIndex);
+            }
+
             // A rejected or canceled admission did not replace the last visible user turn.
             if (!hasPreparedInput && precedingConsultationSession is not null) { session = precedingConsultationSession; }
 
@@ -778,6 +787,7 @@ public sealed class ChatRunHost(
         bool BudgetAdmitted,
         ChatGoal? Goal,
         QueuedFollowUp? FollowUp,
+        int FollowUpIndex,
         ProvisionalVoiceTurn? Replaces);
 
     /// <summary>A web follow-up waiting to run as its own turn.</summary>
