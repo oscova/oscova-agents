@@ -30,6 +30,8 @@ export function initialize(minutes, route, currentUserId) {
         window.addEventListener(eventName, recordDomActivity, listenerOptions);
     }
     document.addEventListener("visibilitychange", checkWhenVisible, { signal: abortController.signal });
+    // Registered before any page has unsaved edits, because browsers can run these listeners in registration order.
+    window.addEventListener("beforeunload", skipLeavePrompt, { capture: true, signal: abortController.signal });
 
     recordActivity(true);
 }
@@ -122,6 +124,13 @@ function scheduleExpiry() {
 
     const remaining = lastActivity + timeoutMinutes * 60_000 - Date.now();
     timer = window.setTimeout(checkExpiry, Math.max(0, remaining));
+}
+
+// Automatic sign-out discards unsaved edits instead of leaving the signed-in page open behind a leave prompt.
+function skipLeavePrompt(event) {
+    if (loggingOut) {
+        event.stopImmediatePropagation();
+    }
 }
 
 function beginLogout(announce) {
