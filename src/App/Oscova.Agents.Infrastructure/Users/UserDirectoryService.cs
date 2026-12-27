@@ -241,6 +241,9 @@ public class UserDirectoryService : IUserDirectoryService
 
         Directory.CreateDirectory(Path.GetDirectoryName(filePath)!);
 
+        // A taken name is reported by the name alone, never by where the server stores the file.
+        if (File.Exists(filePath)) { throw new InvalidOperationException($"A file named '{fileName}' already exists."); }
+
         // FileMode.CreateNew throws if the file already exists
         using var stream = new FileStream(filePath, FileMode.CreateNew, FileAccess.Write);
         if (content is not null)
