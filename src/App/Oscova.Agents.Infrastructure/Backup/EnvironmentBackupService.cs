@@ -320,11 +320,6 @@ public sealed class EnvironmentBackupService(
                 "Another environment operation or recovery is pending. Resolve it before resetting the environment.");
         }
 
-        if (restartArguments.Any(argument => argument is null))
-        {
-            throw new EnvironmentBackupException("The Host restart arguments are invalid.");
-        }
-
         var operation = new PendingEnvironmentOperation
         {
             Mode = EnvironmentOperationMode.Reset,
@@ -335,11 +330,6 @@ public sealed class EnvironmentBackupService(
             StagedEntries = []
         };
         var backupPath = EnvironmentRestoreBootstrapper.GetResetBackupPath(operation);
-        if (File.Exists(backupPath) || Directory.Exists(backupPath))
-        {
-            throw new EnvironmentBackupException("The retained reset destination already exists.");
-        }
-
         try
         {
             CliFileSecurity.EnsurePrivateDirectory(backupPath);
@@ -417,11 +407,6 @@ public sealed class EnvironmentBackupService(
             }
 
             await AddFileAsync(archive, databaseCopyPath, "app.db", ct).ConfigureAwait(false);
-
-            if (!Directory.Exists(PathUtil.AppDataPath))
-            {
-                return;
-            }
 
             foreach (var filePath in Directory.EnumerateFiles(PathUtil.AppDataPath))
             {

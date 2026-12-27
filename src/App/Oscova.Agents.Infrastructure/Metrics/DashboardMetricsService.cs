@@ -58,8 +58,6 @@ public sealed class DashboardMetricsService(
         var tokensByAgent = new Dictionary<string, TokenAccumulator>(StringComparer.OrdinalIgnoreCase);
         var tokensByModel = new Dictionary<string, TokenAccumulator>(StringComparer.OrdinalIgnoreCase);
         var costByProvider = new Dictionary<string, CostAccumulator>(StringComparer.OrdinalIgnoreCase);
-        var egressByProvider = new Dictionary<string, LabeledCount>(StringComparer.OrdinalIgnoreCase);
-        var egressByAgent = new Dictionary<string, LabeledCount>(StringComparer.OrdinalIgnoreCase);
         var toolUsage = new Dictionary<string, ToolAccumulator>(StringComparer.OrdinalIgnoreCase);
         var taskRunsByTrigger = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         var timeline = new Dictionary<DateOnly, TimelineAccumulator>();
@@ -188,10 +186,6 @@ public sealed class DashboardMetricsService(
             }
 
             timePoint.Egress++;
-            var egressProvider = labels.Provider(egress.ProviderId);
-            Increment(egressByProvider, ProviderRowKey(labels, egress.ProviderId, egressProvider), egressProvider);
-            var egressAgent = labels.Agent(egress.AgentId);
-            Increment(egressByAgent, AgentRowKey(labels, egress.AgentId, egressAgent), egressAgent);
         }
 
         return new DashboardSnapshot
@@ -208,8 +202,6 @@ public sealed class DashboardMetricsService(
             TokensByAgent = ToTokenBreakdown(tokensByAgent),
             TokensByModel = ToTokenBreakdown(tokensByModel),
             EgressCount = egressRecords.Count,
-            EgressByProvider = ToEgressBreakdown(egressByProvider),
-            EgressByAgent = ToEgressBreakdown(egressByAgent),
             ToolInvocationCount = toolInvocationCount,
             ToolUsage = [.. toolUsage
                 .OrderByDescending(pair => pair.Value.Succeeded + pair.Value.Failed)
@@ -269,34 +261,10 @@ public sealed class DashboardMetricsService(
                 pair.Key))];
     }
 
-    private static IReadOnlyList<EgressBreakdownEntry> ToEgressBreakdown(Dictionary<string, LabeledCount> source)
-    {
-        return [.. source
-            .OrderByDescending(pair => pair.Value.Count)
-            .Select(pair => new EgressBreakdownEntry(pair.Value.Label, pair.Value.Count, pair.Key))];
-    }
-
     private static void Increment<TKey>(Dictionary<TKey, int> counts, TKey key)
         where TKey : notnull
     {
         counts[key] = counts.TryGetValue(key, out var count) ? count + 1 : 1;
-    }
-
-    private static void Increment(Dictionary<string, LabeledCount> counts, string key, string label)
-    {
-        if (!counts.TryGetValue(key, out var entry))
-        {
-            entry = new LabeledCount { Label = label };
-            counts[key] = entry;
-        }
-
-        entry.Count++;
-    }
-
-    private sealed class LabeledCount
-    {
-        public required string Label { get; init; }
-        public int Count { get; set; }
     }
 
     private sealed class TokenAccumulator

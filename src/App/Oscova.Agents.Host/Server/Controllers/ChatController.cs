@@ -120,17 +120,6 @@ public sealed class ChatController(
         return Ok(threads);
     }
 
-    [HttpGet("threads/recent-current")]
-    public async Task<ActionResult<ChatThread>> GetRecentCurrentThread(CancellationToken ct)
-    {
-        try
-        {
-            var thread = await chatSessionService.GetRecentCurrentThreadAsync(GetUserId(), ct);
-            return thread is null ? NoContent() : Ok(thread);
-        }
-        catch (InvalidDataException ex) { return ChatDataUnavailable(ex); }
-    }
-
     [HttpGet("threads/{threadId}")]
     public async Task<ActionResult<ChatThread>> GetThread(string threadId, CancellationToken ct)
     {
@@ -978,7 +967,7 @@ public sealed class ChatController(
 
     [ChatWrite]
     [HttpPut("threads/{threadId}")]
-    public async Task<IActionResult> SaveThread(string threadId, [FromBody] ChatThread thread, CancellationToken ct, [FromQuery] bool create = false)
+    public async Task<IActionResult> SaveThread(string threadId, [FromBody] ChatThread thread, CancellationToken ct)
     {
         var userId = GetUserId();
         using var saveLease = threadRunGuard.Acquire(userId, threadId, $"save-{Guid.NewGuid():N}");
@@ -990,14 +979,7 @@ public sealed class ChatController(
         thread.Id = threadId;
         try
         {
-            if (create)
-            {
-                await chatSessionService.CreateThreadAsync(userId, thread, ct);
-            }
-            else
-            {
-                await chatSessionService.SaveThreadAsync(userId, thread, ct);
-            }
+            await chatSessionService.CreateThreadAsync(userId, thread, ct);
         }
         catch (Exception ex) when (TryProjectProblem(ex, out var response)) { return response; }
 

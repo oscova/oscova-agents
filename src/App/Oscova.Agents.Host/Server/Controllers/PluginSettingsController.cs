@@ -246,7 +246,7 @@ public sealed class PluginSettingsController(
             }
         }
 
-        var statuses = nodePlugins.GetStatus(string.Empty, isOperator: true);
+        var statuses = nodePlugins.GetStatus();
         foreach (var entry in entries) { entry.Devices = statuses.FirstOrDefault(status => status.PluginId == entry.Id); }
 
         return new PluginSettingsSummary

@@ -17,6 +17,4 @@ public sealed record ToolHookContext
     public string? ToolCallId { get; init; }
     public required JsonElement Arguments { get; init; }
     public string? ResultKind { get; init; }
-    public string? ErrorMessage { get; init; }
-    public string? Reason { get; init; }
 }

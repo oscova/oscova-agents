@@ -10,7 +10,7 @@ namespace Oscova.Agents.Infrastructure.Secrets;
 
 /// <summary>
 /// Holds every code-declared credential slot. Built once at startup from
-/// <see cref="CredentialSlotAttribute"/> scans plus explicit host-owned declarations.
+/// <see cref="CredentialSlotAttribute"/> scans plus the host-owned GitHub declaration.
 /// </summary>
 public sealed class CredentialTypeRegistry : ICredentialTypeRegistry
 {
@@ -38,57 +38,14 @@ public sealed class CredentialTypeRegistry : ICredentialTypeRegistry
     public LoadedAgentPlugin? GetOwner(string storedKey) => _owners.GetValueOrDefault(Normalize(storedKey));
 
     /// <summary>
-    /// Builds the registry from the supplied declaration types plus explicit host declarations.
+    /// Builds the registry from the supplied declaration types plus the host-owned GitHub declaration.
     /// </summary>
-    public static CredentialTypeRegistry Build(IEnumerable<Type> slotDeclaringTypes, IEnumerable<CredentialDeclaration>? explicitDeclarations = null)
+    public static CredentialTypeRegistry Build(IEnumerable<Type> slotDeclaringTypes)
     {
-        var declarations = new List<CredentialDeclaration>();
-        var declarationsByKey = new Dictionary<string, CredentialDeclaration>(StringComparer.OrdinalIgnoreCase);
-
-        void AddSharedDeclaration(CredentialDeclaration declaration)
-        {
-            var normalizedKey = Normalize(declaration.Key);
-            if (declarationsByKey.ContainsKey(normalizedKey))
-            {
-                // Multiple providers or toolsets can intentionally share one credential slot.
-                return;
-            }
-
-            declarations.Add(declaration);
-            declarationsByKey[normalizedKey] = declaration;
-        }
-
-        void AddHostDeclaration(CredentialDeclaration declaration)
-        {
-            var normalizedKey = Normalize(declaration.Key);
-            if (declarationsByKey.TryGetValue(normalizedKey, out var existingDeclaration))
-            {
-                declarations.Remove(existingDeclaration);
-            }
-
-            declarations.Add(declaration);
-            declarationsByKey[normalizedKey] = declaration;
-        }
-
-        foreach (var type in slotDeclaringTypes)
-        {
-            if (ReadAttribute(type) is { } declaration) { AddSharedDeclaration(declaration); }
-        }
-
-        foreach (var declaration in explicitDeclarations ?? [])
-        {
-            if (string.IsNullOrWhiteSpace(declaration.Key) || string.IsNullOrWhiteSpace(declaration.Label) ||
-                declaration.Fields.Count == 0 || declaration.Fields.Any(field => string.IsNullOrWhiteSpace(field.Name)) ||
-                declaration.Fields.Select(field => field.Name).Distinct(StringComparer.Ordinal).Count() != declaration.Fields.Count)
-            {
-                throw new InvalidOperationException("Plugin credential declarations require a key, label, and distinct named fields.");
-            }
-
-            AddSharedDeclaration(declaration);
-        }
+        var declarations = slotDeclaringTypes.Select(ReadAttribute).OfType<CredentialDeclaration>().ToList();
 
         // Shared GitHub discovery credentials remain host-owned.
-        AddHostDeclaration(new CredentialDeclaration
+        declarations.Add(new CredentialDeclaration
         {
             Key = GitHubSkillsCredential.Key,
             Label = "GitHub Skill Search",

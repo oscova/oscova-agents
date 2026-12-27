@@ -31,8 +31,6 @@ public sealed class TaskHookRunStatus
     public string TaskId { get; set; } = string.Empty;
     public string RunId { get; set; } = string.Empty;
     public AgentTaskStatus Status { get; set; }
-    public string? ResultSummary { get; set; }
-    public string? Error { get; set; }
     public TaskTriggerSource TriggerSource { get; set; }
     public DateTimeOffset? StartedAt { get; set; }
     public DateTimeOffset? CompletedAt { get; set; }

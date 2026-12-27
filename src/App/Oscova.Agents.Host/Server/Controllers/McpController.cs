@@ -52,54 +52,10 @@ public sealed class McpController(UserServiceManager userServiceManager, ILogger
         });
     }
 
-    [HttpPut]
-    public async Task<IActionResult> Save([FromBody] SaveMcpConfigurationRequest request, CancellationToken ct)
-    {
-        if (request is null)
-        {
-            return BadRequest("MCP configuration request is required.");
-        }
-
-        var (servers, normalizationError) = NormalizeServerConfigs(request.Servers);
-        if (normalizationError is not null)
-        {
-            return BadRequest(normalizationError);
-        }
-
-        var normalizedServers = servers ?? [];
-        var validationError = ValidateServerConfigs(normalizedServers);
-        if (validationError is not null)
-        {
-            return BadRequest(validationError);
-        }
-
-        var userScope = await GetUserScopeAsync(ct);
-        await userScope.McpToolSettings.SaveDefinitionsAsync(normalizedServers, request.ConfirmInterruption, ct);
-        SyncMcpTools(userScope);
-
-        return NoContent();
-    }
-
     [HttpPost("servers")]
     public async Task<ActionResult<McpServerSaveResult>> AddServer([FromBody] McpServerConfig request, CancellationToken ct)
     {
-        if (request is null)
-        {
-            return BadRequest("MCP server request is required.");
-        }
-
-        var (server, normalizationError) = NormalizeServerConfig(request);
-        if (normalizationError is not null)
-        {
-            return BadRequest(normalizationError);
-        }
-
-        var normalizedServer = server;
-        if (normalizedServer is null)
-        {
-            return BadRequest("MCP server request is required.");
-        }
-
+        var normalizedServer = NormalizeServerConfig(request);
         var validationError = ValidateServerConfig(normalizedServer);
         if (validationError is not null)
         {
@@ -131,12 +87,7 @@ public sealed class McpController(UserServiceManager userServiceManager, ILogger
     public async Task<IActionResult> UpdateServer(Guid serverId, [FromBody] McpServerConfig request,
         CancellationToken ct, [FromQuery] bool confirmInterruption = false)
     {
-        var (server, normalizationError) = NormalizeServerConfig(request);
-        if (normalizationError is not null || server is null)
-        {
-            return BadRequest(normalizationError ?? "MCP server request is required.");
-        }
-
+        var server = NormalizeServerConfig(request);
         server.Id = serverId;
         var validationError = ValidateServerConfig(server);
         if (validationError is not null)
@@ -264,40 +215,8 @@ public sealed class McpController(UserServiceManager userServiceManager, ILogger
         return await scope.McpServerHub.AddServerAsync(server, ct);
     }
 
-    private static (List<McpServerConfig>? Servers, string? Error) NormalizeServerConfigs(IEnumerable<McpServerConfig>? servers)
+    private static McpServerConfig NormalizeServerConfig(McpServerConfig server)
     {
-        if (servers is null)
-        {
-            return (null, "MCP server list is required.");
-        }
-
-        var normalizedServers = new List<McpServerConfig>();
-        foreach (var server in servers)
-        {
-            var (normalizedServer, error) = NormalizeServerConfig(server);
-            if (error is not null)
-            {
-                return (null, error);
-            }
-
-            if (normalizedServer is null)
-            {
-                return (null, "MCP server entries are required.");
-            }
-
-            normalizedServers.Add(normalizedServer);
-        }
-
-        return (normalizedServers, null);
-    }
-
-    private static (McpServerConfig? Server, string? Error) NormalizeServerConfig(McpServerConfig? server)
-    {
-        if (server is null)
-        {
-            return (null, "MCP server entries are required.");
-        }
-
         var normalized = server.Clone();
         if (string.IsNullOrWhiteSpace(normalized.NodeId) || normalized.IsShared) { normalized.NodeId = null; }
 
@@ -316,31 +235,7 @@ public sealed class McpController(UserServiceManager userServiceManager, ILogger
             normalized.Headers = null;
         }
 
-        return (normalized, null);
-    }
-
-    private static string? ValidateServerConfigs(IEnumerable<McpServerConfig>? servers)
-    {
-        if (servers is null)
-        {
-            return "MCP server list is required.";
-        }
-
-        foreach (var server in servers)
-        {
-            if (server is null)
-            {
-                return "MCP server entries are required.";
-            }
-
-            var validationError = ValidateServerConfig(server);
-            if (validationError is not null)
-            {
-                return validationError;
-            }
-        }
-
-        return null;
+        return normalized;
     }
 
     private static string? ValidateServerConfig(McpServerConfig server)

@@ -386,7 +386,7 @@ GET /api/hooks/tasks/{slug}/runs/{runId}
 Authorization: Bearer <token>
 ```
 
-The status response retains taskId, runId, status, triggerSource, startedAt and completedAt. resultSummary and error are omitted without opening encrypted run content. Scope and slug authorization are checked again on every poll.
+The status response retains taskId, runId, status, triggerSource, startedAt and completedAt. Scope and slug authorization are checked again on every poll.
 
 ## API reference
 

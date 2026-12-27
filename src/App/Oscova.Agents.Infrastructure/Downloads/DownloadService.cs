@@ -69,8 +69,6 @@ public sealed class DownloadService(IHttpClientFactory httpClientFactory, ILogge
         // Each admitted attempt reports its own transfer from zero, never a failed attempt's bytes or error.
         var info = _active[destinationPath] = new DownloadProgressInfo
         {
-            Id = id,
-            Url = url,
             DestinationPath = destinationPath,
             Status = DownloadStatus.Pending,
         };
@@ -99,7 +97,6 @@ public sealed class DownloadService(IHttpClientFactory httpClientFactory, ILogge
             {
                 var http = _httpFactory.CreateClient("downloads");
                 info.Status = DownloadStatus.Downloading;
-                info.StartedAt = DateTimeOffset.UtcNow;
                 NotifyStatusChange();
 
                 using var req = new HttpRequestMessage(HttpMethod.Get, url);
@@ -128,7 +125,6 @@ public sealed class DownloadService(IHttpClientFactory httpClientFactory, ILogge
                     File.Move(destinationPath + ".part", destinationPath, overwrite: true);
 
                     info.Status = DownloadStatus.Completed;
-                    info.CompletedAt = DateTimeOffset.UtcNow;
                     NotifyStatusChange();
                 }
             }

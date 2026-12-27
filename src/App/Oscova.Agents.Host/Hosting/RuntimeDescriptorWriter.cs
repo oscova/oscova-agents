@@ -72,14 +72,11 @@ public sealed class RuntimeDescriptorWriter
         try
         {
             using var process = Process.GetProcessById(descriptor.Pid);
-            if (descriptor.StartedAtUtc != default)
+            var processStartedAtUtc = new DateTimeOffset(process.StartTime.ToUniversalTime(), TimeSpan.Zero);
+            if (processStartedAtUtc > descriptor.StartedAtUtc.AddSeconds(5))
             {
-                var processStartedAtUtc = new DateTimeOffset(process.StartTime.ToUniversalTime(), TimeSpan.Zero);
-                if (processStartedAtUtc > descriptor.StartedAtUtc.AddSeconds(5))
-                {
-                    DeleteStale();
-                    return null;
-                }
+                DeleteStale();
+                return null;
             }
         }
         catch (ArgumentException)

@@ -239,25 +239,6 @@ public sealed class CredentialService(
         }
     }
 
-    public async Task<int> DeleteAllForUserAsync(string userId, CancellationToken ct = default)
-    {
-        var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
-        await using (db.ConfigureAwait(false))
-        {
-            var entities = await db.UserCredentials
-            .Where(x => x.UserId == userId)
-            .ToListAsync(ct).ConfigureAwait(false);
-
-            if (entities.Count > 0)
-            {
-                db.UserCredentials.RemoveRange(entities);
-                await db.SaveChangesAsync(ct).ConfigureAwait(false);
-            }
-
-            return entities.Count;
-        }
-    }
-
     // Builds one stored field entry, applying preserve-on-blank for secret fields.
     private CredentialFieldEntry BuildEntry(
         string credentialKey,

@@ -59,7 +59,7 @@ public sealed class ChatApiClient(HttpClient httpClient) : ApiClientBase
     /// <summary>Persists the client-created thread before its first run.</summary>
     public async Task CreateThreadAsync(ChatThread thread, CancellationToken ct = default)
     {
-        using var response = await httpClient.PutAsJsonAsync(ApiRoutes.Chat.Thread(thread.Id) + "?create=true", thread, ct).ConfigureAwait(false);
+        using var response = await httpClient.PutAsJsonAsync(ApiRoutes.Chat.Thread(thread.Id), thread, ct).ConfigureAwait(false);
         await EnsureSuccessAsync(response).ConfigureAwait(false);
     }
 
@@ -165,7 +165,7 @@ public sealed class ChatApiClient(HttpClient httpClient) : ApiClientBase
     /// <summary>Returns the recent conversation as a bounded display view.</summary>
     public async Task<ChatThreadViewResponse?> GetRecentCurrentThreadViewAsync(CancellationToken ct = default)
     {
-        using var response = await httpClient.GetAsync(ApiRoutes.Chat.RecentCurrentThread + "/view", ct).ConfigureAwait(false);
+        using var response = await httpClient.GetAsync(ApiRoutes.Chat.RecentCurrentThreadView, ct).ConfigureAwait(false);
         if (response.StatusCode == HttpStatusCode.NoContent) { return null; }
 
         await EnsureSuccessAsync(response).ConfigureAwait(false);
@@ -357,12 +357,6 @@ public sealed class ChatApiClient(HttpClient httpClient) : ApiClientBase
     public async Task DeleteThreadAsync(string threadId, CancellationToken ct = default)
     {
         using var response = await httpClient.DeleteAsync(ApiRoutes.Chat.DeleteThread(threadId), ct).ConfigureAwait(false);
-        await EnsureSuccessAsync(response).ConfigureAwait(false);
-    }
-
-    public async Task DeleteAllThreadsAsync(CancellationToken ct = default)
-    {
-        using var response = await httpClient.DeleteAsync(ApiRoutes.Chat.Threads, ct).ConfigureAwait(false);
         await EnsureSuccessAsync(response).ConfigureAwait(false);
     }
 

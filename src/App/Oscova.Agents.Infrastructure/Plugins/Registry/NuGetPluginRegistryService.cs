@@ -123,9 +123,9 @@ public sealed class NuGetPluginRegistryService(
         }
     }
 
-    private static List<RemotePluginCatalogEntry> ParseSearchResponse(JsonDocument document)
+    private static List<(string Id, bool IsVerified)> ParseSearchResponse(JsonDocument document)
     {
-        var entries = new List<RemotePluginCatalogEntry>();
+        var entries = new List<(string Id, bool IsVerified)>();
         if (!document.RootElement.TryGetProperty("data", out var data) || data.ValueKind != JsonValueKind.Array)
         {
             return entries;
@@ -166,63 +166,13 @@ public sealed class NuGetPluginRegistryService(
         return false;
     }
 
-    private static RemotePluginCatalogEntry MapSearchItem(JsonElement item)
-    {
-        var id = GetString(item, "id") ?? string.Empty;
-        var title = GetString(item, "title");
-        var authorsValue = item.TryGetProperty("authors", out var authorsNode) ? FormatAuthors(authorsNode) : string.Empty;
-
-        return new RemotePluginCatalogEntry
-        {
-            Id = id,
-            Title = string.IsNullOrWhiteSpace(title) ? id : title!,
-            Version = GetString(item, "version") ?? string.Empty,
-            Authors = authorsValue,
-            Tags = item.TryGetProperty("tags", out var tags) ? ReadTags(tags) : [],
-            Description = GetString(item, "description") ?? string.Empty,
-            ProjectUrl = GetString(item, "projectUrl"),
-            LicenseExpression = GetString(item, "licenseExpression") ?? GetString(item, "licenseUrl"),
-            IsVerified = item.TryGetProperty("verified", out var verified) && verified.ValueKind == JsonValueKind.True,
-            DownloadCount = item.TryGetProperty("totalDownloads", out var downloads) && downloads.TryGetInt64(out var count) ? count : null
-        };
-    }
-
-    private static string FormatAuthors(JsonElement authorsNode)
-    {
-        if (authorsNode.ValueKind == JsonValueKind.String)
-        {
-            return authorsNode.GetString() ?? string.Empty;
-        }
-
-        if (authorsNode.ValueKind == JsonValueKind.Array)
-        {
-            return string.Join(", ", authorsNode
-                .EnumerateArray()
-                .Where(node => node.ValueKind == JsonValueKind.String)
-                .Select(node => node.GetString())
-                .Where(value => !string.IsNullOrWhiteSpace(value)));
-        }
-
-        return string.Empty;
-    }
-
-    private static string[] ReadTags(JsonElement tags) => tags.ValueKind switch
-    {
-        JsonValueKind.String => SplitTags(tags.GetString()),
-        JsonValueKind.Array => tags.EnumerateArray().Where(tag => tag.ValueKind == JsonValueKind.String)
-            .SelectMany(tag => SplitTags(tag.GetString())).ToArray(),
-        _ => []
-    };
+    // Search supplies only the identity and verified mark, and package metadata supplies the rest.
+    private static (string Id, bool IsVerified) MapSearchItem(JsonElement item) =>
+        (item.GetProperty("id").GetString() ?? string.Empty,
+            item.TryGetProperty("verified", out var verified) && verified.ValueKind == JsonValueKind.True);
 
     private static string[] SplitTags(string? tags) =>
         (tags ?? string.Empty).Split([' ', ';', ','], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-
-    private static string? GetString(JsonElement element, string property)
-    {
-        return element.TryGetProperty(property, out var node) && node.ValueKind == JsonValueKind.String
-            ? node.GetString()
-            : null;
-    }
 
     private static RemotePluginCatalogEntry Map(IPackageSearchMetadata metadata)
     {

@@ -47,8 +47,6 @@ public sealed class NetworkSettingsController(
                 PublicAppUrlMode = snapshot.PublicAppUrlMode,
                 CustomPublicAppUrl = snapshot.CustomPublicAppUrl,
                 ActiveUrls = activeUrls,
-                IsNetworkAccessActive = _networkUrlService.IsNetworkAccessActive(activeUrls),
-                ActivePort = _networkUrlService.GetPrimaryActivePort(activeUrls),
                 LocalUrl = _networkUrlService.GetLocalHostUrl(listenerPort),
                 AutoNetworkUrl = _networkUrlService.GetNetworkUrl(listenerPort),
                 EffectivePublicAppUrl = _networkUrlService.GetEffectivePublicAppUrl(snapshot),

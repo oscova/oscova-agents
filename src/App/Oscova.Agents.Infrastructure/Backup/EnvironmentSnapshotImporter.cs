@@ -22,11 +22,6 @@ internal static class EnvironmentSnapshotImporter
         EnvironmentBundleManifest manifest,
         CancellationToken cancellationToken)
     {
-        if (manifest.DataFormatVersion != EnvironmentDataFormat.CurrentVersion)
-        {
-            throw new EnvironmentBackupException("This snapshot data format is not supported by this release.");
-        }
-
         var databasePath = Path.Combine(stagingPath, "app.db");
         if (!File.Exists(databasePath))
         {
@@ -58,13 +53,13 @@ internal static class EnvironmentSnapshotImporter
         }
 
         ValidateUserDirectories(stagingPath, userIds);
-        ValidateExistingDescriptor(stagingPath, manifest.DataFormatVersion.Value);
+        ValidateExistingDescriptor(stagingPath, manifest.DataFormatVersion!.Value);
 
         await WriteDescriptorAsync(
             stagingPath,
             new EnvironmentDataFormat
             {
-                DataFormatVersion = manifest.DataFormatVersion.Value,
+                DataFormatVersion = manifest.DataFormatVersion!.Value,
                 AppVersion = manifest.AppVersion
             },
             cancellationToken).ConfigureAwait(false);

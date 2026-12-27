@@ -45,7 +45,6 @@ public static class ProductGuideSkillSeed
         Directory.CreateDirectory(skillsDirectory);
         var staging = $"{destination}.staging-{Guid.NewGuid():N}";
         var backup = $"{destination}.backup-{Guid.NewGuid():N}";
-        var installed = false;
         try
         {
             foreach (var (relativePath, bytes) in expected)
@@ -63,7 +62,6 @@ public static class ProductGuideSkillSeed
             try
             {
                 DirectoryUtil.MoveWithRetry(staging, destination);
-                installed = true;
             }
             catch
             {
@@ -86,11 +84,6 @@ public static class ProductGuideSkillSeed
             {
                 Directory.Delete(staging, recursive: true);
             }
-
-            if (installed && Directory.Exists(backup))
-            {
-                Directory.Delete(backup, recursive: true);
-            }
         }
     }
 
@@ -102,24 +95,11 @@ public static class ProductGuideSkillSeed
                      .Where(name => name.StartsWith(ResourcePrefix, StringComparison.Ordinal)))
         {
             var suffix = resourceName[ResourcePrefix.Length..];
-            var relativePath = suffix == "SKILL.md"
-                ? "SKILL.md"
-                : suffix.StartsWith("references.", StringComparison.Ordinal)
-                    ? Path.Combine("references", suffix["references.".Length..])
-                    : throw new InvalidDataException($"Unexpected product-guide resource: {resourceName}");
-            using var stream = assembly.GetManifestResourceStream(resourceName)
-                ?? throw new InvalidDataException($"Cannot read product-guide resource: {resourceName}");
+            var relativePath = suffix == "SKILL.md" ? suffix : Path.Combine("references", suffix["references.".Length..]);
+            using var stream = assembly.GetManifestResourceStream(resourceName)!;
             using var buffer = new MemoryStream();
             stream.CopyTo(buffer);
-            if (!files.TryAdd(relativePath, buffer.ToArray()))
-            {
-                throw new InvalidDataException($"Duplicate product-guide resource path: {relativePath}");
-            }
-        }
-
-        if (!files.ContainsKey("SKILL.md") || !files.Keys.Any(path => path.StartsWith($"references{Path.DirectorySeparatorChar}", StringComparison.Ordinal)))
-        {
-            throw new InvalidDataException("The embedded product guide is incomplete.");
+            files.Add(relativePath, buffer.ToArray());
         }
 
         return files;

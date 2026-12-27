@@ -4,12 +4,10 @@ using Oscova.Agents.Core.Localization;
 using Oscova.Agents.Core.ApiContracts.Common;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Oscova.Agents.Conversations;
 using Oscova.Agents.Core.ApiContracts.Settings;
 using Oscova.Agents.Core.Settings;
 using Oscova.Agents.Infrastructure.Users;
 using Oscova.Agents.Host.Server.Services;
-using Oscova.Agents.Host.Server.Chat;
 
 namespace Oscova.Agents.Host.Server.Controllers;
 
@@ -18,10 +16,7 @@ namespace Oscova.Agents.Host.Server.Controllers;
 [Route("api/settings")]
 [IgnoreAntiforgeryToken]
 public sealed class SettingsController(
-    ChatSessionService chatSessionService,
     ChatMaintenanceService maintenance,
-    ThreadRunGuard threadRunGuard,
-    ChatRunProjectionStore projectionStore,
     UserServiceManager userServiceManager,
     IHostPowerService hostPowerService,
     IServerTextLocalizer textLocalizer)
@@ -101,16 +96,6 @@ public sealed class SettingsController(
 
         await settings.SaveAsync();
         await maintenance.ApplySavedPolicyAsync(userScope, ct);
-        return NoContent();
-    }
-
-    [HttpDelete("conversations")]
-    public async Task<IActionResult> DeleteAllConversations(CancellationToken ct)
-    {
-        var userId = GetUserId();
-        using var deletionLease = await threadRunGuard.CancelAndAcquireUserAsync(userId, ct);
-        await chatSessionService.DeleteAllThreadsAsync(userId, ct);
-        projectionStore.RemoveUser(userId);
         return NoContent();
     }
 }

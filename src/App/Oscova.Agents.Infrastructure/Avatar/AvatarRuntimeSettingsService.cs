@@ -159,7 +159,6 @@ public sealed class AvatarRuntimeSettingsService(
                 {
                     Success = true,
                     Connected = true,
-                    SettingsApplied = true,
                     Description = "Saved avatar settings were already applied."
                 };
             }
@@ -172,7 +171,6 @@ public sealed class AvatarRuntimeSettingsService(
                 {
                     Success = false,
                     Connected = true,
-                    SettingsApplied = false,
                     Description = applyFailure
                 };
             }
@@ -184,7 +182,6 @@ public sealed class AvatarRuntimeSettingsService(
                 {
                     Success = false,
                     Connected = true,
-                    SettingsApplied = false,
                     Description = "Avatar readiness was invalidated while settings were being applied."
                 };
             }
@@ -196,7 +193,6 @@ public sealed class AvatarRuntimeSettingsService(
                 {
                     Success = false,
                     Connected = true,
-                    SettingsApplied = false,
                     Description = "Avatar Engine session changed while settings were being applied."
                 };
             }
@@ -207,7 +203,6 @@ public sealed class AvatarRuntimeSettingsService(
             {
                 Success = true,
                 Connected = true,
-                SettingsApplied = true,
                 Description = "Saved avatar settings were applied."
             };
         }
@@ -304,39 +299,23 @@ public sealed class AvatarRuntimeSettingsService(
             // A rejected cosmetic option must not prevent avatar speech from becoming ready.
             if (!string.IsNullOrWhiteSpace(snapshot.SelectedHairId))
             {
-                try
+                var hairFailure = ValidateResponse("hair selection", await avatarBridgeService.SelectHairAsync(
+                    snapshot.SelectedAvatar, snapshot.SelectedHairId).ConfigureAwait(false));
+                if (hairFailure is not null)
                 {
-                    var hairFailure = ValidateResponse("hair selection", await avatarBridgeService.SelectHairAsync(
-                        snapshot.SelectedAvatar, snapshot.SelectedHairId).ConfigureAwait(false));
-                    if (hairFailure is not null)
-                    {
-                        logger.LogWarning("{Failure} Avatar: {AvatarName}, hair ID: {HairId}.",
-                            hairFailure, snapshot.SelectedAvatar, snapshot.SelectedHairId);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    logger.LogWarning(ex, "Could not apply saved hair {HairId} to avatar {AvatarName}.",
-                        snapshot.SelectedHairId, snapshot.SelectedAvatar);
+                    logger.LogWarning("{Failure} Avatar: {AvatarName}, hair ID: {HairId}.",
+                        hairFailure, snapshot.SelectedAvatar, snapshot.SelectedHairId);
                 }
             }
 
             if (!string.IsNullOrWhiteSpace(snapshot.SelectedOutfitId))
             {
-                try
+                var outfitFailure = ValidateResponse("outfit selection", await avatarBridgeService.SelectOutfitAsync(
+                    snapshot.SelectedAvatar, snapshot.SelectedOutfitId).ConfigureAwait(false));
+                if (outfitFailure is not null)
                 {
-                    var outfitFailure = ValidateResponse("outfit selection", await avatarBridgeService.SelectOutfitAsync(
-                        snapshot.SelectedAvatar, snapshot.SelectedOutfitId).ConfigureAwait(false));
-                    if (outfitFailure is not null)
-                    {
-                        logger.LogWarning("{Failure} Avatar: {AvatarName}, outfit ID: {OutfitId}.",
-                            outfitFailure, snapshot.SelectedAvatar, snapshot.SelectedOutfitId);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    logger.LogWarning(ex, "Could not apply saved outfit {OutfitId} to avatar {AvatarName}.",
-                        snapshot.SelectedOutfitId, snapshot.SelectedAvatar);
+                    logger.LogWarning("{Failure} Avatar: {AvatarName}, outfit ID: {OutfitId}.",
+                        outfitFailure, snapshot.SelectedAvatar, snapshot.SelectedOutfitId);
                 }
             }
         }

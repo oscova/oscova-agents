@@ -201,41 +201,6 @@ public sealed partial class FilesController(
         }
     }
 
-    [HttpDelete]
-    public async Task<IActionResult> Delete([FromQuery] string path, [FromQuery] bool isDirectory, CancellationToken ct,
-        [FromQuery] FileRoot root = FileRoot.Home)
-    {
-        var userScope = await GetUserScopeAsync(ct);
-
-        try
-        {
-            if (!FileExplorerPolicy.GetActions(root, CanonicalPath(userScope.UserId, root, path), isDirectory).CanRenameAndDelete)
-            {
-                throw new InvalidOperationException("This item has a fixed location and cannot be deleted.");
-            }
-
-            if (isDirectory)
-            {
-                await userDirectoryService.DeleteDirectoryAsync(userScope.UserId, path, root);
-            }
-            else
-            {
-                await userDirectoryService.DeleteFileAsync(userScope.UserId, path, root);
-            }
-
-            if (root == FileRoot.Home)
-            {
-                await HandleFileMutationAsync(userScope, path);
-            }
-
-            return NoContent();
-        }
-        catch (Exception ex) when (TryCreateProblem(ex, out var result))
-        {
-            return result;
-        }
-    }
-
     [HttpPost("upload")]
     [RequestSizeLimit(UserFileLimits.MaxRequestSizeBytes)]
     [RequestFormLimits(MemoryBufferThreshold = (int)UserFileLimits.MaxRequestSizeBytes)]

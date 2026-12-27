@@ -78,14 +78,14 @@ internal sealed class AgentRuntimeHookService(
         ToolHookContext context,
         CancellationToken ct = default)
     {
-        var envelope = BuildToolEnvelope(HookEventKind.PreToolUse, context, redactContent: true);
+        var envelope = BuildToolEnvelope(HookEventKind.PreToolUse, context);
         var decision = await DispatchAsync(envelope, isBlocking: true, ct).ConfigureAwait(false);
         return decision.IsAllowed ? StoreContext(await pluginHooks.RunAsync(ToPluginEvent(HookEventKind.PreToolUse, context), isBlocking: true, ct).ConfigureAwait(false)) : decision;
     }
 
     public async Task DispatchPostToolUseAsync(ToolHookContext context, CancellationToken ct = default)
     {
-        var envelope = BuildToolEnvelope(HookEventKind.PostToolUse, context, redactContent: true);
+        var envelope = BuildToolEnvelope(HookEventKind.PostToolUse, context);
         await DispatchAsync(envelope, isBlocking: false, ct).ConfigureAwait(false);
         StoreContext(await pluginHooks.RunAsync(ToPluginEvent(HookEventKind.PostToolUse, context), isBlocking: false, ct).ConfigureAwait(false));
     }
@@ -106,7 +106,7 @@ internal sealed class AgentRuntimeHookService(
         FunctionInvocationContext invocation,
         RunContext? runContext,
         string agentId,
-        ILogger? logger = null)
+        ILogger logger)
     {
         var userId = runContext?.UserId ?? HookExecutionKinds.Unknown;
         var executionKind = runContext is null
@@ -118,7 +118,7 @@ internal sealed class AgentRuntimeHookService(
 
         if (runContext is null)
         {
-            logger?.LogWarning("Tool hook context is missing the current run context.");
+            logger.LogWarning("Tool hook context is missing the current run context.");
         }
         else if (runContext.Task is not null)
         {
@@ -172,35 +172,19 @@ internal sealed class AgentRuntimeHookService(
 
     private static HookEnvelope BuildToolEnvelope(
         HookEventKind eventKind,
-        ToolHookContext context,
-        bool redactContent)
+        ToolHookContext context)
     {
-        var eventPayload = redactContent
-            ? JsonSerializer.SerializeToElement(new
-            {
-                tool_name = context.ToolName,
-                tool_call_id = context.ToolCallId,
-                result_kind = context.ResultKind,
-                chat_thread_id = context.ChatThreadId,
-                task_id = context.TaskId,
-                task_run_id = context.TaskRunId,
-                agent_id = context.AgentId,
-                execution_kind = context.ExecutionKind
-            }, HookJsonSerializer.Options)
-            : JsonSerializer.SerializeToElement(new
-            {
-                tool_name = context.ToolName,
-                tool_call_id = context.ToolCallId,
-                arguments = context.Arguments,
-                result_kind = context.ResultKind,
-                error_message = context.ErrorMessage,
-                reason = context.Reason,
-                chat_thread_id = context.ChatThreadId,
-                task_id = context.TaskId,
-                task_run_id = context.TaskRunId,
-                agent_id = context.AgentId,
-                execution_kind = context.ExecutionKind
-            }, HookJsonSerializer.Options);
+        var eventPayload = JsonSerializer.SerializeToElement(new
+        {
+            tool_name = context.ToolName,
+            tool_call_id = context.ToolCallId,
+            result_kind = context.ResultKind,
+            chat_thread_id = context.ChatThreadId,
+            task_id = context.TaskId,
+            task_run_id = context.TaskRunId,
+            agent_id = context.AgentId,
+            execution_kind = context.ExecutionKind
+        }, HookJsonSerializer.Options);
         return BuildEnvelope(
             eventKind,
             context.UserId,

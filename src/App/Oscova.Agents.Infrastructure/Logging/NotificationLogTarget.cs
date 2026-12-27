@@ -15,7 +15,7 @@ public sealed class NotificationLogTarget : TargetWithLayout
     {
         try
         {
-            if (IsNotificationHandled(logEvent))
+            if (IsNotificationHandled())
             {
                 return;
             }
@@ -48,29 +48,9 @@ public sealed class NotificationLogTarget : TargetWithLayout
         }
     }
 
-    private static bool IsNotificationHandled(LogEventInfo logEvent)
-    {
-        if (logEvent.Properties.TryGetValue("notificationHandled", out var eventValue) && IsTrue(eventValue))
-        {
-            return true;
-        }
-
-        foreach (var property in ScopeContext.GetAllProperties())
-        {
-            if (string.Equals(property.Key?.ToString(), "notificationHandled", StringComparison.OrdinalIgnoreCase) && IsTrue(property.Value))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static bool IsTrue(object? value)
-    {
-        return value is true ||
-            (value is string text && bool.TryParse(text, out var parsed) && parsed);
-    }
+    private static bool IsNotificationHandled() =>
+        ScopeContext.GetAllProperties().Any(property =>
+            string.Equals(property.Key?.ToString(), "notificationHandled", StringComparison.OrdinalIgnoreCase) && property.Value is true);
 
     private string RenderLogMessage(LogEventInfo logEvent)
     {

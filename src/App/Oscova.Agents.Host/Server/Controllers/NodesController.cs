@@ -17,11 +17,6 @@ public sealed class NodesController(UserServiceManager users, NodeCredentialStor
     IUserPermissionService permissions,
     NodeBroker broker, ILogger<NodesController> logger, NodePluginDeploymentService plugins) : UserScopeControllerBase(users)
 {
-    /// <summary>Returns only owned plugin readiness, or aggregate readiness for the operator.</summary>
-    [HttpGet("plugins")]
-    public ActionResult<IReadOnlyList<NodePluginStatus>> PluginStatus() =>
-        Ok(plugins.GetStatus(GetUserId(), User.IsInRole("Admin")));
-
     /// <summary>Retries failed package preparation without changing account or device permissions.</summary>
     [Authorize(Roles = "Admin")]
     [HttpPost("plugins/{pluginId}/retry")]

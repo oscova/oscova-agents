@@ -165,9 +165,6 @@ public sealed class AgentsController(
         {
             ApplyAgent(mainAgent, request, allowSharing: false);
             SanitizeAgentToolReferences(mainAgent, userScope);
-            // Defensive: IsMain/IsShared are server-controlled; never trust the body to set them.
-            mainAgent.IsMain = true;
-            mainAgent.IsShared = false;
         });
 
         return NoContent();

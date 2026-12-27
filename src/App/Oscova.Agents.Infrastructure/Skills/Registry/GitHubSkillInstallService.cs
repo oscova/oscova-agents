@@ -51,11 +51,6 @@ public sealed class GitHubSkillInstallService(
         };
 
         var files = await registry.ListSkillFilesAsync(entry, cancellationToken, searchMethod).ConfigureAwait(false);
-        if (files.Count == 0)
-        {
-            throw new GitHubRegistryException($"No files found at {source.DisplayName}/{skillPath}.");
-        }
-
         var totalBytes = files.Sum(f => f.Size);
         if (totalBytes > SkillImportLimits.MaxUncompressedZipSizeBytes)
         {

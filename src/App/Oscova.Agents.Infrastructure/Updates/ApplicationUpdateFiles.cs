@@ -65,19 +65,6 @@ public static class ApplicationUpdateFiles
         return Path.Combine(UpdatesDirectory, ConsoleLogFileName);
     }
 
-    /// <summary>Creates the protected directory for a server-generated operation identifier.</summary>
-    private static string CreateOperationDirectory(string operationId)
-    {
-        var path = GetOperationDirectory(operationId);
-        if (Directory.Exists(path))
-        {
-            throw new InvalidOperationException("The application update operation already exists.");
-        }
-
-        CliFileSecurity.EnsurePrivateDirectory(path);
-        return path;
-    }
-
     /// <summary>Returns the protected operation directory for a validated identifier.</summary>
     public static string GetOperationDirectory(string operationId)
     {
@@ -145,7 +132,7 @@ public static class ApplicationUpdateFiles
             CreatedAtUtc = DateTimeOffset.UtcNow,
             State = ApplicationUpdateState.Started
         };
-        CreateOperationDirectory(operation.OperationId);
+        CliFileSecurity.EnsurePrivateDirectory(GetOperationDirectory(operation.OperationId));
         WriteOperation(operation);
         return operation;
     }

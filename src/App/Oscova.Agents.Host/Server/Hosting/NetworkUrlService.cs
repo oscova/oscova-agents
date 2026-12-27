@@ -57,9 +57,9 @@ public sealed class NetworkUrlService(WebHostRuntimeState runtimeState)
     /// <summary>
     /// Builds a localhost URL for a configured port.
     /// </summary>
-    public string GetLocalHostUrl(int port, string scheme = "http")
+    public string GetLocalHostUrl(int port)
     {
-        return FormatUrl(scheme, "localhost", NetworkSettings.NormalizePort(port));
+        return FormatUrl("localhost", NetworkSettings.NormalizePort(port));
     }
 
     /// <summary>
@@ -81,10 +81,10 @@ public sealed class NetworkUrlService(WebHostRuntimeState runtimeState)
     /// <summary>
     /// Builds a LAN URL from the active outbound IPv4 interface, if one can be detected.
     /// </summary>
-    public string? GetNetworkUrl(int port, string scheme = "http")
+    public string? GetNetworkUrl(int port)
     {
         var localIp = GetNetworkIpAddress();
-        return localIp is null ? null : FormatUrl(scheme, localIp, NetworkSettings.NormalizePort(port));
+        return localIp is null ? null : FormatUrl(localIp, NetworkSettings.NormalizePort(port));
     }
 
     /// <summary>
@@ -130,20 +130,8 @@ public sealed class NetworkUrlService(WebHostRuntimeState runtimeState)
         return null;
     }
 
-    private static string FormatUrl(string scheme, string host, int port)
-    {
-        var normalizedScheme = string.IsNullOrWhiteSpace(scheme)
-            ? Uri.UriSchemeHttp
-            : scheme.Trim().TrimEnd(':', '/', '\\').ToLowerInvariant();
-
-        if ((normalizedScheme == Uri.UriSchemeHttp && port == 80) ||
-            (normalizedScheme == Uri.UriSchemeHttps && port == 443))
-        {
-            return $"{normalizedScheme}://{host}";
-        }
-
-        return $"{normalizedScheme}://{host}:{port}";
-    }
+    private static string FormatUrl(string host, int port) =>
+        port == 80 ? $"http://{host}" : $"http://{host}:{port}";
 
     private static bool IsAllInterfacesUrl(string url)
     {

@@ -9,7 +9,6 @@ public interface IUserDirectoryService
     string GetWorkspaceRootPath(string userId);
     string GetWorkspaceDirectoryPath(string userId, string workspaceName);
     string? GetAgentPrivateDirectoryPath(string agentId);
-    string GetSystemSettingsDirectoryPath();
     /// <summary>Returns the host-wide shared folder, creating it on first use.</summary>
     string GetSharedDirectoryPath();
     IReadOnlyList<string> ListWorkspaces(string userId);
@@ -32,6 +31,4 @@ public interface IUserDirectoryService
     /// <summary>Resolves a topic record before its consumer renders instruction variables.</summary>
     Task<string?> ReadPromptInstructionAsync(string userId, string relativePath, string? defaultInstruction, CancellationToken ct = default);
     Task WriteFileTextAsync(string userId, string relativePath, string content, FileRoot root = FileRoot.Home);
-
-    Task AppendToFileAsync(string userId, string relativePath, string content);
 }

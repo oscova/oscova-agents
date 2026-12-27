@@ -62,12 +62,6 @@ public sealed class AdminHooksController(
         }
     }
 
-    [HttpGet("api-keys")]
-    public async Task<ActionResult<IReadOnlyList<HookApiKeySummary>>> ListApiKeys(CancellationToken ct)
-    {
-        return Ok(MapApiKeySummaries(await apiKeyService.ListAsync(ct)));
-    }
-
     [HttpPost("api-keys")]
     public async Task<ActionResult<CreatedHookApiKey>> CreateApiKey([FromBody] CreateHookApiKeyRequest request, CancellationToken ct)
     {

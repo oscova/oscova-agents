@@ -261,24 +261,6 @@ public class SpeechSynthesisController(
         });
     }
 
-    [HttpGet("voices")]
-    public async Task<ActionResult<IReadOnlyList<SpeechVoiceSummary>>> GetVoices(CancellationToken ct)
-    {
-        try
-        {
-            var userScope = await GetUserScopeAsync(ct);
-            var config = GetSynthesisConfig(userScope.SpeechSettings);
-            var apiKey = await ResolveApiKeyAsync(config, userScope.CredentialService, ct);
-            var voices = await _synthService.GetAvailableVoicesAsync(config, apiKey, RequiresLocalEndpoint(userScope), ct);
-            return Ok(ToVoiceSummaries(voices));
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Failed to retrieve available voices");
-            return Problem("An unexpected error occurred while retrieving available voices.");
-        }
-    }
-
     /// <summary>
     /// Retrieves available voices for an unsaved synthesis provider draft.
     /// </summary>

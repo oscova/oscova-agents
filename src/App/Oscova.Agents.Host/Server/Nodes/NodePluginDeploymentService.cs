@@ -64,7 +64,7 @@ public sealed class NodePluginDeploymentService(NodeBroker nodes, NodeCredential
         {
             foreach (var pluginId in _states.Keys.Where(key => key.User == userId).Select(key => key.Plugin).Distinct())
             {
-                await PublishStatusAsync(userId, pluginId, CancellationToken.None).ConfigureAwait(false);
+                await PublishStatusAsync(pluginId, CancellationToken.None).ConfigureAwait(false);
             }
         }
         catch (Exception ex) { logger.LogWarning(ex, "Plugin status could not refresh for account {UserId}.", userId); }
@@ -97,9 +97,9 @@ public sealed class NodePluginDeploymentService(NodeBroker nodes, NodeCredential
         _pending.Writer.TryWrite(identity);
     }
 
-    /// <summary>Returns aggregate readiness per plugin without exposing other accounts' device lists.</summary>
-    public IReadOnlyList<NodePluginStatus> GetStatus(string userId, bool isOperator) => _states
-        .Where(item => (isOperator || item.Key.User == userId) && activation.IsEnabled(item.Key.Plugin) &&
+    /// <summary>Returns readiness per plugin for the operator, across every account's connected devices.</summary>
+    public IReadOnlyList<NodePluginStatus> GetStatus() => _states
+        .Where(item => activation.IsEnabled(item.Key.Plugin) &&
             nodes.GetConnected(item.Key.User, item.Key.Node) is not null)
         .GroupBy(item => item.Key.Plugin, StringComparer.Ordinal)
         .Select(group => new NodePluginStatus(group.Key,
@@ -144,7 +144,7 @@ public sealed class NodePluginDeploymentService(NodeBroker nodes, NodeCredential
             foreach (var key in _states.Keys.Where(key => key.User == identity.UserId && key.Node == identity.NodeId))
             {
                 _states.TryRemove(key, out _);
-                await PublishStatusAsync(identity.UserId, key.Plugin, ct).ConfigureAwait(false);
+                await PublishStatusAsync(key.Plugin, ct).ConfigureAwait(false);
             }
 
             return;
@@ -164,7 +164,7 @@ public sealed class NodePluginDeploymentService(NodeBroker nodes, NodeCredential
             if (previous?.State == "ready" && previous.ConnectionId == connectionId) { continue; }
 
             _states[key] = new(null, "preparing", [], previous?.Failure, device.Name);
-            await PublishStatusAsync(identity.UserId, plugin.Manifest.Id, ct).ConfigureAwait(false);
+            await PublishStatusAsync(plugin.Manifest.Id, ct).ConfigureAwait(false);
             // An unresponsive device must release the shared package queue after a bounded installation window.
             using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(10), clock);
             try
@@ -213,16 +213,16 @@ public sealed class NodePluginDeploymentService(NodeBroker nodes, NodeCredential
                             "Temporarily unavailable on {0}. The operator has been notified.", device.Name), NotificationKind.Generic)).ConfigureAwait(false);
                 }
             }
-            finally { await PublishStatusAsync(identity.UserId, plugin.Manifest.Id, CancellationToken.None).ConfigureAwait(false); }
+            finally { await PublishStatusAsync(plugin.Manifest.Id, CancellationToken.None).ConfigureAwait(false); }
         }
     }
 
-    private async Task PublishStatusAsync(string userId, string pluginId, CancellationToken ct)
+    private async Task PublishStatusAsync(string pluginId, CancellationToken ct)
     {
         var operatorId = await permissions.GetOperatorIdAsync(ct).ConfigureAwait(false);
         if (operatorId is null) { return; }
 
-        var status = GetStatus(userId, isOperator: true).FirstOrDefault(item => item.PluginId == pluginId)
+        var status = GetStatus().FirstOrDefault(item => item.PluginId == pluginId)
             ?? new NodePluginStatus(pluginId, [], [], []);
         await updates.NotifyAsync(operatorId, status).ConfigureAwait(false);
     }

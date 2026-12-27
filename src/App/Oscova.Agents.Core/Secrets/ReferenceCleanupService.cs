@@ -1,6 +1,4 @@
-using Oscova.Agents.Core.Channels;
 using Oscova.Agents.Conversations;
-using Oscova.Agents.Core.Interfaces;
 using Oscova.Agents.Core.Memory;
 using Oscova.Agents.Core.Settings;
 using Oscova.Agents.Definitions;
@@ -17,16 +15,11 @@ public sealed class ReferenceCleanupService(
     IChatThreadRepository chatThreadRepository,
     IChatMemoryService chatMemoryService,
     ISharedAgentPersonalContextRepository sharedContextRepository,
-    IAgentTaskCatalog taskCatalog,
-    IUserDirectoryService userDirectoryService,
-    ICredentialService credentialService,
     HookSettings hookSettings,
-    IChannelManager channelManager,
     AgentGoalSettings agentGoals)
 {
     public sealed record AgentCleanupCounts(int Threads, int Tasks, int SharedContexts, int Memories);
     public sealed record TaskCleanupCounts(int HookSlugReferences);
-    public sealed record UserCleanupCounts(int Threads, int Credentials, int FilesRemoved);
 
     /// <summary>
     /// Clears every downstream pointer to the given agent for one user.
@@ -147,20 +140,6 @@ public sealed class ReferenceCleanupService(
 
             return new TaskCleanupCounts(touchedApiKeyCount);
         }, ct).ConfigureAwait(false);
-    }
-
-    /// <summary>Removes runtime state and files after vector admission has closed for a deleted user.</summary>
-    public async Task<UserCleanupCounts> ClearUserArtifactsAsync(string userId, CancellationToken ct)
-    {
-        await channelManager.StopUserAsync(userId, ct).ConfigureAwait(false);
-
-        var deletedThreadCount = await chatThreadRepository.DeleteAllThreadsAsync(userId, ct).ConfigureAwait(false);
-        var deletedCredentialCount = await credentialService.DeleteAllForUserAsync(userId, ct).ConfigureAwait(false);
-        // Disposable indexes are removed with the root without authenticating their contents.
-        var deletedFileCount = await userDirectoryService.DeleteUserRootAsync(userId, ct).ConfigureAwait(false);
-        await taskCatalog.ReloadAsync(ct).ConfigureAwait(false);
-
-        return new UserCleanupCounts(deletedThreadCount, deletedCredentialCount, deletedFileCount);
     }
 
     /// <summary>

@@ -63,29 +63,6 @@ public sealed class ChatMemoryService : IChatMemoryService, IDisposable
     /// <summary>Re-encrypts the index manifest written under the purpose of earlier versions.</summary>
     internal Task MigrateManifestPurposeAsync(CancellationToken ct) => _index.MigrateManifestPurposeAsync(ct);
 
-    public async Task StoreThreadAsync(string userId, string agentId, string threadId, CancellationToken ct = default)
-    {
-        EnsureUser(userId);
-        ct.ThrowIfCancellationRequested();
-        var chatThread = await _chatThreadRepository.GetThreadAsync(userId, threadId, ct).ConfigureAwait(false);
-        if (chatThread == null) { return; }
-
-        int committedPosition = await GetCommittedPositionAsync(userId, threadId, ct).ConfigureAwait(false);
-        if (committedPosition >= chatThread.DisplayMessages.Count)
-        {
-            return;
-        }
-
-        await StoreMessagesAsync(
-            userId,
-            agentId,
-            threadId,
-            [.. chatThread.DisplayMessages.Skip(committedPosition)],
-            committedPosition,
-            chatThread.DisplayMessages.Count,
-            ct: ct).ConfigureAwait(false);
-    }
-
     /// <summary>
     /// Removes all stored chat-memory chunks for one deleted thread so the vector store stays aligned with chat state.
     /// </summary>

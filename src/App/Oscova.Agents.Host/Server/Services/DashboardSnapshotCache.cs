@@ -32,14 +32,6 @@ public sealed class DashboardSnapshotCache
     {
         _perUser[userId] = snapshot;
     }
-
-    /// <summary>
-    /// Removes a user's cached snapshot.
-    /// </summary>
-    public void Remove(string userId)
-    {
-        _perUser.TryRemove(userId, out _);
-    }
 }
 
 /// <summary>

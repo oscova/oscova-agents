@@ -10,8 +10,6 @@ public enum DownloadStatus
 
 public sealed class DownloadProgressInfo
 {
-    public required string Id { get; init; }
-    public required string Url { get; init; }
     public required string DestinationPath { get; init; }
     public string FileName => Path.GetFileName(DestinationPath);
     public long BytesReceived { get; set; }
@@ -19,8 +17,6 @@ public sealed class DownloadProgressInfo
     public double? Percent => TotalBytes > 0 ? (double)BytesReceived / TotalBytes.Value * 100d : null;
     public DownloadStatus Status { get; set; } = DownloadStatus.Pending;
     public Exception? Error { get; set; }
-    public DateTimeOffset StartedAt { get; set; } = DateTimeOffset.UtcNow;
-    public DateTimeOffset? CompletedAt { get; set; }
 }
 
 public interface IDownloadService

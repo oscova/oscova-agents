@@ -26,11 +26,6 @@ public sealed class AvatarSpeechService(
     public async Task<AvatarBridgeEndpointResult> SpeakAsync(
         string userId, string text, CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(userId))
-        {
-            return AvatarBridgeEndpointResult.Failure("operator_required", "Sign in as the operator.");
-        }
-
         var message = SpeechOutputPolicy.RemoveEmojiTextElements(text ?? string.Empty).Trim();
         if (string.IsNullOrWhiteSpace(message))
         {

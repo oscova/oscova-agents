@@ -105,7 +105,7 @@ public sealed class HooksController(
         }
 
         run ??= await taskRepository.GetRunMetadataAsync(task.Value.UserId, task.Value.Id, runId, ct);
-        return run is null ? NotFound() : Ok(MapRunStatus(run, includeContent: false));
+        return run is null ? NotFound() : Ok(MapRunStatus(run));
     }
 
     private async Task<ActionResult<AgentTaskDefinition?>> GetTaskBySlugAsync(string normalizedSlug, CancellationToken ct)
@@ -174,15 +174,13 @@ public sealed class HooksController(
         };
     }
 
-    private static TaskHookRunStatus MapRunStatus(AgentTaskRun run, bool includeContent)
+    private static TaskHookRunStatus MapRunStatus(AgentTaskRun run)
     {
         return new TaskHookRunStatus
         {
             TaskId = run.TaskId,
             RunId = run.Id,
             Status = run.Status,
-            ResultSummary = includeContent ? run.ResultSummary : null,
-            Error = includeContent ? run.Error : null,
             TriggerSource = run.TriggerSource,
             StartedAt = run.StartedAt,
             CompletedAt = run.CompletedAt

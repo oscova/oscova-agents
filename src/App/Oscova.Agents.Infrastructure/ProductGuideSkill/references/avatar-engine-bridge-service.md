@@ -183,8 +183,8 @@ Synchronization marks the runtime ready only after every command succeeds.
 | --- | --- |
 | Blank bridge URL after normalization | Sync fails. |
 | Pairing, activation or session probe fails | Keeps the engine error code and retry delay. |
-| Runtime command rejected | Sync fails with `Connected = true` and `SettingsApplied = false`. |
-| All commands succeed | `Success = true`, `Connected = true` and `SettingsApplied = true`. |
+| Runtime command rejected | Sync fails with `Connected = true`. |
+| All commands succeed | `Success = true` and `Connected = true`. |
 
 Avatar and emotion selection are skipped during sync when the saved value is blank. All other durable visual/audio settings are always sent.
 

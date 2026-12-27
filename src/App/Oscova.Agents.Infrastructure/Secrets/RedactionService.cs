@@ -16,9 +16,8 @@ namespace Oscova.Agents.Infrastructure.Secrets;
 /// Applies structured key-name and user credential value redaction before content leaves trusted runtime state.
 /// </summary>
 public sealed class RedactionService(
-    ICredentialService credentialService,
     ICredentialTypeRegistry credentialTypeRegistry,
-    Func<string, ICredentialService>? credentialServiceFactory = null) : IRedactionService
+    Func<string, ICredentialService> credentialServiceFactory) : IRedactionService
 {
     private const int MinimumKnownSecretLength = 8;
     private const string ValueMask = "***";
@@ -114,7 +113,7 @@ public sealed class RedactionService(
             return new HashSet<string>(StringComparer.Ordinal);
         }
 
-        var userCredentialService = credentialServiceFactory?.Invoke(userId) ?? credentialService;
+        var userCredentialService = credentialServiceFactory(userId);
         var rows = await userCredentialService.GetAllRowsAsync(ct).ConfigureAwait(false);
         var secrets = new HashSet<string>(StringComparer.Ordinal);
         foreach (var row in rows)

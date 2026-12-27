@@ -51,7 +51,7 @@ public static class McpRegistryServerMapper
 
         foreach (var remote in server.Remotes ?? [])
         {
-            if (string.IsNullOrWhiteSpace(remote.Url))
+            if (string.IsNullOrWhiteSpace(remote.Url) || !seen.Add(remote.Url))
             {
                 continue;
             }
@@ -60,11 +60,6 @@ public static class McpRegistryServerMapper
                 ? "remote-sse"
                 : "remote-http";
             var config = BuildRemote(server, remote, out var required);
-            if (!seen.Add(BuildServerSignature(config)))
-            {
-                continue;
-            }
-
             entry.Options.Add(new McpRegistryInstallOption
             {
                 Kind = kind,
@@ -116,11 +111,6 @@ public static class McpRegistryServerMapper
             }
 
             var config = BuildStdio(server, package, out var required);
-            if (config is null)
-            {
-                continue;
-            }
-
             entry.Options.Add(new McpRegistryInstallOption
             {
                 Kind = package.RuntimeHint,
@@ -131,17 +121,12 @@ public static class McpRegistryServerMapper
         }
     }
 
-    private static McpServerConfig? BuildStdio(
+    private static McpServerConfig BuildStdio(
         McpRegistryServer server,
         McpRegistryPackage package,
         out List<string> required)
     {
         required = [];
-
-        if (string.IsNullOrWhiteSpace(package.RuntimeHint))
-        {
-            return null;
-        }
 
         var arguments = new List<string>();
         AddArguments(package.RuntimeArguments, arguments, required);
@@ -233,35 +218,19 @@ public static class McpRegistryServerMapper
 
     private static string FormatRemoteLabel(McpRegistryRemote remote)
     {
-        var endpoint = FormatEndpoint(remote.Url);
+        var endpoint = FormatEndpoint(remote.Url!);
         return string.Equals(remote.Type, "sse", StringComparison.OrdinalIgnoreCase)
             ? $"Remote (SSE) - {endpoint}"
             : $"Remote (HTTP) - {endpoint}";
     }
 
-    private static string FormatEndpoint(string? endpoint)
+    private static string FormatEndpoint(string endpoint)
     {
-        if (string.IsNullOrWhiteSpace(endpoint))
-        {
-            return "endpoint";
-        }
-
         return Uri.TryCreate(endpoint, UriKind.Absolute, out var uri)
             ? string.IsNullOrWhiteSpace(uri.PathAndQuery) || string.Equals(uri.PathAndQuery, "/", StringComparison.Ordinal)
                 ? uri.Host
                 : $"{uri.Host}{uri.PathAndQuery}"
             : endpoint;
-    }
-
-    private static string BuildServerSignature(McpServerConfig server)
-    {
-        var arguments = server.Arguments is null ? string.Empty : string.Join('\u001f', server.Arguments);
-        return string.Join(
-            '\u001e',
-            server.Transport.ToString(),
-            server.Endpoint ?? string.Empty,
-            server.Command ?? string.Empty,
-            arguments);
     }
 
     private static string ResolveServerName(McpRegistryServer server)

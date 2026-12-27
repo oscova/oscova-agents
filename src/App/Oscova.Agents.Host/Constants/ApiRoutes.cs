@@ -125,7 +125,6 @@ public static class ApiRoutes
         private const string Base = "api/speechsynthesis";
 
         public const string Available = $"{Base}/available";
-        public const string Voices = $"{Base}/voices";
         public const string VoicesPreview = $"{Base}/voices/preview";
         public static string Start(string sessionId) => $"{Base}/start/{sessionId}";
         public static string Synthesize(string sessionId) => $"{Base}/synthesize/{sessionId}";
@@ -161,7 +160,6 @@ public static class ApiRoutes
     {
         private const string Base = "api/skill-registry";
 
-        public const string Catalog = $"{Base}/catalog";
         public const string Install = $"{Base}/install";
 
         public static string Description(string owner, string repo, string branch, string skillPath) =>
@@ -220,7 +218,6 @@ public static class ApiRoutes
         private const string Base = "api/settings";
 
         public const string Ui = $"{Base}/ui";
-        public const string Conversations = $"{Base}/conversations";
         public const string Privacy = $"{Base}/privacy";
     }
 
@@ -302,8 +299,6 @@ public static class ApiRoutes
         public const string Upload = $"{Base}/upload";
         public const string TextWrite = $"{Base}/text";
         public const string LibraryIndex = $"{Base}/library-index";
-        public static string Delete(string path, bool isDirectory) =>
-            $"{Base}?path={Uri.EscapeDataString(path)}&isDirectory={isDirectory.ToString().ToLowerInvariant()}";
 
         /// <summary>Selects the shared root on any Files route. Home is the API default.</summary>
         public static string WithRoot(string route, FileRoot root) =>
@@ -580,7 +575,7 @@ public static class ApiRoutes
         private const string Base = "api/chat";
         public const string Threads = $"{Base}/threads";
         public const string EphemeralThreads = $"{Threads}/ephemeral";
-        public const string RecentCurrentThread = $"{Threads}/recent-current";
+        public const string RecentCurrentThreadView = $"{Threads}/recent-current/view";
         public const string ArchivedThreads = $"{Base}/archived-threads";
         public const string ThreadSearch = $"{Threads}/search";
 

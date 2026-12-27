@@ -209,11 +209,6 @@ internal static class NuGetPluginRestore
         {
             // NuGet owns dependency, framework, and RID selection; Oscova consumes the resulting lock graph.
             var requests = await RestoreRunner.GetRequests(restoreArgs).ConfigureAwait(false);
-            if (requests.Count != 1)
-            {
-                throw new NuGetPluginRegistryException($"Package '{packageId}' produced an invalid restore request.");
-            }
-
             // RestoreRunner drops cancellation for non-committing restores, so execute its single request directly.
             var result = await new RestoreCommand(requests[0].Request)
                 .ExecuteAsync(cancellationToken)
@@ -439,11 +434,6 @@ internal static class NuGetPluginRestore
 
         foreach (var targetLibrary in target.Libraries.Where(library => string.Equals(library.Type, "package", StringComparison.OrdinalIgnoreCase)))
         {
-            if (targetLibrary.Version is null || string.IsNullOrWhiteSpace(targetLibrary.Name))
-            {
-                throw new ArgumentException("The plugin dependency graph contains an invalid package identity.");
-            }
-
             if (!string.Equals(targetLibrary.Name, rootPackageId, StringComparison.OrdinalIgnoreCase) &&
                 targetLibrary.PackageType.Any(packageType =>
                     string.Equals(packageType.Name, PluginPackageType, StringComparison.OrdinalIgnoreCase)))
@@ -452,11 +442,6 @@ internal static class NuGetPluginRestore
             }
 
             var lockLibrary = lockFile.GetLibrary(targetLibrary.Name, targetLibrary.Version);
-            if (lockLibrary is null || string.IsNullOrWhiteSpace(lockLibrary.Path))
-            {
-                throw new ArgumentException($"The restored package '{targetLibrary.Name}' could not be located.");
-            }
-
             var packageRoot = ResolveContainedPath(packagesRoot, lockLibrary.Path, "package directory");
             if (!Directory.Exists(packageRoot))
             {
@@ -624,8 +609,8 @@ internal static class NuGetPluginRestore
             // Empty, not null: DependencyContextWriter recognizes an empty RID as the default asset group.
             runtimeLibraries.Add(new RuntimeLibrary(
                 "package",
-                targetLibrary.Name,
-                targetLibrary.Version.ToNormalizedString(),
+                targetLibrary.Name!,
+                targetLibrary.Version!.ToNormalizedString(),
                 string.IsNullOrWhiteSpace(lockLibrary.Sha512) ? null : $"sha512-{lockLibrary.Sha512}",
                 [new RuntimeAssetGroup(string.Empty, runtimeFiles)],
                 [new RuntimeAssetGroup(string.Empty, nativeFiles)],

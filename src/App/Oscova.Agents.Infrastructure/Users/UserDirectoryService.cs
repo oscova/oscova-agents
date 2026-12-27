@@ -82,11 +82,6 @@ public class UserDirectoryService : IUserDirectoryService
         return Path.Combine(PathUtil.UsersPath, userId, WorkspaceRootDirectoryName);
     }
 
-    public string GetSystemSettingsDirectoryPath()
-    {
-        return PathUtil.SettingsPath;
-    }
-
     public string GetSharedDirectoryPath()
     {
         Directory.CreateDirectory(PathUtil.SharedPath);
@@ -522,30 +517,10 @@ public class UserDirectoryService : IUserDirectoryService
             throw new FileNotFoundException("File not found.");
         }
 
-        if (EncryptedFileContent.IsEncryptedPath(fullPath))
-        {
-            var text = await EncryptedFileContent.ReadAllTextAsync(userId, fullPath, _protector, ct).ConfigureAwait(false)
-                ?? throw new FileNotFoundException("File not found.", fullPath);
-            return text.Length > UserFileLimits.MaxEditSizeBytes ? text[..(int)UserFileLimits.MaxEditSizeBytes] : text;
-        }
-
-        using var reader = new StreamReader(fullPath);
-        var buffer = new char[UserFileLimits.MaxEditSizeBytes];
-        var totalRead = 0;
-        while (totalRead < buffer.Length)
-        {
-            var read = await reader
-                .ReadAsync(buffer.AsMemory(totalRead, buffer.Length - totalRead), ct)
-                .ConfigureAwait(false);
-            if (read == 0)
-            {
-                break;
-            }
-
-            totalRead += read;
-        }
-
-        return new string(buffer, 0, totalRead);
+        // Every prompt file is stored encrypted.
+        var text = await EncryptedFileContent.ReadAllTextAsync(userId, fullPath, _protector, ct).ConfigureAwait(false)
+            ?? throw new FileNotFoundException("File not found.", fullPath);
+        return text.Length > UserFileLimits.MaxEditSizeBytes ? text[..(int)UserFileLimits.MaxEditSizeBytes] : text;
     }
 
     public async Task WriteFileTextAsync(string userId, string relativePath, string content, FileRoot root = FileRoot.Home)
@@ -564,37 +539,6 @@ public class UserDirectoryService : IUserDirectoryService
         }
 
         await FileUtil.WriteAllTextAtomicAsync(fullPath, content).ConfigureAwait(false);
-    }
-
-    public async Task AppendToFileAsync(string userId, string relativePath, string content)
-    {
-        if (string.IsNullOrWhiteSpace(relativePath))
-        {
-            throw new InvalidOperationException("A file path is required.");
-        }
-
-        var fullPath = ResolveAndValidatePath(userId, relativePath);
-        ValidateTextFileExtension(fullPath);
-
-        var newContentBytes = System.Text.Encoding.UTF8.GetByteCount(content);
-        if (newContentBytes > UserFileLimits.MaxEditSizeBytes)
-        {
-            throw new InvalidOperationException($"Content is too large to append (max {ByteSize.Format(UserFileLimits.MaxEditSizeBytes)}).");
-        }
-
-        long existingLength = 0;
-        if (File.Exists(fullPath))
-        {
-            existingLength = new FileInfo(fullPath).Length;
-        }
-
-        if (existingLength + newContentBytes > UserFileLimits.MaxEditSizeBytes)
-        {
-            throw new InvalidOperationException($"Resulting file is too large to append (max {ByteSize.Format(UserFileLimits.MaxEditSizeBytes)}).");
-        }
-
-        Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
-        await File.AppendAllTextAsync(fullPath, content).ConfigureAwait(false);
     }
 
     // Resolve a relative path within the selected root and validate it stays contained

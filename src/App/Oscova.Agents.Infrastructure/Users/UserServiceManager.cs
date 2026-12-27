@@ -53,6 +53,7 @@ using Oscova.Agents.Templating;
 using Oscova.Agents.Utils;
 using System.Collections.Concurrent;
 using Oscova.Agents.Collections;
+using Oscova.Agents.Core.Secrets.Credentials;
 
 namespace Oscova.Agents.Infrastructure.Users;
 
@@ -403,7 +404,7 @@ public sealed class UserServiceManager(
             var systemSkillRegistrySettings = services.GetRequiredService<SkillRegistrySettings>();
 
             var credentialService = ActivatorUtilities.CreateInstance<CredentialService>(services, userId);
-            var redactionService = ActivatorUtilities.CreateInstance<RedactionService>(services, credentialService);
+            var redactionService = new RedactionService(services.GetRequiredService<ICredentialTypeRegistry>(), _ => credentialService);
             var systemCredentialService = ActivatorUtilities.CreateInstance<SystemCredentialService>(services);
             var oAuthTokenService = ActivatorUtilities.CreateInstance<OAuthTokenService>(
                 services,
@@ -773,10 +774,7 @@ public sealed class UserServiceManager(
                 chatThreadRepository,
                 chatMemoryService,
                 services.GetRequiredService<ISharedAgentPersonalContextRepository>(),
-                services.GetRequiredService<IUserDirectoryService>(),
-                credentialService,
                 services.GetRequiredService<HookSettings>(),
-                services.GetRequiredService<IChannelManager>(),
                 agentGoalSettings);
 
             crewService.ResolveRuntimeToolsAsync = mcpServerHub.GetRunToolsAsync;
@@ -884,8 +882,8 @@ public sealed class UserServiceManager(
                 referenceCleanupService,
                 libraryIndexingService,
                 services.GetRequiredService<IChannelManager>(),
-                notificationServices,
                 redactionService,
+                notificationServices,
                 userInstructionVariablesProvider)
             {
                 TaskContributions = taskContributions,

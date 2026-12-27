@@ -28,9 +28,4 @@ public interface ICredentialService
     Task SaveAsync(CredentialWrite credential, CancellationToken ct = default);
 
     Task DeleteAsync(string credentialKey, CancellationToken ct = default);
-
-    /// <summary>
-    /// Deletes every credential row owned by the supplied user.
-    /// </summary>
-    Task<int> DeleteAllForUserAsync(string userId, CancellationToken ct = default);
 }

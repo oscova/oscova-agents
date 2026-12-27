@@ -53,7 +53,6 @@ public static class UserFileNames
     public const string AgentToolPoliciesFile = "tool-policies.yaml.enc";
     public const string ProfileImageFile = "profile.image";
     public const string TaskFile = "task.md.enc";
-    public const string TaskRunsFile = "runs.jsonl";
     public const string RunsDirectory = "runs";
     public const string SessionIndexFile = "index.jsonl";
     public const string SessionTranscriptExtension = ".jsonl";

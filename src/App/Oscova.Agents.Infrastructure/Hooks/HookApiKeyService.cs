@@ -159,7 +159,6 @@ internal sealed class HookApiKeyService(HookSettings settings, ILogger<HookApiKe
         {
             IsValid = true,
             KeyId = key.Id,
-            TokenPrefix = key.TokenPrefix,
             Scopes = key.Scopes.ToHashSet(StringComparer.OrdinalIgnoreCase),
             AllowedTaskSlugs = key.AllowedTaskSlugs.ToHashSet(StringComparer.OrdinalIgnoreCase)
         };

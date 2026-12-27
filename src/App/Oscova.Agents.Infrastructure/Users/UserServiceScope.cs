@@ -1,7 +1,6 @@
 using Oscova.Agents.Core.Channels;
 using Oscova.Agents.Conversations;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.AI;
 using Oscova.Agents.Definitions;
 using Oscova.Agents.Core.Conversation;
 using Oscova.Agents.Core.Interfaces;
@@ -86,8 +85,8 @@ public sealed class UserServiceScope
         ReferenceCleanupService referenceCleanupService,
         ILibraryIndexingService libraryIndexingService,
         IChannelManager channelManager,
+        IRedactionService redactionService,
         IReadOnlyList<IChannelNotificationService>? channelNotificationServices = null,
-        IRedactionService? redactionService = null,
         UserInstructionVariablesProvider? userInstructionVariablesProvider = null)
     {
         UserId = userId;
@@ -125,7 +124,7 @@ public sealed class UserServiceScope
         ChatMemoryService = chatMemoryService;
         ConversationIndexingService = conversationIndexingService;
         CredentialService = credentialService;
-        RedactionService = redactionService ?? NoopRedactionService.Instance;
+        RedactionService = redactionService;
         OAuthTokenService = oAuthTokenService;
         ReferenceCleanupService = referenceCleanupService;
         LibraryIndexingService = libraryIndexingService;
@@ -347,25 +346,5 @@ public sealed class UserServiceScope
                 }
             }
         }
-    }
-
-    private sealed class NoopRedactionService : IRedactionService
-    {
-        public static NoopRedactionService Instance { get; } = new();
-
-        public Task<string> RedactTextAsync(string text, string? userId = null, CancellationToken ct = default)
-            => Task.FromResult(text);
-
-        public Task<IDictionary<string, object?>> RedactArgumentsAsync(
-            IDictionary<string, object?> arguments,
-            string? userId = null,
-            CancellationToken ct = default)
-            => Task.FromResult(arguments);
-
-        public Task<IReadOnlyList<ChatMessage>> RedactMessagesAsync(
-            IReadOnlyList<ChatMessage> messages,
-            string? userId = null,
-            CancellationToken ct = default)
-            => Task.FromResult(messages);
     }
 }

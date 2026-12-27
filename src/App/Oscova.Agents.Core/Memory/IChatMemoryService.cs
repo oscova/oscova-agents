@@ -6,8 +6,6 @@ namespace Oscova.Agents.Core.Memory;
 
 public interface IChatMemoryService
 {
-    Task StoreThreadAsync(string userId, string agentId, string threadId, CancellationToken ct = default);
-
     /// <summary>
     /// Removes all stored vector-memory chunks for a deleted chat thread.
     /// </summary>

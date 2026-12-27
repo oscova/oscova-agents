@@ -49,7 +49,7 @@ public sealed class HostExecutionProvider : IExecutionEnvironmentProvider
         public string ResolveScriptPath(string hostPath) => Path.GetFullPath(hostPath);
         public Task<bool> RecoverForegroundAsync(CancellationToken ct) => Task.FromResult(false);
         public Task<IExecutionBackgroundJob> StartBackgroundAsync(string command, BoundedOutputBuffer buffer, ExecutionCommandInput? input, CancellationToken ct)
-        { ct.ThrowIfCancellationRequested(); return Task.FromResult<IExecutionBackgroundJob>(new Job(BuildLocalStartInfo(command, request.WorkingDirectory, ShellBinary, request.Environment, input), buffer, input?.StandardInput)); }
+        { ct.ThrowIfCancellationRequested(); return Task.FromResult<IExecutionBackgroundJob>(new Job(BuildLocalStartInfo(command, request.WorkingDirectory, executor.ResolvedShellBinary, request.Environment, input), buffer, input?.StandardInput)); }
         public ValueTask DisposeAsync() => executor.DisposeAsync();
     }
     private sealed class Job : IExecutionBackgroundJob
@@ -163,7 +163,7 @@ public sealed class HostExecutionProvider : IExecutionEnvironmentProvider
         [DllImport("libc", EntryPoint = "kill", SetLastError = true)]
         private static extern int Kill(int pid, int signal);
     }
-    private static ProcessStartInfo BuildLocalStartInfo(string command, string workingDirectory, string? shellBinary, IReadOnlyDictionary<string, string?> environment, ExecutionCommandInput? input = null)
+    private static ProcessStartInfo BuildLocalStartInfo(string command, string workingDirectory, string shellBinary, IReadOnlyDictionary<string, string?> environment, ExecutionCommandInput? input = null)
     {
         var startInfo = new ProcessStartInfo
         {
@@ -191,37 +191,21 @@ public sealed class HostExecutionProvider : IExecutionEnvironmentProvider
 
         if (OperatingSystem.IsWindows())
         {
-            string shell = string.IsNullOrWhiteSpace(shellBinary)
-                ? ExecutableLocator.FindOnPath("pwsh") ?? ExecutableLocator.FindOnPath("powershell") ?? "cmd.exe"
-                : shellBinary;
-            startInfo.FileName = shell;
-            if (Path.GetFileNameWithoutExtension(shell).Equals("cmd", StringComparison.OrdinalIgnoreCase))
-            {
-                startInfo.ArgumentList.Add("/d");
-                startInfo.ArgumentList.Add("/c");
-                startInfo.ArgumentList.Add(command);
-            }
-            else
-            {
-                startInfo.ArgumentList.Add("-NoProfile");
-                startInfo.ArgumentList.Add("-NoLogo");
-                startInfo.ArgumentList.Add("-NonInteractive");
-                startInfo.ArgumentList.Add("-Command");
-                // One-shot processes must honor the exit status preserved by per-call cwd framing.
-                startInfo.ArgumentList.Add(command + "\nif (-not $?) { exit 1 }\nexit $LASTEXITCODE");
-            }
-
+            startInfo.FileName = shellBinary;
+            startInfo.ArgumentList.Add("-NoProfile");
+            startInfo.ArgumentList.Add("-NoLogo");
+            startInfo.ArgumentList.Add("-NonInteractive");
+            startInfo.ArgumentList.Add("-Command");
+            // One-shot processes must honor the exit status preserved by per-call cwd framing.
+            startInfo.ArgumentList.Add(command + "\nif (-not $?) { exit 1 }\nexit $LASTEXITCODE");
             return startInfo;
         }
 
-        string posixShell = string.IsNullOrWhiteSpace(shellBinary)
-            ? File.Exists("/bin/bash") ? "/bin/bash" : "/bin/sh"
-            : shellBinary;
         string? setsid = ExecutableLocator.FindOnPath("setsid") ?? (File.Exists("/usr/bin/setsid") ? "/usr/bin/setsid" : null);
         if (setsid is not null)
         {
             startInfo.FileName = setsid;
-            startInfo.ArgumentList.Add(posixShell);
+            startInfo.ArgumentList.Add(shellBinary);
         }
         else if (File.Exists("/usr/bin/perl"))
         {
@@ -230,14 +214,14 @@ public sealed class HostExecutionProvider : IExecutionEnvironmentProvider
             startInfo.ArgumentList.Add("-e");
             startInfo.ArgumentList.Add("setpgrp(0, 0) or die $!; exec @ARGV or die $!");
             startInfo.ArgumentList.Add("--");
-            startInfo.ArgumentList.Add(posixShell);
+            startInfo.ArgumentList.Add(shellBinary);
         }
         else
         {
-            startInfo.FileName = posixShell;
+            startInfo.FileName = shellBinary;
         }
 
-        if (Path.GetFileName(posixShell).Equals("bash", StringComparison.Ordinal))
+        if (Path.GetFileName(shellBinary).Equals("bash", StringComparison.Ordinal))
         {
             startInfo.ArgumentList.Add("--noprofile");
             startInfo.ArgumentList.Add("--norc");

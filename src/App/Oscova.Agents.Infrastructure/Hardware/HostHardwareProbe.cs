@@ -39,7 +39,7 @@ public sealed class HostHardwareProbe(DiagnosticProcessSupervisor supervisor, IL
 
         logger.LogWarning("Hardware discovery unavailable: {Reason}; cleanup confirmed: {CleanupConfirmed}.", result.Reason, result.CleanupConfirmed);
         return new(DateTimeOffset.UtcNow, RuntimeInformation.OSDescription, RuntimeInformation.ProcessArchitecture.ToString(),
-            Environment.ProcessorCount, null, budget > 0 ? budget : null, [], false, false);
+            null, budget > 0 ? budget : null, [], false, false);
     }
 
     internal static async Task<HostHardwareSnapshot> CollectAsync(long? processBudget, CancellationToken ct)
@@ -85,7 +85,7 @@ public sealed class HostHardwareProbe(DiagnosticProcessSupervisor supervisor, IL
         }
 
         return new(DateTimeOffset.UtcNow, RuntimeInformation.OSDescription, RuntimeInformation.ProcessArchitecture.ToString(),
-            Environment.ProcessorCount, physical, processBudget, adapters, true,
+            physical, processBudget, adapters, true,
             Environment.GetEnvironmentVariable("CUDA_VISIBLE_DEVICES") is null &&
             Environment.GetEnvironmentVariable("CUDA_DEVICE_ORDER") is null);
     }
@@ -99,7 +99,7 @@ public sealed class HostHardwareProbe(DiagnosticProcessSupervisor supervisor, IL
             // A partial inventory must not turn a multi-device host into an apparently unambiguous device.
             if (fields.Length != 5 || fields.Any(string.IsNullOrWhiteSpace) || !fields[0].StartsWith("GPU-", StringComparison.Ordinal)) { return []; }
 
-            result.Add(new("nvidia-smi", fields[0] + "/" + fields[1], "NVIDIA", fields[2], ParseBytes(fields[3], 1024 * 1024), false, fields[4]));
+            result.Add(new("nvidia-smi", fields[0] + "/" + fields[1], "NVIDIA", fields[2], ParseBytes(fields[3], 1024 * 1024), false));
         }
 
         return result;

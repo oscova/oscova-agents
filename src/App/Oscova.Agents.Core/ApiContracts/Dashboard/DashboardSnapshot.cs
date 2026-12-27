@@ -28,8 +28,6 @@ public sealed record DashboardSnapshot
     public IReadOnlyList<TokenBreakdownEntry> TokensByModel { get; init; } = [];
 
     public int EgressCount { get; init; }
-    public IReadOnlyList<EgressBreakdownEntry> EgressByProvider { get; init; } = [];
-    public IReadOnlyList<EgressBreakdownEntry> EgressByAgent { get; init; } = [];
 
     public int ToolInvocationCount { get; init; }
     public IReadOnlyList<ToolUsageEntry> ToolUsage { get; init; } = [];
@@ -67,11 +65,6 @@ public sealed record TokenBreakdownEntry(string Name, long InputTokens, long Out
 /// Estimated usage cost grouped by provider. <c>Key</c> holds the id or reserved bucket key, so equally named rows stay apart.
 /// </summary>
 public sealed record CostBreakdownEntry(string Name, long TotalTokens, decimal EstimatedCost, string? Key = null);
-
-/// <summary>
-/// Egress count grouped by display label. <c>Key</c> holds the id or reserved bucket key, so equally named rows stay apart.
-/// </summary>
-public sealed record EgressBreakdownEntry(string Name, int Count, string? Key = null);
 
 /// <summary>
 /// Tool invocation success and failure counts grouped by tool name.

@@ -33,19 +33,6 @@ public static class CredentialReferenceService
         return references;
     }
 
-    /// <summary>Returns user-facing descriptions of all settings linked to a credential key.</summary>
-    public static IReadOnlyList<string> GetReferences(
-        ModelProviderSettings settings,
-        SpeechSettings speechSettings,
-        ImageGenerationSettings imageSettings,
-        HookSettings hookSettings,
-        string credentialKey)
-    {
-        var references = new List<string>(GetUserReferences(settings, speechSettings, imageSettings, credentialKey));
-        references.AddRange(GetHookReferences(hookSettings, credentialKey));
-        return references;
-    }
-
     /// <summary>Returns user-facing descriptions of speech providers linked to a credential key.</summary>
     public static IReadOnlyList<string> GetSpeechReferences(SpeechSettings settings, string credentialKey)
     {

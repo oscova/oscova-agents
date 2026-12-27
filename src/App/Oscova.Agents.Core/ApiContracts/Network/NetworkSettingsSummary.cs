@@ -14,8 +14,6 @@ public sealed class NetworkSettingsSummary
     public PublicAppUrlMode PublicAppUrlMode { get; set; }
     public string CustomPublicAppUrl { get; set; } = string.Empty;
     public string[] ActiveUrls { get; set; } = [];
-    public bool IsNetworkAccessActive { get; set; }
-    public int? ActivePort { get; set; }
     public string LocalUrl { get; set; } = string.Empty;
     public string? AutoNetworkUrl { get; set; }
     public string? EffectivePublicAppUrl { get; set; }

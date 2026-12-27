@@ -95,8 +95,7 @@ public sealed class ChannelManager(
         {
             RequireAccess(userId, channelId, binding);
             var configuration = await ReadConfigurationAsync(userId, channelId, false, ct).ConfigureAwait(false);
-            return new(catalog.Get(channelId).Contribution.Definition, configuration.StartAtStartup,
-                configuration.AgentId, binding.Status);
+            return new(configuration.AgentId, binding.Status);
         }
         finally { binding.Gate.Release(); }
     }

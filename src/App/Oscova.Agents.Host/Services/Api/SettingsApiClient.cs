@@ -35,7 +35,7 @@ public sealed partial class SettingsApiClient(HttpClient httpClient) : ApiClient
 
     public async Task DeleteAllConversationsAsync(CancellationToken ct = default)
     {
-        using var response = await httpClient.DeleteAsync(ApiRoutes.Settings.Conversations, ct).ConfigureAwait(false);
+        using var response = await httpClient.DeleteAsync(ApiRoutes.Chat.Threads, ct).ConfigureAwait(false);
         await EnsureSuccessAsync(response).ConfigureAwait(false);
     }
 
@@ -230,15 +230,6 @@ public sealed partial class SettingsApiClient(HttpClient httpClient) : ApiClient
 
         return await response.Content.ReadFromJsonAsync<ImportedSkillResult>(cancellationToken: ct)
 .ConfigureAwait(false) ?? throw new InvalidOperationException("Skill import response was empty.");
-    }
-
-    public async Task<SkillRegistryCatalogResponse> GetSkillRegistryCatalogAsync(CancellationToken ct = default)
-    {
-        using var response = await httpClient.GetAsync(ApiRoutes.SkillRegistry.Catalog, HttpCompletionOption.ResponseHeadersRead, ct)
-            .ConfigureAwait(false);
-        await EnsureSuccessAsync(response).ConfigureAwait(false);
-        return await response.Content.ReadFromJsonAsync<SkillRegistryCatalogResponse>(cancellationToken: ct)
-            .ConfigureAwait(false) ?? new SkillRegistryCatalogResponse();
     }
 
     public async Task<string?> GetSkillRegistryDescriptionAsync(SkillRegistrySource source, string skillPath, CancellationToken ct = default)

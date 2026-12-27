@@ -124,18 +124,8 @@ public sealed class MetricsAggregationService(
             var fileCount = 0;
             foreach (var filePath in Directory.EnumerateFiles(userDirectoryPath, "*", UserStorageEnumerationOptions))
             {
-                if (fileCount < int.MaxValue)
-                {
-                    fileCount++;
-                }
-
-                var fileBytes = new FileInfo(filePath).Length;
-                if (long.MaxValue - totalBytes < fileBytes)
-                {
-                    return (long.MaxValue, fileCount);
-                }
-
-                totalBytes += fileBytes;
+                fileCount++;
+                totalBytes += new FileInfo(filePath).Length;
             }
 
             return (totalBytes, fileCount);
@@ -153,8 +143,6 @@ public sealed class MetricsAggregationService(
         var tokensByAgent = new Dictionary<string, TokenAccumulator>(StringComparer.OrdinalIgnoreCase);
         var tokensByModel = new Dictionary<string, TokenAccumulator>(StringComparer.OrdinalIgnoreCase);
         var costByProvider = new Dictionary<string, CostAccumulator>(StringComparer.OrdinalIgnoreCase);
-        var egressByProvider = new Dictionary<string, EgressBreakdownEntry>(StringComparer.OrdinalIgnoreCase);
-        var egressByAgent = new Dictionary<string, EgressBreakdownEntry>(StringComparer.OrdinalIgnoreCase);
         var toolUsage = new Dictionary<string, ToolAccumulator>(StringComparer.OrdinalIgnoreCase);
         var taskRunsByTrigger = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         var tokenTimeline = new Dictionary<DateOnly, TimelineAccumulator>();
@@ -191,8 +179,6 @@ public sealed class MetricsAggregationService(
             AddTokens(tokensByAgent, view.TokensByAgent);
             AddTokens(tokensByModel, view.TokensByModel);
             AddCosts(costByProvider, view.CostByProvider);
-            AddEgress(egressByProvider, view.EgressByProvider);
-            AddEgress(egressByAgent, view.EgressByAgent);
             AddTools(toolUsage, view.ToolUsage);
             AddCounts(taskRunsByTrigger, snapshot.TaskRunsByTrigger);
             AddTimeline(tokenTimeline, snapshot.TokenTimeline);
@@ -220,8 +206,6 @@ public sealed class MetricsAggregationService(
             CostByProvider = [.. costByProvider
                 .OrderByDescending(pair => pair.Value.EstimatedCost)
                 .Select(pair => new CostBreakdownEntry(pair.Value.Label, pair.Value.TotalTokens, pair.Value.EstimatedCost, pair.Key))],
-            EgressByProvider = ToEgressBreakdown(egressByProvider),
-            EgressByAgent = ToEgressBreakdown(egressByAgent),
             ToolUsage = [.. toolUsage
                 .OrderByDescending(pair => pair.Value.Succeeded + pair.Value.Failed)
                 .Select(pair => new ToolUsageEntry(pair.Key, pair.Value.Succeeded, pair.Value.Failed))],
@@ -275,15 +259,6 @@ public sealed class MetricsAggregationService(
         }
     }
 
-    private static void AddEgress(Dictionary<string, EgressBreakdownEntry> target, IReadOnlyList<EgressBreakdownEntry> entries)
-    {
-        foreach (var entry in entries)
-        {
-            var key = entry.Key ?? entry.Name;
-            target[key] = target.TryGetValue(key, out var existing) ? existing with { Count = existing.Count + entry.Count } : entry;
-        }
-    }
-
     private static void AddTools(Dictionary<string, ToolAccumulator> target, IReadOnlyList<ToolUsageEntry> entries)
     {
         foreach (var entry in entries)
@@ -329,11 +304,6 @@ public sealed class MetricsAggregationService(
         return [.. source
             .OrderByDescending(pair => pair.Value.TotalTokens)
             .Select(pair => new TokenBreakdownEntry(pair.Value.Label, pair.Value.InputTokens, pair.Value.OutputTokens, pair.Value.TotalTokens, pair.Key))];
-    }
-
-    private static IReadOnlyList<EgressBreakdownEntry> ToEgressBreakdown(Dictionary<string, EgressBreakdownEntry> source)
-    {
-        return [.. source.Values.OrderByDescending(entry => entry.Count)];
     }
 
     private sealed class TokenAccumulator

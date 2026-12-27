@@ -14,6 +14,4 @@ public sealed class AvatarRuntimeSyncResponse
     public int? RetryAfterSeconds { get; set; }
 
     public bool Connected { get; set; }
-
-    public bool SettingsApplied { get; set; }
 }

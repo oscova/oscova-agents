@@ -12,7 +12,7 @@ using Oscova.Agents.Skills;
 namespace Oscova.Agents.Host.Server.Controllers;
 
 /// <summary>
-/// HTTP surface for the "Find skills online" feature: browse configured GitHub registries and install one skill.
+/// HTTP surface for the "Find skills online" feature: read one skill's description and install it.
 /// </summary>
 [ApiController]
 [Authorize]
@@ -27,37 +27,6 @@ public sealed class SkillRegistryController(
     ILogger<SkillRegistryController> logger)
     : UserScopeControllerBase(userServiceManager)
 {
-    [HttpGet("catalog")]
-    public async Task GetCatalog(
-        [FromServices] Microsoft.Extensions.Options.IOptions<Microsoft.AspNetCore.Mvc.JsonOptions> jsonOptions,
-        CancellationToken cancellationToken)
-    {
-        await permissions.RequireAsync(GetUserId(), Core.Auth.UserPermissionKeys.InstallApprovedSkills, cancellationToken);
-        // Send headers before native acquisition so the client can await the body until canceled.
-        Response.ContentType = "application/json";
-        await Response.StartAsync(cancellationToken);
-        await Response.Body.FlushAsync(cancellationToken);
-        var response = new SkillRegistryCatalogResponse();
-        foreach (var source in settings.Sources)
-        {
-            try
-            {
-                var catalog = await registry.EnumerateSkillsAsync(source, cancellationToken);
-                foreach (var entry in catalog.Entries) { response.Entries.Add(entry); }
-
-                foreach (var warning in catalog.Errors) { response.Errors.Add(warning); }
-            }
-            catch (GitHubRegistryException ex)
-            {
-                logger.LogWarning(ex, "Failed to enumerate skills from {Source}.", source.DisplayName);
-                response.Errors.Add($"{source.DisplayName}: {ex.Message}");
-            }
-        }
-
-        await System.Text.Json.JsonSerializer.SerializeAsync(
-            Response.Body, response, jsonOptions.Value.JsonSerializerOptions, cancellationToken);
-    }
-
     [HttpGet("description")]
     public async Task<ActionResult<string?>> GetDescription(
         [FromQuery] string owner,

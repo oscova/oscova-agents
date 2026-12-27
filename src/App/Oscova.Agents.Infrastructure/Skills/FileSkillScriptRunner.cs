@@ -132,10 +132,7 @@ public sealed class FileSkillScriptRunner(
         string shellName = Path.GetFileNameWithoutExtension(shellBinary) ?? string.Empty;
         bool usePowerShellInvocation = shellName.Equals("pwsh", StringComparison.OrdinalIgnoreCase) ||
                                        shellName.Equals("powershell", StringComparison.OrdinalIgnoreCase);
-        bool useCmdInvocation = shellName.Equals("cmd", StringComparison.OrdinalIgnoreCase);
-        Func<string, string> quote = usePowerShellInvocation
-            ? QuotePowerShellPart
-            : useCmdInvocation ? QuoteCmdPart : QuotePosixPart;
+        Func<string, string> quote = usePowerShellInvocation ? QuotePowerShellPart : QuotePosixPart;
         var builder = new StringBuilder();
         if (usePowerShellInvocation)
         {
@@ -246,22 +243,4 @@ public sealed class FileSkillScriptRunner(
     private static string QuotePosixPart(string value) => $"'{value.Replace("'", "'\"'\"'", StringComparison.Ordinal)}'";
 
     private static string QuotePowerShellPart(string value) => $"'{value.Replace("'", "''", StringComparison.Ordinal)}'";
-
-    private static string QuoteCmdPart(string value)
-    {
-        if (value.Any(char.IsWhiteSpace) || value.ContainsAny('"', '%', '!'))
-        {
-            throw new InvalidOperationException(
-                "Skill script paths and arguments containing whitespace, quotes, or variable markers require PowerShell on Windows.");
-        }
-
-        return value
-            .Replace("^", "^^", StringComparison.Ordinal)
-            .Replace("&", "^&", StringComparison.Ordinal)
-            .Replace("|", "^|", StringComparison.Ordinal)
-            .Replace("<", "^<", StringComparison.Ordinal)
-            .Replace(">", "^>", StringComparison.Ordinal)
-            .Replace("(", "^(", StringComparison.Ordinal)
-            .Replace(")", "^)", StringComparison.Ordinal);
-    }
 }

@@ -25,16 +25,6 @@ public static class ChatModelProviderSelection
     }
 
     /// <summary>
-    /// Gets the provider IDs that are valid for chat execution in the supplied user scope.
-    /// </summary>
-    public static IReadOnlySet<string> GetProviderIdSet(UserServiceScope userScope)
-    {
-        return GetProviderIdSet(
-            userScope.ModelProviderSettings.ModelProviderConfigs,
-            userScope.ModelProviderSettings.EmbeddingProviderIds);
-    }
-
-    /// <summary>
     /// Gets the provider IDs that are valid for chat execution from an explicit provider list.
     /// </summary>
     public static IReadOnlySet<string> GetProviderIdSet(

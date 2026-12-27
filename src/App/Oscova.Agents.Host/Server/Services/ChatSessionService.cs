@@ -344,7 +344,7 @@ public sealed class ChatSessionService(
             EgressEntries = egressEntries,
             PluginContext = contextSnapshot.Session is { } session ? PluginContextState.Get(session) : []
         };
-        var redaction = new RedactionService(userScope.CredentialService, credentialTypes);
+        var redaction = new RedactionService(credentialTypes, _ => userScope.CredentialService);
         return await redaction.RedactInspectorAsync(snapshot, userId, ct).ConfigureAwait(false);
     }
 
@@ -548,16 +548,6 @@ public sealed class ChatSessionService(
         };
     }
 
-    /// <summary>
-    /// Returns the current user's most recent resumable thread, if one is still inside the UI resume window.
-    /// </summary>
-    public async Task<ChatThread?> GetRecentCurrentThreadAsync(string userId, CancellationToken ct = default)
-    {
-        var scope = await userServiceManager.GetOrCreateScopeAsync(userId, ct).ConfigureAwait(false);
-        var recent = await scope.CurrentChatThreadService.GetRecentCurrentThreadAsync(ct).ConfigureAwait(false);
-        return recent is null ? null : await GetThreadAsync(userId, recent.Id, ct).ConfigureAwait(false);
-    }
-
     /// <summary>Selects the recent chat from its latest exchange, then loads only its display page.</summary>
     public async Task<ChatThreadViewResponse?> GetRecentCurrentThreadViewAsync(string userId, CancellationToken ct = default)
     {
@@ -567,13 +557,7 @@ public sealed class ChatSessionService(
     }
 
     /// <summary>Persists a new draft after its project and incognito state are selected.</summary>
-    public Task CreateThreadAsync(string userId, ChatThread thread, CancellationToken ct = default)
-        => SaveThreadCoreAsync(userId, thread, create: true, ct);
-
-    public Task SaveThreadAsync(string userId, ChatThread thread, CancellationToken ct = default)
-        => SaveThreadCoreAsync(userId, thread, create: false, ct);
-
-    private async Task SaveThreadCoreAsync(string userId, ChatThread thread, bool create, CancellationToken ct)
+    public async Task CreateThreadAsync(string userId, ChatThread thread, CancellationToken ct = default)
     {
         var userScope = await userServiceManager.GetOrCreateScopeAsync(userId, ct).ConfigureAwait(false);
         var existingThread = await userScope.ChatThreadRepository.GetThreadAsync(userId, thread.Id, ct).ConfigureAwait(false);
@@ -612,17 +596,10 @@ public sealed class ChatSessionService(
             await userScope.ChatThreadRepository.DeleteThreadAsync(userId, thread.Id, ct).ConfigureAwait(false);
         }
 
-        if (create || changingIncognito)
-        {
-            await userScope.ChatThreadRepository.CreateThreadAsync(userId, thread, ct: ct).ConfigureAwait(false);
-        }
-        else
-        {
-            await userScope.ChatThreadRepository.SaveThreadAsync(userId, thread, ct: ct).ConfigureAwait(false);
-        }
+        await userScope.ChatThreadRepository.CreateThreadAsync(userId, thread, ct: ct).ConfigureAwait(false);
 
         // First send can repeat creation. Keep the preset already saved on the draft.
-        if (changingIncognito || (create && existingThread is null))
+        if (changingIncognito || existingThread is null)
         {
             await userScope.ConversationChoices.SaveAsync(userId, thread, draftPreset, ct).ConfigureAwait(false);
         }

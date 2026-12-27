@@ -75,8 +75,6 @@ namespace Oscova.Agents.Infrastructure;
 
 public static class DependencyInjection
 {
-    private static readonly Type[] BuiltInCredentialToolsetTypes = [];
-
     /// <summary>Registers the shared Avatar connection and persistence owners without the web host.</summary>
     public static IServiceCollection AddAvatarBridgeServices(this IServiceCollection services)
     {
@@ -253,7 +251,6 @@ public static class DependencyInjection
             sp.GetRequiredService<VaultDataProtector>());
         serviceCollection.AddScoped<ISystemCredentialService, SystemCredentialService>();
         serviceCollection.AddScoped<IRedactionService>(sp => new RedactionService(
-            new EmptyCredentialService(),
             sp.GetRequiredService<ICredentialTypeRegistry>(),
             userId => ActivatorUtilities.CreateInstance<CredentialService>(sp, userId)));
         serviceCollection.AddSingleton<IAgentPluginCatalog>(sp =>
@@ -485,7 +482,7 @@ public static class DependencyInjection
             typeof(AnthropicModelProvider),
             typeof(GoogleModelProvider)
         };
-        return CredentialTypeRegistry.Build(BuiltInCredentialToolsetTypes.Concat(builtInProviderTypes))
+        return CredentialTypeRegistry.Build(builtInProviderTypes)
             .WithPlugins(pluginCatalog, accountCatalog, logger);
     }
 

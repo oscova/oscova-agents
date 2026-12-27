@@ -270,18 +270,6 @@ public sealed class ShellExecutorFactory : IShellExecutorProvider, IAsyncDisposa
                 "} finally { Set-Location -ErrorAction Stop -LiteralPath $__oscova_cwd }\n$global:LASTEXITCODE = $__oscova_rc";
         }
 
-        if (shell.Equals("cmd", StringComparison.OrdinalIgnoreCase))
-        {
-            if (path is null) { return command; }
-
-            if (path.IndexOfAny(['%', '!', '^', '\r', '\n']) >= 0)
-            {
-                throw new ToolFailureException("workdir contains characters that cmd.exe cannot safely address.", "Select PowerShell on this device.");
-            }
-
-            return "pushd \"" + path + "\" || exit /b 1\n" + command +
-                "\nset __oscova_rc=%ERRORLEVEL%\npopd\ncmd /c exit %__oscova_rc%";
-        }
         // Restore cwd in the same shell so per-call locations do not discard persistent variables.
         string prepared = path is null ? command : "__oscova_cwd=$PWD\ncd '" + path.Replace("'", "'\"'\"'", StringComparison.Ordinal) + "' && {\n" + command +
             "\n}\n__oscova_rc=$?\ncd \"$__oscova_cwd\" && (exit \"$__oscova_rc\")";
@@ -311,11 +299,6 @@ public sealed class ShellExecutorFactory : IShellExecutorProvider, IAsyncDisposa
     /// </summary>
     public async Task EvictAsync(string executionId)
     {
-        if (string.IsNullOrWhiteSpace(executionId))
-        {
-            return;
-        }
-
         foreach (var key in _byExecutionId.Keys.Where(key => key.ExecutionId == executionId))
         {
             await EvictAgentAsync(key).ConfigureAwait(false);
