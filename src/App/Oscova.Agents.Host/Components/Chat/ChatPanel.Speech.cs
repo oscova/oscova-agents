@@ -352,7 +352,6 @@ public partial class ChatPanel
         }
 
         var trailingText = streamState.SegmentProvider.Flush();
-        _ttsStreams.Remove(messageId);
         var (plainTrailingText, trailingCues) = PrepareSpeechClip(trailingText, streamState);
 
         if (string.IsNullOrWhiteSpace(plainTrailingText))

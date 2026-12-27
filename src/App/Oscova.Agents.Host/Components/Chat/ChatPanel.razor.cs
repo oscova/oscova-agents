@@ -3397,11 +3397,14 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         _ = speechMessages is { Count: > 0 } && await QueueExplicitSpeechAsync(snapshot.RunId, speechMessages);
         if (speechMessages is not null && IsSpeechSynthesisEnabled)
         {
+            var runEnded = snapshot.Phase == ChatRunProjectionPhase.Terminal;
             foreach (var message in speechMessages.Where(message => message.From == MessageOwner.Bot))
             {
-                await QueueSpeechForMessageAsync(
-                    message,
-                    snapshot.Phase == ChatRunProjectionPhase.Terminal);
+                // Only the last message can still grow. Speak the rest of an earlier one before an approval card or later reply.
+                await QueueSpeechForMessageAsync(message, runEnded || message != speechMessages[^1]);
+
+                // Later updates repeat every message, so keep what was spoken until the run ends.
+                if (runEnded) { _ttsStreams.Remove(message.MessageId); }
             }
         }
 
