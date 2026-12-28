@@ -18,9 +18,9 @@ public static class CliStartupPlugins
         {
             Title = "[bold]Optional plugins[/] (add more later in Settings > Plugins)",
             Required = false,
-            InstructionsText = "[grey]↑/↓ move · Space toggles · Enter continues · Esc cancels[/]",
+            InstructionsText = "[grey]Arrow keys move · Space toggles · Enter continues · Esc cancels[/]",
             Converter = item => Markup.Escape($"{item.Name}: {item.Description}{item.Notice}"),
-            CancelResult = () => throw new OperationCanceledException("Optional plugin setup cancelled.")
+            CancelResult = () => throw new SetupCancelledException()
         };
         prompt.AddChoices(offered);
         var selected = await prompt.ShowAsync(console, cancellationToken).ConfigureAwait(false);
@@ -45,7 +45,7 @@ public static class CliStartupPlugins
                 {
                     Title = Markup.Escape($"{item.Name} edition"),
                     Converter = value => value == "CPU" ? value : "NVIDIA CUDA (install NVIDIA runtime prerequisites separately)",
-                    CancelResult = () => throw new OperationCanceledException("Optional plugin setup cancelled.")
+                    CancelResult = () => throw new SetupCancelledException()
                 };
                 edition.AddChoices("CPU", "NVIDIA CUDA");
                 useCuda = await edition.ShowAsync(console, cancellationToken).ConfigureAwait(false) == "NVIDIA CUDA";

@@ -557,7 +557,7 @@ public static class WebHostStartup
         options.StartupPluginResults?.Invoke(pluginSettings.CompatibilityDisabledReasons);
         updatePreparation.RecordPluginOutcomes(pluginSettings);
 
-        // Claim account providers and admit plugin providers before optional CLI onboarding.
+        // Claim account providers and admit plugin providers before the Host accepts requests.
         app.Services.GetRequiredService<IAgentPluginCatalog>();
         await using (var scope = app.Services.CreateAsyncScope())
         {
@@ -568,7 +568,6 @@ public static class WebHostStartup
 
         await app.Services.InitializePluginProvidersAsync(app.Lifetime.ApplicationStopping).ConfigureAwait(false);
 
-        // Run optional CLI onboarding only after required components finish installing.
         if (options.StartupComponentsReady is not null)
         {
             await options.StartupComponentsReady(app.Lifetime.ApplicationStopping).ConfigureAwait(false);
@@ -998,7 +997,7 @@ public sealed class WebHostRunOptions
     public Action<IReadOnlyDictionary<string, string>>? StartupPluginResults { get; init; }
     /// <summary>Reports installed-package update discovery and actionable lookup failures.</summary>
     public Action<string>? StartupNotice { get; init; }
-    /// <summary>Runs optional foreground CLI onboarding after required components are ready.</summary>
+    /// <summary>Reports that required components are ready and only the listener is left to start.</summary>
     public Func<CancellationToken, Task>? StartupComponentsReady { get; init; }
     /// <summary>Reports the listening addresses after the Host is ready to accept requests.</summary>
     public Action<IReadOnlyList<string>>? StartupReady { get; init; }

@@ -22,10 +22,10 @@ Foreground `oscova start` stays attached. An interactive colour terminal shows t
 
 | Startup mode | What you see |
 | --- | --- |
-| Detached | The terminal shows component progress and the optional Avatar question. Preparation has no time limit. The Host then has 90 seconds to report readiness. Cancellation or failure stops the launched child process. |
+| Detached | The terminal shows the [first-start questions](references/user-guide-getting-started-cli-install.md) and component progress. Preparation has no time limit. The Host then has 90 seconds to report readiness. Cancellation or failure stops the launched child process. |
 | Plugins to install | One row per package. The bar counts completed attempts, regardless of bytes. A failed component does not stop startup. [Plugin recovery](references/user-guide-settings-and-admin-plugins.md) |
 | Redirected, `--no-color` or `--no-interactive` | Plain lines replace the live display. Redirected or non-interactive startup prints `Oscova is running at <URL> (pid <PID>).` |
-| `--quiet` or `--json` | Startup suppresses component feedback and the readiness message. Neither mode asks the Avatar question. |
+| `--quiet` or `--json` | Startup suppresses component feedback and the readiness message. Neither mode asks the first-start questions. |
 
 ## Diagnose a database startup failure
 

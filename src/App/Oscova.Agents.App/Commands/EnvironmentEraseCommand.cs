@@ -57,8 +57,9 @@ public sealed class EnvironmentEraseCommand(CliPaths paths, EnvironmentEraseOper
             }
         }
 
-        using var lease = LocalLifecycleLease.TryAcquire(paths.RootDirectory)
-            ?? throw new CliExitException(1, "Oscova startup or installation is still in progress. Try again after it finishes.");
+        const string busy = "Oscova startup or installation is still in progress. Try again after it finishes.";
+        using var avatarLease = LocalLifecycleLease.TryAcquireAvatar(paths.RootDirectory) ?? throw new CliExitException(1, busy);
+        using var lease = LocalLifecycleLease.TryAcquire(paths.RootDirectory) ?? throw new CliExitException(1, busy);
         var removed = await CliRender.StatusAsync("Stopping Oscova and erasing owned data...", settings,
             () => operation.StopAndEraseAsync(preview, cancellationToken)).ConfigureAwait(false);
         const string message = "Oscova environment erased. Run 'oscova start' to create a fresh environment.";

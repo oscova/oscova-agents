@@ -86,7 +86,7 @@ oscova environment erase --yes --confirm ERASE --no-interactive
 | Remove directories | It removes `.oscova`, the selected external Oscova environment and its recognized reset copies, and the Windows Avatar Engine's saved state. |
 | Remove contents | Erasure includes accounts, credentials, keys, agents, files and models in those directories, update recovery files and the installed Avatar. The next `oscova start` creates an empty environment. |
 | Keep other files | The .NET tool, unrelated workspaces, backups exported elsewhere, shared caches, Unreal project files and unselected custom environments remain in place. |
-| Refused targets | Oscova refuses linked paths, protected locations, unowned external directories and external database overrides. Finish or stop any active startup or update first. |
+| Refused targets | Oscova refuses linked paths, protected locations, unowned external directories and external database overrides. Finish or stop any active startup, update or Avatar Engine installation first. |
 | Incomplete erase | Read the remaining paths. The Host stays stopped. Resolve the cause, review the preview and confirm a retry. |
 
 ## Related articles

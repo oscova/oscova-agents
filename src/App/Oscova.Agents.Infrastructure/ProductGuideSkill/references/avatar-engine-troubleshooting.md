@@ -45,7 +45,7 @@ Saving writes the configuration. Applying sends a command to the running engine.
 | Validation, permission or disk failure | The download stops. Follow the reported action before starting again. |
 | SHA-256 or size mismatch | The installer rejects the download before extraction. Report repeated mismatches instead of bypassing the check. |
 | Free space | Allow space for the compressed ZIP and expanded engine. Disk usage can change after the advisory check and extraction can still fail. |
-| Temporary files | Ctrl+C cancels the download and normally removes files from that invocation. Blocked cleanup reports the exact temporary path. Forced termination can leave a `.download-<id>` or `.engine-<id>` directory under `~/.oscova/avatar`. Confirm no installation is running and remove only that known temporary directory. |
+| Temporary files | Blocked cleanup reports the exact temporary path. Ctrl+C or closing the window can leave a `.download-<id>` or `.engine-<id>` directory under `~/.oscova/avatar`. The next `oscova avatar install` or `oscova avatar uninstall` removes it. |
 | Offline installation | Use a local ZIP, for example `oscova avatar install --source "C:\Downloads\avatar-engine.zip"`. The `--source` option rejects URLs. |
 
 ## Connection checks

@@ -20,7 +20,7 @@ public sealed class StartCommand(
     OriginalCommandLineArgs originalArgs,
     AvatarEngineManager avatarEngineManager,
     ApplicationToolInstallation toolInstallation,
-    CliPaths paths) : AsyncCommand<StartCommand.Settings>
+    FirstStartSetup firstStart) : AsyncCommand<StartCommand.Settings>
 {
     public sealed class Settings : OscovaCommandSettings
     {
@@ -71,11 +71,18 @@ public sealed class StartCommand(
             return 0;
         }
 
+        // Nothing has started yet, so a computer that only renders the avatar never runs a server.
+        var firstStartChoice = FirstStartSetup.CanAsk(settings)
+            ? await firstStart.AskAsync(settings, cancellationToken).ConfigureAwait(false)
+            : FirstStartChoice.NotAsked;
+        if (firstStartChoice == FirstStartChoice.AvatarOnly) { return 0; }
+
         if (settings.Detach)
         {
             var startupMessages = new List<string>();
             var descriptor = await launcher.LaunchAsync(settings, cancellationToken, startupMessages.Add).ConfigureAwait(false);
             await RenderRuntimeAsync(descriptor, settings, cancellationToken, startupMessages).ConfigureAwait(false);
+            firstStart.Complete(firstStartChoice);
             return 0;
         }
 
@@ -144,7 +151,7 @@ public sealed class StartCommand(
                     await CliComponentProgress.RunAsync(install, settings).ConfigureAwait(false);
                     activity = BeginStartupActivity();
                 },
-                StartupPluginSelection = (pipe?.Interactive ?? ShouldOfferAvatarEngine(settings))
+                StartupPluginSelection = (pipe?.Interactive ?? FirstStartSetup.CanAsk(settings))
                     ? async (offered, token) =>
                     {
                         await activity.StopAsync().ConfigureAwait(false);
@@ -181,17 +188,7 @@ public sealed class StartCommand(
                         activity = BeginStartupActivity();
                     }
                 },
-                StartupComponentsReady = async token =>
-                {
-                    if (pipe?.Interactive ?? ShouldOfferAvatarEngine(settings))
-                    {
-                        await activity.StopAsync().ConfigureAwait(false);
-                        await OfferAvatarEngineAsync(settings, pipe, token).ConfigureAwait(false);
-                        activity = BeginStartupActivity();
-                    }
-
-                    if (pipe is not null) { await pipe.SendAsync(new(StartupMessageKind.Prepared), token).ConfigureAwait(false); }
-                },
+                StartupComponentsReady = pipe is null ? null : token => pipe.SendAsync(new(StartupMessageKind.Prepared), token),
                 StartupReady = pipe is not null
                     ? _ => pipe.ReleaseWhenReadyAsync(cancellationToken).GetAwaiter().GetResult()
                     : settings.Json
@@ -201,6 +198,7 @@ public sealed class StartCommand(
                         // The Host callback is synchronous, join only the released display.
                         activity.StopAsync().GetAwaiter().GetResult();
                         RenderRuntime(Environment.ProcessId, urls, settings);
+                        firstStart.Complete(firstStartChoice);
                     }
             };
             await WebHostStartup.RunAsync(originalArgs.Args, options).ConfigureAwait(false);
@@ -228,98 +226,6 @@ public sealed class StartCommand(
         }
 
         return 0;
-    }
-
-    private static bool ShouldOfferAvatarEngine(Settings settings) =>
-        !settings.Detach &&
-        !settings.NoInteractive &&
-        !settings.Quiet &&
-        !settings.Json &&
-        !Console.IsInputRedirected &&
-        AnsiConsole.Profile.Capabilities.Interactive;
-
-    private async Task OfferAvatarEngineAsync(Settings settings, CliStartupPipe? pipe, CancellationToken cancellationToken)
-    {
-        if (Directory.Exists(paths.AvatarEngineDirectory))
-        {
-            if (!(await avatarEngineManager.GetStatusAsync(cancellationToken).ConfigureAwait(false)).Installed)
-            {
-                await NoticeAsync("Avatar Engine installation is incomplete. Repair it with 'oscova avatar install'.").ConfigureAwait(false);
-            }
-
-            return;
-        }
-
-        if (File.Exists(paths.AvatarOnboardingMarkerFilePath))
-        {
-            return;
-        }
-
-        try
-        {
-            CliFileSecurity.EnsurePrivateDirectory(paths.AvatarDirectory);
-            if (!OperatingSystem.IsWindows())
-            {
-                if (pipe is not null) { await pipe.SendAsync(new(StartupMessageKind.AvatarPlatformNotice), cancellationToken).ConfigureAwait(false); }
-                else { CliRender.AvatarPlatformNotice(); }
-
-                await WriteAvatarOnboardingMarkerAsync(cancellationToken).ConfigureAwait(false);
-                return;
-            }
-
-            if (pipe is null) { CliRender.AvatarInstallNotice(); }
-
-            var install = pipe is not null ? await pipe.RequestAvatarChoiceAsync(cancellationToken).ConfigureAwait(false) : AnsiConsole.Prompt(new ConfirmationPrompt(
-                "Install Avatar Engine on this computer now?")
-            {
-                DefaultValue = false
-            });
-
-            if (!install)
-            {
-                await WriteAvatarOnboardingMarkerAsync(cancellationToken).ConfigureAwait(false);
-                await NoticeAsync("Install later: oscova avatar install").ConfigureAwait(false);
-                return;
-            }
-
-            if (pipe is null)
-            {
-                await CliRender.RunAvatarInstallAsync(
-                    (progress, token) => avatarEngineManager.InstallUnderStartupLeaseAsync(null, token, progress),
-                    settings, cancellationToken).ConfigureAwait(false);
-            }
-            else
-            {
-                await pipe.SendAsync(new(StartupMessageKind.AvatarBegin), cancellationToken).ConfigureAwait(false);
-                try
-                {
-                    await avatarEngineManager.InstallUnderStartupLeaseAsync(null, cancellationToken,
-                        progress => pipe.SendAsync(new(StartupMessageKind.AvatarProgress, Avatar: progress), cancellationToken).GetAwaiter().GetResult()).ConfigureAwait(false);
-                }
-                finally { await pipe.SendAsync(new(StartupMessageKind.AvatarEnd), cancellationToken).ConfigureAwait(false); }
-            }
-
-            await NoticeAsync("Avatar Engine installed. Start it when ready with 'oscova avatar start'.").ConfigureAwait(false);
-        }
-        catch (OperationCanceledException)
-        {
-            throw;
-        }
-        catch (Exception exception)
-        {
-            await NoticeAsync(pipe is null ? $"Avatar Engine installation failed: {exception.Message}. Retry with 'oscova avatar install'." :
-                "Avatar Engine installation failed. Retry with 'oscova avatar install'.").ConfigureAwait(false);
-        }
-
-        Task NoticeAsync(string message) => pipe is not null
-            ? pipe.SendAsync(new(StartupMessageKind.Notice, message), cancellationToken)
-            : WriteNoticeAsync(message);
-        static Task WriteNoticeAsync(string message) { CliOutput.Info(message); return Task.CompletedTask; }
-    }
-
-    private async Task WriteAvatarOnboardingMarkerAsync(CancellationToken cancellationToken)
-    {
-        await File.WriteAllTextAsync(paths.AvatarOnboardingMarkerFilePath, string.Empty, cancellationToken).ConfigureAwait(false);
     }
 
     private static async Task RenderRuntimeAsync(RuntimeDescriptor descriptor, Settings settings, CancellationToken cancellationToken, IReadOnlyList<string>? startupMessages = null)
@@ -350,7 +256,8 @@ public sealed class StartCommand(
                 ("Address", url),
                 ("Process", pid.ToString()),
                 ("Environment", PathUtil.AppDataPath),
-                ("Next", "Open this address to continue setup or sign in.")
+                ("Next", "Open this address to continue setup or sign in."),
+                ("Next time", "oscova start")
             ]);
         }
         else

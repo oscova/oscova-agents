@@ -40,6 +40,8 @@ public sealed class AvatarInstallCommand(AvatarEngineManager manager) : AsyncCom
             () => manager.CheckInstallationAsync(settings.Source, cancellationToken)).ConfigureAwait(false);
         if (check.State == "current")
         {
+            // Nothing is installed below, so this is the only chance to remove what a closed window left.
+            manager.TryRemoveInterruptedInstallations();
             if (settings.Json) { await CliOutput.WriteJsonAsync(new { installed = true, state = "current", release = check.Installed }, cancellationToken).ConfigureAwait(false); }
             else { CliOutput.Info("Avatar Engine is current.", settings.Quiet); }
 
@@ -76,23 +78,7 @@ public sealed class AvatarInstallCommand(AvatarEngineManager manager) : AsyncCom
             return 0;
         }
 
-        if (!settings.Quiet && AnsiConsole.Profile.Capabilities.Interactive && AnsiConsole.Profile.Capabilities.Ansi)
-        {
-            CliRender.KeyValue("Avatar Engine installed",
-            [
-                ("Start", CliRender.Value("oscova avatar start")),
-                ("Local only", CliRender.Value("oscova avatar start --address 127.0.0.1")),
-                ("Avatar Settings", CliRender.Value("Enter this renderer's LAN IP and port 11318."))
-            ]);
-        }
-        else
-        {
-            CliOutput.Info("Avatar Engine installed.", settings.Quiet);
-            CliOutput.Info("Start: oscova avatar start", settings.Quiet);
-            CliOutput.Info("Local only: oscova avatar start --address 127.0.0.1", settings.Quiet);
-            CliOutput.Info("Then enter this renderer's LAN IP and port 11318 in Avatar Settings.", settings.Quiet);
-        }
-
+        CliRender.AvatarInstalled(settings);
         return 0;
     }
 }

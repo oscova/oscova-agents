@@ -32,11 +32,11 @@ Use the same Windows PC for all three:
    irm https://oscova.ai/install.ps1 | iex
    ```
 
-2. When Oscova lists optional plugins, select **Local Speech Synthesis** for a voice that runs on your PC.
+2. When Oscova asks what should run on this computer, choose **Oscova and the Avatar Engine**. To add the Engine later, run `oscova avatar install`.
 
-3. Accept the Avatar Engine installation when Oscova offers it. To install it later, run `oscova avatar install`.
+3. When Oscova lists optional plugins, select **Local Speech Synthesis** for a voice that runs on your PC.
 
-4. Finish [first-time setup](references/user-guide-getting-started-first-time-setup.md) in your browser. Setup downloads the local speech models.
+4. The Engine downloads in its own window once Oscova opens. Finish [first-time setup](references/user-guide-getting-started-first-time-setup.md) in your browser. Setup downloads the local speech models.
 
 ## 2. Choose a voice
 
@@ -44,7 +44,7 @@ The avatar uses your saved voice. Follow [Choose and test a voice](references/us
 
 ## 3. Start and pair the Avatar Engine
 
-1. Start the Engine:
+1. When the download window shows **Avatar Engine installed**, start the Engine:
    
    ```text
    oscova avatar start

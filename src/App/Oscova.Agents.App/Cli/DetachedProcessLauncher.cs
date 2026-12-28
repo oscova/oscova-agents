@@ -19,19 +19,31 @@ public static class DetachedProcessLauncher
     /// <summary>Starts this executable detached, including its entry assembly when launched through dotnet.</summary>
     public static async Task<Process> LaunchAsync(IReadOnlyList<string> childArgs, CancellationToken cancellationToken)
     {
+        var command = CurrentCommand();
+        return await LaunchAsync(command[0], [.. command.Skip(1), .. childArgs], Environment.CurrentDirectory, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Runs one Oscova command in its own Windows command prompt. The prompt stays open afterwards, so the result can
+    /// be read, while the finished command no longer keeps the program files in use.
+    /// </summary>
+    public static void OpenWindow(string arguments)
+    {
+        var command = string.Join(' ', CurrentCommand().Select(part => $"\"{part}\""));
+        // With /s the prompt removes only the outer quotes, so paths with spaces stay intact.
+        using var window = Process.Start(new ProcessStartInfo("cmd.exe", $"/s /k \"{command} {arguments}\"") { UseShellExecute = true });
+    }
+
+    // Includes the entry assembly when this process runs through dotnet.
+    private static string[] CurrentCommand()
+    {
         var processPath = Environment.ProcessPath ?? throw new CliExitException(1, "Could not find the Oscova executable path.");
-        if (string.Equals(Path.GetFileNameWithoutExtension(processPath), "dotnet", StringComparison.OrdinalIgnoreCase))
-        {
-            var assemblyPath = System.Reflection.Assembly.GetEntryAssembly()?.Location;
-            if (string.IsNullOrEmpty(assemblyPath))
-            {
-                throw new CliExitException(1, "Could not find the Oscova entry assembly.");
-            }
+        if (!string.Equals(Path.GetFileNameWithoutExtension(processPath), "dotnet", StringComparison.OrdinalIgnoreCase)) { return [processPath]; }
 
-            childArgs = new[] { assemblyPath }.Concat(childArgs).ToArray();
-        }
-
-        return await LaunchAsync(processPath, childArgs, Environment.CurrentDirectory, cancellationToken).ConfigureAwait(false);
+        var assemblyPath = System.Reflection.Assembly.GetEntryAssembly()?.Location;
+        return string.IsNullOrEmpty(assemblyPath)
+            ? throw new CliExitException(1, "Could not find the Oscova entry assembly.")
+            : [processPath, assemblyPath];
     }
 
     /// <summary>Starts an explicit executable detached without inserting the current entry assembly.</summary>

@@ -14,7 +14,28 @@ public static class CliRender
 
     /// <summary>Explains the separate renderer window before installation consent or download.</summary>
     public static void AvatarInstallNotice() => AnsiConsole.Write(Card("Avatar Engine",
-        new Text("Avatar Engine runs in a separate Windows window. We recommend two monitors or a dedicated Windows renderer PC so you can keep using Oscova while the avatar is fullscreen."), CliTheme.Accent));
+        new Text("The optional Avatar Engine shows your agent as a talking 3D character in its own window. We recommend two monitors or a dedicated Windows renderer PC so you can keep using Oscova while the avatar is fullscreen."), CliTheme.Accent));
+
+    /// <summary>Shows how to start and reach the installed Avatar Engine.</summary>
+    public static void AvatarInstalled(OscovaCommandSettings settings)
+    {
+        if (!settings.Quiet && AnsiConsole.Profile.Capabilities.Interactive && AnsiConsole.Profile.Capabilities.Ansi)
+        {
+            KeyValue("Avatar Engine installed",
+            [
+                ("Start", Value("oscova avatar start")),
+                ("Local only", Value("oscova avatar start --address 127.0.0.1")),
+                ("Avatar Settings", Value("On this computer keep http://127.0.0.1:11318. On another one enter this computer's LAN IP and port 11318."))
+            ]);
+        }
+        else
+        {
+            CliOutput.Info("Avatar Engine installed.", settings.Quiet);
+            CliOutput.Info("Start: oscova avatar start", settings.Quiet);
+            CliOutput.Info("Local only: oscova avatar start --address 127.0.0.1", settings.Quiet);
+            CliOutput.Info("Avatar Settings: On this computer keep http://127.0.0.1:11318. On another one enter this computer's LAN IP and port 11318.", settings.Quiet);
+        }
+    }
 
     /// <summary>Explains the supported Avatar renderer without pausing harness setup.</summary>
     public static void AvatarPlatformNotice() => AnsiConsole.Write(Card("Avatar Engine",

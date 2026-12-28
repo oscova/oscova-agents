@@ -40,7 +40,7 @@ public sealed class StopCommand(
 
         if (ownedLocal)
         {
-            // Shutdown cancels Host-owned downloads before waiting on their lifecycle lease.
+            // Shutdown ends Host-owned work before this waits for the lifecycle lease.
             var stoppedHost = local is not null;
             if (local is not null) { await localControl.StopAsync(local, cancellationToken).ConfigureAwait(false); }
 

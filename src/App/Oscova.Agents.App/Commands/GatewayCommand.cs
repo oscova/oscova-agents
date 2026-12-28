@@ -19,7 +19,8 @@ public sealed class GatewayCommand(
     DetachedHostLauncher launcher,
     CliDeviceLoginFlow loginFlow,
     CliAuthFileStore authStore,
-    LocalHostControl localControl) : AsyncCommand<OscovaCommandSettings>
+    LocalHostControl localControl,
+    FirstStartSetup firstStart) : AsyncCommand<OscovaCommandSettings>
 {
     public override async Task<int> ExecuteAsync(
         CommandContext context,
@@ -132,7 +133,11 @@ public sealed class GatewayCommand(
                         return null;
                     }
 
+                    var choice = await firstStart.AskAsync(activeSettings, cancellationToken).ConfigureAwait(false);
+                    if (choice == FirstStartChoice.AvatarOnly) { return null; }
+
                     activeSettings = await StartLocalHostAsync(activeSettings, activeReport.TargetHostUrl, cancellationToken).ConfigureAwait(false);
+                    firstStart.Complete(choice);
                     activeReport = await inspector.InspectAsync(activeSettings, cancellationToken).ConfigureAwait(false);
                 }
 

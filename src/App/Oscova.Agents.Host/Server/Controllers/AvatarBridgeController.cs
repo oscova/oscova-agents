@@ -68,7 +68,7 @@ public class AvatarBridgeController(
         {
             if (avatarOptions.Operations is { } managed)
             {
-                // Managed Settings starts share the updater's validated process descriptor and lifecycle lease.
+                // Managed Settings starts share the updater's validated process descriptor and Avatar lease.
                 await managed.StartAsync("0.0.0.0", port, cancellationToken).ConfigureAwait(false);
                 return NoContent();
             }

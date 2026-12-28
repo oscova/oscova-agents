@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Connections;
 using Oscova.Agents.Core.Backup;
+using Oscova.Agents.Core.Cli;
 using Oscova.Agents.Host.Hosting;
 using Oscova.Agents.Infrastructure.Backup;
 using Oscova.Agents.Infrastructure.Utils;
@@ -11,11 +12,17 @@ public sealed class CliExitException(int exitCode, string message) : Exception(m
     public int ExitCode { get; } = exitCode;
 }
 
+/// <summary>Reports that someone left a setup question unanswered.</summary>
+public sealed class SetupCancelledException() : OperationCanceledException("No choice was saved. Run 'oscova start' to choose again.");
+
 public static class CliExceptionRenderer
 {
     /// <summary>Formats safe startup details for both the foreground terminal and detached startup pipe.</summary>
     public static string FormatStartupFailure(Exception exception)
     {
+        // Another window owns the startup, so there are no logs to point at.
+        if (exception is LifecycleBusyException) { return exception.Message; }
+
         var diagnosis = exception is DatabaseStartupException
             ? exception.Message
             : FindPortConflict(exception) ?? "Oscova startup failed.";
@@ -59,6 +66,13 @@ public static class CliExceptionRenderer
         {
             CliRender.Failure(cliExit.Message, HintFor(cliExit.ExitCode));
             return cliExit.ExitCode;
+        }
+
+        // Leaving a question is a choice, so it is not shown as an error.
+        if (exception is SetupCancelledException)
+        {
+            CliOutput.Info(exception.Message);
+            return 1;
         }
 
         CliRender.Failure(exception.Message);

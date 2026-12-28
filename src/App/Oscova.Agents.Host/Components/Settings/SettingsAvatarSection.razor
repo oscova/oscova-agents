@@ -883,6 +883,8 @@
             return;
         }
 
+        // A terminal can finish installing the Engine while this page is open.
+        await LoadLocalEngineInstalledAsync();
         await SyncAndLoadEngineAsync(bridgeUrl, showToasts: true, allowPairing: true);
     }
 

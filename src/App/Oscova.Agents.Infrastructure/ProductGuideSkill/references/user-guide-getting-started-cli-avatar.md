@@ -16,10 +16,12 @@ The installer gets a temporary `oscova.ai` link without `oscova login`. It downl
 | Situation | What to do |
 | --- | --- |
 | Connection drops | Oscova keeps the bytes already written, counts down five seconds, obtains a fresh link and resumes. Connection, timeout and service failures keep retrying while the command runs. |
-| Cancel a download | Press N during the countdown or Ctrl+C at any time. Cancellation discards the partial download. |
+| Cancel a download | Press N during the countdown or Ctrl+C at any time. N discards the partial download at once. After Ctrl+C or a closed window, the next installation or uninstallation discards it. |
 | No N prompt | Under `--quiet`, `--json`, `--no-interactive` or redirected input, use Ctrl+C or cancel from the calling process. |
 | Offline installation | Use `oscova avatar install --source "C:\Downloads\avatar-engine.zip"`. `--source` requires a local file. The installer rejects an empty value, a missing file or a URL. |
 | Validation, permission, release-change or disk error | The command stops. Resolve the reported problem before retrying. |
+
+You can start, stop and restart Oscova during an installation. `oscova avatar start`, `oscova avatar uninstall`, `oscova update` and `oscova environment erase` refuse to run until it ends, and so does a second Engine installation.
 
 Oscova compares existing and published content before downloading. A match skips the download. Changed, unknown or incomplete content requires confirmation.
 

@@ -1,5 +1,4 @@
 using System.Buffers.Binary;
-using Oscova.Agents.Core.ApiContracts.Updates;
 using System.IO.Pipes;
 using System.Text.Json;
 using Oscova.Agents.Core.Plugins.Registry;
@@ -14,7 +13,6 @@ internal sealed class CliStartupPipe(PipeStream stream) : IDisposable
     private const string NamePrefix = "oscova-";
     private readonly SemaphoreSlim _writeGate = new(1, 1);
     private readonly CancellationTokenSource _lifetime = new();
-    private TaskCompletionSource<bool> _choice = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private TaskCompletionSource<IReadOnlyList<StartupPluginSelection>>? _pluginSelection;
     private IReadOnlyList<StartupPluginOption>? _offeredPlugins;
     private readonly TaskCompletionSource _release = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -114,14 +112,6 @@ internal sealed class CliStartupPipe(PipeStream stream) : IDisposable
         return message;
     }
 
-    /// <summary>Requests the parent's optional Avatar choice while the child retains startup ownership.</summary>
-    public async Task<bool> RequestAvatarChoiceAsync(CancellationToken ct)
-    {
-        _choice = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        await SendAsync(new(StartupMessageKind.AvatarChoice), ct).ConfigureAwait(false);
-        return await _choice.Task.WaitAsync(ct).ConfigureAwait(false);
-    }
-
     /// <summary>Waits for the entire checklist and edition flow before submitting optional setup choices.</summary>
     public async Task<IReadOnlyList<StartupPluginSelection>> RequestPluginSelectionAsync(
         IReadOnlyList<StartupPluginOption> offered, CancellationToken ct)
@@ -155,11 +145,7 @@ internal sealed class CliStartupPipe(PipeStream stream) : IDisposable
             while (true)
             {
                 var message = await ReadAsync(_lifetime.Token).ConfigureAwait(false);
-                if (message.Kind == StartupMessageKind.AvatarAnswer)
-                {
-                    _choice.TrySetResult(message.Choice);
-                }
-                else if (message.Kind == StartupMessageKind.PluginSelectionAnswer && _pluginSelection is { Task.IsCompleted: false } && _offeredPlugins is not null)
+                if (message.Kind == StartupMessageKind.PluginSelectionAnswer && _pluginSelection is { Task.IsCompleted: false } && _offeredPlugins is not null)
                 {
                     var selected = message.SelectedPlugins ?? throw new InvalidDataException("Startup plugin selections are required.");
                     StartupPluginSelection.Validate(_offeredPlugins, selected);
@@ -176,7 +162,6 @@ internal sealed class CliStartupPipe(PipeStream stream) : IDisposable
         catch (Exception ex) when (ex is IOException or InvalidDataException or JsonException or OperationCanceledException or ObjectDisposedException or CliExitException)
         {
             await _lifetime.CancelAsync().ConfigureAwait(false);
-            _choice.TrySetCanceled();
             _pluginSelection?.TrySetCanceled();
             _release.TrySetCanceled();
         }
@@ -195,14 +180,14 @@ internal sealed class CliStartupPipe(PipeStream stream) : IDisposable
     }
 }
 
-internal enum StartupMessageKind { Hello, Version, ComponentsBegin, Component, ComponentsEnd, PluginSelection, PluginSelectionAnswer, PluginResults, AvatarChoice, AvatarAnswer, AvatarBegin, AvatarProgress, AvatarEnd, AvatarPlatformNotice, Notice, Prepared, Ready, Release, Failed }
+// Kinds travel as numbers, and an update starts the newer Host from the older version, so an existing kind keeps its number.
+internal enum StartupMessageKind { Hello, Version, ComponentsBegin, Component, ComponentsEnd, PluginSelection, PluginSelectionAnswer, PluginResults, Notice = 14, Prepared, Ready, Release, Failed }
 
 /// <summary>Carries startup display data and the parent's completed setup choices.</summary>
 internal sealed record StartupMessage(
     StartupMessageKind Kind,
     string? Text = null,
     DefaultPluginInstallProgress? Component = null,
-    AvatarDownloadProgress? Avatar = null,
     bool Choice = false,
     IReadOnlyList<StartupPluginOption>? OfferedPlugins = null,
     IReadOnlyList<StartupPluginSelection>? SelectedPlugins = null);

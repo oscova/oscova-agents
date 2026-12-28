@@ -4,7 +4,7 @@ Run `oscova` for an interactive chat or `oscova ask` for a single question.
 
 ## Chat in the interactive gateway
 
-The gateway starts the local Host and signs you in if necessary. One thread stays open until you leave. The session card identifies the Host, user, agent, model and thread.
+The gateway starts the local Host and signs you in if necessary. On a new Windows computer it first asks [what the computer should run](references/user-guide-getting-started-cli-install.md). One thread stays open until you leave. The session card identifies the Host, user, agent, model and thread.
 
 Type `/` to filter suggestions as you type. Slash commands work only inside the session.
 

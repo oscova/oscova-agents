@@ -39,21 +39,30 @@ curl -fsSL https://oscova.ai/install.sh | bash
 1. The installer checks for a stable .NET 10 SDK and both .NET 10 runtimes. If any are missing, approve SDK setup in an interactive terminal. Only the system SDK installer may request administrator approval.
 2. It installs the newest stable `Oscova.Agents.App` from NuGet.org for your account. Accounts share the system SDK and install the tool separately.
 3. It verifies `--version` and `--help`.
-4. In an interactive terminal, the installer runs `oscova start --detach`. Open the printed address to complete setup. Oscova keeps running after you close the terminal. Non-interactive installation prints `oscova start` for you to run.
+4. In an interactive terminal, the installer runs `oscova start --detach`, which asks the first-start questions. When it starts Oscova, open the printed address to complete setup. Oscova keeps running after you close the terminal. Non-interactive installation prints `oscova start` for you to run.
 
 Rerunning verifies the installation and reports its version without replacing it. To change versions, follow [Update Oscova Agents](references/user-guide-getting-started-cli-update.md).
 
 ## Choose optional plugins
 
-On the first interactive start, Oscova installs Agent Templates, Web, Browser and Microsoft MXC. It then lists the optional plugins with every box unchecked.
+The first interactive start asks which optional plugins to install. On Windows, it first asks what the computer should run. You can change both later.
+
+| Answer | What happens |
+| --- | --- |
+| **Oscova** | Oscova starts and prints its address. Add the Avatar Engine at any time with `oscova avatar install`. |
+| **Oscova and the Avatar Engine** | Oscova starts and prints its address. The Engine then downloads in its own window. Closing that window stops only the download. Get the Engine later with `oscova avatar install`. |
+| **Only the Avatar Engine** | The Engine is installed for an Oscova on another computer, without plugins or an Oscova server here. Open it with `oscova avatar start`. Running `oscova start`, `oscova update` or the installer again starts a server on this computer. |
+
+macOS and Linux skip that question and direct you to run `oscova avatar install` on a Windows renderer computer.
+
+Oscova then installs Agent Templates, Web, Browser and Microsoft MXC and lists the optional plugins with every box unchecked.
 
 1. Move with the arrow keys, toggle with Space and continue with Enter. You can leave every box unchecked.
 2. For each selected speech capability on Windows x64 or Linux x64, choose CPU (default) or NVIDIA CUDA. Recognition and synthesis can use different editions. Install the NVIDIA runtime prerequisites separately. On macOS, Oscova uses CPU without asking.
-3. Windows offers the published Avatar Engine. Declining continues setup. macOS and Linux direct you to run `oscova avatar install` on a Windows renderer computer.
 
-Foreground and detached startup use the same checklist. Unattended, quiet, JSON and redirected-input startup skip the optional choices and preserve installed editions and activation choices.
+Foreground and detached startup ask the same questions. Unattended, quiet, JSON and redirected-input startup skip them and preserve installed editions and activation choices.
 
-Cancelling before the final choice records no installation or decline. You can install unchecked plugins later under **Settings** > **Plugins** > **Find plugins online**. Foundry Local is absent from this checklist because its native dependencies can conflict with other local runtimes.
+Cancelling at either question saves no choice, and the next `oscova start` asks again. You can install unchecked plugins later under **Settings** > **Plugins** > **Find plugins online**. Foundry Local is absent from this checklist because its native dependencies can conflict with other local runtimes.
 
 ## Install Oscova as a Chrome app
 

@@ -25,20 +25,20 @@ public sealed class AvatarEngineManager(CliPaths paths, AvatarEngineDownload dow
         bool replace = false)
     {
         EnsureWindows();
-        using var lease = await LocalLifecycleLease.AcquireAsync(paths.RootDirectory, cancellationToken).ConfigureAwait(false);
-        return await InstallUnderStartupLeaseAsync(sourcePath, cancellationToken, progress, replace).ConfigureAwait(false);
+        using var lease = await LocalLifecycleLease.AcquireAvatarAsync(paths.RootDirectory, cancellationToken).ConfigureAwait(false);
+        return await InstallUnderLeaseAsync(sourcePath, cancellationToken, progress, replace).ConfigureAwait(false);
     }
 
-    /// <summary>Installs during Host onboarding while the same process already owns startup coordination.</summary>
-    internal async Task<bool> InstallUnderStartupLeaseAsync(
+    /// <summary>Installs while the caller owns the Avatar lease.</summary>
+    private async Task<bool> InstallUnderLeaseAsync(
         string? sourcePath,
         CancellationToken cancellationToken,
         Action<AvatarDownloadProgress>? progress = null,
         bool replace = false,
         AvatarReleaseIdentity? accepted = null)
     {
-        EnsureWindows();
         ValidateLocalSource(sourcePath);
+        RemoveInterruptedInstallations();
         RecoverInterruptedReplacement();
         var status = await GetStatusAsync(cancellationToken).ConfigureAwait(false);
         if (status.Running)
@@ -140,7 +140,8 @@ public sealed class AvatarEngineManager(CliPaths paths, AvatarEngineDownload dow
     public async Task UninstallAsync(CancellationToken cancellationToken)
     {
         EnsureWindows();
-        using var lease = await LocalLifecycleLease.AcquireAsync(paths.RootDirectory, cancellationToken).ConfigureAwait(false);
+        using var lease = await LocalLifecycleLease.AcquireAvatarAsync(paths.RootDirectory, cancellationToken).ConfigureAwait(false);
+        RemoveInterruptedInstallations();
         RecoverInterruptedReplacement();
         await StopAsync(cancellationToken).ConfigureAwait(false);
 
@@ -154,11 +155,11 @@ public sealed class AvatarEngineManager(CliPaths paths, AvatarEngineDownload dow
     public async Task<AvatarEngineRuntime> StartAsync(string address, int port, CancellationToken cancellationToken)
     {
         EnsureWindows();
-        using var lease = await LocalLifecycleLease.AcquireAsync(paths.RootDirectory, cancellationToken).ConfigureAwait(false);
+        using var lease = await LocalLifecycleLease.AcquireAvatarAsync(paths.RootDirectory, cancellationToken).ConfigureAwait(false);
         return await StartUnderLeaseAsync(address, port, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>Starts while a coordinated replacement already owns the lifecycle lease.</summary>
+    /// <summary>Starts while a coordinated replacement already owns the Avatar lease.</summary>
     private async Task<AvatarEngineRuntime> StartUnderLeaseAsync(string address, int port, CancellationToken cancellationToken)
     {
         RecoverInterruptedReplacement();
@@ -260,7 +261,7 @@ public sealed class AvatarEngineManager(CliPaths paths, AvatarEngineDownload dow
     public async Task InstallOrUpdateAsync(AvatarReleaseIdentity accepted, Action<AvatarDownloadProgress> progress, CancellationToken cancellationToken)
     {
         EnsureWindows();
-        using var lease = await LocalLifecycleLease.AcquireAsync(paths.RootDirectory, cancellationToken).ConfigureAwait(false);
+        using var lease = await LocalLifecycleLease.AcquireAvatarAsync(paths.RootDirectory, cancellationToken).ConfigureAwait(false);
         var published = await download.GetReleaseAsync(cancellationToken).ConfigureAwait(false);
         if (!accepted.MatchesContent(published))
         {
@@ -277,7 +278,7 @@ public sealed class AvatarEngineManager(CliPaths paths, AvatarEngineDownload dow
                 await StopAsync(cancellationToken).ConfigureAwait(false);
             }
 
-            await InstallUnderStartupLeaseAsync(null, cancellationToken, progress, replace: true, accepted).ConfigureAwait(false);
+            await InstallUnderLeaseAsync(null, cancellationToken, progress, replace: true, accepted).ConfigureAwait(false);
             installationCompleted = true;
             if (before.Running)
             {
@@ -365,6 +366,28 @@ public sealed class AvatarEngineManager(CliPaths paths, AvatarEngineDownload dow
             return receipt?.IsValid() == true ? receipt : null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { return null; }
+    }
+
+    /// <summary>Removes unfinished downloads, or returns false while an installation is still running.</summary>
+    public bool TryRemoveInterruptedInstallations()
+    {
+        using var lease = LocalLifecycleLease.TryAcquireAvatar(paths.RootDirectory);
+        if (lease is null) { return false; }
+
+        RemoveInterruptedInstallations();
+        return true;
+    }
+
+    // Closing the window skips cleanup. Under the lease no other installation can still use these folders.
+    private void RemoveInterruptedInstallations()
+    {
+        if (!Directory.Exists(paths.AvatarDirectory)) { return; }
+
+        foreach (var directory in Directory.GetDirectories(paths.AvatarDirectory, ".download-*")
+            .Concat(Directory.GetDirectories(paths.AvatarDirectory, ".engine-*").Where(path => path != RecoveryDirectory)))
+        {
+            DeleteTemporaryDirectory(directory);
+        }
     }
 
     private void RecoverInterruptedReplacement()

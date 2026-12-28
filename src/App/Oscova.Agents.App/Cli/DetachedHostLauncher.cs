@@ -39,9 +39,7 @@ public sealed class DetachedHostLauncher(
         Task<RuntimeDescriptor>? relay = null;
         try
         {
-            var interactive = !settings.Json && !settings.Quiet && !settings.NoInteractive &&
-                !Console.IsInputRedirected && AnsiConsole.Profile.Capabilities.Interactive;
-            var connect = pipe.AcceptAsync(interactive, timeout.Token);
+            var connect = pipe.AcceptAsync(FirstStartSetup.CanAsk(settings), timeout.Token);
             await CliRender.StatusAsync("Connecting to Oscova startup...", settings, async () =>
             {
                 if (await Task.WhenAny(connect, exited).ConfigureAwait(false) == exited) { throw ChildExited(); }
@@ -108,10 +106,6 @@ public sealed class DetachedHostLauncher(
                     var selected = await CliStartupPlugins.SelectAsync(AnsiConsole.Console, offered, ct).ConfigureAwait(false);
                     await pipe.SendAsync(new(StartupMessageKind.PluginSelectionAnswer, SelectedPlugins: selected), ct).ConfigureAwait(false);
                     break;
-                case StartupMessageKind.AvatarPlatformNotice:
-                    if (!settings.Json && !settings.Quiet) { CliRender.AvatarPlatformNotice(); }
-
-                    break;
                 case StartupMessageKind.PluginResults:
                     reportStartup?.Invoke(message.Text ?? string.Empty);
                     if (!settings.Json) { AnsiConsole.Write(new Panel(new Markup(Markup.Escape(message.Text ?? string.Empty))).Header("Plugin compatibility")); }
@@ -130,30 +124,6 @@ public sealed class DetachedHostLauncher(
                             report?.Invoke(progress.Component);
                         }
                     }, settings).ConfigureAwait(false);
-                    break;
-                case StartupMessageKind.AvatarChoice:
-                    if (!settings.Json && !settings.Quiet) { CliRender.AvatarInstallNotice(); }
-
-                    var install = !settings.Json && !settings.Quiet && !settings.NoInteractive && !Console.IsInputRedirected &&
-                        AnsiConsole.Profile.Capabilities.Interactive && await new ConfirmationPrompt(
-                            "Install Avatar Engine on this computer now?")
-                        { DefaultValue = false }
-                            .ShowAsync(AnsiConsole.Console, ct).ConfigureAwait(false);
-                    await pipe.SendAsync(new(StartupMessageKind.AvatarAnswer, Choice: install), ct).ConfigureAwait(false);
-                    break;
-                case StartupMessageKind.AvatarBegin:
-                    await CliRender.RunAvatarInstallAsync(async (report, token) =>
-                    {
-                        while (true)
-                        {
-                            var progress = await pipe.ReadAsync(token).ConfigureAwait(false);
-                            if (progress.Kind == StartupMessageKind.AvatarEnd) { break; }
-
-                            if (progress.Kind != StartupMessageKind.AvatarProgress || progress.Avatar is null) { throw UnexpectedMessage(); }
-
-                            report?.Invoke(progress.Avatar);
-                        }
-                    }, settings, ct).ConfigureAwait(false);
                     break;
                 case StartupMessageKind.Prepared:
                     prepared = true;

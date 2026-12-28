@@ -28,6 +28,7 @@ public static class CliServiceCollectionExtensions
         services.AddSingleton<CliDeviceLoginFlow>();
         services.AddSingleton<AvatarEngineDownload>();
         services.AddSingleton<AvatarEngineManager>();
+        services.AddSingleton<FirstStartSetup>();
         services.AddSingleton<AvatarMcpManager>();
         services.AddSingleton<DetachedHostLauncher>();
         services.AddSingleton<StartCollisionChecker>();

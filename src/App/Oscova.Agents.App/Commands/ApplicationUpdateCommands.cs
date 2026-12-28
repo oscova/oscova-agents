@@ -129,6 +129,8 @@ public sealed class ApplicationUpdateCommand(
         string workingDirectory,
         CancellationToken ct)
     {
+        // A running Avatar installation keeps the tool files in use, so nothing is recorded or changed until it ends.
+        using var avatarLease = await LocalLifecycleLease.AcquireAvatarAsync(paths.RootDirectory, ct).ConfigureAwait(false);
         var restoring = false;
         var unfinished = ApplicationUpdateFiles.FindUnfinishedFrom(target);
         if (unfinished is { ChangesBegunReached: true })

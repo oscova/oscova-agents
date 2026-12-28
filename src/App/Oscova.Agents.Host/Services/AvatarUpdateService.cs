@@ -50,8 +50,7 @@ public sealed class AvatarUpdateService(AvatarEngineHostOptions options, Environ
                 _checkedAt = clock.GetUtcNow();
             }
 
-            AvatarUpdateStatus? operation;
-            lock (_operationGate) { operation = _operation; }
+            var operation = ReadOperation(local.Release);
 
             // A finished result belongs to its own release, and a failed check never reports the earlier success.
             if (operation is { IsBusy: false } && (_published is null
@@ -73,6 +72,20 @@ public sealed class AvatarUpdateService(AvatarEngineHostOptions options, Environ
                 Environment.MachineName, operation?.Error ?? _checkError, operation?.ReceivedBytes ?? 0, operation?.TotalBytes ?? 0);
         }
         finally { _checkGate.Release(); }
+    }
+
+    // A terminal can install the release after the app's attempt was refused, which settles that failure.
+    private AvatarUpdateStatus? ReadOperation(AvatarReleaseIdentity? installed)
+    {
+        lock (_operationGate)
+        {
+            if (_operation is { State: "Failed", Running: false } && installed?.MatchesContent(_operation.AvailableRelease!) == true)
+            {
+                _operation = null;
+            }
+
+            return _operation;
+        }
     }
 
     /// <summary>Accepts reviewed content, reserving shared mutation admission before starting background work.</summary>

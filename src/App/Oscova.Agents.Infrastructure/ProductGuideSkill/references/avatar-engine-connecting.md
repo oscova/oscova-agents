@@ -26,6 +26,8 @@ oscova avatar install
 oscova avatar start
 ```
 
+On a new computer that only renders, the [website install command](references/user-guide-getting-started-cli-install.md) also installs the engine. Choose **Only the Avatar Engine** when it asks what the computer should run.
+
 The installer downloads and verifies the server's current release regardless of the harness version. You do not need `oscova login`. For offline installation, use `oscova avatar install --source "C:\Downloads\avatar-engine.zip"`. For progress, retries, cancellation and disk-space checks, see the [Command Line installation reference](references/user-guide-getting-started-cli-avatar.md).
 
 The Engine runs in a separate Windows window. Two monitors or a dedicated Windows renderer PC are recommended when using it fullscreen. Installation leaves it stopped so you can finish Oscova onboarding before starting it.
