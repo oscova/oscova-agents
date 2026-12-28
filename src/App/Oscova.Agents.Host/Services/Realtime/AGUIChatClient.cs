@@ -2,8 +2,6 @@ using Oscova.Agents.Conversations;
 using System.Net.ServerSentEvents;
 using System.Text;
 using System.Text.Json;
-using Microsoft.Agents.AI;
-using Microsoft.Extensions.AI;
 using Oscova.Agents.Core.ApiContracts.Chat;
 using Oscova.Agents.Core.Hooks;
 using Oscova.Agents.Host.Constants;
@@ -15,8 +13,6 @@ namespace Oscova.Agents.Host.Services.Realtime;
 /// </summary>
 public sealed class AGUIChatClient(HttpClient httpClient, ILogger<AGUIChatClient> logger)
 {
-    private const string ElicitationCallIdPrefix = "elicit_";
-    private const string ToolApprovalCallIdPrefix = "approve_";
     private const string ToolApprovalToolName = "request_approval";
 
     public Func<ChatMessageDeltaEvent, Task>? OnMessageDeltaReceivedAsync { get; set; }
@@ -96,45 +92,25 @@ public sealed class AGUIChatClient(HttpClient httpClient, ILogger<AGUIChatClient
             switch (eventType)
             {
                 case "TEXT_MESSAGE_START":
-                    HandleTextStart(state, root);
+                    state.EnsureBotMessage();
                     break;
                 case "TEXT_MESSAGE_CONTENT":
                     await HandleTextContentAsync(state, root).ConfigureAwait(false);
                     break;
                 case "TEXT_MESSAGE_END":
-                    state.SegmentParser.Complete();
                     await EmitDeltaAsync(state, isFinal: false).ConfigureAwait(false);
-                    break;
-                case "REASONING_START":
-                    break;
-                case "REASONING_MESSAGE_START":
-                    HandleReasoningStart(state, root);
-                    break;
-                case "REASONING_MESSAGE_CONTENT":
-                case "REASONING_MESSAGE_CHUNK": // Framework also emits this reasoning deltas shape
-                    await HandleReasoningContentAsync(state, root).ConfigureAwait(false);
-                    break;
-                case "REASONING_MESSAGE_END":
-                    state.SegmentParser.Complete();
-                    await EmitDeltaAsync(state, isFinal: false).ConfigureAwait(false);
-                    break;
-                case "REASONING_END":
-                case "REASONING_ENCRYPTED_VALUE": // Not useful for display, ignore.
                     break;
                 case "TOOL_CALL_START":
-                    await HandleToolCallStartAsync(state, root).ConfigureAwait(false);
+                    HandleToolCallStart(state, root);
                     break;
                 case "TOOL_CALL_ARGS":
-                    await HandleToolCallArgsAsync(state, root).ConfigureAwait(false);
+                    HandleToolCallArgs(state, root);
                     break;
                 case "TOOL_CALL_END":
                     await HandleToolCallEndAsync(state, root).ConfigureAwait(false);
                     break;
-                case "TOOL_CALL_RESULT":
-                    await HandleToolCallResultAsync(state, root).ConfigureAwait(false);
-                    break;
                 case "RUN_FINISHED":
-                    await EmitFinalDeltaAsync(state).ConfigureAwait(false);
+                    await EmitDeltaAsync(state, isFinal: true).ConfigureAwait(false);
                     break;
                 case "RUN_ERROR":
                     var message = root.TryGetProperty("message", out var m) ? m.GetString() : "Run failed.";
@@ -147,12 +123,6 @@ public sealed class AGUIChatClient(HttpClient httpClient, ILogger<AGUIChatClient
         }
     }
 
-    private static void HandleTextStart(RunState state, JsonElement root)
-    {
-        var messageId = root.GetProperty("messageId").GetString() ?? Guid.NewGuid().ToString("N");
-        state.EnsureBotMessage(messageId);
-    }
-
     private async Task HandleTextContentAsync(RunState state, JsonElement root)
     {
         var delta = root.TryGetProperty("delta", out var d) ? d.GetString() : null;
@@ -161,59 +131,29 @@ public sealed class AGUIChatClient(HttpClient httpClient, ILogger<AGUIChatClient
             return;
         }
 
-        var update = new AgentResponseUpdate(ChatRole.Assistant, [new TextContent(delta)]);
-        state.SegmentParser.Process(update);
+        state.EnsureBotMessage().Text += delta;
         await EmitDeltaAsync(state, isFinal: false).ConfigureAwait(false);
     }
 
-    private static void HandleReasoningStart(RunState state, JsonElement root)
+    private static void HandleToolCallStart(RunState state, JsonElement root)
     {
-        var messageId = root.TryGetProperty("messageId", out var m)
-            ? m.GetString() ?? Guid.NewGuid().ToString("N")
-            : Guid.NewGuid().ToString("N");
-        state.EnsureBotMessage(messageId);
-    }
-
-    private async Task HandleReasoningContentAsync(RunState state, JsonElement root)
-    {
-        var delta = root.TryGetProperty("delta", out var d) ? d.GetString() : null;
-        if (string.IsNullOrEmpty(delta))
+        var toolCallId = root.GetProperty("toolCallId").GetString() ?? string.Empty;
+        var toolCallName = root.GetProperty("toolCallName").GetString() ?? string.Empty;
+        // Only questions and approvals reach the terminal, so other tool calls are not collected.
+        if (!IsElicitationToolName(toolCallName) &&
+            !string.Equals(toolCallName, ToolApprovalToolName, StringComparison.Ordinal))
         {
             return;
         }
 
-        if (root.TryGetProperty("messageId", out var messageIdProperty) &&
-            messageIdProperty.GetString() is { } messageId &&
-            !string.IsNullOrWhiteSpace(messageId))
-        {
-            state.EnsureBotMessage(messageId);
-        }
-
-        var update = new AgentResponseUpdate(ChatRole.Assistant, [new TextReasoningContent(delta)]);
-        state.SegmentParser.Process(update);
-        await EmitDeltaAsync(state, isFinal: false).ConfigureAwait(false);
-    }
-
-    private async Task HandleToolCallStartAsync(RunState state, JsonElement root)
-    {
-        var toolCallId = root.GetProperty("toolCallId").GetString() ?? string.Empty;
-        var toolCallName = root.GetProperty("toolCallName").GetString() ?? string.Empty;
-        if (IsDisplayableToolCall(toolCallName))
-        {
-            state.EnsureBotMessage($"tool_msg_{toolCallId}");
-            state.SegmentParser.StartToolCall(new FunctionCallContent(toolCallId, toolCallName, null));
-            await EmitDeltaAsync(state, isFinal: false).ConfigureAwait(false);
-        }
-
         state.OpenToolCalls[toolCallId] = new PendingToolCall
         {
-            Id = toolCallId,
             Name = toolCallName,
             ArgumentsBuffer = new StringBuilder()
         };
     }
 
-    private async Task HandleToolCallArgsAsync(RunState state, JsonElement root)
+    private static void HandleToolCallArgs(RunState state, JsonElement root)
     {
         var toolCallId = root.GetProperty("toolCallId").GetString() ?? string.Empty;
         if (!state.OpenToolCalls.TryGetValue(toolCallId, out var pending))
@@ -225,13 +165,6 @@ public sealed class AGUIChatClient(HttpClient httpClient, ILogger<AGUIChatClient
         if (!string.IsNullOrEmpty(delta))
         {
             pending.ArgumentsBuffer.Append(delta);
-        }
-
-        if (IsDisplayableToolCall(pending.Name) &&
-            ParseArguments(pending.ArgumentsBuffer.ToString()) is { } arguments)
-        {
-            state.SegmentParser.StartToolCall(new FunctionCallContent(pending.Id, pending.Name, arguments));
-            await EmitDeltaAsync(state, isFinal: false).ConfigureAwait(false);
         }
     }
 
@@ -251,62 +184,7 @@ public sealed class AGUIChatClient(HttpClient httpClient, ILogger<AGUIChatClient
             return;
         }
 
-        if (string.Equals(pending.Name, ToolApprovalToolName, StringComparison.Ordinal))
-        {
-            await EmitToolApprovalRequestedAsync(state, pending).ConfigureAwait(false);
-            return;
-        }
-
-        var arguments = ParseArguments(pending.ArgumentsBuffer.ToString());
-        var functionCall = new FunctionCallContent(pending.Id, pending.Name, arguments);
-        var update = new AgentResponseUpdate(ChatRole.Assistant, [functionCall]);
-        state.SegmentParser.Process(update);
-        await EmitDeltaAsync(state, isFinal: false).ConfigureAwait(false);
-    }
-
-    private async Task HandleToolCallResultAsync(RunState state, JsonElement root)
-    {
-        var toolCallId = root.GetProperty("toolCallId").GetString() ?? string.Empty;
-        if (toolCallId.StartsWith(ElicitationCallIdPrefix, StringComparison.Ordinal))
-        {
-            return;
-        }
-
-        if (toolCallId.StartsWith(ToolApprovalCallIdPrefix, StringComparison.Ordinal))
-        {
-            return;
-        }
-
-        var result = ExtractToolResult(root);
-        var update = new AgentResponseUpdate(ChatRole.Tool, [new FunctionResultContent(toolCallId, result)]);
-        state.SegmentParser.Process(update);
-        if (state.DetachedToolMessages.Remove(toolCallId, out var detachedMessage) &&
-            OnMessageDeltaReceivedAsync is not null)
-        {
-            await OnMessageDeltaReceivedAsync.Invoke(
-                new ChatMessageDeltaEvent(
-                    state.RunId,
-                    state.ThreadId,
-                    detachedMessage,
-                    IsFinal: false)).ConfigureAwait(false);
-        }
-        else
-        {
-            await EmitDeltaAsync(state, isFinal: false).ConfigureAwait(false);
-        }
-    }
-
-    private static object? ExtractToolResult(JsonElement root)
-    {
-        if (!root.TryGetProperty("content", out var result) &&
-            !root.TryGetProperty("result", out result))
-        {
-            return null;
-        }
-
-        return result.ValueKind == JsonValueKind.String
-            ? result.GetString()
-            : result.GetRawText();
+        await EmitToolApprovalRequestedAsync(state, pending).ConfigureAwait(false);
     }
 
     private async Task EmitElicitationRequestedAsync(RunState state, PendingToolCall pending)
@@ -336,18 +214,6 @@ public sealed class AGUIChatClient(HttpClient httpClient, ILogger<AGUIChatClient
             return;
         }
 
-        // Close any open text segment so the elicitation card renders after preceding text,
-        // mirroring the server-side "reset segments at elicitation boundary" behavior.
-        state.SegmentParser.Complete();
-        if (state.BotMessage is not null)
-        {
-            state.BotMessage.Segments = [.. state.SegmentParser.Segments];
-            await EmitDeltaAsync(state, isFinal: false).ConfigureAwait(false);
-            TrackDetachedToolMessages(state);
-        }
-
-        state.SegmentParser.Reset();
-
         var elicitationMessageId = $"elicit_msg_{elicitation.RequestId:N}";
         var elicitationMessage = new ChatDisplayMessage
         {
@@ -361,7 +227,6 @@ public sealed class AGUIChatClient(HttpClient httpClient, ILogger<AGUIChatClient
 
         // Begin a fresh bot message so subsequent text streams into a new bubble after the prompt.
         state.BotMessage = null;
-        state.CurrentBotMessageId = null;
 
         if (OnElicitationRequestedAsync is not null)
         {
@@ -397,16 +262,6 @@ public sealed class AGUIChatClient(HttpClient httpClient, ILogger<AGUIChatClient
             return;
         }
 
-        state.SegmentParser.Complete();
-        if (state.BotMessage is not null)
-        {
-            state.BotMessage.Segments = [.. state.SegmentParser.Segments];
-            await EmitDeltaAsync(state, isFinal: false).ConfigureAwait(false);
-            TrackDetachedToolMessages(state);
-        }
-
-        state.SegmentParser.Reset();
-
         var approvalMessage = new ChatDisplayMessage
         {
             Channel = HookExecutionKinds.WebChat,
@@ -418,7 +273,6 @@ public sealed class AGUIChatClient(HttpClient httpClient, ILogger<AGUIChatClient
         };
 
         state.BotMessage = null;
-        state.CurrentBotMessageId = null;
 
         if (OnToolApprovalRequestedAsync is not null)
         {
@@ -434,47 +288,13 @@ public sealed class AGUIChatClient(HttpClient httpClient, ILogger<AGUIChatClient
             return;
         }
 
-        state.BotMessage.Segments = [.. state.SegmentParser.Segments];
-        state.BotMessage.Text = string.Concat(
-            state.SegmentParser.Segments
-                .Where(s => s.Type == ChatSegmentType.Text)
-                .Select(s => s.Text));
-
         await OnMessageDeltaReceivedAsync.Invoke(
             new ChatMessageDeltaEvent(state.RunId, state.ThreadId, state.BotMessage, isFinal)).ConfigureAwait(false);
-    }
-
-    private async Task EmitFinalDeltaAsync(RunState state)
-    {
-        state.SegmentParser.Complete();
-        await EmitDeltaAsync(state, isFinal: true).ConfigureAwait(false);
-    }
-
-    private static void TrackDetachedToolMessages(RunState state)
-    {
-        if (state.BotMessage is null)
-        {
-            return;
-        }
-
-        foreach (var segment in state.BotMessage.Segments)
-        {
-            if (segment.Type == ChatSegmentType.ToolCall &&
-                segment.ExecutionState is ToolExecutionState.Pending or ToolExecutionState.Executing &&
-                segment.FunctionCall?.CallId is { Length: > 0 } callId)
-            {
-                state.DetachedToolMessages[callId] = state.BotMessage;
-            }
-        }
     }
 
     private static bool IsElicitationToolName(string name) =>
         name is "request_boolean_input" or "request_string_input"
              or "request_number_input" or "request_enum_input";
-
-    private static bool IsDisplayableToolCall(string name) =>
-        !IsElicitationToolName(name) &&
-        !string.Equals(name, ToolApprovalToolName, StringComparison.Ordinal);
 
     private static string? ExtractEventType(string data)
     {
@@ -529,35 +349,20 @@ public sealed class AGUIChatClient(HttpClient httpClient, ILogger<AGUIChatClient
     {
         public string RunId { get; } = runId;
         public string ThreadId { get; } = threadId;
-        public ChatSegmentParser SegmentParser { get; } = new();
         public ChatDisplayMessage? BotMessage { get; set; }
-        public string? CurrentBotMessageId { get; set; }
         public IDictionary<string, PendingToolCall> OpenToolCalls { get; } = new Dictionary<string, PendingToolCall>(StringComparer.Ordinal);
-        public Dictionary<string, ChatDisplayMessage> DetachedToolMessages { get; } = new(StringComparer.Ordinal);
 
-        public void EnsureBotMessage(string messageId)
+        // The message keeps its own generated id. A model service can repeat an id after an approval,
+        // and the caller tells messages apart by id.
+        public ChatDisplayMessage EnsureBotMessage() => BotMessage ??= new ChatDisplayMessage
         {
-            if (BotMessage is not null)
-            {
-                CurrentBotMessageId = messageId;
-                return;
-            }
-
-            BotMessage = new ChatDisplayMessage
-            {
-                Channel = HookExecutionKinds.WebChat,
-                MessageId = messageId,
-                From = MessageOwner.Bot,
-                Text = string.Empty,
-                CreatedAt = DateTimeOffset.UtcNow
-            };
-            CurrentBotMessageId = messageId;
-        }
+            Channel = HookExecutionKinds.WebChat,
+            From = MessageOwner.Bot
+        };
     }
 
     private sealed class PendingToolCall
     {
-        public required string Id { get; init; }
         public required string Name { get; init; }
         public required StringBuilder ArgumentsBuffer { get; init; }
     }
