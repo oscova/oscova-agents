@@ -249,7 +249,6 @@ else
                                             <button type="button"
                                                     class="btn btn-ghost btn-xs text-error"
                                                     title="@CommonLoc.GetOrDefault(CommonTextKeys.Delete, "Delete")"
-                                                    disabled="@IsDeleteDisabled(provider)"
                                                     @onclick:stopPropagation="true"
                                                     @onclick="() => ConfirmRemoveAsync(provider)">
                                                 <iconify-icon icon="lucide:trash-2" width="14" height="14"></iconify-icon>
@@ -390,7 +389,6 @@ else
 
     private async Task OpenFormAsync(ModelProviderConfig? provider)
     {
-        if (!_configuration.CanManageCatalog || (provider is not null && !IsOwned(provider))) { return; }
         var isEditing = provider is not null &&
             _configuration.ModelProviders.Any(p => p.Id == provider.Id);
 
@@ -565,15 +563,8 @@ else
 
     private bool IsOwned(ModelProviderConfig provider) => !_configuration.SharedProviderIds.Contains(provider.Id);
 
-    private bool IsDeleteDisabled(ModelProviderConfig provider) => !_configuration.CanManageCatalog || !IsOwned(provider);
-
     private async Task ConfirmRemoveAsync(ModelProviderConfig provider)
     {
-        if (IsDeleteDisabled(provider))
-        {
-            return;
-        }
-
         var result = await DialogService.ShowAsync<ConfirmDialog>(
             Loc.GetOrDefault(SettingsTextKeys.ModelProvidersRemoveProviderConfirmTitle, "Remove provider"),
             FormatSettingsText(SettingsTextKeys.ModelProvidersRemoveProviderConfirmMessage, "Are you sure you want to remove {0}?", provider.Name));
@@ -586,7 +577,6 @@ else
 
     private async Task DuplicateProviderAsync(ModelProviderConfig provider)
     {
-        if (!_configuration.CanManageCatalog) { return; }
         var providerClone = provider.Clone();
         providerClone.Id = Guid.NewGuid();
         providerClone.Name = string.IsNullOrWhiteSpace(provider.Name)
@@ -611,7 +601,6 @@ else
 
     private async Task RunHealthCheck(ModelProviderConfig provider)
     {
-        if (!_configuration.CanManageCatalog) { return; }
         var state = GetTestState(provider.Id);
         state.IsRunning = true;
         state.Success = null;
@@ -662,7 +651,6 @@ else
 
     private async Task AddEmbeddingProviderAsync()
     {
-        if (!_configuration.CanManageCatalog) { return; }
         var parameters = new Dictionary<string, object?>
         {
             ["SupportedTypes"] = _configuration.SupportedEmbeddingTypes,
@@ -686,8 +674,7 @@ else
 
     private async Task EditEmbeddingProviderAsync()
     {
-        if (!_configuration.CanManageCatalog || EmbeddingConfig is null)
-
+        if (EmbeddingConfig is null)
         {
             return;
         }
@@ -727,8 +714,7 @@ else
 
     private async Task RemoveEmbeddingProviderAsync()
     {
-        if (!_configuration.CanManageCatalog || EmbeddingConfig is null)
-
+        if (EmbeddingConfig is null)
         {
             return;
         }

@@ -823,7 +823,6 @@
 	<data name="Settings.Plugins.DetailsLabel"><value>{0}-এর বিবরণ দেখুন</value></data>
 	<data name="Settings.Plugins.ResetButton"><value>রিসেট করুন</value></data>
 	<data name="Settings.Plugins.SaveButton"><value>প্লাগইন সেটিংস সংরক্ষণ করুন</value></data>
-	<data name="Settings.Plugins.LoadErrorToast"><value>প্লাগইন সেটিংস প্রতিক্রিয়া খালি ছিল।</value></data>
 	<data name="Settings.Plugins.SavedToast"><value>প্লাগইন সেটিংস সংরক্ষণ করা হয়েছে।</value></data>
 	<data name="Settings.Plugins.UninstallLabel"><value>{0} আনইনস্টল করুন</value></data>
 	<data name="Settings.Plugins.UninstallDisableRequiredTooltip"><value>প্রথমে নিষ্ক্রিয় এবং সংরক্ষণ করুন।</value></data>

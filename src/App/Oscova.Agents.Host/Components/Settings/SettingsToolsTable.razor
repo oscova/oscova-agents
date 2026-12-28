@@ -28,7 +28,7 @@
             </label>
 
             <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center sm:justify-end">
-                @if (SelectionEnabled && ShowEnabledOnlyFilter)
+                @if (SelectionEnabled)
                 {
                     <label class="label cursor-pointer justify-start gap-2">
                         <input type="checkbox" class="checkbox checkbox-sm" @bind="_enabledOnly" />
@@ -227,12 +227,9 @@
     private const string AllServersValue = "__all__";
 
     [Parameter, EditorRequired] public IReadOnlyList<ToolGroup> ToolGroups { get; set; } = [];
-    [Parameter] public bool ShowSelection { get; set; }
-    [Parameter] public bool ShowEnabledOnlyFilter { get; set; }
     [Parameter] public ISet<string>? SelectedToolNames { get; set; }
     [Parameter] public EventCallback OnSelectionChanged { get; set; }
     [Parameter] public string HeightClass { get; set; } = string.Empty;
-    [Parameter] public bool ShowPolicyControls { get; set; }
     [Parameter] public IDictionary<string, ToolApprovalMode>? ToolApprovalModes { get; set; }
     [Parameter] public EventCallback<(string ToolName, ToolApprovalMode Mode)> OnToolApprovalModeChanged { get; set; }
     [Parameter] public bool IsEgressDisabled { get; set; }
@@ -247,10 +244,9 @@
     private bool _enabledOnly;
     private string _selectedServerFilter = AllServersValue;
 
-    private bool SelectionEnabled => ShowSelection && SelectedToolNames is not null;
+    private bool SelectionEnabled => SelectedToolNames is not null;
 
-    private bool PolicyControlsEnabled =>
-        SelectionEnabled && ShowPolicyControls && ToolApprovalModes is not null;
+    private bool PolicyControlsEnabled => SelectionEnabled && ToolApprovalModes is not null;
 
     private bool PinningEnabled => SelectionEnabled && ShowPinning && PinnedToolNames is not null;
 
@@ -275,7 +271,7 @@
 
     private List<ToolRow> FilteredTools => [.. ServerFilteredTools.Where(tool =>
         MatchesSearchFilter(tool) &&
-        (!SelectionEnabled || !ShowEnabledOnlyFilter || !_enabledOnly || IsToolSelected(tool.QualifiedName)))];
+        (!SelectionEnabled || !_enabledOnly || IsToolSelected(tool.QualifiedName)))];
 
     private List<ToolRow> SelectableFilteredTools => [.. FilteredTools.Where(tool => !IsToolBlocked(tool))];
 

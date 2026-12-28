@@ -1119,7 +1119,6 @@ public static class SettingsTextKeys
     public const string PluginsDetailsLabel = "Settings.Plugins.DetailsLabel";
     public const string PluginsResetButton = "Settings.Plugins.ResetButton";
     public const string PluginsSaveButton = "Settings.Plugins.SaveButton";
-    public const string PluginsLoadErrorToast = "Settings.Plugins.LoadErrorToast";
     public const string PluginsSavedToast = "Settings.Plugins.SavedToast";
     public const string PluginsUninstallLabel = "Settings.Plugins.UninstallLabel";
     public const string PluginsUninstallDisableRequiredTooltip = "Settings.Plugins.UninstallDisableRequiredTooltip";

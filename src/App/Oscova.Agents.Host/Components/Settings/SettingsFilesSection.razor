@@ -332,18 +332,16 @@
                 ["IsDirectory"] = isDirectory
             });
 
-        if (result.IsCancelled || string.IsNullOrWhiteSpace(result.Data))
+        if (result.IsCancelled)
         {
             return;
         }
 
-        await CreateEntryAsync(root, directory, isDirectory, result.Data);
+        await CreateEntryAsync(root, directory, isDirectory, result.Data!);
     }
 
-    private async Task CreateEntryAsync(FileRoot root, string directory, bool isDirectory, string itemName)
+    private async Task CreateEntryAsync(FileRoot root, string directory, bool isDirectory, string name)
     {
-        var name = itemName.Trim();
-
         await RunAsync(v => _isBusy = v, async () =>
         {
             if (isDirectory)

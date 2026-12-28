@@ -258,8 +258,7 @@ else
     {
         await RunAsync(value => _isLoading = value, async () =>
         {
-            _summary = await Http.GetFromJsonAsync<PluginSettingsSummary>(ApiRoutes.PluginSettings.Configuration)
-                ?? throw new InvalidOperationException(Loc.GetOrDefault(SettingsTextKeys.PluginsLoadErrorToast, "Plugin settings response was empty."));
+            _summary = await Http.GetFromJsonAsync<PluginSettingsSummary>(ApiRoutes.PluginSettings.Configuration);
             SetDraftFromSummary(preserveDraft);
         });
     }
@@ -273,8 +272,7 @@ else
             {
                 // Each attempt reapplies the original toggles to the latest plugin settings.
                 (_savedEnabledPluginIds, _draftEnabledPluginIds) = (savedIds, draftIds);
-                _summary = await Http.GetFromJsonAsync<PluginSettingsSummary>(ApiRoutes.PluginSettings.Configuration)
-                    ?? throw new InvalidOperationException(Loc.GetOrDefault(SettingsTextKeys.PluginsLoadErrorToast, "Plugin settings response was empty."));
+                _summary = await Http.GetFromJsonAsync<PluginSettingsSummary>(ApiRoutes.PluginSettings.Configuration);
                 SetDraftFromSummary(preserveDraft: true);
 
                 using var response = await Http.PutAsJsonAsync(
@@ -283,8 +281,7 @@ else
                 if (response.StatusCode == HttpStatusCode.Conflict) { return false; }
 
                 response.EnsureSuccessStatusCode();
-                _summary = await response.Content.ReadFromJsonAsync<PluginSettingsSummary>()
-                    ?? throw new InvalidOperationException(Loc.GetOrDefault(SettingsTextKeys.PluginsLoadErrorToast, "Plugin settings response was empty."));
+                _summary = await response.Content.ReadFromJsonAsync<PluginSettingsSummary>();
                 SetDraftFromSummary();
                 return true;
             });
@@ -310,10 +307,7 @@ else
             using var response = await Http.DeleteAsync(
                 $"{ApiRoutes.PluginSettings.Configuration}/{Uri.EscapeDataString(plugin.Id!)}");
             response.EnsureSuccessStatusCode();
-            _summary = await response.Content.ReadFromJsonAsync<PluginSettingsSummary>()
-                ?? throw new InvalidOperationException(Loc.GetOrDefault(
-                    SettingsTextKeys.PluginsLoadErrorToast,
-                    "Plugin settings response was empty."));
+            _summary = await response.Content.ReadFromJsonAsync<PluginSettingsSummary>();
             SetDraftFromSummary(preserveDraft: true);
         }, Loc.GetOrDefault(SettingsTextKeys.PluginsUninstalledToast, "Plugin uninstalled."));
     }
@@ -346,18 +340,13 @@ else
 
     private void SetDraftActivation(PluginSettingsEntry plugin, ChangeEventArgs args)
     {
-        if (!plugin.CanConfigure || string.IsNullOrWhiteSpace(plugin.Id))
-        {
-            return;
-        }
-
         if (args.Value is bool isEnabled && isEnabled)
         {
-            _draftEnabledPluginIds.Add(plugin.Id);
+            _draftEnabledPluginIds.Add(plugin.Id!);
         }
         else
         {
-            _draftEnabledPluginIds.Remove(plugin.Id);
+            _draftEnabledPluginIds.Remove(plugin.Id!);
         }
     }
 
@@ -370,8 +359,6 @@ else
         plugin.CanConfigure || plugin.Status is PluginRuntimeStatus.Inactive or PluginRuntimeStatus.UnavailableOnPlatform;
 
     private bool CanUninstall(PluginSettingsEntry plugin) =>
-        IsRemovable(plugin) &&
-        !string.IsNullOrWhiteSpace(plugin.Id) &&
         !plugin.EnabledAtStartup &&
         !plugin.LoadOnNextRestart &&
         !IsEnabledInDraft(plugin);

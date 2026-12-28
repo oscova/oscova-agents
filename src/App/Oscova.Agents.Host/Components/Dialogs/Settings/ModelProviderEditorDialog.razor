@@ -888,11 +888,6 @@
     protected override async Task OnInitializedAsync()
     {
         _availableProviderTypes = DialogInstance.Get<List<string>?>("AvailableProviderTypes", null) ?? [];
-        if (_availableProviderTypes.Count == 0)
-        {
-            _availableProviderTypes = [.. ModelProviderEditorDefaults.BuiltInProviderTypes];
-        }
-
         _providerTypeDefaults = DialogInstance.Get<List<ProviderTypeDefault>?>("ProviderTypeDefaults", null) ?? [];
         var provider = DialogInstance.Get<ModelProviderConfig?>("Provider", null);
         _originalConfig = provider?.Clone();

@@ -823,7 +823,6 @@
 	<data name="Settings.Plugins.DetailsLabel"><value>Lihat detail untuk {0}</value></data>
 	<data name="Settings.Plugins.ResetButton"><value>Atur ulang</value></data>
 	<data name="Settings.Plugins.SaveButton"><value>Simpan Pengaturan Plugin</value></data>
-	<data name="Settings.Plugins.LoadErrorToast"><value>Respons pengaturan plugin kosong.</value></data>
 	<data name="Settings.Plugins.SavedToast"><value>Pengaturan plugin disimpan.</value></data>
 	<data name="Settings.Plugins.UninstallLabel"><value>Copot pemasangan {0}</value></data>
 	<data name="Settings.Plugins.UninstallDisableRequiredTooltip"><value>Nonaktifkan dan simpan terlebih dahulu.</value></data>

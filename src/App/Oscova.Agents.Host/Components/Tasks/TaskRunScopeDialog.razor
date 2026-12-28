@@ -46,9 +46,6 @@
             <div>
                 <h4 class="mb-3 text-base font-semibold">@Loc.GetOrDefault(SettingsTextKeys.AgentsAllowedToolsTitle, "Allowed Tools")</h4>
                 <SettingsToolsTable ToolGroups="@ToolGroups"
-                                    ShowSelection="true"
-                                    ShowEnabledOnlyFilter="true"
-                                    ShowPolicyControls="true"
                                     SelectedToolNames="@_allowedToolNames"
                                     ToolApprovalModes="@_toolApprovalModes"
                                     ShowPinning="@_isToolSearchEnabled"

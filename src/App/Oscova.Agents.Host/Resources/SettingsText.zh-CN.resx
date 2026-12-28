@@ -823,7 +823,6 @@
 	<data name="Settings.Plugins.DetailsLabel"><value>查看 {0} 的详情</value></data>
 	<data name="Settings.Plugins.ResetButton"><value>重置</value></data>
 	<data name="Settings.Plugins.SaveButton"><value>保存插件设置</value></data>
-	<data name="Settings.Plugins.LoadErrorToast"><value>插件设置响应为空。</value></data>
 	<data name="Settings.Plugins.SavedToast"><value>插件设置已保存。</value></data>
 	<data name="Settings.Plugins.UninstallLabel"><value>卸载 {0}</value></data>
 	<data name="Settings.Plugins.UninstallDisableRequiredTooltip"><value>请先禁用并保存。</value></data>

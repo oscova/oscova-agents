@@ -169,12 +169,7 @@ else
 
     private Task OnSoundVolumeChangedAsync(ChangeEventArgs e)
     {
-        var text = e.Value?.ToString();
-        var percent = double.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out var parsed)
-            ? parsed
-            : Math.Round(SoundSettings.Volume * 100);
-
-        return SaveSoundSettingsAsync(() => SoundSettings.Volume = Math.Clamp(percent, 0d, 100d) / 100d);
+        return SaveSoundSettingsAsync(() => SoundSettings.Volume = double.Parse(e.Value!.ToString()!, CultureInfo.InvariantCulture) / 100d);
     }
 
     private Task OnCueChangedAsync(SoundCue cue, ChangeEventArgs e)

@@ -823,7 +823,6 @@
 	<data name="Settings.Plugins.DetailsLabel"><value>Ver detalhes de {0}</value></data>
 	<data name="Settings.Plugins.ResetButton"><value>Redefinir</value></data>
 	<data name="Settings.Plugins.SaveButton"><value>Salvar configurações de plugins</value></data>
-	<data name="Settings.Plugins.LoadErrorToast"><value>A resposta das configurações do plugin estava vazia.</value></data>
 	<data name="Settings.Plugins.SavedToast"><value>Configurações de plugins salvas.</value></data>
 	<data name="Settings.Plugins.UninstallLabel"><value>Desinstalar {0}</value></data>
 	<data name="Settings.Plugins.UninstallDisableRequiredTooltip"><value>Desative e salve primeiro.</value></data>

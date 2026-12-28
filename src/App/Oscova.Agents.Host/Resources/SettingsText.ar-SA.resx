@@ -823,7 +823,6 @@
 	<data name="Settings.Plugins.DetailsLabel"><value>عرض التفاصيل لـ {0}</value></data>
 	<data name="Settings.Plugins.ResetButton"><value>إعادة تعيين</value></data>
 	<data name="Settings.Plugins.SaveButton"><value>حفظ إعدادات المكون الإضافي</value></data>
-	<data name="Settings.Plugins.LoadErrorToast"><value>كانت استجابة إعدادات المكون الإضافي فارغة.</value></data>
 	<data name="Settings.Plugins.SavedToast"><value>تم حفظ إعدادات المكون الإضافي.</value></data>
 	<data name="Settings.Plugins.UninstallLabel"><value>إلغاء تثبيت {0}</value></data>
 	<data name="Settings.Plugins.UninstallDisableRequiredTooltip"><value>قم بالتعطيل والحفظ أولاً.</value></data>

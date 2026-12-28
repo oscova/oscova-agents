@@ -78,11 +78,7 @@ public sealed partial class SettingsApiClient(HttpClient httpClient) : ApiClient
 
         if (response.StatusCode == HttpStatusCode.Conflict && response.Content.Headers.ContentType?.MediaType == "application/json")
         {
-            var json = await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
-            if (json.TrimStart().StartsWith('{'))
-            {
-                return System.Text.Json.JsonSerializer.Deserialize<ErrorResult>(json, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
-            }
+            return await response.Content.ReadFromJsonAsync<ErrorResult>(ct).ConfigureAwait(false);
         }
 
         if (response.StatusCode is HttpStatusCode.Conflict or HttpStatusCode.BadRequest)
@@ -100,21 +96,6 @@ public sealed partial class SettingsApiClient(HttpClient httpClient) : ApiClient
         if (string.IsNullOrWhiteSpace(raw))
         {
             return fallback;
-        }
-
-        // BadRequest("text")/Conflict("text") under [ApiController] serializes as a JSON-encoded string.
-        // ProblemDetails/ValidationProblemDetails come back as objects â€” keep the raw body in that case.
-        var trimmed = raw.TrimStart();
-        if (trimmed.StartsWith('"'))
-        {
-            try
-            {
-                return System.Text.Json.JsonSerializer.Deserialize<string>(raw) ?? fallback;
-            }
-            catch (System.Text.Json.JsonException)
-            {
-                return raw;
-            }
         }
 
         try

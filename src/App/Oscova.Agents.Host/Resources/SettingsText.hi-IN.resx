@@ -823,7 +823,6 @@
 	<data name="Settings.Plugins.DetailsLabel"><value>{0} के लिए विवरण देखें</value></data>
 	<data name="Settings.Plugins.ResetButton"><value>रीसेट करें</value></data>
 	<data name="Settings.Plugins.SaveButton"><value>प्लगइन सेटिंग्स सहेजें</value></data>
-	<data name="Settings.Plugins.LoadErrorToast"><value>प्लगइन सेटिंग्स प्रतिक्रिया खाली थी।</value></data>
 	<data name="Settings.Plugins.SavedToast"><value>प्लगइन सेटिंग्स सहेजी गईं।</value></data>
 	<data name="Settings.Plugins.UninstallLabel"><value>{0} अनइंस्टॉल करें</value></data>
 	<data name="Settings.Plugins.UninstallDisableRequiredTooltip"><value>पहले अक्षम करें और सहेजें।</value></data>

@@ -823,7 +823,6 @@
 	<data name="Settings.Plugins.DetailsLabel"><value>{0} کی تفصیلات دیکھیں</value></data>
 	<data name="Settings.Plugins.ResetButton"><value>ری سیٹ کریں</value></data>
 	<data name="Settings.Plugins.SaveButton"><value>پلگ ان کی ترتیبات محفوظ کریں</value></data>
-	<data name="Settings.Plugins.LoadErrorToast"><value>پلگ ان کی ترتیبات کا جواب خالی تھا۔</value></data>
 	<data name="Settings.Plugins.SavedToast"><value>پلگ ان کی ترتیبات محفوظ ہو گئیں۔</value></data>
 	<data name="Settings.Plugins.UninstallLabel"><value>{0} ان انسٹال کریں</value></data>
 	<data name="Settings.Plugins.UninstallDisableRequiredTooltip"><value>پہلے غیر فعال اور محفوظ کریں۔</value></data>

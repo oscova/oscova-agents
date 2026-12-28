@@ -14,9 +14,6 @@ internal static class ModelProviderEditorDefaults
             .GroupBy(preset => preset.Type, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.First().Clone(), StringComparer.Ordinal);
 
-    internal static IReadOnlyList<string> BuiltInProviderTypes =>
-        [.. PresetsByType.Keys.OrderBy(type => type, StringComparer.Ordinal)];
-
     internal static bool TryGetPreset(string type, out ModelProviderConfig preset)
     {
         if (PresetsByType.TryGetValue(type, out var foundPreset))

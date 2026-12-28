@@ -815,7 +815,6 @@
 	<data name="Settings.Plugins.DetailsLabel"><value>Ver detalles de {0}</value></data>
 	<data name="Settings.Plugins.ResetButton"><value>Restablecer</value></data>
 	<data name="Settings.Plugins.SaveButton"><value>Guardar configuración de plugins</value></data>
-	<data name="Settings.Plugins.LoadErrorToast"><value>La respuesta de configuración de plugins estaba vacía.</value></data>
 	<data name="Settings.Plugins.SavedToast"><value>Configuración de plugins guardada.</value></data>
 	<data name="Settings.Plugins.UninstallLabel"><value>Desinstalar {0}</value></data>
 	<data name="Settings.Plugins.UninstallDisableRequiredTooltip"><value>Desactiva y guarda primero.</value></data>

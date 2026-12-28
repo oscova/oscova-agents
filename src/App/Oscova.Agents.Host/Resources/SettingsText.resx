@@ -823,7 +823,6 @@
 	<data name="Settings.Plugins.DetailsLabel"><value>View details for {0}</value></data>
 	<data name="Settings.Plugins.ResetButton"><value>Reset</value></data>
 	<data name="Settings.Plugins.SaveButton"><value>Save Plugin Settings</value></data>
-	<data name="Settings.Plugins.LoadErrorToast"><value>Plugin settings response was empty.</value></data>
 	<data name="Settings.Plugins.SavedToast"><value>Plugin settings saved.</value></data>
 	<data name="Settings.Plugins.UninstallLabel"><value>Uninstall {0}</value></data>
 	<data name="Settings.Plugins.UninstallDisableRequiredTooltip"><value>Disable and save first.</value></data>
