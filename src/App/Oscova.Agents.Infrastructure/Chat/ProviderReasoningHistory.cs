@@ -11,10 +11,12 @@ internal static class ProviderReasoningHistory
     // Claude and Gemini share the same signature field. Only the issuer can replay its reasoning.
     internal static ChatClientBuilder UseNativeReasoning(this ChatClientBuilder builder, string provider)
     {
-        // Claude also rejects earlier thinking when the caller disables it.
+        // Claude also rejects earlier thinking when the caller disables it, and a thought without its closing signature.
+        // The signature arrives last, so a thought cut off by Stop never has one.
         IEnumerable<ChatMessage> History(IEnumerable<ChatMessage> messages, ChatOptions? options) =>
             Filter(messages, item =>
-                (provider != ModelProviderKeys.Anthropic || options?.Reasoning?.Effort != ReasoningEffort.None) &&
+                (provider != ModelProviderKeys.Anthropic ||
+                    (options?.Reasoning?.Effort != ReasoningEffort.None && !string.IsNullOrEmpty(item.ProtectedData))) &&
                 item.AdditionalProperties?.GetValueOrDefault(ProviderKey)?.ToString() == provider);
 
         // Joined stream chunks inherit the first chunk's properties.
