@@ -783,7 +783,6 @@
 	<data name="Chat.ApprovalModeAutoReject"><value>Tolak otomatis</value></data>
 	<data name="Chat.ThinkingLabel"><value>Sedang berpikir</value></data>
 	<data name="Chat.ThoughtDurationManyFormat"><value>Berpikir selama {0:F3} detik</value></data>
-	<data name="Chat.ThoughtDurationOneFormat"><value>Berpikir selama {0:F3} detik</value></data>
 	<data name="Chat.ResponseCopyLabel"><value>Salin</value></data>
 	<data name="Chat.ResponseCopiedLabel"><value>Tersalin</value></data>
 	<data name="Chat.ResponseCopyFailed"><value>Tidak dapat menyalin.</value></data>

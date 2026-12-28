@@ -563,7 +563,6 @@
 	<data name="Common.ProfilePicture.ChooseFromGallery"><value>অন্তর্নির্মিত ছবি</value></data>
 	<data name="Common.ProfilePicture.Current"><value>বর্তমান</value></data>
 	<data name="Common.ProfilePicture.GalleryDescription"><value>একটি অন্তর্নির্মিত প্রোফাইল ছবি বেছে নিন বা আপনার নিজের আপলোড করুন।</value></data>
-	<data name="Common.ProfilePicture.GalleryEmpty"><value>এই মুহূর্তে কোনো অন্তর্নির্মিত ছবি উপলব্ধ নেই।</value></data>
 	<data name="Common.ProfilePicture.GalleryLoadFailed"><value>ছবি গ্যালারি লোড করা যায়নি।</value></data>
 	<data name="Common.ProfilePicture.GalleryTitle"><value>একটি ছবি বেছে নিন</value></data>
 	<data name="Common.ProfilePictureRequirements"><value>PNG, JPEG, বা WebP। সর্বোচ্চ ২ MB।</value></data>
@@ -579,7 +578,6 @@
 	<data name="Common.Wallpaper.Effects"><value>ওয়ালপেপার এবং গ্লাস প্রভাব</value></data>
 	<data name="Common.Wallpaper.EffectsDescription"><value>ওয়ালপেপার সরাতে এবং নিরেট, অস্বচ্ছ পৃষ্ঠ ব্যবহার করতে বন্ধ করুন।</value></data>
 	<data name="Common.Wallpaper.GalleryDescription"><value>একটি অন্তর্নির্মিত ওয়ালপেপার বেছে নিন বা আপনার নিজের আপলোড করুন।</value></data>
-	<data name="Common.Wallpaper.GalleryEmpty"><value>এই মুহূর্তে কোনো অন্তর্নির্মিত ওয়ালপেপার উপলব্ধ নেই।</value></data>
 	<data name="Common.Wallpaper.GalleryLoadFailed"><value>ওয়ালপেপার গ্যালারি লোড করা যায়নি।</value></data>
 	<data name="Common.Wallpaper.GalleryTitle"><value>একটি ওয়ালপেপার বেছে নিন</value></data>
 	<data name="Common.Wallpaper.Requirements"><value>PNG, JPEG, বা WebP। সর্বোচ্চ 10 MB। 1920 × 1080 প্রস্তাবিত।</value></data>

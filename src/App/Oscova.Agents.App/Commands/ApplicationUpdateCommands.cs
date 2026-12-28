@@ -285,12 +285,6 @@ public sealed class ApplicationUpdateCommand(
             {
                 var retry = new ApplicationUpdateSettings { Version = operation.SourceVersion };
                 await UpdateAsync(retry, interactive, ct).ConfigureAwait(false);
-                return;
-            }
-
-            if (await new ConfirmationPrompt("Open the update folder?") { DefaultValue = false }.ShowAsync(AnsiConsole.Console, ct).ConfigureAwait(false))
-            {
-                OpenFolder(directory);
             }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -298,12 +292,6 @@ public sealed class ApplicationUpdateCommand(
             CliOutput.Error(ex.Message);
             CliOutput.Info($"Follow {Path.Combine(directory, ApplicationUpdateFiles.RecoveryInstructionsFileName)} to recover by hand.");
         }
-    }
-
-    private static void OpenFolder(string directory)
-    {
-        var opener = OperatingSystem.IsWindows() ? "explorer" : OperatingSystem.IsMacOS() ? "open" : "xdg-open";
-        using var process = Process.Start(new ProcessStartInfo { FileName = opener, ArgumentList = { directory }, UseShellExecute = false });
     }
 }
 

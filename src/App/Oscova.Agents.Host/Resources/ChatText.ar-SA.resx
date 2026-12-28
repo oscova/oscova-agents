@@ -783,7 +783,6 @@
 	<data name="Chat.ApprovalModeAutoReject"><value>رفض تلقائي</value></data>
 	<data name="Chat.ThinkingLabel"><value>يفكر</value></data>
 	<data name="Chat.ThoughtDurationManyFormat"><value>فكّر لمدة {0:F3} ثانية</value></data>
-	<data name="Chat.ThoughtDurationOneFormat"><value>فكّر لمدة {0:F3} ثانية</value></data>
 	<data name="Chat.ResponseCopyLabel"><value>نسخ</value></data>
 	<data name="Chat.ResponseCopiedLabel"><value>تم النسخ</value></data>
 	<data name="Chat.ResponseCopyFailed"><value>تعذر النسخ.</value></data>

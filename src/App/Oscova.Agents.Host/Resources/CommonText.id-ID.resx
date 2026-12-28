@@ -563,7 +563,6 @@
 	<data name="Common.ProfilePicture.ChooseFromGallery"><value>Gambar bawaan</value></data>
 	<data name="Common.ProfilePicture.Current"><value>Saat ini</value></data>
 	<data name="Common.ProfilePicture.GalleryDescription"><value>Pilih foto profil bawaan atau unggah foto Anda sendiri.</value></data>
-	<data name="Common.ProfilePicture.GalleryEmpty"><value>Tidak ada gambar bawaan yang tersedia saat ini.</value></data>
 	<data name="Common.ProfilePicture.GalleryLoadFailed"><value>Gagal memuat galeri gambar.</value></data>
 	<data name="Common.ProfilePicture.GalleryTitle"><value>Pilih gambar</value></data>
 	<data name="Common.ProfilePictureRequirements"><value>PNG, JPEG, atau WebP. Maks 2 MB.</value></data>
@@ -579,7 +578,6 @@
 	<data name="Common.Wallpaper.Effects"><value>Efek kertas dinding dan kaca</value></data>
 	<data name="Common.Wallpaper.EffectsDescription"><value>Nonaktifkan untuk menghapus kertas dinding dan menggunakan permukaan padat yang tidak transparan.</value></data>
 	<data name="Common.Wallpaper.GalleryDescription"><value>Pilih kertas dinding bawaan atau unggah milik Anda sendiri.</value></data>
-	<data name="Common.Wallpaper.GalleryEmpty"><value>Tidak ada kertas dinding bawaan yang tersedia saat ini.</value></data>
 	<data name="Common.Wallpaper.GalleryLoadFailed"><value>Gagal memuat galeri kertas dinding.</value></data>
 	<data name="Common.Wallpaper.GalleryTitle"><value>Pilih kertas dinding</value></data>
 	<data name="Common.Wallpaper.Requirements"><value>PNG, JPEG, atau WebP. Maks 10 MB. Disarankan 1920 × 1080.</value></data>

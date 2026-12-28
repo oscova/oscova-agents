@@ -563,7 +563,6 @@
 	<data name="Common.ProfilePicture.ChooseFromGallery"><value>الصور المضمنة</value></data>
 	<data name="Common.ProfilePicture.Current"><value>الحالي</value></data>
 	<data name="Common.ProfilePicture.GalleryDescription"><value>اختر صورة ملف شخصي مضمنة أو قم برفع صورتك الخاصة.</value></data>
-	<data name="Common.ProfilePicture.GalleryEmpty"><value>لا تتوفر صور مضمنة في الوقت الحالي.</value></data>
 	<data name="Common.ProfilePicture.GalleryLoadFailed"><value>تعذر تحميل معرض الصور.</value></data>
 	<data name="Common.ProfilePicture.GalleryTitle"><value>اختر صورة</value></data>
 	<data name="Common.ProfilePictureRequirements"><value>PNG أو JPEG أو WebP. الحد الأقصى 2 ميغابايت.</value></data>
@@ -579,7 +578,6 @@
 	<data name="Common.Wallpaper.Effects"><value>تأثيرات الخلفية والزجاج</value></data>
 	<data name="Common.Wallpaper.EffectsDescription"><value>قم بإيقاف التشغيل لإزالة خلفية الشاشة واستخدام أسطح صلبة غير شفافة.</value></data>
 	<data name="Common.Wallpaper.GalleryDescription"><value>اختر خلفية شاشة مضمنة أو قم برفع خلفيتك الخاصة.</value></data>
-	<data name="Common.Wallpaper.GalleryEmpty"><value>لا تتوفر خلفيات شاشة مضمنة في الوقت الحالي.</value></data>
 	<data name="Common.Wallpaper.GalleryLoadFailed"><value>تعذر تحميل معرض خلفيات الشاشة.</value></data>
 	<data name="Common.Wallpaper.GalleryTitle"><value>اختر خلفية شاشة</value></data>
 	<data name="Common.Wallpaper.Requirements"><value>PNG أو JPEG أو WebP. الحد الأقصى 10 ميغابايت. يوصى بـ 1920 × 1080.</value></data>

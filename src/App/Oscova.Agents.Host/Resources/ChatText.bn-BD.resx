@@ -783,7 +783,6 @@
 	<data name="Chat.ApprovalModeAutoReject"><value>স্বয়ংক্রিয় প্রত্যাখ্যান</value></data>
 	<data name="Chat.ThinkingLabel"><value>ভাবছে</value></data>
 	<data name="Chat.ThoughtDurationManyFormat"><value>{0:F3} সেকেন্ড ভেবেছে</value></data>
-	<data name="Chat.ThoughtDurationOneFormat"><value>{0:F3} সেকেন্ড ভেবেছে</value></data>
 	<data name="Chat.ResponseCopyLabel"><value>কপি করুন</value></data>
 	<data name="Chat.ResponseCopiedLabel"><value>কপি করা হয়েছে</value></data>
 	<data name="Chat.ResponseCopyFailed"><value>কপি করা যায়নি।</value></data>

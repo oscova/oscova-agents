@@ -563,7 +563,6 @@
 	<data name="Common.ProfilePicture.ChooseFromGallery"><value>内置图片</value></data>
 	<data name="Common.ProfilePicture.Current"><value>当前</value></data>
 	<data name="Common.ProfilePicture.GalleryDescription"><value>选择内置头像或上传您自己的图片。</value></data>
-	<data name="Common.ProfilePicture.GalleryEmpty"><value>当前没有可用的内置图片。</value></data>
 	<data name="Common.ProfilePicture.GalleryLoadFailed"><value>无法加载图片图库。</value></data>
 	<data name="Common.ProfilePicture.GalleryTitle"><value>选择图片</value></data>
 	<data name="Common.ProfilePictureRequirements"><value>PNG、JPEG 或 WebP。最大 2 MB。</value></data>
@@ -579,7 +578,6 @@
 	<data name="Common.Wallpaper.Effects"><value>壁纸和毛玻璃效果</value></data>
 	<data name="Common.Wallpaper.EffectsDescription"><value>关闭以移除壁纸并使用不透明的纯色表面。</value></data>
 	<data name="Common.Wallpaper.GalleryDescription"><value>选择内置壁纸或上传您自己的图片。</value></data>
-	<data name="Common.Wallpaper.GalleryEmpty"><value>当前没有可用的内置壁纸。</value></data>
 	<data name="Common.Wallpaper.GalleryLoadFailed"><value>无法加载壁纸库。</value></data>
 	<data name="Common.Wallpaper.GalleryTitle"><value>选择壁纸</value></data>
 	<data name="Common.Wallpaper.Requirements"><value>PNG、JPEG 或 WebP。最大 10 MB。推荐 1920 × 1080。</value></data>

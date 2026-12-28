@@ -563,7 +563,6 @@
 	<data name="Common.ProfilePicture.ChooseFromGallery"><value>بلٹ ان تصاویر</value></data>
 	<data name="Common.ProfilePicture.Current"><value>موجودہ</value></data>
 	<data name="Common.ProfilePicture.GalleryDescription"><value>بلٹ ان پروفائل تصویر منتخب کریں یا اپنی تصویر اپ لوڈ کریں۔</value></data>
-	<data name="Common.ProfilePicture.GalleryEmpty"><value>اس وقت کوئی بلٹ ان تصاویر دستیاب نہیں ہیں۔</value></data>
 	<data name="Common.ProfilePicture.GalleryLoadFailed"><value>تصویری گیلری لوڈ نہیں ہو سکی۔</value></data>
 	<data name="Common.ProfilePicture.GalleryTitle"><value>ایک تصویر منتخب کریں</value></data>
 	<data name="Common.ProfilePictureRequirements"><value>PNG، JPEG، یا WebP۔ زیادہ سے زیادہ 2 MB۔</value></data>
@@ -579,7 +578,6 @@
 	<data name="Common.Wallpaper.Effects"><value>وال پیپر اور شیشے کے اثرات</value></data>
 	<data name="Common.Wallpaper.EffectsDescription"><value>وال پیپر ہٹانے اور ٹھوس، غیر شفاف سطحیں استعمال کرنے کے لیے بند کریں۔</value></data>
 	<data name="Common.Wallpaper.GalleryDescription"><value>بلٹ ان وال پیپر منتخب کریں یا اپنا وال پیپر اپ لوڈ کریں۔</value></data>
-	<data name="Common.Wallpaper.GalleryEmpty"><value>اس وقت کوئی بلٹ ان وال پیپرز دستیاب نہیں ہیں۔</value></data>
 	<data name="Common.Wallpaper.GalleryLoadFailed"><value>وال پیپر گیلری لوڈ نہیں ہو سکی۔</value></data>
 	<data name="Common.Wallpaper.GalleryTitle"><value>وال پیپر منتخب کریں</value></data>
 	<data name="Common.Wallpaper.Requirements"><value>PNG، JPEG، یا WebP۔ زیادہ سے زیادہ 10 MB۔ 1920 × 1080 تجویز کردہ۔</value></data>

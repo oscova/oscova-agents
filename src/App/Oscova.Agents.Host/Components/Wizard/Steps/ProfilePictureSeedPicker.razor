@@ -22,13 +22,6 @@ else if (_loadFailed)
         </button>
     </div>
 }
-else if (_seedNames.Count == 0)
-{
-    <div role="alert" class="alert alert-info alert-soft">
-        <span class="iconify lucide--info size-5" aria-hidden="true"></span>
-        <span>@CommonLoc.GetOrDefault(CommonTextKeys.ProfilePictureGalleryEmpty, "No built-in pictures are available right now.")</span>
-    </div>
-}
 else
 {
     <div aria-describedby="@AriaDescribedBy" class="overflow-x-auto pb-2">

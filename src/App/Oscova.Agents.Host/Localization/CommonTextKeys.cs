@@ -101,7 +101,6 @@ public static class CommonTextKeys
     public const string ProfilePictureChooseFromGallery = "Common.ProfilePicture.ChooseFromGallery";
     public const string ProfilePictureCurrent = "Common.ProfilePicture.Current";
     public const string ProfilePictureGalleryDescription = "Common.ProfilePicture.GalleryDescription";
-    public const string ProfilePictureGalleryEmpty = "Common.ProfilePicture.GalleryEmpty";
     public const string ProfilePictureGalleryLoadFailed = "Common.ProfilePicture.GalleryLoadFailed";
     public const string ProfilePictureGalleryTitle = "Common.ProfilePicture.GalleryTitle";
     public const string ProfilePictureRequirements = "Common.ProfilePictureRequirements";
@@ -117,7 +116,6 @@ public static class CommonTextKeys
     public const string WallpaperEffects = "Common.Wallpaper.Effects";
     public const string WallpaperEffectsDescription = "Common.Wallpaper.EffectsDescription";
     public const string WallpaperGalleryDescription = "Common.Wallpaper.GalleryDescription";
-    public const string WallpaperGalleryEmpty = "Common.Wallpaper.GalleryEmpty";
     public const string WallpaperGalleryLoadFailed = "Common.Wallpaper.GalleryLoadFailed";
     public const string WallpaperGalleryTitle = "Common.Wallpaper.GalleryTitle";
     public const string WallpaperRequirements = "Common.Wallpaper.Requirements";

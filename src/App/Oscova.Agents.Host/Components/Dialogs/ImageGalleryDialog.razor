@@ -33,13 +33,6 @@
                         }
                     </div>
                 }
-                else if (_seedNames.Count == 0)
-                {
-                    <div role="alert" class="alert alert-info alert-soft">
-                        <span class="iconify lucide--info size-5" aria-hidden="true"></span>
-                        <span>@GalleryEmptyLabel</span>
-                    </div>
-                }
                 else
                 {
                     <div class="space-y-2">
@@ -205,9 +198,6 @@
     private string SidePreviewClass => IsWallpaper
         ? "aspect-video w-full overflow-hidden rounded-box border border-base-300 bg-base-200"
         : "mask mask-squircle h-32 w-32 bg-base-200";
-    private string GalleryEmptyLabel => IsWallpaper
-        ? CommonLoc.GetOrDefault(CommonTextKeys.WallpaperGalleryEmpty, "No built-in wallpapers are available right now.")
-        : CommonLoc.GetOrDefault(CommonTextKeys.ProfilePictureGalleryEmpty, "No built-in pictures are available right now.");
     private string ChooseFromGalleryLabel => IsWallpaper
         ? CommonLoc.GetOrDefault(CommonTextKeys.WallpaperChooseFromGallery, "Built-in wallpapers")
         : CommonLoc.GetOrDefault(CommonTextKeys.ProfilePictureChooseFromGallery, "Built-in pictures");

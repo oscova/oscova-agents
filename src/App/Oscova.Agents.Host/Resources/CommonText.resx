@@ -534,7 +534,6 @@
 	<data name="Common.ProfilePicture.ChooseFromGallery"><value>Built-in pictures</value></data>
 	<data name="Common.ProfilePicture.Current"><value>Current</value></data>
 	<data name="Common.ProfilePicture.GalleryDescription"><value>Pick a built-in profile picture or upload your own.</value></data>
-	<data name="Common.ProfilePicture.GalleryEmpty"><value>No built-in pictures are available right now.</value></data>
 	<data name="Common.ProfilePicture.GalleryLoadFailed"><value>Could not load the picture gallery.</value></data>
 	<data name="Common.ProfilePicture.GalleryTitle"><value>Choose a picture</value></data>
 	<data name="Common.ProfilePictureRequirements"><value>PNG, JPEG, or WebP. 2 MB max.</value></data>
@@ -550,7 +549,6 @@
 	<data name="Common.Wallpaper.Effects"><value>Wallpaper and glass effects</value></data>
 	<data name="Common.Wallpaper.EffectsDescription"><value>Turn off to remove the wallpaper and use solid, non-transparent surfaces.</value></data>
 	<data name="Common.Wallpaper.GalleryDescription"><value>Pick a built-in wallpaper or upload your own.</value></data>
-	<data name="Common.Wallpaper.GalleryEmpty"><value>No built-in wallpapers are available right now.</value></data>
 	<data name="Common.Wallpaper.GalleryLoadFailed"><value>Could not load the wallpaper gallery.</value></data>
 	<data name="Common.Wallpaper.GalleryTitle"><value>Choose a wallpaper</value></data>
 	<data name="Common.Wallpaper.Requirements"><value>PNG, JPEG, or WebP. 10 MB max. 1920 × 1080 recommended.</value></data>

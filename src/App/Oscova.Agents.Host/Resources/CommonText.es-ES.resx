@@ -534,7 +534,6 @@
 	<data name="Common.ProfilePicture.ChooseFromGallery"><value>Imágenes incluidas</value></data>
 	<data name="Common.ProfilePicture.Current"><value>Actual</value></data>
 	<data name="Common.ProfilePicture.GalleryDescription"><value>Elige una foto de perfil incluida o sube la tuya.</value></data>
-	<data name="Common.ProfilePicture.GalleryEmpty"><value>No hay imágenes incluidas disponibles en este momento.</value></data>
 	<data name="Common.ProfilePicture.GalleryLoadFailed"><value>No se pudo cargar la galería de imágenes.</value></data>
 	<data name="Common.ProfilePicture.GalleryTitle"><value>Elige una imagen</value></data>
 	<data name="Common.ProfilePictureRequirements"><value>PNG, JPEG o WebP. Máximo 2 MB.</value></data>
@@ -550,7 +549,6 @@
 	<data name="Common.Wallpaper.Effects"><value>Fondo de pantalla y efectos de cristal</value></data>
 	<data name="Common.Wallpaper.EffectsDescription"><value>Desactívalo para quitar el fondo y usar superficies sólidas sin transparencia.</value></data>
 	<data name="Common.Wallpaper.GalleryDescription"><value>Elige un fondo incluido o sube el tuyo.</value></data>
-	<data name="Common.Wallpaper.GalleryEmpty"><value>No hay fondos incluidos disponibles en este momento.</value></data>
 	<data name="Common.Wallpaper.GalleryLoadFailed"><value>No se pudo cargar la galería de fondos.</value></data>
 	<data name="Common.Wallpaper.GalleryTitle"><value>Elige un fondo de pantalla</value></data>
 	<data name="Common.Wallpaper.Requirements"><value>PNG, JPEG o WebP. Máximo 10 MB. Se recomienda 1920 × 1080.</value></data>

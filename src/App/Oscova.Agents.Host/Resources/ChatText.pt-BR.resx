@@ -783,7 +783,6 @@
 	<data name="Chat.ApprovalModeAutoReject"><value>Rejeitar automaticamente</value></data>
 	<data name="Chat.ThinkingLabel"><value>Pensando</value></data>
 	<data name="Chat.ThoughtDurationManyFormat"><value>Pensou por {0:F3} segundos</value></data>
-	<data name="Chat.ThoughtDurationOneFormat"><value>Pensou por {0:F3} segundo</value></data>
 	<data name="Chat.ResponseCopyLabel"><value>Copiar</value></data>
 	<data name="Chat.ResponseCopiedLabel"><value>Copiado</value></data>
 	<data name="Chat.ResponseCopyFailed"><value>Não foi possível copiar.</value></data>

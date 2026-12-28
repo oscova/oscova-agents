@@ -563,7 +563,6 @@
 	<data name="Common.ProfilePicture.ChooseFromGallery"><value>Imagens integradas</value></data>
 	<data name="Common.ProfilePicture.Current"><value>Atual</value></data>
 	<data name="Common.ProfilePicture.GalleryDescription"><value>Escolha uma foto de perfil integrada ou envie a sua.</value></data>
-	<data name="Common.ProfilePicture.GalleryEmpty"><value>Nenhuma imagem integrada disponível no momento.</value></data>
 	<data name="Common.ProfilePicture.GalleryLoadFailed"><value>Não foi possível carregar a galeria de imagens.</value></data>
 	<data name="Common.ProfilePicture.GalleryTitle"><value>Escolher uma imagem</value></data>
 	<data name="Common.ProfilePictureRequirements"><value>PNG, JPEG ou WebP. Máx. de 2 MB.</value></data>
@@ -579,7 +578,6 @@
 	<data name="Common.Wallpaper.Effects"><value>Efeitos de papel de parede e vidro</value></data>
 	<data name="Common.Wallpaper.EffectsDescription"><value>Desative para remover o papel de parede e usar superfícies sólidas e não transparentes.</value></data>
 	<data name="Common.Wallpaper.GalleryDescription"><value>Escolha um papel de parede integrado ou envie o seu.</value></data>
-	<data name="Common.Wallpaper.GalleryEmpty"><value>Nenhum papel de parede integrado disponível no momento.</value></data>
 	<data name="Common.Wallpaper.GalleryLoadFailed"><value>Não foi possível carregar a galeria de papéis de parede.</value></data>
 	<data name="Common.Wallpaper.GalleryTitle"><value>Escolher um papel de parede</value></data>
 	<data name="Common.Wallpaper.Requirements"><value>PNG, JPEG ou WebP. Máx. de 10 MB. Recomendado 1920 × 1080.</value></data>

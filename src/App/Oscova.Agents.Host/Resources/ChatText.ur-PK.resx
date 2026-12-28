@@ -783,7 +783,6 @@
 	<data name="Chat.ApprovalModeAutoReject"><value>خودکار مسترد</value></data>
 	<data name="Chat.ThinkingLabel"><value>سوچ رہا ہے</value></data>
 	<data name="Chat.ThoughtDurationManyFormat"><value>{0:F3} سیکنڈ تک سوچا</value></data>
-	<data name="Chat.ThoughtDurationOneFormat"><value>{0:F3} سیکنڈ تک سوچا</value></data>
 	<data name="Chat.ResponseCopyLabel"><value>کاپی کریں</value></data>
 	<data name="Chat.ResponseCopiedLabel"><value>کاپی ہو گیا</value></data>
 	<data name="Chat.ResponseCopyFailed"><value>کاپی کرنے سے قاصر۔</value></data>

@@ -250,7 +250,6 @@ public static class ChatTextKeys
     public const string ThreadTitleLabel = "Chat.ThreadTitleLabel";
     public const string ThinkingLabel = "Chat.ThinkingLabel";
     public const string ThoughtDurationManyFormat = "Chat.ThoughtDurationManyFormat";
-    public const string ThoughtDurationOneFormat = "Chat.ThoughtDurationOneFormat";
     public const string TodoPanelProgressFormat = "Chat.TodoPanel.ProgressFormat";
     public const string TodoPanelTitle = "Chat.TodoPanel.Title";
     public const string FollowUpsLabel = "Chat.FollowUps.Label";

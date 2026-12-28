@@ -27,9 +27,10 @@
             }
 
             var seconds = Math.Max(0, Segment.Duration.TotalSeconds);
-            var key = seconds == 1 ? ChatTextKeys.ThoughtDurationOneFormat : ChatTextKeys.ThoughtDurationManyFormat;
-            var fallback = seconds == 1 ? "Thought for {0:F3} second" : "Thought for {0:F3} seconds";
-            return string.Format(System.Globalization.CultureInfo.CurrentCulture, Loc.GetOrDefault(key, fallback), seconds);
+            return string.Format(
+                System.Globalization.CultureInfo.CurrentCulture,
+                Loc.GetOrDefault(ChatTextKeys.ThoughtDurationManyFormat, "Thought for {0:F3} seconds"),
+                seconds);
         }
     }
 }
