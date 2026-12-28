@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Reflection;
 using System.Text.Json;
+using Oscova.Agents.Core.Cli;
 
 namespace Oscova.Agents.App.Cli;
 
@@ -42,12 +43,15 @@ public sealed class HostApiClient(IHttpClientFactory httpClientFactory)
 }
 
 /// <summary>
-/// Explains a call the host could not take: its own sentence when it refuses, such as while the Vault is locked, or a plain one when it is unreachable.
+/// Explains a call the host could not take: its own sentence when it refuses, such as while the Vault is locked, or a plain one when it is unreachable or wants a login.
 /// </summary>
 internal sealed class HostRefusalHandler : DelegatingHandler
 {
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
+        var host = request.RequestUri!.GetLeftPart(UriPartial.Authority);
+        // Looked up first, because Windows takes seconds to refuse a connection and a start can finish meanwhile.
+        var busy = request.RequestUri.IsLoopback && !StartCollisionChecker.IsListening(request.RequestUri.Port) && LocalHostControl.IsBusy();
         HttpResponseMessage response;
         try
         {
@@ -57,10 +61,18 @@ internal sealed class HostRefusalHandler : DelegatingHandler
             exception.HttpRequestError is HttpRequestError.ConnectionError or HttpRequestError.NameResolutionError)
         {
             // Says what the user can act on, and keeps the error kind that login and the gateway check before they recover.
-            var message = request.RequestUri!.IsLoopback
-                ? "The Oscova host is not running. Run 'oscova start' to start it."
-                : $"Could not reach the Oscova host at {request.RequestUri.GetLeftPart(UriPartial.Authority)}.";
+            var message = !request.RequestUri.IsLoopback ? $"Could not reach the Oscova host at {host}."
+                : busy ? LocalLifecycleLease.BusyMessage
+                : "The Oscova host is not running. Run 'oscova start' to start it.";
             throw new HttpRequestException(exception.HttpRequestError, message, exception);
+        }
+
+        if (response.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            response.Dispose();
+            throw new CliExitException(2, request.Headers.Authorization is null
+                ? $"Run 'oscova login --host {host}' first."
+                : $"Your CLI login for {host} is no longer valid. A restart of Oscova ends it. Run 'oscova login --host {host}' again.");
         }
 
         if (response.StatusCode == HttpStatusCode.Conflict &&

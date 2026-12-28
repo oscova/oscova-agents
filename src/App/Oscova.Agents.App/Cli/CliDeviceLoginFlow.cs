@@ -169,6 +169,9 @@ public sealed class CliDeviceLoginFlow(
                     };
 
                     await authStore.UpsertAsync(activeHost.HostUrl, entry, cancellationToken).ConfigureAwait(false);
+                    // Only an approved login replaces an old address in the settings.
+                    if (host.CorrectsConfig) { configStore.SetHost(activeHost.HostUrl); }
+
                     return new CliDeviceLoginResult(activeHost.HostUrl, entry);
                 }
 

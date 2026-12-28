@@ -20,14 +20,16 @@ public sealed record CliDiagnostic(string Check, string State, string Detail, st
 /// Runs read-only diagnostics on the CLI, its host connection, and its credentials.
 /// Reporting a broken environment is a successful run, so failed checks still exit 0.
 /// </summary>
-public sealed class DoctorCommand(CliSurfaceInspector inspector, CliHostResolver resolver, HostApiClient apiClient, CliPaths paths)
+public sealed class DoctorCommand(CliSurfaceInspector inspector, HostApiClient apiClient, CliPaths paths)
     : AsyncCommand<OscovaCommandSettings>
 {
     public override async Task<int> ExecuteAsync(CommandContext context, OscovaCommandSettings settings, CancellationToken cancellationToken)
     {
         CliOutput.Configure(settings);
         var report = await inspector.InspectAsync(settings, cancellationToken).ConfigureAwait(false);
-        var hostVersion = await VersionCommand.ReadHostVersionAsync(resolver, apiClient, settings, cancellationToken).ConfigureAwait(false);
+        var hostVersion = await VersionCommand.ReadHostVersionAsync(apiClient, report.TargetHostUrl, cancellationToken).ConfigureAwait(false);
+        // An Oscova that is starting already needs no second start.
+        var startCommand = report.Busy ? null : "oscova start";
 
         var checks = new List<CliDiagnostic>
         {
@@ -36,14 +38,12 @@ public sealed class DoctorCommand(CliSurfaceInspector inspector, CliHostResolver
             // A successful remote version read proves reachability without local ownership.
             report.HostRunning || hostVersion is not null
                 ? new CliDiagnostic("Host reachable", CliDiagnostic.Pass, "the host is running")
-                : new CliDiagnostic("Host reachable", CliDiagnostic.Fail, "no host answered", "oscova start"),
+                : new CliDiagnostic("Host reachable", CliDiagnostic.Fail, report.Busy ? LocalHostControl.BusyState : "no host answered", startCommand),
             hostVersion is null
-                ? new CliDiagnostic("Host version", CliDiagnostic.Fail, "could not be read", "oscova start")
+                ? new CliDiagnostic("Host version", CliDiagnostic.Fail, "could not be read", startCommand)
                 : new CliDiagnostic("Host version", CliDiagnostic.Pass, $"{hostVersion.Version} (framework {hostVersion.FrameworkVersion})"),
             LocalControlCheck(report),
-            report.Bearer.LoggedIn
-                ? new CliDiagnostic("Logged in", CliDiagnostic.Pass, $"{report.Bearer.UserName} at {report.Bearer.HostUrl}")
-                : new CliDiagnostic("Logged in", CliDiagnostic.Fail, "no CLI login for this host", "oscova login"),
+            LoginCheck(report),
             new("Config file", CliDiagnostic.Info, paths.ConfigFilePath)
         };
 
@@ -67,6 +67,15 @@ public sealed class DoctorCommand(CliSurfaceInspector inspector, CliHostResolver
         AnsiConsole.Write(table);
         return 0;
     }
+
+    // A saved login passes only when the host accepted it just now.
+    private static CliDiagnostic LoginCheck(CliSurfaceReport report) => report.Bearer switch
+    {
+        { Accepted: true } => new CliDiagnostic("Logged in", CliDiagnostic.Pass, report.Bearer.Describe()),
+        { Accepted: false } => new CliDiagnostic("Logged in", CliDiagnostic.Fail, "expired", $"oscova login --host {report.TargetHostUrl}"),
+        { LoggedIn: true } => new CliDiagnostic("Logged in", CliDiagnostic.Info, report.Bearer.Describe()),
+        _ => new CliDiagnostic("Logged in", CliDiagnostic.Fail, "no CLI login for this host", $"oscova login --host {report.TargetHostUrl}")
+    };
 
     private static CliDiagnostic LocalControlCheck(CliSurfaceReport report)
     {

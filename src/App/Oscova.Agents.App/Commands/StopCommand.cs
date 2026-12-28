@@ -16,8 +16,6 @@ public sealed class StopCommand(
     AvatarEngineManager avatarEngine,
     CliPaths paths) : AsyncCommand<OscovaCommandSettings>
 {
-    private const string StoppingText = "Stopping Oscova Host and Avatar MCP...";
-
     public override async Task<int> ExecuteAsync(CommandContext context, OscovaCommandSettings settings, CancellationToken cancellationToken)
     {
         CliOutput.Configure(settings);
@@ -27,39 +25,18 @@ public sealed class StopCommand(
         if (!CliHostUrlSelector.IsLoopback(selected.HostUrl)) { local = null; }
 
         var ownedLocal = local is not null;
-        string? silentHost = null;
         if (!ownedLocal)
         {
-            CliSurfaceReport report;
-            try { report = await inspector.InspectAsync(settings, cancellationToken, strictHostProbe: true).ConfigureAwait(false); }
-            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
-            {
-                throw new CliExitException(1, "The Host status check timed out. Shutdown could not be confirmed. Check 'oscova status' before trying again.");
-            }
-
-            var descriptor = RuntimeDescriptorWriter.ReadOrNull();
-            ownedLocal = report.TargetIsLoopback && !report.HostRunning &&
-                (descriptor is null || CliHostUrlSelector.PortMatchesAny(report.TargetHostUrl, descriptor.Urls)) &&
-                CliHostUrlSelector.PortMatchesAny(report.TargetHostUrl, [CliHostUrlSelector.DefaultLocalHost]);
-
-            if (!ownedLocal && report.TargetIsLoopback && !report.HostRunning)
-            {
-                // A restart can still be bringing Oscova back at this address, so this waits for it and looks again.
-                local = await CliRender.StatusAsync(StoppingText, settings, async () =>
-                {
-                    using var lease = await LocalLifecycleLease.AcquireAsync(paths.RootDirectory, cancellationToken).ConfigureAwait(false);
-                    return await localControl.TryResolveLocalAsync(settings, cancellationToken, allowUnresponsive: true).ConfigureAwait(false);
-                }).ConfigureAwait(false);
-                ownedLocal = local is not null;
-                silentHost = report.TargetHostUrl;
-            }
+            // Where no Oscova answers on this computer, the local stop waits for one that is still starting and looks again.
+            var report = await inspector.InspectAsync(settings, cancellationToken, strictHostProbe: true).ConfigureAwait(false);
+            ownedLocal = report.TargetIsLoopback && !report.HostRunning;
         }
 
         if (ownedLocal)
         {
             // One activity line covers every step, because the Host can need up to 30 seconds to finish its work.
             var stopped = await CliRender.StatusAsync(
-                StoppingText, settings,
+                "Stopping Oscova Host and Avatar MCP...", settings,
                 () => StopLocalAsync(settings, selected.HostUrl, local, cancellationToken)).ConfigureAwait(false);
             var message = stopped ? "Oscova Host and Avatar MCP are stopped." : "Oscova is already stopped.";
             if (await IsAvatarEngineRunningAsync(cancellationToken).ConfigureAwait(false))
@@ -72,9 +49,6 @@ public sealed class StopCommand(
         }
 
         var host = await resolver.ResolveAsync(settings, requireToken: true, cancellationToken).ConfigureAwait(false);
-        // Another program can use this port by now, so the saved login goes only to an Oscova that answered.
-        if (host.HostUrl == silentHost) { throw Unreachable(host.HostUrl); }
-
         using var client = apiClient.Create(host);
         HttpResponseMessage response;
         try
@@ -86,18 +60,13 @@ public sealed class StopCommand(
         catch (HttpRequestException exception) when (
             exception.HttpRequestError is HttpRequestError.ConnectionError or HttpRequestError.NameResolutionError)
         {
-            throw Unreachable(host.HostUrl);
+            throw new CliExitException(1, $"Could not reach the Oscova host at {host.HostUrl}. It may already be stopped.");
         }
 
         using var ownedResponse = response;
         if (response.StatusCode == HttpStatusCode.Forbidden)
         {
             throw new CliExitException(3, "Only an admin CLI login can stop the host.");
-        }
-
-        if (response.StatusCode == HttpStatusCode.Unauthorized)
-        {
-            throw new CliExitException(2, $"Your CLI login for {host.HostUrl} is no longer valid. Run 'oscova login --host {host.HostUrl}' again.");
         }
 
         response.EnsureSuccessStatusCode();
@@ -121,8 +90,6 @@ public sealed class StopCommand(
 
         return await localControl.StopLocalServicesAsync(remaining, ct).ConfigureAwait(false) || local is not null;
     }
-
-    private static CliExitException Unreachable(string hostUrl) => new(1, $"Could not reach the Oscova host at {hostUrl}. It may already be stopped.");
 
     private async Task<bool> IsAvatarEngineRunningAsync(CancellationToken ct)
     {

@@ -389,9 +389,9 @@ public sealed class GatewaySession(
                 _threadId = result.ThreadId;
                 return;
             }
-            catch (HttpRequestException ex) when (host is not null && IsAuthenticationFailure(ex))
+            catch (HttpRequestException ex) when (host is not null && ex.StatusCode == HttpStatusCode.Forbidden)
             {
-                throw CreateAuthenticationExit(host, ex.StatusCode);
+                throw CreateForbiddenExit(host);
             }
             // Ctrl+C stops the CLI wait while an admitted Host run continues independently.
             catch (OperationCanceledException) when (runCancellation.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
@@ -472,23 +472,14 @@ public sealed class GatewaySession(
         {
             return await client.GetFromJsonAsync<T>(path, CliJson.Options, cancellationToken).ConfigureAwait(false);
         }
-        catch (HttpRequestException ex) when (IsAuthenticationFailure(ex))
+        catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.Forbidden)
         {
-            throw CreateAuthenticationExit(host, ex.StatusCode);
+            throw CreateForbiddenExit(host);
         }
     }
 
-    private static bool IsAuthenticationFailure(HttpRequestException exception)
-    {
-        return exception.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden;
-    }
-
-    private static CliExitException CreateAuthenticationExit(ResolvedHost host, HttpStatusCode? statusCode)
-    {
-        return statusCode == HttpStatusCode.Forbidden
-            ? new CliExitException(3, $"This CLI login is not authorized for {host.HostUrl}. Run 'oscova login --host {host.HostUrl}' with an authorized account.")
-            : new CliExitException(2, $"Your CLI login for {host.HostUrl} is no longer valid. Run 'oscova login --host {host.HostUrl}' again.");
-    }
+    private static CliExitException CreateForbiddenExit(ResolvedHost host) =>
+        new(3, $"This CLI login is not authorized for {host.HostUrl}. Run 'oscova login --host {host.HostUrl}' with an authorized account.");
 
     private static string DisplayTitle(ChatThread thread)
     {

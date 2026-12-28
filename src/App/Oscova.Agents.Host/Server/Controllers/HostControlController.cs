@@ -23,6 +23,7 @@ public sealed class HostControlController(
     NetworkSettings networkSettings,
     NetworkUrlService networkUrlService,
     HostProcessRelauncher relauncher,
+    OriginalHostArgs originalHostArgs,
     RuntimeVersionService runtimeVersionService,
     ApplicationUpdateHostOptions updateOptions,
     ILogger<HostControlController> logger) : ControllerBase
@@ -50,7 +51,11 @@ public sealed class HostControlController(
             await networkSettings.LoadAsync();
             var activeUrls = runtimeState.ActiveUrls.ToArray();
             var pluginRestartRequired = !pluginStartupState.EnabledPluginIds.SetEquals(pluginSettings.EnabledPluginIds);
-            var networkRestartRequired = networkUrlService.RequiresRestart(networkSettings.CreateSnapshot(), activeUrls);
+            // A restart reuses the start arguments, so it never applies a saved value that one of them replaces.
+            var network = networkSettings.CreateSnapshot();
+            var networkRestartRequired =
+                (!HasStartOption("--port") && networkUrlService.GetPrimaryActivePort(activeUrls) != network.Port) ||
+                (!HasStartOption("--host-bind") && networkUrlService.IsNetworkAccessActive(activeUrls) != network.EnableNetworkAccess);
 
             return Ok(new HostStatusResponse
             {
@@ -102,4 +107,7 @@ public sealed class HostControlController(
 
         return Accepted();
     }
+
+    private bool HasStartOption(string name) => originalHostArgs.Args.Any(argument =>
+        argument.Equals(name, StringComparison.OrdinalIgnoreCase) || argument.StartsWith(name + "=", StringComparison.OrdinalIgnoreCase));
 }

@@ -9,6 +9,9 @@ public static class LocalLifecycleLease
     private const string LifecycleFile = "lifecycle.lock";
     private const string AvatarFile = "avatar.lock";
 
+    /// <summary>Tells a user what to do while another process holds the lifecycle lease.</summary>
+    public const string BusyMessage = "Oscova is starting, stopping or updating on this computer. Let that finish or cancel it, then try again.";
+
     /// <summary>Returns the private coordination directory shared by processes using one CLI root.</summary>
     public static string GetDirectory(string cliRoot)
     {
@@ -28,7 +31,7 @@ public static class LocalLifecycleLease
 
     /// <summary>Waits briefly for another lifecycle owner using the existing file-lease policy.</summary>
     public static Task<FileStream> AcquireAsync(string cliRoot, CancellationToken cancellationToken) =>
-        AcquireAsync(cliRoot, LifecycleFile, "Oscova is starting, stopping or updating on this computer. Let that finish or cancel it, then try again.", cancellationToken);
+        AcquireAsync(cliRoot, LifecycleFile, BusyMessage, cancellationToken);
 
     /// <summary>Coordinates Avatar Engine changes separately, so a long download never holds up starting or stopping Oscova.</summary>
     public static Task<FileStream> AcquireAvatarAsync(string cliRoot, CancellationToken cancellationToken) =>

@@ -75,7 +75,13 @@ public sealed class GatewayCommand(
                 localControl,
                 target.Settings,
                 target.Report,
-                (currentReport, ct) => PromptRemoteFallbackAsync(target.Settings, currentReport, ct));
+                async (currentReport, ct) =>
+                {
+                    var fallback = await PromptRemoteFallbackAsync(target.Settings, currentReport, ct).ConfigureAwait(false);
+                    // The login repair below must renew the login of the host this session moved to.
+                    target = fallback ?? target;
+                    return fallback;
+                });
             try
             {
                 return await session.RunAsync(cancellationToken).ConfigureAwait(false);
@@ -141,7 +147,8 @@ public sealed class GatewayCommand(
                     activeReport = await inspector.InspectAsync(activeSettings, cancellationToken).ConfigureAwait(false);
                 }
 
-                if (!activeReport.Bearer.LoggedIn)
+                // The session itself removes an expired login before it offers a new one.
+                if (activeReport.Bearer.HostUrl is null)
                 {
                     if (!AnsiConsole.Confirm($"This terminal is not signed in to {activeReport.TargetHostUrl}. Log in now?", defaultValue: true))
                     {
@@ -196,7 +203,7 @@ public sealed class GatewayCommand(
             localReport = await inspector.InspectAsync(localSettings, cancellationToken).ConfigureAwait(false);
         }
 
-        if (!localReport.Bearer.LoggedIn)
+        if (localReport.Bearer.HostUrl is null)
         {
             if (!AnsiConsole.Confirm($"This terminal is not signed in to {localReport.TargetHostUrl}. Log in now?", defaultValue: true))
             {
@@ -220,6 +227,8 @@ public sealed class GatewayCommand(
         CancellationToken cancellationToken)
     {
         CliOutput.Error(exception.Message);
+        // Oscova can have moved to another port since the session opened.
+        target = target with { Report = await inspector.InspectAsync(target.Settings, cancellationToken).ConfigureAwait(false) };
         await authStore.RemoveAsync(target.Report.TargetHostUrl, cancellationToken).ConfigureAwait(false);
         if (!AnsiConsole.Confirm($"Log in to {target.Report.TargetHostUrl} now?", defaultValue: true))
         {

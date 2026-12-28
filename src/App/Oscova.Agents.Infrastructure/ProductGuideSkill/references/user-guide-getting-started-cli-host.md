@@ -9,7 +9,7 @@
 | `start` | Start the Host in the foreground. Add `--detach` to run it in the background. Set its listening address and port with `--host-bind <HOST>` and `--port <PORT>`. |
 | `oscova stop` | Stop the local Host you control and Avatar MCP, then wait for both to exit. An Avatar Engine started through Oscova keeps running, and the result says so. Already-stopped services report a normal stop. Remote targets require an authorized CLI login. |
 | `restart` | Restart a running Host only. The Host continues in the background, and a terminal that ran it in the foreground returns to its prompt. |
-| `status`, `st` | Show host status. |
+| `status`, `st` | Show whether the Host runs, its addresses and your CLI login. The state also says when Oscova is starting, stopping or updating. **Restart required** says whether a restart would apply a saved change. |
 | `version` | Show the CLI version and, if reachable, the host version. |
 | `doctor` | Run read-only diagnostics on the CLI, its host connection and its credentials. |
 | `node --host <url> --name <name>` | Connect this computer for project work after browser approval. Add `--allow-http` to consent to unencrypted HTTP and `--detach` to continue after closing the terminal. |

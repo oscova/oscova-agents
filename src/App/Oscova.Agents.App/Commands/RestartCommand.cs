@@ -35,13 +35,6 @@ public sealed class RestartCommand(
             throw new CliExitException(3, "Only an admin CLI login can restart the host.");
         }
 
-        if (response.StatusCode == HttpStatusCode.Unauthorized)
-        {
-            throw new CliExitException(2, host.Token is null
-                ? $"Run 'oscova login --host {host.HostUrl}' first."
-                : $"Your CLI login for {host.HostUrl} is no longer valid. Run 'oscova login --host {host.HostUrl}' again.");
-        }
-
         await CliHttpErrors.EnsureSuccessAsync(response, "Restarting the host", cancellationToken).ConfigureAwait(false);
         await RenderResultAsync(settings, cancellationToken).ConfigureAwait(false);
         return 0;

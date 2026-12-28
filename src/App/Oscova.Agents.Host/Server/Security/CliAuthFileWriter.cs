@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Oscova.Agents.Core.Cli;
+using Oscova.Agents.Host.Hosting;
 
 namespace Oscova.Agents.Host.Server.Security;
 
@@ -15,8 +16,8 @@ public sealed class CliAuthFileWriter
 
     public async Task WriteLocalTokenAsync(string host, CliAccessTokenResult token, CancellationToken ct)
     {
-        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        var root = Path.Combine(home, ".oscova");
+        // The CLI reads its logins from the folder that also holds the runtime record.
+        var root = Path.GetDirectoryName(RuntimeDescriptorWriter.RuntimePath)!;
         CliFileSecurity.EnsurePrivateDirectory(root);
 
         var path = Path.Combine(root, "auth.json");

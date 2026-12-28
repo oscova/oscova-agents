@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Net.Http.Json;
 using Oscova.Agents.Core.ApiContracts.HostControl;
@@ -24,7 +25,8 @@ public sealed class LocalHostControl(
     public async Task<RuntimeDescriptor?> TryResolveLocalAsync(OscovaCommandSettings settings, CancellationToken ct, bool allowUnresponsive = false)
     {
         // Local control must honor the same saved-login target as bearer commands.
-        var explicitHost = CliHostResolver.GetSelectedHost(settings, configStore.Read(), null);
+        var config = configStore.Read();
+        var explicitHost = CliHostResolver.GetSelectedHost(settings, config, null);
         var selectedHost = explicitHost ?? (await authStore.ReadAsync(ct).ConfigureAwait(false))?.CurrentHost;
         var normalizedHost = string.IsNullOrWhiteSpace(selectedHost) ? null : CliHostResolver.NormalizeHostUrl(selectedHost);
         if (normalizedHost is not null && !CliHostUrlSelector.IsLoopback(normalizedHost))
@@ -32,7 +34,7 @@ public sealed class LocalHostControl(
             return null;
         }
 
-        var descriptor = allowUnresponsive ? RuntimeDescriptorWriter.ReadOrNull() :
+        var descriptor = allowUnresponsive ? ReadRecordedHost() :
             await collisionChecker.FindRunningHostAsync(ct).ConfigureAwait(false);
         if (descriptor is null || string.IsNullOrWhiteSpace(descriptor.ControlToken))
         {
@@ -40,18 +42,36 @@ public sealed class LocalHostControl(
         }
 
         // Explicit ports may be port-forwards; an old loopback login must not pin local lifecycle control.
-        if (explicitHost is not null && normalizedHost is not null && !CliHostUrlSelector.PortMatchesAny(normalizedHost, descriptor.Urls))
+        if (explicitHost is not null && !CliHostUrlSelector.PortMatchesAny(
+            await CliHostResolver.SelectHostAsync(settings, config, null, collisionChecker, ct).ConfigureAwait(false), descriptor.Urls))
         {
             return null;
         }
 
-        if (allowUnresponsive)
-        {
-            using var process = FindRecordedHost(descriptor);
-            if (process is null) { return null; }
-        }
-
         return descriptor;
+    }
+
+    /// <summary>The state shown while <see cref="IsBusy"/> is true.</summary>
+    internal const string BusyState = "starting, stopping or updating";
+
+    /// <summary>Returns whether Oscova is starting, stopping or updating on this computer right now.</summary>
+    internal static bool IsBusy()
+    {
+        using var free = LocalLifecycleLease.TryAcquire(Path.GetDirectoryName(RuntimeDescriptorWriter.RuntimePath)!);
+        return free is null;
+    }
+
+    /// <summary>Returns the record of the Host whose process runs on this computer, even while it does not answer.</summary>
+    internal static RuntimeDescriptor? ReadRecordedHost()
+    {
+        var descriptor = RuntimeDescriptorWriter.ReadOrNull();
+        try
+        {
+            using var process = descriptor is null ? null : FindRecordedHost(descriptor);
+            return process is null ? null : descriptor;
+        }
+        // An Oscova started as administrator runs, while Windows refuses its handle to an ordinary window.
+        catch (Win32Exception) { return descriptor; }
     }
 
     /// <summary>Returns the process that wrote a Host record, or null when that Host has ended.</summary>
@@ -127,10 +147,17 @@ public sealed class LocalHostControl(
     {
         var url = CliHostUrlSelector.SelectLocalHost(descriptor.Urls);
         using var client = apiClient.CreateLocalControl(url, descriptor.ControlToken);
-        using var response = await client.GetAsync("api/host/status", ct).ConfigureAwait(false);
-        response.EnsureSuccessStatusCode();
-        return await response.Content.ReadFromJsonAsync<HostStatusResponse>(CliJson.Options, ct)
-.ConfigureAwait(false) ?? throw new CliExitException(1, "The host returned an empty status response.");
+        try
+        {
+            using var response = await client.GetAsync("api/host/status", ct).ConfigureAwait(false);
+            response.EnsureSuccessStatusCode();
+            return await response.Content.ReadFromJsonAsync<HostStatusResponse>(CliJson.Options, ct)
+                .ConfigureAwait(false) ?? throw new CliExitException(1, "The host returned an empty status response.");
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            throw StartCollisionChecker.NoAnswer(url);
+        }
     }
 
     /// <summary>

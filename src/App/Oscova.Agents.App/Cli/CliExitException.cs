@@ -67,7 +67,7 @@ public static class CliExceptionRenderer
 
         if (exception is CliExitException cliExit)
         {
-            CliRender.Failure(cliExit.Message, HintFor(cliExit.ExitCode));
+            CliRender.Failure(cliExit.Message, HintFor(cliExit));
             return cliExit.ExitCode;
         }
 
@@ -82,8 +82,10 @@ public static class CliExceptionRenderer
         return 1;
     }
 
-    private static string? HintFor(int exitCode) => exitCode switch
+    private static string? HintFor(CliExitException exception) => exception.ExitCode switch
     {
+        // A sentence that already names the login command needs no second one.
+        2 when exception.Message.Contains("oscova login", StringComparison.Ordinal) => null,
         2 => "Run 'oscova login' to sign this CLI in to the host.",
         3 => "Your account does not have permission for this operation.",
         4 => "Run 'oscova <command> --help' for usage.",

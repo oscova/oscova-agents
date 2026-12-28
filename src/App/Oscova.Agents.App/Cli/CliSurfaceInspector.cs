@@ -1,8 +1,7 @@
 using System.Net;
-using System.Net.Mime;
-using System.Net.NetworkInformation;
+using System.Net.Http.Headers;
 using Oscova.Agents.Core.Cli;
-using Oscova.Agents.Host.Hosting;
+using Oscova.Agents.Host.Constants;
 
 namespace Oscova.Agents.App.Cli;
 
@@ -26,7 +25,7 @@ public sealed class CliSurfaceInspector(
         var config = configStore.Read();
         var auth = await authStore.ReadAsync(cancellationToken).ConfigureAwait(false);
         var descriptor = await collisionChecker.FindRunningHostAsync(cancellationToken).ConfigureAwait(false);
-        var targetHost = ResolveTargetHost(settings, config, auth, descriptor);
+        var targetHost = await CliHostResolver.SelectHostAsync(settings, config, auth, collisionChecker, cancellationToken).ConfigureAwait(false);
         var targetIsLoopback = CliHostUrlSelector.IsLoopback(targetHost);
 
         if (!targetIsLoopback || descriptor is not null && !CliHostUrlSelector.PortMatchesAny(targetHost, descriptor.Urls))
@@ -36,83 +35,61 @@ public sealed class CliSurfaceInspector(
 
         var fallbackHostRunning = descriptor is null &&
             targetIsLoopback &&
-            await IsKnownLoopbackHostReachableAsync(targetHost, strictHostProbe, cancellationToken).ConfigureAwait(false);
+            await collisionChecker.AnswersAsync(targetHost, strictHostProbe, cancellationToken).ConfigureAwait(false);
         var localControlAvailable = !string.IsNullOrWhiteSpace(descriptor?.ControlToken);
-        var bearer = ResolveBearerState(auth, targetHost);
+        var hostRunning = descriptor is not null || fallbackHostRunning;
+        // A strict caller sends the login itself, and a stopped Oscova cannot judge one.
+        var bearer = await ReadBearerStateAsync(
+            auth, targetHost, check: !strictHostProbe && (hostRunning || !targetIsLoopback), cancellationToken).ConfigureAwait(false);
 
         return new CliSurfaceReport(
             targetHost,
             targetIsLoopback,
-            descriptor is not null || fallbackHostRunning,
+            hostRunning,
             descriptor?.Pid,
             descriptor?.Urls ?? (fallbackHostRunning ? [targetHost] : []),
             descriptor?.StartedAtUtc,
             localControlAvailable,
             bearer,
             localControlAvailable ? "control-token" : bearer.LoggedIn ? "bearer" : "none",
-            bearer.LoggedIn ? "bearer" : "login-required");
+            bearer.LoggedIn ? "bearer" : "login-required",
+            targetIsLoopback && !hostRunning && LocalHostControl.IsBusy());
     }
 
-    private static string ResolveTargetHost(OscovaCommandSettings settings, CliConfigFile config, CliAuthFile? auth, RuntimeDescriptor? descriptor)
-    {
-        // Runtime discovery supplies only the implicit target; saved and explicit choices stay authoritative.
-        var target = CliHostResolver.GetSelectedHost(settings, config, auth)
-            ?? (descriptor is null ? CliHostUrlSelector.DefaultLocalHost : CliHostUrlSelector.SelectLocalHost(descriptor.Urls));
-
-        return CliHostResolver.NormalizeHostUrl(target);
-    }
-
-    /// <summary>
-    /// Verifies a selected loopback target is alive when runtime.json is absent.
-    /// </summary>
-    private async Task<bool> IsKnownLoopbackHostReachableAsync(
-        string targetHost,
-        bool strictHostProbe,
-        CancellationToken cancellationToken)
-    {
-        // Windows takes seconds to refuse a connection, while it knows at once that nothing listens on the port.
-        var port = new Uri(targetHost).Port;
-        if (!IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(listener => listener.Port == port)) { return false; }
-
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        // Dual-stack localhost refusal can take over three seconds on Windows.
-        timeout.CancelAfter(TimeSpan.FromSeconds(5));
-        using var client = httpClientFactory.CreateClient();
-        try
-        {
-            var requestUri = new Uri(new Uri(targetHost.TrimEnd('/') + "/"), "api/host/version");
-            using var response = await client.GetAsync(requestUri, timeout.Token).ConfigureAwait(false);
-            // Oscova answers 503 while it closes, so that is not reported as stopped.
-            if (strictHostProbe && response.StatusCode == HttpStatusCode.ServiceUnavailable)
-            {
-                response.EnsureSuccessStatusCode();
-            }
-
-            // Any other answer without the version document comes from another program on this port.
-            return response.IsSuccessStatusCode && response.Content.Headers.ContentType?.MediaType == MediaTypeNames.Application.Json;
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            throw;
-        }
-        catch (HttpRequestException exception) when (
-            strictHostProbe &&
-            exception.HttpRequestError is HttpRequestError.ConnectionError or HttpRequestError.NameResolutionError)
-        {
-            return false;
-        }
-        catch (Exception) when (!strictHostProbe)
-        {
-            return false;
-        }
-    }
-
-    private static CliBearerState ResolveBearerState(CliAuthFile? auth, string targetHost)
+    /// <summary>Describes the saved login, and asks the server whether it still accepts it because every restart ends all logins.</summary>
+    private async Task<CliBearerState> ReadBearerStateAsync(CliAuthFile? auth, string targetHost, bool check, CancellationToken cancellationToken)
     {
         var entry = CliAuthFileStore.FindEntry(auth, targetHost);
-        return entry is null || string.IsNullOrWhiteSpace(entry.Token)
-            ? new CliBearerState(false, null, null)
-            : new CliBearerState(true, entry.IdentityUserName, entry.Host);
+        if (string.IsNullOrWhiteSpace(entry?.Token)) { return new CliBearerState(false, null, null); }
+
+        bool? accepted = null;
+        if (check)
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeout.CancelAfter(TimeSpan.FromSeconds(3));
+            using var client = httpClientFactory.CreateClient();
+            using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(new Uri(targetHost + "/"), ApiRoutes.HostControl.Status));
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", entry.Token);
+            try
+            {
+                using var response = await client.SendAsync(request, timeout.Token).ConfigureAwait(false);
+                accepted = response.StatusCode switch
+                {
+                    HttpStatusCode.Unauthorized => false,
+                    // An ordinary account and a locked Vault are refused only after the login was accepted.
+                    HttpStatusCode.OK or HttpStatusCode.Forbidden or HttpStatusCode.Conflict => true,
+                    // Any other answer, such as one from a proxy, says nothing about the login.
+                    _ => null
+                };
+            }
+            catch (Exception exception) when (
+                exception is HttpRequestException or OperationCanceledException && !cancellationToken.IsCancellationRequested)
+            {
+                // Without an answer the login stays unchecked.
+            }
+        }
+
+        return new CliBearerState(accepted != false, entry.IdentityUserName, entry.Host, accepted);
     }
 }
 
@@ -129,12 +106,24 @@ public sealed record CliSurfaceReport(
     bool LocalControlAvailable,
     CliBearerState Bearer,
     string LifecyclePath,
-    string ChatPath);
+    string ChatPath,
+    bool Busy = false);
 
 /// <summary>
-/// Describes the bearer login entry selected for the effective CLI target host.
+/// Describes the bearer login entry selected for the effective CLI target host, and whether that host accepted it when asked.
 /// </summary>
 public sealed record CliBearerState(
     bool LoggedIn,
     string? UserName,
-    string? HostUrl);
+    string? HostUrl,
+    bool? Accepted = null)
+{
+    /// <summary>Says in plain words what the saved login is worth right now.</summary>
+    public string Describe() => (HostUrl, Accepted) switch
+    {
+        (null, _) => "not logged in",
+        (_, false) => $"expired - run 'oscova login --host {HostUrl}'",
+        (_, true) => $"{UserName} at {HostUrl} (until Oscova restarts)",
+        _ => $"{UserName} at {HostUrl} (saved, not checked)"
+    };
+}

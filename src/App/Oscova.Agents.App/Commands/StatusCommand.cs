@@ -59,21 +59,29 @@ public sealed class StatusCommand(
 
         var host = await resolver.ResolveAsync(settings, requireToken: true, cancellationToken).ConfigureAwait(false);
         using var client = apiClient.Create(host);
-        using var response = await client.GetAsync(ApiRoutes.HostControl.Status, cancellationToken).ConfigureAwait(false);
+        client.Timeout = TimeSpan.FromSeconds(10);
+        HttpResponseMessage response;
+        try
+        {
+            response = await client.GetAsync(ApiRoutes.HostControl.Status, cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new CliExitException(1, $"Could not reach the Oscova host at {host.HostUrl}.");
+        }
+
+        using var ownedResponse = response;
         if (response.StatusCode == HttpStatusCode.Forbidden)
         {
             throw new CliExitException(3, "This CLI login is not authorized to read host status.");
-        }
-
-        if (response.StatusCode == HttpStatusCode.Unauthorized)
-        {
-            throw new CliExitException(2, $"Your CLI login for {host.HostUrl} is no longer valid. Run 'oscova login --host {host.HostUrl}' again.");
         }
 
         response.EnsureSuccessStatusCode();
         var status = await response.Content.ReadFromJsonAsync<HostStatusResponse>(CliJson.Options, cancellationToken)
 .ConfigureAwait(false) ?? throw new CliExitException(1, "The host returned an empty status response.");
 
+        // This answer also proves that the login is valid.
+        report = report with { Bearer = report.Bearer with { Accepted = true } };
         return await RenderStatusAsync(host.HostUrl, status, report, settings, cancellationToken).ConfigureAwait(false);
     }
 
@@ -94,12 +102,12 @@ public sealed class StatusCommand(
         [
             ("Host", CliRender.Value(hostUrl)),
             ("Target host", CliRender.Value(report.TargetIsLoopback ? report.TargetHostUrl : $"{report.TargetHostUrl} (remote)")),
-            ("State", CliRender.Status(status is null ? "stopped" : "running")),
+            ("State", CliRender.Status(status is not null ? "running" : report.Busy ? LocalHostControl.BusyState : "stopped")),
             ("PID", CliRender.Value(status?.Pid.ToString() ?? "-")),
             ("User", CliRender.Value(status?.CurrentUserName ?? "-")),
             ("URLs", CliRender.Value(status is null ? "-" : string.Join(Environment.NewLine, status.Urls))),
             ("Local control", CliRender.State(report.LocalControlAvailable ? "available" : "not available", report.LocalControlAvailable)),
-            ("CLI login", CliRender.State(FormatBearer(report.Bearer), report.Bearer.LoggedIn)),
+            ("CLI login", CliRender.State(report.Bearer.Describe(), report.Bearer.LoggedIn)),
             ("Lifecycle via", CliRender.Value(report.LifecyclePath)),
             ("Chat via", CliRender.Value(report.ChatPath)),
             ("Restart required", status is null
@@ -108,15 +116,5 @@ public sealed class StatusCommand(
         ]);
 
         return 0;
-    }
-
-    private static string FormatBearer(CliBearerState bearer)
-    {
-        if (!bearer.LoggedIn)
-        {
-            return "not logged in";
-        }
-
-        return $"{bearer.UserName} at {bearer.HostUrl} (no expiry)";
     }
 }

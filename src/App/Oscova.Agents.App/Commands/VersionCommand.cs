@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using System.Reflection;
 using Oscova.Agents.App.Cli;
 using Oscova.Agents.Core.ApiContracts.HostControl;
+using Oscova.Agents.Core.Cli;
 using Oscova.Agents.Host.Constants;
 using Spectre.Console;
 using Spectre.Console.Cli;
@@ -17,7 +18,10 @@ public sealed class VersionCommand(CliHostResolver resolver, HostApiClient apiCl
     {
         CliOutput.Configure(settings);
         var cliVersion = Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "dev";
-        var hostVersion = await ReadHostVersionAsync(resolver, apiClient, settings, cancellationToken).ConfigureAwait(false);
+        var target = await resolver.ResolveAsync(settings, requireToken: false, cancellationToken).ConfigureAwait(false);
+        // Looked up first, because a start can finish while Windows still refuses the connection.
+        var busy = CliHostUrlSelector.IsLoopback(target.HostUrl) && LocalHostControl.IsBusy();
+        var hostVersion = await ReadHostVersionAsync(apiClient, target.HostUrl, cancellationToken).ConfigureAwait(false);
 
         if (settings.Json)
         {
@@ -32,7 +36,7 @@ public sealed class VersionCommand(CliHostResolver resolver, HostApiClient apiCl
         [
             ("CLI", CliRender.Value(cliVersion)),
             ("Host", host is null
-                ? new Text("not reachable - run 'oscova start'", new Style(CliTheme.Warning))
+                ? new Text(busy ? LocalHostControl.BusyState : "not reachable - run 'oscova start'", new Style(CliTheme.Warning))
                 : CliRender.Value(host)),
             ("Framework", framework is null
                 ? new Text("-", CliTheme.Label)
@@ -48,16 +52,12 @@ public sealed class VersionCommand(CliHostResolver resolver, HostApiClient apiCl
     /// <summary>
     /// Reads the host version, returning null when the host is not reachable rather than failing the command.
     /// </summary>
-    internal static async Task<HostVersionResponse?> ReadHostVersionAsync(
-        CliHostResolver resolver,
-        HostApiClient apiClient,
-        OscovaCommandSettings settings,
-        CancellationToken cancellationToken)
+    internal static async Task<HostVersionResponse?> ReadHostVersionAsync(HostApiClient apiClient, string hostUrl, CancellationToken cancellationToken)
     {
         try
         {
-            var host = await resolver.ResolveAsync(settings, requireToken: false, cancellationToken).ConfigureAwait(false);
-            using var client = apiClient.Create(host);
+            // The version is public, and until the Vault Password is set the host refuses every signed-in request.
+            using var client = apiClient.Create(new ResolvedHost(hostUrl, null, null));
             return await client.GetFromJsonAsync<HostVersionResponse>(ApiRoutes.HostControl.Version, CliJson.Options, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception exception) when (exception is HttpRequestException or CliExitException or TaskCanceledException)

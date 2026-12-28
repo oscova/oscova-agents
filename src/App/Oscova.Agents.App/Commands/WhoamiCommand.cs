@@ -18,7 +18,7 @@ public sealed class WhoamiCommand(CliSurfaceInspector inspector) : AsyncCommand<
 
         CliRender.KeyValue("Identity",
         [
-            ("CLI login", CliRender.State(FormatBearer(report.Bearer), report.Bearer.LoggedIn)),
+            ("CLI login", CliRender.State(FormatBearer(report), report.Bearer.LoggedIn)),
             ("Local control", CliRender.State(FormatLocalControl(report), report.LocalControlAvailable)),
             ("Browser", CliRender.Value("sign-in is separate; the website cookie never applies to this terminal"))
         ]);
@@ -26,15 +26,8 @@ public sealed class WhoamiCommand(CliSurfaceInspector inspector) : AsyncCommand<
         return 0;
     }
 
-    private static string FormatBearer(CliBearerState bearer)
-    {
-        if (!bearer.LoggedIn)
-        {
-            return "not logged in - run 'oscova login'";
-        }
-
-        return $"{bearer.UserName} at {bearer.HostUrl} (no expiry)";
-    }
+    private static string FormatBearer(CliSurfaceReport report) =>
+        report.Bearer.HostUrl is null ? $"not logged in - run 'oscova login --host {report.TargetHostUrl}'" : report.Bearer.Describe();
 
     private static string FormatLocalControl(CliSurfaceReport report)
     {

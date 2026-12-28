@@ -8,14 +8,8 @@ public sealed class CliHostResolver(CliConfigStore configStore, CliAuthFileStore
     {
         var config = configStore.Read();
         var auth = await authStore.ReadAsync(cancellationToken).ConfigureAwait(false);
-        var explicitHost = settings.Host ?? Environment.GetEnvironmentVariable("OSCOVA_HOST");
-        var selectedHost = GetSelectedHost(settings, config, auth);
-
-        // With no selected target, attach to the running host on its actual interface and port.
-        var descriptor = selectedHost is null ? await collisionChecker.FindRunningHostAsync(cancellationToken).ConfigureAwait(false) : null;
-        var host = selectedHost ?? (descriptor is null ? CliHostUrlSelector.DefaultLocalHost : CliHostUrlSelector.SelectLocalHost(descriptor.Urls));
-
-        host = NormalizeHostUrl(host);
+        var explicitHost = GetTypedHost(settings);
+        var host = await SelectHostAsync(settings, config, auth, collisionChecker, cancellationToken).ConfigureAwait(false);
         var entry = CliAuthFileStore.FindEntry(auth, host);
 
         if (requireToken && string.IsNullOrWhiteSpace(entry?.Token))
@@ -29,12 +23,38 @@ public sealed class CliHostResolver(CliConfigStore configStore, CliAuthFileStore
             throw new CliExitException(2, $"Run 'oscova login --host {host}' first.");
         }
 
-        return new ResolvedHost(host, entry?.Token, entry);
+        // The settings still name the old address when the selected one is where Oscova moved to.
+        var correctsConfig = explicitHost is null && config.Host is not null && NormalizeHostUrl(config.Host) != host;
+        if (requireToken && correctsConfig) { configStore.SetHost(host); }
+
+        return new ResolvedHost(host, entry?.Token, entry, correctsConfig);
+    }
+
+    /// <summary>
+    /// Selects the address every command uses. An old address on this computer gives way to the Oscova that runs here,
+    /// unless the user typed it or another Oscova answers there.
+    /// </summary>
+    internal static async Task<string> SelectHostAsync(
+        OscovaCommandSettings settings, CliConfigFile config, CliAuthFile? auth, StartCollisionChecker collisionChecker, CancellationToken cancellationToken)
+    {
+        var running = LocalHostControl.ReadRecordedHost();
+        var runningHost = running is null ? CliHostUrlSelector.DefaultLocalHost : CliHostUrlSelector.SelectLocalHost(running.Urls);
+        var host = NormalizeHostUrl(GetSelectedHost(settings, config, auth) ?? runningHost);
+        if (running is null || GetTypedHost(settings) is not null ||
+            !CliHostUrlSelector.IsLoopback(host) || CliHostUrlSelector.PortMatchesAny(host, running.Urls))
+        {
+            return host;
+        }
+
+        return await collisionChecker.AnswersAsync(host, strict: false, cancellationToken).ConfigureAwait(false) ? host : NormalizeHostUrl(runningHost);
     }
 
     /// <summary>Shares command, environment, configuration and saved-login target precedence across CLI surfaces.</summary>
     internal static string? GetSelectedHost(OscovaCommandSettings settings, CliConfigFile config, CliAuthFile? auth) =>
-        settings.Host ?? Environment.GetEnvironmentVariable("OSCOVA_HOST") ?? config.Host ?? auth?.CurrentHost;
+        GetTypedHost(settings) ?? config.Host ?? auth?.CurrentHost;
+
+    private static string? GetTypedHost(OscovaCommandSettings settings) =>
+        settings.Host ?? Environment.GetEnvironmentVariable("OSCOVA_HOST");
 
     private async Task<ResolvedHost?> TryResolveLiveAuthenticatedLocalHostAsync(
         string? explicitHost,
@@ -89,4 +109,5 @@ public sealed class CliHostResolver(CliConfigStore configStore, CliAuthFileStore
     }
 }
 
-public sealed record ResolvedHost(string HostUrl, string? Token, CliAuthHostEntry? AuthEntry);
+/// <summary>The address and login a command uses. A login there also replaces an old address in the settings when <paramref name="CorrectsConfig"/> is set.</summary>
+public sealed record ResolvedHost(string HostUrl, string? Token, CliAuthHostEntry? AuthEntry, bool CorrectsConfig = false);
