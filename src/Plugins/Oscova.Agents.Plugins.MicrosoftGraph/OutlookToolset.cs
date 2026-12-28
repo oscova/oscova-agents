@@ -342,7 +342,6 @@ public sealed partial class OutlookToolset : IAgentToolset
         [Description("The email subject.")] string subject,
         [Description("The email body content.")] string body,
         [Description("Optional cc recipient email addresses separated by commas.")] string? cc = null,
-        [Description("When true, save the message in Sent Items. Defaults to true.")] bool saveToSentItems = true,
         [Description("When true, send the body as HTML. Defaults to false for plain text.")] bool isHtml = false,
         CancellationToken ct = default)
     {
@@ -386,7 +385,8 @@ public sealed partial class OutlookToolset : IAgentToolset
                     ToRecipients = toRecipients,
                     CcRecipients = ccRecipients.Count > 0 ? ccRecipients : null
                 },
-                SaveToSentItems = saveToSentItems
+                // Sent mail always leaves a copy, because the SDK sends false when this is not set.
+                SaveToSentItems = true
             };
 
             await client.Me.SendMail.PostAsync(requestBody, cancellationToken: ct).ConfigureAwait(false);
