@@ -295,7 +295,6 @@
 	<data name="Notifications.Task.MissingChatProvider"><value>Aucun fournisseur de modèle de chat n’est configuré. Configurez-en un dans Paramètres &gt; Agents et IA &gt; Fournisseurs de modèles pour exécuter cette tâche.</value></data>
 	<data name="Notifications.Task.MissingEmbeddingProvider"><value>Aucun fournisseur de modèle d’embeddings n’est configuré. Configurez-en un dans Paramètres &gt; Agents et IA &gt; Fournisseurs de modèles &gt; Fournisseur d'embeddings pour exécuter cette tâche.</value></data>
 	<data name="Notifications.Task.HandlerUnavailable"><value>Le gestionnaire d’exécution de cette tâche n’est pas disponible. Activez ou réinstallez son extension, puis redémarrez l’application pour l’exécuter.</value></data>
-	<data name="Notifications.Task.StepLimitReached"><value>La tâche s’est arrêtée à la limite de {0} étapes avant de se terminer.</value></data>
 	<data name="Notifications.Task.OutcomeHidden"><value>Ouvrez la tâche pour voir le résultat.</value></data>
 	<data name="Notifications.Task.SkippedLocked"><value>Cette tâche ne s'est pas exécutée car le mot de passe de votre coffre-fort est verrouillé. Déverrouillez-le pour reprendre.</value></data>
 	<data name="Notifications.Settings"><value>Paramètres de notification</value></data>

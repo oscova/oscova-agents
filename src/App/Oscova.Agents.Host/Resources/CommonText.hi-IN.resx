@@ -295,7 +295,6 @@
 	<data name="Notifications.Task.MissingChatProvider"><value>कोई चैट मॉडल प्रदाता कॉन्फ़िगर नहीं किया गया है। इस कार्य को चलाने के लिए सेटिंग्स &gt; एजेंट्स और AI &gt; मॉडल प्रदाता में एक सेट करें।</value></data>
 	<data name="Notifications.Task.MissingEmbeddingProvider"><value>कोई एम्बेडिंग मॉडल प्रदाता कॉन्फ़िगर नहीं किया गया है। इस कार्य को चलाने के लिए सेटिंग्स &gt; एजेंट्स और AI &gt; मॉडल प्रदाता &gt; एम्बेडिंग प्रदाता में एक सेट करें।</value></data>
 	<data name="Notifications.Task.HandlerUnavailable"><value>इस कार्य का निष्पादन हैंडलर उपलब्ध नहीं है। इसे चलाने के लिए इसका प्लगइन सक्षम करें या फिर से इंस्टॉल करें और ऐप पुनः शुरू करें।</value></data>
-	<data name="Notifications.Task.StepLimitReached"><value>कार्य पूरा होने से पहले {0}-चरण की सीमा पर रुक गया।</value></data>
 	<data name="Notifications.Task.OutcomeHidden"><value>परिणाम देखने के लिए कार्य खोलें।</value></data>
 	<data name="Notifications.Task.SkippedLocked"><value>यह कार्य निष्पादित नहीं हुआ क्योंकि आपका वॉल्ट पासवर्ड लॉक है। फिर से शुरू करने के लिए इसे अनलॉक करें।</value></data>
 	<data name="Notifications.Settings"><value>अधिसूचना सेटिंग्स</value></data>

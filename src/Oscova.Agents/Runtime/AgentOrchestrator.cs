@@ -25,9 +25,6 @@ namespace Oscova.Agents.Runtime;
 /// </remarks>
 public sealed class AgentOrchestrator(IAgentRunScopeFactory? runScopeFactory = null) : IAgentOrchestrator
 {
-    /// <summary>Model requests a run's tool loop may make before the framework forces a final answer.</summary>
-    internal const int MaximumToolIterations = 40;
-
     /// <summary>Longest one tool call may run before it fails, so a tool that never finishes cannot hold a run.</summary>
     internal TimeSpan ToolTimeLimit { get; init; } = TimeSpan.FromMinutes(20);
 
@@ -220,11 +217,12 @@ public sealed class AgentOrchestrator(IAgentRunScopeFactory? runScopeFactory = n
         // answer until the run completes. One shared FICC keeps the stream flowing.
         var functionInvocationConfigurators = new List<System.Action<FunctionInvokingChatClient>>
         {
-            // Explicit caps pin framework defaults. Detailed tool exceptions stay out of model-visible
-            // results; application code can still inspect FunctionResultContent.Exception.
+            // Detailed tool exceptions stay out of model-visible results.
+            // Application code can still inspect FunctionResultContent.Exception.
             fic =>
             {
-                fic.MaximumIterationsPerRequest = MaximumToolIterations;
+                // A run works until its model answers. The framework stops at 40 rounds unless this is set.
+                fic.MaximumIterationsPerRequest = int.MaxValue;
                 fic.MaximumConsecutiveErrorsPerRequest = 3;
                 fic.IncludeDetailedErrors = false;
 
@@ -234,7 +232,7 @@ public sealed class AgentOrchestrator(IAgentRunScopeFactory? runScopeFactory = n
         };
         var builder = chatClient.AsBuilder()
             // An agent with no local functions may still use its provider's configured tools.
-            // The invocation loop can clear tools on its final call, and compaction uses the raw client.
+            // Compaction uses the raw client.
             .ConfigureOptions(static options => options.Tools ??= [])
             .Use((innerClient, services) =>
             {

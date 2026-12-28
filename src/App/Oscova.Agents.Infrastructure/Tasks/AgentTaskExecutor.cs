@@ -25,7 +25,6 @@ using Oscova.Agents.Templating;
 using Oscova.Agents.Middleware;
 using Oscova.Agents.Notifications;
 using Oscova.Agents.Policies;
-using Oscova.Agents.Runtime;
 using Oscova.Agents.Providers;
 using Oscova.Agents.Infrastructure.Toolsets;
 using Oscova.Agents.Workspace;
@@ -433,19 +432,6 @@ namespace Oscova.Agents.Infrastructure.Tasks
                         ct).ConfigureAwait(false);
                     agentTaskRun.ResultSummary = response.Text;
                     agentTaskRun.SessionElement = await chatAgent.SerializeSessionAsync(agentSession, cancellationToken: ct).ConfigureAwait(false);
-
-                    // The framework's forced answer at the step cap is not a finished task, so success hooks do not run.
-                    if (GovernedFunctionInvokingChatClient.ReachedIterationLimit(response.AdditionalProperties))
-                    {
-                        agentTaskRun.Status = AgentTaskStatus.Failed;
-                        agentTaskRun.Error = textLocalizer.Localize(
-                            userScope.UiSettings.CultureName,
-                            NotificationTextKeys.TaskStepLimitReached,
-                            "The task stopped at the {0}-step limit before it finished.",
-                            AgentOrchestrator.MaximumToolIterations);
-                        agentTaskRun.CompletedAt = timeProvider.GetUtcNow();
-                        return agentTaskRun;
-                    }
 
                     // After-success hook for IAgentTaskHandler. If this throws, the run is marked failed
                     // by the catch below, so the watermark (or whatever the hook persists) does not advance.

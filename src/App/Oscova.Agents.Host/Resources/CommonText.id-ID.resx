@@ -295,7 +295,6 @@
 	<data name="Notifications.Task.MissingChatProvider"><value>Belum ada penyedia model chat yang dikonfigurasi. Siapkan satu di Pengaturan &gt; Agen &amp; AI &gt; Penyedia Model untuk menjalankan tugas ini.</value></data>
 	<data name="Notifications.Task.MissingEmbeddingProvider"><value>Belum ada penyedia model embedding yang dikonfigurasi. Siapkan satu di Pengaturan &gt; Agen &amp; AI &gt; Penyedia Model &gt; Penyedia Embedding untuk menjalankan tugas ini.</value></data>
 	<data name="Notifications.Task.HandlerUnavailable"><value>Penangan eksekusi tugas ini tidak tersedia. Aktifkan atau instal ulang pluginnya, lalu mulai ulang aplikasi untuk menjalankannya.</value></data>
-	<data name="Notifications.Task.StepLimitReached"><value>Tugas berhenti pada batas {0} langkah sebelum selesai.</value></data>
 	<data name="Notifications.Task.OutcomeHidden"><value>Buka tugas untuk melihat hasilnya.</value></data>
 	<data name="Notifications.Task.SkippedLocked"><value>Tugas ini tidak berjalan karena Sandi Brankas Anda terkunci. Buka kunci untuk melanjutkan.</value></data>
 	<data name="Notifications.Settings"><value>Pengaturan notifikasi</value></data>

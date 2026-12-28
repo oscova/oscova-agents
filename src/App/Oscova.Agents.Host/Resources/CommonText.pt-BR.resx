@@ -295,7 +295,6 @@
 	<data name="Notifications.Task.MissingChatProvider"><value>Nenhum provedor de modelo de chat está configurado. Configure um em Configurações &gt; Agentes e IA &gt; Provedores de modelos para executar esta tarefa.</value></data>
 	<data name="Notifications.Task.MissingEmbeddingProvider"><value>Nenhum provedor de modelo de embeddings está configurado. Configure um em Configurações &gt; Agentes e IA &gt; Provedores de modelos &gt; Provedor de embeddings para executar esta tarefa.</value></data>
 	<data name="Notifications.Task.HandlerUnavailable"><value>O manipulador de execução desta tarefa está indisponível. Ative ou reinstale o plugin e reinicie o aplicativo para executá-la.</value></data>
-	<data name="Notifications.Task.StepLimitReached"><value>A tarefa parou no limite de {0} etapas antes de terminar.</value></data>
 	<data name="Notifications.Task.OutcomeHidden"><value>Abra a tarefa para ver o resultado.</value></data>
 	<data name="Notifications.Task.SkippedLocked"><value>Esta tarefa não foi executada porque sua Senha do Cofre está bloqueada. Desbloqueie-a para retomar.</value></data>
 	<data name="Notifications.Settings"><value>Configurações de notificação</value></data>

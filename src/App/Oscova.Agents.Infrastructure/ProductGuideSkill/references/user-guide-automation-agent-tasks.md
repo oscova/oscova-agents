@@ -157,7 +157,7 @@ A zero window disables this selection, and restarting Oscova clears it. After th
 | Condition | Run and recovery |
 | --- | --- |
 | Missing provider | A missing chat or embedding provider records a **Skipped** run with a setup reason. Recurring tasks stay enabled and retry at their next occurrence after you configure the provider. Start a skipped one-shot manually. |
-| Execution failure | A configured provider with missing credentials, initialization trouble or an execution error records a **Failed** run. So does a run that reaches the 40-step tool limit before it finishes. |
+| Execution failure | A configured provider with missing credentials, initialization trouble or an execution error records a **Failed** run. |
 | Plugin disabled or removed | Tasks added by plugins keep their settings and history when the plugin is disabled or removed. Its tasks record **Skipped** with a reason until you enable or reinstall the plugin and restart, whatever their instruction mode. You can still edit, pause or delete it. |
 | Vault locked after restart | After a restart, tasks wait until their owner unlocks the Vault Password. Locked attempts invoke no handler, tool or hook and create no run record. Tasks keep their enabled state and resume after unlocking, and a persistent task keeps its earlier session. |
 

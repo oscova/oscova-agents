@@ -56,7 +56,6 @@ flowchart LR
 
 The runtime configures its single function-invocation client with:
 
-- `MaximumIterationsPerRequest = 40`.
 - `MaximumConsecutiveErrorsPerRequest = 3`.
 - `IncludeDetailedErrors = false`.
 

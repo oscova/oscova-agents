@@ -295,7 +295,6 @@
 	<data name="Notifications.Task.MissingChatProvider"><value>لم يتم تكوين موفر نموذج دردشة. قم بإعداد واحد في الإعدادات &gt; الوكلاء والذكاء الاصطناعي &gt; مزودو النماذج لتشغيل هذه المهمة.</value></data>
 	<data name="Notifications.Task.MissingEmbeddingProvider"><value>لم يتم تكوين موفر نموذج تضمين. قم بإعداد واحد في الإعدادات &gt; الوكلاء والذكاء الاصطناعي &gt; مزودو النماذج &gt; مزود التضمين لتشغيل هذه المهمة.</value></data>
 	<data name="Notifications.Task.HandlerUnavailable"><value>معالج تنفيذ هذه المهمة غير متاح. فعّل الإضافة الخاصة بها أو أعد تثبيتها، ثم أعد تشغيل التطبيق لتشغيل المهمة.</value></data>
-	<data name="Notifications.Task.StepLimitReached"><value>توقفت المهمة عند حد {0} خطوة قبل أن تنتهي.</value></data>
 	<data name="Notifications.Task.OutcomeHidden"><value>افتح المهمة لعرض النتيجة.</value></data>
 	<data name="Notifications.Task.SkippedLocked"><value>لم يتم تشغيل هذه المهمة لأن كلمة مرور الخزنة مقفلة. افتح قفلها للمتابعة.</value></data>
 	<data name="Notifications.Settings"><value>إعدادات الإشعارات</value></data>

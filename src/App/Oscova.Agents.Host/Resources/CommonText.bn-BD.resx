@@ -295,7 +295,6 @@
 	<data name="Notifications.Task.MissingChatProvider"><value>কোনো চ্যাট মডেল প্রদানকারী কনফিগার করা নেই। এই টাস্কটি চালাতে সেটিংস &gt; এজেন্টস এবং AI &gt; মডেল প্রদানকারী-এ একটি সেট আপ করুন।</value></data>
 	<data name="Notifications.Task.MissingEmbeddingProvider"><value>কোনো এম্বেডিং মডেল প্রদানকারী কনফিগার করা নেই। এই টাস্কটি চালাতে সেটিংস &gt; এজেন্টস এবং AI &gt; মডেল প্রদানকারী &gt; এমবেডিং প্রদানকারী-এ একটি সেট আপ করুন।</value></data>
 	<data name="Notifications.Task.HandlerUnavailable"><value>এই কাজের এক্সিকিউশন হ্যান্ডলার উপলভ্য নেই। কাজটি চালাতে এর প্লাগইন সক্রিয় করুন বা আবার ইনস্টল করুন এবং অ্যাপটি পুনরায় চালু করুন।</value></data>
-	<data name="Notifications.Task.StepLimitReached"><value>কাজটি শেষ হওয়ার আগেই {0}-ধাপের সীমায় থেমে গেছে।</value></data>
 	<data name="Notifications.Task.OutcomeHidden"><value>ফলাফল দেখতে টাস্কটি খুলুন।</value></data>
 	<data name="Notifications.Task.SkippedLocked"><value>এই টাস্কটি চলেনি কারণ আপনার ভল্ট পাসওয়ার্ড লক করা আছে। পুনরায় শুরু করতে এটি আনলক করুন।</value></data>
 	<data name="Notifications.Settings"><value>বিজ্ঞপ্তি সেটিংস</value></data>

@@ -28,7 +28,6 @@ public static class NotificationTextKeys
     public const string TaskMissingChatProvider = "Notifications.Task.MissingChatProvider";
     public const string TaskMissingEmbeddingProvider = "Notifications.Task.MissingEmbeddingProvider";
     public const string TaskHandlerUnavailable = "Notifications.Task.HandlerUnavailable";
-    public const string TaskStepLimitReached = "Notifications.Task.StepLimitReached";
     public const string TaskOutcomeHidden = "Notifications.Task.OutcomeHidden";
     public const string TaskSkippedLocked = "Notifications.Task.SkippedLocked";
     public const string TaskSkippedLowBattery = "Notifications.Task.SkippedLowBattery";

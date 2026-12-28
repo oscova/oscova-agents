@@ -295,7 +295,6 @@
 	<data name="Notifications.Task.MissingChatProvider"><value>کوئی چیٹ ماڈل فراہم کنندہ ترتیب نہیں دیا گیا۔ اس ٹاسک کو چلانے کے لیے ترتیبات &gt; ایجنٹس اور AI &gt; ماڈل فراہم کنندگان میں ایک فراہم کنندہ سیٹ کریں۔</value></data>
 	<data name="Notifications.Task.MissingEmbeddingProvider"><value>کوئی ایمبیڈنگ ماڈل فراہم کنندہ ترتیب نہیں دیا گیا۔ اس ٹاسک کو چلانے کے لیے ترتیبات &gt; ایجنٹس اور AI &gt; ماڈل فراہم کنندگان &gt; ایمبیڈنگ فراہم کنندہ میں ایک فراہم کنندہ سیٹ کریں۔</value></data>
 	<data name="Notifications.Task.HandlerUnavailable"><value>اس ٹاسک کا ایگزیکیوشن ہینڈلر دستیاب نہیں ہے۔ اسے چلانے کے لیے اس کا پلگ ان فعال کریں یا دوبارہ انسٹال کریں اور ایپ کو دوبارہ شروع کریں۔</value></data>
-	<data name="Notifications.Task.StepLimitReached"><value>ٹاسک مکمل ہونے سے پہلے {0} مراحل کی حد پر رک گیا۔</value></data>
 	<data name="Notifications.Task.OutcomeHidden"><value>نتیجہ دیکھنے کے لیے ٹاسک کھولیں۔</value></data>
 	<data name="Notifications.Task.SkippedLocked"><value>یہ ٹاسک نہیں چل سکا کیونکہ آپ کا والٹ پاس ورڈ لاک ہے۔ دوبارہ شروع کرنے کے لیے اسے انلاک کریں۔</value></data>
 	<data name="Notifications.Settings"><value>اطلاعات کی ترتیبات</value></data>

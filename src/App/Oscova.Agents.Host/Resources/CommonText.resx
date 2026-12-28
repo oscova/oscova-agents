@@ -266,7 +266,6 @@
 	<data name="Notifications.Task.MissingChatProvider"><value>No chat model provider is configured. Set one up in Settings &gt; Agents &amp; AI &gt; Model Providers to run this task.</value></data>
 	<data name="Notifications.Task.MissingEmbeddingProvider"><value>No embedding model provider is configured. Set one up in Settings &gt; Agents &amp; AI &gt; Model Providers &gt; Embedding Provider to run this task.</value></data>
 	<data name="Notifications.Task.HandlerUnavailable"><value>This task's execution handler is unavailable. Enable or reinstall its plugin and restart the app to run it.</value></data>
-	<data name="Notifications.Task.StepLimitReached"><value>The task stopped at the {0}-step limit before it finished.</value></data>
 	<data name="Notifications.Task.OutcomeHidden"><value>Open the task to see the result.</value></data>
 	<data name="Notifications.Task.SkippedLocked"><value>This task did not run because your Vault Password is locked. Unlock it to resume.</value></data>
 	<data name="Notifications.Settings"><value>Notification settings</value></data>

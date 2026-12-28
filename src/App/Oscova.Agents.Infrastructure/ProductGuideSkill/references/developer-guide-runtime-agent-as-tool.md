@@ -131,7 +131,7 @@ Calling that same definition directly makes it the active requested agent, so it
 | Project coordinator | Ask a scheduler agent to prepare task instructions. |
 
 > **Caution:**
-> Avoid circular delegation patterns. The builder guard prevents infinite construction, but there is no global runtime delegation-depth counter. Each nested agent run receives its own function-loop limits, so do not use the construction guard as a runtime recursion policy.
+> Avoid circular delegation patterns. The builder guard prevents infinite construction, but there is no global runtime delegation-depth counter. Each nested agent run receives its own function-loop limit, so do not use the construction guard as a runtime recursion policy.
 
 ## Governance and failure limits
 
@@ -145,12 +145,7 @@ Permission to call an agent tool does not bypass the called agent's policies. `A
 
 When the host supplies agent-specific runtime middleware, it is installed on every built agent. Tool hooks, quotas, workspace validation, tool-failure reporting, and accounting therefore record the called agent's identity rather than treating its work as a tool call by the parent.
 
-| Framework function-loop limit | Per-agent behavior |
-| --- | --- |
-| Iterations | Up to 40 per request. |
-| Consecutive tool errors | Up to three. Tool results omit detailed exception text from the model's view. |
-
-Each nested child invocation is a separate request with the same caps.
+The framework's function loop allows up to three consecutive tool errors per request. Tool results omit detailed exception text from the model's view. Each nested child invocation is a separate request with the same limit.
 
 ## Caching and lifetimes
 

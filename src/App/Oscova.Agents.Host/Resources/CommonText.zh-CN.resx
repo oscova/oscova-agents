@@ -295,7 +295,6 @@
 	<data name="Notifications.Task.MissingChatProvider"><value>未配置聊天模型提供商。请在“设置 &gt; 智能体与 AI &gt; 模型提供商”中配置一个以运行此任务。</value></data>
 	<data name="Notifications.Task.MissingEmbeddingProvider"><value>未配置嵌入模型提供商。请在“设置 &gt; 智能体与 AI &gt; 模型提供商 &gt; 嵌入提供商”中配置一个以运行此任务。</value></data>
 	<data name="Notifications.Task.HandlerUnavailable"><value>此任务的执行处理程序不可用。请启用或重新安装其插件，并重启应用以运行此任务。</value></data>
-	<data name="Notifications.Task.StepLimitReached"><value>任务在完成前达到了 {0} 步上限而停止。</value></data>
 	<data name="Notifications.Task.OutcomeHidden"><value>打开任务以查看结果。</value></data>
 	<data name="Notifications.Task.SkippedLocked"><value>由于保管库密码已被锁定，此任务未运行。请解锁以恢复。</value></data>
 	<data name="Notifications.Settings"><value>通知设置</value></data>

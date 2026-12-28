@@ -266,7 +266,6 @@
 	<data name="Notifications.Task.MissingChatProvider"><value>No hay ningún proveedor de modelo de chat configurado. Configura uno en Ajustes &gt; Agentes e IA &gt; Proveedores de modelos para ejecutar esta tarea.</value></data>
 	<data name="Notifications.Task.MissingEmbeddingProvider"><value>No hay ningún proveedor de modelo de embeddings configurado. Configura uno en Ajustes &gt; Agentes e IA &gt; Proveedores de modelos &gt; Proveedor de embeddings para ejecutar esta tarea.</value></data>
 	<data name="Notifications.Task.HandlerUnavailable"><value>El controlador de ejecución de esta tarea no está disponible. Activa o reinstala su complemento y reinicia la aplicación para ejecutarla.</value></data>
-	<data name="Notifications.Task.StepLimitReached"><value>La tarea se detuvo en el límite de {0} pasos antes de terminar.</value></data>
 	<data name="Notifications.Task.OutcomeHidden"><value>Abre la tarea para ver el resultado.</value></data>
 	<data name="Notifications.Task.SkippedLocked"><value>Esta tarea no se ejecutó porque tu frase de contraseña confidencial está bloqueada. Desbloquéala para continuar.</value></data>
 	<data name="Notifications.Settings"><value>Configuración de notificaciones</value></data>
