@@ -12,12 +12,11 @@ Hourly **Daily Memory** saves chat highlights. Hourly **Vector Indexing** indexe
 
 ## Operate and review
 
-- **Refresh** reloads status and recent runs. Notification details open once and stay closed after dismissal, refreshes or toggles.
+- **Refresh** reloads status and recent runs.
 - Search by name, agent or instruction. Filter by status or preview with **Show instructions**.
 - Toggle a row to pause or resume. **Run now** starts enabled, idle tasks. Open a row to inspect runs and stored messages.
 - A failed task stays enabled with **Needs attention** and its latest reason. Interval and cron failures retry at the next occurrence.
 - Missing chat or embedding setup records a skipped run. Its inbox notice names the task and where to set it up.
-- Only your commands here show interactive toasts.
 
 ## Related
 

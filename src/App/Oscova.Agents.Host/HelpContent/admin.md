@@ -14,7 +14,7 @@ Select **Create user** in **User Directory** or edit a row's profile, password a
 
 Vault Password locking does not pause ordinary scheduled tasks. Work that requires a locked vault is skipped or stays unavailable.
 
-> Confirming deletion removes the whole user folder and shared secrets protected by that account's key. A cleanup warning means deletion left files behind. See server logs.
+> Confirming deletion removes the whole user folder and shared secrets protected by that account's key.
 
 ## Related
 

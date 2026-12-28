@@ -8,8 +8,6 @@ When Oscova starts without users, create the installation's sole operator (the o
 2. Select **Create operator** to create the account and continue to sign-in.
 3. Sign in, create your Vault Password and enter your preferred name during onboarding.
 
-Account creation waits during restore preparation. After handoff, it remains blocked until Oscova restarts or you recover the previous environment.
-
 > Once any user exists, you can no longer restore here.
 
 ## If setup fails

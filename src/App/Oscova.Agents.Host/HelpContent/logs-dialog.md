@@ -8,7 +8,7 @@ Browse app activity, warnings and errors in a selected log file. Records fit the
 - Choose the severity and log file. Enter text in **Search logs...** and press **Enter**. **Refresh** reloads files and entries.
 - Expand records for full metadata or exception details. Use page buttons when more than 100 entries match.
 - Export the complete file with **Original JSON Lines**. **Filtered text** and **Filtered CSV** include all matches from the newest 50,000 valid lines.
-- The dialog has no copy action. Review exports for sensitive values before sharing.
+- Review exports for sensitive values before sharing.
 
 ## Clear safely
 

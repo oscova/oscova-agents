@@ -4,7 +4,7 @@ Create specialized agents with their own instructions and access.
 
 ## Create and configure
 
-- Use **Browse prebuilt agents** for starters. Refresh Agents before retrying an uncertain installation.
+- Use **Browse prebuilt agents** for starters.
 - **New Agent** immediately saves an agent named **Assistant**, numbered if needed, and opens its editor. Use `{{ user_nickname }}` for the user's preferred name. The editor omits the changing current-time variable, so allow a date/time tool when the agent needs the clock.
 - Delegated agents may inherit their caller's shared folders. A Project chat grants its external folder on the selected computer.
 - Host Shell appears only when the selected execution provider supports it, and scheduled tasks or delegated agents never receive it.
@@ -14,7 +14,7 @@ Create specialized agents with their own instructions and access.
 
 Review write tools, credentials and writable folders before sharing. Use `{{ user_context }}` for personal context. Save it separately and keep secrets out.
 
-> Deleting an agent removes every user's chat and task references, including for agents you shared in the past.
+> Deleting an agent removes every user's chat and task references.
 
 ## Share an agent file
 
