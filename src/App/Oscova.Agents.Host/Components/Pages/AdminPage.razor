@@ -394,14 +394,12 @@
     private static string GetRoleBadgeClass(string role) => role switch
     {
         "Admin" => "badge-primary",
-        "Moderator" => "badge-secondary",
         _ => "badge-ghost"
     };
 
     private string GetRoleDisplayName(string role) => role switch
     {
         "Admin" => NavigationLoc.GetOrDefault(NavigationTextKeys.RoleAdmin, "Operator"),
-        "Moderator" => NavigationLoc.GetOrDefault(NavigationTextKeys.RoleModerator, "Moderator"),
         "User" => NavigationLoc.GetOrDefault(NavigationTextKeys.RoleUser, "User"),
         _ => role
     };

@@ -144,7 +144,6 @@
 	<data name="Navigation.WhatsNewSubtitle"><value>في هذا الإصدار من Oscova</value></data>
 	<data name="Navigation.LogOut"><value>تسجيل الخروج</value></data>
 	<data name="Navigation.Role.Admin"><value>المشغّل</value></data>
-	<data name="Navigation.Role.Moderator"><value>المشرف</value></data>
 	<data name="Navigation.Role.User"><value>المستخدم</value></data>
 	<data name="Navigation.HelpButtonAriaLabel"><value>فتح المساعدة</value></data>
 	<data name="Navigation.Dashboard"><value>لوحة التحكم</value></data>

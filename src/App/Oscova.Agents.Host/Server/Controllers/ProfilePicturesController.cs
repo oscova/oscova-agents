@@ -150,8 +150,7 @@ public sealed class ProfilePicturesController(
         return !agent.IsShared ||
                (!string.IsNullOrWhiteSpace(agent.OwnerUserId) &&
                 string.Equals(agent.OwnerUserId, userScope.UserId, StringComparison.OrdinalIgnoreCase)) ||
-               userScope.IsInRole("Admin") ||
-               userScope.IsInRole("Moderator");
+               userScope.IsInRole("Admin");
     }
 
     private IActionResult Stream(ImageReadResult result)

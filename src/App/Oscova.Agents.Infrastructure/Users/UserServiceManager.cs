@@ -226,20 +226,6 @@ public sealed class UserServiceManager(
         return true;
     }
 
-    /// <summary>Refreshes authorization roles for an already-retained scope without rebuilding the user's runtime services.</summary>
-    public bool RefreshRoles(string userId, IReadOnlySet<string> roles)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(userId);
-
-        if (!_scopes.TryGetValue(userId, out var scope))
-        {
-            return false;
-        }
-
-        scope.RefreshRoles(roles);
-        return true;
-    }
-
     /// <summary>
     /// Removes and disposes a cached user scope after the user is no longer valid.
     /// </summary>

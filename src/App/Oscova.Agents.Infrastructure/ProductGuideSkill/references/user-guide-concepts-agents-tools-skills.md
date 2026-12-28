@@ -9,7 +9,7 @@ Give a specialist agent its own identity, then choose the actions and instructio
 Oscova creates your main agent during onboarding. You can add custom agents for focused jobs. Each agent has a name, instructions, model, selected tools and skills. Its settings also cover memory, task lists, local-only policy and file grants.
 
 - Agents can be exposed as tools so another agent can delegate work to them.
-- Admins and moderators can share agents with other users while keeping each user's personal context separate.
+- The operator can share agents with other users while keeping each user's personal context separate.
 - Saving an agent updates later runs. A response already in progress keeps the configuration it started with.
 
 ## Tools perform actions

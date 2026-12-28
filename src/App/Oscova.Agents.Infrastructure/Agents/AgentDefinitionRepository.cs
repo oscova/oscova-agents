@@ -518,7 +518,7 @@ public sealed class AgentDefinitionRepository(
             return await (
                 from userRole in db.UserRoles.AsNoTracking()
                 join role in db.Roles.AsNoTracking() on userRole.RoleId equals role.Id
-                where role.Name == "Admin" || role.Name == "Moderator"
+                where role.Name == "Admin"
                 select userRole.UserId)
                 .Distinct()
                 .ToListAsync(ct)
@@ -829,8 +829,7 @@ public sealed class AgentDefinitionRepository(
             return await (
             from userRole in db.UserRoles.AsNoTracking()
             join role in db.Roles.AsNoTracking() on userRole.RoleId equals role.Id
-            where userRole.UserId == userId &&
-                  (role.Name == "Admin" || role.Name == "Moderator")
+            where userRole.UserId == userId && role.Name == "Admin"
             select role.Id)
             .AnyAsync(ct).ConfigureAwait(false);
         }

@@ -823,7 +823,7 @@ public sealed class ManagementApiClient(HttpClient httpClient) : ApiClientBase
 
     /// <summary>
     /// Uploads a replacement profile picture for an agent. Overwrites any existing picture.
-    /// Server-side authorization enforces admin/moderator access for shared agents.
+    /// Server-side authorization enforces operator access for shared agents.
     /// </summary>
     public async Task UploadAgentProfilePictureAsync(string agentId, Stream stream, string fileName, CancellationToken ct = default)
     {

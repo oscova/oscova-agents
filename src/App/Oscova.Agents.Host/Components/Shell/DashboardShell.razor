@@ -59,15 +59,10 @@
     private string ProfilePictureUrl => $"/{ApiRoutes.ProfilePictures.User}?v={ProfilePictureRefreshState.Version}";
     private string WallpaperStyle => $"--app-wallpaper-image: url('/{ApiRoutes.Wallpapers.User}?v={WallpaperRefreshState.Version}')";
     private bool IsAdmin => UserScope.IsInRole("Admin");
-    private bool IsModerator => UserScope.IsInRole("Moderator");
-    private string CurrentUserRoleLabel => UserScope.IsInRole("Admin")
+    private string CurrentUserRoleLabel => IsAdmin
         ? Loc.GetOrDefault(NavigationTextKeys.RoleAdmin, "Operator")
-        : UserScope.IsInRole("Moderator")
-            ? Loc.GetOrDefault(NavigationTextKeys.RoleModerator, "Moderator")
-            : Loc.GetOrDefault(NavigationTextKeys.RoleUser, "User");
-    private string CurrentUserRoleBadgeClass => IsAdmin
-        ? "badge-soft badge-primary"
-        : IsModerator ? "badge-soft badge-secondary" : "badge-ghost";
+        : Loc.GetOrDefault(NavigationTextKeys.RoleUser, "User");
+    private string CurrentUserRoleBadgeClass => IsAdmin ? "badge-soft badge-primary" : "badge-ghost";
 
     protected override void OnInitialized()
     {

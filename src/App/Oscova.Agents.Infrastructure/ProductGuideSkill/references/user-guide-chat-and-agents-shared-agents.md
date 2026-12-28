@@ -1,16 +1,16 @@
 # Shared agents
 
-Shared agents let admins and moderators make one configured agent available to other users while each user keeps private personal context.
+Shared agents let the operator make one configured agent available to other users while each user keeps private personal context.
 
 ## Share an agent
 
-1. Open the custom agent's editor as an admin or moderator.
+1. Open the custom agent's editor as the operator.
 2. Turn on **Share with all users**.
 3. Leave the allowed-user selection empty to share with everyone, or select specific users to restrict it.
 
 | Who can edit | Available action |
 |---|---|
-| Admins and moderators | Edit the shared definition. |
+| The operator | Edit the shared definition. |
 | Other users | **Customize** opens only the personal context editor. You cannot change tools, instructions, model providers or file access here. |
 
 Sharing controls visibility, not ownership of every setting. A shared agent runs with the saved shared definition, and users who cannot manage shared agents cannot delete it or change its runtime surface.

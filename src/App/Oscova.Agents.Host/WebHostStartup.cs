@@ -479,7 +479,7 @@ public static class WebHostStartup
             await DatabaseStartup.MigrateAsync(dbContext, logger, options.StartupCancellationToken).ConfigureAwait(false);
 
             var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
-            foreach (var role in new[] { "Admin", "Moderator", "User" })
+            foreach (var role in new[] { "Admin", "User" })
             {
                 if (!roleManager.RoleExistsAsync(role).GetAwaiter().GetResult())
                 {

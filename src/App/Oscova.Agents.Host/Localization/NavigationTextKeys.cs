@@ -41,7 +41,6 @@ public static class NavigationTextKeys
     public const string WhatsNewSubtitle = "Navigation.WhatsNewSubtitle";
     public const string LogOut = "Navigation.LogOut";
     public const string RoleAdmin = "Navigation.Role.Admin";
-    public const string RoleModerator = "Navigation.Role.Moderator";
     public const string RoleUser = "Navigation.Role.User";
     public const string HelpButtonAriaLabel = "Navigation.HelpButtonAriaLabel";
     public const string DashboardWindow = "Navigation.Dashboard.Window";

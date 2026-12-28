@@ -41,8 +41,6 @@ public sealed class AdminController(
     ILogger<AdminController> logger)
     : ControllerBase
 {
-    private static readonly string[] AvailableRoles = ["Admin", "Moderator", "User"];
-
     [HttpGet]
     public async Task<ActionResult<AdminSnapshot>> Get(CancellationToken ct)
     {
@@ -57,7 +55,6 @@ public sealed class AdminController(
             AuthMode = authSettings.Mode,
             RequirePinForHome = authSettings.RequirePinForHome,
             HasAdminPin = await HasAnyAdminPinAsync(),
-            AvailableRoles = [.. AvailableRoles],
             Users = await LoadUsersAsync(currentUserId, ct)
         });
     }
@@ -71,17 +68,9 @@ public sealed class AdminController(
             return Unauthorized();
         }
 
-        if (request.Mode == AuthMode.Home)
+        if (request.Mode == AuthMode.Home && string.IsNullOrWhiteSpace(currentUser.PinHash))
         {
-            if (string.IsNullOrWhiteSpace(currentUser.PinHash))
-            {
-                return BadRequest(new ErrorResult { Message = "Set a PIN on your operator account before enabling Home mode." });
-            }
-
-            if (!await HasAnyAdminPinAsync())
-            {
-                return BadRequest(new ErrorResult { Message = "At least one operator PIN is required before enabling Home mode." });
-            }
+            return BadRequest(new ErrorResult { Message = "Set a PIN on your operator account before enabling Home mode." });
         }
 
         authSettings.Mode = request.Mode;
@@ -104,22 +93,6 @@ public sealed class AdminController(
             return BadRequest(new ErrorResult { Message = "A user with this username already exists." });
         }
 
-        var selectedRoles = request.SelectedRoles ?? new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var rolesToAssign = selectedRoles.Count > 0
-            ? selectedRoles
-            : new HashSet<string>(["User"], StringComparer.OrdinalIgnoreCase);
-        var unknownRoles = GetUnknownRoles(rolesToAssign);
-        if (unknownRoles.Length > 0)
-        {
-            return BadRequest(ToUnknownRolesError(unknownRoles));
-        }
-
-        // Account administration cannot create a second installation operator.
-        if (rolesToAssign.Contains("Admin", StringComparer.OrdinalIgnoreCase))
-        {
-            return BadRequest(new ErrorResult { Message = "This installation already has an operator." });
-        }
-
         var user = new ApplicationUser
         {
             UserName = request.Username,
@@ -133,8 +106,9 @@ public sealed class AdminController(
             return BadRequest(ToError(result));
         }
 
-        var addRoles = await userManager.AddToRolesAsync(user, rolesToAssign);
-        if (!addRoles.Succeeded)
+        // The installation has one operator, so every account created here is a regular user.
+        var addRole = await userManager.AddToRoleAsync(user, "User");
+        if (!addRole.Succeeded)
         {
             var deleteUser = await userManager.DeleteAsync(user);
             if (!deleteUser.Succeeded)
@@ -142,11 +116,11 @@ public sealed class AdminController(
                 logger.LogError(
                     "User {UserId} was created but role assignment and cleanup both failed. Role errors: {RoleErrors} Cleanup errors: {CleanupErrors}",
                     user.Id,
-                    FormatIdentityErrors(addRoles),
+                    FormatIdentityErrors(addRole),
                     FormatIdentityErrors(deleteUser));
             }
 
-            return BadRequest(ToError(addRoles));
+            return BadRequest(ToError(addRole));
         }
 
         // Projects, both shells and the shared folder are basic grants: project access is not useful without running commands.
@@ -280,109 +254,6 @@ public sealed class AdminController(
         return Ok(new SuccessResult { Message = $"Updated profile for '{user.UserName}'." });
     }
 
-    [HttpPut("users/{userId}/roles")]
-    public async Task<IActionResult> SaveUserRoles(string userId, [FromBody] SaveUserRolesRequest request)
-    {
-        var user = await userManager.FindByIdAsync(userId);
-        if (user is null)
-        {
-            return NotFound();
-        }
-
-        var currentRoles = await userManager.GetRolesAsync(user);
-        var selectedRoles = request.SelectedRoles ?? new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var unknownRoles = GetUnknownRoles(selectedRoles);
-        if (unknownRoles.Length > 0)
-        {
-            return BadRequest(ToUnknownRolesError(unknownRoles));
-        }
-
-        var toRemove = currentRoles.Except(selectedRoles, StringComparer.OrdinalIgnoreCase).ToArray();
-        var toAdd = selectedRoles.Except(currentRoles, StringComparer.OrdinalIgnoreCase).ToArray();
-
-        // Existing operator role saves are allowed, but regular accounts cannot become operators.
-        if (toAdd.Contains("Admin", StringComparer.OrdinalIgnoreCase))
-        {
-            return BadRequest(new ErrorResult { Message = "This installation already has an operator." });
-        }
-
-        if (toRemove.Contains("Admin", StringComparer.OrdinalIgnoreCase))
-        {
-            if (await WouldRemoveLastPinnedAdminInHomeModeAsync(user))
-            {
-                return BadRequest(new ErrorResult
-                {
-                    Message = "This admin role cannot be removed while Home mode is active and no other admin PIN would remain."
-                });
-            }
-
-            var admins = await userManager.GetUsersInRoleAsync("Admin");
-            var onlyAdmin = admins.SingleOrDefault();
-            if (admins.Count <= 1 && onlyAdmin?.Id == user.Id)
-            {
-                return BadRequest(new ErrorResult { Message = "At least one admin must remain." });
-            }
-        }
-
-        if (toAdd.Length > 0)
-        {
-            var addRoles = await userManager.AddToRolesAsync(user, toAdd);
-            if (!addRoles.Succeeded)
-            {
-                var rollbackAdd = await RemoveRolesIfPresentAsync(user, toAdd);
-                if (!rollbackAdd.Succeeded)
-                {
-                    logger.LogError(
-                        "Role update for user {UserId} failed and added-role rollback also failed. Add errors: {AddErrors} Rollback errors: {RollbackErrors}",
-                        user.Id,
-                        FormatIdentityErrors(addRoles),
-                        FormatIdentityErrors(rollbackAdd));
-                }
-
-                return BadRequest(ToError(addRoles));
-            }
-        }
-
-        if (toRemove.Length > 0)
-        {
-            var removeRoles = await userManager.RemoveFromRolesAsync(user, toRemove);
-            if (!removeRoles.Succeeded)
-            {
-                if (toAdd.Length > 0)
-                {
-                    var rollbackAdd = await RemoveRolesIfPresentAsync(user, toAdd);
-                    if (!rollbackAdd.Succeeded)
-                    {
-                        logger.LogError(
-                            "Role update for user {UserId} failed and added-role rollback also failed. Remove errors: {RemoveErrors} Rollback errors: {RollbackErrors}",
-                            user.Id,
-                            FormatIdentityErrors(removeRoles),
-                            FormatIdentityErrors(rollbackAdd));
-                    }
-                }
-
-                var restoreRoles = await AddRolesIfMissingAsync(user, toRemove);
-                if (!restoreRoles.Succeeded)
-                {
-                    logger.LogError(
-                        "Role update for user {UserId} failed and removed-role restore also failed. Remove errors: {RemoveErrors} Restore errors: {RestoreErrors}",
-                        user.Id,
-                        FormatIdentityErrors(removeRoles),
-                        FormatIdentityErrors(restoreRoles));
-                }
-
-                return BadRequest(ToError(removeRoles));
-            }
-        }
-
-        // Publish the successful Identity update into any retained runtime scope used by later requests.
-        userServiceManager.RefreshRoles(
-            user.Id,
-            selectedRoles.ToHashSet(StringComparer.OrdinalIgnoreCase));
-
-        return Ok(new SuccessResult { Message = $"Updated roles for '{user.UserName}'." });
-    }
-
     [HttpPut("users/{userId}/password-reset")]
     public async Task<IActionResult> ResetPassword(string userId, [FromBody] ResetPasswordRequest request)
     {
@@ -469,7 +340,9 @@ public sealed class AdminController(
             await identityDb.Entry(user).ReloadAsync();
             if (identityDb.Entry(user).State == EntityState.Detached) { return NotFound(); }
 
-            if (await WouldRemoveLastPinnedAdminInHomeModeAsync(user))
+            // Home mode needs the operator's PIN.
+            if (authSettings.Mode == AuthMode.Home && !string.IsNullOrWhiteSpace(user.PinHash) &&
+                await userManager.IsInRoleAsync(user, "Admin"))
             {
                 return BadRequest(new ErrorResult
                 {
@@ -505,24 +378,6 @@ public sealed class AdminController(
         if (user is null)
         {
             return NotFound();
-        }
-
-        var roles = await userManager.GetRolesAsync(user);
-        if (roles.Contains("Admin", StringComparer.OrdinalIgnoreCase))
-        {
-            if (await WouldRemoveLastPinnedAdminInHomeModeAsync(user))
-            {
-                return BadRequest(new ErrorResult
-                {
-                    Message = "This admin cannot be deleted while Home mode is active and no other admin PIN would remain."
-                });
-            }
-
-            var admins = await userManager.GetUsersInRoleAsync("Admin");
-            if (admins.Count <= 1)
-            {
-                return BadRequest(new ErrorResult { Message = "At least one admin must remain." });
-            }
         }
 
         using var deletionLease = await threadRunGuard.CancelAndAcquireUserAsync(
@@ -604,73 +459,6 @@ public sealed class AdminController(
     {
         var admins = await userManager.GetUsersInRoleAsync("Admin");
         return admins.Any(admin => !string.IsNullOrWhiteSpace(admin.PinHash));
-    }
-
-    private async Task<bool> WouldRemoveLastPinnedAdminInHomeModeAsync(ApplicationUser user)
-    {
-        if (authSettings.Mode != AuthMode.Home)
-        {
-            return false;
-        }
-
-        if (string.IsNullOrWhiteSpace(user.PinHash))
-        {
-            return false;
-        }
-
-        if (!await userManager.IsInRoleAsync(user, "Admin"))
-        {
-            return false;
-        }
-
-        var admins = await userManager.GetUsersInRoleAsync("Admin");
-        var remainingPinnedAdmins = admins.Count(admin =>
-            admin.Id != user.Id &&
-            !string.IsNullOrWhiteSpace(admin.PinHash));
-
-        return remainingPinnedAdmins == 0;
-    }
-
-    private async Task<IdentityResult> AddRolesIfMissingAsync(ApplicationUser user, IReadOnlyCollection<string> roles)
-    {
-        var currentRoles = await userManager.GetRolesAsync(user);
-        var missingRoles = roles.Except(currentRoles, StringComparer.OrdinalIgnoreCase).ToArray();
-
-        return missingRoles.Length == 0
-            ? IdentityResult.Success
-            : await userManager.AddToRolesAsync(user, missingRoles);
-    }
-
-    private async Task<IdentityResult> RemoveRolesIfPresentAsync(ApplicationUser user, IReadOnlyCollection<string> roles)
-    {
-        var currentRoles = await userManager.GetRolesAsync(user);
-        var presentRoles = roles.Intersect(currentRoles, StringComparer.OrdinalIgnoreCase).ToArray();
-
-        return presentRoles.Length == 0
-            ? IdentityResult.Success
-            : await userManager.RemoveFromRolesAsync(user, presentRoles);
-    }
-
-    private static string[] GetUnknownRoles(IEnumerable<string> roles)
-    {
-        return roles
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .Where(role => !AvailableRoles.Contains(role, StringComparer.OrdinalIgnoreCase))
-            .OrderBy(role => role, StringComparer.OrdinalIgnoreCase)
-            .ToArray();
-    }
-
-    private static ErrorResult ToUnknownRolesError(IReadOnlyList<string> roles)
-    {
-        return new ErrorResult
-        {
-            Message = $"Unknown roles: {string.Join(", ", roles.Select(FormatRoleName))}."
-        };
-    }
-
-    private static string FormatRoleName(string role)
-    {
-        return string.IsNullOrWhiteSpace(role) ? "<blank>" : role;
     }
 
     private static ErrorResult ToError(IdentityResult result)

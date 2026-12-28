@@ -71,7 +71,7 @@ Use this when the user is new, wants to get to know Oscova, or asks what you or 
 - [Image generation](references/user-guide-chat-and-agents-image-generation.md): Let an agent create pictures in browser chat with your OpenAI or Google Gemini account, then view, download or reuse each image file.
 - [Main agent chat](references/user-guide-chat-and-agents-main-agent-chat.md): Chat with a private AI agent in Oscova Agents, with chats encrypted on disk. Send messages and files, approve tools, work in a project folder and inspect what the agent did.
 - [Main agent settings](references/user-guide-chat-and-agents-main-agent-settings.md): Configure the main AI agent. Set its name, system instruction, model provider, memory, compaction, tools, skills and workspace folders.
-- [Shared agents](references/user-guide-chat-and-agents-shared-agents.md): Share one configured AI agent with other users. Admins and moderators restrict the audience while each user keeps private personal context.
+- [Shared agents](references/user-guide-chat-and-agents-shared-agents.md): Share one configured AI agent with other users. The operator restricts the audience while each user keeps private personal context.
 
 #### Concepts
 

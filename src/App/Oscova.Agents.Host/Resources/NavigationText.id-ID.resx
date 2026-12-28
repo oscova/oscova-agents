@@ -144,7 +144,6 @@
 	<data name="Navigation.WhatsNewSubtitle"><value>Dalam versi Oscova ini</value></data>
 	<data name="Navigation.LogOut"><value>Keluar</value></data>
 	<data name="Navigation.Role.Admin"><value>Operator</value></data>
-	<data name="Navigation.Role.Moderator"><value>Moderator</value></data>
 	<data name="Navigation.Role.User"><value>Pengguna</value></data>
 	<data name="Navigation.HelpButtonAriaLabel"><value>Buka bantuan</value></data>
 	<data name="Navigation.Dashboard"><value>Dasbor</value></data>

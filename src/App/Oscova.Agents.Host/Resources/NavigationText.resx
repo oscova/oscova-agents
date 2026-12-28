@@ -144,7 +144,6 @@
 	<data name="Navigation.WhatsNewSubtitle"><value>In this version of Oscova</value></data>
 	<data name="Navigation.LogOut"><value>Log out</value></data>
 	<data name="Navigation.Role.Admin"><value>Operator</value></data>
-	<data name="Navigation.Role.Moderator"><value>Moderator</value></data>
 	<data name="Navigation.Role.User"><value>User</value></data>
 	<data name="Navigation.HelpButtonAriaLabel"><value>Open help</value></data>
 	<data name="Navigation.Dashboard"><value>Dashboard</value></data>

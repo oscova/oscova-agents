@@ -131,7 +131,7 @@ public sealed class UserServiceScope
         ChannelNotificationServices = channelNotificationServices ?? [];
     }
 
-    private IReadOnlySet<string> _roles;
+    private readonly IReadOnlySet<string> _roles;
     private readonly UserInstructionVariablesProvider? _userInstructionVariablesProvider;
 
     public string UserId { get; }
@@ -238,7 +238,7 @@ public sealed class UserServiceScope
 
     public bool IsInRole(string role)
     {
-        return Volatile.Read(ref _roles).Contains(role);
+        return _roles.Contains(role);
     }
 
     /// <summary>Initializes the retained scope, retrying after a failed attempt.</summary>
@@ -272,13 +272,6 @@ public sealed class UserServiceScope
         UserName = userName;
         UserEmail = userEmail;
         _userInstructionVariablesProvider?.RefreshProfile(displayName, userName, userEmail);
-    }
-
-    /// <summary>Refreshes the authorization roles kept by the retained user runtime scope.</summary>
-    public void RefreshRoles(IReadOnlySet<string> roles)
-    {
-        // Publish a private snapshot because retained scopes serve concurrent requests.
-        Volatile.Write(ref _roles, roles.ToHashSet(StringComparer.OrdinalIgnoreCase));
     }
 
     /// <summary>Disposes this retained scope when its manager releases ownership.</summary>

@@ -75,7 +75,7 @@ public sealed class AgentsController(
             AvailableModelProviders = ChatModelProviderSelection.GetSelectableProviders(userScope),
             AvailableWorkspaces = userDirectoryService.ListWorkspaces(userScope.UserId),
             AvailableUsers = await GetAvailableUsersAsync(userScope, ct),
-            CanManageSharedAgents = userScope.IsInRole("Admin") || userScope.IsInRole("Moderator"),
+            CanManageSharedAgents = userScope.IsInRole("Admin"),
             CanUseSharedFolder = (await permissions.GetGrantedAsync(userScope.UserId, ct)).Contains(UserPermissionKeys.SharedFolder)
         });
     }
@@ -182,7 +182,7 @@ public sealed class AgentsController(
         if (agent.Id != agentId) { return NotFound(); }
 
         var owns = agent.IsMain || agent.OwnerUserId == scope.UserId;
-        if (!owns && (!agent.IsShared || !(scope.IsInRole("Admin") || scope.IsInRole("Moderator")))) { return Forbid(); }
+        if (!owns && (!agent.IsShared || !scope.IsInRole("Admin"))) { return Forbid(); }
 
         await scope.AgentGoals.SetLimitAsync(agentId, request.MaxIterations);
         return NoContent();
@@ -200,7 +200,7 @@ public sealed class AgentsController(
             return NotFound();
         }
 
-        var canManageSharedAgents = userScope.IsInRole("Admin") || userScope.IsInRole("Moderator");
+        var canManageSharedAgents = userScope.IsInRole("Admin");
         var validation = ValidateEditableAgent(request, userScope, agent);
         if (validation is not null)
         {
@@ -261,7 +261,7 @@ public sealed class AgentsController(
         }
 
         var ownsAgent = string.Equals(agent.OwnerUserId, userScope.UserId, StringComparison.OrdinalIgnoreCase);
-        var canManageSharedAgents = userScope.IsInRole("Admin") || userScope.IsInRole("Moderator");
+        var canManageSharedAgents = userScope.IsInRole("Admin");
         if (!ownsAgent && (!agent.IsShared || !canManageSharedAgents))
         {
             return Forbid();
@@ -352,7 +352,7 @@ public sealed class AgentsController(
         }
 
         var ownsAgent = string.Equals(agent.OwnerUserId, userScope.UserId, StringComparison.OrdinalIgnoreCase);
-        var canManageSharedAgents = userScope.IsInRole("Admin") || userScope.IsInRole("Moderator");
+        var canManageSharedAgents = userScope.IsInRole("Admin");
         if (!ownsAgent && (!agent.IsShared || !canManageSharedAgents))
         {
             return Forbid();
@@ -419,7 +419,7 @@ public sealed class AgentsController(
         var agent = scope.AppService.ResolveAgentDefinition(agentId);
         if (agent.Id != agentId) { return NotFound(); }
 
-        if (agent.IsShared && !(scope.IsInRole("Admin") || scope.IsInRole("Moderator"))) { return Forbid(); }
+        if (agent.IsShared && !scope.IsInRole("Admin")) { return Forbid(); }
 
         return Ok(new PromptDocument
         {
@@ -441,7 +441,7 @@ public sealed class AgentsController(
         var saved = userScope.AppService.ResolveAgentDefinition(agentId);
         if (!string.Equals(saved.Id, agentId, StringComparison.Ordinal)) { return NotFound(); }
 
-        var canManageSharedAgents = userScope.IsInRole("Admin") || userScope.IsInRole("Moderator");
+        var canManageSharedAgents = userScope.IsInRole("Admin");
         if (saved.IsShared && !canManageSharedAgents) { return Forbid(); }
 
         var validation = ValidateEditableAgent(request, userScope, saved);

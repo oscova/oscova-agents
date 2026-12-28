@@ -144,7 +144,6 @@
 	<data name="Navigation.WhatsNewSubtitle"><value>Dans cette version d’Oscova</value></data>
 	<data name="Navigation.LogOut"><value>Se déconnecter</value></data>
 	<data name="Navigation.Role.Admin"><value>Opérateur</value></data>
-	<data name="Navigation.Role.Moderator"><value>Modérateur</value></data>
 	<data name="Navigation.Role.User"><value>Utilisateur</value></data>
 	<data name="Navigation.HelpButtonAriaLabel"><value>Ouvrir l'aide</value></data>
 	<data name="Navigation.Dashboard"><value>Tableau de bord</value></data>

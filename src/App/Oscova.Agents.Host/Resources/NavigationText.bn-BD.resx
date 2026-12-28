@@ -144,7 +144,6 @@
 	<data name="Navigation.WhatsNewSubtitle"><value>Oscova-এর এই সংস্করণে</value></data>
 	<data name="Navigation.LogOut"><value>লগ আউট</value></data>
 	<data name="Navigation.Role.Admin"><value>অপারেটর</value></data>
-	<data name="Navigation.Role.Moderator"><value>মডারেটর</value></data>
 	<data name="Navigation.Role.User"><value>ব্যবহারকারী</value></data>
 	<data name="Navigation.HelpButtonAriaLabel"><value>সহায়তা খুলুন</value></data>
 	<data name="Navigation.Dashboard"><value>ড্যাশবোর্ড</value></data>

@@ -23,6 +23,4 @@ public sealed class CreateUserRequest
 
     [Required]
     public string ConfirmPassword { get; set; } = string.Empty;
-
-    public ISet<string> SelectedRoles { get; set; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 }

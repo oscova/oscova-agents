@@ -144,7 +144,6 @@
 	<data name="Navigation.WhatsNewSubtitle"><value>本版 Oscova 的更新内容</value></data>
 	<data name="Navigation.LogOut"><value>退出登录</value></data>
 	<data name="Navigation.Role.Admin"><value>操作员</value></data>
-	<data name="Navigation.Role.Moderator"><value>协管员</value></data>
 	<data name="Navigation.Role.User"><value>用户</value></data>
 	<data name="Navigation.HelpButtonAriaLabel"><value>打开帮助</value></data>
 	<data name="Navigation.Dashboard"><value>仪表板</value></data>
