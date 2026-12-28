@@ -101,7 +101,6 @@ public sealed partial class BrowserToolset
                             if (element?.matches('input[type=password]')) { throw new Error('Password copying is not supported.'); }
                             const field = element?.matches('input,textarea') && element.selectionStart !== null;
                             const text = field ? element.value.slice(element.selectionStart, element.selectionEnd) : getSelection().toString();
-                            if (text.length > 4096) { throw new Error('Select at most 4096 characters.'); }
                             if (expected !== null) {
                                 if (!text || text !== expected || !(field || element?.isContentEditable) || element.readOnly || element.disabled) {
                                     throw new Error('The editable selection changed. Select the text again.');
@@ -113,7 +112,7 @@ public sealed partial class BrowserToolset
                         }
                         """, command.Kind == "cut" ? command.Text ?? "" : null).ConfigureAwait(false));
             case "text":
-                if (command.Text is null || command.Text.Length > 4096) { throw new ArgumentException("Text must contain at most 4096 characters."); }
+                if (command.Text is null) { throw new ArgumentException("text is required."); }
 
                 await page.Keyboard.InsertTextAsync(command.Text).ConfigureAwait(false);
                 break;
