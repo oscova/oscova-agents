@@ -22,6 +22,5 @@ public sealed class CliAuthHostEntry
     public string IdentityUserId { get; set; } = string.Empty;
     public string IdentityUserName { get; set; } = string.Empty;
     public DateTimeOffset IssuedAtUtc { get; set; }
-    public DateTimeOffset? ExpiresAtUtc { get; set; }
     public string[] Scopes { get; set; } = [];
 }

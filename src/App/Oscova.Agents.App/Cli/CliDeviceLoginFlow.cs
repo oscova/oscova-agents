@@ -165,7 +165,6 @@ public sealed class CliDeviceLoginFlow(
                         IdentityUserId = poll.IdentityUserId ?? string.Empty,
                         IdentityUserName = poll.IdentityUserName ?? string.Empty,
                         IssuedAtUtc = poll.IssuedAtUtc ?? DateTimeOffset.UtcNow,
-                        ExpiresAtUtc = poll.ExpiresAtUtc,
                         Scopes = ["cli"]
                     };
 

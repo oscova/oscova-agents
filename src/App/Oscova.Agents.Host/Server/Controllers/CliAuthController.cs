@@ -66,8 +66,7 @@ public sealed class CliAuthController(
             Token = grant.Token,
             IdentityUserId = grant.IdentityUserId,
             IdentityUserName = grant.IdentityUserName,
-            IssuedAtUtc = grant.IssuedAtUtc,
-            ExpiresAtUtc = null
+            IssuedAtUtc = grant.IssuedAtUtc
         });
     }
 

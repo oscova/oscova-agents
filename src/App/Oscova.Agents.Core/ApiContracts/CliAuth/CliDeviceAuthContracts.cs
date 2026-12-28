@@ -45,5 +45,4 @@ public sealed class PollCliDeviceLoginResponse
     public string? IdentityUserId { get; set; }
     public string? IdentityUserName { get; set; }
     public DateTimeOffset? IssuedAtUtc { get; set; }
-    public DateTimeOffset? ExpiresAtUtc { get; set; }
 }

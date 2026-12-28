@@ -54,7 +54,6 @@ public sealed class FileToolQuotaUsageStore(
             }
 
             entry.Used++;
-            entry.LastReservedAtUtc = now;
             state.Tools[qualifiedName] = entry;
             await WriteStateAsync(userId, path, state, ct).ConfigureAwait(false);
 
@@ -202,6 +201,5 @@ public sealed class FileToolQuotaUsageStore(
     {
         public DateTimeOffset WindowStartedAtUtc { get; set; }
         public int Used { get; set; }
-        public DateTimeOffset? LastReservedAtUtc { get; set; }
     }
 }

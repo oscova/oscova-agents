@@ -102,8 +102,8 @@ public sealed class CliSurfaceInspector(
     {
         var entry = CliAuthFileStore.FindEntry(auth, targetHost);
         return entry is null || string.IsNullOrWhiteSpace(entry.Token)
-            ? new CliBearerState(false, null, null, null)
-            : new CliBearerState(true, entry.IdentityUserName, entry.Host, entry.ExpiresAtUtc);
+            ? new CliBearerState(false, null, null)
+            : new CliBearerState(true, entry.IdentityUserName, entry.Host);
     }
 }
 
@@ -128,5 +128,4 @@ public sealed record CliSurfaceReport(
 public sealed record CliBearerState(
     bool LoggedIn,
     string? UserName,
-    string? HostUrl,
-    DateTimeOffset? ExpiresAtUtc);
+    string? HostUrl);

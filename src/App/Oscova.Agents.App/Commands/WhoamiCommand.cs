@@ -33,10 +33,7 @@ public sealed class WhoamiCommand(CliSurfaceInspector inspector) : AsyncCommand<
             return "not logged in - run 'oscova login'";
         }
 
-        var expiry = bearer.ExpiresAtUtc is null
-            ? "no expiry"
-            : $"expires {bearer.ExpiresAtUtc:yyyy-MM-dd}";
-        return $"{bearer.UserName} at {bearer.HostUrl} ({expiry})";
+        return $"{bearer.UserName} at {bearer.HostUrl} (no expiry)";
     }
 
     private static string FormatLocalControl(CliSurfaceReport report)

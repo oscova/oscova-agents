@@ -9,7 +9,6 @@ public sealed class AuthSettings(IAppSettingsRepository repository, ILoggerFacto
     public const string Key = "auth";
 
     private AuthMode _mode = AuthMode.Standard;
-    private bool _requirePinForHome = true;
 
     public override string SettingsKey => Key;
 
@@ -19,18 +18,11 @@ public sealed class AuthSettings(IAppSettingsRepository repository, ILoggerFacto
         set => SetProperty(ref _mode, value);
     }
 
-    public bool RequirePinForHome
-    {
-        get => _requirePinForHome;
-        set => SetProperty(ref _requirePinForHome, value);
-    }
-
     public override string ToYaml()
     {
         return Yaml.Serialize(new Snapshot
         {
-            Mode = Mode,
-            RequirePinForHome = RequirePinForHome
+            Mode = Mode
         });
     }
 
@@ -43,14 +35,11 @@ public sealed class AuthSettings(IAppSettingsRepository repository, ILoggerFacto
         }
 
         Mode = snapshot.Mode;
-        RequirePinForHome = snapshot.RequirePinForHome;
     }
 
     private sealed class Snapshot
     {
         public AuthMode Mode { get; set; } = AuthMode.Standard;
-
-        public bool RequirePinForHome { get; set; } = true;
     }
 }
 

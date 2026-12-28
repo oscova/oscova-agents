@@ -53,7 +53,6 @@ public sealed class AdminController(
         return Ok(new AdminSnapshot
         {
             AuthMode = authSettings.Mode,
-            RequirePinForHome = authSettings.RequirePinForHome,
             HasAdminPin = await HasAnyAdminPinAsync(),
             Users = await LoadUsersAsync(currentUserId, ct)
         });
@@ -74,7 +73,6 @@ public sealed class AdminController(
         }
 
         authSettings.Mode = request.Mode;
-        authSettings.RequirePinForHome = true;
         await authSettings.SaveAsync();
         return NoContent();
     }

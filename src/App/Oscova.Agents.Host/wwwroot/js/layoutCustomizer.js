@@ -1,5 +1,5 @@
 // Layout customizer for Blazor JS interop
-// Manages theme, font, sidebar theme, direction, fullscreen, and wallpaper effects via localStorage
+// Manages theme, font, sidebar theme, direction, and wallpaper effects via localStorage
 
 const STORAGE_KEY = "__OSCOVA_LAYOUT__";
 
@@ -8,7 +8,6 @@ const DEFAULT_CONFIG = {
     fontFamily: "default",
     sidebarTheme: "light",
     direction: "ltr",
-    fullscreen: false,
     wallpaperEffectsEnabled: true,
 };
 
@@ -16,7 +15,10 @@ export function getConfig() {
     try {
         const stored = localStorage.getItem(STORAGE_KEY);
         if (stored) {
-            return { ...DEFAULT_CONFIG, ...JSON.parse(stored) };
+            const config = { ...DEFAULT_CONFIG, ...JSON.parse(stored) };
+            // Full screen is never remembered, so a saved value must not count as a changed appearance.
+            delete config.fullscreen;
+            return config;
         }
     } catch { }
     return { ...DEFAULT_CONFIG };
@@ -57,13 +59,6 @@ export function applyConfig(config) {
 
     // Direction
     html.dir = config.direction;
-
-    // Fullscreen
-    if (config.fullscreen) {
-        html.setAttribute("data-fullscreen", "");
-    } else {
-        html.removeAttribute("data-fullscreen");
-    }
 
     // Wallpaper and glass effects
     if (config.wallpaperEffectsEnabled === false) {
@@ -131,16 +126,11 @@ export function setWallpaperEffectsEnabled(enabled) {
 }
 
 export async function toggleFullscreen() {
-    const config = getConfig();
     try {
         if (!document.fullscreenElement) {
             await document.documentElement.requestFullscreen();
-            config.fullscreen = true;
         } else {
             await document.exitFullscreen();
-            config.fullscreen = false;
         }
     } catch { }
-    setConfig(config);
-    return config;
 }

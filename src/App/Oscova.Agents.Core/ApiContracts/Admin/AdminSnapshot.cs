@@ -6,7 +6,6 @@ namespace Oscova.Agents.Core.ApiContracts.Admin;
 public sealed class AdminSnapshot
 {
     public AuthMode AuthMode { get; set; }
-    public bool RequirePinForHome { get; set; }
     public bool HasAdminPin { get; set; }
     public IReadOnlyList<UserEntry> Users { get; set; } = [];
 }

@@ -111,9 +111,6 @@ public sealed class StatusCommand(
             return "not logged in";
         }
 
-        var expiry = bearer.ExpiresAtUtc is null
-            ? "no expiry"
-            : $"expires {bearer.ExpiresAtUtc:yyyy-MM-dd HH:mm} UTC";
-        return $"{bearer.UserName} at {bearer.HostUrl} ({expiry})";
+        return $"{bearer.UserName} at {bearer.HostUrl} (no expiry)";
     }
 }

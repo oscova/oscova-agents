@@ -38,7 +38,6 @@ public sealed class CliAuthFileWriter
             IdentityUserId = token.UserId,
             IdentityUserName = token.UserName,
             IssuedAtUtc = token.IssuedAtUtc,
-            ExpiresAtUtc = null,
             Scopes = ["cli"]
         });
         file.CurrentHost = normalizedHost;

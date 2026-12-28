@@ -44,7 +44,6 @@ public sealed class DoctorCommand(CliSurfaceInspector inspector, CliHostResolver
             report.Bearer.LoggedIn
                 ? new CliDiagnostic("Logged in", CliDiagnostic.Pass, $"{report.Bearer.UserName} at {report.Bearer.HostUrl}")
                 : new CliDiagnostic("Logged in", CliDiagnostic.Fail, "no CLI login for this host", "oscova login"),
-            ExpiryCheck(report.Bearer),
             new("Config file", CliDiagnostic.Info, paths.ConfigFilePath)
         };
 
@@ -79,24 +78,6 @@ public sealed class DoctorCommand(CliSurfaceInspector inspector, CliHostResolver
         return report.TargetIsLoopback
             ? new CliDiagnostic("Local control token", CliDiagnostic.Warn, "not available; lifecycle commands use the CLI login instead")
             : new CliDiagnostic("Local control token", CliDiagnostic.Info, "not applicable for a remote host");
-    }
-
-    private static CliDiagnostic ExpiryCheck(CliBearerState bearer)
-    {
-        if (!bearer.LoggedIn || bearer.ExpiresAtUtc is not DateTimeOffset expiry)
-        {
-            return new CliDiagnostic("Token expiry", CliDiagnostic.Info, "no expiry recorded");
-        }
-
-        var remaining = expiry - DateTimeOffset.UtcNow;
-        if (remaining <= TimeSpan.Zero)
-        {
-            return new CliDiagnostic("Token expiry", CliDiagnostic.Fail, $"expired on {expiry:yyyy-MM-dd}", "oscova login");
-        }
-
-        return remaining <= TimeSpan.FromDays(7)
-            ? new CliDiagnostic("Token expiry", CliDiagnostic.Warn, $"expires on {expiry:yyyy-MM-dd}", "oscova login")
-            : new CliDiagnostic("Token expiry", CliDiagnostic.Pass, $"expires on {expiry:yyyy-MM-dd}");
     }
 
     private static Style StateStyle(string state) => state switch

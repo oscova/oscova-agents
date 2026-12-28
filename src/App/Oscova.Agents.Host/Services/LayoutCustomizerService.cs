@@ -124,9 +124,6 @@ public class LayoutConfig
     [JsonPropertyName("direction")]
     public string Direction { get; set; } = "ltr";
 
-    [JsonPropertyName("fullscreen")]
-    public bool Fullscreen { get; set; }
-
     [JsonPropertyName("wallpaperEffectsEnabled")]
     public bool WallpaperEffectsEnabled { get; set; } = true;
 }
