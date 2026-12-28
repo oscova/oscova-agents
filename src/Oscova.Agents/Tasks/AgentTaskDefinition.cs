@@ -74,11 +74,6 @@ namespace Oscova.Agents.Tasks
         /// </summary>
         public TaskSessionMode SessionMode { get; set; } = TaskSessionMode.Isolated;
 
-        /// <summary>
-        /// Gets or sets an optional token budget for the task run.
-        /// </summary>
-        public int? MaxTokenBudget { get; set; }
-
         /// <summary>Gets or sets how many of the newest saved runs to keep, or null to keep every run.</summary>
         public int? KeepLastRuns { get; set; }
 
