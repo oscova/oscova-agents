@@ -1566,7 +1566,7 @@ NODE_ENV=production</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortHigh" xml:space="preserve"><value>مرتفع</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortExtraHigh" xml:space="preserve"><value>مرتفع جدًا</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortHelp" xml:space="preserve"><value>يستخدم الخيار الافتراضي المستوى المتوسط في OpenAI عند تفعيل مخرجات التفكير، وإعداد النموذج الافتراضي في الحالات الأخرى. يجب أن يدعم النموذج المحدد المستوى المختار.</value></data>
-  <data name="ModelProvidersAnthropicMaxOutputTokensDescription" xml:space="preserve"><value>اتركه فارغًا لاستخدام {0} رمز إخراج.</value></data>
+  <data name="ModelProvidersAnthropicMaxOutputTokensDescription" xml:space="preserve"><value>اتركه فارغًا لاستخدام الحد الأقصى للنموذج.</value></data>
   <data name="Plugins.NotAvailableOnPlatform" xml:space="preserve"><value>هذه الإضافة غير متاحة على هذه المنصة.</value></data>
 	<data name="Settings.Files.Encrypted"><value>مشفّر</value></data>
   <data name="Settings.OAuthConnected" xml:space="preserve"><value>تم الاتصال بـ {0}.</value></data>

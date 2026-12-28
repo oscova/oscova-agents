@@ -6,7 +6,6 @@ namespace Oscova.Agents.Core.Settings;
 public static class ModelProviderConfigPresets
 {
     public const string AnthropicDefaultModelId = "claude-haiku-5-5";
-    public const int AnthropicDefaultMaxOutputTokens = 8192;
 
     public static IEnumerable<ModelProviderConfig> GetPresets()
     {
@@ -104,7 +103,8 @@ public static class ModelProviderConfigPresets
             ModelId = AnthropicDefaultModelId,
             SupportsImages = true,
             ContextWindowSize = 200000,
-            ChatOptions = new ChatOptions { MaxOutputTokens = AnthropicDefaultMaxOutputTokens }
+            // Claude rejects the temperature a new provider starts with.
+            ChatOptions = new ChatOptions()
         };
 
         yield return new ModelProviderConfig

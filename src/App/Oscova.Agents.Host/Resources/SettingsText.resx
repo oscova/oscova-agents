@@ -1566,7 +1566,7 @@ NODE_ENV=production</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortHigh" xml:space="preserve"><value>High</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortExtraHigh" xml:space="preserve"><value>Extra high</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortHelp" xml:space="preserve"><value>Default uses Medium for OpenAI with thinking outputs enabled and the model default otherwise. The selected model must support the chosen effort.</value></data>
-  <data name="ModelProvidersAnthropicMaxOutputTokensDescription" xml:space="preserve"><value>Leave blank to use {0} output tokens.</value></data>
+  <data name="ModelProvidersAnthropicMaxOutputTokensDescription" xml:space="preserve"><value>Leave blank to use the model's maximum.</value></data>
   <data name="Plugins.NotAvailableOnPlatform" xml:space="preserve"><value>This plugin is not available on this platform.</value></data>
 	<data name="Settings.Files.Encrypted"><value>Encrypted</value></data>
   <data name="Settings.OAuthConnected" xml:space="preserve"><value>{0} connected.</value></data>

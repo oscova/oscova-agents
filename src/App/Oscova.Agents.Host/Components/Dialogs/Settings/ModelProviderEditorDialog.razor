@@ -676,7 +676,7 @@
                         <p class="text-xs mt-2 opacity-60">
                             @if (_config.Type == ModelProviderKeys.Anthropic)
                             {
-                                @string.Format(CultureInfo.CurrentCulture, Loc.GetOrDefault(SettingsTextKeys.ModelProvidersAnthropicMaxOutputTokensDescription, "Leave blank to use {0} output tokens."), ModelProviderConfigPresets.AnthropicDefaultMaxOutputTokens)
+                                @Loc.GetOrDefault(SettingsTextKeys.ModelProvidersAnthropicMaxOutputTokensDescription, "Leave blank to use the model's maximum.")
                             }
                             else
                             {

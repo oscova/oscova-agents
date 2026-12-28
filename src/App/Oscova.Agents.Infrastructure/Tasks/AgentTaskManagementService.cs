@@ -305,7 +305,6 @@ public sealed class AgentTaskManagementService(
             NotifyOnCompletion = request.NotifyOnCompletion,
             WaitForOwnerProviderIdle = request.WaitForOwnerProviderIdle,
             SessionMode = request.SessionMode,
-            MaxTokenBudget = request.MaxTokenBudget,
             KeepLastRuns = request.KeepLastRuns,
             CreatedAt = request.CreatedAt,
             RunCondition = string.IsNullOrWhiteSpace(request.RunCondition) ? null : request.RunCondition.Trim(),

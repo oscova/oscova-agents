@@ -1566,7 +1566,7 @@ NODE_ENV=production</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortHigh" xml:space="preserve"><value>उच्च</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortExtraHigh" xml:space="preserve"><value>बहुत उच्च</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortHelp" xml:space="preserve"><value>डिफ़ॉल्ट विकल्प OpenAI में सोच आउटपुट सक्षम होने पर मध्यम और अन्यथा मॉडल का डिफ़ॉल्ट उपयोग करता है। चुने गए मॉडल को चुने गए प्रयास का समर्थन करना चाहिए।</value></data>
-  <data name="ModelProvidersAnthropicMaxOutputTokensDescription" xml:space="preserve"><value>{0} आउटपुट टोकन उपयोग करने के लिए खाली छोड़ें।</value></data>
+  <data name="ModelProvidersAnthropicMaxOutputTokensDescription" xml:space="preserve"><value>मॉडल की अधिकतम सीमा उपयोग करने के लिए खाली छोड़ें।</value></data>
   <data name="Plugins.NotAvailableOnPlatform" xml:space="preserve"><value>यह प्लगइन इस प्लेटफ़ॉर्म पर उपलब्ध नहीं है।</value></data>
 	<data name="Settings.Files.Encrypted"><value>एन्क्रिप्टेड</value></data>
   <data name="Settings.OAuthConnected" xml:space="preserve"><value>{0} कनेक्ट हो गया।</value></data>

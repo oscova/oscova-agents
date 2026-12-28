@@ -1566,7 +1566,7 @@ NODE_ENV=production</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortHigh" xml:space="preserve"><value>Alto</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortExtraHigh" xml:space="preserve"><value>Muito alto</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortHelp" xml:space="preserve"><value>Padrão usa Médio no OpenAI com saídas de raciocínio ativadas e o padrão do modelo nos demais casos. O modelo selecionado deve oferecer suporte ao esforço escolhido.</value></data>
-  <data name="ModelProvidersAnthropicMaxOutputTokensDescription" xml:space="preserve"><value>Deixe em branco para usar {0} tokens de saída.</value></data>
+  <data name="ModelProvidersAnthropicMaxOutputTokensDescription" xml:space="preserve"><value>Deixe em branco para usar o máximo do modelo.</value></data>
   <data name="Plugins.NotAvailableOnPlatform" xml:space="preserve"><value>Este plugin não está disponível nesta plataforma.</value></data>
 	<data name="Settings.Files.Encrypted"><value>Criptografado</value></data>
   <data name="Settings.OAuthConnected" xml:space="preserve"><value>{0} conectado.</value></data>

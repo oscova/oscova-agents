@@ -71,11 +71,6 @@ public sealed class AgentTaskDefinitionFile
     /// </summary>
     public string SessionMode { get; set; } = string.Empty;
 
-    /// <summary>
-    /// Gets or sets an optional token budget for the task.
-    /// </summary>
-    public int? MaxTokenBudget { get; set; }
-
     /// <summary>Gets or sets how many of the newest saved runs to keep, omitted to keep every run.</summary>
     [YamlMember(DefaultValuesHandling = DefaultValuesHandling.OmitNull)]
     public int? KeepLastRuns { get; set; }

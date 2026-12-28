@@ -19,6 +19,9 @@ public sealed class AnthropicModelProvider(ILogger<AnthropicModelProvider> logge
     private static readonly Uri DefaultEndpointUri = new("https://api.anthropic.com/");
     private const string DefaultModelId = ModelProviderConfigPresets.AnthropicDefaultModelId;
 
+    // Every current Claude model accepts this many output tokens. Used when the model lookup names no maximum.
+    private const int UnlistedModelMaxOutputTokens = 32_000;
+
     public string Type => ModelProviderKeys.Anthropic;
 
     public string? DefaultEndpoint => DefaultEndpointUri.ToString();
@@ -42,23 +45,24 @@ public sealed class AnthropicModelProvider(ILogger<AnthropicModelProvider> logge
         var client = BuildClient(config, apiKey);
         var modelId = ResolveModelId(config);
         ThinkingTypes? thinkingTypes = null;
-        var hasThinkingTypes = false;
+        int? modelMaximum = null;
+        var hasModel = false;
         return ValueTask.FromResult(client.Beta.AsIChatClient(modelId).AsBuilder()
             .Use(async (messages, options, next, ct) =>
             {
                 // Read on the first request, so an outage fails only that request and the next one tries again.
-                if (!hasThinkingTypes)
+                if (!hasModel)
                 {
-                    thinkingTypes = await GetThinkingTypesAsync(client, modelId, ct).ConfigureAwait(false);
-                    hasThinkingTypes = true;
+                    (thinkingTypes, modelMaximum) = await GetModelLimitsAsync(client, modelId, ct).ConfigureAwait(false);
+                    hasModel = true;
                 }
 
                 await next(messages, options, ct).ConfigureAwait(false);
             })
             .ConfigureOptions(options =>
             {
-                // Keep blank limits predictable instead of inheriting the adapter's 1024-token cap.
-                options.MaxOutputTokens ??= config.ChatOptions.MaxOutputTokens ?? ModelProviderConfigPresets.AnthropicDefaultMaxOutputTokens;
+                // The API requires a limit and thinking counts toward it, so a blank setting sends the most the model accepts.
+                options.MaxOutputTokens ??= config.ChatOptions.MaxOutputTokens ?? modelMaximum ?? UnlistedModelMaxOutputTokens;
 
                 // The adapter requests summarized thinking through the shared reasoning contract.
                 options.Reasoning ??= config.ChatOptions.Clone().Reasoning;
@@ -78,19 +82,19 @@ public sealed class AnthropicModelProvider(ILogger<AnthropicModelProvider> logge
             .Build());
     }
 
-    // Each model lists the thinking types it accepts; gateways that do not serve the lookup keep the adapter's default request.
+    // Each model lists the thinking types it accepts and its output maximum. Gateways that do not serve the lookup keep the adapter's default thinking and the fallback maximum.
     // Outages and rate limits throw instead, so no request is sent without the binding fix.
-    private async Task<ThinkingTypes?> GetThinkingTypesAsync(AnthropicClient client, string modelId, CancellationToken cancellationToken)
+    private async Task<(ThinkingTypes? Thinking, int? MaxOutputTokens)> GetModelLimitsAsync(AnthropicClient client, string modelId, CancellationToken cancellationToken)
     {
         try
         {
             var model = await client.Models.Retrieve(modelId, cancellationToken: cancellationToken).ConfigureAwait(false);
-            return model.Capabilities?.Thinking.Types;
+            return (model.Capabilities?.Thinking.Types, (int?)model.MaxTokens);
         }
         catch (Exception ex) when (ex is Anthropic4xxException and not AnthropicRateLimitException or AnthropicInvalidDataException)
         {
-            _logger.LogWarning(ex, "Could not read thinking capabilities for Anthropic model {ModelId}", modelId);
-            return null;
+            _logger.LogWarning(ex, "Could not read the thinking types and output limit of Anthropic model {ModelId}", modelId);
+            return default;
         }
     }
 

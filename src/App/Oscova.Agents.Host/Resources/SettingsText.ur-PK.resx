@@ -1566,7 +1566,7 @@ NODE_ENV=production</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortHigh" xml:space="preserve"><value>زیادہ</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortExtraHigh" xml:space="preserve"><value>بہت زیادہ</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortHelp" xml:space="preserve"><value>ڈیفالٹ اختیار OpenAI میں سوچ کے آؤٹ پٹ فعال ہونے پر درمیانی اور بصورت دیگر ماڈل کا ڈیفالٹ استعمال کرتا ہے۔ منتخب ماڈل کو منتخب کوشش کی حمایت کرنی چاہیے۔</value></data>
-  <data name="ModelProvidersAnthropicMaxOutputTokensDescription" xml:space="preserve"><value>{0} آؤٹ پٹ ٹوکن استعمال کرنے کے لیے خالی چھوڑیں۔</value></data>
+  <data name="ModelProvidersAnthropicMaxOutputTokensDescription" xml:space="preserve"><value>ماڈل کی زیادہ سے زیادہ حد استعمال کرنے کے لیے خالی چھوڑیں۔</value></data>
   <data name="Plugins.NotAvailableOnPlatform" xml:space="preserve"><value>یہ پلگ اِن اس پلیٹ فارم پر دستیاب نہیں ہے۔</value></data>
 	<data name="Settings.Files.Encrypted"><value>خفیہ کردہ</value></data>
   <data name="Settings.OAuthConnected" xml:space="preserve"><value>{0} سے رابطہ ہو گیا۔</value></data>

@@ -1566,7 +1566,7 @@ NODE_ENV=production</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortHigh" xml:space="preserve"><value>高</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortExtraHigh" xml:space="preserve"><value>极高</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortHelp" xml:space="preserve"><value>默认选项在 OpenAI 启用思考输出时使用中等强度，其他情况下使用模型默认值。所选模型必须支持所选强度。</value></data>
-  <data name="ModelProvidersAnthropicMaxOutputTokensDescription" xml:space="preserve"><value>留空以使用 {0} 个输出令牌。</value></data>
+  <data name="ModelProvidersAnthropicMaxOutputTokensDescription" xml:space="preserve"><value>留空以使用模型的最大值。</value></data>
   <data name="Plugins.NotAvailableOnPlatform" xml:space="preserve"><value>此插件不适用于此平台。</value></data>
 	<data name="Settings.Files.Encrypted"><value>已加密</value></data>
   <data name="Settings.OAuthConnected" xml:space="preserve"><value>已连接 {0}。</value></data>

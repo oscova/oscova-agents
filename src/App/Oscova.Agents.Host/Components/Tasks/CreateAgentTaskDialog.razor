@@ -396,7 +396,6 @@
     private bool _deleteAfterRun;
     private bool _isEnabled = true;
     private TaskSessionMode _sessionMode;
-    private int? _maxTokenBudget;
     private int? _keepLastRuns;
     private bool _externalTriggerEnabled;
     private string _externalTriggerSlug = string.Empty;
@@ -476,7 +475,6 @@
             _predecessorTaskId = existing.Schedule.PredecessorTaskId?.Trim() ?? string.Empty;
             _isEnabled = existing.IsEnabled;
             _sessionMode = existing.SessionMode;
-            _maxTokenBudget = existing.MaxTokenBudget;
             _keepLastRuns = existing.KeepLastRuns;
             _externalTriggerEnabled = existing.ExternalTrigger.IsEnabled;
             _externalTriggerSlug = existing.ExternalTrigger.Slug;
@@ -580,7 +578,6 @@
             IsEnabled = _isEnabled,
             // Editing visible fields preserves the task's API-configured execution settings.
             SessionMode = _sessionMode,
-            MaxTokenBudget = _maxTokenBudget,
             KeepLastRuns = _keepLastRuns,
             ToolApprovalRunMode = _toolApprovalRunMode,
             RunScope = IsCustomRunScope ? EnsureCustomRunScope()?.Clone() : null,

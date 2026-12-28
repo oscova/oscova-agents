@@ -18,6 +18,7 @@ using Oscova.Agents.Infrastructure.Library;
 using Oscova.Agents.Infrastructure.Memory;
 using Oscova.Agents.Infrastructure.Tasks;
 using Oscova.Agents.Infrastructure.Toolsets;
+using Oscova.Agents.Llm;
 using Oscova.Agents.Policies;
 using Oscova.Agents.Secrets;
 using Oscova.Agents.Settings;
@@ -64,6 +65,7 @@ public sealed class RecordFormatMigration(
     private const int PluginSelectionVersion = 12;
     private const int PackageToolsVersion = 13;
     private const int RunConditionVersion = 14;
+    private const int AnthropicOutputLimitVersion = 15;
 
     // Folder key of the retired Reflection task, kept only to remove it from older installs.
     private const string RetiredReflectionTask = "reflection";
@@ -235,6 +237,22 @@ public sealed class RecordFormatMigration(
             {
                 await AdoptRunConditionsAsync(scope, ct).ConfigureAwait(false);
                 settings.Version = RunConditionVersion;
+                await settings.SaveAsync().ConfigureAwait(false);
+            }
+
+            // Earlier Anthropic presets saved an 8192-token limit that cut long replies. Blank uses the model's own maximum.
+            if (settings.Version < AnthropicOutputLimitVersion)
+            {
+                var limited = scope.ModelProviderSettings.OwnedProviders
+                    .Where(provider => provider.Type == ModelProviderKeys.Anthropic && provider.ChatOptions.MaxOutputTokens == 8192)
+                    .ToList();
+                if (limited.Count > 0)
+                {
+                    limited.ForEach(provider => provider.ChatOptions.MaxOutputTokens = null);
+                    await scope.ModelProviderSettings.SaveAsync().ConfigureAwait(false);
+                }
+
+                settings.Version = AnthropicOutputLimitVersion;
                 await settings.SaveAsync().ConfigureAwait(false);
             }
 

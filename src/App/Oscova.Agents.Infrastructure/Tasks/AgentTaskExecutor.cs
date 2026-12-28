@@ -348,13 +348,6 @@ namespace Oscova.Agents.Infrastructure.Tasks
                     // The task instruction is delivered as the user turn below, not as the system prompt, so the
                     // model has a turn to act on instead of replying with a question. Persona comes from the context provider.
                     var taskChatOptions = selectedProvider.ChatOptions.Clone();
-                    if (task.MaxTokenBudget is int taskTokenBudget && taskTokenBudget > 0)
-                    {
-                        taskChatOptions.MaxOutputTokens = taskChatOptions.MaxOutputTokens is { } providerLimit
-                            ? Math.Min(providerLimit, taskTokenBudget)
-                            : taskTokenBudget;
-                    }
-
                     var runOptions = new ChatClientAgentRunOptions(taskChatOptions);
 
                     IReadOnlyList<AIContextProvider> taskProviders = [];

@@ -1566,7 +1566,7 @@ NODE_ENV=production</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortHigh" xml:space="preserve"><value>উচ্চ</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortExtraHigh" xml:space="preserve"><value>অতি উচ্চ</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortHelp" xml:space="preserve"><value>ডিফল্ট বিকল্প OpenAI-তে চিন্তার আউটপুট চালু থাকলে মাঝারি এবং অন্য ক্ষেত্রে মডেলের ডিফল্ট ব্যবহার করে। নির্বাচিত মডেলকে বেছে নেওয়া প্রচেষ্টা সমর্থন করতে হবে।</value></data>
-  <data name="ModelProvidersAnthropicMaxOutputTokensDescription" xml:space="preserve"><value>{0} আউটপুট টোকেন ব্যবহার করতে ফাঁকা রাখুন।</value></data>
+  <data name="ModelProvidersAnthropicMaxOutputTokensDescription" xml:space="preserve"><value>মডেলের সর্বোচ্চ সীমা ব্যবহার করতে ফাঁকা রাখুন।</value></data>
   <data name="Plugins.NotAvailableOnPlatform" xml:space="preserve"><value>এই প্লাগইনটি এই প্ল্যাটফর্মে উপলব্ধ নয়।</value></data>
 	<data name="Settings.Files.Encrypted"><value>এনক্রিপ্ট করা</value></data>
   <data name="Settings.OAuthConnected" xml:space="preserve"><value>{0} সংযুক্ত হয়েছে।</value></data>

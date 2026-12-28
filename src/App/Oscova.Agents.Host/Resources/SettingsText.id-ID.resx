@@ -1566,7 +1566,7 @@ NODE_ENV=production</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortHigh" xml:space="preserve"><value>Tinggi</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortExtraHigh" xml:space="preserve"><value>Sangat tinggi</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortHelp" xml:space="preserve"><value>Default menggunakan Sedang untuk OpenAI saat keluaran pemikiran diaktifkan dan default model dalam kondisi lainnya. Model yang dipilih harus mendukung upaya yang dipilih.</value></data>
-  <data name="ModelProvidersAnthropicMaxOutputTokensDescription" xml:space="preserve"><value>Biarkan kosong untuk menggunakan {0} token keluaran.</value></data>
+  <data name="ModelProvidersAnthropicMaxOutputTokensDescription" xml:space="preserve"><value>Biarkan kosong untuk menggunakan batas maksimum model.</value></data>
   <data name="Plugins.NotAvailableOnPlatform" xml:space="preserve"><value>Plugin ini tidak tersedia di platform ini.</value></data>
 	<data name="Settings.Files.Encrypted"><value>Terenkripsi</value></data>
   <data name="Settings.OAuthConnected" xml:space="preserve"><value>{0} terhubung.</value></data>
