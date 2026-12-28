@@ -87,7 +87,7 @@ public sealed class FirstStartSetup(AvatarEngineManager avatarEngine, CliPaths p
         else if (choice == FirstStartChoice.OscovaAndAvatar)
         {
             DetachedProcessLauncher.OpenWindow("avatar install");
-            CliOutput.Info("The Avatar Engine is downloading in its own window. You can close that window and get it later: oscova avatar install");
+            CliOutput.Info("The Avatar Engine is downloading in its own window. You can close that window and continue later: oscova avatar install");
         }
     }
 

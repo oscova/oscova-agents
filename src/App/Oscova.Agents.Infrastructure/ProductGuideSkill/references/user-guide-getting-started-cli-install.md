@@ -50,7 +50,7 @@ The first interactive start asks which optional plugins to install. On Windows, 
 | Answer | What happens |
 | --- | --- |
 | **Oscova** | Oscova starts and prints its address. Add the Avatar Engine at any time with `oscova avatar install`. |
-| **Oscova and the Avatar Engine** | Oscova starts and prints its address. The Engine then downloads in its own window. Closing that window stops only the download. Get the Engine later with `oscova avatar install`. |
+| **Oscova and the Avatar Engine** | Oscova starts and prints its address. The Engine then downloads in its own window. Closing that window stops only the download. Continue it later with `oscova avatar install`. |
 | **Only the Avatar Engine** | The Engine is installed for an Oscova on another computer, without plugins or an Oscova server here. Open it with `oscova avatar start`. Running `oscova start`, `oscova update` or the installer again starts a server on this computer. |
 
 macOS and Linux skip that question and direct you to run `oscova avatar install` on a Windows renderer computer.

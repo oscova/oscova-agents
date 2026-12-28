@@ -21,14 +21,14 @@ public sealed class AvatarEngineDownload(IHttpClientFactory httpClientFactory, T
     private static readonly TimeSpan IdleTimeout = TimeSpan.FromMinutes(2);
     private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(5);
 
-    /// <summary>Downloads and verifies the published ZIP. The caller owns the destination folder and removes it, with any partial file, after a failure.</summary>
-    public async Task<AvatarReleaseIdentity> DownloadAsync(
-        string destinationPath,
+    /// <summary>Downloads and verifies the published ZIP. A stopped download stays in the folder, and the next call for the same release continues it.</summary>
+    public async Task<(AvatarReleaseIdentity Release, string ArchivePath)> DownloadAsync(
+        string directory,
         Action<AvatarDownloadProgress>? progress,
         CancellationToken cancellationToken)
     {
         using var client = httpClientFactory.CreateClient(ClientName);
-        var partialPath = destinationPath + ".part";
+        string? archivePath = null;
         ReleaseIdentity? pinnedRelease = null;
         var consecutiveForbidden = 0;
 
@@ -48,35 +48,26 @@ public sealed class AvatarEngineDownload(IHttpClientFactory httpClientFactory, T
                 }
 
                 pinnedRelease ??= release;
-                var offset = GetPartialLength(partialPath);
+                archivePath ??= SelectArchive(directory, pinnedRelease);
+                var offset = GetPartialLength(archivePath);
                 progress?.Invoke(new AvatarDownloadProgress(offset, pinnedRelease.SizeBytes));
-                if (offset == pinnedRelease.SizeBytes)
+                if (offset < pinnedRelease.SizeBytes)
                 {
-                    await VerifyAndPublishAsync(
-                        partialPath,
-                        destinationPath,
+                    CheckFreeSpace(archivePath, pinnedRelease.SizeBytes - offset);
+                    await DownloadAttemptAsync(
+                        client,
+                        signedUrl,
                         pinnedRelease,
+                        archivePath,
+                        offset,
+                        () => consecutiveForbidden = 0,
+                        progress,
                         cancellationToken).ConfigureAwait(false);
-                    return pinnedRelease.ToPublicIdentity();
                 }
 
-                CheckFreeSpace(destinationPath, pinnedRelease.SizeBytes - offset);
-                await DownloadAttemptAsync(
-                    client,
-                    signedUrl,
-                    pinnedRelease,
-                    partialPath,
-                    offset,
-                    () => consecutiveForbidden = 0,
-                    progress,
-                    cancellationToken).ConfigureAwait(false);
                 progress?.Invoke(new(pinnedRelease.SizeBytes, pinnedRelease.SizeBytes, Message: "Verifying"));
-                await VerifyAndPublishAsync(
-                    partialPath,
-                    destinationPath,
-                    pinnedRelease,
-                    cancellationToken).ConfigureAwait(false);
-                return pinnedRelease.ToPublicIdentity();
+                await VerifyAsync(archivePath, pinnedRelease, cancellationToken).ConfigureAwait(false);
+                return (pinnedRelease.ToPublicIdentity(), archivePath);
             }
             catch (RetryableDownloadException exception)
             {
@@ -86,7 +77,7 @@ public sealed class AvatarEngineDownload(IHttpClientFactory httpClientFactory, T
                 }
 
                 await WaitBeforeRetryAsync(
-                    GetPartialLength(partialPath),
+                    GetPartialLength(archivePath),
                     pinnedRelease?.SizeBytes ?? 0,
                     exception,
                     progress,
@@ -95,11 +86,23 @@ public sealed class AvatarEngineDownload(IHttpClientFactory httpClientFactory, T
         }
     }
 
+    // The name identifies the release, so kept bytes are only ever continued with the same content.
+    private static string SelectArchive(string directory, ReleaseIdentity release)
+    {
+        var archivePath = Path.Combine(directory, Convert.ToHexString(release.Sha256) + ".zip");
+        foreach (var otherRelease in Directory.GetFiles(directory).Where(path => path != archivePath))
+        {
+            File.Delete(otherRelease);
+        }
+
+        return archivePath;
+    }
+
     private static async Task DownloadAttemptAsync(
         HttpClient client,
         Uri signedUrl,
         ReleaseIdentity release,
-        string partialPath,
+        string archivePath,
         long offset,
         Action responseAccepted,
         Action<AvatarDownloadProgress>? progress,
@@ -110,7 +113,8 @@ public sealed class AvatarEngineDownload(IHttpClientFactory httpClientFactory, T
         if (offset > 0)
         {
             request.Headers.Range = new RangeHeaderValue(offset, null);
-            request.Headers.IfMatch.Add(EntityTagHeaderValue.Parse(release.ETag!));
+            // A download kept from an earlier run has no ETag yet. Its SHA-256 check still covers every byte.
+            if (release.ETag is not null) { request.Headers.IfMatch.Add(EntityTagHeaderValue.Parse(release.ETag)); }
         }
 
         using var response = await SendHeadersAsync(
@@ -118,7 +122,14 @@ public sealed class AvatarEngineDownload(IHttpClientFactory httpClientFactory, T
             request,
             "The Avatar Engine release server",
             cancellationToken).ConfigureAwait(false);
-        ValidateReleaseResponse(response, release, offset);
+        try { ValidateReleaseResponse(response, release, offset); }
+        catch (CliExitException) when (response.IsSuccessStatusCode)
+        {
+            // The server sent other bytes than requested, so the next run starts clean instead of asking again.
+            File.Delete(archivePath);
+            throw;
+        }
+
         responseAccepted();
 
         Stream source;
@@ -135,10 +146,9 @@ public sealed class AvatarEngineDownload(IHttpClientFactory httpClientFactory, T
         {
             try
             {
-                var mode = File.Exists(partialPath) ? FileMode.Open : FileMode.CreateNew;
                 var destination = new FileStream(
-                    partialPath,
-                    mode,
+                    archivePath,
+                    FileMode.OpenOrCreate,
                     FileAccess.Write,
                     FileShare.None,
                     BufferSize,
@@ -158,7 +168,7 @@ public sealed class AvatarEngineDownload(IHttpClientFactory httpClientFactory, T
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
-                throw new CliExitException(1, "The Avatar Engine ZIP could not be written. Check the destination disk and try again.");
+                throw new CliExitException(1, "The Avatar Engine ZIP could not be written. Check the destination disk and try again. The download so far is kept.");
             }
         }
     }
@@ -203,15 +213,7 @@ public sealed class AvatarEngineDownload(IHttpClientFactory httpClientFactory, T
                 throw new CliExitException(1, "The Avatar Engine download exceeded its published size. Run the installation again.");
             }
 
-            try
-            {
-                await destination.WriteAsync(buffer.AsMemory(0, count), cancellationToken).ConfigureAwait(false);
-            }
-            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-            {
-                throw new CliExitException(1, "The Avatar Engine ZIP could not be written. Check the destination disk and try again.");
-            }
-
+            await destination.WriteAsync(buffer.AsMemory(0, count), cancellationToken).ConfigureAwait(false);
             received += count;
             idle.CancelAfter(IdleTimeout);
             if (received == expectedSize || lastProgress.Elapsed >= TimeSpan.FromSeconds(1))
@@ -227,9 +229,8 @@ public sealed class AvatarEngineDownload(IHttpClientFactory httpClientFactory, T
         }
     }
 
-    private static async Task VerifyAndPublishAsync(
-        string partialPath,
-        string destinationPath,
+    private static async Task VerifyAsync(
+        string archivePath,
         ReleaseIdentity release,
         CancellationToken cancellationToken)
     {
@@ -237,7 +238,7 @@ public sealed class AvatarEngineDownload(IHttpClientFactory httpClientFactory, T
         try
         {
             var file = new FileStream(
-                partialPath,
+                archivePath,
                 FileMode.Open,
                 FileAccess.Read,
                 FileShare.Read,
@@ -255,16 +256,9 @@ public sealed class AvatarEngineDownload(IHttpClientFactory httpClientFactory, T
 
         if (!CryptographicOperations.FixedTimeEquals(actualHash, release.Sha256))
         {
+            // Damaged bytes cannot be continued.
+            File.Delete(archivePath);
             throw new CliExitException(1, "The downloaded Avatar Engine ZIP failed SHA-256 verification. Run the installation again.");
-        }
-
-        try
-        {
-            File.Move(partialPath, destinationPath);
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            throw new CliExitException(1, "The verified Avatar Engine ZIP could not be published. Check the destination disk and try again.");
         }
     }
 
@@ -482,11 +476,11 @@ public sealed class AvatarEngineDownload(IHttpClientFactory httpClientFactory, T
     private static bool IsAsciiHexCharacter(char value) =>
         value is >= '0' and <= '9' or >= 'a' and <= 'f' or >= 'A' and <= 'F';
 
-    private static long GetPartialLength(string partialPath)
+    private static long GetPartialLength(string? archivePath)
     {
         try
         {
-            return File.Exists(partialPath) ? new FileInfo(partialPath).Length : 0;
+            return File.Exists(archivePath) ? new FileInfo(archivePath).Length : 0;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -494,14 +488,14 @@ public sealed class AvatarEngineDownload(IHttpClientFactory httpClientFactory, T
         }
     }
 
-    private static void CheckFreeSpace(string destinationPath, long requiredBytes)
+    private static void CheckFreeSpace(string archivePath, long requiredBytes)
     {
         try
         {
-            var root = Path.GetPathRoot(Path.GetFullPath(destinationPath));
+            var root = Path.GetPathRoot(Path.GetFullPath(archivePath));
             if (!string.IsNullOrEmpty(root) && new DriveInfo(root).AvailableFreeSpace < requiredBytes)
             {
-                throw new CliExitException(1, "There is not enough disk space to download the Avatar Engine ZIP.");
+                throw new CliExitException(1, "There is not enough disk space to download the Avatar Engine ZIP. Free some space, then install again. A started download is kept.");
             }
         }
         catch (Exception exception) when (exception is ArgumentException or IOException or UnauthorizedAccessException)

@@ -12,8 +12,8 @@ public sealed class CliExitException(int exitCode, string message) : Exception(m
     public int ExitCode { get; } = exitCode;
 }
 
-/// <summary>Reports that someone left a setup question unanswered.</summary>
-public sealed class SetupCancelledException() : OperationCanceledException("No choice was saved. Run 'oscova start' to choose again.");
+/// <summary>Reports that someone stopped a setup step on purpose.</summary>
+public sealed class SetupCancelledException(string message = "No choice was saved. Run 'oscova start' to choose again.") : OperationCanceledException(message);
 
 public static class CliExceptionRenderer
 {
@@ -68,7 +68,7 @@ public static class CliExceptionRenderer
             return cliExit.ExitCode;
         }
 
-        // Leaving a question is a choice, so it is not shown as an error.
+        // Stopping setup is a choice, so it is not shown as an error.
         if (exception is SetupCancelledException)
         {
             CliOutput.Info(exception.Message);

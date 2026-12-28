@@ -15,6 +15,7 @@ public sealed class AvatarEngineManager(CliPaths paths, AvatarEngineDownload dow
 {
     private const string ExecutableName = "OscovaAvatarEngine.exe";
     private const string ReceiptName = "oscova-release.json";
+    private string DownloadDirectory => Path.Combine(paths.AvatarDirectory, ".download");
     private string RecoveryDirectory => Path.Combine(paths.AvatarDirectory, ".engine-recovery");
 
     /// <summary>Installs a supplied local ZIP or downloads the published Avatar Engine.</summary>
@@ -63,76 +64,60 @@ public sealed class AvatarEngineManager(CliPaths paths, AvatarEngineDownload dow
         }
 
         CliFileSecurity.EnsurePrivateDirectory(paths.AvatarDirectory);
-        string? downloadDirectory = null;
         var temporaryDirectory = Path.Combine(paths.AvatarDirectory, ".engine-" + Guid.NewGuid().ToString("N"));
+        AvatarReleaseIdentity receipt;
+        if (sourcePath is null)
+        {
+            CliFileSecurity.EnsurePrivateDirectory(DownloadDirectory);
+            (receipt, sourcePath) = await download.DownloadAsync(DownloadDirectory, progress, cancellationToken).ConfigureAwait(false);
+        }
+        else { receipt = await ReadLocalIdentityAsync(sourcePath, cancellationToken).ConfigureAwait(false); }
+
+        if (expected?.MatchesContent(receipt) == false)
+        {
+            throw new CliExitException(1, "The Avatar Engine release changed after confirmation. Run the installation again.");
+        }
+
+        progress?.Invoke(new(0, receipt.SizeBytes, Message: "Installing"));
+        CheckExpandedFreeSpace(sourcePath);
 
         try
         {
-            AvatarReleaseIdentity receipt;
-            if (sourcePath is null)
-            {
-                downloadDirectory = Path.Combine(paths.AvatarDirectory, ".download-" + Guid.NewGuid().ToString("N"));
-                CliFileSecurity.EnsurePrivateDirectory(downloadDirectory);
-                sourcePath = Path.Combine(downloadDirectory, "avatar-engine.zip");
-                receipt = await download.DownloadAsync(sourcePath, progress, cancellationToken).ConfigureAwait(false);
-            }
-            else { receipt = await ReadLocalIdentityAsync(sourcePath, cancellationToken).ConfigureAwait(false); }
+            await ExtractAsync(sourcePath, temporaryDirectory, progress, cancellationToken).ConfigureAwait(false);
 
-            if (expected?.MatchesContent(receipt) == false)
+            if (!File.Exists(Path.Combine(temporaryDirectory, ExecutableName)))
             {
-                throw new CliExitException(1, "The Avatar Engine release changed after confirmation. Run the installation again.");
+                throw new InvalidDataException($"Avatar Engine ZIP must contain '{ExecutableName}' at its root.");
             }
 
-            progress?.Invoke(new(receipt.SizeBytes, receipt.SizeBytes, Message: "Installing"));
-            CheckExpandedFreeSpace(sourcePath);
-
-            try
+            await File.WriteAllTextAsync(Path.Combine(temporaryDirectory, ReceiptName), JsonSerializer.Serialize(receipt, CliJson.Options), cancellationToken).ConfigureAwait(false);
+            // Publish receipt and files together, retaining the old directory until promotion succeeds.
+            if (Directory.Exists(paths.AvatarEngineDirectory))
             {
-                await ZipFile.ExtractToDirectoryAsync(
-                    sourcePath,
-                    temporaryDirectory,
-                    overwriteFiles: false,
-                    cancellationToken).ConfigureAwait(false);
-
-                if (!File.Exists(Path.Combine(temporaryDirectory, ExecutableName)))
-                {
-                    throw new InvalidDataException($"Avatar Engine ZIP must contain '{ExecutableName}' at its root.");
-                }
-
-                await File.WriteAllTextAsync(Path.Combine(temporaryDirectory, ReceiptName), JsonSerializer.Serialize(receipt, CliJson.Options), cancellationToken).ConfigureAwait(false);
-                // Publish receipt and files together, retaining the old directory until promotion succeeds.
-                if (Directory.Exists(paths.AvatarEngineDirectory))
-                {
-                    await MoveDirectoryAsync(paths.AvatarEngineDirectory, RecoveryDirectory, cancellationToken).ConfigureAwait(false);
-                }
-
-                try { await MoveDirectoryAsync(temporaryDirectory, paths.AvatarEngineDirectory, cancellationToken).ConfigureAwait(false); }
-                catch
-                {
-                    if (!Directory.Exists(paths.AvatarEngineDirectory) && Directory.Exists(RecoveryDirectory))
-                    {
-                        await MoveDirectoryAsync(RecoveryDirectory, paths.AvatarEngineDirectory, CancellationToken.None).ConfigureAwait(false);
-                    }
-
-                    throw;
-                }
-
-                DeleteTemporaryDirectory(RecoveryDirectory);
+                await MoveDirectoryAsync(paths.AvatarEngineDirectory, RecoveryDirectory, cancellationToken).ConfigureAwait(false);
             }
+
+            try { await MoveDirectoryAsync(temporaryDirectory, paths.AvatarEngineDirectory, cancellationToken).ConfigureAwait(false); }
             catch
             {
-                DeleteTemporaryDirectory(temporaryDirectory);
+                if (!Directory.Exists(paths.AvatarEngineDirectory) && Directory.Exists(RecoveryDirectory))
+                {
+                    await MoveDirectoryAsync(RecoveryDirectory, paths.AvatarEngineDirectory, CancellationToken.None).ConfigureAwait(false);
+                }
+
                 throw;
             }
+
+            DeleteTemporaryDirectory(RecoveryDirectory);
         }
-        finally
+        catch
         {
-            if (downloadDirectory is not null)
-            {
-                DeleteTemporaryDirectory(downloadDirectory);
-            }
+            DeleteTemporaryDirectory(temporaryDirectory);
+            throw;
         }
 
+        // Only a finished installation discards the download, so a stopped one continues next time.
+        DeleteTemporaryDirectory(DownloadDirectory);
         return true;
     }
 
@@ -142,6 +127,7 @@ public sealed class AvatarEngineManager(CliPaths paths, AvatarEngineDownload dow
         EnsureWindows();
         using var lease = await LocalLifecycleLease.AcquireAvatarAsync(paths.RootDirectory, cancellationToken).ConfigureAwait(false);
         RemoveInterruptedInstallations();
+        DeleteTemporaryDirectory(DownloadDirectory);
         RecoverInterruptedReplacement();
         await StopAsync(cancellationToken).ConfigureAwait(false);
 
@@ -368,7 +354,7 @@ public sealed class AvatarEngineManager(CliPaths paths, AvatarEngineDownload dow
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { return null; }
     }
 
-    /// <summary>Removes unfinished downloads, or returns false while an installation is still running.</summary>
+    /// <summary>Removes half-unpacked folders and downloads of older versions, or returns false while an installation is still running.</summary>
     public bool TryRemoveInterruptedInstallations()
     {
         using var lease = LocalLifecycleLease.TryAcquireAvatar(paths.RootDirectory);
@@ -537,6 +523,24 @@ public sealed class AvatarEngineManager(CliPaths paths, AvatarEngineDownload dow
         }
     }
 
+    // One file holds nearly the whole ZIP, so the read position shows progress that counting files cannot.
+    private static async Task ExtractAsync(
+        string archivePath,
+        string directory,
+        Action<AvatarDownloadProgress>? progress,
+        CancellationToken cancellationToken)
+    {
+        using var archive = File.OpenRead(archivePath);
+        var extraction = ZipFile.ExtractToDirectoryAsync(archive, directory, overwriteFiles: false, cancellationToken);
+        while (await Task.WhenAny(extraction, Task.Delay(TimeSpan.FromSeconds(1), CancellationToken.None)).ConfigureAwait(false) != extraction)
+        {
+            progress?.Invoke(new(archive.Position, archive.Length, Message: "Installing"));
+        }
+
+        await extraction.ConfigureAwait(false);
+        progress?.Invoke(new(archive.Length, archive.Length, Message: "Installing"));
+    }
+
     private void CheckExpandedFreeSpace(string archivePath)
     {
         long expandedSize = 0;
@@ -558,7 +562,7 @@ public sealed class AvatarEngineManager(CliPaths paths, AvatarEngineDownload dow
             var root = Path.GetPathRoot(Path.GetFullPath(paths.AvatarEngineDirectory));
             if (!string.IsNullOrEmpty(root) && new DriveInfo(root).AvailableFreeSpace < expandedSize)
             {
-                throw new CliExitException(1, "There is not enough disk space to extract the Avatar Engine.");
+                throw new CliExitException(1, "There is not enough disk space to extract the Avatar Engine. Free some space, then install again. Nothing has to be downloaded again.");
             }
         }
         catch (Exception exception) when (exception is ArgumentException or IOException or UnauthorizedAccessException)

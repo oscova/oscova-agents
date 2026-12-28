@@ -11,12 +11,12 @@ oscova avatar install
 oscova avatar start
 ```
 
-The installer gets a temporary `oscova.ai` link without `oscova login`. It downloads from the release store to a private temporary directory, showing byte progress. It verifies the published byte count and SHA-256 before extraction.
+The installer gets a temporary `oscova.ai` link without `oscova login`. It downloads from the release store and shows the percentage, speed and time left in an interactive terminal. It verifies the published byte count and SHA-256 before extraction.
 
 | Situation | What to do |
 | --- | --- |
 | Connection drops | Oscova keeps the bytes already written, counts down five seconds, obtains a fresh link and resumes. Connection, timeout and service failures keep retrying while the command runs. |
-| Cancel a download | Press N during the countdown or Ctrl+C at any time. N discards the partial download at once. After Ctrl+C or a closed window, the next installation or uninstallation discards it. |
+| Stop a download | Press Ctrl+C at any time, press N during the countdown or close the window. The next `oscova avatar install` continues where the download stopped. A changed release downloads from the start. |
 | No N prompt | Under `--quiet`, `--json`, `--no-interactive` or redirected input, use Ctrl+C or cancel from the calling process. |
 | Offline installation | Use `oscova avatar install --source "C:\Downloads\avatar-engine.zip"`. `--source` requires a local file. The installer rejects an empty value, a missing file or a URL. |
 | Validation, permission, release-change or disk error | The command stops. Resolve the reported problem before retrying. |
@@ -25,7 +25,7 @@ You can start, stop and restart Oscova during an installation. `oscova avatar st
 
 Oscova compares existing and published content before downloading. A match skips the download. Changed, unknown or incomplete content requires confirmation.
 
-Stop a running Engine first. Leave enough disk space for the old Engine, the ZIP and its replacement. Use `--yes` for unattended replacement. A verification or extraction failure preserves the installed Engine.
+Stop a running Engine first. Leave enough disk space for the old Engine, the ZIP and its replacement. A stopped download keeps its space until an installation finishes or you uninstall the Engine. Use `--yes` for unattended replacement. A verification or extraction failure preserves the installed Engine.
 
 ## Start or remove the Engine
 

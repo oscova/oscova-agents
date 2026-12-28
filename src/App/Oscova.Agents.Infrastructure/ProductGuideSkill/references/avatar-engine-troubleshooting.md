@@ -40,12 +40,13 @@ Saving writes the configuration. Applying sends a command to the running engine.
 | Online installation | `oscova avatar install` needs Windows and a working HTTPS connection to `oscova.ai`. No CLI login is required. |
 | Release unavailable | Check access to `oscova.ai` and retry later. |
 | Interrupted transfer | Leave the command open. Oscova keeps the bytes written, counts down five seconds, obtains a fresh temporary link and resumes. Retries have no attempt deadline. |
-| Cancellation | Press N during the countdown or Ctrl+C at any time. Quiet, JSON, noninteractive and redirected runs use caller or process cancellation. |
+| Cancellation | Press N during the countdown or Ctrl+C at any time. Quiet, JSON, noninteractive and redirected runs use caller or process cancellation. The next `oscova avatar install` continues the download. |
 | Release changed during reconnection | Start a new installation to get all metadata and bytes from one release. |
 | Validation, permission or disk failure | The download stops. Follow the reported action before starting again. |
 | SHA-256 or size mismatch | The installer rejects the download before extraction. Report repeated mismatches instead of bypassing the check. |
 | Free space | Allow space for the compressed ZIP and expanded engine. Disk usage can change after the advisory check and extraction can still fail. |
-| Temporary files | Blocked cleanup reports the exact temporary path. Ctrl+C or closing the window can leave a `.download-<id>` or `.engine-<id>` directory under `~/.oscova/avatar`. The next `oscova avatar install` or `oscova avatar uninstall` removes it. |
+| Temporary files | Blocked cleanup reports the exact temporary path. Closing the window or ending the process while the Engine unpacks can leave a `.engine-<id>` directory under `~/.oscova/avatar`. The next `oscova avatar install` or `oscova avatar uninstall` removes it. |
+| Stopped download uses disk space | It stays in `~/.oscova/avatar/.download` until an installation finishes or you run `oscova avatar uninstall`, which also removes the Engine. To keep the Engine, delete only the `.download` folder while no installation is running. |
 | Offline installation | Use a local ZIP, for example `oscova avatar install --source "C:\Downloads\avatar-engine.zip"`. The `--source` option rejects URLs. |
 
 ## Connection checks

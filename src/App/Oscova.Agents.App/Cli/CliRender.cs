@@ -1,4 +1,5 @@
 using System.Globalization;
+using Oscova.Agents.App.Commands;
 using Oscova.Agents.Core.ApiContracts.Updates;
 using Spectre.Console;
 using Spectre.Console.Rendering;
@@ -14,7 +15,7 @@ public static class CliRender
 
     /// <summary>Explains the separate renderer window before installation consent or download.</summary>
     public static void AvatarInstallNotice() => AnsiConsole.Write(Card("Avatar Engine",
-        new Text("The optional Avatar Engine shows your agent as a talking 3D character in its own window. We recommend two monitors or a dedicated Windows renderer PC so you can keep using Oscova while the avatar is fullscreen."), CliTheme.Accent));
+        new Text("The optional Avatar Engine shows your agent as a talking 3D character in its own window. We recommend two monitors or a dedicated Windows renderer PC so you can keep using Oscova while the avatar is fullscreen. A download can be stopped at any time and continued with 'oscova avatar install'."), CliTheme.Accent));
 
     /// <summary>Shows how to start and reach the installed Avatar Engine.</summary>
     public static void AvatarInstalled(OscovaCommandSettings settings)
@@ -197,6 +198,27 @@ public static class CliRender
             return;
         }
 
+        // Ctrl+C ends the installation in order, which gives the terminal back and explains how to continue.
+        ConsoleCancelEventHandler cancelHandler = (_, eventArgs) =>
+        {
+            eventArgs.Cancel = true;
+            operation.Cancel();
+        };
+        Console.CancelKeyPress += cancelHandler;
+        try { await ShowAvatarInstallAsync(install, settings, operation).ConfigureAwait(false); }
+        catch (OperationCanceledException) when (operation.IsCancellationRequested)
+        {
+            throw new SetupCancelledException("Avatar Engine installation stopped." +
+                (settings is AvatarInstallSettings { Source: not null } ? string.Empty : " Any download so far is kept. Run 'oscova avatar install' to continue it."));
+        }
+        finally { Console.CancelKeyPress -= cancelHandler; }
+    }
+
+    private static async Task ShowAvatarInstallAsync(
+        Func<Action<AvatarDownloadProgress>?, CancellationToken, Task> install,
+        OscovaCommandSettings settings,
+        CancellationTokenSource operation)
+    {
         var capabilities = AnsiConsole.Profile.Capabilities;
         var canReadRetryChoice = !settings.NoInteractive && capabilities.Interactive;
         var live = canReadRetryChoice && capabilities.Ansi;
@@ -207,28 +229,7 @@ public static class CliRender
                 CancelAvatarRetryIfRequested(
                     canReadRetryChoice && report.RetryIn is not null,
                     operation);
-                var bytes = FormatAvatarBytes(report);
-                if (report.RetryIn is not null)
-                {
-                    CliOutput.Info($"{bytes} {FormatAvatarRetry(report, canReadRetryChoice)}");
-                    return;
-                }
-
-                if (report.Message is not null)
-                {
-                    CliOutput.Info($"{bytes} {report.Message}");
-                    return;
-                }
-
-                if (report.TotalBytes > 0)
-                {
-                    var percentage = (int)Math.Min(100, report.ReceivedBytes * 100 / report.TotalBytes);
-                    CliOutput.Info($"Downloading Avatar Engine: {percentage}% {bytes}");
-                }
-                else
-                {
-                    CliOutput.Info($"Downloading Avatar Engine: {bytes}");
-                }
+                CliOutput.Info(FormatAvatarProgress(report, canReadRetryChoice));
             }, operation.Token).ConfigureAwait(false);
             return;
         }
@@ -243,7 +244,9 @@ public static class CliRender
                     CompletedStyle = CliTheme.Accent,
                     FinishedStyle = CliTheme.Success,
                     RemainingStyle = CliTheme.Muted
-                })
+                },
+                new TransferSpeedColumn { Base = FileSizeBase.Decimal },
+                new RemainingTimeColumn { Style = CliTheme.Value })
             .StartAsync(async context =>
             {
                 ProgressTask? task = null;
@@ -252,29 +255,27 @@ public static class CliRender
                     CancelAvatarRetryIfRequested(
                         canReadRetryChoice && report.RetryIn is not null,
                         operation);
-                    var knownTotal = report.TotalBytes > 0;
-                    var bytes = FormatAvatarBytes(report);
-                    task ??= context.AddTask("Downloading Avatar Engine", maxValue: knownTotal ? report.TotalBytes : 1);
-                    task.IsIndeterminate = !knownTotal;
-                    if (knownTotal)
+                    // Unpacking starts again from zero, so it gets its own row below the finished download.
+                    if (task is null || report.ReceivedBytes < task.Value)
+                    {
+                        task?.Description = "Downloaded Avatar Engine";
+                        task?.StopTask();
+                        task = context.AddTask("Downloading Avatar Engine", maxValue: 1);
+                        task.IsIndeterminate = true;
+                    }
+
+                    // Speed counts from the first known size, which leaves out earlier bytes and the wait for a connection.
+                    task.MaxSamplesKept = task.IsIndeterminate ? 0 : 1000;
+                    if (task.IsIndeterminate) { task.StartTask(); }
+
+                    task.IsIndeterminate = report.TotalBytes == 0;
+                    if (!task.IsIndeterminate)
                     {
                         task.MaxValue = report.TotalBytes;
-                        task.Value = Math.Min(report.ReceivedBytes, report.TotalBytes);
+                        task.Value = report.ReceivedBytes;
                     }
 
-                    if (report.RetryIn is not null)
-                    {
-                        task.Description = $"{bytes} {FormatAvatarRetry(report, canReadRetryChoice)}";
-                    }
-                    else if (report.Message is not null)
-                    {
-                        task.Description = $"{bytes} {report.Message}";
-                    }
-                    else
-                    {
-                        task.Description = $"Downloading Avatar Engine {bytes}";
-                    }
-
+                    task.Description = FormatAvatarProgress(report, canReadRetryChoice);
                     context.Refresh();
                 }, operation.Token).ConfigureAwait(false);
             }).ConfigureAwait(false);
@@ -306,10 +307,16 @@ public static class CliRender
         return showCancelChoice ? $"{message} Press N (No) to cancel." : message;
     }
 
-    private static string FormatAvatarBytes(AvatarDownloadProgress report) =>
-        report.TotalBytes > 0
-            ? $"({FormatBytes(report.ReceivedBytes)} / {FormatBytes(report.TotalBytes)})"
-            : $"({FormatBytes(report.ReceivedBytes)})";
+    private static string FormatAvatarProgress(AvatarDownloadProgress report, bool showCancelChoice)
+    {
+        // The size stays out until the release is known, so a kept download never reads as lost.
+        var bytes = report.TotalBytes > 0
+            ? $"{report.ReceivedBytes * 100 / report.TotalBytes}% ({FormatBytes(report.ReceivedBytes)} / {FormatBytes(report.TotalBytes)}) "
+            : string.Empty;
+        return report.RetryIn is not null ? bytes + FormatAvatarRetry(report, showCancelChoice)
+            : report.Message is not null ? bytes + report.Message
+            : $"Downloading Avatar Engine: {bytes}".TrimEnd();
+    }
 
     /// <summary>Wraps Avatar download activity without displacing its progress bar.</summary>
     private sealed class AvatarDownloadDescriptionColumn : ProgressColumn
