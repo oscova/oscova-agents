@@ -11,6 +11,9 @@ public sealed class HostProcessRelauncher(OriginalHostArgs args, ILogger<HostPro
     private const string CliAssemblyName = "Oscova.Agents.App";
     private const string CliCommandName = "oscova";
 
+    /// <summary>Gets whether a replacement takes over when this process ends.</summary>
+    public bool ReplacementStarted { get; private set; }
+
     /// <summary>
     /// Starts a replacement process for an Oscova CLI-managed host.
     /// </summary>
@@ -24,6 +27,7 @@ public sealed class HostProcessRelauncher(OriginalHostArgs args, ILogger<HostPro
             Environment.ProcessId,
             bindingOverride);
         var process = Process.Start(startInfo) ?? throw new InvalidOperationException("Could not restart Oscova.");
+        ReplacementStarted = true;
         logger.LogInformation("Started Oscova replacement process {ProcessId}.", process.Id);
         return process;
     }

@@ -43,12 +43,15 @@ public static class CliExceptionRenderer
         return message;
     }
 
-    // Kestrel wraps a port conflict in an IOException that names the address, which the user can act on.
+    // Kestrel wraps a port conflict in an IOException that names the address, so the advice only adds what to do.
     private static string? FindPortConflict(Exception exception)
     {
         for (var current = exception; current.InnerException is { } inner; current = inner)
         {
-            if (inner is AddressInUseException) { return current.Message; }
+            if (inner is AddressInUseException)
+            {
+                return $"{current.Message}\nAnother program uses this port. Close it, or start Oscova on another port: oscova start --port 11330";
+            }
         }
 
         return null;
@@ -75,7 +78,7 @@ public static class CliExceptionRenderer
             return 1;
         }
 
-        CliRender.Failure(exception.Message);
+        CliRender.Failure(FindPortConflict(exception) ?? exception.Message);
         return 1;
     }
 

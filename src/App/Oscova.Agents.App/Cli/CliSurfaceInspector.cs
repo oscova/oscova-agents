@@ -1,3 +1,6 @@
+using System.Net;
+using System.Net.Mime;
+using System.Net.NetworkInformation;
 using Oscova.Agents.Core.Cli;
 using Oscova.Agents.Host.Hosting;
 
@@ -67,6 +70,10 @@ public sealed class CliSurfaceInspector(
         bool strictHostProbe,
         CancellationToken cancellationToken)
     {
+        // Windows takes seconds to refuse a connection, while it knows at once that nothing listens on the port.
+        var port = new Uri(targetHost).Port;
+        if (!IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(listener => listener.Port == port)) { return false; }
+
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         // Dual-stack localhost refusal can take over three seconds on Windows.
         timeout.CancelAfter(TimeSpan.FromSeconds(5));
@@ -75,12 +82,14 @@ public sealed class CliSurfaceInspector(
         {
             var requestUri = new Uri(new Uri(targetHost.TrimEnd('/') + "/"), "api/host/version");
             using var response = await client.GetAsync(requestUri, timeout.Token).ConfigureAwait(false);
-            if (strictHostProbe)
+            // Oscova answers 503 while it closes, so that is not reported as stopped.
+            if (strictHostProbe && response.StatusCode == HttpStatusCode.ServiceUnavailable)
             {
                 response.EnsureSuccessStatusCode();
             }
 
-            return response.IsSuccessStatusCode;
+            // Any other answer without the version document comes from another program on this port.
+            return response.IsSuccessStatusCode && response.Content.Headers.ContentType?.MediaType == MediaTypeNames.Application.Json;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {

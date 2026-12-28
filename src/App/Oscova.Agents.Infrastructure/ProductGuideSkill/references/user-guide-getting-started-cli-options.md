@@ -27,6 +27,8 @@ The first available source determines the Host URL.
 5. A running local Host discovered on its actual port.
 6. The default local Host.
 
+`status`, `stop` and `restart` use a running local Host before a saved login for another port on the same computer.
+
 The CLI validates the selected Host URL first. An invalid URL exits with code 4 before the CLI can try a saved local login.
 
 If a command requires login and the selected Host lacks a token, the CLI can use a running local Host with a saved login. It saves that Host's URL when `cli-config.yaml` specifies a loopback address or leaves the Host unset. An explicit `--host`, `OSCOVA_HOST` or a saved non-loopback Host prevents this fallback.

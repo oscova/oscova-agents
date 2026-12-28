@@ -7,6 +7,7 @@ using Oscova.Agents.Core.Cli;
 using Oscova.Agents.Core.ApiContracts.Updates;
 using Oscova.Agents.Core.Updates;
 using Oscova.Agents.Core.Settings;
+using Oscova.Agents.Infrastructure.Utils;
 
 namespace Oscova.Agents.App.Cli;
 
@@ -402,7 +403,6 @@ public sealed class AvatarEngineManager(CliPaths paths, AvatarEngineDownload dow
             return;
         }
 
-        // Pin one process handle before checking its start time so PID reuse cannot retarget stop.
         using var process = ResolveLiveProcess(runtime);
         if (process is null)
         {
@@ -481,39 +481,8 @@ public sealed class AvatarEngineManager(CliPaths paths, AvatarEngineDownload dow
         }
     }
 
-    private static Process? ResolveLiveProcess(AvatarEngineRuntime runtime)
-    {
-        if (runtime.StartedAtUtc == default)
-        {
-            return null;
-        }
-
-        Process? process = null;
-        try
-        {
-            process = Process.GetProcessById(runtime.Pid);
-            if (OperatingSystem.IsWindows()) { _ = process.SafeHandle; }
-
-            var processStartedAtUtc = new DateTimeOffset(process.StartTime.ToUniversalTime(), TimeSpan.Zero);
-            if (process.HasExited || processStartedAtUtc != runtime.StartedAtUtc)
-            {
-                process.Dispose();
-                return null;
-            }
-
-            return process;
-        }
-        catch (Exception exception) when (exception is ArgumentException or InvalidOperationException)
-        {
-            process?.Dispose();
-            return null;
-        }
-        catch
-        {
-            process?.Dispose();
-            throw;
-        }
-    }
+    private static Process? ResolveLiveProcess(AvatarEngineRuntime runtime) =>
+        ProcessIdentity.FindRecorded(runtime.Pid, process => new DateTimeOffset(process.StartTime.ToUniversalTime()) == runtime.StartedAtUtc);
 
     private void DeleteRuntimeFile()
     {

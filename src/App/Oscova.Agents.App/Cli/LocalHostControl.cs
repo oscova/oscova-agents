@@ -47,49 +47,27 @@ public sealed class LocalHostControl(
 
         if (allowUnresponsive)
         {
-            try
-            {
-                using var process = Process.GetProcessById(descriptor.Pid);
-                if (process.HasExited) { return null; }
-
-                if (descriptor.ProcessStartIdentifier != 0 &&
-                    ProcessIdentity.GetStartIdentifier(process) != descriptor.ProcessStartIdentifier)
-                {
-                    throw new CliExitException(1, "The local Host process identity changed. Check 'oscova status' before stopping it.");
-                }
-            }
-            catch (ArgumentException) { return null; }
+            using var process = FindRecordedHost(descriptor);
+            if (process is null) { return null; }
         }
 
         return descriptor;
     }
+
+    /// <summary>Returns the process that wrote a Host record, or null when that Host has ended.</summary>
+    internal static Process? FindRecordedHost(RuntimeDescriptor descriptor) =>
+        ProcessIdentity.FindRecorded(descriptor.Pid, process => descriptor.ProcessStartIdentifier == 0
+            // Earlier Hosts recorded no start marker, so only a process that started after the record is ruled out.
+            ? process.StartTime.ToUniversalTime() <= descriptor.StartedAtUtc.UtcDateTime.AddSeconds(5)
+            : ProcessIdentity.GetStartIdentifier(process) == descriptor.ProcessStartIdentifier);
 
     /// <summary>
     /// Requests local shutdown, falling back to process-tree termination if HTTP control is unavailable.
     /// </summary>
     public async Task StopAsync(RuntimeDescriptor descriptor, CancellationToken ct)
     {
-        Process process;
-        try
-        {
-            process = Process.GetProcessById(descriptor.Pid);
-        }
-        catch (ArgumentException)
-        {
-            return;
-        }
-
-        using var ownedProcess = process;
-        if (OperatingSystem.IsWindows()) { _ = process.SafeHandle; }
-
-        if (process.HasExited) { return; }
-
-        if (descriptor.StartedAtUtc == default ||
-            (descriptor.ProcessStartIdentifier != 0 &&
-             ProcessIdentity.GetStartIdentifier(process) != descriptor.ProcessStartIdentifier))
-        {
-            throw new CliExitException(1, "The local Host process identity changed. Run 'oscova status' before trying again.");
-        }
+        using var process = FindRecordedHost(descriptor);
+        if (process is null) { return; }
 
         if (!await TryPostAsync(descriptor, "api/host/shutdown", ct).ConfigureAwait(false))
         {

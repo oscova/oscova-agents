@@ -258,42 +258,12 @@ public sealed class AvatarMcpManager(CliPaths paths, ILoggerFactory loggerFactor
         }
     }
 
-    private static Process? ResolveLiveProcess(AvatarMcpRuntime runtime)
-    {
-        var process = TryGetProcess(runtime.Pid);
-        if (process is null)
-        {
-            return null;
-        }
-
-        try
-        {
-            if (OperatingSystem.IsWindows())
-            {
-                _ = process.SafeHandle;
-            }
-            // Native creation markers stay stable across Linux readers, unlike reconstructed timestamps.
-            // A legacy descriptor keeps the timestamp check its own release used.
-            if (!process.HasExited && (runtime.ProcessStartIdentifier == 0
-                    ? new DateTimeOffset(process.StartTime.ToUniversalTime()) == runtime.StartedAtUtc
-                    : ProcessIdentity.GetStartIdentifier(process) == runtime.ProcessStartIdentifier)) { return process; }
-        }
-        catch (Exception exception) when (exception is InvalidOperationException or FileNotFoundException or DirectoryNotFoundException) { }
-        catch
-        {
-            process.Dispose();
-            throw;
-        }
-
-        process.Dispose();
-        return null;
-    }
-
-    private static Process? TryGetProcess(int pid)
-    {
-        try { return Process.GetProcessById(pid); }
-        catch (ArgumentException) { return null; }
-    }
+    // Native creation markers stay stable across Linux readers, unlike reconstructed timestamps.
+    // A legacy descriptor keeps the timestamp check its own release used.
+    private static Process? ResolveLiveProcess(AvatarMcpRuntime runtime) =>
+        ProcessIdentity.FindRecorded(runtime.Pid, process => runtime.ProcessStartIdentifier == 0
+            ? new DateTimeOffset(process.StartTime.ToUniversalTime()) == runtime.StartedAtUtc
+            : ProcessIdentity.GetStartIdentifier(process) == runtime.ProcessStartIdentifier);
 }
 
 /// <summary>Identifies the owned MCP process without storing downstream credentials.</summary>

@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
 using Microsoft.Data.Sqlite;
@@ -124,12 +123,8 @@ public sealed class EnvironmentEraseOperation(CliPaths paths, LocalHostControl l
             return null;
         }
 
-        try
-        {
-            using var process = Process.GetProcessById(descriptor.Pid);
-            if (process.HasExited) { return null; }
-        }
-        catch (ArgumentException) { return null; }
+        using var process = LocalHostControl.FindRecordedHost(descriptor);
+        if (process is null) { return null; }
 
         if (!PathHelper.ArePathsEqual(descriptor.AppDataPath, PathUtil.AppDataPath))
         {

@@ -20,7 +20,8 @@ public sealed class StartCommand(
     OriginalCommandLineArgs originalArgs,
     AvatarEngineManager avatarEngineManager,
     ApplicationToolInstallation toolInstallation,
-    FirstStartSetup firstStart) : AsyncCommand<StartCommand.Settings>
+    FirstStartSetup firstStart,
+    CliPaths paths) : AsyncCommand<StartCommand.Settings>
 {
     public sealed class Settings : OscovaCommandSettings
     {
@@ -53,6 +54,11 @@ public sealed class StartCommand(
         using var startupCancellation = CancellationTokenSource.CreateLinkedTokenSource(
             cancellationToken, pipe?.Interactive == true ? pipe.ParentDisconnected : CancellationToken.None);
         cancellationToken = startupCancellation.Token;
+        // A replacement claims startup while its predecessor still runs, so a stop typed during a restart waits for it.
+        // A detached start leaves the claim to the process it launches.
+        using var lifecycleLease = settings.WaitForPid is null || settings.Detach
+            ? null
+            : await LocalLifecycleLease.AcquireAsync(paths.RootDirectory, cancellationToken).ConfigureAwait(false);
         if (settings.WaitForPid is int waitForPid)
         {
             await WaitForProcessExitAsync(waitForPid, cancellationToken).ConfigureAwait(false);
@@ -77,15 +83,35 @@ public sealed class StartCommand(
             : FirstStartChoice.NotAsked;
         if (firstStartChoice == FirstStartChoice.AvatarOnly) { return 0; }
 
-        if (settings.Detach)
+        try
         {
+            if (!settings.Detach)
+            {
+                await RunAsync(settings, pipe, firstStartChoice, lifecycleLease, cancellationToken).ConfigureAwait(false);
+                return 0;
+            }
+
             var startupMessages = new List<string>();
             var descriptor = await launcher.LaunchAsync(settings, cancellationToken, startupMessages.Add).ConfigureAwait(false);
             await RenderRuntimeAsync(descriptor, settings, cancellationToken, startupMessages).ConfigureAwait(false);
-            firstStart.Complete(firstStartChoice);
+        }
+        catch (Exception exception) when (pipe is null && exception is not OperationCanceledException && !cancellationToken.IsCancellationRequested)
+        {
+            // Another window can win the start, so a failed one shows the Oscova that runs by now.
+            if (await collisionChecker.FindRunningHostAsync(cancellationToken).ConfigureAwait(false) is not { } running) { throw; }
+
+            await RenderRuntimeAsync(running, settings, cancellationToken).ConfigureAwait(false);
             return 0;
         }
 
+        firstStart.Complete(firstStartChoice);
+        return 0;
+    }
+
+    /// <summary>Runs Oscova in this process until it stops.</summary>
+    private async Task RunAsync(
+        Settings settings, CliStartupPipe? pipe, FirstStartChoice firstStartChoice, FileStream? lifecycleLease, CancellationToken cancellationToken)
+    {
         var pendingOperation = EnvironmentRestoreBootstrapper.ReadPendingOperationOrNull();
         var restartArgs = pendingOperation is { Mode: EnvironmentOperationMode.Reset, ResetRestartArguments: not null }
             ? pendingOperation.ResetRestartArguments.ToArray()
@@ -109,6 +135,7 @@ public sealed class StartCommand(
                 OriginalCommandLineArgs = restartArgs,
                 ToolInstallation = toolIdentity,
                 AvatarEngineOperations = avatarEngineManager,
+                LifecycleLease = lifecycleLease,
                 StartupCancellationToken = cancellationToken,
                 StartupVersionChanged = message =>
                 {
@@ -201,7 +228,8 @@ public sealed class StartCommand(
                         firstStart.Complete(firstStartChoice);
                     }
             };
-            await WebHostStartup.RunAsync(originalArgs.Args, options).ConfigureAwait(false);
+            var restarting = await WebHostStartup.RunAsync(originalArgs.Args, options).ConfigureAwait(false);
+            if (restarting && pipe is null && !settings.Json) { CliOutput.Info("Oscova is restarting in the background.", settings.Quiet); }
         }
         catch (Exception exception) when (pipe is not null || exception is DatabaseStartupException)
         {
@@ -224,8 +252,6 @@ public sealed class StartCommand(
         {
             await activity.StopAsync().ConfigureAwait(false);
         }
-
-        return 0;
     }
 
     private static async Task RenderRuntimeAsync(RuntimeDescriptor descriptor, Settings settings, CancellationToken cancellationToken, IReadOnlyList<string>? startupMessages = null)

@@ -28,7 +28,7 @@ public static class LocalLifecycleLease
 
     /// <summary>Waits briefly for another lifecycle owner using the existing file-lease policy.</summary>
     public static Task<FileStream> AcquireAsync(string cliRoot, CancellationToken cancellationToken) =>
-        AcquireAsync(cliRoot, LifecycleFile, "Oscova is starting, stopping or updating in another window. Finish or cancel it there, then try again.", cancellationToken);
+        AcquireAsync(cliRoot, LifecycleFile, "Oscova is starting, stopping or updating on this computer. Let that finish or cancel it, then try again.", cancellationToken);
 
     /// <summary>Coordinates Avatar Engine changes separately, so a long download never holds up starting or stopping Oscova.</summary>
     public static Task<FileStream> AcquireAvatarAsync(string cliRoot, CancellationToken cancellationToken) =>

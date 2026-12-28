@@ -27,14 +27,20 @@ public sealed class StatusCommand(
         OscovaCommandSettings settings,
         CancellationToken cancellationToken)
     {
-        var report = await inspector.InspectAsync(settings, cancellationToken, strictHostProbe: true).ConfigureAwait(false);
+        var local = await localControl.TryResolveLocalAsync(settings, cancellationToken).ConfigureAwait(false);
+        var report = await inspector.InspectAsync(settings, cancellationToken, strictHostProbe: local is null).ConfigureAwait(false);
+        if (local is not null && !report.LocalControlAvailable)
+        {
+            // The saved login names another local port, so the report follows the Host that runs here.
+            report = await inspector.InspectAsync(new OscovaCommandSettings { Host = LocalHostControl.SelectLocalHost(local) }, cancellationToken).ConfigureAwait(false);
+        }
+
         if (report.TargetIsLoopback && !report.HostRunning)
         {
             // A stopped local host cannot provide the live status document.
             return await RenderStatusAsync(report.TargetHostUrl, null, report, settings, cancellationToken).ConfigureAwait(false);
         }
 
-        var local = await localControl.TryResolveLocalAsync(settings, cancellationToken).ConfigureAwait(false);
         if (local is not null)
         {
             HostStatusResponse localStatus;

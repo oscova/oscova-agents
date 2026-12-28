@@ -146,7 +146,7 @@ Use a section button to see its changes immediately.
 
 **Send Preview** shows message text without audio. **Clear** hides the preview panel. **Shutdown Avatar** asks for confirmation before requesting engine shutdown.
 
-**Shutdown Avatar** stops the engine connected at the current Bridge URL through HTTP. The CLI command `oscova avatar stop` remains separate and stops only a process recorded by `oscova avatar start`.
+**Shutdown Avatar** stops the engine connected at the current Bridge URL through HTTP. The CLI command `oscova avatar stop` closes an engine started with `oscova avatar start` on this computer. It also closes one started from Settings when Oscova itself was started with `oscova start`.
 
 Section-level apply buttons require a reachable engine. **Apply Avatar** also requires that the selected avatar is present in the live avatar list. **Apply Expression** requires that the selected emotion is present in the live emotion list.
 

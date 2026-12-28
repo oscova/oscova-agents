@@ -69,6 +69,7 @@ public sealed class RuntimeDescriptorWriter
             return null;
         }
 
+        var verified = true;
         try
         {
             using var process = Process.GetProcessById(descriptor.Pid);
@@ -88,6 +89,7 @@ public sealed class RuntimeDescriptorWriter
         {
             // Process metadata can be unavailable even when the same-user HTTP listener is healthy.
             // Keep the descriptor until the liveness probe below has the final say.
+            verified = false;
         }
 
         var probeUrls = CliHostUrlSelector.SelectLocalProbeUrls(descriptor.Urls);
@@ -118,6 +120,9 @@ public sealed class RuntimeDescriptorWriter
             {
             }
         }
+
+        // Neither the process nor its address is Oscova, so the record is left over from a Host that was killed.
+        if (!verified) { DeleteStale(); }
 
         return null;
     }

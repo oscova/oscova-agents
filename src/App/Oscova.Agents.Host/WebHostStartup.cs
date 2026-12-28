@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Microsoft.EntityFrameworkCore;
 using NLog.Web;
+using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Net;
@@ -143,11 +144,12 @@ public static class WebHostStartup
         (packageId, pluginId, typeof(WebHostStartup).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
             .Single(attribute => attribute.Key == packageId).Value!);
 
-    public static async Task RunAsync(string[] args, WebHostRunOptions? options = null)
+    /// <summary>Runs the Host until it stops and returns whether a replacement process takes over.</summary>
+    public static async Task<bool> RunAsync(string[] args, WebHostRunOptions? options = null)
     {
         NativeRuntimeEnvironment.DisableOnnxTelemetry();
         options ??= WebHostRunOptions.Empty;
-        using var lifecycleLease = await LocalLifecycleLease.AcquireAsync(
+        using var lifecycleLease = options.LifecycleLease ?? await LocalLifecycleLease.AcquireAsync(
             Path.GetDirectoryName(RuntimeDescriptorWriter.RuntimePath)!, options.StartupCancellationToken).ConfigureAwait(false);
         var appDataPath = PathUtil.AppDataPath;
         Environment.SetEnvironmentVariable(PathUtil.AppDataDirectoryEnvironmentVariable, appDataPath);
@@ -665,6 +667,7 @@ public static class WebHostStartup
             .AddInteractiveServerRenderMode();
 
         RuntimeDescriptorWriter? runtimeDescriptor = null;
+        var relauncher = app.Services.GetRequiredService<HostProcessRelauncher>();
         try
         {
             options.StartupCancellationToken.ThrowIfCancellationRequested();
@@ -692,11 +695,26 @@ public static class WebHostStartup
             startupCancellation.Dispose();
             await Task.Delay(Timeout.Infinite, app.Lifetime.ApplicationStopping)
                 .ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+            return relauncher.ReplacementStarted;
         }
         finally
         {
             await app.StopAsync().ConfigureAwait(false);
+            if (relauncher.ReplacementStarted) { await WaitForReplacementAsync().ConfigureAwait(false); }
+
             runtimeDescriptor?.Delete();
+        }
+    }
+
+    // The record stays until the replacement holds the lifecycle lease, so a stop always finds this Host or the next one.
+    private static async Task WaitForReplacementAsync()
+    {
+        var root = Path.GetDirectoryName(RuntimeDescriptorWriter.RuntimePath)!;
+        var elapsed = Stopwatch.StartNew();
+        while (elapsed.Elapsed < TimeSpan.FromSeconds(5) && LocalLifecycleLease.TryAcquire(root) is { } free)
+        {
+            await free.DisposeAsync().ConfigureAwait(false);
+            await Task.Delay(50).ConfigureAwait(false);
         }
     }
 
@@ -981,6 +999,8 @@ public sealed class WebHostRunOptions
     public string? WebRootPath { get; init; }
     public string[]? OriginalCommandLineArgs { get; init; }
     public ApplicationToolIdentity? ToolInstallation { get; init; }
+    /// <summary>Hands over a lifecycle lease that a restart already holds, or null to acquire it during startup.</summary>
+    public FileStream? LifecycleLease { get; init; }
     /// <summary>Cancels unfinished preparation when the owning CLI parent leaves.</summary>
     public CancellationToken StartupCancellationToken { get; init; }
     /// <summary>Opens the visible update console for a target version and reports whether a terminal window opened.</summary>

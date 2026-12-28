@@ -166,7 +166,7 @@ Oscova displays the numbers deleted and unsuccessful, then checks how many remai
 
 **Shutdown Avatar** asks for confirmation, then sends a shutdown request to the engine at the current bridge URL. This can affect an engine running on another machine if the bridge URL points there.
 
-The Settings start action and the `oscova avatar` CLI lifecycle are separate. A UI-started engine is not recorded by `oscova avatar status` and is not stopped by `oscova avatar stop`.
+When Oscova was started with `oscova start`, `oscova avatar status` also shows an engine started from Settings, and `oscova avatar stop` closes it.
 
 After connecting, use **Shutdown Avatar**. If the engine never becomes reachable, close its window.
 
