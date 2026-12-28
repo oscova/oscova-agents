@@ -313,21 +313,22 @@ public sealed class ApplicationUpdatePreparation
         long bytes = 0;
         foreach (var entry in restorableEntries)
         {
-            var paths = Directory.Exists(entry)
-                ? Directory.EnumerateFileSystemEntries(entry, "*", SearchOption.AllDirectories).Prepend(entry)
-                : [entry];
-            foreach (var path in paths)
+            // A linked top-level entry would leave all of its data out of the checkpoint.
+            if ((File.GetAttributes(entry) & FileAttributes.ReparsePoint) != 0)
             {
-                if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
-                {
-                    throw new InvalidOperationException($"Environment entry '{path}' cannot be a link during an application update.");
-                }
-
-                if (File.Exists(path))
-                {
-                    bytes += new FileInfo(path).Length;
-                }
+                throw new InvalidOperationException($"Environment entry '{entry}' cannot be a link during an application update.");
             }
+
+            // Programs leave links inside user folders, such as npm commands. The checkpoint skips them, as every backup does.
+            var files = Directory.Exists(entry)
+                ? Directory.EnumerateFiles(entry, "*", new EnumerationOptions
+                {
+                    RecurseSubdirectories = true,
+                    IgnoreInaccessible = false,
+                    AttributesToSkip = FileAttributes.ReparsePoint
+                })
+                : [entry];
+            bytes += files.Sum(file => new FileInfo(file).Length);
         }
 
         // The checkpoint, its verification copy and a later restore each need room next to the original data.
