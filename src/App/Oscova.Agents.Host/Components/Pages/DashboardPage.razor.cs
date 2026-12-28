@@ -1022,21 +1022,11 @@ public partial class DashboardPage : ComponentBase, IDisposable
         var uri = NavigationManager.ToAbsoluteUri(NavigationManager.Uri);
         var query = QueryHelpers.ParseQuery(uri.Query);
 
-        // OAuth returns also carry settings=connectedaccounts, so keep their result keys for the Settings page toast.
+        // OAuth returns open Connected Accounts, which reads their result keys from the kept query for its toast.
         if (query.ContainsKey("oauth_connected") || query.ContainsKey("oauth_error"))
         {
             _redirectPath = $"{SettingsRegistry.GetSectionRoute("connectedaccounts")}{uri.Query}";
             return;
-        }
-
-        if (query.TryGetValue("settings", out var settingsSection) && !string.IsNullOrWhiteSpace(settingsSection))
-        {
-            var requestedSection = settingsSection.ToString();
-            if (SettingsRegistry.GetSectionInfo(requestedSection) is not null)
-            {
-                _redirectPath = SettingsRegistry.GetSectionRoute(requestedSection);
-                return;
-            }
         }
 
         if (query.TryGetValue("threadId", out var threadId) && !string.IsNullOrWhiteSpace(threadId))

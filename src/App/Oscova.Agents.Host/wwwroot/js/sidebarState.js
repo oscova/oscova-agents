@@ -7,10 +7,7 @@ export function getCategoryState(storageKey) {
             return null;
         }
 
-        const parsed = JSON.parse(raw);
-        return parsed && typeof parsed === "object" && !Array.isArray(parsed)
-            ? parsed
-            : null;
+        return JSON.parse(raw);
     } catch {
         return null;
     }
@@ -18,7 +15,7 @@ export function getCategoryState(storageKey) {
 
 export function setCategoryState(storageKey, state) {
     try {
-        localStorage.setItem(storageKey, JSON.stringify(state ?? {}));
+        localStorage.setItem(storageKey, JSON.stringify(state));
     } catch {
         // Storage can be unavailable in private browsing or locked-down browsers.
     }

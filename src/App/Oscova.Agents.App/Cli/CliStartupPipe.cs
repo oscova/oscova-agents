@@ -18,8 +18,6 @@ internal sealed class CliStartupPipe(PipeStream stream) : IDisposable
     private TaskCompletionSource<IReadOnlyList<StartupPluginSelection>>? _pluginSelection;
     private IReadOnlyList<StartupPluginOption>? _offeredPlugins;
     private readonly TaskCompletionSource _release = new(TaskCreationOptions.RunContinuationsAsynchronously);
-    private bool _choiceRequested;
-    private bool _ready;
     private Task? _observer;
     private bool _disposed;
 
@@ -65,7 +63,6 @@ internal sealed class CliStartupPipe(PipeStream stream) : IDisposable
     public async Task AcceptAsync(bool interactive, CancellationToken ct)
     {
         await ((NamedPipeServerStream)stream).WaitForConnectionAsync(ct).ConfigureAwait(false);
-        Interactive = interactive;
         await SendAsync(new(StartupMessageKind.Hello, Choice: interactive), ct).ConfigureAwait(false);
     }
 
@@ -110,7 +107,7 @@ internal sealed class CliStartupPipe(PipeStream stream) : IDisposable
         var bytes = new byte[length];
         await stream.ReadExactlyAsync(bytes, ct).ConfigureAwait(false);
         var message = JsonSerializer.Deserialize<StartupMessage>(bytes, CliJson.Options);
-        if (message is null || !Enum.IsDefined(message.Kind)) { throw new IOException("Invalid startup message."); }
+        if (message is null) { throw new IOException("Invalid startup message."); }
 
         if (message.Kind == StartupMessageKind.Failed) { throw new CliExitException(1, message.Text ?? "Oscova startup failed."); }
 
@@ -121,7 +118,6 @@ internal sealed class CliStartupPipe(PipeStream stream) : IDisposable
     public async Task<bool> RequestAvatarChoiceAsync(CancellationToken ct)
     {
         _choice = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        _choiceRequested = true;
         await SendAsync(new(StartupMessageKind.AvatarChoice), ct).ConfigureAwait(false);
         return await _choice.Task.WaitAsync(ct).ConfigureAwait(false);
     }
@@ -139,7 +135,6 @@ internal sealed class CliStartupPipe(PipeStream stream) : IDisposable
     /// <summary>Transfers the ready child to independent operation after the parent verifies its descriptor.</summary>
     public async Task ReleaseWhenReadyAsync(CancellationToken ct)
     {
-        _ready = true;
         await SendAsync(new(StartupMessageKind.Ready), ct).ConfigureAwait(false);
         try
         {
@@ -160,7 +155,7 @@ internal sealed class CliStartupPipe(PipeStream stream) : IDisposable
             while (true)
             {
                 var message = await ReadAsync(_lifetime.Token).ConfigureAwait(false);
-                if (message.Kind == StartupMessageKind.AvatarAnswer && _choiceRequested && !_choice.Task.IsCompleted)
+                if (message.Kind == StartupMessageKind.AvatarAnswer)
                 {
                     _choice.TrySetResult(message.Choice);
                 }
@@ -170,7 +165,7 @@ internal sealed class CliStartupPipe(PipeStream stream) : IDisposable
                     StartupPluginSelection.Validate(_offeredPlugins, selected);
                     _pluginSelection.TrySetResult(selected);
                 }
-                else if (message.Kind == StartupMessageKind.Release && _ready)
+                else if (message.Kind == StartupMessageKind.Release)
                 {
                     _release.TrySetResult();
                     return;

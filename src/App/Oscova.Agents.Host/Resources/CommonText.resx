@@ -636,7 +636,6 @@
   <data name="Dialog.DuressCredentials.TargetNameTooLong"><value>A selected name is too long.</value></data>
   <data name="Dialog.DuressCredentials.Tasks"><value>Tasks to delete</value></data>
   <data name="Dialog.DuressCredentials.Title"><value>Duress credentials</value></data>
-  <data name="Dialog.DuressCredentials.TwoFactorError"><value>Duress credentials cannot be set while two-factor authentication is enabled.</value></data>
   <data name="Dialog.DuressCredentials.Unavailable"><value>One of the selected items is no longer available. Reopen the form and choose again.</value></data>
   <data name="Dialog.DuressCredentials.Workspaces"><value>Workspaces to clear</value></data>
   <data name="Dialog.DuressCredentials.WorkspaceClearing"><value>Workspace contents are deleted, but the workspace itself remains.</value></data>

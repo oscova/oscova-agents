@@ -665,7 +665,6 @@
   <data name="Dialog.DuressCredentials.TargetNameTooLong"><value>所选名称过长。</value></data>
   <data name="Dialog.DuressCredentials.Tasks"><value>要删除的任务</value></data>
   <data name="Dialog.DuressCredentials.Title"><value>胁迫凭据</value></data>
-  <data name="Dialog.DuressCredentials.TwoFactorError"><value>启用双重验证时无法设置胁迫凭据。</value></data>
   <data name="Dialog.DuressCredentials.Unavailable"><value>所选项目之一已不可用。请重新打开表单并重新选择。</value></data>
   <data name="Dialog.DuressCredentials.Workspaces"><value>要清空的工作区</value></data>
   <data name="Dialog.DuressCredentials.WorkspaceClearing"><value>工作区内容将被删除，但工作区本身会被保留。</value></data>

@@ -665,7 +665,6 @@
   <data name="Dialog.DuressCredentials.TargetNameTooLong"><value>منتخب کردہ نام بہت لمبا ہے۔</value></data>
   <data name="Dialog.DuressCredentials.Tasks"><value>حذف کیے جانے والے کام</value></data>
   <data name="Dialog.DuressCredentials.Title"><value>جبر کی اسناد</value></data>
-  <data name="Dialog.DuressCredentials.TwoFactorError"><value>دو مرحلہ تصدیق فعال ہونے پر جبر کی اسناد مقرر نہیں ہو سکتیں۔</value></data>
   <data name="Dialog.DuressCredentials.Unavailable"><value>منتخب کردہ اشیاء میں سے ایک اب دستیاب نہیں ہے۔ فارم دوبارہ کھولیں اور دوبارہ منتخب کریں۔</value></data>
   <data name="Dialog.DuressCredentials.Workspaces"><value>صاف کی جانے والی ورک اسپیسز</value></data>
   <data name="Dialog.DuressCredentials.WorkspaceClearing"><value>ورک اسپیس کا مواد حذف ہو جاتا ہے، لیکن ورک اسپیس خود برقرار رہتی ہے۔</value></data>

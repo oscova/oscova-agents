@@ -665,7 +665,6 @@
   <data name="Dialog.DuressCredentials.TargetNameTooLong"><value>Um nome selecionado é muito longo.</value></data>
   <data name="Dialog.DuressCredentials.Tasks"><value>Tarefas a serem excluídas</value></data>
   <data name="Dialog.DuressCredentials.Title"><value>Credenciais de coação</value></data>
-  <data name="Dialog.DuressCredentials.TwoFactorError"><value>Não é possível definir credenciais de coação com a autenticação de dois fatores ativada.</value></data>
   <data name="Dialog.DuressCredentials.Unavailable"><value>Um dos itens selecionados não está mais disponível. Reabra o formulário e escolha novamente.</value></data>
   <data name="Dialog.DuressCredentials.Workspaces"><value>Espaços de trabalho a serem limpos</value></data>
   <data name="Dialog.DuressCredentials.WorkspaceClearing"><value>O conteúdo do espaço de trabalho é excluído, mas o espaço de trabalho em si permanece.</value></data>

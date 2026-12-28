@@ -665,7 +665,6 @@
   <data name="Dialog.DuressCredentials.TargetNameTooLong"><value>أحد الأسماء المحددة طويل جدًا.</value></data>
   <data name="Dialog.DuressCredentials.Tasks"><value>المهام المطلوب حذفها</value></data>
   <data name="Dialog.DuressCredentials.Title"><value>بيانات اعتماد الإكراه</value></data>
-  <data name="Dialog.DuressCredentials.TwoFactorError"><value>لا يمكن تعيين بيانات اعتماد الإكراه أثناء تفعيل المصادقة الثنائية.</value></data>
   <data name="Dialog.DuressCredentials.Unavailable"><value>أحد العناصر المحددة لم يعد متوفرًا. أعد فتح النموذج واختر مرة أخرى.</value></data>
   <data name="Dialog.DuressCredentials.Workspaces"><value>مساحات العمل المطلوب مسحها</value></data>
   <data name="Dialog.DuressCredentials.WorkspaceClearing"><value>يتم حذف محتويات مساحة العمل، ولكن مساحة العمل نفسها تبقى.</value></data>

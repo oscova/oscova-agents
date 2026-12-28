@@ -665,7 +665,6 @@
   <data name="Dialog.DuressCredentials.TargetNameTooLong"><value>एक चयनित नाम बहुत लंबा है।</value></data>
   <data name="Dialog.DuressCredentials.Tasks"><value>हटाए जाने वाले कार्य</value></data>
   <data name="Dialog.DuressCredentials.Title"><value>दबाव-स्थिति प्रमाणक</value></data>
-  <data name="Dialog.DuressCredentials.TwoFactorError"><value>दो-चरणीय प्रमाणीकरण चालू होने पर दबाव-स्थिति प्रमाणक सेट नहीं हो सकते।</value></data>
   <data name="Dialog.DuressCredentials.Unavailable"><value>चयनित आइटमों में से एक अब उपलब्ध नहीं है। फ़ॉर्म फिर से खोलें और दोबारा चुनें।</value></data>
   <data name="Dialog.DuressCredentials.Workspaces"><value>साफ़ किए जाने वाले कार्यक्षेत्र</value></data>
   <data name="Dialog.DuressCredentials.WorkspaceClearing"><value>कार्यक्षेत्र की सामग्री हटा दी जाती है, लेकिन कार्यक्षेत्र स्वयं बना रहता है।</value></data>

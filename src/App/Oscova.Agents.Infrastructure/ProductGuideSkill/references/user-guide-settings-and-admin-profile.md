@@ -108,7 +108,7 @@ These conditions apply to both duress credentials.
 
 | Condition | Behavior |
 |---|---|
-| Sign-in mode | Setup is available in either sign-in mode, but PIN sign-in requires Home mode. Two-factor-enabled accounts cannot configure or use duress credentials or PIN sign-in. |
+| Sign-in mode | Setup is available in either sign-in mode, but PIN sign-in requires Home mode. Two-factor-enabled accounts cannot use duress credentials or PIN sign-in. |
 | Deletion scope | Both duress credentials use the same complete deletion selection. Vault data, stored credentials, tokens and unselected data remain. |
 | Replacing credentials | The form always starts empty and never shows saved status or previous choices. Saving replaces both duress credentials and the entire selection. Leave both PIN fields empty to remove a previously configured duress PIN. The duress password stays required. |
 | Ordinary PIN or password changes | Enter the duress password on the password sign-in screen, or the duress PIN on your Home profile's PIN screen. Clearing your ordinary PIN suspends both PIN sign-ins, and assigning a different ordinary PIN restores them. Account-password changes and operator resets preserve both duress credentials. |

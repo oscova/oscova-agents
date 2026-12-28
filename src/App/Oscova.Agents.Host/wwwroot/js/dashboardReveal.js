@@ -53,7 +53,7 @@ export function playDashboardReveal(overlayId) {
 
     overlay.classList.add("dashboard-reveal-running");
 
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         finish(overlay, overlayId);
         return;
     }
@@ -98,12 +98,8 @@ export function playDashboardReveal(overlayId) {
     const durationMs = 1900;
     const handle = {
         frame: 0,
-        disposed: false,
         cleanup: () => {
-            handle.disposed = true;
-            if (handle.frame) {
-                cancelAnimationFrame(handle.frame);
-            }
+            cancelAnimationFrame(handle.frame);
             gl.deleteBuffer(quad);
             gl.deleteProgram(program);
             canvas.remove();
@@ -125,10 +121,6 @@ export function playDashboardReveal(overlayId) {
     };
 
     const render = (now) => {
-        if (handle.disposed) {
-            return;
-        }
-
         resize();
         const elapsed = now - start;
         const progress = clamp(elapsed / durationMs, 0, 1);

@@ -83,12 +83,6 @@ public sealed class AGUIChatClient(HttpClient httpClient, ILogger<AGUIChatClient
 
                 await HandleEventAsync(eventType, sseItem.Data, state).ConfigureAwait(false);
             }
-
-            // The host always ends a run with RUN_FINISHED or RUN_ERROR, and a dropped connection throws before here.
-            if (!state.RunFinished)
-            {
-                await EmitFinalDeltaAsync(state).ConfigureAwait(false);
-            }
         }
     }
 
@@ -140,7 +134,6 @@ public sealed class AGUIChatClient(HttpClient httpClient, ILogger<AGUIChatClient
                     await HandleToolCallResultAsync(state, root).ConfigureAwait(false);
                     break;
                 case "RUN_FINISHED":
-                    state.RunFinished = true;
                     await EmitFinalDeltaAsync(state).ConfigureAwait(false);
                     break;
                 case "RUN_ERROR":
@@ -541,7 +534,6 @@ public sealed class AGUIChatClient(HttpClient httpClient, ILogger<AGUIChatClient
         public string? CurrentBotMessageId { get; set; }
         public IDictionary<string, PendingToolCall> OpenToolCalls { get; } = new Dictionary<string, PendingToolCall>(StringComparer.Ordinal);
         public Dictionary<string, ChatDisplayMessage> DetachedToolMessages { get; } = new(StringComparer.Ordinal);
-        public bool RunFinished { get; set; }
 
         public void EnsureBotMessage(string messageId)
         {

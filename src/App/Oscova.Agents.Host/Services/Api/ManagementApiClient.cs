@@ -544,12 +544,7 @@ public sealed class ManagementApiClient(HttpClient httpClient) : ApiClientBase
         if (response.StatusCode == HttpStatusCode.TooManyRequests)
         {
             var error = await response.Content.ReadFromJsonAsync<VaultRetryErrorResult>(cancellationToken: ct).ConfigureAwait(false);
-            if (error is null || error.RetryUntil == default)
-            {
-                throw new InvalidOperationException("Vault retry response did not include a valid deadline.");
-            }
-
-            throw new VaultRetryException(error.Message, error.RetryUntil);
+            throw new VaultRetryException(error!.Message, error.RetryUntil);
         }
 
         await EnsureSuccessAsync(response).ConfigureAwait(false);

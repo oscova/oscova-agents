@@ -243,9 +243,7 @@ export async function postUploadFile(url, fileInputId, fields) {
     const form = new FormData();
     form.append("file", file, file.name);
     for (const [key, value] of Object.entries(fields ?? {})) {
-        if (value !== null && value !== undefined && value !== "") {
-            form.append(key, value);
-        }
+        form.append(key, value);
     }
 
     const response = await fetch(url, { method: "POST", body: form });

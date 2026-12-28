@@ -665,7 +665,6 @@
   <data name="Dialog.DuressCredentials.TargetNameTooLong"><value>Un nom sélectionné est trop long.</value></data>
   <data name="Dialog.DuressCredentials.Tasks"><value>Tâches à supprimer</value></data>
   <data name="Dialog.DuressCredentials.Title"><value>Identifiants sous contrainte</value></data>
-  <data name="Dialog.DuressCredentials.TwoFactorError"><value>Les identifiants sous contrainte ne peuvent pas être définis lorsque la double authentification est activée.</value></data>
   <data name="Dialog.DuressCredentials.Unavailable"><value>L'un des éléments sélectionnés n'est plus disponible. Rouvrez le formulaire et choisissez à nouveau.</value></data>
   <data name="Dialog.DuressCredentials.Workspaces"><value>Espaces de travail à effacer</value></data>
   <data name="Dialog.DuressCredentials.WorkspaceClearing"><value>Le contenu de l'espace de travail est supprimé, mais l'espace de travail lui-même demeure.</value></data>

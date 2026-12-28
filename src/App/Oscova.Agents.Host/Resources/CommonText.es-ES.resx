@@ -636,7 +636,6 @@
   <data name="Dialog.DuressCredentials.TargetNameTooLong"><value>Uno de los nombres seleccionados es demasiado largo.</value></data>
   <data name="Dialog.DuressCredentials.Tasks"><value>Tareas que se eliminarán</value></data>
   <data name="Dialog.DuressCredentials.Title"><value>Credenciales de coacción</value></data>
-  <data name="Dialog.DuressCredentials.TwoFactorError"><value>No se pueden configurar credenciales de coacción con la autenticación de dos factores activada.</value></data>
   <data name="Dialog.DuressCredentials.Unavailable"><value>Uno de los elementos seleccionados ya no está disponible. Vuelve a abrir el formulario y elige de nuevo.</value></data>
   <data name="Dialog.DuressCredentials.Workspaces"><value>Espacios de trabajo que se vaciarán</value></data>
   <data name="Dialog.DuressCredentials.WorkspaceClearing"><value>Se elimina el contenido del espacio de trabajo, pero el espacio de trabajo permanece.</value></data>

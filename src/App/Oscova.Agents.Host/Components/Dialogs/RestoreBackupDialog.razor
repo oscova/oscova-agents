@@ -203,27 +203,8 @@
         return Task.CompletedTask;
     }
 
-    private static string NormalizeUploadError(string? body, string fallback)
-    {
-        if (string.IsNullOrWhiteSpace(body))
-        {
-            return fallback;
-        }
-
-        var trimmed = body.Trim();
-        if (trimmed.Length >= 2 && trimmed[0] == '"' && trimmed[^1] == '"')
-        {
-            try
-            {
-                return JsonSerializer.Deserialize<string>(trimmed) ?? fallback;
-            }
-            catch (JsonException)
-            {
-            }
-        }
-
-        return trimmed;
-    }
+    private static string NormalizeUploadError(string? body, string fallback) =>
+        string.IsNullOrWhiteSpace(body) ? fallback : body.Trim();
 
     private static ProblemDetails? TryReadProblemDetails(string? body)
     {

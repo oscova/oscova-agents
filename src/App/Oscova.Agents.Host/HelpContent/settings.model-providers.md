@@ -5,7 +5,7 @@ Connect local or cloud chat and embedding models. Chat needs a configured defaul
 ## Configure providers
 
 - Add, edit, duplicate, test or delete chat providers. DeepSeek supports thinking and tool calls in hosted chat.
-- Downloading and saving are separate. The first provider becomes default. Later default and fallback choices save immediately. Changes apply to later runs even if outdated agent/task reference cleanup fails.
+- Downloading and saving are separate. The first provider becomes default. Later default and fallback choices save immediately. Changes apply to later runs.
 
 ## Embeddings and failures
 

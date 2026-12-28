@@ -375,14 +375,6 @@ public sealed class ProfileController(
             await identityDb.Entry(user).ReloadAsync(ct);
             if (identityDb.Entry(user).State == EntityState.Detached) { return Unauthorized(); }
 
-            if (await userManager.GetTwoFactorEnabledAsync(user))
-            {
-                return BadRequest(new ErrorResult
-                {
-                    Message = "Duress credentials cannot be set while two-factor authentication is enabled."
-                });
-            }
-
             if (request.DuressPassword is null || request.DuressPassword.Length is < 12 or > 256)
             {
                 return BadRequest(new ErrorResult

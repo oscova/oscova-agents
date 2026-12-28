@@ -83,11 +83,6 @@ public sealed class EnvironmentBackupService(
             throw new EnvironmentBackupException("A passphrase is required.");
         }
 
-        if (sourceFormat.DataFormatVersion <= 0 || string.IsNullOrWhiteSpace(sourceFormat.AppVersion))
-        {
-            throw new EnvironmentBackupException("The source environment format metadata is invalid.");
-        }
-
         var tempZipPath = CreateTempFilePath(".zip");
         var tempDatabasePath = CreateTempFilePath(".db");
 

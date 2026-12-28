@@ -665,7 +665,6 @@
   <data name="Dialog.DuressCredentials.TargetNameTooLong"><value>Nama yang dipilih terlalu panjang.</value></data>
   <data name="Dialog.DuressCredentials.Tasks"><value>Tugas yang akan dihapus</value></data>
   <data name="Dialog.DuressCredentials.Title"><value>Kredensial paksaan</value></data>
-  <data name="Dialog.DuressCredentials.TwoFactorError"><value>Kredensial paksaan tidak dapat diatur saat autentikasi dua faktor aktif.</value></data>
   <data name="Dialog.DuressCredentials.Unavailable"><value>Salah satu item yang dipilih tidak lagi tersedia. Buka kembali formulir dan pilih lagi.</value></data>
   <data name="Dialog.DuressCredentials.Workspaces"><value>Ruang kerja yang akan dibersihkan</value></data>
   <data name="Dialog.DuressCredentials.WorkspaceClearing"><value>Isi ruang kerja akan dihapus, tetapi ruang kerja itu sendiri tetap ada.</value></data>

@@ -110,7 +110,7 @@ The fallback provider applies when the effective provider is your default, inclu
 
 Fallback uses its own saved chat options and keeps any stricter output limit for the run. A different provider chosen for one run, task or agent gets no fallback.
 
-Saved provider changes apply to later runs even if removing outdated agent or task references fails afterward.
+Saved provider changes apply to later runs.
 
 ## Embedding provider
 

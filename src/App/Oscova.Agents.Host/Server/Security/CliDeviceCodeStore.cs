@@ -27,34 +27,27 @@ public sealed class CliDeviceCodeStore : ICliDeviceCodeStore
     {
         RemoveExpiredGrants();
 
-        while (true)
+        var deviceCode = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+        string userCode;
+        do
         {
-            var deviceCode = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
-            string userCode;
-            do
-            {
-                userCode = GenerateUserCode();
-            }
-            while (!_deviceCodeByUserCode.TryAdd(userCode, deviceCode));
-
-            var verificationUri = new Uri(verificationBaseUri, $"cli-auth?code={Uri.EscapeDataString(userCode)}").ToString();
-            var grant = new CliDeviceGrant
-            {
-                DeviceCode = deviceCode,
-                UserCode = userCode,
-                Client = string.IsNullOrWhiteSpace(client) ? "oscova-cli" : client.Trim(),
-                Machine = machine?.Trim() ?? string.Empty,
-                VerificationUri = verificationUri,
-                ExpiresAtUtc = DateTimeOffset.UtcNow.Add(GrantLifetime)
-            };
-
-            if (_grantsByDeviceCode.TryAdd(deviceCode, grant))
-            {
-                return grant;
-            }
-
-            _deviceCodeByUserCode.TryRemove(userCode, out _);
+            userCode = GenerateUserCode();
         }
+        while (!_deviceCodeByUserCode.TryAdd(userCode, deviceCode));
+
+        var verificationUri = new Uri(verificationBaseUri, $"cli-auth?code={Uri.EscapeDataString(userCode)}").ToString();
+        var grant = new CliDeviceGrant
+        {
+            DeviceCode = deviceCode,
+            UserCode = userCode,
+            Client = string.IsNullOrWhiteSpace(client) ? "oscova-cli" : client.Trim(),
+            Machine = machine?.Trim() ?? string.Empty,
+            VerificationUri = verificationUri,
+            ExpiresAtUtc = DateTimeOffset.UtcNow.Add(GrantLifetime)
+        };
+
+        _grantsByDeviceCode[deviceCode] = grant;
+        return grant;
     }
 
     public CliDeviceGrant? FindByUserCode(string userCode)

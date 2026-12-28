@@ -226,13 +226,7 @@
 
     private async Task CloseDialogAsync()
     {
-        if (!_isDialogOpen)
-        {
-            return;
-        }
-
-        _uiModule ??= await JsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/ui-services.js");
-        await _uiModule.InvokeVoidAsync("closeModal", DialogId);
+        await _uiModule!.InvokeVoidAsync("closeModal", DialogId);
         _isDialogOpen = false;
     }
 

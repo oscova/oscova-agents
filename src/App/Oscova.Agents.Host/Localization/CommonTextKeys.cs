@@ -371,7 +371,6 @@ public static class CommonTextKeys
     public const string DialogDuressTargetNameTooLong = "Dialog.DuressCredentials.TargetNameTooLong";
     public const string DialogDuressTasks = "Dialog.DuressCredentials.Tasks";
     public const string DialogDuressTitle = "Dialog.DuressCredentials.Title";
-    public const string DialogDuressTwoFactorError = "Dialog.DuressCredentials.TwoFactorError";
     public const string DialogDuressUnavailable = "Dialog.DuressCredentials.Unavailable";
     public const string DialogDuressWorkspaces = "Dialog.DuressCredentials.Workspaces";
     public const string DialogDuressWorkspaceClearing = "Dialog.DuressCredentials.WorkspaceClearing";

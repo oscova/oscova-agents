@@ -85,10 +85,6 @@ public sealed class DetachedHostLauncher(
     private async Task<RuntimeDescriptor> RelayAsync(CliStartupPipe pipe, Process child, OscovaCommandSettings settings, CancellationTokenSource timeout, Action<string>? reportStartup)
     {
         var ct = timeout.Token;
-        var componentsStarted = false;
-        var componentsFinished = false;
-        var avatarRequested = false;
-        var avatarStarted = false;
         var prepared = false;
         var showActivity = !settings.Json && !settings.Quiet && !settings.NoInteractive &&
             AnsiConsole.Profile.Capabilities.Interactive && AnsiConsole.Profile.Capabilities.Ansi;
@@ -101,28 +97,27 @@ public sealed class DetachedHostLauncher(
 
             switch (message.Kind)
             {
-                case StartupMessageKind.Version when !componentsStarted:
-                case StartupMessageKind.Notice when !prepared:
+                case StartupMessageKind.Version:
+                case StartupMessageKind.Notice:
                     reportStartup?.Invoke(message.Text ?? string.Empty);
                     if (!settings.Json) { CliOutput.Info(message.Text ?? string.Empty, settings.Quiet); }
 
                     break;
-                case StartupMessageKind.PluginSelection when !prepared && pipe.Interactive:
+                case StartupMessageKind.PluginSelection:
                     var offered = message.OfferedPlugins ?? throw UnexpectedMessage();
                     var selected = await CliStartupPlugins.SelectAsync(AnsiConsole.Console, offered, ct).ConfigureAwait(false);
                     await pipe.SendAsync(new(StartupMessageKind.PluginSelectionAnswer, SelectedPlugins: selected), ct).ConfigureAwait(false);
                     break;
-                case StartupMessageKind.AvatarPlatformNotice when componentsFinished && !prepared:
+                case StartupMessageKind.AvatarPlatformNotice:
                     if (!settings.Json && !settings.Quiet) { CliRender.AvatarPlatformNotice(); }
 
                     break;
-                case StartupMessageKind.PluginResults when !prepared:
+                case StartupMessageKind.PluginResults:
                     reportStartup?.Invoke(message.Text ?? string.Empty);
                     if (!settings.Json) { AnsiConsole.Write(new Panel(new Markup(Markup.Escape(message.Text ?? string.Empty))).Header("Plugin compatibility")); }
 
                     break;
-                case StartupMessageKind.ComponentsBegin when !prepared:
-                    componentsStarted = true;
+                case StartupMessageKind.ComponentsBegin:
                     await CliComponentProgress.RunAsync(async report =>
                     {
                         while (true)
@@ -135,10 +130,8 @@ public sealed class DetachedHostLauncher(
                             report?.Invoke(progress.Component);
                         }
                     }, settings).ConfigureAwait(false);
-                    componentsFinished = true;
                     break;
-                case StartupMessageKind.AvatarChoice when componentsFinished && !avatarRequested && !prepared:
-                    avatarRequested = true;
+                case StartupMessageKind.AvatarChoice:
                     if (!settings.Json && !settings.Quiet) { CliRender.AvatarInstallNotice(); }
 
                     var install = !settings.Json && !settings.Quiet && !settings.NoInteractive && !Console.IsInputRedirected &&
@@ -148,8 +141,7 @@ public sealed class DetachedHostLauncher(
                             .ShowAsync(AnsiConsole.Console, ct).ConfigureAwait(false);
                     await pipe.SendAsync(new(StartupMessageKind.AvatarAnswer, Choice: install), ct).ConfigureAwait(false);
                     break;
-                case StartupMessageKind.AvatarBegin when avatarRequested && !avatarStarted && !prepared:
-                    avatarStarted = true;
+                case StartupMessageKind.AvatarBegin:
                     await CliRender.RunAvatarInstallAsync(async (report, token) =>
                     {
                         while (true)
@@ -163,11 +155,11 @@ public sealed class DetachedHostLauncher(
                         }
                     }, settings, ct).ConfigureAwait(false);
                     break;
-                case StartupMessageKind.Prepared when !prepared:
+                case StartupMessageKind.Prepared:
                     prepared = true;
                     timeout.CancelAfter(TimeSpan.FromSeconds(90));
                     break;
-                case StartupMessageKind.Ready when prepared:
+                case StartupMessageKind.Ready:
                     var descriptor = await collisionChecker.FindRunningHostAsync(ct).ConfigureAwait(false);
                     if (descriptor is null || descriptor.Pid != child.Id || descriptor.ProcessStartIdentifier == 0 ||
                         descriptor.ProcessStartIdentifier != ProcessIdentity.GetStartIdentifier(child))

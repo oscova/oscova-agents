@@ -665,7 +665,6 @@
   <data name="Dialog.DuressCredentials.TargetNameTooLong"><value>নির্বাচিত একটি নাম অনেক দীর্ঘ।</value></data>
   <data name="Dialog.DuressCredentials.Tasks"><value>যেসব টাস্ক মুছে ফেলা হবে</value></data>
   <data name="Dialog.DuressCredentials.Title"><value>জবরদস্তির পরিচয়পত্র</value></data>
-  <data name="Dialog.DuressCredentials.TwoFactorError"><value>দ্বি-ধাপ যাচাইকরণ চালু থাকলে জবরদস্তির পরিচয়পত্র সেট করা যায় না।</value></data>
   <data name="Dialog.DuressCredentials.Unavailable"><value>নির্বাচিত আইটেমগুলির মধ্যে একটি আর উপলব্ধ নেই। ফর্মটি পুনরায় খুলুন এবং আবার বেছে নিন।</value></data>
   <data name="Dialog.DuressCredentials.Workspaces"><value>খালি করার জন্য ওয়ার্কস্পেস</value></data>
   <data name="Dialog.DuressCredentials.WorkspaceClearing"><value>ওয়ার্কস্পেসের বিষয়বস্তু মুছে ফেলা হয়, কিন্তু ওয়ার্কস্পেস নিজেই থেকে যায়।</value></data>
