@@ -74,11 +74,6 @@ export function playDashboardReveal(overlayId) {
     }
 
     const program = buildProgram(gl);
-    if (!program) {
-        finish(overlay, overlayId);
-        return;
-    }
-
     gl.useProgram(program);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -160,15 +155,6 @@ function finish(overlay, overlayId) {
 function buildProgram(gl) {
     const vertex = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER);
     const fragment = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
-    if (!vertex || !fragment) {
-        if (vertex) {
-            gl.deleteShader(vertex);
-        }
-        if (fragment) {
-            gl.deleteShader(fragment);
-        }
-        return null;
-    }
 
     const program = gl.createProgram();
     gl.attachShader(program, vertex);
@@ -177,11 +163,6 @@ function buildProgram(gl) {
     gl.deleteShader(vertex);
     gl.deleteShader(fragment);
 
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-        gl.deleteProgram(program);
-        return null;
-    }
-
     return program;
 }
 
@@ -189,11 +170,6 @@ function compileShader(gl, type, source) {
     const shader = gl.createShader(type);
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
-
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-        gl.deleteShader(shader);
-        return null;
-    }
 
     return shader;
 }
