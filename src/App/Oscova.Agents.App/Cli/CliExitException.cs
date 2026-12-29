@@ -4,6 +4,7 @@ using Oscova.Agents.Core.Cli;
 using Oscova.Agents.Host.Hosting;
 using Oscova.Agents.Infrastructure.Backup;
 using Oscova.Agents.Infrastructure.Utils;
+using Spectre.Console.Cli;
 
 namespace Oscova.Agents.App.Cli;
 
@@ -63,6 +64,14 @@ public static class CliExceptionRenderer
         if (exception is HttpRequestException { StatusCode: { } status })
         {
             exception = new CliExitException(CliHttpErrors.MapExitCode(status), $"The host answered HTTP {(int)status}.");
+        }
+
+        // The option parser names a .NET number type, so say what the option expects instead.
+        if (exception is CommandRuntimeException { InnerException: ArgumentException })
+        {
+            exception = new CliExitException(4, exception.Message
+                .Replace(" to Nullable`1.", " to a whole number.", StringComparison.Ordinal)
+                .Replace(" to Int32.", " to a whole number.", StringComparison.Ordinal));
         }
 
         if (exception is CliExitException cliExit)

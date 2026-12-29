@@ -6,7 +6,7 @@
 
 | Command | What it does |
 | --- | --- |
-| `start` | Start the Host in the foreground. Add `--detach` to run it in the background. Set its listening address and port with `--host-bind <HOST>` and `--port <PORT>`. |
+| `start` | Start the Host in the foreground. Add `--detach` to run it in the background. Set its listening address and port with `--host-bind <HOST>` and `--port <PORT>` (1 to 65535). |
 | `oscova stop` | Stop the local Host you control and Avatar MCP, then wait for both to exit. An Avatar Engine started through Oscova keeps running, and the result says so. Already-stopped services report a normal stop. Remote targets require an authorized CLI login. |
 | `restart` | Restart a running Host only. The Host continues in the background, and a terminal that ran it in the foreground returns to its prompt. |
 | `status`, `st` | Show whether the Host runs, its addresses and your CLI login. The state also says when Oscova is starting, stopping or updating. **Restart required** says whether a restart would apply a saved change. |
@@ -20,7 +20,7 @@
 
 Foreground `oscova start` stays attached. An interactive colour terminal shows the address and process ID on the **Oscova is ready** card. When listening on every interface, the Host prints a loopback address for the local browser.
 
-A second `oscova start` shows the address of the Host that already runs. If another program uses the port, startup fails and names the address. Close that program, or start the Host on another port with `oscova start --port <PORT>`.
+A second `oscova start` says that Oscova is already running and shows its address. If another program uses the port, startup fails and names the address. Close that program, or start the Host on another port with `oscova start --port <PORT>`.
 
 | Startup mode | What you see |
 | --- | --- |

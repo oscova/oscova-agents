@@ -1,6 +1,6 @@
 # Onboarding
 
-Your vault is already created and unlocked when this wizard opens, so hosted API keys save normally. Profile and Identity are required. Model and speech can wait.
+Your vault is already created and unlocked when this wizard opens, so hosted API keys save normally. The required names and pictures start filled in. Model and speech can wait.
 
 ## Complete the steps
 
@@ -15,7 +15,7 @@ Your vault is already created and unlocked when this wizard opens, so hosted API
 
 ## Skip behavior
 
-**Skip step** leaves optional choices unsaved. **Skip all** goes to Profile for unsaved required choices, then Identity. Earlier saves remain. **Finish** saves completion, releasing due tasks at the next scheduler check. All options remain editable.
+**Skip step** leaves optional choices unsaved. **Skip all** keeps earlier choices, saves the names, pictures and persona already filled in, and finishes. It needs both names. **Finish** and **Skip all** save completion, so due tasks start at the next scheduler check. All options remain editable.
 
 ## Related
 

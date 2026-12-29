@@ -49,6 +49,12 @@ public sealed class StartCommand(
     public override async Task<int> ExecuteAsync(CommandContext context, Settings settings, CancellationToken cancellationToken)
     {
         CliOutput.Configure(settings);
+        // Restarts and updates repeat the recorded arguments, so only a port someone typed is refused.
+        if (settings is { Port: < 1 or > 65535, WaitForPid: null, StartupPipe: null })
+        {
+            throw new CliExitException(4, "Port must be between 1 and 65535.");
+        }
+
         using var pipe = settings.StartupPipe is null ? null : await CliStartupPipe.ConnectChildAsync(settings.StartupPipe, cancellationToken).ConfigureAwait(false);
         // A non-interactive child needs no answers from its terminal, so closing that terminal leaves it starting.
         using var startupCancellation = CancellationTokenSource.CreateLinkedTokenSource(
@@ -67,7 +73,7 @@ public sealed class StartCommand(
         var runningHost = await collisionChecker.FindRunningHostAsync(cancellationToken).ConfigureAwait(false);
         if (runningHost is not null)
         {
-            await RenderRuntimeAsync(runningHost, settings, cancellationToken).ConfigureAwait(false);
+            await RenderRuntimeAsync(runningHost, settings, alreadyRunning: true, cancellationToken).ConfigureAwait(false);
             return 0;
         }
 
@@ -93,14 +99,14 @@ public sealed class StartCommand(
 
             var startupMessages = new List<string>();
             var descriptor = await launcher.LaunchAsync(settings, cancellationToken, startupMessages.Add).ConfigureAwait(false);
-            await RenderRuntimeAsync(descriptor, settings, cancellationToken, startupMessages).ConfigureAwait(false);
+            await RenderRuntimeAsync(descriptor, settings, alreadyRunning: false, cancellationToken, startupMessages).ConfigureAwait(false);
         }
         catch (Exception exception) when (pipe is null && exception is not OperationCanceledException && !cancellationToken.IsCancellationRequested)
         {
             // Another window can win the start, so a failed one shows the Oscova that runs by now.
             if (await collisionChecker.FindRunningHostAsync(cancellationToken).ConfigureAwait(false) is not { } running) { throw; }
 
-            await RenderRuntimeAsync(running, settings, cancellationToken).ConfigureAwait(false);
+            await RenderRuntimeAsync(running, settings, alreadyRunning: true, cancellationToken).ConfigureAwait(false);
             return 0;
         }
 
@@ -224,7 +230,7 @@ public sealed class StartCommand(
                     {
                         // The Host callback is synchronous, join only the released display.
                         activity.StopAsync().GetAwaiter().GetResult();
-                        RenderRuntime(Environment.ProcessId, urls, settings);
+                        RenderRuntime(Environment.ProcessId, urls, settings, alreadyRunning: false);
                         firstStart.Complete(firstStartChoice);
                     }
             };
@@ -254,7 +260,7 @@ public sealed class StartCommand(
         }
     }
 
-    private static async Task RenderRuntimeAsync(RuntimeDescriptor descriptor, Settings settings, CancellationToken cancellationToken, IReadOnlyList<string>? startupMessages = null)
+    private static async Task RenderRuntimeAsync(RuntimeDescriptor descriptor, Settings settings, bool alreadyRunning, CancellationToken cancellationToken, IReadOnlyList<string>? startupMessages = null)
     {
         if (settings.Json)
         {
@@ -264,20 +270,21 @@ public sealed class StartCommand(
             return;
         }
 
-        RenderRuntime(descriptor.Pid, descriptor.Urls, settings);
+        RenderRuntime(descriptor.Pid, descriptor.Urls, settings, alreadyRunning);
     }
 
-    private static void RenderRuntime(int pid, IReadOnlyList<string> urls, Settings settings)
+    /// <summary>Shows the running address, and says so when this command did not start it.</summary>
+    private static void RenderRuntime(int pid, IReadOnlyList<string> urls, Settings settings, bool alreadyRunning)
     {
         // A wildcard bind such as 0.0.0.0 is not an address a browser can open.
         var url = CliHostUrlSelector.SelectLocalHost(urls);
-        var message = $"Oscova is running at {url} (pid {pid}).";
+        var message = $"Oscova is {(alreadyRunning ? "already " : string.Empty)}running at {url} (pid {pid}).";
         var showCard = !settings.Quiet && !settings.NoInteractive &&
             AnsiConsole.Profile.Capabilities.Interactive &&
             AnsiConsole.Profile.Capabilities.Ansi;
         if (showCard)
         {
-            CliRender.KeyValue("Oscova is ready",
+            CliRender.KeyValue(alreadyRunning ? "Oscova is already running" : "Oscova is ready",
             [
                 ("Address", url),
                 ("Process", pid.ToString()),

@@ -62,9 +62,9 @@ Onboarding has five steps for your personal workspace. You can close onboarding 
 4. **Speech** downloads models for installed local speech plugins. Each installed plugin starts checked and its checkbox reveals its download card. A missing plugin is named with where to install it: the administrator installs it in **Settings > Plugins**. Configure hosted OpenAI speech later in **Settings > Speech**.
 5. **Identity** starts with **Olivia**, **Friendly** and the main agent's picture selected. Select **Finish** to save the main agent name, picture and persona.
 
-Your preferred name and profile picture, and the main agent's name and picture, are required. You can change them later in **Your Profile** and **Main Agent** settings.
+Your preferred name and profile picture, and the main agent's name and picture, are required and start filled in. You can change them later in **Your Profile** and **Main Agent** settings.
 
-**Skip step** leaves an optional step unsaved. **Skip all** takes you to Profile if its required choices are unsaved, then to Identity. Earlier saved choices are preserved.
+**Skip step** leaves an optional step unsaved. **Skip all** finishes onboarding from steps 1 to 4. It keeps your earlier choices and saves the names, pictures and persona that are already filled in. You can select it once both names are filled in.
 
 If you reload the page or Oscova restarts, setup resumes after the last step you finished.
 
@@ -87,7 +87,7 @@ For a custom OpenAI-compatible connection, use Model Providers settings after on
 > **Tip:**
 > You can skip voice during onboarding. The microphone, speaker and hands-free buttons stay disabled until speech is ready later.
 
-Scheduled tasks wait for **Finish** to save onboarding completion. While Oscova runs, due work can start on the next scheduler check (within about 30 seconds). Skipping an optional step keeps scheduled work on hold.
+Scheduled tasks wait for **Finish** or **Skip all** to save onboarding completion. While Oscova runs, due work can start on the next scheduler check (within about 30 seconds). Skipping an optional step keeps scheduled work on hold.
 
 ## What to check next
 

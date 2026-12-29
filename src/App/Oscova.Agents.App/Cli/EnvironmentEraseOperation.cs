@@ -96,7 +96,12 @@ public sealed class EnvironmentEraseOperation(CliPaths paths, LocalHostControl l
                 // The external gate remains held while in-target file handles are released for deletion.
                 ValidatePath(target.Path);
                 if (target.RequiresDescriptor) { DeleteExternalEnvironment(target.Path); }
-                else { Directory.Delete(target.Path, recursive: true); }
+                else
+                {
+                    // Cancelling the short wait for a closed Engine would hide which targets remain.
+                    await AvatarEngineManager.RetryWhileLockedAsync(
+                        () => Directory.Delete(target.Path, recursive: true), CancellationToken.None).ConfigureAwait(false);
+                }
 
                 removed.Add(target.Path);
             }

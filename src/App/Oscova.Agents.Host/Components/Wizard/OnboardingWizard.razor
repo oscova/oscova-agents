@@ -1,3 +1,4 @@
+@using Oscova.Agents.Core.ApiContracts.Profile
 @using Oscova.Agents.Host.Components.Wizard.Steps
 @inject UserServiceScope UserScope
 @inject ApplicationUpdateService Updates
@@ -44,8 +45,7 @@
                 }
                 else if (_currentStep == 2)
                 {
-                    <ProfilePictureStep @ref="_profilePictureStep"
-                                        PreferredName="@_preferredName"
+                    <ProfilePictureStep PreferredName="@_preferredName"
                                         PreferredNameChanged="@((string value) => { _preferredName = value; _hasCommittedProfilePicture = false; })"
                                         SelectedSeedName="@_selectedProfilePictureSeedName"
                                         SelectedSeedNameChanged="@OnProfilePictureSelected" />
@@ -81,14 +81,11 @@
 
     <FooterContent>
         <div class="min-w-0">
-            @if (_currentStep != ProfilePictureStepNumber && _currentStep != TotalSteps)
-            {
-                <button class="btn btn-ghost btn-sm justify-start" disabled="@_isSaving" @onclick="SkipAllAsync">
-                    @Loc.GetOrDefault(WizardTextKeys.WizardSkipAll, "Skip all")
-                </button>
-            }
             @if (_currentStep != TotalSteps)
             {
+                <button class="btn btn-ghost btn-sm justify-start" disabled="@(!CanFinish)" @onclick="FinishAsync">
+                    @Loc.GetOrDefault(WizardTextKeys.WizardSkipAll, "Skip all")
+                </button>
                 <p class="text-base-content/55 mt-1 flex items-center gap-1 text-xs">
                     <span class="iconify lucide--info size-3.5 shrink-0" aria-hidden="true"></span>
                     <span>@CurrentLaterNotice</span>
@@ -110,14 +107,14 @@
             {
                 <button class="btn btn-primary btn-sm items-center gap-2"
                         @onclick="() => ContinueAsync()"
-                        disabled="@(_isSaving || (_currentStep == ProfilePictureStepNumber && (_selectedProfilePictureSeedName is null || string.IsNullOrWhiteSpace(_preferredName))))">
+                        disabled="@(_isSaving || (_currentStep == ProfilePictureStepNumber && !HasProfile))">
                     <span>@Loc.GetOrDefault(WizardTextKeys.WizardContinue, "Continue")</span>
                     <span class="iconify lucide--chevron-right size-4"></span>
                 </button>
             }
             else
             {
-                <button class="btn btn-primary btn-sm items-center gap-2" @onclick="FinishAsync" disabled="@(_isSaving || string.IsNullOrWhiteSpace(_agentName) || _selectedAgentProfilePictureSeedName is null)">
+                <button class="btn btn-primary btn-sm items-center gap-2" @onclick="FinishAsync" disabled="@(!CanFinish)">
                     <span class="iconify lucide--flag size-4"></span>
                     <span>@Loc.GetOrDefault(WizardTextKeys.WizardFinish, "Finish")</span>
                 </button>
@@ -138,7 +135,6 @@
     private string _selectedPersonaId = AgentPersonas.Friendly;
     private string? _selectedProfilePictureSeedName;
     private string? _selectedAgentProfilePictureSeedName;
-    private ProfilePictureStep? _profilePictureStep;
     private LlmProviderStep? _llmProviderStep;
     private bool _hasCommittedProfilePicture;
     private bool _isSaving;
@@ -165,6 +161,12 @@
         _restoreCommittedModelSelection = onboarding.CompletedStep >= ModelStepNumber;
     }
 
+    private bool HasProfile => _selectedProfilePictureSeedName is not null && !string.IsNullOrWhiteSpace(_preferredName);
+
+    // The required names and pictures start filled in, so setup can finish from any step until one is cleared.
+    private bool CanFinish => !_isSaving && HasProfile &&
+        _selectedAgentProfilePictureSeedName is not null && !string.IsNullOrWhiteSpace(_agentName);
+
     private string CurrentSubtitle => _currentStep switch
     {
         1 => Loc.GetOrDefault(WizardTextKeys.WizardSubtitleLanguage, "Choose your language."),
@@ -190,15 +192,11 @@
         _isSaving = true;
         try
         {
-            if (commitCurrentStep && _currentStep == ProfilePictureStepNumber && _profilePictureStep is not null)
+            if (commitCurrentStep && _currentStep == ProfilePictureStepNumber)
             {
-                if (!await _profilePictureStep.CommitAsync())
-                {
-                    return;
-                }
+                if (!HasProfile) { return; }
 
-                _hasCommittedProfilePicture = true;
-                UserScope.OnboardingSettings.ProfilePictureSeedName = _selectedProfilePictureSeedName;
+                await SaveProfileAsync();
             }
             else if (commitCurrentStep && _currentStep == ModelStepNumber && _llmProviderStep is not null)
             {
@@ -264,13 +262,18 @@
 
     private Task SkipStepAsync() => ContinueAsync(commitCurrentStep: false);
 
-    private Task SkipAllAsync()
+    /// <summary>Saves the preferred name and profile picture shown on the Profile step.</summary>
+    private async Task SaveProfileAsync()
     {
-        if (_isSaving) { return Task.CompletedTask; }
-
-        // The profile choices are saved before onboarding can finish, and skipping
-        // optional setup still requires the main agent's identity.
-        return MoveToStepAsync(_hasCommittedProfilePicture ? TotalSteps : ProfilePictureStepNumber);
+        var profile = await ManagementApiClient.GetProfileAsync();
+        await ManagementApiClient.SaveProfileAsync(new SaveProfileRequest
+        {
+            FullName = profile.FullName, Email = profile.Email, Nickname = _preferredName.Trim()
+        });
+        await ManagementApiClient.ApplyUserSeedPictureAsync(_selectedProfilePictureSeedName!);
+        ProfilePictureRefreshState.Refresh();
+        _hasCommittedProfilePicture = true;
+        UserScope.OnboardingSettings.ProfilePictureSeedName = _selectedProfilePictureSeedName;
     }
 
     private void OnProfilePictureSelected(string? seedName)
@@ -279,14 +282,18 @@
         _hasCommittedProfilePicture = false;
     }
 
+    /// <summary>Completes setup for Finish and Skip all with the names, pictures and persona currently chosen.</summary>
     private async Task FinishAsync()
     {
-        if (_isSaving || string.IsNullOrWhiteSpace(_agentName) || _selectedAgentProfilePictureSeedName is null) { return; }
+        if (!CanFinish) { return; }
         _isSaving = true;
         try
         {
             try
             {
+                // Skip all can come before the Profile step is saved, and the persona addresses the user by that name.
+                if (!_hasCommittedProfilePicture) { await SaveProfileAsync(); }
+
                 UserScope.AppService.MainAgentDefinition.Name = _agentName.Trim();
                 if (AgentPersonas.IsSeeded(_selectedPersonaId))
                 {
@@ -300,15 +307,15 @@
                 // The main agent exists before onboarding, so this replaces its fallback picture.
                 await ManagementApiClient.ApplyAgentSeedPictureAsync(
                     UserScope.AppService.MainAgentDefinition.Id,
-                    _selectedAgentProfilePictureSeedName);
+                    _selectedAgentProfilePictureSeedName!);
                 ProfilePictureRefreshState.Refresh();
             }
             catch (Exception ex)
             {
-                Logger.LogError(ex, "Failed to save main agent identity from onboarding wizard.");
+                Logger.LogError(ex, "Failed to save the profile or main agent identity from onboarding wizard.");
                 ShowSaveFailedToast();
 
-                // Stay open so the user can retry any failed identity write.
+                // Stay open so the user can retry any failed write.
                 return;
             }
 

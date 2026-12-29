@@ -134,7 +134,7 @@ public sealed class AvatarEngineManager(CliPaths paths, AvatarEngineDownload dow
 
         if (Directory.Exists(paths.AvatarEngineDirectory))
         {
-            Directory.Delete(paths.AvatarEngineDirectory, recursive: true);
+            await RetryWhileLockedAsync(() => Directory.Delete(paths.AvatarEngineDirectory, recursive: true), cancellationToken).ConfigureAwait(false);
         }
     }
 
@@ -557,19 +557,23 @@ public sealed class AvatarEngineManager(CliPaths paths, AvatarEngineDownload dow
         }
     }
 
-    private static async Task MoveDirectoryAsync(string sourcePath, string destinationPath, CancellationToken cancellationToken)
+    private static Task MoveDirectoryAsync(string sourcePath, string destinationPath, CancellationToken cancellationToken) =>
+        RetryWhileLockedAsync(() => Directory.Move(sourcePath, destinationPath), cancellationToken);
+
+    /// <summary>Repeats a folder change for a few seconds while Windows still holds one of the files.</summary>
+    internal static async Task RetryWhileLockedAsync(Action change, CancellationToken cancellationToken)
     {
         for (var attempt = 0; ; attempt++)
         {
             try
             {
-                Directory.Move(sourcePath, destinationPath);
+                change();
                 return;
             }
             catch (Exception exception) when (
                 attempt < 9 && exception is IOException or UnauthorizedAccessException)
             {
-                // Windows security scanners can briefly lock freshly extracted Unreal binaries.
+                // Security scanners briefly lock freshly extracted binaries, and Windows releases a closed Engine's files late.
                 await Task.Delay(500, cancellationToken).ConfigureAwait(false);
             }
         }

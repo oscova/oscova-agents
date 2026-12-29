@@ -33,11 +33,10 @@ public sealed class EnvironmentEraseCommand(CliPaths paths, EnvironmentEraseOper
 
         var preview = operation.Preview();
         var existing = preview.Where(target => Directory.Exists(target.Path)).Select(target => target.Path).ToArray();
-        const string consequence = "Permanently erase all Oscova accounts, credentials, agents, files, plugins, models, Avatar installation and saved state, and recovery data. There is no backup.";
         if (!settings.Json && !settings.Quiet)
         {
             CliRender.KeyValue("Erase Oscova environment", existing.Select(path => ("Delete", path)).ToArray());
-            CliOutput.Info(consequence);
+            CliOutput.Info("Permanently erase all Oscova accounts, credentials, agents, files, plugins, models, Avatar installation and saved state, and recovery data. There is no backup.");
             CliOutput.Info("The .NET tool, external workspaces, shared caches, manual exports, and unselected environments are excluded.");
         }
 
@@ -50,7 +49,7 @@ public sealed class EnvironmentEraseCommand(CliPaths paths, EnvironmentEraseOper
                 throw new CliExitException(4, "Complete erase requires both --yes --confirm ERASE when not confirming interactively.");
             }
 
-            CliRender.ConfirmDestructive(settings, false, consequence);
+            CliRender.ConfirmDestructive(settings, false, "This cannot be undone.");
             if (!string.Equals(AnsiConsole.Prompt(new TextPrompt<string>("Type ERASE to permanently delete these targets:")), "ERASE", StringComparison.Ordinal))
             {
                 throw new CliExitException(4, "Cancelled. The confirmation must be exactly ERASE.");

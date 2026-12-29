@@ -1,5 +1,3 @@
-@inject ManagementApiClient ManagementApiClient
-@inject ProfilePictureRefreshState ProfilePictureRefreshState
 @inject IStringLocalizer<WizardText> Loc
 @inject IStringLocalizer<CommonText> CommonLoc
 
@@ -30,21 +28,4 @@
 
     [Parameter]
     public EventCallback<string?> SelectedSeedNameChanged { get; set; }
-
-    internal async Task<bool> CommitAsync()
-    {
-        if (SelectedSeedName is null || string.IsNullOrWhiteSpace(PreferredName))
-        {
-            return false;
-        }
-
-        var profile = await ManagementApiClient.GetProfileAsync();
-        await ManagementApiClient.SaveProfileAsync(new Oscova.Agents.Core.ApiContracts.Profile.SaveProfileRequest
-        {
-            FullName = profile.FullName, Email = profile.Email, Nickname = PreferredName.Trim()
-        });
-        await ManagementApiClient.ApplyUserSeedPictureAsync(SelectedSeedName);
-        ProfilePictureRefreshState.Refresh();
-        return true;
-    }
 }
