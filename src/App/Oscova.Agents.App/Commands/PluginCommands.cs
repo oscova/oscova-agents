@@ -38,6 +38,10 @@ public sealed class PluginInstallSettings : OscovaCommandSettings
     [CommandOption("--accept-hooks")]
     [Description("Reuse an earlier web approval of this exact plugin code and scope. Never creates a new approval.")]
     public bool AcceptHooks { get; init; }
+
+    [CommandOption("--yes")]
+    [Description("Replace the installed package of the same .NET plugin without asking for confirmation.")]
+    public bool Yes { get; init; }
 }
 
 public class PluginIdSettings : OscovaCommandSettings
@@ -206,10 +210,26 @@ public sealed class PluginsInstallCommand(CliHostResolver resolver, HostApiClien
         return await client.PostAsync(ApiRoutes.AgentPlugins.InstallLocal, content, ct).ConfigureAwait(false);
     }
 
-    private static async Task<int> InstallDotnetAsync(HttpClient client, PluginInstallSettings settings, CancellationToken ct)
+    // The host refuses to replace another package until the user confirms it, then the same request names that package.
+    private static async Task<int> InstallDotnetAsync(HttpClient client, PluginInstallSettings settings, CancellationToken ct, PluginInstallFailure? replacement = null)
     {
+        var request = new InstallRemotePluginRequest
+        {
+            PackageId = settings.Plugin,
+            ReplacePluginId = replacement?.PluginId,
+            ReplacePackageId = replacement is null ? null : replacement.PackageId ?? string.Empty
+        };
         using var response = await CliRender.StatusAsync($"Installing {settings.Plugin}...", settings,
-            () => client.PostAsJsonAsync(ApiRoutes.PluginRegistry.Install, new InstallRemotePluginRequest { PackageId = settings.Plugin }, CliJson.Options, ct)).ConfigureAwait(false);
+            () => client.PostAsJsonAsync(ApiRoutes.PluginRegistry.Install, request, CliJson.Options, ct)).ConfigureAwait(false);
+
+        if (response.StatusCode == HttpStatusCode.Conflict &&
+            await response.Content.ReadFromJsonAsync<PluginInstallFailure>(CliJson.Options, ct).ConfigureAwait(false) is { Code: PluginInstallFailure.ReplacementRequired } installed)
+        {
+            CliRender.ConfirmDestructive(settings, settings.Yes,
+                $"'{installed.PackageId ?? installed.PluginId}' will be replaced by '{settings.Plugin}'. The plugin keeps its settings and credentials.");
+            return await InstallDotnetAsync(client, settings, ct, installed).ConfigureAwait(false);
+        }
+
         var pluginId = await PluginCli.ReadAsync<string>(response, "Installing .NET plugin", ct).ConfigureAwait(false);
 
         if (settings.Json)
@@ -218,7 +238,7 @@ public sealed class PluginsInstallCommand(CliHostResolver resolver, HostApiClien
             return 0;
         }
 
-        CliRender.Success($"Installed .NET plugin {pluginId}. It stays off until enabled.");
+        CliRender.Success($"Installed .NET plugin {pluginId}. It stays off until enabled, unless it was already on.");
         CliRender.KeyValue("Next steps", [("Enable", $"oscova plugins enable {pluginId}"), ("Load it", "oscova restart")]);
         return 0;
     }
@@ -263,7 +283,7 @@ public sealed class PluginsListCommand(CliHostResolver resolver, HostApiClient a
             {
                 var summary = await PluginCli.ReadAsync<PluginSettingsSummary>(response, "Reading .NET plugins", cancellationToken).ConfigureAwait(false);
                 rows.AddRange(summary.Plugins.Select(plugin => new PluginRow(plugin.Id ?? "", plugin.Name ?? "", "dotnet", plugin.Version ?? "",
-                    plugin.Status + (plugin.LoadOnNextRestart ? ", loads next restart" : ""), "server")));
+                    plugin.Status + DescribeRestart(plugin), "server")));
             }
         }
 
@@ -291,6 +311,15 @@ public sealed class PluginsListCommand(CliHostResolver resolver, HostApiClient a
         AnsiConsole.Write(table);
         return 0;
     }
+
+    // A plugin that a restart leaves as it is needs no note.
+    private static string DescribeRestart(PluginSettingsEntry plugin) => plugin switch
+    {
+        { LoadOnNextRestart: false, EnabledAtStartup: true } => ", off next restart",
+        { LoadOnNextRestart: true, PendingVersion: not null } => ", update loads next restart",
+        { LoadOnNextRestart: true, EnabledAtStartup: false } => ", loads next restart",
+        _ => ""
+    };
 
     public sealed record PluginRow(string Id, string Name, string Type, string Version, string Status, string Scope);
 }

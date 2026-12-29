@@ -88,6 +88,30 @@ public sealed class NuGetPluginInstallService : IPluginInstallService
         var stagingDirectory = Path.Combine(_pluginsRoot, $".staging-plugin-{Guid.NewGuid():N}");
         Directory.CreateDirectory(stagingDirectory);
 
+        // Refuses a taken plugin id before its dependencies download, and once more before the move.
+        string AdmitDestination(string pluginId)
+        {
+            // Loaded plugin files cannot be replaced safely. Updates wait outside discovery until startup.
+            var pluginDirectory = ResolvePluginDirectory(pluginId);
+            var destinationDirectory = Directory.Exists(pluginDirectory)
+                ? PendingPluginUpdateBootstrapper.ResolvePendingDirectory(_pluginsRoot, Path.GetFileName(pluginDirectory))
+                : pluginDirectory;
+            if (Directory.Exists(destinationDirectory)) { throw new PluginInstallConflictException(pluginId); }
+
+            var installed = AgentPluginLoader.InspectDirectory(_pluginsRoot)
+                .FirstOrDefault(item => string.Equals(item.Manifest?.Id, pluginId, StringComparison.OrdinalIgnoreCase));
+            var owner = InstalledPluginPackage.Read(installed);
+            var samePackage = owner is not null && string.Equals(owner.PackageId, normalizedPackageId, StringComparison.OrdinalIgnoreCase);
+            var approvedReplacement = string.Equals(replacePluginId, pluginId, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(replacePackageId, owner?.PackageId ?? string.Empty, StringComparison.OrdinalIgnoreCase);
+            if (installed is not null && !samePackage && !approvedReplacement)
+            {
+                throw new PluginPackageReplacementRequiredException(pluginId, owner?.PackageId);
+            }
+
+            return destinationDirectory;
+        }
+
         try
         {
             var manifest = await NuGetPluginRestore.RestoreAsync(
@@ -96,6 +120,7 @@ public sealed class NuGetPluginInstallService : IPluginInstallService
                 sources,
                 stagingDirectory,
                 _packageCacheRoot,
+                pluginId => AdmitDestination(pluginId),
                 cancellationToken).ConfigureAwait(false);
             PruneOtherCachedVersions(normalizedPackageId, version);
 
@@ -112,23 +137,8 @@ public sealed class NuGetPluginInstallService : IPluginInstallService
             // Package identity travels with the files through pending updates and promotion.
             await new InstalledPluginPackage(normalizedPackageId, version.ToNormalizedString()) { ExplicitSelection = explicitSelection }
                 .WriteAsync(stagingDirectory, cancellationToken).ConfigureAwait(false);
-            var pluginDirectory = ResolvePluginDirectory(manifest.Id);
 
-            var installed = AgentPluginLoader.InspectDirectory(_pluginsRoot)
-                .FirstOrDefault(item => string.Equals(item.Manifest?.Id, manifest.Id, StringComparison.OrdinalIgnoreCase));
-            var owner = InstalledPluginPackage.Read(installed);
-            var samePackage = owner is not null && string.Equals(owner.PackageId, normalizedPackageId, StringComparison.OrdinalIgnoreCase);
-            var approvedReplacement = string.Equals(replacePluginId, manifest.Id, StringComparison.OrdinalIgnoreCase) &&
-                string.Equals(replacePackageId, owner?.PackageId ?? string.Empty, StringComparison.OrdinalIgnoreCase);
-            if (installed is not null && !samePackage && !approvedReplacement)
-            {
-                throw new PluginPackageReplacementRequiredException(manifest.Id, owner?.PackageId);
-            }
-
-            // Loaded plugin files cannot be replaced safely. Updates wait outside discovery until startup.
-            var destinationDirectory = Directory.Exists(pluginDirectory)
-                ? PendingPluginUpdateBootstrapper.ResolvePendingDirectory(_pluginsRoot, Path.GetFileName(pluginDirectory))
-                : pluginDirectory;
+            var destinationDirectory = AdmitDestination(manifest.Id);
             Directory.CreateDirectory(Path.GetDirectoryName(destinationDirectory)!);
 
             // The move atomically claims the plugin id; a concurrent winner becomes a conflict.
@@ -138,7 +148,7 @@ public sealed class NuGetPluginInstallService : IPluginInstallService
             }
             catch (IOException) when (Directory.Exists(destinationDirectory))
             {
-                throw new PluginInstallConflictException($"Plugin '{manifest.Id}' already has an install or update in progress.");
+                throw new PluginInstallConflictException(manifest.Id);
             }
 
             return manifest.Id;
@@ -199,6 +209,7 @@ public sealed class NuGetPluginInstallService : IPluginInstallService
         CancellationToken cancellationToken)
     {
         var versions = new List<NuGetVersion>();
+        var found = false;
         try
         {
             foreach (var source in _packageSources)
@@ -206,7 +217,9 @@ public sealed class NuGetPluginInstallService : IPluginInstallService
                 var repository = Repository.Factory.GetCoreV3(source);
                 var resource = await repository.GetResourceAsync<PackageMetadataResource>(cancellationToken).ConfigureAwait(false)
                     ?? throw new InvalidOperationException("The package source does not expose package metadata.");
-                var releases = await resource.GetMetadataAsync(packageId, false, false, cache, NullLogger.Instance, cancellationToken).ConfigureAwait(false);
+                // Prereleases only prove that the package exists. The selection below never picks one.
+                var releases = await resource.GetMetadataAsync(packageId, true, false, cache, NullLogger.Instance, cancellationToken).ConfigureAwait(false);
+                found |= releases.Any();
                 versions.AddRange(releases.Where(release => PluginFrameworkCompatibility.GetIncompatibility(
                     PluginFrameworkCompatibility.GetDependencyRange(release.DependencySets), PluginFrameworkCompatibility.CurrentVersion) is null)
                     .Select(release => release.Identity.Version));
@@ -222,7 +235,9 @@ public sealed class NuGetPluginInstallService : IPluginInstallService
             .OrderByDescending(candidate => candidate)
             .FirstOrDefault();
 
-        return version ?? throw new NuGetPluginRegistryException($"Package '{packageId}' has no stable release compatible with Oscova.Agents {PluginFrameworkCompatibility.CurrentVersion} in the configured feeds.");
+        return version ?? throw new NuGetPluginRegistryException(found
+            ? $"Package '{packageId}' has no stable release compatible with Oscova.Agents {PluginFrameworkCompatibility.CurrentVersion} in the configured feeds."
+            : $"Package '{packageId}' was not found in the configured feeds. Check the name.");
     }
 
     private static void ValidateInspection(string stagingDirectory, string expectedPluginId)

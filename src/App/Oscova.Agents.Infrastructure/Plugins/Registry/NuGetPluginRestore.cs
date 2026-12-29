@@ -31,20 +31,24 @@ internal static class NuGetPluginRestore
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private static readonly NuGetFramework Framework = NuGetFramework.ParseFolder(TargetFramework);
 
-    /// <summary>Restores and writes the loadable component into an existing staging directory.</summary>
+    /// <summary>
+    /// Restores and writes the loadable component into an existing staging directory.
+    /// The caller admits the plugin ID before any dependency is downloaded.
+    /// </summary>
     internal static async Task<AgentPluginManifest> RestoreAsync(
         string packageId,
         NuGetVersion version,
         IReadOnlyList<PackageSource> packageSources,
         string stagingDirectory,
         string packagesRoot,
+        Action<string> admitPlugin,
         CancellationToken cancellationToken)
     {
         var restoreRoot = Path.Combine(stagingDirectory, ".restore");
         var rid = AgentPluginLoader.SupportedRuntimeIdentifier;
 
         var rootPackage = await GetRootPackageAsync(packageId, version, packageSources, packagesRoot, restoreRoot, cancellationToken).ConfigureAwait(false);
-        ReadAndValidateRootPackage(rootPackage, stagingDirectory);
+        admitPlugin(ReadAndValidateRootPackage(rootPackage, stagingDirectory).Id);
 
         var lockFile = await RestoreGraphAsync(
             packageId,

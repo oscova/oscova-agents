@@ -165,7 +165,7 @@ Install either local speech capability or both.
 For NVIDIA acceleration on Windows x64 or Linux x64:
 
 1. Prepare the [CUDA prerequisites](references/user-guide-getting-started-voice.md).
-2. Search for `Oscova.Agents.Plugins.LocalSpeechRecognition.Cuda` or `Oscova.Agents.Plugins.LocalSpeechSynthesis.Cuda` and select **Install or update**.
+2. Search for `Oscova.Agents.Plugins.LocalSpeechRecognition.Cuda` or `Oscova.Agents.Plugins.LocalSpeechSynthesis.Cuda` and select **Install or update**. In a terminal, run `oscova plugins install <PACKAGE_ID> --source nuget` with that package ID and confirm the replacement.
 3. Confirm **Load On Next Restart** when needed, save and restart the host completely.
 
 Each capability's CPU and CUDA editions share one plugin ID, so activation, models and voice settings are kept.

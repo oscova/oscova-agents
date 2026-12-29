@@ -36,8 +36,8 @@ Choose the install command for the plugin source. Manage installed plugins by ID
 | --- | --- |
 | `plugins install <NAME> --marketplace <URL>` | Install a marketplace plugin for your account. Select it in each agent's definition and save. Add `--project <PROJECT>` to restrict the scope or `--revision <COMMIT>` to pin a commit. |
 | `plugins install <FOLDER_OR_ZIP>` | Install an unassigned plugin from a local folder or ZIP. This requires permission to manage custom skills. |
-| `plugins install <PACKAGE_ID> --source nuget` | Install a .NET plugin as an administrator. Run `plugins enable <PLUGIN_ID>` followed by `restart`. |
-| `plugins list` | Show installed plugins with their type and status. Filter with `--type agent` or `--type dotnet`. |
+| `plugins install <PACKAGE_ID> --source nuget` | Install a .NET plugin as an administrator. Run `plugins enable <PLUGIN_ID>` followed by `restart`. If another package of the same plugin is installed, such as its CPU edition, the command asks before it replaces that package. Add `--yes` to skip the question. |
+| `plugins list` | Show installed plugins with their type and status. A note after the status names a .NET plugin change that waits for a restart. Filter with `--type agent` or `--type dotnet`. |
 | `plugins inspect <PLUGIN_ID>` | Show a plugin's source, scope, skills and hooks. |
 | `plugins update <PLUGIN_ID>` | Update an agent plugin. Add `--check` to report available changes. Changed hooks wait for review. |
 | `plugins enable <PLUGIN_ID>` / `plugins disable <PLUGIN_ID>` | Turn a plugin on or off. Restart after a .NET plugin change. |

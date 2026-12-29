@@ -26,12 +26,8 @@ public interface IPluginInstallService
 /// <summary>
 /// Raised when another install or update has already claimed the plugin destination.
 /// </summary>
-public sealed class PluginInstallConflictException : Exception
-{
-    public PluginInstallConflictException(string message) : base(message)
-    {
-    }
-}
+public sealed class PluginInstallConflictException(string pluginId)
+    : Exception($"Plugin '{pluginId}' already has an install or update in progress or waiting for a restart.");
 
 /// <summary>Identifies the installed package owner that must be explicitly replaced.</summary>
 public sealed class PluginPackageReplacementRequiredException(string pluginId, string? packageId)
