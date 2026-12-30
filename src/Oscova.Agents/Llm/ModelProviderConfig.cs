@@ -87,6 +87,12 @@ public class ModelProviderConfig
     public bool SupportsThinking { get; set; }
 
     /// <summary>
+    /// Gets or sets the thinking level under the provider's own name for it, or null for the model's default.
+    /// </summary>
+    /// <remarks>Free text, because each provider names its own levels and the same name can differ per model.</remarks>
+    public string? ReasoningEffort { get; set; }
+
+    /// <summary>
     /// Gets or sets the embedding vector dimensions.
     /// </summary>
     public int VectorDimensions { get; set; } = 768;
@@ -112,6 +118,7 @@ public class ModelProviderConfig
             OutputCostPerMillionTokens = OutputCostPerMillionTokens,
             OllamaKeepAlive = OllamaKeepAlive,
             SupportsThinking = SupportsThinking,
+            ReasoningEffort = ReasoningEffort,
             VectorDimensions = VectorDimensions,
             ChatOptions = ChatOptions?.Clone() ?? new ChatOptions(),
         };
@@ -136,6 +143,7 @@ public class ModelProviderConfig
                && OutputCostPerMillionTokens == other.OutputCostPerMillionTokens
                && string.Equals(OllamaKeepAlive, other.OllamaKeepAlive, StringComparison.Ordinal)
                && SupportsThinking == other.SupportsThinking
+               && string.Equals(ReasoningEffort, other.ReasoningEffort, StringComparison.Ordinal)
                && VectorDimensions == other.VectorDimensions
                && AreChatOptionsEqual(ChatOptions, other.ChatOptions);
     }

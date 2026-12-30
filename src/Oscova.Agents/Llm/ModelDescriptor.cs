@@ -7,7 +7,7 @@ namespace Oscova.Agents.Llm;
 /// Lives here (next to <see cref="IModelProvider"/>) rather than in the Core ApiContracts because
 /// it is an <see cref="IModelProvider"/> return type and Core references this project, not the reverse.
 /// </summary>
-public sealed class ModelDescriptor
+public sealed record ModelDescriptor
 {
     /// <summary>
     /// Gets the model identifier (the value stored as <see cref="ModelProviderConfig.ModelId"/>).
@@ -39,7 +39,7 @@ public sealed class ModelDescriptor
     /// </summary>
     public bool? SupportsThinking { get; init; }
 
-    /// <summary>Gets the reasoning effort levels advertised by the provider, or null when unknown.</summary>
+    /// <summary>Gets the provider's own names for its reasoning effort levels: null when not reported, empty when the model has none.</summary>
     public IReadOnlyList<string>? ReasoningEffortLevels { get; init; }
 
     /// <summary>
