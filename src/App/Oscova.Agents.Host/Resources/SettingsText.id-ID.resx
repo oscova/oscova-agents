@@ -1335,7 +1335,7 @@ NODE_ENV=production</value></data>
     <value>Pemeriksaan pembaruan tidak tersedia</value>
   </data>
   <data name="Settings.ApplicationUpdate.TakingLonger" xml:space="preserve">
-    <value>Pembaruan ini memerlukan waktu lebih lama. Oscova mungkin masih mencadangkan data Anda atau mengunduh komponen. Anda dapat terus menunggu atau memeriksa 'oscova update status'.</value>
+    <value>Pembaruan ini memerlukan waktu lebih lama. Oscova mungkin masih mencadangkan data Anda atau mengunduh komponen. Anda dapat terus menunggu atau memeriksa 'oscova update status'. Jika jendela pembaruan ditutup, jalankan Oscova kembali di komputer Host.</value>
   </data>
 	<data name="Settings.Plugins.VerifiedBadge"><value>Terverifikasi</value></data>
 	<data name="Settings.Plugins.ReplaceButton"><value>Ganti plugin</value></data>

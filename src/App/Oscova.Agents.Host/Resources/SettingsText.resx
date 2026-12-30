@@ -1335,7 +1335,7 @@ NODE_ENV=production</value></data>
     <value>Update check unavailable</value>
   </data>
   <data name="Settings.ApplicationUpdate.TakingLonger" xml:space="preserve">
-    <value>This update is taking longer. Oscova may still be backing up your data or downloading components. You can keep waiting or check 'oscova update status'.</value>
+    <value>This update is taking longer. Oscova may still be backing up your data or downloading components. You can keep waiting or check 'oscova update status'. If the update window was closed, start Oscova again on the Host computer.</value>
   </data>
 	<data name="Settings.Plugins.VerifiedBadge"><value>Verified</value></data>
 	<data name="Settings.Plugins.ReplaceButton"><value>Replace plugin</value></data>

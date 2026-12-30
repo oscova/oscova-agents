@@ -1335,7 +1335,7 @@ NODE_ENV=production</value></data>
     <value>Recherche de mises à jour indisponible</value>
   </data>
   <data name="Settings.ApplicationUpdate.TakingLonger" xml:space="preserve">
-    <value>Cette mise à jour prend plus de temps. Oscova sauvegarde peut-être encore vos données ou télécharge des composants. Vous pouvez patienter ou consulter 'oscova update status'.</value>
+    <value>Cette mise à jour prend plus de temps. Oscova sauvegarde peut-être encore vos données ou télécharge des composants. Vous pouvez patienter ou consulter 'oscova update status'. Si la fenêtre de mise à jour a été fermée, redémarrez Oscova sur l’ordinateur Host.</value>
   </data>
 	<data name="Settings.Plugins.VerifiedBadge"><value>Vérifié</value></data>
 	<data name="Settings.Plugins.ReplaceButton"><value>Remplacer le plugin</value></data>

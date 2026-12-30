@@ -54,7 +54,7 @@ public static class ApplicationUpdateFiles
         }
         catch (IOException ex)
         {
-            throw new InvalidOperationException("Another application update is already running.", ex);
+            throw new InvalidOperationException("Another application update is already running. Let it finish, or close its window if the update failed, then try again.", ex);
         }
     }
 

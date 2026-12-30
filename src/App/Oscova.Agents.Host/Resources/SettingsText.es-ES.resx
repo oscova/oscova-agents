@@ -1335,7 +1335,7 @@ NODE_ENV=production</value></data>
     <value>No se pueden buscar actualizaciones</value>
   </data>
   <data name="Settings.ApplicationUpdate.TakingLonger" xml:space="preserve">
-    <value>Esta actualización está tardando más. Es posible que Oscova aún esté haciendo una copia de seguridad de tus datos o descargando componentes. Puedes seguir esperando o consultar 'oscova update status'.</value>
+    <value>Esta actualización está tardando más. Es posible que Oscova aún esté haciendo una copia de seguridad de tus datos o descargando componentes. Puedes seguir esperando o consultar 'oscova update status'. Si se cerró la ventana de actualización, vuelve a iniciar Oscova en el equipo del Host.</value>
   </data>
 	<data name="Settings.Plugins.VerifiedBadge"><value>Verificado</value></data>
 	<data name="Settings.Plugins.ReplaceButton"><value>Reemplazar complemento</value></data>

@@ -92,12 +92,15 @@ public sealed class ApplicationToolInstallation(CliPaths paths)
         {
             if (Directory.Exists(copy))
             {
-                Directory.Delete(copy, recursive: true);
+                // Windows refuses to move a copy that a running update uses, so that update keeps all its files.
+                var previous = $"{copy}-{Guid.NewGuid():N}";
+                Directory.Move(copy, previous);
+                Directory.Delete(previous, recursive: true);
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            throw new InvalidOperationException($"The previous update copy at {copy} is still in use. Close the previous update window and try again.", ex);
+            throw new InvalidOperationException("An Oscova update window is still open. Let it finish, or close it if the update failed, then try again.", ex);
         }
 
         foreach (var file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))

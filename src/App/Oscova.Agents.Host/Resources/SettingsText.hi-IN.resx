@@ -1335,7 +1335,7 @@ NODE_ENV=production</value></data>
     <value>अपडेट की जाँच उपलब्ध नहीं है</value>
   </data>
   <data name="Settings.ApplicationUpdate.TakingLonger" xml:space="preserve">
-    <value>इस अपडेट में अधिक समय लग रहा है। Oscova अभी भी आपके डेटा का बैकअप ले रहा हो सकता है या घटक डाउनलोड कर रहा हो सकता है। आप प्रतीक्षा जारी रख सकते हैं या 'oscova update status' से स्थिति जाँच सकते हैं।</value>
+    <value>इस अपडेट में अधिक समय लग रहा है। Oscova अभी भी आपके डेटा का बैकअप ले रहा हो सकता है या घटक डाउनलोड कर रहा हो सकता है। आप प्रतीक्षा जारी रख सकते हैं या 'oscova update status' से स्थिति जाँच सकते हैं। यदि अपडेट विंडो बंद हो गई थी, तो Host कंप्यूटर पर Oscova फिर से शुरू करें।</value>
   </data>
 	<data name="Settings.Plugins.VerifiedBadge"><value>सत्यापित</value></data>
 	<data name="Settings.Plugins.ReplaceButton"><value>प्लगइन बदलें</value></data>

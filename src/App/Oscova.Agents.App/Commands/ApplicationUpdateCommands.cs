@@ -4,9 +4,12 @@ using NuGet.Versioning;
 using Oscova.Agents.App.Cli;
 using Oscova.Agents.Core.Backup;
 using Oscova.Agents.Core.Cli;
+using Oscova.Agents.Core.Plugins.Registry;
 using Oscova.Agents.Core.Updates;
 using Oscova.Agents.Host.Hosting;
+using Oscova.Agents.Infrastructure.Plugins.Registry;
 using Oscova.Agents.Infrastructure.Updates;
+using Oscova.Agents.Infrastructure.Utils;
 using Oscova.Agents.Utils;
 using Spectre.Console;
 using Spectre.Console.Cli;
@@ -26,12 +29,17 @@ public sealed class ApplicationUpdateSettings : OscovaCommandSettings
 /// </summary>
 public sealed class ApplicationUpdateCommand(
     NuGetApplicationUpdateSource source,
+    IPluginRegistryService plugins,
     LocalHostControl localControl,
     DetachedHostLauncher launcher,
     CliPaths paths) : AsyncCommand<ApplicationUpdateSettings>
 {
     // The recovery retry finds no running Host to read, so it keeps the binding the first attempt read.
     private string[]? restartArguments;
+
+    // The installed command only prepares an update. The copy it starts carries the update out.
+    private static bool IsInstalledCommand => PathHelper.IsPathWithinDirectory(
+        AppContext.BaseDirectory, Path.Combine(ApplicationToolInstallation.ResolveGlobalToolsPath(), ".store"));
 
     public override async Task<int> ExecuteAsync(
         CommandContext context,
@@ -46,7 +54,8 @@ public sealed class ApplicationUpdateCommand(
         {
             return await UpdateAsync(settings, interactive, cancellationToken).ConfigureAwait(false);
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        // The installed command changed nothing, so its errors end it without a way back or a wait.
+        catch (Exception ex) when (ex is not OperationCanceledException && !IsInstalledCommand)
         {
             CliOutput.Error(ex.Message);
             await OfferRecoveryAsync(startedAtUtc, interactive, cancellationToken).ConfigureAwait(false);
@@ -61,6 +70,12 @@ public sealed class ApplicationUpdateCommand(
 
     private async Task<int> UpdateAsync(ApplicationUpdateSettings settings, bool interactive, CancellationToken ct)
     {
+        if (IsInstalledCommand)
+        {
+            // A second command ends here, because it would keep the program files in use that the running update replaces.
+            ApplicationUpdateFiles.AcquireUpdateLease().Dispose();
+        }
+
         var dotnet = ApplicationToolInstallation.ResolveDotnetPath();
         var tools = ApplicationToolInstallation.ResolveGlobalToolsPath();
         var installed = await ApplicationToolInstallation.GetInstalledVersionAsync(dotnet, ct).ConfigureAwait(false)
@@ -70,14 +85,45 @@ public sealed class ApplicationUpdateCommand(
         var workingDirectory = Environment.CurrentDirectory;
 
         // The tool store is replaced during the update, so the update continues from a copy of the current version.
-        if (PathHelper.IsPathWithinDirectory(AppContext.BaseDirectory, Path.Combine(tools, ".store")))
+        if (IsInstalledCommand)
         {
+            if (ApplicationUpdateFiles.VersionsEqual(installed, target))
+            {
+                if (await IsUpToDateAsync(settings, ct).ConfigureAwait(false))
+                {
+                    CliOutput.Info(settings.Version is null ? $"Oscova {target} is up to date." : $"Oscova {target} is already installed.", settings.Quiet);
+                    return 0;
+                }
+            }
+            // Only a typed version can be missing. The latest version comes from the feed itself.
+            else if (settings.Version is not null && await CliRender.StatusAsync($"Looking for Oscova {target}...", settings,
+                () => source.IsVersionMissingAsync(target, ct)).ConfigureAwait(false))
+            {
+                throw new CliExitException(1, $"Oscova {target} was not found. Nothing changed.");
+            }
+
             var updater = await CliRender.StatusAsync("Preparing the update...", settings, () =>
                 Task.FromResult(ApplicationToolInstallation.PrepareUpdaterCopy(tools, installed, paths.UpdatesDirectory))).ConfigureAwait(false);
             return await HandOffAsync(dotnet, updater, target, workingDirectory, ct).ConfigureAwait(false);
         }
 
         return await InstallAndRestartAsync(settings, interactive, dotnet, tools, installed, target, workingDirectory, ct).ConfigureAwait(false);
+    }
+
+    // Nothing is left to do when Oscova already runs this program with this data and no installed plugin has an update.
+    private async Task<bool> IsUpToDateAsync(ApplicationUpdateSettings settings, CancellationToken ct)
+    {
+        if (LocalHostControl.ReadRecordedHost() is not { } running ||
+            !PathHelper.ArePathsEqual(running.ExecutablePath, Environment.ProcessPath ?? string.Empty) ||
+            !PathHelper.ArePathsEqual(running.AppDataPath, PathUtil.AppDataPath))
+        {
+            return false;
+        }
+
+        var updates = await CliRender.StatusAsync("Checking for plugin updates...", settings,
+            () => NuGetPluginRegistryService.FindInstalledUpdatesAsync(
+                plugins, PathUtil.PluginsPath, PluginFrameworkCompatibility.CurrentVersion.ToNormalizedString(), ct)).ConfigureAwait(false);
+        return updates.Count == 0;
     }
 
     private async Task<string> ResolveTargetAsync(ApplicationUpdateSettings settings, CancellationToken ct)
@@ -104,7 +150,8 @@ public sealed class ApplicationUpdateCommand(
             // Windows keeps the running store executable locked, so this process exits and the new window does the update.
             await DetachedProcessLauncher.LaunchInConsoleAsync(dotnet, arguments, workingDirectory,
                 ApplicationUpdateFiles.PrepareConsoleLog(), ct).ConfigureAwait(false);
-            CliOutput.Info("The update continues in a new window.");
+            CliOutput.Info("The update continues in a new window. Keep it open until Oscova runs again. " +
+                "If it closes early, start Oscova again as soon as the oscova command works.");
             return 0;
         }
 
@@ -129,6 +176,8 @@ public sealed class ApplicationUpdateCommand(
         string workingDirectory,
         CancellationToken ct)
     {
+        // Taken first and held during the restore question too, so a second update neither replaces files nor offers a way back.
+        using var updateLease = ApplicationUpdateFiles.AcquireUpdateLease();
         // A running Avatar installation keeps the tool files in use, so nothing is recorded or changed until it ends.
         using var avatarLease = await LocalLifecycleLease.AcquireAvatarAsync(paths.RootDirectory, ct).ConfigureAwait(false);
         var restoring = false;
@@ -160,7 +209,6 @@ public sealed class ApplicationUpdateCommand(
             ApplicationUpdateFiles.MarkFailed(unfinished, "The update stopped before it changed the environment.");
         }
 
-        using var updateLease = ApplicationUpdateFiles.AcquireUpdateLease();
         var lifecycleLease = await LocalLifecycleLease.AcquireAsync(paths.RootDirectory, ct).ConfigureAwait(false);
         try
         {
@@ -168,6 +216,7 @@ public sealed class ApplicationUpdateCommand(
             restartArguments = descriptor?.RestartArguments is { Length: > 0 } recorded
                 ? recorded
                 : restartArguments ?? ["start", "--no-interactive"];
+            CliOutput.Info("Keep this window open until Oscova runs again.");
             await CliRender.StatusAsync("Stopping Oscova...", settings, () => localControl.StopLocalServicesAsync(descriptor, ct)).ConfigureAwait(false);
 
             if (ApplicationUpdateFiles.VersionsEqual(installed, target))

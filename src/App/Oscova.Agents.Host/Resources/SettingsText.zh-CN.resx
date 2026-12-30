@@ -1335,7 +1335,7 @@ NODE_ENV=production</value></data>
     <value>无法检查更新</value>
   </data>
   <data name="Settings.ApplicationUpdate.TakingLonger" xml:space="preserve">
-    <value>此次更新耗时较长。Oscova 可能仍在备份你的数据或下载组件。你可以继续等待，或运行 'oscova update status' 查看状态。</value>
+    <value>此次更新耗时较长。Oscova 可能仍在备份你的数据或下载组件。你可以继续等待，或运行 'oscova update status' 查看状态。如果更新窗口已关闭，请在 Host 计算机上重新启动 Oscova。</value>
   </data>
 	<data name="Settings.Plugins.VerifiedBadge"><value>已验证</value></data>
 	<data name="Settings.Plugins.ReplaceButton"><value>替换插件</value></data>

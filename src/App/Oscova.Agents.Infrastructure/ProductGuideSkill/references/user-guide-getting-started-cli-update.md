@@ -10,8 +10,8 @@ Oscova also saves a notice when it detects changed published Avatar content, eve
 
 | Command | Result |
 | --- | --- |
-| `update` | Stop the Host, install the most recent stable release with its plugin updates and restart the Host. |
-| `update --version <N>` | Install exactly version N, including an older version. |
+| `update` | Stop the Host, install the most recent stable release with its plugin updates and restart the Host. If the running Oscova and its plugins are up to date, the Host keeps running. |
+| `update --version <N>` | Install exactly version N, including an older version. If NuGet reports that version N does not exist, the Host keeps running. |
 | `update status` | Show the most recent update state and retained recovery paths. |
 
 GitHub lists release history. Packages come from NuGet, so an unavailable GitHub page cannot block updates. GitHub Releases
@@ -35,9 +35,9 @@ The dialog runs `oscova update --version <VERSION>` in a console on the Host com
 | What you see | What to do |
 | --- | --- |
 | No desktop terminal, for example over SSH | The update runs in the background. Run `oscova update status` for progress. |
-| Console closed or Ctrl+C pressed | Neither action by itself stops a running Host or cancels package replacement. The updater stops the Host before replacing the package. If package replacement finished but Oscova did not restart, run `oscova start` to resume the update. |
+| Console closed or Ctrl+C pressed | Neither action by itself stops a running Host or cancels package replacement. The updater stops the Host before replacing the package. If Oscova did not restart, wait until the `oscova` command works again and run `oscova start` to resume the update. |
 | Host still running two minutes after confirmation | The console did not start. The page reloads and reports that Oscova was unchanged. Check the update window on the Host computer, then retry. |
-| Download taking several minutes | After five minutes, the browser shows a longer-wait notice and keeps checking. |
+| Download taking several minutes | After five minutes, the browser shows a longer-wait notice and keeps checking. Keep the console open until Oscova runs again. |
 | Browser disconnected or login expired | Sign in again or run `oscova update status` to see the outcome. An unresolved operation blocks a second update. |
 
 Oscova shows the result in the operator's unlocked session or on the next visit after sign-in and vault unlock. It lists updated and disabled plugins, plus any plugin kept at its installed version because an update failed. That entry includes the reason.

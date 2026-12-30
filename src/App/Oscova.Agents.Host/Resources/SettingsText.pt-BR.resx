@@ -1335,7 +1335,7 @@ NODE_ENV=production</value></data>
     <value>Verificação de atualizações indisponível</value>
   </data>
   <data name="Settings.ApplicationUpdate.TakingLonger" xml:space="preserve">
-    <value>Esta atualização está demorando mais. O Oscova ainda pode estar fazendo backup dos seus dados ou baixando componentes. Você pode continuar esperando ou consultar 'oscova update status'.</value>
+    <value>Esta atualização está demorando mais. O Oscova ainda pode estar fazendo backup dos seus dados ou baixando componentes. Você pode continuar esperando ou consultar 'oscova update status'. Se a janela de atualização foi fechada, inicie o Oscova novamente no computador Host.</value>
   </data>
 	<data name="Settings.Plugins.VerifiedBadge"><value>Verificado</value></data>
 	<data name="Settings.Plugins.ReplaceButton"><value>Substituir plugin</value></data>

@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using NuGet.Common;
+using NuGet.Packaging.Core;
 using NuGet.Protocol;
 using NuGet.Protocol.Core.Types;
 using NuGet.Versioning;
@@ -65,6 +66,26 @@ public sealed class NuGetApplicationUpdateSource(ILogger<NuGetApplicationUpdateS
         {
             logger.LogWarning(ex, "Application update target lookup failed for package {PackageId} version {Version}.", PackageId, version);
             throw;
+        }
+    }
+
+    /// <summary>Checks whether the feed lacks an exact version, listed or not. A feed without an answer reports nothing missing.</summary>
+    public async Task<bool> IsVersionMissingAsync(string version, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var repository = Repository.Factory.GetCoreV3(ResolvePackageSource());
+            var resource = await repository.GetResourceAsync<PackageMetadataResource>(cancellationToken).ConfigureAwait(false)
+                ?? throw new InvalidOperationException("The package source does not expose package metadata.");
+            // The SDK reads the same metadata with the same cache setting before it installs, so both find the same versions.
+            using var cache = new SourceCacheContext { DirectDownload = true };
+            return await resource.GetMetadataAsync(
+                new PackageIdentity(PackageId, NuGetVersion.Parse(version)), cache, NullLogger.Instance, cancellationToken).ConfigureAwait(false) is null;
+        }
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            logger.LogWarning(ex, "Application update target lookup failed for package {PackageId} version {Version}.", PackageId, version);
+            return false;
         }
     }
 

@@ -1335,7 +1335,7 @@ NODE_ENV=production</value></data>
     <value>আপডেট পরীক্ষা করা যাচ্ছে না</value>
   </data>
   <data name="Settings.ApplicationUpdate.TakingLonger" xml:space="preserve">
-    <value>এই আপডেটে বেশি সময় লাগছে। Oscova হয়তো এখনও আপনার ডেটার ব্যাকআপ নিচ্ছে বা উপাদান ডাউনলোড করছে। আপনি অপেক্ষা করতে পারেন অথবা 'oscova update status' দিয়ে অবস্থা দেখতে পারেন।</value>
+    <value>এই আপডেটে বেশি সময় লাগছে। Oscova হয়তো এখনও আপনার ডেটার ব্যাকআপ নিচ্ছে বা উপাদান ডাউনলোড করছে। আপনি অপেক্ষা করতে পারেন অথবা 'oscova update status' দিয়ে অবস্থা দেখতে পারেন। আপডেট উইন্ডোটি বন্ধ হয়ে গিয়ে থাকলে Host কম্পিউটারে Oscova আবার চালু করুন।</value>
   </data>
 	<data name="Settings.Plugins.VerifiedBadge"><value>যাচাইকৃত</value></data>
 	<data name="Settings.Plugins.ReplaceButton"><value>প্লাগইন প্রতিস্থাপন করুন</value></data>

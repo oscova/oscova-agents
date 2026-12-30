@@ -1,5 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Oscova.Agents.Core.Plugins.Registry;
+using Oscova.Agents.Infrastructure.Plugins.Registry;
 using Oscova.Agents.Infrastructure.Updates;
 using System.Net;
 
@@ -35,6 +37,7 @@ public static class CliServiceCollectionExtensions
         services.AddSingleton<RemoteHostStartPrompt>();
         services.AddSingleton<ApplicationToolInstallation>();
         services.AddSingleton<NuGetApplicationUpdateSource>();
+        services.AddSingleton<IPluginRegistryService, NuGetPluginRegistryService>();
         services.AddHttpClient(AvatarEngineDownload.ClientName, client =>
         {
             client.DefaultRequestHeaders.UserAgent.ParseAdd(HostApiClient.BuildUserAgent());

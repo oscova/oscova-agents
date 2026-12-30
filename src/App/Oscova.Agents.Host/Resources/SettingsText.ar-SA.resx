@@ -1335,7 +1335,7 @@ NODE_ENV=production</value></data>
     <value>التحقق من التحديثات غير متاح</value>
   </data>
   <data name="Settings.ApplicationUpdate.TakingLonger" xml:space="preserve">
-    <value>يستغرق هذا التحديث وقتًا أطول. قد لا يزال Oscova ينسخ بياناتك احتياطيًا أو ينزّل المكونات. يمكنك مواصلة الانتظار أو التحقق باستخدام 'oscova update status'.</value>
+    <value>يستغرق هذا التحديث وقتًا أطول. قد لا يزال Oscova ينسخ بياناتك احتياطيًا أو ينزّل المكونات. يمكنك مواصلة الانتظار أو التحقق باستخدام 'oscova update status'. إذا أُغلقت نافذة التحديث، فشغّل Oscova مرة أخرى على كمبيوتر Host.</value>
   </data>
 	<data name="Settings.Plugins.VerifiedBadge"><value>تم التحقق</value></data>
 	<data name="Settings.Plugins.ReplaceButton"><value>استبدال المكون الإضافي</value></data>

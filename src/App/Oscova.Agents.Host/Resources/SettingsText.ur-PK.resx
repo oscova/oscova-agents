@@ -1335,7 +1335,7 @@ NODE_ENV=production</value></data>
     <value>اپ ڈیٹ کی جانچ دستیاب نہیں</value>
   </data>
   <data name="Settings.ApplicationUpdate.TakingLonger" xml:space="preserve">
-    <value>اس اپ ڈیٹ میں زیادہ وقت لگ رہا ہے۔ Oscova ابھی آپ کے ڈیٹا کا بیک اپ لے رہا ہو سکتا ہے یا اجزاء ڈاؤن لوڈ کر رہا ہو سکتا ہے۔ آپ انتظار جاری رکھ سکتے ہیں یا 'oscova update status' سے حالت دیکھ سکتے ہیں۔</value>
+    <value>اس اپ ڈیٹ میں زیادہ وقت لگ رہا ہے۔ Oscova ابھی آپ کے ڈیٹا کا بیک اپ لے رہا ہو سکتا ہے یا اجزاء ڈاؤن لوڈ کر رہا ہو سکتا ہے۔ آپ انتظار جاری رکھ سکتے ہیں یا 'oscova update status' سے حالت دیکھ سکتے ہیں۔ اگر اپ ڈیٹ ونڈو بند ہو گئی تھی تو Host کمپیوٹر پر Oscova دوبارہ شروع کریں۔</value>
   </data>
 	<data name="Settings.Plugins.VerifiedBadge"><value>تصدیق شدہ</value></data>
 	<data name="Settings.Plugins.ReplaceButton"><value>پلگ ان تبدیل کریں</value></data>
