@@ -221,7 +221,9 @@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         var dashboard = DisplaySnapshot;
-        if (_chartsRendered || dashboard is null || IsEmpty(dashboard))
+
+        // The chart boxes exist only once loading has finished, so nothing is drawn before then.
+        if (_isLoading || _chartsRendered || dashboard is null || IsEmpty(dashboard))
         {
             return;
         }
