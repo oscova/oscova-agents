@@ -1344,7 +1344,7 @@ NODE_ENV=production</value></data>
   <data name="Settings.General.FollowUpModeLabel" xml:space="preserve"><value>سلوك المتابعة</value></data>
   <data name="Settings.General.FollowUpModeSteer" xml:space="preserve"><value>توجيه</value></data>
   <data name="Settings.General.FollowUpModeQueue" xml:space="preserve"><value>قائمة الانتظار</value></data>
-  <data name="Settings.General.FollowUpModeDescription" xml:space="preserve"><value>أثناء عمل الوكيل، يستخدم Enter هذا الخيار. يوجّه خيار توجيه الرد الحالي. يرسل خيار قائمة الانتظار رسالتك بعد انتهاء الرد. يستخدم Ctrl+Enter الخيار الآخر مرة واحدة.</value></data>
+  <data name="Settings.General.FollowUpModeDescription" xml:space="preserve"><value>يوجّه خيار توجيه الرد الحالي. يرسل خيار قائمة الانتظار رسالتك بعد انتهاء الرد. يستخدم Ctrl+Enter الخيار الآخر مرة واحدة.</value></data>
   <data name="Settings.Agents.ContextUsage.Initial" xml:space="preserve">
     <value>رموز الإدخال الأولية المقدرة</value>
   </data>

@@ -1344,7 +1344,7 @@ NODE_ENV=production</value></data>
   <data name="Settings.General.FollowUpModeLabel" xml:space="preserve"><value>Follow-up behavior</value></data>
   <data name="Settings.General.FollowUpModeSteer" xml:space="preserve"><value>Steer</value></data>
   <data name="Settings.General.FollowUpModeQueue" xml:space="preserve"><value>Queue</value></data>
-  <data name="Settings.General.FollowUpModeDescription" xml:space="preserve"><value>While the agent is working, Enter uses this choice. Steer guides the current response. Queue sends your message after it finishes. Ctrl+Enter uses the other choice once.</value></data>
+  <data name="Settings.General.FollowUpModeDescription" xml:space="preserve"><value>Steer guides the current response. Queue sends your message after it finishes. Ctrl+Enter uses the other choice once.</value></data>
   <data name="Settings.Agents.ContextUsage.Initial" xml:space="preserve">
     <value>Estimated initial input tokens</value>
   </data>

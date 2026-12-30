@@ -1344,7 +1344,7 @@ NODE_ENV=production</value></data>
   <data name="Settings.General.FollowUpModeLabel" xml:space="preserve"><value>بعد کے پیغام کا رویہ</value></data>
   <data name="Settings.General.FollowUpModeSteer" xml:space="preserve"><value>رہنمائی</value></data>
   <data name="Settings.General.FollowUpModeQueue" xml:space="preserve"><value>قطار</value></data>
-  <data name="Settings.General.FollowUpModeDescription" xml:space="preserve"><value>ایجنٹ کے کام کرتے وقت Enter یہ انتخاب استعمال کرتا ہے۔ رہنمائی موجودہ جواب کو سمت دیتی ہے۔ قطار جواب مکمل ہونے کے بعد آپ کا پیغام بھیجتی ہے۔ Ctrl+Enter ایک بار دوسرا انتخاب استعمال کرتا ہے۔</value></data>
+  <data name="Settings.General.FollowUpModeDescription" xml:space="preserve"><value>رہنمائی موجودہ جواب کو سمت دیتی ہے۔ قطار جواب مکمل ہونے کے بعد آپ کا پیغام بھیجتی ہے۔ Ctrl+Enter ایک بار دوسرا انتخاب استعمال کرتا ہے۔</value></data>
   <data name="Settings.Agents.ContextUsage.Initial" xml:space="preserve">
     <value>ابتدائی ان پٹ ٹوکن کا تخمینہ</value>
   </data>

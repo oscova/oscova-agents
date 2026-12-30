@@ -1344,7 +1344,7 @@ NODE_ENV=production</value></data>
   <data name="Settings.General.FollowUpModeLabel" xml:space="preserve"><value>अगले संदेश का व्यवहार</value></data>
   <data name="Settings.General.FollowUpModeSteer" xml:space="preserve"><value>निर्देश दें</value></data>
   <data name="Settings.General.FollowUpModeQueue" xml:space="preserve"><value>कतार में रखें</value></data>
-  <data name="Settings.General.FollowUpModeDescription" xml:space="preserve"><value>एजेंट के काम करते समय Enter इस विकल्प का उपयोग करता है। निर्देश दें वर्तमान उत्तर को दिशा देता है। कतार में रखें उत्तर पूरा होने के बाद आपका संदेश भेजता है। Ctrl+Enter एक बार दूसरे विकल्प का उपयोग करता है।</value></data>
+  <data name="Settings.General.FollowUpModeDescription" xml:space="preserve"><value>निर्देश दें वर्तमान उत्तर को दिशा देता है। कतार में रखें उत्तर पूरा होने के बाद आपका संदेश भेजता है। Ctrl+Enter एक बार दूसरे विकल्प का उपयोग करता है।</value></data>
   <data name="Settings.Agents.ContextUsage.Initial" xml:space="preserve">
     <value>अनुमानित शुरुआती इनपुट टोकन</value>
   </data>

@@ -1344,7 +1344,7 @@ NODE_ENV=production</value></data>
   <data name="Settings.General.FollowUpModeLabel" xml:space="preserve"><value>Comportement de suivi</value></data>
   <data name="Settings.General.FollowUpModeSteer" xml:space="preserve"><value>Réorienter</value></data>
   <data name="Settings.General.FollowUpModeQueue" xml:space="preserve"><value>Mettre en attente</value></data>
-  <data name="Settings.General.FollowUpModeDescription" xml:space="preserve"><value>Pendant que l’agent travaille, Entrée utilise ce choix. Réorienter guide la réponse en cours. Mettre en attente envoie votre message une fois la réponse terminée. Ctrl+Entrée utilise l’autre choix une fois.</value></data>
+  <data name="Settings.General.FollowUpModeDescription" xml:space="preserve"><value>Réorienter guide la réponse en cours. Mettre en attente envoie votre message une fois la réponse terminée. Ctrl+Entrée utilise l’autre choix une fois.</value></data>
   <data name="Settings.Agents.ContextUsage.Initial" xml:space="preserve">
     <value>Jetons d’entrée initiaux estimés</value>
   </data>

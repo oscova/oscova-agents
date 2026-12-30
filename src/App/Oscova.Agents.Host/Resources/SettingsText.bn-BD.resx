@@ -1344,7 +1344,7 @@ NODE_ENV=production</value></data>
   <data name="Settings.General.FollowUpModeLabel" xml:space="preserve"><value>পরবর্তী বার্তার আচরণ</value></data>
   <data name="Settings.General.FollowUpModeSteer" xml:space="preserve"><value>নির্দেশ দিন</value></data>
   <data name="Settings.General.FollowUpModeQueue" xml:space="preserve"><value>সারিতে রাখুন</value></data>
-  <data name="Settings.General.FollowUpModeDescription" xml:space="preserve"><value>এজেন্ট কাজ করার সময় Enter এই বিকল্প ব্যবহার করে। নির্দেশ দিন বর্তমান উত্তরকে দিকনির্দেশ দেয়। সারিতে রাখুন উত্তর শেষ হলে আপনার বার্তা পাঠায়। Ctrl+Enter একবার অন্য বিকল্প ব্যবহার করে।</value></data>
+  <data name="Settings.General.FollowUpModeDescription" xml:space="preserve"><value>নির্দেশ দিন বর্তমান উত্তরকে দিকনির্দেশ দেয়। সারিতে রাখুন উত্তর শেষ হলে আপনার বার্তা পাঠায়। Ctrl+Enter একবার অন্য বিকল্প ব্যবহার করে।</value></data>
   <data name="Settings.Agents.ContextUsage.Initial" xml:space="preserve">
     <value>আনুমানিক প্রাথমিক ইনপুট টোকেন</value>
   </data>

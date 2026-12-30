@@ -16,6 +16,12 @@ export { scrollElementIntoView } from "./ui-services.js";
 
 let chatComposerEventsInitialized = false;
 
+// A narrow window or touch support alone can also describe a desktop browser.
+function usesTouchComposer() {
+    return window.matchMedia("(pointer: coarse) and (hover: none)").matches ||
+        (navigator.userAgentData?.mobile === true && navigator.maxTouchPoints > 0);
+}
+
 export function initializeChatComposerEvents() {
     if (chatComposerEventsInitialized) {
         return;
@@ -33,9 +39,18 @@ export function initializeChatComposerEvents() {
             return;
         }
 
+        const enter = event.key === "Enter" && !event.shiftKey;
+        if (enter && !event.ctrlKey && !event.altKey && !event.metaKey && usesTouchComposer()) {
+            // Let the browser insert a line break without sending unless Return selects a rendered suggestion.
+            const optionId = composer.getAttribute("aria-activedescendant");
+            if (!optionId || !document.getElementById(optionId)) {
+                event.stopPropagation();
+                return;
+            }
+        }
+
         const slashMenuOpen = composer.dataset.chatSlashMenuOpen === "true";
-        if ((event.key === "Enter" && !event.shiftKey) ||
-            (slashMenuOpen && ["ArrowUp", "ArrowDown", "Tab", "Escape"].includes(event.key))) {
+        if (enter || (slashMenuOpen && ["ArrowUp", "ArrowDown", "Tab", "Escape"].includes(event.key))) {
             event.preventDefault();
         }
     }, true);

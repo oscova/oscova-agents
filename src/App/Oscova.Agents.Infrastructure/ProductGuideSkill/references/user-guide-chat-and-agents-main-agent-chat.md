@@ -53,7 +53,8 @@ If the active Incognito chat expires, Oscova opens a new ordinary draft and show
 
 | Input | Action |
 |---|---|
-| Enter | Send the message. During a response, Enter does not cancel the run. |
+| Return on a phone or tablet | Insert a line break. Tap the send arrow to send your message. |
+| Enter on desktop | Send the message. During a response, Enter does not cancel the run. |
 | Shift+Enter | Insert a line break. |
 | Escape | Stop the selected run during a response. |
 | Attachment only | Send a supported attachment without typing a message. |
@@ -114,7 +115,7 @@ If a run pauses for a tool approval or a question, returning to the chat shows t
 
 ### Send follow-up messages
 
-While the agent is working, Enter sends a follow-up using **Follow-up behavior** in **Settings > General**:
+When you send a message during a reply, **Follow-up behavior** in **Settings > General** determines when the agent receives it.
 
 | Follow-up behavior | When the message runs |
 |---|---|

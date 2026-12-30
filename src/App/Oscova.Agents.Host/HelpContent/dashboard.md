@@ -12,8 +12,8 @@ Send a message to an agent or reopen an earlier conversation.
 
 ## Work with a reply
 
-- Press Enter to send or Shift+Enter for a new line.
-- While the agent replies, Enter guides that reply or queues your message, depending on your follow-up preference. Ctrl+Enter uses the other choice once.
+- On a phone or tablet, tap Return for a new line and the send arrow to send. On desktop, press Enter to send or Shift+Enter for a new line.
+- Your follow-up preference determines whether a message guides the current reply or waits in the queue. Ctrl+Enter uses the other choice once.
 - Expand a tool activity to see what the agent did.
 - Select **Open workspace** in the chat header to browse files the agent created. In a Git project, select **New tab**, then **Changes**, to review edits across the repository.
 - With the Browser plugin enabled, you can share a browser tab with the agent in the workspace panel.

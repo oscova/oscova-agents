@@ -1344,7 +1344,7 @@ NODE_ENV=production</value></data>
   <data name="Settings.General.FollowUpModeLabel" xml:space="preserve"><value>Comportamento de acompanhamento</value></data>
   <data name="Settings.General.FollowUpModeSteer" xml:space="preserve"><value>Redirecionar</value></data>
   <data name="Settings.General.FollowUpModeQueue" xml:space="preserve"><value>Enfileirar</value></data>
-  <data name="Settings.General.FollowUpModeDescription" xml:space="preserve"><value>Enquanto o agente trabalha, Enter usa esta opção. Redirecionar orienta a resposta atual. Enfileirar envia sua mensagem quando a resposta termina. Ctrl+Enter usa a outra opção uma vez.</value></data>
+  <data name="Settings.General.FollowUpModeDescription" xml:space="preserve"><value>Redirecionar orienta a resposta atual. Enfileirar envia sua mensagem quando a resposta termina. Ctrl+Enter usa a outra opção uma vez.</value></data>
   <data name="Settings.Agents.ContextUsage.Initial" xml:space="preserve">
     <value>Tokens de entrada iniciais estimados</value>
   </data>

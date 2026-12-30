@@ -1344,7 +1344,7 @@ NODE_ENV=production</value></data>
   <data name="Settings.General.FollowUpModeLabel" xml:space="preserve"><value>后续消息行为</value></data>
   <data name="Settings.General.FollowUpModeSteer" xml:space="preserve"><value>引导</value></data>
   <data name="Settings.General.FollowUpModeQueue" xml:space="preserve"><value>排队</value></data>
-  <data name="Settings.General.FollowUpModeDescription" xml:space="preserve"><value>智能体工作时，Enter 使用此选项。引导会指导当前回复。排队会在回复结束后发送您的消息。Ctrl+Enter 会使用另一选项一次。</value></data>
+  <data name="Settings.General.FollowUpModeDescription" xml:space="preserve"><value>引导会指导当前回复。排队会在回复结束后发送您的消息。Ctrl+Enter 会使用另一选项一次。</value></data>
   <data name="Settings.Agents.ContextUsage.Initial" xml:space="preserve">
     <value>预计初始输入令牌数</value>
   </data>

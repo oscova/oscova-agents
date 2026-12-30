@@ -1344,7 +1344,7 @@ NODE_ENV=production</value></data>
   <data name="Settings.General.FollowUpModeLabel" xml:space="preserve"><value>Perilaku pesan lanjutan</value></data>
   <data name="Settings.General.FollowUpModeSteer" xml:space="preserve"><value>Arahkan</value></data>
   <data name="Settings.General.FollowUpModeQueue" xml:space="preserve"><value>Antrekan</value></data>
-  <data name="Settings.General.FollowUpModeDescription" xml:space="preserve"><value>Saat agen bekerja, Enter menggunakan pilihan ini. Arahkan memandu respons saat ini. Antrekan mengirim pesan Anda setelah respons selesai. Ctrl+Enter menggunakan pilihan lainnya satu kali.</value></data>
+  <data name="Settings.General.FollowUpModeDescription" xml:space="preserve"><value>Arahkan memandu respons saat ini. Antrekan mengirim pesan Anda setelah respons selesai. Ctrl+Enter menggunakan pilihan lainnya satu kali.</value></data>
   <data name="Settings.Agents.ContextUsage.Initial" xml:space="preserve">
     <value>Perkiraan token input awal</value>
   </data>

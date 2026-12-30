@@ -22,7 +22,7 @@ If a setting shows an error, it keeps its previous value. Retry when the connect
 
 ## Send a follow-up during a reply
 
-**Follow-up behavior** sets what Enter does while an agent works. Ctrl+Enter uses the other choice once.
+**Follow-up behavior** determines when the agent receives a message you send during a reply. Ctrl+Enter uses the other choice once.
 
 | Choice | When the agent receives your text |
 |---|---|
