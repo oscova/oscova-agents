@@ -115,7 +115,8 @@ public sealed class HostHardwareProbe(DiagnosticProcessSupervisor supervisor, IL
         using var display = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}");
         if (display is null) { return; }
 
-        foreach (var name in display.GetSubKeyNames())
+        // Windows names display devices with digits. Other entries hold no device and may refuse access.
+        foreach (var name in display.GetSubKeyNames().Where(entry => entry.All(char.IsAsciiDigit)))
         {
             try
             {
