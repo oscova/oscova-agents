@@ -102,6 +102,7 @@ public static class ModelProviderConfigPresets
             BaseUrl = string.Empty,
             ModelId = AnthropicDefaultModelId,
             SupportsImages = true,
+            SupportsThinking = true,
             ContextWindowSize = 200000,
             // Claude rejects the temperature a new provider starts with.
             ChatOptions = new ChatOptions()

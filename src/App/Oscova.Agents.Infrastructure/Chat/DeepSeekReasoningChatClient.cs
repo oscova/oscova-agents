@@ -118,7 +118,7 @@ internal sealed class DeepSeekReasoningChatClient(
     }
 
     /// <summary>Adds vendor fields to the completed SDK request using that call's reasoning history.</summary>
-    internal sealed class RequestPolicy(IReadOnlyList<ChatMessage> history, bool thinkingEnabled, ReasoningEffort? effort, bool search, bool responses) : PipelinePolicy
+    internal sealed class RequestPolicy(IReadOnlyList<ChatMessage> history, bool thinkingEnabled, string? level, bool search, bool responses) : PipelinePolicy
     {
         public override void Process(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int currentIndex)
         {
@@ -138,13 +138,6 @@ internal sealed class DeepSeekReasoningChatClient(
             message.Request.Content!.WriteTo(stream, CancellationToken.None);
             stream.Position = 0;
             var body = JsonNode.Parse(stream)!.AsObject();
-            var level = effort switch
-            {
-                ReasoningEffort.ExtraHigh => "max",
-                ReasoningEffort.Medium or ReasoningEffort.High => "high",
-                ReasoningEffort.Low => "low",
-                _ => null
-            };
 
             if (search)
             {

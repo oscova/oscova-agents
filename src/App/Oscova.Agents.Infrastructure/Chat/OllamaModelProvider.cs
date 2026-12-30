@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
@@ -58,6 +59,7 @@ public sealed class OllamaModelProvider(ILogger<OllamaModelProvider> logger) : I
             } }
         };
         var configured = ((IChatClient)client).AsBuilder()
+            .UseProviderRejection(ex => ex is OllamaException and not ResponseError)
             .ConfigureOptions(options => ApplyRequestDefaults(options, config))
             .Build();
         return ValueTask.FromResult(configured);
@@ -79,10 +81,10 @@ public sealed class OllamaModelProvider(ILogger<OllamaModelProvider> logger) : I
             options.AdditionalProperties["keep_alive"] = keepAlive;
         }
 
-        if (!options.AdditionalProperties.ContainsKey("think"))
-        {
-            options.AdditionalProperties["think"] = config.SupportsThinking;
-        }
+        // Helper calls that turn thinking off set this key first. Its value is a level or an on/off flag.
+        var level = config.ApplySavedReasoning(options);
+        options.AdditionalProperties.TryAdd("think",
+            (object?)level ?? (config.SupportsThinking && options.Reasoning?.Effort is not ReasoningEffort.None));
     }
 
     public ValueTask<IEmbeddingGenerator<string, Embedding<float>>> CreateEmbeddingGeneratorAsync(ModelProviderConfig config, string? apiKey = null, CancellationToken cancellationToken = default)
@@ -100,6 +102,7 @@ public sealed class OllamaModelProvider(ILogger<OllamaModelProvider> logger) : I
         try
         {
             var client = BuildClient(config);
+            client.IncomingJsonSerializerOptions.TypeInfoResolver = new DefaultJsonTypeInfoResolver { Modifiers = { ReadThinkingValues } };
             var models = await client.ListLocalModelsAsync(cancellationToken).ConfigureAwait(false);
 
             var descriptors = new List<ModelDescriptor>();
@@ -126,6 +129,24 @@ public sealed class OllamaModelProvider(ILogger<OllamaModelProvider> logger) : I
         }
     }
 
+    // The library's answer type leaves out the thinking values that Ollama reports for each model.
+    private static void ReadThinkingValues(JsonTypeInfo typeInfo)
+    {
+        if (typeInfo.Type != typeof(ShowModelResponse)) { return; }
+
+        typeInfo.CreateObject = () => new ShowModelResponseWithThinking();
+        var thinking = typeInfo.CreateJsonPropertyInfo(typeof(ThinkingValues), "thinking");
+        thinking.Set = (response, value) => ((ShowModelResponseWithThinking)response).Thinking = (ThinkingValues?)value;
+        typeInfo.Properties.Add(thinking);
+    }
+
+    private sealed class ShowModelResponseWithThinking : ShowModelResponse
+    {
+        public ThinkingValues? Thinking { get; set; }
+    }
+
+    private sealed record ThinkingValues([property: JsonPropertyName("values")] IReadOnlyList<JsonElement>? Values);
+
     private async Task<ModelDescriptor> BuildModelDescriptorAsync(
         OllamaApiClient client,
         string modelName,
@@ -145,6 +166,9 @@ public sealed class OllamaModelProvider(ILogger<OllamaModelProvider> logger) : I
                     : null,
                 SupportsImages = HasCapability(details, "vision"),
                 SupportsThinking = HasCapability(details, "thinking"),
+                // An on/off model lists only true and false here, so it has no levels.
+                ReasoningEffortLevels = (details as ShowModelResponseWithThinking)?.Thinking?.Values?
+                    .Where(value => value.ValueKind == JsonValueKind.String).Select(value => value.GetString()!).ToArray(),
                 SizeBytes = sizeBytes,
                 KvCacheBytesPerToken = ReadKvCacheBytesPerToken(details)
             };

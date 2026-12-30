@@ -22,6 +22,9 @@ public sealed class OpenAiModelProvider(
 
     public override string Type => ModelProviderKeys.OpenAI;
 
+    /// <inheritdoc />
+    public override string? ModelCatalogId => "openai";
+
     /// <summary>Declares the optional web search tool for OpenAI Responses requests.</summary>
     public static ModelProviderBooleanOption WebSearchOption { get; } = new("openAiWebSearch",
         "Settings.ModelProviders.WebSearch", "Settings.ModelProviders.WebSearchHelp");
@@ -40,11 +43,27 @@ public sealed class OpenAiModelProvider(
         var model = ResolveModelId(config);
         var credential = new ApiKeyCredential(ResolveApiKeyOrThrow(apiKey));
         var inner = new ResponsesFailureChatClient(BuildResponsesClient(model, credential, config));
+        var summaryRefused = false;
         var configured = inner.AsBuilder()
+            .UseProviderRejection(ProviderRejection.IsOpenAiRejection)
+            .Use(async (messages, options, next, ct) =>
+            {
+                var askedForSummary = !summaryRefused;
+                try
+                {
+                    await next(messages, options, ct).ConfigureAwait(false);
+                }
+                // OpenAI refuses the whole request when the account is not verified for thinking text, so chat continues without it.
+                catch (ClientResultException ex) when (askedForSummary && ex.Status == 400 && ex.Message.Contains("verified to generate reasoning summaries", StringComparison.OrdinalIgnoreCase))
+                {
+                    Logger.LogInformation("OpenAI does not provide thinking text to this account. Requests continue without it.");
+                    summaryRefused = true;
+                    await next(messages, options, ct).ConfigureAwait(false);
+                }
+            })
             // Responses can replay only its own reasoning items.
             .Use((messages, options, next, ct) => next(ProviderReasoningHistory.Filter(messages, ProviderReasoningHistory.IsOpenAiItem), options, ct))
-            .ConfigureOptions(options => ApplyResponsesRequestDefaults(options, config))
-            .UseProviderRejection(ex => ex is ClientResultException { Status: 400 })
+            .ConfigureOptions(options => ApplyResponsesRequestDefaults(options, config, summaryRefused))
             .Build();
 
         return ValueTask.FromResult(configured);
@@ -59,29 +78,31 @@ public sealed class OpenAiModelProvider(
         return new ResponsesClient(credential, options).AsIChatClient(model);
     }
 
-    private void ApplyResponsesRequestDefaults(ChatOptions options, ModelProviderConfig config)
+    private void ApplyResponsesRequestDefaults(ChatOptions options, ModelProviderConfig config, bool summaryRefused)
     {
         options.MaxOutputTokens ??= config.ChatOptions.MaxOutputTokens;
-        // Internal calls inherit saved effort, while explicit per-call options retain precedence.
-        options.Reasoning ??= config.ChatOptions.Clone().Reasoning;
-        ApplyRequestDefaults(options, config);
-
-        // Disabled reasoning cannot produce a thinking summary.
-        if (options.Reasoning?.Effort == ReasoningEffort.None)
-        {
-            options.Reasoning.Output = null;
-        }
-        else if (config.SupportsThinking)
-        {
-            options.Reasoning!.Effort ??= ReasoningEffort.Medium;
-            options.Reasoning.Output ??= ReasoningOutput.Full;
-        }
+        // Internal calls inherit the saved level, while explicit per-call options retain precedence.
+        var level = config.ApplySavedReasoning(options);
+        if (summaryRefused && options.Reasoning is { } reasoning) { reasoning.Output = null; }
 
         options.Temperature = null;
 
-        // The Responses API stores conversation state server-side by default. The agent owns
-        // chat history locally, so disable stored output on every provider-created client.
-        options.RawRepresentationFactory ??= _ => new CreateResponseOptions { StoredOutputEnabled = false };
+        ShapeRequest<CreateResponseOptions>(options, request =>
+        {
+            // The Responses API stores conversation state server-side by default. The agent owns
+            // chat history locally, so disable stored output on every provider-created client.
+            request.StoredOutputEnabled ??= false;
+
+            // The adapter fills this object only when it is absent, so a native level must bring the summary along.
+            if (level is not null)
+            {
+                request.ReasoningOptions ??= new ResponseReasoningOptions
+                {
+                    ReasoningEffortLevel = new ResponseReasoningEffortLevel(level),
+                    ReasoningSummaryVerbosity = options.Reasoning?.Output is null ? (ResponseReasoningSummaryVerbosity?)null : ResponseReasoningSummaryVerbosity.Detailed
+                };
+            }
+        });
 
         if (WebSearchOption.IsEnabled(config) && runs.Current?.AirGapped != true && options.Tools is { } tools &&
             options.ToolMode is null or AutoChatToolMode)
@@ -92,17 +113,13 @@ public sealed class OpenAiModelProvider(
             }
 
             // Responses returns the URLs used by a search only when the request includes its sources.
-            var previousFactory = options.RawRepresentationFactory;
-            options.RawRepresentationFactory = client =>
+            ShapeRequest<CreateResponseOptions>(options, request =>
             {
-                var native = previousFactory(client) as CreateResponseOptions ?? new() { StoredOutputEnabled = false };
-                if (!native.IncludedProperties.Contains(IncludedResponseProperty.WebSearchCallActionSources))
+                if (!request.IncludedProperties.Contains(IncludedResponseProperty.WebSearchCallActionSources))
                 {
-                    native.IncludedProperties.Add(IncludedResponseProperty.WebSearchCallActionSources);
+                    request.IncludedProperties.Add(IncludedResponseProperty.WebSearchCallActionSources);
                 }
-
-                return native;
-            };
+            });
         }
     }
 #pragma warning restore OPENAI001

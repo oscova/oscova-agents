@@ -86,7 +86,7 @@ Every agent's chats, tool calls, task runs and memory are encrypted on disk unde
   </picture>
 </p>
 
-Local models are the default: Ollama, LM Studio, LLamaSharp, Foundry Local, or any server on your machine or network with an OpenAI-compatible API. Cloud providers are opt-in, and the Egress Audit lists every moment data left the machine. Oscova sends no usage statistics and no crash reports.
+Local models are the default: Ollama, LM Studio, LLamaSharp, Foundry Local, or any server on your machine or network with an OpenAI-compatible API. Cloud providers are opt-in, and the Egress Audit lists every moment data left the machine. **Fetch models** can also download the public models.dev catalog. That request holds no account, key or chat. Oscova sends no usage statistics and no crash reports.
 
 Check it yourself: [Verify that nothing leaves your machine](https://oscova.ai/docs/articles/user-guide/settings-and-admin/verify-nothing-leaves.html) gives the capture commands and the hosts you should see.
 

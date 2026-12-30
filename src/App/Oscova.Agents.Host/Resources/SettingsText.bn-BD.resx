@@ -1561,11 +1561,14 @@ NODE_ENV=production</value></data>
   <data name="Updates.ApplicationUpdateInstalledColumn" xml:space="preserve"><value>ইনস্টল করা</value></data>
   <data name="Updates.ApplicationUpdateAvailableColumn" xml:space="preserve"><value>উপলব্ধ</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortLabel" xml:space="preserve"><value>যুক্তির প্রচেষ্টা</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortNone" xml:space="preserve"><value>কোনোটিই নয়</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortMinimal" xml:space="preserve"><value>ন্যূনতম</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortLow" xml:space="preserve"><value>কম</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortMedium" xml:space="preserve"><value>মাঝারি</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortHigh" xml:space="preserve"><value>উচ্চ</value></data>
-  <data name="Settings.ModelProviders.ReasoningEffortExtraHigh" xml:space="preserve"><value>অতি উচ্চ</value></data>
-  <data name="Settings.ModelProviders.ReasoningEffortHelp" xml:space="preserve"><value>ডিফল্ট বিকল্প OpenAI-তে চিন্তার আউটপুট চালু থাকলে মাঝারি এবং অন্য ক্ষেত্রে মডেলের ডিফল্ট ব্যবহার করে। নির্বাচিত মডেলকে বেছে নেওয়া প্রচেষ্টা সমর্থন করতে হবে।</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortXhigh" xml:space="preserve"><value>অতি উচ্চ</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortHelp" xml:space="preserve"><value>ডিফল্ট বিকল্প সিদ্ধান্তটি প্রদানকারীর উপর ছেড়ে দেয়। কিছু মডেল তখন চিন্তা করে না।</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortFetchHint" xml:space="preserve"><value>এই মডেলের যুক্তির প্রচেষ্টার স্তর আছে কি না দেখতে মডেল আনুন নির্বাচন করুন।</value></data>
   <data name="ModelProvidersAnthropicMaxOutputTokensDescription" xml:space="preserve"><value>মডেলের সর্বোচ্চ সীমা ব্যবহার করতে ফাঁকা রাখুন।</value></data>
   <data name="Plugins.NotAvailableOnPlatform" xml:space="preserve"><value>এই প্লাগইনটি এই প্ল্যাটফর্মে উপলব্ধ নয়।</value></data>
 	<data name="Settings.Files.Encrypted"><value>এনক্রিপ্ট করা</value></data>
@@ -1580,11 +1583,14 @@ NODE_ENV=production</value></data>
   <data name="Settings.AdminOnlySettings" xml:space="preserve"><value>{0}-এর সেটিংস শুধু প্রশাসকদের জন্য উপলব্ধ।</value></data>
   <data name="Settings.ModelProviders.FetchRecovery" xml:space="preserve"><value>মডেল লোড করা যায়নি। বেস URL, প্রদানকারীর সংযোগ এবং সংরক্ষিত API কী পরীক্ষা করে আবার মডেল আনুন নির্বাচন করুন।</value></data>
   <data name="Settings.ModelProviders.MemoryFitUnknown" xml:space="preserve"><value>মেমরির অনুমান পাওয়া যায়নি। তবুও সংরক্ষণ করতে পারেন।</value></data>
-  <data name="Settings.ModelProviders.MemoryFitEstimateHelp" xml:space="preserve"><value>এটি শুধু ধারণক্ষমতার অনুমান। সংরক্ষণ করে পরীক্ষা করুন। অন্য মডেল লোড থাকা অবস্থায় আলাদা পরীক্ষার জন্য অতিরিক্ত মেমরি লাগে।</value></data>
+  <data name="Settings.ModelProviders.MemoryFitEstimateHelp" xml:space="preserve"><value>এটি শুধু ধারণক্ষমতার অনুমান। যাচাই করতে “পরীক্ষা” নির্বাচন করুন। অন্য মডেল লোড থাকা অবস্থায় আলাদা পরীক্ষার জন্য অতিরিক্ত মেমরি লাগে।</value></data>
   <data name="Settings.ModelProviders.ManagedHardware" xml:space="preserve"><value>প্রদানকারী হার্ডওয়্যার বরাদ্দ পরিচালনা করে। হোস্ট মেমরি থেকে রানটাইম অনুমান করা যায় না।</value></data>
   <data name="Settings.ModelProviders.AdvancedOptions" xml:space="preserve"><value>উন্নত বিকল্প</value></data>
   <data name="Settings.ModelProviders.TestSkipped" xml:space="preserve"><value>পরীক্ষা এড়ানো হয়েছে। অন্য নির্ণয় চলতে পারে বা পূর্বশর্ত অনুপলব্ধ।</value></data>
   <data name="Settings.ModelProviders.TestTimedOut" xml:space="preserve"><value>পরীক্ষার সময় শেষ।</value></data>
+  <data name="Settings.ModelProviders.TestChatPassed" xml:space="preserve"><value>প্রদানকারী এই মডেল ও এই সেটিংস গ্রহণ করেছে।</value></data>
+  <data name="Settings.ModelProviders.TestDialogTitle" xml:space="preserve"><value>প্রদানকারী পরীক্ষা</value></data>
+  <data name="Settings.ModelProviders.TestRunning" xml:space="preserve"><value>এই মডেল ও এই সেটিংস পরীক্ষা করা হচ্ছে…</value></data>
   <data name="Settings.ModelProviders.TestCancelled" xml:space="preserve"><value>পরীক্ষা বাতিল বা সংযোগ বিচ্ছিন্ন। নির্বাহ নিশ্চিত হয়নি।</value></data>
   <data name="Settings.ModelProviders.TestCleanupUnconfirmed" xml:space="preserve"><value>ওয়ার্কার বন্ধ হওয়া নিশ্চিত নয়। এটি শেষ না হওয়া পর্যন্ত অন্য পরীক্ষা বন্ধ থাকবে।</value></data>
   <data name="Settings.Plugins.HardwareSummary" xml:space="preserve"><value>হার্ডওয়্যার পর্যবেক্ষণ</value></data>
@@ -1597,7 +1603,7 @@ NODE_ENV=production</value></data>
   <data name="Settings.ModelProviders.TestInferenceFailed" xml:space="preserve"><value>স্থানীয় ইনফারেন্স ব্যর্থ হয়েছে। কারণ জানতে সার্ভার লগ দেখুন। কনটেক্সট বা GPU স্তর কমান, GPU মেমরি খালি করুন অথবা CPU সংস্করণ ইনস্টল করে পুনরায় চালু করুন।</value></data>
   <data name="Settings.ModelProviders.TestRuntime" xml:space="preserve"><value>পর্যবেক্ষিত ব্যাকএন্ড: {0}। ডিভাইস: {1}। অফলোড করা স্তর: {2}।</value></data>
   <data name="Settings.ModelProviders.TestPlacementUnknown" xml:space="preserve"><value>হার্ডওয়্যারে কাজের বণ্টন যাচাই করা যায়নি।</value></data>
-  <data name="Settings.ModelProviders.TestModelUnavailable" xml:space="preserve"><value>একটি উপলব্ধ GGUF মডেল ফাইল বেছে নিন, প্রোভাইডারটি সংরক্ষণ করুন এবং আবার পরীক্ষা করুন।</value></data>
+  <data name="Settings.ModelProviders.TestModelUnavailable" xml:space="preserve"><value>একটি উপলব্ধ GGUF মডেল ফাইল বেছে নিন এবং আবার পরীক্ষা করুন।</value></data>
   <data name="Settings.ModelProviders.WebSearch" xml:space="preserve">
     <value>ওয়েব অনুসন্ধান চালু করুন</value>
   </data>

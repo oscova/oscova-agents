@@ -221,7 +221,7 @@ public class ModelProviderSettings : SettingsBase
                 TopK = config.ChatOptions.TopK,
                 MaxOutputTokens = config.ChatOptions.MaxOutputTokens,
                 Seed = config.ChatOptions.Seed,
-                ReasoningEffort = config.ChatOptions.Reasoning?.Effort,
+                ReasoningEffort = config.ReasoningEffort,
                 AllowMultipleToolCalls = config.ChatOptions.AllowMultipleToolCalls
             }
         };
@@ -247,6 +247,7 @@ public class ModelProviderSettings : SettingsBase
                 ? null
                 : file.OllamaKeepAlive.Trim(),
             SupportsThinking = file.SupportsThinking,
+            ReasoningEffort = file.ChatOptions.ReasoningEffort,
             VectorDimensions = file.VectorDimensions,
             ChatOptions = new ChatOptions
             {
@@ -257,8 +258,6 @@ public class ModelProviderSettings : SettingsBase
                 TopK = file.ChatOptions.TopK,
                 MaxOutputTokens = file.ChatOptions.MaxOutputTokens,
                 Seed = file.ChatOptions.Seed,
-                // Missing effort preserves the provider's existing Default behavior.
-                Reasoning = file.ChatOptions.ReasoningEffort is { } effort ? new ReasoningOptions { Effort = effort } : null,
                 AllowMultipleToolCalls = file.ChatOptions.AllowMultipleToolCalls
             }
         };
@@ -304,7 +303,7 @@ public class ModelProviderSettings : SettingsBase
         public int? TopK { get; set; }
         public int? MaxOutputTokens { get; set; }
         public long? Seed { get; set; }
-        public ReasoningEffort? ReasoningEffort { get; set; }
+        public string? ReasoningEffort { get; set; }
         public bool? AllowMultipleToolCalls { get; set; }
     }
 }

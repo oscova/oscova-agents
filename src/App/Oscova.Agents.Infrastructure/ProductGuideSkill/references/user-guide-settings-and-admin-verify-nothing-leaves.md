@@ -28,7 +28,8 @@ Your messages go only to your model provider, to the Internet tools you let the 
 | `huggingface.co` and a Hugging Face download host (`*.hf.co`) | Once, when you select **Download model** for local speech recognition | The Whisper speech model (about 148 MB). |
 | `github.com` and `release-assets.githubusercontent.com` | Once, when you select **Download model** for local speech synthesis | The Kokoro voice model (about 326 MB). |
 | `alphacephei.com` | When you download a spoken-language model in **Preferences → Live Voice** | The selected Vosk model archive. Wake detection then runs on the Oscova host. |
-| Your model provider | Every chat turn | Your messages, to the provider you configured. With a local provider such as Ollama this stays on your machine or LAN. |
+| `models.dev` | When you select **Fetch models** or run `oscova models available` for OpenAI, Google Gemini, Groq or NVIDIA NIM. A downloaded copy is reused for 4 hours. Never in Offline mode. | A download of the public model catalog. The request holds no account, key, chat or model name. The site sees your internet address. |
+| Your model provider | Every chat turn, and when you select **Test** | Your messages, or the short test message, to the provider you configured. With a local provider such as Ollama this stays on your machine or LAN. |
 | Internet tools you enable | When the agent calls a tool classified as **Internet**, such as web search | The tool's request, such as the search query, to that tool's service. Each call is listed in the Egress Audit. |
 | Messaging channels you connect | When Oscova sends a message or file to a connected channel such as Discord, Telegram or Slack | The message or file, to that channel's service. Each one is listed in the Egress Audit. |
 

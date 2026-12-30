@@ -8,7 +8,6 @@ public static class SettingsTextKeys
     public const string ModelProvidersGoogleSearch = "Settings.ModelProviders.GoogleSearch";
     public const string ModelProvidersGoogleSearchHelp = "Settings.ModelProviders.GoogleSearchHelp";
     public const string ModelProvidersDeepSeekWebSearchHelp = "Settings.ModelProviders.DeepSeekWebSearchHelp";
-    public const string ModelProvidersReasoningEffortMax = "Settings.ModelProviders.ReasoningEffortMax";
     public const string ModelProvidersWebSearch = "Settings.ModelProviders.WebSearch";
     public const string ModelProvidersWebSearchHelp = "Settings.ModelProviders.WebSearchHelp";
 
@@ -670,11 +669,10 @@ public static class SettingsTextKeys
     public const string CredentialsMissingStatus = "Settings.Credentials.MissingStatus";
     public const string ModelProvidersDefaultProviderTitle = "Settings.ModelProviders.DefaultProviderTitle";
     public const string ModelProvidersReasoningEffortLabel = "Settings.ModelProviders.ReasoningEffortLabel";
-    public const string ModelProvidersReasoningEffortLow = "Settings.ModelProviders.ReasoningEffortLow";
-    public const string ModelProvidersReasoningEffortMedium = "Settings.ModelProviders.ReasoningEffortMedium";
-    public const string ModelProvidersReasoningEffortHigh = "Settings.ModelProviders.ReasoningEffortHigh";
-    public const string ModelProvidersReasoningEffortExtraHigh = "Settings.ModelProviders.ReasoningEffortExtraHigh";
+    /// <summary>Starts the key of each known level name, such as Low or Xhigh.</summary>
+    public const string ModelProvidersReasoningEffortPrefix = "Settings.ModelProviders.ReasoningEffort";
     public const string ModelProvidersReasoningEffortHelp = "Settings.ModelProviders.ReasoningEffortHelp";
+    public const string ModelProvidersReasoningEffortFetchHint = "Settings.ModelProviders.ReasoningEffortFetchHint";
     public const string ModelProvidersDefaultProviderDescription = "Settings.ModelProviders.DefaultProviderDescription";
     public const string ModelProvidersFallbackProviderTitle = "Settings.ModelProviders.FallbackProviderTitle";
     public const string ModelProvidersFallbackProviderDescription = "Settings.ModelProviders.FallbackProviderDescription";
@@ -767,6 +765,9 @@ public static class SettingsTextKeys
     public const string ModelProvidersAdvancedOptions = "Settings.ModelProviders.AdvancedOptions";
     public const string ModelProvidersTestSkipped = "Settings.ModelProviders.TestSkipped";
     public const string ModelProvidersTestTimedOut = "Settings.ModelProviders.TestTimedOut";
+    public const string ModelProvidersTestChatPassed = "Settings.ModelProviders.TestChatPassed";
+    public const string ModelProvidersTestDialogTitle = "Settings.ModelProviders.TestDialogTitle";
+    public const string ModelProvidersTestRunning = "Settings.ModelProviders.TestRunning";
     public const string ModelProvidersTestCancelled = "Settings.ModelProviders.TestCancelled";
     public const string ModelProvidersTestCleanupUnconfirmed = "Settings.ModelProviders.TestCleanupUnconfirmed";
     public const string PluginsHardwareSummary = "Settings.Plugins.HardwareSummary";

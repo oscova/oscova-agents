@@ -18,6 +18,9 @@ public sealed class GoogleModelProvider(ILogger<GoogleModelProvider> logger, Run
 
     public string Type => ModelProviderKeys.Google;
 
+    /// <inheritdoc />
+    public string? ModelCatalogId => "google";
+
     public string? DefaultEndpoint => DefaultEndpointUrl;
 
     public string? DefaultModel => DefaultModelId;
@@ -46,6 +49,7 @@ public sealed class GoogleModelProvider(ILogger<GoogleModelProvider> logger, Run
         var client = BuildClient(config, apiKey);
         var model = ResolveModelId(config);
         var configured = client.AsIChatClient(model).AsBuilder()
+            .UseProviderRejection(ex => ex is ClientError { StatusCode: 400 })
             .ConfigureOptions(options =>
             {
                 var mixedTools = false;
@@ -66,6 +70,7 @@ public sealed class GoogleModelProvider(ILogger<GoogleModelProvider> logger, Run
                     }
                 }
 
+                var level = config.ApplySavedReasoning(options);
                 var previousFactory = options.RawRepresentationFactory;
                 options.RawRepresentationFactory = chatClient =>
                 {
@@ -73,6 +78,13 @@ public sealed class GoogleModelProvider(ILogger<GoogleModelProvider> logger, Run
 
                     // Oscova keeps chat history locally. Opt out of Gemini's project-level request logging by default.
                     native.Store ??= false;
+
+                    // The adapter adds the thought output and the off form, and Google defines its level names in capitals.
+                    if (level is not null)
+                    {
+                        native.ThinkingConfig ??= new();
+                        native.ThinkingConfig.ThinkingLevel ??= level.ToUpperInvariant();
+                    }
 
                     if (mixedTools)
                     {
@@ -84,20 +96,6 @@ public sealed class GoogleModelProvider(ILogger<GoogleModelProvider> logger, Run
 
                     return native;
                 };
-
-                // The SDK maps effort and thought output to its native thinking configuration.
-                options.Reasoning ??= config.ChatOptions.Clone().Reasoning;
-
-                // Disabled reasoning cannot produce a thinking summary.
-                if (options.Reasoning?.Effort == ReasoningEffort.None)
-                {
-                    options.Reasoning.Output = null;
-                }
-                else if (config.SupportsThinking)
-                {
-                    options.Reasoning ??= new ReasoningOptions();
-                    options.Reasoning.Output ??= ReasoningOutput.Full;
-                }
             })
             .UseNativeReasoning(Type)
             .Build();
@@ -148,7 +146,8 @@ public sealed class GoogleModelProvider(ILogger<GoogleModelProvider> logger, Run
                 descriptors.Add(new ModelDescriptor
                 {
                     Id = modelName,
-                    ContextWindowSize = model.InputTokenLimit is int limit && limit > 0 ? limit : null
+                    ContextWindowSize = model.InputTokenLimit is int limit && limit > 0 ? limit : null,
+                    SupportsThinking = model.Thinking
                 });
             }
 

@@ -1,11 +1,26 @@
-﻿@inject IStringLocalizer<CommonText> CommonLoc
+﻿@implements IDisposable
+@inject IStringLocalizer<CommonText> CommonLoc
 
-<AppDialogShell Title="@Title">
+@* Shows a message, or runs Work under that message and replaces it with the result. Details stay above both. *@
+<AppDialogShell Title="@Title" Subtitle="@Subtitle" Icon="@Icon">
     <ChildContent>
-        <p class="whitespace-pre-wrap py-4" dir="auto">@Message</p>
+        @Details
+        @if (Work is null)
+        {
+            <p class="whitespace-pre-wrap py-4" dir="auto">@Message</p>
+        }
+        else
+        {
+            <div role="status" class="mt-5 alert alert-soft @(_result is null ? "alert-info" : _result.Value.Success ? "alert-success" : "alert-error")">
+                <span class="@(_result is null ? "loading loading-spinner loading-sm" : _result.Value.Success ? "iconify lucide--check size-5" : "iconify lucide--circle-alert size-5") shrink-0" aria-hidden="true"></span>
+                <span class="min-w-0 break-words" dir="auto">@(_result?.Message ?? Message)</span>
+            </div>
+        }
     </ChildContent>
     <FooterContent>
-        <button class="btn" @onclick="CloseDialog">@CommonLoc.GetOrDefault(CommonTextKeys.Ok, "Ok")</button>
+        <button class="btn" @onclick="CloseDialog">
+            @(Work is not null && _result is null ? CommonLoc.GetOrDefault(CommonTextKeys.Cancel, "Cancel") : CommonLoc.GetOrDefault(CommonTextKeys.Ok, "Ok"))
+        </button>
     </FooterContent>
 </AppDialogShell>
 
@@ -13,8 +28,29 @@
     [CascadingParameter]
     public DialogInstance DialogInstance { get; set; } = default!;
 
+    private readonly CancellationTokenSource _lifetime = new();
+    private (bool Success, string Message)? _result;
+
     private string? Title => DialogInstance.Get<string>("Title");
+    private string? Subtitle => DialogInstance.Get<string>("Subtitle");
+    private string? Icon => DialogInstance.Get<string>("Icon");
+    private RenderFragment? Details => DialogInstance.Get<RenderFragment>("Details");
     private string? Message => DialogInstance.Get<string>("Message");
+
+    private Func<CancellationToken, Task<(bool Success, string Message)>>? Work =>
+        DialogInstance.Get<Func<CancellationToken, Task<(bool Success, string Message)>>>("Work");
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Work is { } work) { _result = await work(_lifetime.Token); }
+    }
+
+    /// <summary>Closing the dialog cancels work that still runs.</summary>
+    public void Dispose()
+    {
+        _lifetime.Cancel();
+        _lifetime.Dispose();
+    }
 
     private void CloseDialog() => DialogInstance.Close(DialogResult.Ok);
 }

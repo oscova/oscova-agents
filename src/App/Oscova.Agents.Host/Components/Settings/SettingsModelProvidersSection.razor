@@ -11,6 +11,7 @@
 @inject ManagementApiClient ManagementApiClient
 @inject IStringLocalizer<SettingsText> Loc
 @inject IStringLocalizer<CommonText> CommonLoc
+@inject IStringLocalizer<ChatText> ChatLoc
 @inject ModelTestCircuitHandler CircuitLifetime
 @implements IDisposable
 
@@ -449,6 +450,7 @@ else
                     existing.InputCostPerMillionTokens = config.InputCostPerMillionTokens;
                     existing.OutputCostPerMillionTokens = config.OutputCostPerMillionTokens;
                     existing.SupportsThinking = config.SupportsThinking;
+                    existing.ReasoningEffort = config.ReasoningEffort;
                     // Existing providers retain edited durations, including clearing the override.
                     existing.OllamaKeepAlive = config.OllamaKeepAlive;
                     existing.ChatOptions = config.ChatOptions.Clone();
@@ -610,37 +612,7 @@ else
         try
         {
             using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token, CircuitLifetime.Disconnected);
-            var result = await ManagementApiClient.TestModelProviderAsync(provider, cancellation.Token);
-            state.Success = result.Success;
-            state.Message = result.Outcome switch
-            {
-                "skipped" => Loc[SettingsTextKeys.ModelProvidersTestSkipped],
-                "timedout" => Loc[SettingsTextKeys.ModelProvidersTestTimedOut],
-                "cancelled" => Loc[SettingsTextKeys.ModelProvidersTestCancelled],
-                "passed" when result.TestKind == "inference" => Loc[SettingsTextKeys.ModelProvidersTestInferencePassed,
-                    result.LoadMilliseconds?.ToString() ?? "?", result.InferenceMilliseconds?.ToString() ?? "?"],
-                "failed" when result.TestKind == "inference" && result.Reason == "model-unavailable" => Loc[SettingsTextKeys.ModelProvidersTestModelUnavailable],
-                "failed" when result.TestKind == "inference" => Loc[SettingsTextKeys.ModelProvidersTestInferenceFailed],
-                _ => result.Message
-            };
-            if (result.TestKind == "inference" && result.Success)
-            {
-                state.Message += " " + (result.Runtime?.Backend is { } backend
-                    ? Loc[SettingsTextKeys.ModelProvidersTestRuntime, backend, result.Runtime.Device ?? "?", result.Runtime.OffloadedLayers?.ToString() ?? "?"]
-                    : Loc[SettingsTextKeys.ModelProvidersTestPlacementUnknown]);
-            }
-
-            if (!result.CleanupConfirmed) { state.Message += " " + Loc[SettingsTextKeys.ModelProvidersTestCleanupUnconfirmed]; }
-        }
-        catch (OperationCanceledException)
-        {
-            state.Success = false;
-            state.Message = Loc[SettingsTextKeys.ModelProvidersTestCancelled];
-        }
-        catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException)
-        {
-            state.Success = false;
-            state.Message = ex.Message;
+            (state.Success, state.Message) = await ModelProviderTest.RunAsync(ManagementApiClient, provider, Loc, ChatLoc, cancellation.Token);
         }
         finally
         {

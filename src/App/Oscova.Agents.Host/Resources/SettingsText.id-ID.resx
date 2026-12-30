@@ -1561,11 +1561,14 @@ NODE_ENV=production</value></data>
   <data name="Updates.ApplicationUpdateInstalledColumn" xml:space="preserve"><value>Terpasang</value></data>
   <data name="Updates.ApplicationUpdateAvailableColumn" xml:space="preserve"><value>Tersedia</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortLabel" xml:space="preserve"><value>Upaya penalaran</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortNone" xml:space="preserve"><value>Tidak ada</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortMinimal" xml:space="preserve"><value>Minimal</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortLow" xml:space="preserve"><value>Rendah</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortMedium" xml:space="preserve"><value>Sedang</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortHigh" xml:space="preserve"><value>Tinggi</value></data>
-  <data name="Settings.ModelProviders.ReasoningEffortExtraHigh" xml:space="preserve"><value>Sangat tinggi</value></data>
-  <data name="Settings.ModelProviders.ReasoningEffortHelp" xml:space="preserve"><value>Default menggunakan Sedang untuk OpenAI saat keluaran pemikiran diaktifkan dan default model dalam kondisi lainnya. Model yang dipilih harus mendukung upaya yang dipilih.</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortXhigh" xml:space="preserve"><value>Sangat tinggi</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortHelp" xml:space="preserve"><value>Default menyerahkan pilihan kepada penyedia. Beberapa model kemudian tidak berpikir.</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortFetchHint" xml:space="preserve"><value>Pilih Ambil model untuk melihat apakah model ini memiliki tingkat upaya.</value></data>
   <data name="ModelProvidersAnthropicMaxOutputTokensDescription" xml:space="preserve"><value>Biarkan kosong untuk menggunakan batas maksimum model.</value></data>
   <data name="Plugins.NotAvailableOnPlatform" xml:space="preserve"><value>Plugin ini tidak tersedia di platform ini.</value></data>
 	<data name="Settings.Files.Encrypted"><value>Terenkripsi</value></data>
@@ -1580,11 +1583,14 @@ NODE_ENV=production</value></data>
   <data name="Settings.AdminOnlySettings" xml:space="preserve"><value>Pengaturan {0} hanya tersedia untuk administrator.</value></data>
   <data name="Settings.ModelProviders.FetchRecovery" xml:space="preserve"><value>Model tidak dapat dimuat. Periksa URL Dasar, koneksi penyedia, dan kunci API tersimpan, lalu ambil model lagi.</value></data>
   <data name="Settings.ModelProviders.MemoryFitUnknown" xml:space="preserve"><value>Perkiraan memori tidak tersedia. Anda tetap dapat menyimpan.</value></data>
-  <data name="Settings.ModelProviders.MemoryFitEstimateHelp" xml:space="preserve"><value>Ini hanya perkiraan kapasitas. Simpan, lalu uji. Pemeriksaan terpisah memerlukan memori tambahan saat model lain tetap dimuat.</value></data>
+  <data name="Settings.ModelProviders.MemoryFitEstimateHelp" xml:space="preserve"><value>Ini hanya perkiraan kapasitas. Pilih Uji untuk memeriksanya. Pemeriksaan terpisah memerlukan memori tambahan saat model lain tetap dimuat.</value></data>
   <data name="Settings.ModelProviders.ManagedHardware" xml:space="preserve"><value>Penyedia mengelola perangkat keras. Memori host tidak memprediksi runtime-nya.</value></data>
   <data name="Settings.ModelProviders.AdvancedOptions" xml:space="preserve"><value>Opsi lanjutan</value></data>
   <data name="Settings.ModelProviders.TestSkipped" xml:space="preserve"><value>Tes dilewati. Diagnostik lain mungkin berjalan atau prasyarat tidak tersedia.</value></data>
   <data name="Settings.ModelProviders.TestTimedOut" xml:space="preserve"><value>Waktu tes habis.</value></data>
+  <data name="Settings.ModelProviders.TestChatPassed" xml:space="preserve"><value>Penyedia menerima model dan pengaturan ini.</value></data>
+  <data name="Settings.ModelProviders.TestDialogTitle" xml:space="preserve"><value>Tes penyedia</value></data>
+  <data name="Settings.ModelProviders.TestRunning" xml:space="preserve"><value>Menguji model dan pengaturan ini…</value></data>
   <data name="Settings.ModelProviders.TestCancelled" xml:space="preserve"><value>Tes dibatalkan atau koneksi terputus. Eksekusi belum dikonfirmasi.</value></data>
   <data name="Settings.ModelProviders.TestCleanupUnconfirmed" xml:space="preserve"><value>Penghentian proses belum dikonfirmasi. Tes lain diblokir hingga proses keluar.</value></data>
   <data name="Settings.Plugins.HardwareSummary" xml:space="preserve"><value>Pengamatan perangkat keras</value></data>
@@ -1597,7 +1603,7 @@ NODE_ENV=production</value></data>
   <data name="Settings.ModelProviders.TestInferenceFailed" xml:space="preserve"><value>Inferensi lokal gagal. Periksa log server untuk penyebabnya. Kurangi konteks atau lapisan GPU, kosongkan memori GPU, atau instal edisi CPU lalu mulai ulang.</value></data>
   <data name="Settings.ModelProviders.TestRuntime" xml:space="preserve"><value>Backend teramati: {0}. Perangkat: {1}. Lapisan yang dialihkan: {2}.</value></data>
   <data name="Settings.ModelProviders.TestPlacementUnknown" xml:space="preserve"><value>Penempatan pada perangkat keras tidak dapat diverifikasi.</value></data>
-  <data name="Settings.ModelProviders.TestModelUnavailable" xml:space="preserve"><value>Pilih file model GGUF yang tersedia, simpan penyedia, lalu uji lagi.</value></data>
+  <data name="Settings.ModelProviders.TestModelUnavailable" xml:space="preserve"><value>Pilih file model GGUF yang tersedia, lalu uji lagi.</value></data>
   <data name="Settings.ModelProviders.WebSearch" xml:space="preserve">
     <value>Aktifkan pencarian web</value>
   </data>

@@ -2,7 +2,7 @@ using Oscova.Agents.Llm;
 
 namespace Oscova.Agents.Core.ApiContracts.ModelProviders;
 
-/// <summary>Transient outcome of an explicit connectivity or isolated inference test.</summary>
+/// <summary>Transient outcome of an explicit connection check, short chat request or isolated inference test.</summary>
 public sealed class ProviderTestResult
 {
     public bool Success => Outcome == "passed";

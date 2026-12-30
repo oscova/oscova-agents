@@ -8,6 +8,7 @@ using Microsoft.Extensions.Logging;
 using Oscova.Agents.Core.Settings;
 using Oscova.Agents.Credentials;
 using Oscova.Agents.Llm;
+using System.Text.Json;
 
 namespace Oscova.Agents.Infrastructure.Chat;
 
@@ -65,14 +66,8 @@ public sealed class AnthropicModelProvider(ILogger<AnthropicModelProvider> logge
                 options.MaxOutputTokens ??= config.ChatOptions.MaxOutputTokens ?? modelMaximum ?? UnlistedModelMaxOutputTokens;
 
                 // The adapter requests summarized thinking through the shared reasoning contract.
-                options.Reasoning ??= config.ChatOptions.Clone().Reasoning;
-                if (config.SupportsThinking)
-                {
-                    options.Reasoning ??= new ReasoningOptions();
-                    options.Reasoning.Output ??= ReasoningOutput.Full;
-                }
-
-                if (thinkingTypes is not null && CreateThinkingRequest(thinkingTypes, options.ModelId ?? modelId, options) is { } request)
+                var level = config.ApplySavedReasoning(options);
+                if (CreateThinkingRequest(thinkingTypes, options.ModelId ?? modelId, options, level) is { } request)
                 {
                     options.RawRepresentationFactory ??= _ => request;
                 }
@@ -98,46 +93,46 @@ public sealed class AnthropicModelProvider(ILogger<AnthropicModelProvider> logge
         }
     }
 
-    private static MessageCreateParams? CreateThinkingRequest(ThinkingTypes types, string modelId, ChatOptions options)
+    // Sends only the thinking kind, off form and level that the model reports. A null result leaves the request to the adapter.
+    private static MessageCreateParams? CreateThinkingRequest(ThinkingTypes? types, string modelId, ChatOptions options, string? level)
     {
-        var reasoning = options.Reasoning;
-        if (reasoning?.Effort is ReasoningEffort.None)
-        {
-            // Sonnet 5.5 rejects disabled, the adapter's default for None.
-            return types.Disabled.Supported || !types.BetweenTools.Supported
-                ? null
-                : new MessageCreateParams { Model = modelId, MaxTokens = options.MaxOutputTokens!.Value, Messages = [], Thinking = new BetaThinkingConfigBetweenTools() };
-        }
-
-        if (!types.Adaptive.Supported)
-        {
-            return null;
-        }
-
-        // Saving a memory or toggling a tool changes the system prompt or tool list, which voids earlier thinking signatures.
-        // These models think even when thinking is unticked, so every request asks the API to drop stale blocks instead of failing.
-        var thinking = new BetaThinkingConfigAdaptive
-        {
-            Display = reasoning?.Output is ReasoningOutput.Summary or ReasoningOutput.Full ? Display.Summarized : Display.Omitted,
-            BlockBinding = new BetaThinkingBlockBinding { PrefixMismatchBehavior = BetaThinkingPrefixMismatchBehavior.DropBlock }
-        };
-        Effort? effort = reasoning?.Effort switch
-        {
-            ReasoningEffort.Low => Effort.Low,
-            ReasoningEffort.Medium => Effort.Medium,
-            ReasoningEffort.High => Effort.High,
-            ReasoningEffort.ExtraHigh => Effort.Xhigh,
-            _ => null
-        };
-        return new MessageCreateParams
+        MessageCreateParams Request(BetaThinkingConfigParam? thinking) => new()
         {
             Model = modelId,
             MaxTokens = options.MaxOutputTokens!.Value,
             Messages = [],
             Thinking = thinking,
-            OutputConfig = effort is { } value ? new BetaOutputConfig { Effort = value } : null,
-            Betas = [AnthropicBeta.ThinkingBindingControls2026_08_01]
+            OutputConfig = level is null ? null : new BetaOutputConfig { Effort = level }
         };
+
+        var off = options.Reasoning?.Effort is ReasoningEffort.None;
+        if (off && types is { Adaptive.Supported: true, Disabled.Supported: true })
+        {
+            return null;
+        }
+
+        if (off && types is { Adaptive.Supported: true, BetweenTools.Supported: true })
+        {
+            // Sonnet 5.5 rejects disabled, the adapter's default for None.
+            return Request(new BetaThinkingConfigBetweenTools());
+        }
+
+        // Without a reported off form the model keeps thinking, so its earlier thinking stays in the history.
+        if (off || types?.Adaptive.Supported == false) { options.Reasoning = null; }
+
+        if (types is null) { return level is null ? null : Request(null); }
+
+        // The adapter's other thinking kind and every level are refused by models without adaptive thinking.
+        if (!types.Adaptive.Supported) { return null; }
+
+        // Saving a memory or toggling a tool changes the system prompt or tool list, which voids earlier thinking signatures.
+        // These models think even when thinking is unticked, so every request asks the API to drop stale blocks instead of failing.
+        var request = Request(new BetaThinkingConfigAdaptive
+        {
+            Display = options.Reasoning?.Output is ReasoningOutput.Summary or ReasoningOutput.Full ? Display.Summarized : Display.Omitted,
+            BlockBinding = new BetaThinkingBlockBinding { PrefixMismatchBehavior = BetaThinkingPrefixMismatchBehavior.DropBlock }
+        });
+        return request with { Betas = [AnthropicBeta.ThinkingBindingControls2026_08_01] };
     }
 
     public ValueTask<IEmbeddingGenerator<string, Embedding<float>>> CreateEmbeddingGeneratorAsync(
@@ -163,13 +158,11 @@ public sealed class AnthropicModelProvider(ILogger<AnthropicModelProvider> logge
             var client = BuildClient(config, apiKey);
             var modelListPage = await client.Models.List(cancellationToken: cancellationToken).ConfigureAwait(false);
 
-            // Anthropic's listing exposes ids only; no context window or capability metadata.
             return [.. modelListPage.Items
-                .Select(model => model.ID)
-                .Where(modelId => !string.IsNullOrWhiteSpace(modelId))
-                .Distinct(StringComparer.Ordinal)
-                .OrderBy(modelId => modelId, StringComparer.Ordinal)
-                .Select(modelId => new ModelDescriptor { Id = modelId })];
+                .Where(model => !string.IsNullOrWhiteSpace(model.ID))
+                .DistinctBy(model => model.ID, StringComparer.Ordinal)
+                .OrderBy(model => model.ID, StringComparer.Ordinal)
+                .Select(DescribeModel)];
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -180,6 +173,25 @@ public sealed class AnthropicModelProvider(ILogger<AnthropicModelProvider> logge
             _logger.LogWarning(ex, "Failed to fetch Anthropic models from {BaseUrl}", ResolveEndpoint(config));
             return [];
         }
+    }
+
+    // Oscova sends only adaptive thinking, so a model without it is reported as not thinking.
+    private static ModelDescriptor DescribeModel(ModelInfo model)
+    {
+        var types = model.Capabilities?.Thinking.Types;
+        IEnumerable<string> off = types is { Disabled.Supported: true } or { BetweenTools.Supported: true } ? ["none"] : [];
+        return new ModelDescriptor
+        {
+            Id = model.ID,
+            ContextWindowSize = model.MaxInputTokens is > 0 ? (int)model.MaxInputTokens : null,
+            SupportsImages = model.Capabilities?.ImageInput.Supported,
+            SupportsThinking = types?.Adaptive.Supported,
+            // Each effort entry is named after its level, so a level Anthropic adds later appears by itself.
+            ReasoningEffortLevels = types is null ? null : !types.Adaptive.Supported ? [] :
+                [.. off, .. model.Capabilities!.Effort.RawData
+                    .Where(entry => entry.Value.ValueKind == JsonValueKind.Object && entry.Value.GetProperty("supported").GetBoolean())
+                    .Select(entry => entry.Key)]
+        };
     }
 
     public async Task<(bool Success, string Message)> TestAsync(

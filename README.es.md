@@ -50,7 +50,7 @@ Las conversaciones, las llamadas a herramientas, las ejecuciones de tareas y la 
 
 ## Qué sale de tu equipo
 
-Los modelos locales son la opción por defecto: Ollama, LM Studio, LLamaSharp, Foundry Local o cualquier servidor de tu equipo o de tu red con una API compatible con la de OpenAI. Los proveedores en la nube solo se usan si tú los activas, y el Egress Audit muestra cada ocasión en que se enviaron datos fuera del equipo. Oscova no envía estadísticas de uso ni informes de fallos.
+Los modelos locales son la opción por defecto: Ollama, LM Studio, LLamaSharp, Foundry Local o cualquier servidor de tu equipo o de tu red con una API compatible con la de OpenAI. Los proveedores en la nube solo se usan si tú los activas, y el Egress Audit muestra cada ocasión en que se enviaron datos fuera del equipo. **Fetch models** también puede descargar el catálogo público de models.dev. Esa solicitud no incluye cuentas, claves ni chats. Oscova no envía estadísticas de uso ni informes de fallos.
 
 Compruébalo tú mismo: [Verifica que nada sale de tu equipo](https://oscova.ai/docs/articles/user-guide/settings-and-admin/verify-nothing-leaves.html) (en inglés) incluye los comandos de captura y los hosts que deberías ver.
 

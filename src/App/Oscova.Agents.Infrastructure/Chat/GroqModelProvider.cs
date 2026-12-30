@@ -17,6 +17,9 @@ public sealed class GroqModelProvider(
 
     public override string Type => ModelProviderKeys.Groq;
 
+    /// <inheritdoc />
+    public override string? ModelCatalogId => "groq";
+
     // Groq serves no embedding models, so it stays out of the embedding provider choices.
     public override bool SupportsEmbedding => false;
 

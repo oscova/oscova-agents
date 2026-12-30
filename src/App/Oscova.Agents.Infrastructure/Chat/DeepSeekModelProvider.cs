@@ -26,10 +26,6 @@ public sealed class DeepSeekModelProvider(
 
     public IReadOnlyList<ModelProviderBooleanOption> BooleanOptions { get; } = [WebSearchOption];
 
-    /// <summary>Reports documented effort levels for models entered without running discovery.</summary>
-    public static IReadOnlyList<string> GetDefaultEffortLevels(string? modelId) =>
-        modelId is "deepseek-flash" or "deepseek-v4-pro" ? ["low", "high", "max"] : [];
-
     public override string Type => ModelProviderKeys.DeepSeek;
 
     public override string DefaultModel => "deepseek-flash";
@@ -50,25 +46,28 @@ public sealed class DeepSeekModelProvider(
         {
             var search = WebSearchOption.IsEnabled(config) && runs.Current?.AirGapped != true &&
                 call?.Tools is not null && call.ToolMode is null or AutoChatToolMode;
-            var effort = call?.Reasoning?.Effort ?? config.ChatOptions.Reasoning?.Effort;
+            var effective = call?.Clone() ?? new ChatOptions();
+            var level = config.ApplySavedReasoning(effective);
+            var thinking = config.SupportsThinking && effective.Reasoning?.Effort is not ReasoningEffort.None;
 
             if (search && model == "deepseek-v4-pro")
             {
 #pragma warning disable OPENAI001
                 var native = new ResponsesClientOptions { Endpoint = ResolveEndpoint(config) };
-                native.AddPolicy(new DeepSeekReasoningChatClient.RequestPolicy(history, config.SupportsThinking, effort, search, true), PipelinePosition.PerCall);
+                native.AddPolicy(new DeepSeekReasoningChatClient.RequestPolicy(history, thinking, level, search, true), PipelinePosition.PerCall);
                 return new ResponsesFailureChatClient(new ResponsesClient(credential, native).AsIChatClient(model));
 #pragma warning restore OPENAI001
             }
 
             // Flash permits local functions alongside search only in thinking mode.
-            search = search && model == "deepseek-flash" && (config.SupportsThinking || !call!.Tools!.OfType<AIFunctionDeclaration>().Any());
+            search = search && model == "deepseek-flash" && (thinking || !call!.Tools!.OfType<AIFunctionDeclaration>().Any());
             var options = BuildClientOptions(config);
-            options.AddPolicy(new DeepSeekReasoningChatClient.RequestPolicy(history, config.SupportsThinking, effort, search, false), PipelinePosition.PerCall);
+            options.AddPolicy(new DeepSeekReasoningChatClient.RequestPolicy(history, thinking, level, search, false), PipelinePosition.PerCall);
             return new SdkChatClient(model, credential, options).AsIChatClient();
         }
 
-        return ValueTask.FromResult<IChatClient>(new DeepSeekReasoningChatClient(BuildChatCompletionsClient(model, credential, config), CreateClient));
+        return ValueTask.FromResult(new DeepSeekReasoningChatClient(BuildChatCompletionsClient(model, credential, config), CreateClient)
+            .AsBuilder().UseProviderRejection(ProviderRejection.IsOpenAiRejection).Build());
     }
 
     /// <inheritdoc />

@@ -131,6 +131,13 @@ public static class DependencyInjection
             client.DefaultRequestHeaders.UserAgent.ParseAdd("Oscova-Agents/1.0");
             client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
         });
+        // The catalog is about twelve times smaller compressed.
+        serviceCollection.AddHttpClient(ModelsDevCatalog.ClientName, client =>
+        {
+            client.BaseAddress = new Uri("https://models.dev/");
+            client.Timeout = TimeSpan.FromSeconds(15);
+        }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AutomaticDecompression = DecompressionMethods.All });
+        serviceCollection.AddSingleton<IModelDetailsCatalog, ModelsDevCatalog>();
         serviceCollection.AddHttpClient("web_fetch", client => client.Timeout = TimeSpan.FromSeconds(30))
         .ConfigurePrimaryHttpMessageHandler(sp => new SocketsHttpHandler
         {

@@ -40,6 +40,7 @@ public class AppService(
     string userId,
     ICredentialService credentialService,
     IModelProviderCatalog modelProviderCatalog,
+    IModelDetailsCatalog modelDetailsCatalog,
     IMcpServerHub mcpServerHub,
     IAgentDefinitionRepository agentDefinitionStore,
     IUserDirectoryService userDirectoryService,
@@ -454,7 +455,6 @@ public class AppService(
                         ? Math.Min(runLimit, fallbackLimit)
                         : options.MaxOutputTokens ?? fallbackOptions.MaxOutputTokens;
                     options.Seed = fallbackOptions.Seed;
-                    options.Reasoning = fallbackOptions.Clone().Reasoning;
                     options.AllowMultipleToolCalls = fallbackOptions.AllowMultipleToolCalls;
                 });
             };
@@ -930,7 +930,27 @@ public class AppService(
 
             var apiKey = await ResolveProviderCredentialAsync(config, cancellationToken).ConfigureAwait(false);
             var result = await provider.TestAsync(config, apiKey, cancellationToken).ConfigureAwait(false);
-            return new() { Outcome = result.Success ? "passed" : "failed", Message = result.Message };
+            // Status probes, shared providers and embedding models stop at the connection check, which costs nothing.
+            if (!result.Success || passive || llmSettings.OwnerOf(config.Id) != llmSettings || llmSettings.OwnedEmbeddingProviderIds.Contains(config.Id))
+            {
+                return new() { Outcome = result.Success ? "passed" : "failed", Message = result.Message };
+            }
+
+            // One small request with the saved chat settings proves that the provider accepts them.
+            ThrowIfAirGappedCloudProvider(config, provider, privacySettings.IsLocalOnly);
+            using var client = await provider.CreateClientAsync(config, apiKey, cancellationToken).ConfigureAwait(false);
+            var options = config.ChatOptions.Clone();
+            options.MaxOutputTokens = 16;
+            // Some failures arrive only inside a streamed reply.
+            await foreach (var _ in client.GetStreamingResponseAsync("Hi", options, cancellationToken).ConfigureAwait(false)) { }
+
+            return new() { Outcome = "passed", TestKind = "chat", Message = "The provider accepted this model and these settings." };
+        }
+        catch (ModelProviderRequestRejectedException ex)
+        {
+            // The message shown to the user points to the log for the provider's own reason.
+            logger.LogInformation(ex.InnerException, "Provider {Provider} rejected the test request.", config.Name);
+            return new() { Message = ex.Message, TestKind = "chat", Reason = "request-rejected" };
         }
         catch (OperationCanceledException) { return new() { Outcome = "cancelled", Reason = "request-cancelled", Message = "The provider test was cancelled." }; }
         catch (Exception ex)
@@ -984,7 +1004,7 @@ public class AppService(
             return new AvailableModelsResult
             {
                 Success = true,
-                Models = shapedModels
+                Models = await FillModelDetailsAsync(provider, config, shapedModels, cancellationToken).ConfigureAwait(false)
             };
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -996,6 +1016,25 @@ public class AppService(
             logger.LogError(ex, "Model discovery failed for provider type {ProviderType}.", config.Type);
             return new AvailableModelsResult { Success = false, Message = ex.Message };
         }
+    }
+
+    // The provider's own report always wins. Offline mode and local providers never reach the public catalog.
+    private async Task<IList<ModelDescriptor>> FillModelDetailsAsync(
+        IModelProvider provider, ModelProviderConfig config, List<ModelDescriptor> models, CancellationToken cancellationToken)
+    {
+        if (provider.ModelCatalogId is not { } groupId || privacySettings.IsLocalOnly || ClassifyEgress(config) != EgressClass.Cloud)
+        {
+            return models;
+        }
+
+        var known = await modelDetailsCatalog.GetModelsAsync(groupId, cancellationToken).ConfigureAwait(false);
+        return [.. models.Select(model => known.GetValueOrDefault(model.Id) is not { } details ? model : model with
+        {
+            ReasoningEffortLevels = model.ReasoningEffortLevels ?? details.ReasoningEffortLevels,
+            SupportsThinking = model.SupportsThinking ?? details.SupportsThinking,
+            SupportsImages = model.SupportsImages ?? details.SupportsImages,
+            ContextWindowSize = model.ContextWindowSize ?? details.ContextWindowSize
+        })];
     }
 
     private static int GetModelMetadataScore(ModelDescriptor model)

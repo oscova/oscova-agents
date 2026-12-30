@@ -21,6 +21,8 @@
 @inject ManagementApiClient ManagementApiClient
 @inject IStringLocalizer<SettingsText> Loc
 @inject IStringLocalizer<CommonText> CommonLoc
+@inject IStringLocalizer<ChatText> ChatLoc
+@inject ModelTestCircuitHandler CircuitLifetime
 
 <AppDialogShell Title="@(_managingCredentials ? Loc.GetOrDefault(SettingsTextKeys.CredentialsSavedCredentialsTitle, "Saved Credentials") : DialogTitle)"
                 MaxWidthClass="max-w-2xl"
@@ -147,6 +149,7 @@
                                     <input id="base-url" class="grow focus:outline-0"
                                            @bind="_config.BaseUrl"
                                            type="url"
+                                           aria-invalid="@(HasInvalidBaseUrl ? "true" : null)"
                                            placeholder="@GetBaseUrlPlaceholder()" />
                                 </label>
                                 <div class="validator-hint hidden mt-1 text-xs leading-snug whitespace-normal break-words">@Loc.GetOrDefault(SettingsTextKeys.ModelProvidersBaseUrlInvalid, "Please enter a valid URL")</div>
@@ -164,7 +167,7 @@
                                 <label class="input w-full min-w-0 validator">
                                     <span class="iconify lucide--box text-base-content/60 size-4.5"></span>
                                     <input id="model-id" class="min-w-0 grow focus:outline-0"
-                                           @bind="_config.ModelId" @bind:event="oninput" @bind:after="() => _modelDownloadError = null"
+                                           @bind="ModelId" @bind:event="oninput" @bind:after="() => _modelDownloadError = null"
                                            required
                                            placeholder="@GetModelIdPlaceholder()" />
                                 </label>
@@ -208,7 +211,7 @@
                                 </button>
                             </div>
 
-                            @if (_availableRemoteModels.Count > 0)
+                            @if (HasFetchedModels)
                             {
                                 <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
                                     <div class="form-control w-full md:col-span-2">
@@ -323,42 +326,21 @@
                                     <input type="checkbox" class="checkbox" @bind="_config.SupportsThinking" />
                                     <span class="label-text">@Loc.GetOrDefault(SettingsTextKeys.ModelProvidersSupportsThinkingLabel, "Supports thinking outputs")</span>
                                 </label>
-                                @if (_config.Type is ModelProviderKeys.Anthropic or ModelProviderKeys.OpenAI or ModelProviderKeys.Google || DeepSeekEfforts.Count > 0)
+                                @if (ShowsReasoningEffort)
                                 {
                                     <label class="label" for="reasoning-effort">@Loc.GetOrDefault(SettingsTextKeys.ModelProvidersReasoningEffortLabel, "Reasoning effort")</label>
-                                    <select id="reasoning-effort" class="select select-bordered w-full" @bind="ReasoningEffortValue" disabled="@(_config.Type == ModelProviderKeys.DeepSeek && !_config.SupportsThinking)">
-                                        <option value="">@Loc.GetOrDefault(SettingsTextKeys.ModelProvidersDefaultBadge, "Default")</option>
-                                        @if (_config.Type == ModelProviderKeys.DeepSeek)
+                                    <select id="reasoning-effort" class="select select-bordered w-full" @bind="ReasoningEffortValue">
+                                        <option value="">@EffortLabel(null)</option>
+                                        @foreach (var level in ReasoningEffortOptions)
                                         {
-                                            @foreach (var level in DeepSeekEfforts)
-                                            {
-                                                @switch (level)
-                                                {
-                                                    case "low":
-                                                        <option value="Low">@Loc[SettingsTextKeys.ModelProvidersReasoningEffortLow]</option>
-                                                        break;
-                                                    case "high":
-                                                        <option value="High">@Loc[SettingsTextKeys.ModelProvidersReasoningEffortHigh]</option>
-                                                        break;
-                                                    case "max":
-                                                        <option value="ExtraHigh">@Loc[SettingsTextKeys.ModelProvidersReasoningEffortMax]</option>
-                                                        break;
-                                                }
-                                            }
-                                        }
-                                        else
-                                        {
-                                            <option value="None">@Loc.GetOrDefault(SettingsTextKeys.ModelProvidersFallbackNoneOption, "None")</option>
-                                            <option value="Low">@Loc.GetOrDefault(SettingsTextKeys.ModelProvidersReasoningEffortLow, "Low")</option>
-                                            <option value="Medium">@Loc.GetOrDefault(SettingsTextKeys.ModelProvidersReasoningEffortMedium, "Medium")</option>
-                                            <option value="High">@Loc.GetOrDefault(SettingsTextKeys.ModelProvidersReasoningEffortHigh, "High")</option>
-                                            @if (_config.Type != ModelProviderKeys.Google)
-                                            {
-                                                <option value="ExtraHigh">@Loc.GetOrDefault(SettingsTextKeys.ModelProvidersReasoningEffortExtraHigh, "Extra high")</option>
-                                            }
+                                            <option @key="level" value="@level">@EffortLabel(level)</option>
                                         }
                                     </select>
-                                    <p class="text-xs mt-2 opacity-60">@Loc.GetOrDefault(SettingsTextKeys.ModelProvidersReasoningEffortHelp, "Default uses Medium for OpenAI with thinking outputs enabled and the model default otherwise. The selected model must support the chosen effort.")</p>
+                                    <p class="text-xs mt-2 opacity-60">@Loc.GetOrDefault(SettingsTextKeys.ModelProvidersReasoningEffortHelp, "Default leaves the choice to the provider. Some models then do not think.")</p>
+                                    @if (!HasFetchedModels)
+                                    {
+                                        <p class="text-xs mt-2 opacity-60">@Loc.GetOrDefault(SettingsTextKeys.ModelProvidersReasoningEffortFetchHint, "Select Fetch models to see whether this model has effort levels.")</p>
+                                    }
                                 }
                             </div>
                         </div>
@@ -745,6 +727,9 @@
         }
         else
         {
+        <button class="btn btn-outline me-auto" type="button" disabled="@string.IsNullOrWhiteSpace(ModelId)" @onclick="TestAsync">
+            @Loc.GetOrDefault(SettingsTextKeys.ModelProvidersTestButton, "Test")
+        </button>
         <button class="btn" type="button" @onclick="Cancel">@CommonLoc.GetOrDefault(CommonTextKeys.Cancel, "Cancel")</button>
         <button class="btn btn-primary" type="button" @onclick="Save">@CommonLoc.GetOrDefault(CommonTextKeys.Save, "Save")</button>
         }
@@ -798,17 +783,75 @@
     private int _activeTab;
     private bool _managingCredentials;
 
-    private IReadOnlyList<string> DeepSeekEfforts => _config.Type == ModelProviderKeys.DeepSeek
-        ? _availableRemoteModels.FirstOrDefault(model => model.Id == _config.ModelId)?.ReasoningEffortLevels
-            ?? DeepSeekModelProvider.GetDefaultEffortLevels(_config.ModelId)
-        : [];
+    // A level belongs to its model, so another model starts on Default.
+    private string? ModelId
+    {
+        get => _config.ModelId;
+        set
+        {
+            if (value != _config.ModelId) { _config.ReasoningEffort = null; }
+
+            _config.ModelId = value;
+        }
+    }
+
+    // Fetched details count only at the address they came from.
+    private bool HasFetchedModels => _availableModelsSource is { } source && source.Type == _config.Type && source.BaseUrl == _config.BaseUrl;
+
+    private ModelDescriptor? FetchedModel => HasFetchedModels ? _availableRemoteModels.FirstOrDefault(model => model.Id == ModelId?.Trim()) : null;
+
+    private string? SavedReasoningEffort => _originalConfig?.Type == _config.Type && _originalConfig.ModelId == ModelId ? _originalConfig.ReasoningEffort : null;
+
+    // The saved and the chosen level stay selectable when the model does not report them.
+    private IEnumerable<string> ReasoningEffortOptions =>
+        (FetchedModel?.ReasoningEffortLevels ?? []).Union(new[] { SavedReasoningEffort, _config.ReasoningEffort }.OfType<string>());
+
+    // An empty report means that the model has no levels.
+    private bool ShowsReasoningEffort => _config.SupportsThinking && _config.Type != ModelProviderKeys.Local
+        && (FetchedModel?.ReasoningEffortLevels is null || ReasoningEffortOptions.Any());
+
+    private string EffortLabel(string? level) => level is null
+        ? Loc.GetOrDefault(SettingsTextKeys.ModelProvidersDefaultBadge, "Default")
+        : Loc.GetOrDefault(SettingsTextKeys.ModelProvidersReasoningEffortPrefix + char.ToUpperInvariant(level[0]) + level[1..], level);
 
     private string ReasoningEffortValue
     {
-        get => _config.ChatOptions.Reasoning?.Effort?.ToString() ?? string.Empty;
-        set => UpdateChatOptions(options => options.Reasoning = Enum.TryParse<ReasoningEffort>(value, out var effort)
-            ? new ReasoningOptions { Effort = effort }
-            : null);
+        get => _config.ReasoningEffort ?? string.Empty;
+        set => _config.ReasoningEffort = NormalizeOptionalText(value);
+    }
+
+    /// <summary>Tests the settings on screen without saving them. The dialog opens at once and closing it cancels the test.</summary>
+    private async Task TestAsync()
+    {
+        if (!Validate()) { return; }
+
+        var tested = _config.Clone();
+        RenderFragment details =
+            @<dl class="grid gap-3 text-sm sm:grid-cols-[11rem_minmax(0,1fr)]">
+                <dt class="text-base-content/60">@Loc.GetOrDefault(SettingsTextKeys.ModelProvidersModelIdLabel, "Model ID")</dt>
+                <dd class="font-mono text-xs break-all">@tested.ModelId</dd>
+                <dt class="text-base-content/60">@Loc.GetOrDefault(SettingsTextKeys.ModelProvidersBaseUrlLabel, "Base URL")</dt>
+                <dd class="font-mono text-xs break-all">@(NormalizeOptionalText(tested.BaseUrl) ?? Loc.GetOrDefault(SettingsTextKeys.ModelProvidersEndpointDefault, "Default endpoint"))</dd>
+                @if (ShowsReasoningEffort)
+                {
+                    <dt class="text-base-content/60">@Loc.GetOrDefault(SettingsTextKeys.ModelProvidersReasoningEffortLabel, "Reasoning effort")</dt>
+                    <dd>@EffortLabel(tested.ReasoningEffort)</dd>
+                }
+            </dl>;
+        Func<CancellationToken, Task<(bool Success, string Message)>> work = async closed =>
+        {
+            using var run = CancellationTokenSource.CreateLinkedTokenSource(closed, CircuitLifetime.Disconnected);
+            return await ModelProviderTest.RunAsync(ManagementApiClient, tested, Loc, ChatLoc, run.Token);
+        };
+        await DialogService.ShowAsync<InfoDialog>(new Dictionary<string, object?>
+        {
+            ["Title"] = tested.Name,
+            ["Subtitle"] = Loc.GetOrDefault(SettingsTextKeys.ModelProvidersTestDialogTitle, "Provider test"),
+            ["Icon"] = "lucide:stethoscope",
+            ["Details"] = details,
+            ["Message"] = Loc.GetOrDefault(SettingsTextKeys.ModelProvidersTestRunning, "Testing this model and these settings…"),
+            ["Work"] = work
+        });
     }
 
     private double _temperatureValue;
@@ -846,10 +889,7 @@
     private ModelDescriptor? SelectedAvailableModel => _availableRemoteModels.FirstOrDefault(model =>
         string.Equals(model.Id, _selectedAvailableModel, StringComparison.Ordinal));
     private bool SupportsSelectedProviderDownload => FindProviderDefault(_config.Type)?.SupportsModelDownload == true;
-    private bool IsCurrentModelInstalled => _availableModelsSource is { } source
-        && source.Type == _config.Type && source.BaseUrl == _config.BaseUrl
-        && _availableRemoteModels.Any(model => model.IsInstalled == true
-            && string.Equals(model.Id, _config.ModelId?.Trim(), StringComparison.Ordinal));
+    private bool IsCurrentModelInstalled => FetchedModel?.IsInstalled == true;
     private bool SupportsFitIndicator => Providers.Find(_config.Type) is IModelHardwareProvider || _config.Type is ModelProviderKeys.Ollama or ModelProviderKeys.Local;
     private long? EstimatedFootprint
     {
@@ -977,6 +1017,7 @@
 
         var providerDefault = FindProviderDefault(type);
         _config.ModelId = providerDefault?.DefaultModel ?? string.Empty;
+        _config.ReasoningEffort = null;
         _selectedAvailableModel = string.Empty;
         _selectedLocalModel = string.Empty;
 
@@ -993,29 +1034,25 @@
         DialogInstance.Close<ModelProviderConfig>(DialogResult.Cancel, null);
     }
 
-    private async Task Save()
+    private void Save()
+    {
+        if (Validate()) { DialogInstance.Close(DialogResult.Ok, _config.Clone()); }
+    }
+
+    private bool HasInvalidBaseUrl => _config.Type != ModelProviderKeys.Local
+        && !string.IsNullOrWhiteSpace(_config.BaseUrl) && !Uri.TryCreate(_config.BaseUrl, UriKind.Absolute, out _);
+
+    // Save and Test accept the same settings.
+    private bool Validate()
     {
         _providerErrors = ModelProviderValidation.Validate(_config, Providers.Find(_config.Type), _originalConfig);
-        if (_providerErrors.Count > 0) { return; }
-
-        if (string.IsNullOrWhiteSpace(_config.Name) || string.IsNullOrWhiteSpace(_config.ModelId))
+        var isProviderTabInvalid = _providerErrors.Count > 0 || string.IsNullOrWhiteSpace(_config.Name) || string.IsNullOrWhiteSpace(_config.ModelId)
+            || HasInvalidBaseUrl || _config.ContextWindowSize < 0 || _inputCostHasError || _outputCostHasError;
+        if (isProviderTabInvalid || _maxTokensHasError || _seedHasError)
         {
-            return;
-        }
-
-        if (_config.Type != ModelProviderKeys.Local && !string.IsNullOrWhiteSpace(_config.BaseUrl) && !Uri.TryCreate(_config.BaseUrl, UriKind.Absolute, out _))
-        {
-            return;
-        }
-
-        if (_config.ContextWindowSize < 0)
-        {
-            return;
-        }
-
-        if (_maxTokensHasError || _seedHasError || _inputCostHasError || _outputCostHasError)
-        {
-            return;
+            // Both buttons work from either tab, so show the one that holds the invalid field.
+            _activeTab = isProviderTabInvalid ? 0 : 1;
+            return false;
         }
 
         if (_config.Type == ModelProviderKeys.Ollama)
@@ -1027,8 +1064,7 @@
             _config.OllamaKeepAlive = null;
         }
 
-        var config = _config.Clone();
-        DialogInstance.Close(DialogResult.Ok, config);
+        return true;
     }
 
     private static string? NormalizeOptionalText(string? value)
@@ -1215,6 +1251,7 @@
     private void ResetChatOptionsToDefaults()
     {
         _config.ChatOptions = new ChatOptions();
+        _config.ReasoningEffort = null;
         SyncChatOptionsEditors();
     }
 
@@ -1275,7 +1312,7 @@
             return Task.CompletedTask;
         }
 
-        _config.ModelId = _selectedAvailableModel;
+        ModelId = _selectedAvailableModel;
         _modelDownloadError = null;
 
         // Pre-fill the typed fields from the descriptor that already arrived with the fetch (no
@@ -1313,7 +1350,7 @@
 
         var requestConfig = _config.Clone();
         requestConfig.ModelId = _config.ModelId.Trim();
-        _config.ModelId = requestConfig.ModelId;
+        ModelId = requestConfig.ModelId;
         _modelDownloadError = null;
         var parameters = new Dictionary<string, object?>
         {
@@ -1448,16 +1485,7 @@
                 : null;
         }
 
-        if (_config.Type != ModelProviderKeys.Ollama || _isFetchingAvailableModels
-            || _availableModelsSource is not { } source
-            || source.Type != _config.Type || source.BaseUrl != _config.BaseUrl)
-        {
-            return null;
-        }
-
-        var descriptor = _availableRemoteModels.FirstOrDefault(model =>
-            string.Equals(model.Id, _config.ModelId, StringComparison.Ordinal));
-        return descriptor is { SizeBytes: > 0, KvCacheBytesPerToken: > 0 }
+        return _config.Type == ModelProviderKeys.Ollama && FetchedModel is { SizeBytes: > 0, KvCacheBytesPerToken: > 0 } descriptor
             ? new ModelSizing(descriptor.SizeBytes.Value, descriptor.KvCacheBytesPerToken.Value)
             : null;
     }

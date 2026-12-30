@@ -1561,11 +1561,14 @@ NODE_ENV=production</value></data>
   <data name="Updates.ApplicationUpdateInstalledColumn" xml:space="preserve"><value>نصب شدہ</value></data>
   <data name="Updates.ApplicationUpdateAvailableColumn" xml:space="preserve"><value>دستیاب</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortLabel" xml:space="preserve"><value>استدلال کی کوشش</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortNone" xml:space="preserve"><value>کوئی نہیں</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortMinimal" xml:space="preserve"><value>کم سے کم</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortLow" xml:space="preserve"><value>کم</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortMedium" xml:space="preserve"><value>درمیانی</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortHigh" xml:space="preserve"><value>زیادہ</value></data>
-  <data name="Settings.ModelProviders.ReasoningEffortExtraHigh" xml:space="preserve"><value>بہت زیادہ</value></data>
-  <data name="Settings.ModelProviders.ReasoningEffortHelp" xml:space="preserve"><value>ڈیفالٹ اختیار OpenAI میں سوچ کے آؤٹ پٹ فعال ہونے پر درمیانی اور بصورت دیگر ماڈل کا ڈیفالٹ استعمال کرتا ہے۔ منتخب ماڈل کو منتخب کوشش کی حمایت کرنی چاہیے۔</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortXhigh" xml:space="preserve"><value>بہت زیادہ</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortHelp" xml:space="preserve"><value>ڈیفالٹ اختیار انتخاب فراہم کنندہ پر چھوڑتا ہے۔ کچھ ماڈل پھر سوچتے نہیں ہیں۔</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortFetchHint" xml:space="preserve"><value>یہ دیکھنے کے لیے کہ اس ماڈل میں کوشش کی سطحیں ہیں یا نہیں، ماڈلز حاصل کریں منتخب کریں۔</value></data>
   <data name="ModelProvidersAnthropicMaxOutputTokensDescription" xml:space="preserve"><value>ماڈل کی زیادہ سے زیادہ حد استعمال کرنے کے لیے خالی چھوڑیں۔</value></data>
   <data name="Plugins.NotAvailableOnPlatform" xml:space="preserve"><value>یہ پلگ اِن اس پلیٹ فارم پر دستیاب نہیں ہے۔</value></data>
 	<data name="Settings.Files.Encrypted"><value>خفیہ کردہ</value></data>
@@ -1580,11 +1583,14 @@ NODE_ENV=production</value></data>
   <data name="Settings.AdminOnlySettings" xml:space="preserve"><value>{0} کی ترتیبات صرف منتظمین کے لیے دستیاب ہیں۔</value></data>
   <data name="Settings.ModelProviders.FetchRecovery" xml:space="preserve"><value>ماڈلز لوڈ نہیں ہو سکے۔ بنیادی URL، فراہم کنندہ کا کنکشن اور محفوظ API کلید چیک کریں، پھر ماڈلز دوبارہ حاصل کریں۔</value></data>
   <data name="Settings.ModelProviders.MemoryFitUnknown" xml:space="preserve"><value>میموری کا اندازہ دستیاب نہیں۔ آپ محفوظ کر سکتے ہیں۔</value></data>
-  <data name="Settings.ModelProviders.MemoryFitEstimateHelp" xml:space="preserve"><value>یہ صرف گنجائش کا تخمینہ ہے۔ محفوظ کریں، پھر جانچیں۔ دوسرے ماڈل لوڈ رہتے ہیں، اس لیے الگ جانچ کے لیے اضافی میموری درکار ہے۔</value></data>
+  <data name="Settings.ModelProviders.MemoryFitEstimateHelp" xml:space="preserve"><value>یہ صرف گنجائش کا تخمینہ ہے۔ اسے جانچنے کے لیے “ٹیسٹ کریں” منتخب کریں۔ دوسرے ماڈل لوڈ رہتے ہیں، اس لیے الگ جانچ کے لیے اضافی میموری درکار ہے۔</value></data>
   <data name="Settings.ModelProviders.ManagedHardware" xml:space="preserve"><value>فراہم کنندہ ہارڈویئر کی تقسیم سنبھالتا ہے۔ ہوسٹ میموری سے رن ٹائم کی پیش گوئی نہیں ہوتی۔</value></data>
   <data name="Settings.ModelProviders.AdvancedOptions" xml:space="preserve"><value>اعلیٰ اختیارات</value></data>
   <data name="Settings.ModelProviders.TestSkipped" xml:space="preserve"><value>ٹیسٹ چھوڑ دیا گیا۔ دوسرا تشخیصی عمل جاری ہو سکتا ہے یا ضروری شرائط دستیاب نہیں۔</value></data>
   <data name="Settings.ModelProviders.TestTimedOut" xml:space="preserve"><value>ٹیسٹ کا وقت ختم ہو گیا۔</value></data>
+  <data name="Settings.ModelProviders.TestChatPassed" xml:space="preserve"><value>فراہم کنندہ نے یہ ماڈل اور یہ ترتیبات قبول کر لیں۔</value></data>
+  <data name="Settings.ModelProviders.TestDialogTitle" xml:space="preserve"><value>فراہم کنندہ کا ٹیسٹ</value></data>
+  <data name="Settings.ModelProviders.TestRunning" xml:space="preserve"><value>اس ماڈل اور ان ترتیبات کا ٹیسٹ ہو رہا ہے…</value></data>
   <data name="Settings.ModelProviders.TestCancelled" xml:space="preserve"><value>ٹیسٹ منسوخ یا رابطہ منقطع۔ عمل درآمد کی تصدیق نہیں ہوئی۔</value></data>
   <data name="Settings.ModelProviders.TestCleanupUnconfirmed" xml:space="preserve"><value>ورکر بند ہونے کی تصدیق نہیں ہوئی۔ اس کے ختم ہونے تک دوسرا ٹیسٹ روک دیا گیا ہے۔</value></data>
   <data name="Settings.Plugins.HardwareSummary" xml:space="preserve"><value>ہارڈویئر مشاہدات</value></data>
@@ -1597,7 +1603,7 @@ NODE_ENV=production</value></data>
   <data name="Settings.ModelProviders.TestInferenceFailed" xml:space="preserve"><value>مقامی انفرنس ناکام ہوا۔ وجہ جاننے کے لیے سرور لاگ دیکھیں۔ سیاق یا GPU تہیں کم کریں، GPU میموری خالی کریں یا CPU ایڈیشن انسٹال کر کے دوبارہ شروع کریں۔</value></data>
   <data name="Settings.ModelProviders.TestRuntime" xml:space="preserve"><value>مشاہدہ شدہ بیک اینڈ: {0}۔ آلہ: {1}۔ منتقل کردہ تہیں: {2}۔</value></data>
   <data name="Settings.ModelProviders.TestPlacementUnknown" xml:space="preserve"><value>ہارڈویئر پر عمل کی تقسیم کی تصدیق نہیں ہو سکی۔</value></data>
-  <data name="Settings.ModelProviders.TestModelUnavailable" xml:space="preserve"><value>دستیاب GGUF ماڈل فائل منتخب کریں، فراہم کنندہ محفوظ کریں اور دوبارہ جانچیں۔</value></data>
+  <data name="Settings.ModelProviders.TestModelUnavailable" xml:space="preserve"><value>دستیاب GGUF ماڈل فائل منتخب کریں اور دوبارہ جانچیں۔</value></data>
   <data name="Settings.ModelProviders.WebSearch" xml:space="preserve">
     <value>ویب تلاش فعال کریں</value>
   </data>

@@ -85,6 +85,17 @@ Expose optional checkboxes through `IModelProvider.BooleanOptions`:
 2. The editor writes `ModelProviderBooleanOption.EnabledValue` for a checked option and removes the key when cleared.
 3. Call `IsEnabled(config)` when configuring the provider request. If your provider validates options, accept the declared Boolean keys alongside other options.
 
+Describe each model you return from `IModelProvider.GetAvailableModelsAsync` so the editor can fill its settings:
+
+| `ModelDescriptor` property | Effect in the editor |
+| --- | --- |
+| `SupportsThinking`, `SupportsImages`, `ContextWindowSize` | Fill the matching controls when the user chooses the model. Null leaves the control as it is. |
+| `ReasoningEffortLevels` | Fills the **Reasoning effort** list. Use your provider's own level names. Null means unknown and offers only **Default**. An empty list means the model has no levels and hides the list. |
+
+The chosen name arrives unchanged in `ModelProviderConfig.ReasoningEffort`, and null means **Default**. Send it only when `SupportsThinking` is true, and let `ChatOptions.Reasoning.Effort` on a single call take precedence.
+
+If your provider is listed in the public models.dev catalog, return its entry name from `IModelProvider.ModelCatalogId`. The host then fills the properties you leave null, except in Offline mode and for local endpoints.
+
 Register a `ModelProvider` panel with the owned provider's `Type` and `PluginSettingsAccess.CurrentUser`. Only the successfully admitted runtime contribution can supply that provider's panel. Shared consumers cannot edit the owner's options.
 
 1. Call `PluginSettingsContext.GetModelProviderSettings()` for the current `PluginModelProviderSettingsContext`.

@@ -18,6 +18,9 @@ public sealed class NvidiaNimModelProvider(
 
     public override string Type => ModelProviderKeys.NvidiaNim;
 
+    /// <inheritdoc />
+    public override string? ModelCatalogId => "nvidia";
+
     public override string DefaultModel => "nvidia/nemotron-3.5-lightning-30b-a3b";
 
     public override bool SupportsEmbedding => false;
@@ -27,16 +30,12 @@ public sealed class NvidiaNimModelProvider(
     protected override void ApplyRequestDefaults(ChatOptions options, ModelProviderConfig config)
     {
         base.ApplyRequestDefaults(options, config);
-        if (config.SupportsThinking) { return; }
+        if (config.SupportsThinking && options.Reasoning?.Effort is not ReasoningEffort.None) { return; }
 
         // Hybrid NIM models reason until the chat template disables it, and MEAI has no field for template arguments.
+        options.Reasoning = null;
 #pragma warning disable SCME0001
-        options.RawRepresentationFactory ??= _ =>
-        {
-            var raw = new ChatCompletionOptions();
-            raw.Patch.Set("$.chat_template_kwargs.enable_thinking"u8, false);
-            return raw;
-        };
+        ShapeRequest<ChatCompletionOptions>(options, request => request.Patch.Set("$.chat_template_kwargs.enable_thinking"u8, false));
 #pragma warning restore SCME0001
     }
 

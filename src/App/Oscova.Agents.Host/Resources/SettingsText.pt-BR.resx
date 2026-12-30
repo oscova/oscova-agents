@@ -1561,11 +1561,14 @@ NODE_ENV=production</value></data>
   <data name="Updates.ApplicationUpdateInstalledColumn" xml:space="preserve"><value>Instalada</value></data>
   <data name="Updates.ApplicationUpdateAvailableColumn" xml:space="preserve"><value>Disponível</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortLabel" xml:space="preserve"><value>Esforço de raciocínio</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortNone" xml:space="preserve"><value>Nenhum</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortMinimal" xml:space="preserve"><value>Mínimo</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortLow" xml:space="preserve"><value>Baixo</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortMedium" xml:space="preserve"><value>Médio</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortHigh" xml:space="preserve"><value>Alto</value></data>
-  <data name="Settings.ModelProviders.ReasoningEffortExtraHigh" xml:space="preserve"><value>Muito alto</value></data>
-  <data name="Settings.ModelProviders.ReasoningEffortHelp" xml:space="preserve"><value>Padrão usa Médio no OpenAI com saídas de raciocínio ativadas e o padrão do modelo nos demais casos. O modelo selecionado deve oferecer suporte ao esforço escolhido.</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortXhigh" xml:space="preserve"><value>Muito alto</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortHelp" xml:space="preserve"><value>Padrão deixa a escolha para o provedor. Alguns modelos então não raciocinam.</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortFetchHint" xml:space="preserve"><value>Selecione Buscar modelos para ver se este modelo tem níveis de esforço.</value></data>
   <data name="ModelProvidersAnthropicMaxOutputTokensDescription" xml:space="preserve"><value>Deixe em branco para usar o máximo do modelo.</value></data>
   <data name="Plugins.NotAvailableOnPlatform" xml:space="preserve"><value>Este plugin não está disponível nesta plataforma.</value></data>
 	<data name="Settings.Files.Encrypted"><value>Criptografado</value></data>
@@ -1580,11 +1583,14 @@ NODE_ENV=production</value></data>
   <data name="Settings.AdminOnlySettings" xml:space="preserve"><value>As configurações de {0} estão disponíveis apenas para administradores.</value></data>
   <data name="Settings.ModelProviders.FetchRecovery" xml:space="preserve"><value>Não foi possível carregar os modelos. Verifique a URL base, a conexão do provedor e a chave de API salva e busque os modelos novamente.</value></data>
   <data name="Settings.ModelProviders.MemoryFitUnknown" xml:space="preserve"><value>Estimativa de memória indisponível. Você pode salvar.</value></data>
-  <data name="Settings.ModelProviders.MemoryFitEstimateHelp" xml:space="preserve"><value>É apenas uma estimativa de capacidade. Salve e teste. A verificação separada precisa de memória adicional enquanto outros modelos continuam carregados.</value></data>
+  <data name="Settings.ModelProviders.MemoryFitEstimateHelp" xml:space="preserve"><value>É apenas uma estimativa de capacidade. Selecione Testar para verificá-la. A verificação separada precisa de memória adicional enquanto outros modelos continuam carregados.</value></data>
   <data name="Settings.ModelProviders.ManagedHardware" xml:space="preserve"><value>O provedor gerencia o hardware. A memória do host não prevê sua execução.</value></data>
   <data name="Settings.ModelProviders.AdvancedOptions" xml:space="preserve"><value>Opções avançadas</value></data>
   <data name="Settings.ModelProviders.TestSkipped" xml:space="preserve"><value>Teste ignorado. Outro diagnóstico pode estar em execução ou faltam pré-requisitos.</value></data>
   <data name="Settings.ModelProviders.TestTimedOut" xml:space="preserve"><value>Tempo do teste esgotado.</value></data>
+  <data name="Settings.ModelProviders.TestChatPassed" xml:space="preserve"><value>O provedor aceitou este modelo e estas configurações.</value></data>
+  <data name="Settings.ModelProviders.TestDialogTitle" xml:space="preserve"><value>Teste do provedor</value></data>
+  <data name="Settings.ModelProviders.TestRunning" xml:space="preserve"><value>Testando este modelo e estas configurações…</value></data>
   <data name="Settings.ModelProviders.TestCancelled" xml:space="preserve"><value>Teste cancelado ou conexão interrompida. Execução não confirmada.</value></data>
   <data name="Settings.ModelProviders.TestCleanupUnconfirmed" xml:space="preserve"><value>Encerramento do processo não confirmado. Outro teste fica bloqueado até ele terminar.</value></data>
   <data name="Settings.Plugins.HardwareSummary" xml:space="preserve"><value>Observações de hardware</value></data>
@@ -1597,7 +1603,7 @@ NODE_ENV=production</value></data>
   <data name="Settings.ModelProviders.TestInferenceFailed" xml:space="preserve"><value>A inferência local falhou. Consulte o log do servidor para identificar a causa. Reduza o contexto ou as camadas GPU, libere memória GPU ou instale a edição CPU e reinicie.</value></data>
   <data name="Settings.ModelProviders.TestRuntime" xml:space="preserve"><value>Backend observado: {0}. Dispositivo: {1}. Camadas transferidas: {2}.</value></data>
   <data name="Settings.ModelProviders.TestPlacementUnknown" xml:space="preserve"><value>Não foi possível verificar a alocação no hardware.</value></data>
-  <data name="Settings.ModelProviders.TestModelUnavailable" xml:space="preserve"><value>Selecione um arquivo de modelo GGUF disponível, salve o provedor e teste novamente.</value></data>
+  <data name="Settings.ModelProviders.TestModelUnavailable" xml:space="preserve"><value>Selecione um arquivo de modelo GGUF disponível e teste novamente.</value></data>
   <data name="Settings.ModelProviders.WebSearch" xml:space="preserve">
     <value>Ativar pesquisa na web</value>
   </data>

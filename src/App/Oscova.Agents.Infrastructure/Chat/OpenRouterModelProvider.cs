@@ -2,7 +2,9 @@ using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
 using Oscova.Agents.Credentials;
 using Oscova.Agents.Llm;
+using OpenAI.Chat;
 using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using System.Text.Json;
 
 namespace Oscova.Agents.Infrastructure.Chat;
@@ -23,23 +25,27 @@ public sealed class OpenRouterModelProvider(
 
     protected override Uri DefaultEndpointUri => DefaultEndpointUriValue;
 
-    protected override async Task<IReadOnlyList<string>> GetAvailableModelIdsAsync(
-        ModelProviderConfig config,
-        string? apiKey,
-        CancellationToken cancellationToken)
-    {
-        return await GetOpenRouterModelsAsync(config, apiKey, cancellationToken).ConfigureAwait(false);
-    }
-
     protected override IChatClient WrapChatClient(IChatClient client, ModelProviderConfig config)
     {
         return config.SupportsThinking ? new ReasoningRecoveryChatClient(client) : client;
     }
 
-    private async Task<IReadOnlyList<string>> GetOpenRouterModelsAsync(
+    protected override void ApplyRequestDefaults(ChatOptions options, ModelProviderConfig config)
+    {
+        base.ApplyRequestDefaults(options, config);
+        if (!config.SupportsThinking || config.ReasoningEffort is not null || options.Reasoning?.Effort is not null) { return; }
+
+        // Some models think only when asked, so Default asks without naming a level.
+#pragma warning disable SCME0001
+        ShapeRequest<ChatCompletionOptions>(options, request => request.Patch.Set("$.reasoning.enabled"u8, true));
+#pragma warning restore SCME0001
+    }
+
+    /// <inheritdoc />
+    public override async Task<IReadOnlyList<ModelDescriptor>> GetAvailableModelsAsync(
         ModelProviderConfig config,
-        string? apiKey,
-        CancellationToken cancellationToken)
+        string? apiKey = null,
+        CancellationToken cancellationToken = default)
     {
         Uri? endpoint = null;
         try
@@ -56,25 +62,20 @@ public sealed class OpenRouterModelProvider(
             using var response = await httpClient.SendAsync(request, cancellationToken).ConfigureAwait(false);
             response.EnsureSuccessStatusCode();
 
-            await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
-            using var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken).ConfigureAwait(false);
-            if (!document.RootElement.TryGetProperty("data", out var data) || data.ValueKind != JsonValueKind.Array)
-            {
-                return [];
-            }
-
-            var modelIds = new List<string>();
-            foreach (var model in data.EnumerateArray())
-            {
-                if (model.TryGetProperty("id", out var idElement)
-                    && idElement.ValueKind == JsonValueKind.String
-                    && !string.IsNullOrWhiteSpace(idElement.GetString()))
+            var listing = await response.Content.ReadFromJsonAsync<Listing>(ListingJson, cancellationToken).ConfigureAwait(false);
+            return [.. (listing?.Data ?? [])
+                .Where(model => !string.IsNullOrWhiteSpace(model.Id))
+                .DistinctBy(model => model.Id, StringComparer.Ordinal)
+                .OrderBy(model => model.Id, StringComparer.Ordinal)
+                .Select(model => new ModelDescriptor
                 {
-                    modelIds.Add(idElement.GetString()!);
-                }
-            }
-
-            return NormalizeModelIds(modelIds);
+                    Id = model.Id!,
+                    ContextWindowSize = model.ContextLength is > 0 ? model.ContextLength : null,
+                    SupportsImages = model.Architecture?.InputModalities?.Contains("image", StringComparer.Ordinal),
+                    // Entries that route to other models accept reasoning without describing it, so their levels stay unknown.
+                    SupportsThinking = model.SupportedParameters?.Contains("reasoning", StringComparer.Ordinal),
+                    ReasoningEffortLevels = model.Reasoning is { } reasoning ? reasoning.SupportedEfforts ?? [] : null
+                })];
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -86,4 +87,14 @@ public sealed class OpenRouterModelProvider(
             return [];
         }
     }
+
+    private static readonly JsonSerializerOptions ListingJson = new(JsonSerializerDefaults.Web) { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower };
+
+    private sealed record Listing(IReadOnlyList<ListedModel>? Data);
+
+    private sealed record ListedModel(string? Id, int? ContextLength, ListedArchitecture? Architecture, IReadOnlyList<string>? SupportedParameters, ListedReasoning? Reasoning);
+
+    private sealed record ListedArchitecture(IReadOnlyList<string>? InputModalities);
+
+    private sealed record ListedReasoning(IReadOnlyList<string>? SupportedEfforts);
 }

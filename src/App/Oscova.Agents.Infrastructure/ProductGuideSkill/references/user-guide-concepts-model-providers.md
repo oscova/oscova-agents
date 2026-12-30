@@ -22,7 +22,7 @@ Local GGUF requires the installed and enabled Oscova LLamaSharp provider plugin.
 | --- | --- |
 | Model | Starts with `deepseek-flash` and thinking enabled. Link a DeepSeek API key and select **Fetch models** to choose a model. |
 | Images | Flash accepts images. `deepseek-v4-pro` accepts text only. |
-| Reasoning effort | With **Supports thinking outputs** enabled, choose **Default**, **Low**, **High** or **Max**. Default uses the model's own effort. Clear the checkbox to turn thinking off. |
+| Thinking | Clear **Supports thinking outputs** to turn thinking off. |
 | Embeddings | DeepSeek supports chat only. Semantic memory and Library search need a separate embedding provider. |
 
 Each provider row shows the selected model, endpoint, credential state, prices for input and output, capability badges and last test result. It identifies the default and fallback providers. Row actions edit, duplicate, test or delete the provider. If no default exists, the first provider added becomes the default.
@@ -35,14 +35,15 @@ Each provider row shows the selected model, endpoint, credential state, prices f
 2. Enter a **Provider Name**, the label shown in selectors and tables.
 3. Choose a GGUF file for a local provider. For a hosted or compatible endpoint that needs an override, set **Base URL**. Select or download a model ID.
 4. Link a **Saved API Key** when the provider needs one. **Manage credentials** creates or updates the secret first.
-5. Set the capability flags, **Context Window Size** and any **Advanced options**, then save. Use the provider row's **Test** action to check the saved configuration.
+5. Set the capability flags, **Reasoning effort**, **Context Window Size** and any **Advanced options**.
+6. Select **Test** to check the settings on screen, then select **Save**.
 
 The provider tab has these controls.
 
 | Control or provider | Configuration |
 | --- | --- |
 | Local model file | Choose a GGUF file from the local models folder, or download one from a direct HTTP or HTTPS GGUF URL. |
-| Model catalog | **Fetch models** asks supported providers for available model IDs. Choosing a fetched model can fill the context window and capability flags when the provider returns metadata. |
+| Model catalog | **Fetch models** asks supported providers for available model IDs. Choosing a fetched model fills the context window, the capability flags and the **Reasoning effort** list with what is known about it. You can still change them. |
 | Ollama downloads | Ollama and download-capable plugins offer **Download model** in the **Model ID** section. For Ollama, type a registry tag and download it without fetching first, including a model that was removed or never installed. The Ollama server at the configured Base URL stores it. |
 | Downloads and licenses | Download-capable providers show license details and installation state when their catalog supplies them. Review a Foundry Local model's license before downloading. Installed catalog selections disable download. Foundry Local uses its own model cache instead of the GGUF models folder. |
 | Offline classification | **Endpoint scope** stays on auto-detect or forces **Treat as local** or **Treat as cloud** for Offline mode. |
@@ -70,15 +71,27 @@ The CPU edition preserves saved CUDA options but ignores them. Changing provider
 
 Ollama and Foundry Local manage their own placement, so host RAM or VRAM cannot establish their suitability. Unknown hardware or metadata still permits Save.
 
-For LLamaSharp, **Test** loads the saved model and performs one short inference in a separate process. It can pass, fail, skip when another check is busy, time out or be cancelled.
+For LLamaSharp, **Test** loads the model and performs one short inference in a separate process. It can pass, fail, skip when another check is busy, time out or be cancelled.
 
 The check has a 60-second deadline and up to five seconds for cleanup. It needs additional memory while other models remain loaded.
 
-A pass reports observed backend, device and offloaded layers when native evidence is available. Other providers retain connectivity tests, which do not prove acceleration. A previous result does not establish current spare memory.
+A pass reports observed backend, device and offloaded layers when native evidence is available. Tests of other providers do not prove acceleration. A previous result does not establish current spare memory.
 
 If cleanup is unconfirmed, use the server log's process details before trying again.
 
 On the **Chat Options** tab, tune request defaults such as temperature and sampling limits. Leave provider defaults unless you know the model needs a different style.
+
+### Reasoning effort
+
+Reasoning effort sets how much a model thinks before it answers. Higher levels usually take longer and use more tokens.
+
+1. Select **Supports thinking outputs**.
+2. Select **Fetch models** and choose your model. Oscova shows the levels that model has, under the provider's own names.
+3. Choose a level in **Reasoning effort**, or keep **Default** to leave the choice to the provider. On **Default**, some models do not think.
+
+The list disappears when the model has no levels. When its levels are unknown, it offers only **Default** and the level you saved. Changing the model, or its provider type, returns the level to **Default**.
+
+Oscova uses the details each provider reports. For OpenAI, Google Gemini, Groq and NVIDIA NIM, it fills the gaps from the public models.dev catalog. Offline mode skips that download.
 
 ### Web search
 
@@ -137,7 +150,15 @@ An embedding is a numeric representation of text. Similar text produces similar 
 
 ## Test a provider and estimate costs
 
-Select **Test** after creating or editing a provider. A pass confirms that this health check succeeded. It cannot guarantee the configured model or a future prompt will work.
+Select **Test** in the provider editor to check your settings before you save, or on the provider's row to check the saved ones. The editor opens a dialog that shows the test running and then its result. Select **Cancel** there to stop it. For a chat provider you own, the test sends one short message with the model, reasoning effort and chat options you set. Your provider bills it like any other message.
+
+| Test result | What to do |
+| --- | --- |
+| The provider accepted this model and these settings. | The setup works. A later prompt can still fail for its own reasons, such as its length. |
+| The model provider rejected this request. | Choose another model or **Reasoning effort**. The log has the provider's reason. |
+| Any other message | Check the endpoint, the credential and the connection. |
+
+Tests of an embedding provider, or of a provider the operator shares with you, check only the connection. LLamaSharp always runs its own short check.
 
 The metrics dashboard estimates costs from reported input and output tokens using the two rates saved when it recorded usage. Cached input uses the standard input rate. Estimates exclude other charges.
 

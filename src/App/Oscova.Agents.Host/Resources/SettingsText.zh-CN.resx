@@ -1561,11 +1561,14 @@ NODE_ENV=production</value></data>
   <data name="Updates.ApplicationUpdateInstalledColumn" xml:space="preserve"><value>已安装</value></data>
   <data name="Updates.ApplicationUpdateAvailableColumn" xml:space="preserve"><value>可用</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortLabel" xml:space="preserve"><value>推理强度</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortNone" xml:space="preserve"><value>无</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortMinimal" xml:space="preserve"><value>最低</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortLow" xml:space="preserve"><value>低</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortMedium" xml:space="preserve"><value>中</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortHigh" xml:space="preserve"><value>高</value></data>
-  <data name="Settings.ModelProviders.ReasoningEffortExtraHigh" xml:space="preserve"><value>极高</value></data>
-  <data name="Settings.ModelProviders.ReasoningEffortHelp" xml:space="preserve"><value>默认选项在 OpenAI 启用思考输出时使用中等强度，其他情况下使用模型默认值。所选模型必须支持所选强度。</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortXhigh" xml:space="preserve"><value>极高</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortHelp" xml:space="preserve"><value>默认选项由提供商决定，部分模型此时不会思考。</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortFetchHint" xml:space="preserve"><value>选择“获取模型”以查看此模型是否有推理强度级别。</value></data>
   <data name="ModelProvidersAnthropicMaxOutputTokensDescription" xml:space="preserve"><value>留空以使用模型的最大值。</value></data>
   <data name="Plugins.NotAvailableOnPlatform" xml:space="preserve"><value>此插件不适用于此平台。</value></data>
 	<data name="Settings.Files.Encrypted"><value>已加密</value></data>
@@ -1580,11 +1583,14 @@ NODE_ENV=production</value></data>
   <data name="Settings.AdminOnlySettings" xml:space="preserve"><value>只有管理员可以访问 {0} 设置。</value></data>
   <data name="Settings.ModelProviders.FetchRecovery" xml:space="preserve"><value>无法加载模型。请检查基础 URL、提供商连接和已保存的 API 密钥，然后再次获取模型。</value></data>
   <data name="Settings.ModelProviders.MemoryFitUnknown" xml:space="preserve"><value>无法估算内存适配情况。仍可保存。</value></data>
-  <data name="Settings.ModelProviders.MemoryFitEstimateHelp" xml:space="preserve"><value>这只是容量估算。保存后再测试。其他模型仍保持加载，单独检查需要额外内存。</value></data>
+  <data name="Settings.ModelProviders.MemoryFitEstimateHelp" xml:space="preserve"><value>这只是容量估算。请选择“测试”进行检查。其他模型仍保持加载，单独检查需要额外内存。</value></data>
   <data name="Settings.ModelProviders.ManagedHardware" xml:space="preserve"><value>提供商管理硬件分配。主机内存无法预测其运行时。</value></data>
   <data name="Settings.ModelProviders.AdvancedOptions" xml:space="preserve"><value>高级选项</value></data>
   <data name="Settings.ModelProviders.TestSkipped" xml:space="preserve"><value>已跳过测试。其他诊断可能正在运行，或前提条件不可用。</value></data>
   <data name="Settings.ModelProviders.TestTimedOut" xml:space="preserve"><value>测试超时。</value></data>
+  <data name="Settings.ModelProviders.TestChatPassed" xml:space="preserve"><value>提供商已接受此模型和这些设置。</value></data>
+  <data name="Settings.ModelProviders.TestDialogTitle" xml:space="preserve"><value>提供商测试</value></data>
+  <data name="Settings.ModelProviders.TestRunning" xml:space="preserve"><value>正在测试此模型和这些设置…</value></data>
   <data name="Settings.ModelProviders.TestCancelled" xml:space="preserve"><value>测试已取消或连接中断。尚未确认执行。</value></data>
   <data name="Settings.ModelProviders.TestCleanupUnconfirmed" xml:space="preserve"><value>无法确认工作进程已清理。进程退出前将阻止其他测试。</value></data>
   <data name="Settings.Plugins.HardwareSummary" xml:space="preserve"><value>硬件观测</value></data>
@@ -1597,7 +1603,7 @@ NODE_ENV=production</value></data>
   <data name="Settings.ModelProviders.TestInferenceFailed" xml:space="preserve"><value>本地推理失败。请查看服务器日志了解原生错误原因。减少上下文或 GPU 层数、释放 GPU 内存，或安装 CPU 版本并重启。</value></data>
   <data name="Settings.ModelProviders.TestRuntime" xml:space="preserve"><value>已观察到的后端：{0}。设备：{1}。卸载层数：{2}。</value></data>
   <data name="Settings.ModelProviders.TestPlacementUnknown" xml:space="preserve"><value>无法验证硬件分配。</value></data>
-  <data name="Settings.ModelProviders.TestModelUnavailable" xml:space="preserve"><value>选择可用的 GGUF 模型文件，保存提供程序，然后重新测试。</value></data>
+  <data name="Settings.ModelProviders.TestModelUnavailable" xml:space="preserve"><value>选择可用的 GGUF 模型文件，然后重新测试。</value></data>
   <data name="Settings.ModelProviders.WebSearch" xml:space="preserve">
     <value>启用网络搜索</value>
   </data>

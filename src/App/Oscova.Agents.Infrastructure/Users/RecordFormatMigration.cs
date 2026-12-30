@@ -66,6 +66,7 @@ public sealed class RecordFormatMigration(
     private const int PackageToolsVersion = 13;
     private const int RunConditionVersion = 14;
     private const int AnthropicOutputLimitVersion = 15;
+    private const int ReasoningEffortNamesVersion = 16;
 
     // Folder key of the retired Reflection task, kept only to remove it from older installs.
     private const string RetiredReflectionTask = "reflection";
@@ -256,6 +257,15 @@ public sealed class RecordFormatMigration(
                 await settings.SaveAsync().ConfigureAwait(false);
             }
 
+            if (settings.Version < ReasoningEffortNamesVersion)
+            {
+                foreach (var provider in scope.ModelProviderSettings.OwnedProviders) { UseProviderEffortName(provider); }
+
+                await scope.ModelProviderSettings.SaveAsync().ConfigureAwait(false);
+                settings.Version = ReasoningEffortNamesVersion;
+                await settings.SaveAsync().ConfigureAwait(false);
+            }
+
             return true;
         }
         catch (Exception ex)
@@ -264,6 +274,24 @@ public sealed class RecordFormatMigration(
             logger.LogError(ex, "Record format upgrade to version {Version} failed for user {UserId}.", settings.Version + 1, scope.UserId);
             return false;
         }
+    }
+
+    // Saves the provider's own level name, so every provider keeps sending the effort it sent before the upgrade.
+    private static void UseProviderEffortName(ModelProviderConfig provider)
+    {
+        provider.ReasoningEffort = (provider.ReasoningEffort, provider.Type) switch
+        {
+            ("ExtraHigh", ModelProviderKeys.DeepSeek) => "max",
+            ("ExtraHigh", _) => "xhigh",
+            // These types sent medium for a ticked provider without a saved level.
+            (null, ModelProviderKeys.OpenAI or ModelProviderKeys.Groq or ModelProviderKeys.OpenRouter or ModelProviderKeys.NvidiaNim
+                or ModelProviderKeys.OpenAICompatible) when provider.SupportsThinking => "medium",
+            var (saved, _) => saved?.ToLowerInvariant()
+        };
+
+        // These types sent a saved level even with the checkbox clear. A level now needs the checkbox.
+        provider.SupportsThinking |= provider.ReasoningEffort is not null
+            && provider.Type is ModelProviderKeys.OpenAI or ModelProviderKeys.Anthropic or ModelProviderKeys.Google;
     }
 
     // Daily Memory and Dreaming now read chats with tools, so both take the new default instruction and tools.

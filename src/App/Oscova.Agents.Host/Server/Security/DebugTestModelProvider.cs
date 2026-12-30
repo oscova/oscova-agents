@@ -19,6 +19,9 @@ internal sealed class DebugTestModelProvider : IModelProvider
     public const string ProviderType = "test";
     public const string ModelId = "test-1";
 
+    /// <summary>A model with made-up levels. It replies only at the level turbo.</summary>
+    public const string LevelsModelId = "test-levels";
+
     /// <summary>Registers the provider only when <c>DebugAutoLogin:Seed:Provider</c> selects it.</summary>
     public static void AddWhenSeeded(IServiceCollection services, IConfiguration configuration)
     {
@@ -37,13 +40,17 @@ internal sealed class DebugTestModelProvider : IModelProvider
     public bool SupportsEmbedding => true;
 
     public ValueTask<IChatClient> CreateClientAsync(ModelProviderConfig config, string? apiKey = null, CancellationToken cancellationToken = default)
-        => ValueTask.FromResult<IChatClient>(new CannedReplyChatClient());
+        => ValueTask.FromResult<IChatClient>(config.ModelId == LevelsModelId ? new LevelsChatClient(config.ReasoningEffort) : new CannedReplyChatClient());
 
     public ValueTask<IEmbeddingGenerator<string, Embedding<float>>> CreateEmbeddingGeneratorAsync(ModelProviderConfig config, string? apiKey = null, CancellationToken cancellationToken = default)
         => ValueTask.FromResult<IEmbeddingGenerator<string, Embedding<float>>>(new DeterministicEmbeddingGenerator());
 
     public Task<IReadOnlyList<ModelDescriptor>> GetAvailableModelsAsync(ModelProviderConfig config, string? apiKey = null, CancellationToken cancellationToken = default)
-        => Task.FromResult<IReadOnlyList<ModelDescriptor>>([new ModelDescriptor { Id = ModelId }]);
+        => Task.FromResult<IReadOnlyList<ModelDescriptor>>(
+        [
+            new ModelDescriptor { Id = ModelId, ReasoningEffortLevels = [] },
+            new ModelDescriptor { Id = LevelsModelId, ReasoningEffortLevels = ["turbo", "refused", "waits"], SupportsThinking = true, SupportsImages = true, ContextWindowSize = 64_000 }
+        ]);
 
     public Task<(bool Success, string Message)> TestAsync(ModelProviderConfig config, string? apiKey = null, CancellationToken cancellationToken = default)
         => Task.FromResult((true, "Test model provider is available."));
@@ -68,6 +75,21 @@ internal sealed class DebugTestModelProvider : IModelProvider
             serviceType.IsInstanceOfType(this) ? this : null;
 
         public void Dispose() { }
+    }
+
+    /// <summary>Streams the canned reply at the level turbo, waits until cancelled at waits and refuses every other level.</summary>
+    private sealed class LevelsChatClient(string? level) : DelegatingChatClient(new CannedReplyChatClient())
+    {
+        public override async IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(
+            IEnumerable<ChatMessage> messages, ChatOptions? options = null, [EnumeratorCancellation] CancellationToken cancellationToken = default)
+        {
+            // A cancelled wait ends as a refusal, so the log shows that the cancellation arrived.
+            if (level == "waits") { await Task.Delay(Timeout.Infinite, cancellationToken).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing); }
+
+            if (level != "turbo") { throw new ModelProviderRequestRejectedException(new InvalidOperationException("The test model accepts only the level turbo.")); }
+
+            await foreach (var update in base.GetStreamingResponseAsync(messages, options, cancellationToken).ConfigureAwait(false)) { yield return update; }
+        }
     }
 
     private sealed class CannedReplyChatClient : IChatClient

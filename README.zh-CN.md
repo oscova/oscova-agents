@@ -50,7 +50,7 @@ Oscova Agents 是一个注重隐私的 AI 智能体操作系统：智能体的�
 
 ## 哪些数据会离开你的电脑
 
-默认使用本地模型：Ollama、LM Studio、LLamaSharp、Foundry Local，或者你的电脑或网络中任何提供 OpenAI 兼容 API 的服务器。云端模型服务需由你主动启用，Egress Audit 会列出每次向外发送数据的记录。Oscova 不发送使用统计，也不发送崩溃报告。
+默认使用本地模型：Ollama、LM Studio、LLamaSharp、Foundry Local，或者你的电脑或网络中任何提供 OpenAI 兼容 API 的服务器。云端模型服务需由你主动启用，Egress Audit 会列出每次向外发送数据的记录。**Fetch models** 还可能下载公开的 models.dev 目录，该请求不包含账户、密钥或对话内容。Oscova 不发送使用统计，也不发送崩溃报告。
 
 想自己核实，可以参阅[验证没有数据离开你的电脑](https://oscova.ai/docs/articles/user-guide/settings-and-admin/verify-nothing-leaves.html)（英文），其中给出了抓包命令和你应该看到的主机。
 

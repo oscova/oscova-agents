@@ -1561,11 +1561,14 @@ NODE_ENV=production</value></data>
   <data name="Updates.ApplicationUpdateInstalledColumn" xml:space="preserve"><value>المثبت</value></data>
   <data name="Updates.ApplicationUpdateAvailableColumn" xml:space="preserve"><value>المتاح</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortLabel" xml:space="preserve"><value>مستوى الاستدلال</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortNone" xml:space="preserve"><value>بلا</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortMinimal" xml:space="preserve"><value>الحد الأدنى</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortLow" xml:space="preserve"><value>منخفض</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortMedium" xml:space="preserve"><value>متوسط</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortHigh" xml:space="preserve"><value>مرتفع</value></data>
-  <data name="Settings.ModelProviders.ReasoningEffortExtraHigh" xml:space="preserve"><value>مرتفع جدًا</value></data>
-  <data name="Settings.ModelProviders.ReasoningEffortHelp" xml:space="preserve"><value>يستخدم الخيار الافتراضي المستوى المتوسط في OpenAI عند تفعيل مخرجات التفكير، وإعداد النموذج الافتراضي في الحالات الأخرى. يجب أن يدعم النموذج المحدد المستوى المختار.</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortXhigh" xml:space="preserve"><value>مرتفع جدًا</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortHelp" xml:space="preserve"><value>يترك الخيار الافتراضي القرار للمزود، وبعض النماذج لا تفكر عندئذٍ.</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortFetchHint" xml:space="preserve"><value>اختر جلب النماذج لمعرفة ما إذا كان لهذا النموذج مستويات استدلال.</value></data>
   <data name="ModelProvidersAnthropicMaxOutputTokensDescription" xml:space="preserve"><value>اتركه فارغًا لاستخدام الحد الأقصى للنموذج.</value></data>
   <data name="Plugins.NotAvailableOnPlatform" xml:space="preserve"><value>هذه الإضافة غير متاحة على هذه المنصة.</value></data>
 	<data name="Settings.Files.Encrypted"><value>مشفّر</value></data>
@@ -1580,11 +1583,14 @@ NODE_ENV=production</value></data>
   <data name="Settings.AdminOnlySettings" xml:space="preserve"><value>إعدادات {0} متاحة للمسؤولين فقط.</value></data>
   <data name="Settings.ModelProviders.FetchRecovery" xml:space="preserve"><value>تعذر تحميل النماذج. تحقق من عنوان URL الأساسي واتصال المزود ومفتاح API المحفوظ، ثم اختر جلب النماذج مجددًا.</value></data>
   <data name="Settings.ModelProviders.MemoryFitUnknown" xml:space="preserve"><value>تقدير الذاكرة غير متاح. يمكنك الحفظ.</value></data>
-  <data name="Settings.ModelProviders.MemoryFitEstimateHelp" xml:space="preserve"><value>هذا تقدير للسعة فقط. احفظ ثم اختبر. يحتاج الفحص المنفصل إلى ذاكرة إضافية بينما تبقى النماذج الأخرى محمّلة.</value></data>
+  <data name="Settings.ModelProviders.MemoryFitEstimateHelp" xml:space="preserve"><value>هذا تقدير للسعة فقط. حدد "اختبار" للتحقق منه. يحتاج الفحص المنفصل إلى ذاكرة إضافية بينما تبقى النماذج الأخرى محمّلة.</value></data>
   <data name="Settings.ModelProviders.ManagedHardware" xml:space="preserve"><value>يدير المزوّد توزيع العتاد. ذاكرة المضيف لا تتنبأ بالتشغيل.</value></data>
   <data name="Settings.ModelProviders.AdvancedOptions" xml:space="preserve"><value>خيارات متقدمة</value></data>
   <data name="Settings.ModelProviders.TestSkipped" xml:space="preserve"><value>تم تخطي الاختبار. قد يكون هناك تشخيص آخر أو متطلبات غير متاحة.</value></data>
   <data name="Settings.ModelProviders.TestTimedOut" xml:space="preserve"><value>انتهت مهلة الاختبار.</value></data>
+  <data name="Settings.ModelProviders.TestChatPassed" xml:space="preserve"><value>قبل المزود هذا النموذج وهذه الإعدادات.</value></data>
+  <data name="Settings.ModelProviders.TestDialogTitle" xml:space="preserve"><value>اختبار المزود</value></data>
+  <data name="Settings.ModelProviders.TestRunning" xml:space="preserve"><value>جارٍ اختبار هذا النموذج وهذه الإعدادات…</value></data>
   <data name="Settings.ModelProviders.TestCancelled" xml:space="preserve"><value>أُلغي الاختبار أو انقطع الاتصال. لم يتم تأكيد التنفيذ.</value></data>
   <data name="Settings.ModelProviders.TestCleanupUnconfirmed" xml:space="preserve"><value>لم يتم تأكيد إيقاف العملية. يُحظر اختبار آخر حتى تنتهي.</value></data>
   <data name="Settings.Plugins.HardwareSummary" xml:space="preserve"><value>ملاحظات العتاد</value></data>
@@ -1597,7 +1603,7 @@ NODE_ENV=production</value></data>
   <data name="Settings.ModelProviders.TestInferenceFailed" xml:space="preserve"><value>فشل الاستدلال المحلي. راجع سجل الخادم لمعرفة السبب. قلل السياق أو طبقات GPU أو أفرغ ذاكرة GPU أو ثبّت إصدار CPU وأعد التشغيل.</value></data>
   <data name="Settings.ModelProviders.TestRuntime" xml:space="preserve"><value>الواجهة الخلفية المرصودة: {0}. الجهاز: {1}. الطبقات المنقولة: {2}.</value></data>
   <data name="Settings.ModelProviders.TestPlacementUnknown" xml:space="preserve"><value>تعذر التحقق من توزيع التنفيذ على العتاد.</value></data>
-  <data name="Settings.ModelProviders.TestModelUnavailable" xml:space="preserve"><value>اختر ملف نموذج GGUF متاحًا، واحفظ المزوّد، ثم اختبر مرة أخرى.</value></data>
+  <data name="Settings.ModelProviders.TestModelUnavailable" xml:space="preserve"><value>اختر ملف نموذج GGUF متاحًا، ثم اختبر مرة أخرى.</value></data>
   <data name="Settings.ModelProviders.WebSearch" xml:space="preserve">
     <value>تمكين البحث في الويب</value>
   </data>

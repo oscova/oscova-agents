@@ -32,6 +32,9 @@ public abstract class OpenAiCompatibleModelProviderBase(
 
     public virtual bool SupportsEmbedding => true;
 
+    /// <inheritdoc cref="IModelProvider.ModelCatalogId" />
+    public virtual string? ModelCatalogId => null;
+
     protected abstract Uri DefaultEndpointUri { get; }
 
     protected virtual bool RequiresApiKey => true;
@@ -48,10 +51,11 @@ public abstract class OpenAiCompatibleModelProviderBase(
         return ValueTask.FromResult(WrapChatClient(ConfigureChatClient(inner, config), config));
     }
 
-    /// <summary>Applies request defaults.</summary>
+    /// <summary>Applies request defaults and explains refused requests.</summary>
     protected IChatClient ConfigureChatClient(IChatClient inner, ModelProviderConfig config)
     {
         return inner.AsBuilder()
+            .UseProviderRejection(ProviderRejection.IsOpenAiRejection)
             .ConfigureOptions(options => ApplyRequestDefaults(options, config))
             .Build();
     }
@@ -100,14 +104,24 @@ public abstract class OpenAiCompatibleModelProviderBase(
 
     protected virtual void ApplyRequestDefaults(ChatOptions options, ModelProviderConfig config)
     {
-        if (config.SupportsThinking)
+        if (config.ApplySavedReasoning(options) is { } level)
         {
-            options.Reasoning ??= new ReasoningOptions
-            {
-                Effort = ReasoningEffort.Medium,
-                Output = ReasoningOutput.Full
-            };
+#pragma warning disable OPENAI001 // The level field is evaluation-only in the SDK.
+            ShapeRequest<ChatCompletionOptions>(options, request => request.ReasoningEffortLevel ??= new ChatReasoningEffortLevel(level));
+#pragma warning restore OPENAI001
         }
+    }
+
+    /// <summary>Edits the native request the SDK sends, keeping what a caller or an earlier step already set.</summary>
+    protected static void ShapeRequest<TRequest>(ChatOptions options, Action<TRequest> shape) where TRequest : class, new()
+    {
+        var previousFactory = options.RawRepresentationFactory;
+        options.RawRepresentationFactory = client =>
+        {
+            var request = previousFactory?.Invoke(client) as TRequest ?? new TRequest();
+            shape(request);
+            return request;
+        };
     }
 
     private async Task<(bool Success, string Message)> ExecuteHealthCheckAsync(
@@ -138,7 +152,7 @@ public abstract class OpenAiCompatibleModelProviderBase(
         }
     }
 
-    protected virtual async Task<IReadOnlyList<string>> GetAvailableModelIdsAsync(
+    private async Task<IReadOnlyList<string>> GetAvailableModelIdsAsync(
         ModelProviderConfig config,
         string? apiKey,
         CancellationToken cancellationToken)
@@ -217,7 +231,7 @@ public abstract class OpenAiCompatibleModelProviderBase(
         return [.. modelIds.Select(id => new ModelDescriptor { Id = id })];
     }
 
-    protected static IReadOnlyList<string> NormalizeModelIds(IEnumerable<string?> modelIds)
+    private static IReadOnlyList<string> NormalizeModelIds(IEnumerable<string?> modelIds)
     {
         return [.. modelIds
             .Where(modelId => !string.IsNullOrWhiteSpace(modelId))

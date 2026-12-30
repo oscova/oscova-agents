@@ -51,8 +51,8 @@ To add private providers, ask the operator for the **Manage personal model provi
 1. Open **Model Providers** settings and select **Add custom provider**.
 2. Choose the provider type first. Oscova fills common endpoint, model, capability and chat-option defaults for that type.
 3. Set the name, model ID, optional base URL, credential reference, context window and capabilities. Optional input and output prices in USD per million tokens feed the dashboard cost estimate from reported token counts.
-4. For hosted and OpenAI-compatible providers, select **Fetch models** to load model IDs. When the provider reports metadata, choosing a fetched model also fills the context window and capability checkboxes. These values stay editable.
-5. Save the provider.
+4. For hosted and OpenAI-compatible providers, select **Fetch models** to load model IDs. Choosing a fetched model also fills the context window, the capability checkboxes and the **Reasoning effort** list with what is known about it. These values stay editable.
+5. Select **Test** to send one short message with these settings, then select **Save**.
 
 With provider-management permission, you can view details, edit, duplicate, test or delete providers you own. Shared providers stay managed by the operator.
 
@@ -80,7 +80,7 @@ On Linux, install the OpenMP runtime (`libgomp1` on Ubuntu). CUDA also needs the
 
 Review the estimate below **Context Window Size**. Missing metadata leaves it unavailable and still permits Save. CUDA **Advanced options** default to full offload, with a manual layer count when you need fewer layers.
 
-Save, then use the provider row's **Test** action for a separate, bounded model load and short inference. It uses additional memory alongside already loaded models. See [model providers](references/user-guide-concepts-model-providers.md) for estimate limits and test outcomes.
+Select **Test** in the editor or on the provider's row for a separate, bounded model load and short inference. It uses additional memory alongside already loaded models. See [model providers](references/user-guide-concepts-model-providers.md) for estimate limits and test outcomes.
 
 ### Ollama downloads
 

@@ -10,7 +10,7 @@ Use the provider ID to test or inspect a saved provider.
 | --- | --- |
 | `agents list` | List every agent with its model and source. |
 | `models list` | List the models available to agents. |
-| `models test <PROVIDER_ID>` | Check a saved provider. LLamaSharp loads the model in isolation and runs one token of inference. Other providers use a connectivity check. |
+| `models test <PROVIDER_ID>` | Check a saved provider. LLamaSharp loads the model in isolation and runs one token of inference. Your other chat providers receive one short message, which the provider bills. Shared and embedding providers get a connection check. |
 | `models local` | List the local model files installed on the host. |
 | `models available <PROVIDER_ID>` | List the models one provider offers. |
 

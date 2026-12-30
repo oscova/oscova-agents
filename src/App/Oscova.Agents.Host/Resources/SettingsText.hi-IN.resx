@@ -1561,11 +1561,14 @@ NODE_ENV=production</value></data>
   <data name="Updates.ApplicationUpdateInstalledColumn" xml:space="preserve"><value>इंस्टॉल किया गया</value></data>
   <data name="Updates.ApplicationUpdateAvailableColumn" xml:space="preserve"><value>उपलब्ध</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortLabel" xml:space="preserve"><value>तर्क प्रयास</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortNone" xml:space="preserve"><value>कोई नहीं</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortMinimal" xml:space="preserve"><value>न्यूनतम</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortLow" xml:space="preserve"><value>कम</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortMedium" xml:space="preserve"><value>मध्यम</value></data>
   <data name="Settings.ModelProviders.ReasoningEffortHigh" xml:space="preserve"><value>उच्च</value></data>
-  <data name="Settings.ModelProviders.ReasoningEffortExtraHigh" xml:space="preserve"><value>बहुत उच्च</value></data>
-  <data name="Settings.ModelProviders.ReasoningEffortHelp" xml:space="preserve"><value>डिफ़ॉल्ट विकल्प OpenAI में सोच आउटपुट सक्षम होने पर मध्यम और अन्यथा मॉडल का डिफ़ॉल्ट उपयोग करता है। चुने गए मॉडल को चुने गए प्रयास का समर्थन करना चाहिए।</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortXhigh" xml:space="preserve"><value>बहुत उच्च</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortHelp" xml:space="preserve"><value>डिफ़ॉल्ट विकल्प चुनाव प्रदाता पर छोड़ता है। कुछ मॉडल तब सोचते नहीं हैं।</value></data>
+  <data name="Settings.ModelProviders.ReasoningEffortFetchHint" xml:space="preserve"><value>इस मॉडल में प्रयास के स्तर हैं या नहीं, यह देखने के लिए मॉडल प्राप्त करें चुनें।</value></data>
   <data name="ModelProvidersAnthropicMaxOutputTokensDescription" xml:space="preserve"><value>मॉडल की अधिकतम सीमा उपयोग करने के लिए खाली छोड़ें।</value></data>
   <data name="Plugins.NotAvailableOnPlatform" xml:space="preserve"><value>यह प्लगइन इस प्लेटफ़ॉर्म पर उपलब्ध नहीं है।</value></data>
 	<data name="Settings.Files.Encrypted"><value>एन्क्रिप्टेड</value></data>
@@ -1580,11 +1583,14 @@ NODE_ENV=production</value></data>
   <data name="Settings.AdminOnlySettings" xml:space="preserve"><value>{0} की सेटिंग केवल प्रशासकों के लिए उपलब्ध हैं।</value></data>
   <data name="Settings.ModelProviders.FetchRecovery" xml:space="preserve"><value>मॉडल लोड नहीं हो सके। बेस URL, प्रदाता कनेक्शन और सहेजी गई API कुंजी जाँचें, फिर मॉडल दोबारा प्राप्त करें।</value></data>
   <data name="Settings.ModelProviders.MemoryFitUnknown" xml:space="preserve"><value>मेमोरी अनुमान उपलब्ध नहीं है। आप सहेज सकते हैं।</value></data>
-  <data name="Settings.ModelProviders.MemoryFitEstimateHelp" xml:space="preserve"><value>यह केवल क्षमता का अनुमान है। सहेजें, फिर परीक्षण करें। अन्य मॉडल लोड रहते हैं, इसलिए अलग जाँच को अतिरिक्त मेमोरी चाहिए।</value></data>
+  <data name="Settings.ModelProviders.MemoryFitEstimateHelp" xml:space="preserve"><value>यह केवल क्षमता का अनुमान है। जाँचने के लिए “परीक्षण करें” चुनें। अन्य मॉडल लोड रहते हैं, इसलिए अलग जाँच को अतिरिक्त मेमोरी चाहिए।</value></data>
   <data name="Settings.ModelProviders.ManagedHardware" xml:space="preserve"><value>प्रदाता हार्डवेयर आवंटन संभालता है। होस्ट मेमोरी से रनटाइम का अनुमान नहीं लगता।</value></data>
   <data name="Settings.ModelProviders.AdvancedOptions" xml:space="preserve"><value>उन्नत विकल्प</value></data>
   <data name="Settings.ModelProviders.TestSkipped" xml:space="preserve"><value>परीक्षण छोड़ा गया। दूसरा निदान चल रहा हो सकता है या पूर्वापेक्षाएँ उपलब्ध नहीं हैं।</value></data>
   <data name="Settings.ModelProviders.TestTimedOut" xml:space="preserve"><value>परीक्षण का समय समाप्त हुआ।</value></data>
+  <data name="Settings.ModelProviders.TestChatPassed" xml:space="preserve"><value>प्रदाता ने इस मॉडल और इन सेटिंग्स को स्वीकार किया।</value></data>
+  <data name="Settings.ModelProviders.TestDialogTitle" xml:space="preserve"><value>प्रदाता परीक्षण</value></data>
+  <data name="Settings.ModelProviders.TestRunning" xml:space="preserve"><value>इस मॉडल और इन सेटिंग्स का परीक्षण किया जा रहा है…</value></data>
   <data name="Settings.ModelProviders.TestCancelled" xml:space="preserve"><value>परीक्षण रद्द या कनेक्शन बाधित। निष्पादन की पुष्टि नहीं हुई।</value></data>
   <data name="Settings.ModelProviders.TestCleanupUnconfirmed" xml:space="preserve"><value>वर्कर बंद होने की पुष्टि नहीं हुई। उसके समाप्त होने तक दूसरा परीक्षण अवरुद्ध है।</value></data>
   <data name="Settings.Plugins.HardwareSummary" xml:space="preserve"><value>हार्डवेयर अवलोकन</value></data>
@@ -1597,7 +1603,7 @@ NODE_ENV=production</value></data>
   <data name="Settings.ModelProviders.TestInferenceFailed" xml:space="preserve"><value>स्थानीय इनफ़रेंस विफल हुआ। कारण के लिए सर्वर लॉग देखें। संदर्भ या GPU लेयर घटाएँ, GPU मेमोरी खाली करें या CPU संस्करण इंस्टॉल करके पुनः शुरू करें।</value></data>
   <data name="Settings.ModelProviders.TestRuntime" xml:space="preserve"><value>देखा गया बैकएंड: {0}। डिवाइस: {1}। ऑफलोड की गई लेयर: {2}।</value></data>
   <data name="Settings.ModelProviders.TestPlacementUnknown" xml:space="preserve"><value>हार्डवेयर पर निष्पादन का स्थान सत्यापित नहीं हो सका।</value></data>
-  <data name="Settings.ModelProviders.TestModelUnavailable" xml:space="preserve"><value>उपलब्ध GGUF मॉडल फ़ाइल चुनें, प्रदाता सहेजें और फिर से परीक्षण करें।</value></data>
+  <data name="Settings.ModelProviders.TestModelUnavailable" xml:space="preserve"><value>उपलब्ध GGUF मॉडल फ़ाइल चुनें और फिर से परीक्षण करें।</value></data>
   <data name="Settings.ModelProviders.WebSearch" xml:space="preserve">
     <value>वेब खोज चालू करें</value>
   </data>
