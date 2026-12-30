@@ -36,7 +36,7 @@ curl -fsSL https://oscova.ai/install.sh | bash
 ***
 
 
-1. The installer checks for a stable .NET 10 SDK and both .NET 10 runtimes. If any are missing, approve SDK setup in an interactive terminal. Only the system SDK installer may request administrator approval.
+1. The installer checks for a stable .NET SDK, version 10 or newer, and both .NET 10 runtimes. If any are missing, approve .NET 10 SDK setup in an interactive terminal. Only the system SDK installer may request administrator approval.
 2. It installs the newest stable `Oscova.Agents.App` from NuGet.org for your account. Accounts share the system SDK and install the tool separately.
 3. It verifies `--version` and `--help`.
 4. In an interactive terminal, the installer runs `oscova start --detach`, which asks the first-start questions. When it starts Oscova, open the printed address to complete setup. Oscova keeps running after you close the terminal. Non-interactive installation prints `oscova start` for you to run.
@@ -93,6 +93,23 @@ After declining SDK setup, cancelling administrator approval or encountering a s
 | Ubuntu | `$HOME/.dotnet/tools` | The script uses Ubuntu's configured apt sources when available. |
 
 Oscova and the SDK download have separate release schedules. All supported Linux distributions use the Ubuntu tool path.
+
+## Uninstall Oscova
+
+Uninstalling removes the `oscova` command. Your data stays in `.oscova` under your user profile, and a later installation uses it again.
+
+1. To remove your data and the Avatar Engine too, run `oscova environment erase` and go to step 4. It stops Oscova itself. [Erase local data](references/user-guide-getting-started-cli-environment.md)
+2. Stop what runs on this computer.
+   - **Oscova and Avatar MCP:** `oscova stop`. If `oscova` on this computer uses another server, run `oscova stop --host http://localhost:11317` with your own port, because the short command can stop that server.
+   - **A device node:** `oscova node stop --host <SERVER_URL>`.
+3. To remove only the Avatar Engine, run `oscova avatar uninstall`.
+4. Uninstall the tool.
+
+```bash
+dotnet tool uninstall --global Oscova.Agents.App
+```
+
+If Windows reports `Access to the path ... is denied`, an `oscova` command is still running. Repeat step 2, leave any open `oscova` session and uninstall again.
 
 ## Related articles
 

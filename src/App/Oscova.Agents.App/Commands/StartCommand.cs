@@ -222,20 +222,32 @@ public sealed class StartCommand(
                     }
                 },
                 StartupComponentsReady = pipe is null ? null : token => pipe.SendAsync(new(StartupMessageKind.Prepared), token),
-                StartupReady = pipe is not null
-                    ? _ => pipe.ReleaseWhenReadyAsync(cancellationToken).GetAwaiter().GetResult()
-                    : settings.Json
-                    ? null
-                    : urls =>
+                StartupReady = (urls, stop) =>
+                {
+                    if (pipe is not null)
                     {
-                        // The Host callback is synchronous, join only the released display.
-                        activity.StopAsync().GetAwaiter().GetResult();
-                        RenderRuntime(Environment.ProcessId, urls, settings, alreadyRunning: false);
-                        firstStart.Complete(firstStartChoice);
+                        pipe.ReleaseWhenReadyAsync(cancellationToken).GetAwaiter().GetResult();
+                        return;
                     }
+
+                    // Nobody can press a key in the replacement that a restart starts without a window.
+                    if (settings.WaitForPid is null) { StopOnCtrlC(stop); }
+
+                    if (settings.Json) { return; }
+
+                    // The Host callback is synchronous, join only the released display.
+                    activity.StopAsync().GetAwaiter().GetResult();
+                    RenderRuntime(Environment.ProcessId, urls, settings, alreadyRunning: false);
+                    firstStart.Complete(firstStartChoice);
+                }
             };
             var restarting = await WebHostStartup.RunAsync(originalArgs.Args, options).ConfigureAwait(false);
-            if (restarting && pipe is null && !settings.Json) { CliOutput.Info("Oscova is restarting in the background.", settings.Quiet); }
+            if (pipe is null && settings.WaitForPid is null && !settings.Json)
+            {
+                // Marked text in an old Windows console holds output back, and an update waits for this process to end.
+                await Task.Run(() => CliOutput.Info(restarting ? "Oscova is restarting in the background." : "Oscova has stopped.", settings.Quiet), CancellationToken.None)
+                    .WaitAsync(TimeSpan.FromSeconds(2), CancellationToken.None).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+            }
         }
         catch (Exception exception) when (pipe is not null || exception is DatabaseStartupException)
         {
@@ -258,6 +270,27 @@ public sealed class StartCommand(
         {
             await activity.StopAsync().ConfigureAwait(false);
         }
+    }
+
+    /// <summary>
+    /// Reads Ctrl+C as a key in the Windows console that runs Oscova. As a signal it also reaches cmd.exe, which runs
+    /// the installed oscova.cmd and then holds the prompt back with "Terminate batch job (Y/N)?".
+    /// </summary>
+    private static void StopOnCtrlC(Action stop)
+    {
+        // A prompt that started Oscova in the background already reads the keys of its window, and keeps them.
+        if (!OperatingSystem.IsWindows() || Console.IsInputRedirected || Console.TreatControlCAsInput) { return; }
+
+        _ = Task.Factory.StartNew(() =>
+        {
+            Console.TreatControlCAsInput = true;
+
+            // Reading on takes repeated presses too, which would otherwise end up on the next command line.
+            while (true)
+            {
+                if (Console.ReadKey(intercept: true).KeyChar == '\x03') { stop(); }
+            }
+        }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
     }
 
     private static async Task RenderRuntimeAsync(RuntimeDescriptor descriptor, Settings settings, bool alreadyRunning, CancellationToken cancellationToken, IReadOnlyList<string>? startupMessages = null)

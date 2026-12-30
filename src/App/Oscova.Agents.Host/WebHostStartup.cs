@@ -691,7 +691,7 @@ public static class WebHostStartup
             var controlToken = app.Services.GetRequiredService<LocalControlTokenProvider>().Token;
             runtimeDescriptor = RuntimeDescriptorWriter.WriteOnStart(app, controlToken);
             lifecycleLease.Dispose();
-            options.StartupReady?.Invoke(app.Urls.ToArray());
+            options.StartupReady?.Invoke(app.Urls.ToArray(), app.Lifetime.StopApplication);
             startupCancellation.Dispose();
             await Task.Delay(Timeout.Infinite, app.Lifetime.ApplicationStopping)
                 .ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
@@ -1019,8 +1019,8 @@ public sealed class WebHostRunOptions
     public Action<string>? StartupNotice { get; init; }
     /// <summary>Reports that required components are ready and only the listener is left to start.</summary>
     public Func<CancellationToken, Task>? StartupComponentsReady { get; init; }
-    /// <summary>Reports the listening addresses after the Host is ready to accept requests.</summary>
-    public Action<IReadOnlyList<string>>? StartupReady { get; init; }
+    /// <summary>Reports the listening addresses, and the call that stops the Host, once it is ready to accept requests.</summary>
+    public Action<IReadOnlyList<string>, Action>? StartupReady { get; init; }
 }
 
 public sealed record NetworkBindingOverride(string? Host, int? Port);

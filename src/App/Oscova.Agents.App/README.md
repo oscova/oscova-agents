@@ -7,7 +7,7 @@ dotnet tool install --global Oscova.Agents.App
 oscova start
 ```
 
-Update with `dotnet tool update --global Oscova.Agents.App`. Install the Windows Avatar Engine with `oscova avatar install`.
+Update with `dotnet tool update --global Oscova.Agents.App`. Install the Windows Avatar Engine with `oscova avatar install`. To remove Oscova, follow the [uninstall steps](https://oscova.ai/docs/articles/user-guide/getting-started/cli-install.html#uninstall-oscova).
 
 Avatar MCP server: see [the docs](https://oscova.ai/docs/articles/avatar-engine/mcp-server.html).
 

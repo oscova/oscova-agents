@@ -18,7 +18,7 @@
 
 ## Follow startup progress
 
-Foreground `oscova start` stays attached. An interactive colour terminal shows the address and process ID on the **Oscova is ready** card. When listening on every interface, the Host prints a loopback address for the local browser.
+Foreground `oscova start` stays attached. Press Ctrl+C to stop Oscova and return to the prompt. An interactive colour terminal shows the address and process ID on the **Oscova is ready** card. When listening on every interface, the Host prints a loopback address for the local browser.
 
 A second `oscova start` says that Oscova is already running and shows its address. If another program uses the port, startup fails and names the address. Close that program, or start the Host on another port with `oscova start --port <PORT>`.
 

@@ -101,7 +101,7 @@ Use this when the user is new, wants to get to know Oscova, or asks what you or 
 - [Manage the Oscova environment](references/user-guide-getting-started-cli-environment.md): Find your Oscova environment, back it up, recover an interrupted activation, reset the Host or erase local data.
 - [Command-line examples](references/user-guide-getting-started-cli-examples.md): Use Oscova command examples to start a Host, continue a chat, run a task and pipe JSON into another tool.
 - [Control the Oscova Host](references/user-guide-getting-started-cli-host.md): Start or stop the Oscova Host, check readiness, diagnose startup failures and connect a device node.
-- [Install the command-line tool](references/user-guide-getting-started-cli-install.md): Install Oscova Agents with PowerShell or Bash, choose optional plugins and open the app on your computer.
+- [Install the command-line tool](references/user-guide-getting-started-cli-install.md): Install Oscova Agents with PowerShell or Bash, choose optional plugins, open the app on your computer and uninstall it.
 - [Sign in from the command line](references/user-guide-getting-started-cli-login.md): Authorize an Oscova terminal, check the CLI login and restore access after a Host restart.
 - [Oscova CLI options](references/user-guide-getting-started-cli-options.md): Choose the target Host, save CLI settings, read exit codes and confirm commands that change data.
 - [Manage Host services from a terminal](references/user-guide-getting-started-cli-services.md): Run scheduled tasks, connect MCP servers and inspect Oscova logs, notifications and tool activity.
