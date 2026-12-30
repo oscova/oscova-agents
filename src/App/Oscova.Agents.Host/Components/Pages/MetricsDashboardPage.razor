@@ -14,7 +14,16 @@
     <div class="custom-metrics-dashboard flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-3 sm:p-5">
         <div class="custom-page-heading flex flex-wrap items-end justify-between gap-3">
             <div>
-                <h1 class="text-2xl font-semibold">@Loc.GetOrDefault(NavigationTextKeys.Dashboard, "Dashboard")</h1>
+                <div class="flex flex-wrap items-center gap-3">
+                    <h1 class="text-2xl font-semibold">@Loc.GetOrDefault(NavigationTextKeys.Dashboard, "Dashboard")</h1>
+                    @if (_isLoading)
+                    {
+                        <div role="status" class="custom-delayed-loading flex items-center gap-2 text-sm text-base-content/60">
+                            <span class="loading loading-spinner loading-xs shrink-0" aria-hidden="true"></span>
+                            <span>@CommonLoc.GetOrDefault(CommonTextKeys.Loading, "Loading...")</span>
+                        </div>
+                    }
+                </div>
                 <p class="text-sm text-base-content/60">@Loc.GetOrDefault(NavigationTextKeys.DashboardLastThirtyDays, "Activity over the last 30 days")</p>
             </div>
             <AuthorizeView Roles="Admin">
@@ -49,16 +58,7 @@
 
         @if (_isLoading)
         {
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
-                @for (var index = 0; index < 6; index++)
-                {
-                    <div class="skeleton h-32 rounded-box"></div>
-                }
-            </div>
-            <div class="grid gap-5 xl:grid-cols-12">
-                <div class="skeleton h-96 rounded-box xl:col-span-8"></div>
-                <div class="skeleton h-96 rounded-box xl:col-span-4"></div>
-            </div>
+            <MetricsDashboardSkeleton />
         }
         else if (!string.IsNullOrWhiteSpace(_error))
         {
@@ -67,7 +67,7 @@
                 <span>@Loc.GetOrDefault(NavigationTextKeys.DashboardError, "Could not load dashboard metrics.")</span>
             </div>
         }
-        else if (DisplaySnapshot is not { } displaySnapshot || IsEmpty(displaySnapshot))
+        else if (DisplaySnapshot is not { } displaySnapshot || displaySnapshot.IsEmpty)
         {
             <div class="alert alert-info alert-soft">
                 <span class="iconify lucide--gauge size-4.5"></span>
@@ -205,8 +205,11 @@
     {
         try
         {
-            _snapshot = await ManagementApiClient.GetDashboardSnapshotAsync();
+            // Budgets stand above the cards and load quickly, so they show first and never push the cards down later.
             _budgets = await ManagementApiClient.GetModelBudgetsAsync();
+            StateHasChanged();
+
+            _snapshot = await ManagementApiClient.GetDashboardSnapshotAsync();
         }
         catch (Exception ex)
         {
@@ -223,7 +226,7 @@
         var dashboard = DisplaySnapshot;
 
         // The chart boxes exist only once loading has finished, so nothing is drawn before then.
-        if (_isLoading || _chartsRendered || dashboard is null || IsEmpty(dashboard))
+        if (_isLoading || _chartsRendered || dashboard is null || dashboard.IsEmpty)
         {
             return;
         }
@@ -467,12 +470,6 @@
             </div>
         </div>
     </section>;
-
-    private static bool IsEmpty(DashboardSnapshot snapshot) =>
-        snapshot.TotalTokens == 0 &&
-        snapshot.EgressCount == 0 &&
-        snapshot.ToolInvocationCount == 0 &&
-        snapshot.TaskRunCount == 0;
 
     private static string FormatLong(long value) =>
         value.ToString("N0", CultureInfo.CurrentCulture);

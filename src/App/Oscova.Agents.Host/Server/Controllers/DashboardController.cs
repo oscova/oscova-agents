@@ -14,6 +14,7 @@ namespace Oscova.Agents.Host.Server.Controllers;
 [IgnoreAntiforgeryToken]
 public sealed class DashboardController(
     DashboardSnapshotCache cache,
+    MetricsAggregationService aggregation,
     IDashboardMetricsService metrics,
     UserManager<ApplicationUser> userManager) : ControllerBase
 {
@@ -28,8 +29,14 @@ public sealed class DashboardController(
             return Unauthorized();
         }
 
+        // Saved figures can predate an unlock or a first activity, so missing or empty ones are calculated on the visit.
+        if (User.IsInRole("Admin"))
+        {
+            await aggregation.EnsureTotalsAsync(ct);
+        }
+
         var snapshot = cache.TryGet(currentUserId);
-        if (snapshot is null)
+        if (snapshot is not { IsEmpty: false })
         {
             snapshot = await metrics.BuildAsync(currentUserId, DateTimeOffset.UtcNow.Subtract(Window), isAdminView: false, ct);
             cache.Set(currentUserId, snapshot);

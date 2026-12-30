@@ -25,7 +25,8 @@ public static class DependencyInjection
 
         services.AddSingleton<DashboardSnapshotCache>();
         services.AddHostedService<SignalRNotificationRelay>();
-        services.AddHostedService<MetricsAggregationService>();
+        services.AddSingleton<MetricsAggregationService>();
+        services.AddHostedService(provider => provider.GetRequiredService<MetricsAggregationService>());
         services.AddHostedService<AchievementWatcher>();
         services.AddSingleton<ChatMaintenanceService>();
         services.AddHostedService(provider => provider.GetRequiredService<ChatMaintenanceService>());

@@ -14,7 +14,7 @@ Open **Dashboard** from the main shell. Historical metrics cover the last 30 day
 | Dashboard state | What to do |
 | --- | --- |
 | **No metrics yet** | Run a chat or agent task. Return after the run finishes. |
-| Recently completed run missing | Wait for the next aggregation cycle (normally about one minute), then refresh. Oscova caches snapshots for fast dashboard reads. Refreshing alone does not trigger aggregation. |
+| Recently completed run missing | Wait for the next aggregation cycle (normally about one minute), then refresh. Oscova caches snapshots for fast dashboard reads. |
 
 ## Check activity before restarting
 

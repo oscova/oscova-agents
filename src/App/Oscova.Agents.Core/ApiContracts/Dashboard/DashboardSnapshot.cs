@@ -44,6 +44,12 @@ public sealed record DashboardSnapshot
     public IReadOnlyList<UsageTimePoint> TokenTimeline { get; init; } = [];
     public IReadOnlyList<UsageTimePoint> EgressTimeline { get; init; } = [];
 
+    /// <summary>
+    /// Whether the window holds no activity at all, whatever is configured.
+    /// </summary>
+    [JsonIgnore]
+    public bool IsEmpty => TotalTokens == 0 && EgressCount == 0 && ToolInvocationCount == 0 && TaskRunCount == 0;
+
     public bool IsAdminView { get; init; }
 
     /// <summary>

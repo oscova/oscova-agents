@@ -23,3 +23,14 @@ h1:focus {
     .blazor-error-boundary::after {
         content: "An error has occurred."
     }
+
+/* Keeps a loading view hidden for the first half second, so quick loads show no flash. */
+.custom-delayed-loading {
+    animation: custom-delayed-loading 0s 0.5s backwards;
+}
+
+@keyframes custom-delayed-loading {
+    from {
+        visibility: hidden;
+    }
+}

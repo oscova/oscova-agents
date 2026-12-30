@@ -1,0 +1,88 @@
+@* Loading view of the metrics dashboard. It repeats the finished page's cards and sizes, so nothing moves when the figures arrive. *@
+<div class="custom-delayed-loading flex flex-col gap-5" aria-hidden="true">
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
+        @for (var index = 0; index < 6; index++)
+        {
+            <div class="custom-metric-card card bg-base-100">
+                <div class="card-body">
+                    <div class="flex h-6 items-center justify-between gap-3">
+                        @Bar("h-3 w-24")
+                        <span class="skeleton size-6 rounded-lg"></span>
+                    </div>
+                    <p class="custom-metric-value text-2xl">@Bar("h-5 w-32")</p>
+                    <p class="custom-metric-description text-sm/5">
+                        @Bar("h-3 w-40")
+                        @if (index == 0)
+                        {
+                            @* The first card names two figures, so its bars wrap on a narrow card as the text does. *@
+                            @Bar("h-3 w-40")
+                        }
+                    </p>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="grid grid-cols-12 gap-5">
+        <div class="card bg-base-100 col-span-12 xl:col-span-8 2xl:col-span-9">
+            <div class="card-body px-0 pb-0">
+                <div class="px-5 sm:px-6">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                            <p class="text-lg/none">@Bar("h-4 w-32")</p>
+                            <p class="mt-1 text-sm">@Bar("h-3 w-56")</p>
+                        </div>
+                        @Bar("h-6 w-24")
+                    </div>
+                    <div class="mt-5 grid gap-4 sm:grid-cols-3">
+                        @for (var index = 0; index < 3; index++)
+                        {
+                            <div class="custom-metric-summary">@Bar("h-3 w-24") <span>@Bar("h-4 w-20")</span></div>
+                        }
+                    </div>
+                </div>
+                <div class="mt-4 px-2 pb-4 sm:px-4">
+                    <div class="skeleton h-80 rounded-xl"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="custom-metric-operations card bg-base-100 col-span-12 xl:col-span-4 2xl:col-span-3">
+            <div class="card-body p-5">
+                <div class="flex h-6 items-center gap-3">
+                    <span class="skeleton size-5 rounded-lg"></span>
+                    @Bar("h-4 w-40")
+                </div>
+                <div class="mt-4 grid gap-3">
+                    @for (var index = 0; index < 3; index++)
+                    {
+                        <div class="custom-metric-status">@Bar("h-3 w-32") <span>@Bar("h-4 w-12")</span></div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-12 gap-5">
+        @for (var index = 0; index < 2; index++)
+        {
+            <div class="card bg-base-100 col-span-12 xl:col-span-6">
+                <div class="card-body p-0">
+                    <div class="flex items-center gap-3 px-5 pt-5">
+                        <span class="skeleton size-5 rounded-lg"></span>
+                        <span class="grow">@Bar("h-4 w-32")</span>
+                        @Bar("h-6 w-24")
+                    </div>
+                    <div class="mx-4 mt-2 pb-2">
+                        <div class="skeleton h-80 rounded-xl"></div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    // Stands in for one line of text, a figure or a badge.
+    private static RenderFragment Bar(string size) => @<span class="skeleton inline-block max-w-full rounded-full align-middle @size"></span>;
+}

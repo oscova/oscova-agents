@@ -25,6 +25,7 @@ public sealed class MetricsAggregationService(
         IgnoreInaccessible = true,
         AttributesToSkip = FileAttributes.ReparsePoint
     };
+    private readonly SemaphoreSlim _visitGate = new(1, 1);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -59,6 +60,29 @@ public sealed class MetricsAggregationService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Unhandled error during metrics aggregation tick.");
+        }
+    }
+
+    /// <summary>
+    /// Calculates the all-user totals for a visit when none with activity are saved. Visits that overlap share one calculation.
+    /// </summary>
+    public async Task EnsureTotalsAsync(CancellationToken ct)
+    {
+        var saved = cache.AdminOverlay;
+        if (saved?.SystemWideUsage is { IsEmpty: false }) { return; }
+
+        await _visitGate.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            // A visit that waited uses the totals saved meanwhile, even when they are empty.
+            if (!ReferenceEquals(saved, cache.AdminOverlay)) { return; }
+
+            // Every visitor shares the result, so one who leaves early never stops it halfway.
+            await TickAsync(CancellationToken.None).ConfigureAwait(false);
+        }
+        finally
+        {
+            _visitGate.Release();
         }
     }
 
