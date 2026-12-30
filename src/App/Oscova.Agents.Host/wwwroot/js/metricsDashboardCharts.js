@@ -58,8 +58,8 @@ function buildUsageOptions(payload) {
         },
         xaxis: { categories: payload.labels },
         yaxis: [
-            { min: 0 },
-            { min: 0, show: false },
+            // Input and output share the left scale so their heights compare directly.
+            { min: 0, seriesName: [payload.tokenMix[0].name, payload.tokenMix[1].name] },
             { min: 0, opposite: true }
         ],
         markers: { size: 0 },
@@ -171,6 +171,8 @@ function withBaseOptions(options) {
         legend: options.legend ?? {
             position: "top",
             horizontalAlign: "left",
+            // Keep one row in series order when series share an axis.
+            clusterGroupedSeries: false,
             markers: { radius: 6 }
         },
         noData: {
