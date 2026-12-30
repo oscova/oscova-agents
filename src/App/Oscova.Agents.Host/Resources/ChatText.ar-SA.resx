@@ -1144,6 +1144,11 @@
   <data name="Chat.Goal.ReasonDismissed" xml:space="preserve">
     <value>أُغلق السؤال</value>
   </data>
+  <data name="Chat.AttachmentUploading" xml:space="preserve"><value>جارٍ رفع {0}</value></data>
+  <data name="Chat.AttachmentUploadingMultiple" xml:space="preserve"><value>جارٍ رفع الملف {0} من {1}</value></data>
+  <data name="Chat.AttachmentUploadBytes" xml:space="preserve"><value>{0} من {1}</value></data>
+  <data name="Chat.CancelUpload" xml:space="preserve"><value>إلغاء الرفع</value></data>
+  <data name="Chat.CancelRemainingUploads" xml:space="preserve"><value>إلغاء رفع الملفات المتبقية</value></data>
   <data name="Chat.AttachmentReadFailed" xml:space="preserve">
     <value>تعذر إرفاق '{0}'. حدده مرة أخرى.</value>
   </data>

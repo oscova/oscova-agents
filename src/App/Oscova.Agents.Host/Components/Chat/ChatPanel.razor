@@ -303,7 +303,7 @@
                 }
                 <div class="custom-chat-start-input mt-6"
                      style="@(CurrentBudget is not null ? "margin-top: .5rem" : null)">
-                    <ChatGoalStrip Goal="@_goal" Editing="@_goalEditing" Saving="@(_goalSaving || _loadingAttachments)" CanSave="@(!string.IsNullOrWhiteSpace(_inputText))"
+                    <ChatGoalStrip Goal="@_goal" Editing="@_goalEditing" Saving="@(_goalSaving || _attachmentUpload is not null)" CanSave="@(!string.IsNullOrWhiteSpace(_inputText))"
                                        Message="@_goalControlMessage" OnSave="@SaveComposerGoalAsync" OnCancel="@CancelComposerGoalAsync"
                                        OnPause="@PauseComposerGoalAsync" OnResume="@ResumeComposerGoalAsync" OnEdit="@EditComposerGoal" OnClear="@ClearComposerGoalAsync" />
                 <div class="custom-chat-composer chat-start-composer card bg-base-200">
@@ -360,37 +360,10 @@
                             }
                         </div>
 
-                        @if (_pendingAttachments.Count > 0 || _pendingFiles.Count > 0)
+                        @if (_uploadProgress is not null || HasReadyFiles)
                         {
                             <div class="bg-base-200/80 rounded-box border border-base-300 p-3">
-                                <div class="mb-2 flex items-center gap-2 text-xs text-base-content/65">
-                                    <iconify-icon icon="lucide:paperclip" width="13" height="13"></iconify-icon>
-                                    <span>@GetPendingAttachmentCountLabel()</span>
-                                </div>
-                                <div class="custom-chat-pending-attachments custom-scrollbar flex flex-wrap gap-2">
-                                    @PendingWorkspaceFiles
-                        @foreach (var attachment in _pendingAttachments)
-                                    {
-                                        var attachmentKind = GetPendingAttachmentKind(attachment);
-                                        <div class="border-base-300 bg-base-100 rounded-box flex max-w-full items-center gap-2 border px-2 py-1"
-                                             @key="attachment.Id">
-                                            <iconify-icon icon="@GetAttachmentIcon(attachmentKind)" class="size-3.5 shrink-0 text-base-content/70"></iconify-icon>
-                                            <span class="flex min-w-0 items-baseline gap-2">
-                                                <span class="min-w-0 max-w-[14rem] truncate text-sm leading-5 font-medium">@attachment.File.Name</span>
-                                                <span class="shrink-0 text-[11px] leading-5 text-base-content/60">
-                                                    @GetAttachmentKindLabel(attachmentKind) &middot; @FormatAttachmentSize(attachment.File.Size)
-                                                </span>
-                                            </span>
-                                            <button type="button"
-                                                    class="btn btn-ghost btn-xs btn-circle size-5 min-h-5 shrink-0"
-                                                    @onclick="() => RemovePendingAttachment(attachment.Id)"
-                                                    disabled="@IsInputLocked"
-                                                    aria-label="@FormatChatText(ChatTextKeys.RemoveAttachmentLabel, "Remove attachment: {0}", attachment.File.Name)">
-                                                <iconify-icon icon="lucide:x" width="12" height="12"></iconify-icon>
-                                            </button>
-                                        </div>
-                                    }
-                                </div>
+                                @AttachmentTray
                             </div>
                         }
 
@@ -783,7 +756,7 @@
     }
 
     <!-- Input bar -->
-    <ChatGoalStrip Goal="@_goal" Editing="@_goalEditing" Saving="@(_goalSaving || _loadingAttachments)" CanSave="@(!string.IsNullOrWhiteSpace(_inputText))"
+    <ChatGoalStrip Goal="@_goal" Editing="@_goalEditing" Saving="@(_goalSaving || _attachmentUpload is not null)" CanSave="@(!string.IsNullOrWhiteSpace(_inputText))"
                    Message="@_goalControlMessage" OnSave="@SaveComposerGoalAsync" OnCancel="@CancelComposerGoalAsync"
                    OnPause="@PauseComposerGoalAsync" OnResume="@ResumeComposerGoalAsync" OnEdit="@EditComposerGoal" OnClear="@ClearComposerGoalAsync" />
     <div class="custom-chat-composer custom-chat-active-composer bg-base-200 shrink-0">
@@ -829,38 +802,11 @@
             </div>
         }
 
-        @if (_pendingAttachments.Count > 0 || _pendingFiles.Count > 0)
+        @if (_uploadProgress is not null || HasReadyFiles)
         {
             <div class="px-4 pt-2">
                 <div class="bg-base-100/80 rounded-box border border-base-300 p-3 shadow-xs">
-                    <div class="mb-2 flex items-center gap-2 text-xs text-base-content/65">
-                        <iconify-icon icon="lucide:paperclip" width="13" height="13"></iconify-icon>
-                        <span>@GetPendingAttachmentCountLabel()</span>
-                    </div>
-                    <div class="custom-chat-pending-attachments custom-scrollbar flex flex-wrap gap-2">
-                        @PendingWorkspaceFiles
-                        @foreach (var attachment in _pendingAttachments)
-                        {
-                            var attachmentKind = GetPendingAttachmentKind(attachment);
-                            <div class="border-base-300 bg-base-100 rounded-box flex max-w-full items-center gap-2 border px-2 py-1"
-                                 @key="attachment.Id">
-                                <iconify-icon icon="@GetAttachmentIcon(attachmentKind)" class="size-3.5 shrink-0 text-base-content/70"></iconify-icon>
-                                <span class="flex min-w-0 items-baseline gap-2">
-                                    <span class="min-w-0 max-w-[14rem] truncate text-sm leading-5 font-medium">@attachment.File.Name</span>
-                                    <span class="shrink-0 text-[11px] leading-5 text-base-content/60">
-                                        @GetAttachmentKindLabel(attachmentKind) &middot; @FormatAttachmentSize(attachment.File.Size)
-                                    </span>
-                                </span>
-                                <button type="button"
-                                        class="btn btn-ghost btn-xs btn-circle size-5 min-h-5 shrink-0"
-                                        @onclick="() => RemovePendingAttachment(attachment.Id)"
-                                        disabled="@IsInputLocked"
-                                        aria-label="@FormatChatText(ChatTextKeys.RemoveAttachmentLabel, "Remove attachment: {0}", attachment.File.Name)">
-                                    <iconify-icon icon="lucide:x" width="12" height="12"></iconify-icon>
-                                </button>
-                            </div>
-                        }
-                    </div>
+                    @AttachmentTray
                 </div>
             </div>
         }
@@ -1067,6 +1013,71 @@
                         <iconify-icon icon="@FileIconResolver.Resolve(file.Name)" width="14" height="14" aria-hidden="true"></iconify-icon>
                         <span class="truncate">@file.Name</span>
                     </span>
+                }
+            </div>
+        }
+    </text>;
+
+    private bool HasReadyFiles => _pendingAttachments.Count > 0 || _pendingFiles.Count > 0;
+
+    @* The start screen and active chat share progress and ready files inside their own composer panels. *@
+    private RenderFragment AttachmentTray => @<text>
+        @if (_uploadProgress is { } file)
+        {
+            var multiple = file.Count > 1;
+            var label = multiple
+                ? FormatChatText(ChatTextKeys.AttachmentUploadingMultiple, "Uploading {0} of {1}", file.Position, file.Count)
+                : FormatChatText(ChatTextKeys.AttachmentUploading, "Uploading {0}", file.Name);
+            var cancel = multiple
+                ? Loc.GetOrDefault(ChatTextKeys.CancelRemainingUploads, "Cancel remaining uploads")
+                : Loc.GetOrDefault(ChatTextKeys.CancelUpload, "Cancel upload");
+            var percent = file.Size == 0 ? 0 : file.Received * 100 / file.Size;
+
+            <div class="flex items-center gap-2 text-xs font-medium">
+                <iconify-icon icon="lucide:paperclip" width="13" height="13" class="shrink-0"></iconify-icon>
+                <span class="min-w-0 flex-1 truncate">@label @if (multiple) { @(" ")<bdi>@file.Name</bdi> }</span>
+                <span class="shrink-0">@percent%</span>
+                <button type="button" class="btn btn-ghost btn-circle size-11 shrink-0"
+                        title="@cancel" aria-label="@cancel" @onclick="() => _attachmentUpload?.Cancel()">
+                    <iconify-icon icon="lucide:x" width="16" height="16"></iconify-icon>
+                </button>
+            </div>
+            <ProgressBar Label="@label" Percent="@percent" />
+            <div class="text-xs text-base-content/65">
+                @FormatChatText(ChatTextKeys.AttachmentUploadBytes, "{0} of {1}", file.Received == 0 ? "0 B" : FormatAttachmentSize(file.Received), FormatAttachmentSize(file.Size))
+            </div>
+        }
+        else
+        {
+            <div class="mb-2 flex items-center gap-2 text-xs text-base-content/65">
+                <iconify-icon icon="lucide:paperclip" width="13" height="13"></iconify-icon>
+                <span>@GetPendingAttachmentCountLabel()</span>
+            </div>
+        }
+        @if (HasReadyFiles)
+        {
+            <div class="custom-chat-pending-attachments custom-scrollbar flex flex-wrap gap-2">
+                @PendingWorkspaceFiles
+                @foreach (var attachment in _pendingAttachments)
+                {
+                    var attachmentKind = GetPendingAttachmentKind(attachment);
+                    <div class="border-base-300 bg-base-100 rounded-box flex max-w-full items-center gap-2 border px-2 py-1"
+                         @key="attachment.Id">
+                        <iconify-icon icon="@GetAttachmentIcon(attachmentKind)" class="size-3.5 shrink-0 text-base-content/70"></iconify-icon>
+                        <span class="flex min-w-0 items-baseline gap-2">
+                            <span class="min-w-0 max-w-[14rem] truncate text-sm leading-5 font-medium">@attachment.File.Name</span>
+                            <span class="shrink-0 text-[11px] leading-5 text-base-content/60">
+                                @GetAttachmentKindLabel(attachmentKind) &middot; @FormatAttachmentSize(attachment.File.Size)
+                            </span>
+                        </span>
+                        <button type="button"
+                                class="btn btn-ghost btn-xs btn-circle size-5 min-h-5 shrink-0"
+                                @onclick="() => RemovePendingAttachment(attachment.Id)"
+                                disabled="@IsInputLocked"
+                                aria-label="@FormatChatText(ChatTextKeys.RemoveAttachmentLabel, "Remove attachment: {0}", attachment.File.Name)">
+                            <iconify-icon icon="lucide:x" width="12" height="12"></iconify-icon>
+                        </button>
+                    </div>
                 }
             </div>
         }

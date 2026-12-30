@@ -1144,6 +1144,11 @@
   <data name="Chat.Goal.ReasonDismissed" xml:space="preserve">
     <value>Pergunta descartada</value>
   </data>
+  <data name="Chat.AttachmentUploading" xml:space="preserve"><value>Enviando {0}</value></data>
+  <data name="Chat.AttachmentUploadingMultiple" xml:space="preserve"><value>Enviando {0} de {1}</value></data>
+  <data name="Chat.AttachmentUploadBytes" xml:space="preserve"><value>{0} de {1}</value></data>
+  <data name="Chat.CancelUpload" xml:space="preserve"><value>Cancelar envio</value></data>
+  <data name="Chat.CancelRemainingUploads" xml:space="preserve"><value>Cancelar envios restantes</value></data>
   <data name="Chat.AttachmentReadFailed" xml:space="preserve">
     <value>Não foi possível anexar '{0}'. Selecione-o novamente.</value>
   </data>

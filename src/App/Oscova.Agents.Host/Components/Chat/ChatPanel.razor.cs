@@ -396,7 +396,8 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         await InvokeAsync(StateHasChanged);
     }
 
-    private bool _loadingAttachments;
+    private CancellationTokenSource? _attachmentUpload;
+    private (string Name, int Position, int Count, long Size, long Received)? _uploadProgress;
     private IReadOnlyList<ChatTodoItem> _todos = [];
     private string? _hydratedTodoKey;
     private string? _archivedConversationThreadId;
@@ -728,6 +729,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         }
 
         _isDisposed = true;
+        _attachmentUpload?.Cancel();
         _runProjectionSubscription?.Dispose();
         CancelPendingRunStart();
         ResetActiveRun();
@@ -839,7 +841,7 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
             ? Loc.GetOrDefault(ChatTextKeys.WaitingForAnswerAndSubagentsStatus, "Waiting for your answer and subagents")
             : Loc.GetOrDefault(ChatTextKeys.WaitingForSubagentsStatus, "Waiting for subagents");
 
-    private bool IsInputLocked => IsConversationLoading || _loadingAttachments || _isSubmitting || _runState != ChatRunState.Idle;
+    private bool IsInputLocked => IsConversationLoading || _attachmentUpload is not null || _isSubmitting || _runState != ChatRunState.Idle;
 
     private ChatDisplayMessage? FailedUserMessage =>
         _showFailedRunNotice && !string.IsNullOrWhiteSpace(_failedUserMessageId)
@@ -1395,17 +1397,22 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
         }
 
         var threadId = ChatThread.Id;
-        _loadingAttachments = true;
+        // One cancellation ends the selection and leaves completed files in the draft.
+        using var upload = new CancellationTokenSource();
+        _attachmentUpload = upload;
         // Render the lock even for a rejected selection so Blazor re-enables the input when this handler finishes.
         StateHasChanged();
         try
         {
             var pasted = _utilsModule is not null && await _utilsModule.InvokeAsync<bool>("takeClipboardSelection", _attachmentInputId);
-            if (pasted && ChatThread.Id == threadId) { _restoreComposerFocus = true; }
+            if (upload.IsCancellationRequested) { return; }
+            if (pasted) { _restoreComposerFocus = true; }
 
             // The loop enforces the combined pending-file cap, so inspect the full picker selection here.
-            foreach (var file in args.GetMultipleFiles(maximumFileCount: args.FileCount))
+            var files = args.GetMultipleFiles(maximumFileCount: args.FileCount);
+            for (var index = 0; index < files.Count; index++)
             {
+                var file = files[index];
                 if (_pendingAttachments.Count >= ChatAttachmentLimits.MaxFilesPerMessage)
                 {
                     ToastService.Show(FormatChatText(ChatTextKeys.TooManyFilesAttached, "You can attach at most {0} files per message.", ChatAttachmentLimits.MaxFilesPerMessage), ToastType.Warning);
@@ -1437,12 +1444,19 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
                 {
                     if (pasted) { name = AvailableAttachmentName(name, _pendingAttachments.Select(item => item.File.Name)); }
 
-                    var buffered = await ChatDraftState.BufferAttachmentAsync(file, name, maxBytes);
-                    var id = Guid.NewGuid().ToString("N");
-                    if (_isDisposed || ChatThread.Id != threadId) { return; }
+                    void ReportProgress(long received)
+                    {
+                        _uploadProgress = (name, index + 1, files.Count, file.Size, received);
+                        StateHasChanged();
+                    }
 
-                    _pendingAttachments.Add(new PendingAttachment { Id = id, File = buffered });
+                    ReportProgress(0);
+                    var buffered = await ChatDraftState.BufferAttachmentAsync(file, name, maxBytes, ReportProgress, upload.Token);
+                    if (upload.IsCancellationRequested) { return; }
+
+                    _pendingAttachments.Add(new PendingAttachment { Id = Guid.NewGuid().ToString("N"), File = buffered });
                 }
+                catch (OperationCanceledException) when (upload.IsCancellationRequested) { return; }
                 catch (Exception ex)
                 {
                     Logger.LogWarning(ex, "Could not read attachment {FileName} for thread {ThreadId}.", file.Name, threadId);
@@ -1453,7 +1467,11 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
                 }
             }
         }
-        finally { _loadingAttachments = false; }
+        finally
+        {
+            _uploadProgress = null;
+            _attachmentUpload = null;
+        }
     }
 
     // Only accepted files occupy names, including earlier files from this paste and files selected with the picker.
@@ -2929,6 +2947,8 @@ public partial class ChatPanel : ComponentBase, IAsyncDisposable
 
     private async Task SwitchProjectionThreadAsync(string threadId)
     {
+        // A pending picker read belongs to the chat being left.
+        _attachmentUpload?.Cancel();
         _agentConversations = [];
         RestoreGoalComposer();
         _goal = null;

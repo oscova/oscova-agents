@@ -1144,6 +1144,11 @@
   <data name="Chat.Goal.ReasonDismissed" xml:space="preserve">
     <value>Pertanyaan ditutup</value>
   </data>
+  <data name="Chat.AttachmentUploading" xml:space="preserve"><value>Mengunggah {0}</value></data>
+  <data name="Chat.AttachmentUploadingMultiple" xml:space="preserve"><value>Mengunggah {0} dari {1}</value></data>
+  <data name="Chat.AttachmentUploadBytes" xml:space="preserve"><value>{0} dari {1}</value></data>
+  <data name="Chat.CancelUpload" xml:space="preserve"><value>Batalkan unggahan</value></data>
+  <data name="Chat.CancelRemainingUploads" xml:space="preserve"><value>Batalkan sisa unggahan</value></data>
   <data name="Chat.AttachmentReadFailed" xml:space="preserve">
     <value>Tidak dapat melampirkan '{0}'. Pilih kembali.</value>
   </data>

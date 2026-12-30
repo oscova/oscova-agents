@@ -69,12 +69,28 @@ public sealed class ChatDraftState
     }
 
     /// <summary>Reads the picker while it exists so later navigation cannot invalidate an upload.</summary>
-    internal static async Task<IBrowserFile> BufferAttachmentAsync(IBrowserFile file, string name, long maxAllowedSize)
+    internal static async Task<IBrowserFile> BufferAttachmentAsync(IBrowserFile file, string name, long maxAllowedSize,
+        Action<long> reportProgress, CancellationToken cancellationToken)
     {
-        await using var source = file.OpenReadStream(maxAllowedSize);
-        using var buffer = new MemoryStream();
-        await source.CopyToAsync(buffer).ConfigureAwait(false);
-        return new BufferedAttachment(file, name, buffer.ToArray());
+        await using var source = file.OpenReadStream(maxAllowedSize, cancellationToken);
+        var content = new byte[file.Size];
+        var received = 0;
+        var lastUpdate = Environment.TickCount64;
+
+        // Read directly into the draft and limit renders on the composer's synchronization context.
+        while (received < content.Length)
+        {
+            var read = await source.ReadAsync(content.AsMemory(received), cancellationToken).ConfigureAwait(true);
+            if (read == 0) { throw new EndOfStreamException(); }
+
+            received += read;
+            if (Environment.TickCount64 - lastUpdate < 250) { continue; }
+
+            lastUpdate = Environment.TickCount64;
+            reportProgress(received);
+        }
+
+        return new BufferedAttachment(file, name, content);
     }
 
     /// <summary>Keeps selected file metadata and bytes independent of the browser file picker.</summary>

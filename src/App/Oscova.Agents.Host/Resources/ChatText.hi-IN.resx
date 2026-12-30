@@ -1144,6 +1144,11 @@
   <data name="Chat.Goal.ReasonDismissed" xml:space="preserve">
     <value>प्रश्न बंद किया गया</value>
   </data>
+  <data name="Chat.AttachmentUploading" xml:space="preserve"><value>{0} अपलोड हो रहा है</value></data>
+  <data name="Chat.AttachmentUploadingMultiple" xml:space="preserve"><value>{1} में से फ़ाइल {0} अपलोड हो रही है</value></data>
+  <data name="Chat.AttachmentUploadBytes" xml:space="preserve"><value>{1} में से {0}</value></data>
+  <data name="Chat.CancelUpload" xml:space="preserve"><value>अपलोड रद्द करें</value></data>
+  <data name="Chat.CancelRemainingUploads" xml:space="preserve"><value>बाकी अपलोड रद्द करें</value></data>
   <data name="Chat.AttachmentReadFailed" xml:space="preserve">
     <value>'{0}' संलग्न नहीं हो सका। इसे फिर से चुनें।</value>
   </data>

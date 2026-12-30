@@ -1144,6 +1144,11 @@
   <data name="Chat.Goal.ReasonDismissed" xml:space="preserve">
     <value>প্রশ্ন বন্ধ করা হয়েছে</value>
   </data>
+  <data name="Chat.AttachmentUploading" xml:space="preserve"><value>{0} আপলোড হচ্ছে</value></data>
+  <data name="Chat.AttachmentUploadingMultiple" xml:space="preserve"><value>{1}টির মধ্যে {0} নম্বর ফাইল আপলোড হচ্ছে</value></data>
+  <data name="Chat.AttachmentUploadBytes" xml:space="preserve"><value>{1} এর মধ্যে {0}</value></data>
+  <data name="Chat.CancelUpload" xml:space="preserve"><value>আপলোড বাতিল করুন</value></data>
+  <data name="Chat.CancelRemainingUploads" xml:space="preserve"><value>বাকি আপলোড বাতিল করুন</value></data>
   <data name="Chat.AttachmentReadFailed" xml:space="preserve">
     <value>'{0}' সংযুক্ত করা যায়নি। আবার নির্বাচন করুন।</value>
   </data>

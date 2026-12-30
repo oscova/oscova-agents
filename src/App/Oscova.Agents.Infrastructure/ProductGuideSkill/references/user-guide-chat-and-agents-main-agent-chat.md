@@ -60,13 +60,13 @@ If the active Incognito chat expires, Oscova opens a new ordinary draft and show
 
 Each chat keeps its unsent text when you switch chats or visit Tasks on the same browser connection, even before its first message. Sending or clearing the text removes the draft.
 
-Drafts stay in memory. Reloading, closing the tab or restarting Oscova loses them. Leaving the chat screen drops pending attachments.
+Drafts stay in memory. Switching chats stops unfinished uploads and keeps ready files with the draft. Reloading, closing the tab or restarting Oscova clears your drafts.
 
 ### Attach files
 
-Attach files with the paperclip, or paste a copied image into the message box with **Ctrl+V** (**Cmd+V** on Mac). Each pasted image appears as a removable attachment. If a name is already in the draft, the next copy gets a number, such as `image (2).png`. You can send an image on its own or add a message.
+Attach files with the paperclip, or paste a copied image with **Ctrl+V** (**Cmd+V** on Mac). You can remove each pasted image or send it with or without a message. If the name is already in the draft, the next copy gets a number, such as `image (2).png`.
 
-Attachments belong to that message and are separate from the long-term workspace files uploaded through the [Files](references/user-guide-knowledge-and-files-files.md) screen.
+While files upload, Oscova shows progress and locks the message box. Tap **×** beside the percentage to stop the current upload and skip the remaining files. Your draft and any files already marked ready stay in place.
 
 | Attachment limit | What you can send |
 |---|---|
@@ -74,6 +74,8 @@ Attachments belong to that message and are separate from the long-term workspace
 | Per message | Up to 50 attachments. |
 | Size | Up to 10 MB per attachment (20 MB for WAV). Keep the entire upload below 200 MB. |
 | Larger reference material | Use the Files screen or an assigned workspace folder. |
+
+Attachments belong to that message and are separate from the long-term workspace files uploaded through the [Files](references/user-guide-knowledge-and-files-files.md) screen.
 
 The agent can analyze image attachments only when the active provider has **Supports images** enabled. Without it, images stay attached but the agent may not be able to inspect them.
 
@@ -83,7 +85,7 @@ To ask what a WAV recording says, turn on the **Speech** tools for the agent and
 
 When the selected provider has a saved **Context Window Size**, Oscova estimates the draft, prior session context, provider instructions, tools, attachments and reserved output before sending.
 
-If the estimate is too large, you can cancel and shorten the message, or continue anyway. Pending attachments upload only when you choose to send.
+If the estimate is too large, you can cancel and shorten the message, or continue anyway. Oscova sends your attachments to the agent only when you send the message.
 
 The context ring in the chat header shows used and remaining space. Select it for the breakdown, or type `/context` to refresh it. Use it for planning. The provider counts billed tokens separately.
 

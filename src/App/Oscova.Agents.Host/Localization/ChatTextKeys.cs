@@ -157,6 +157,11 @@ public static class ChatTextKeys
     public const string EasterEggCozyMessage = "Chat.EasterEgg.CozyMessage";
     public const string FileSizeExceeded = "Chat.FileSizeExceeded";
     public const string AttachmentReadFailed = "Chat.AttachmentReadFailed";
+    public const string AttachmentUploading = "Chat.AttachmentUploading";
+    public const string AttachmentUploadingMultiple = "Chat.AttachmentUploadingMultiple";
+    public const string AttachmentUploadBytes = "Chat.AttachmentUploadBytes";
+    public const string CancelUpload = "Chat.CancelUpload";
+    public const string CancelRemainingUploads = "Chat.CancelRemainingUploads";
     public const string GeneratingResponseStatus = "Chat.GeneratingResponseStatus";
     public const string WaitingForSubagentsStatus = "Chat.WaitingForSubagentsStatus";
     public const string WaitingForAnswerAndSubagentsStatus = "Chat.WaitingForAnswerAndSubagentsStatus";
