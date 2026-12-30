@@ -39,6 +39,12 @@ public interface IModelProvider
     IReadOnlyList<ModelProviderBooleanOption> BooleanOptions => [];
 
     /// <summary>
+    /// Gets the provider's name in the public model catalog, or null when its own model list is the only source.
+    /// The host fills details missing from <see cref="GetAvailableModelsAsync"/> from that entry.
+    /// </summary>
+    string? ModelCatalogId => null;
+
+    /// <summary>
     /// Creates a chat client for the supplied configuration.
     /// </summary>
     ValueTask<IChatClient> CreateClientAsync(

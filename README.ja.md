@@ -50,7 +50,7 @@ Oscova Agents はプライベートな AI エージェント OS です。エー�
 
 ## マシンの外に出るもの
 
-標準はローカルモデルです。Ollama、LM Studio、LLamaSharp、Foundry Local のほか、自分のマシンやネットワーク上で OpenAI 互換 API を提供するサーバーなら、どれでも使えます。クラウドプロバイダーは自分で有効にした場合だけ使われ、Egress Audit はデータがマシンの外に出た記録をすべて一覧表示します。Oscova は利用統計もクラッシュレポートも送信しません。
+標準はローカルモデルです。Ollama、LM Studio、LLamaSharp、Foundry Local のほか、自分のマシンやネットワーク上で OpenAI 互換 API を提供するサーバーなら、どれでも使えます。クラウドプロバイダーは自分で有効にした場合だけ使われ、Egress Audit はデータがマシンの外に出た記録をすべて一覧表示します。**Fetch models** は公開カタログ models.dev をダウンロードすることもありますが、そのリクエストにアカウント、キー、チャットの内容は含まれません。Oscova は利用統計もクラッシュレポートも送信しません。
 
 自分で確かめられます。[マシンの外に何も出ていないことを確認する](https://oscova.ai/docs/articles/user-guide/settings-and-admin/verify-nothing-leaves.html)（英語）に、キャプチャ用のコマンドと、表示されるはずのホストが載っています。
 
