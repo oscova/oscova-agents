@@ -144,7 +144,7 @@ Check it yourself: [Verify that nothing leaves your machine](https://oscova.ai/d
 
 ## Install Oscova on Windows, macOS or Linux
 
-Oscova runs on Windows, macOS and Linux and needs the .NET 10 SDK. The installer offers to install .NET 10 when it is needed. Automatic .NET setup on Linux currently supports Ubuntu 24.04 and 26.04.
+Oscova runs on Windows, macOS and Linux and needs the .NET SDK, version 10 or newer. The installer offers to install .NET 10 when it is needed. On Linux, automatic .NET setup uses `dnf` or `apt-get`, for example on Fedora and Ubuntu.
 
 **Windows (PowerShell)**
 
