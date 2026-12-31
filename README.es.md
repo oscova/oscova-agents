@@ -56,7 +56,7 @@ Compruébalo tú mismo: [Verifica que nada sale de tu equipo](https://oscova.ai/
 
 ## Instala Oscova en Windows, macOS o Linux
 
-Oscova funciona en Windows, macOS y Linux y necesita el SDK de .NET 10. El instalador ofrece instalar .NET 10 cuando hace falta. La interfaz está disponible en español.
+Oscova funciona en Windows, macOS y Linux y necesita el SDK de .NET, versión 10 o posterior. El instalador ofrece instalar .NET 10 cuando hace falta. La interfaz está disponible en español.
 
 **Windows (PowerShell)**
 
