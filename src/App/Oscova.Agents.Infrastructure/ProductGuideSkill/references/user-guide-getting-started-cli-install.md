@@ -1,6 +1,6 @@
 # Install the command-line tool
 
-Run the installer as a normal user, without an elevated terminal or `sudo`.
+Run the installer as a normal user, without an elevated terminal or `sudo`. On a Linux server where you sign in as `root`, run it as `root`.
 
 ## Check platform support
 
@@ -10,8 +10,8 @@ Use the terminal listed for your platform.
 | --- | --- |
 | Windows | x64 only. Use PowerShell. |
 | macOS | macOS 15 or newer. Use a native Intel x64 or Apple Silicon terminal. |
-| Linux | x64 with glibc. The installer can set up the SDK on Ubuntu 24.04 and 26.04 x64. |
-| Other glibc x64 distributions | Install the .NET 10 SDK first. Microsoft's Linux instructions |
+| Linux | x64 with glibc. |
+| Linux without .NET | The installer can set up .NET 10 where `dnf` or `apt-get` offers it, such as on Fedora and Ubuntu. Otherwise, install it first with Microsoft's Linux instructions. |
 
 Oscova does not support ARM Linux or musl Linux.
 
@@ -36,7 +36,7 @@ curl -fsSL https://oscova.ai/install.sh | bash
 ***
 
 
-1. The installer checks for a stable .NET SDK, version 10 or newer, and both .NET 10 runtimes. If any are missing, approve .NET 10 SDK setup in an interactive terminal. Only the system SDK installer may request administrator approval.
+1. The installer checks for a stable .NET SDK, version 10 or newer, and both of its runtimes. If any are missing, approve .NET setup in an interactive terminal. Only the system's own installer may request administrator approval.
 2. It installs the newest stable `Oscova.Agents.App` from NuGet.org for your account. Accounts share the system SDK and install the tool separately.
 3. It verifies `--version` and `--help`.
 4. In an interactive terminal, the installer runs `oscova start --detach`, which asks the first-start questions. When it starts Oscova, open the printed address to complete setup. Oscova keeps running after you close the terminal. Non-interactive installation prints `oscova start` for you to run.
@@ -82,17 +82,18 @@ To inspect the installer, save the PowerShell script or the Bash script, read it
 
 After declining SDK setup, cancelling administrator approval or encountering a setup failure:
 
-1. Install the .NET 10 SDK. A runtime alone cannot install a global tool. Microsoft's installation instructions
+1. Install the .NET SDK, version 10 or newer. A runtime alone cannot install a global tool. Microsoft's installation instructions
 2. Rerun the installer or run `dotnet tool install --global Oscova.Agents.App`. For a partial installation, investigate the reported NuGet error before retrying.
-3. If Unix cannot find the installed `oscova`, run `export PATH="$HOME/.dotnet/tools:$PATH"`. Add it to your shell startup file. Opening another terminal alone does not add it.
+3. On Linux or macOS, if a new terminal cannot find `oscova`, run `export PATH="$HOME/.dotnet/tools:$PATH"` and add it to your shell startup file. The installer adds it for bash on Linux and for zsh on macOS.
+4. If you keep .NET in your own folder on Linux, set `DOTNET_ROOT` to that folder and put it before other .NET folders on `PATH`.
 
 | Platform | Tool directory | SDK installer |
 | --- | --- | --- |
 | Windows | `%USERPROFILE%\.dotnet\tools` | WinGet, or a pinned official .NET 10 SDK installer with SHA-512 verification before execution. |
 | macOS | `$HOME/.dotnet/tools` | Pinned official .NET 10 SDK installer with SHA-512 verification before execution. |
-| Ubuntu | `$HOME/.dotnet/tools` | The script uses Ubuntu's configured apt sources when available. |
+| Linux | `$HOME/.dotnet/tools` | Your system's own packages, through `dnf` or `apt-get`. |
 
-Oscova and the SDK download have separate release schedules. All supported Linux distributions use the Ubuntu tool path.
+Oscova and the SDK download have separate release schedules.
 
 ## Uninstall Oscova
 

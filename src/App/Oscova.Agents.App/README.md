@@ -1,6 +1,6 @@
 # Oscova
 
-The `oscova` command installs, starts and manages Oscova, a self-hosted AI agent OS. Chats, memory, instructions and settings are encrypted on disk under a Vault Password only you hold. It runs on Windows, macOS and Linux with local models such as Ollama, and needs the .NET 10 SDK.
+The `oscova` command installs, starts and manages Oscova, a self-hosted AI agent OS. Chats, memory, instructions and settings are encrypted on disk under a Vault Password only you hold. It runs on Windows, macOS and Linux with local models such as Ollama, and needs the .NET SDK, version 10 or newer.
 
 ```bash
 dotnet tool install --global Oscova.Agents.App

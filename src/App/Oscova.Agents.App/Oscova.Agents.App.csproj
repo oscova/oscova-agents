@@ -23,6 +23,8 @@
     <AssemblyName>Oscova.Agents.App</AssemblyName>
     <RuntimeIdentifiers>win-x64;linux-x64;osx-x64;osx-arm64</RuntimeIdentifiers>
     <ToolPackageRuntimeIdentifiers>win-x64;linux-x64;osx-x64;osx-arm64</ToolPackageRuntimeIdentifiers>
+    <!-- A user who has only a newer .NET can run Oscova on it. .NET 10 is still used where it exists. -->
+    <RollForward>Major</RollForward>
     <!-- Include the Host's bundled plugin archive in each RID tool package. -->
     <NoDefaultExcludes Condition="'$(RuntimeIdentifier)' != ''">true</NoDefaultExcludes>
   </PropertyGroup>

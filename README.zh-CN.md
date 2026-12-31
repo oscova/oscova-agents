@@ -56,7 +56,7 @@ Oscova Agents 是一个注重隐私的 AI 智能体操作系统：智能体的�
 
 ## 在 Windows、macOS 或 Linux 上安装 Oscova
 
-Oscova 运行在 Windows、macOS 和 Linux 上，需要 .NET 10 SDK。需要时，安装程序会提示为你安装 .NET 10。界面支持简体中文。
+Oscova 运行在 Windows、macOS 和 Linux 上，需要 .NET SDK 10 或更高版本。需要时，安装程序会提示为你安装 .NET 10。界面支持简体中文。
 
 **Windows（PowerShell）**
 

@@ -56,7 +56,7 @@ Confira você mesmo: [Confirme que nenhum dado sai da sua máquina](https://osco
 
 ## Instale o Oscova no Windows, macOS ou Linux
 
-O Oscova roda no Windows, macOS e Linux e precisa do SDK do .NET 10. O instalador oferece a opção de instalar o .NET 10 quando necessário. A interface está disponível em português do Brasil.
+O Oscova roda no Windows, macOS e Linux e precisa do SDK do .NET, versão 10 ou mais recente. O instalador oferece a opção de instalar o .NET 10 quando necessário. A interface está disponível em português do Brasil.
 
 **Windows (PowerShell)**
 

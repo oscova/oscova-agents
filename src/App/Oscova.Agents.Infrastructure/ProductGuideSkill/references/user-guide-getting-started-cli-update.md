@@ -84,6 +84,8 @@ The update console shows each step and waits after a failure when it accepts inp
 
 If the environment has not changed, Oscova keeps the current version. Sign in for the reason and **Retry**.
 
+If `oscova update` stops with `Unrecognized command or argument '--format'`, an older .NET comes first on `PATH`. Put the folder with .NET 10 or newer before it and run the update again.
+
 After a failure that changed the environment, the updater reports the failed phase, previous version and paths for the checkpoint, recovery key and log. An interactive console stays open and offers to restore the previous version. An unattended run prints the recovery command and exits.
 
 1. Use any terminal on the Host computer to run the command below.
